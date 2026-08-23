@@ -6,13 +6,27 @@ namespace App\Validation;
 
 use App\Database\EntityManager;
 
+use App\Validation\Rules\RuleInterface;
+use App\Validation\Rules\ConfirmedRule;
+use App\Validation\Rules\NumericRule;
+use App\Validation\Rules\InRule;
+
 class Validator
 {
     private EntityManager $em;
+    private array $customRules = [];
 
     public function __construct(?EntityManager $em = null)
     {
         $this->em = $em ?? new EntityManager();
+        $this->registerDefaultRules();
+    }
+
+    private function registerDefaultRules(): void
+    {
+        $this->customRules['confirmed'] = new ConfirmedRule();
+        $this->customRules['numeric'] = new NumericRule();
+        $this->customRules['in'] = new InRule();
     }
 
     public function validate(array $data, array $rules): array
@@ -35,7 +49,7 @@ class Validator
                 $error = $this->validateRule($field, $value, $ruleName, $params, $data);
                 if ($error !== null) {
                     $errors[$field][] = $error;
-                    break; // stop on first failing rule per field
+                    break;
                 }
             }
         }
@@ -47,30 +61,39 @@ class Validator
     {
         $attrName = ucfirst(str_replace('_', ' ', $field));
 
+        if (isset($this->customRules[$ruleName])) {
+            /** @var RuleInterface $ruleObj */
+            $ruleObj = $this->customRules[$ruleName];
+            if (!$ruleObj->validate($field, $value, $params, $data)) {
+                return $ruleObj->message($attrName, $params);
+            }
+            return null;
+        }
+
         switch ($ruleName) {
             case 'required':
                 if ($value === null || $value === '' || (is_array($value) && empty($value))) {
-                    return __('validation.required', ['attribute' => $attrName]);
+                    return __('validation.required', ['attribute' => $attrName, 'field' => $attrName]);
                 }
                 break;
 
             case 'email':
                 if (!empty($value) && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
-                    return __('validation.email', ['attribute' => $attrName]);
+                    return __('validation.email', ['attribute' => $attrName, 'field' => $attrName]);
                 }
                 break;
 
             case 'min':
                 $min = (int)($params[0] ?? 0);
                 if (!empty($value) && strlen((string)$value) < $min) {
-                    return __('validation.min', ['attribute' => $attrName, 'min' => $min]);
+                    return __('validation.min', ['attribute' => $attrName, 'field' => $attrName, 'min' => $min]);
                 }
                 break;
 
             case 'max':
                 $max = (int)($params[0] ?? 255);
                 if (!empty($value) && strlen((string)$value) > $max) {
-                    return __('validation.max', ['attribute' => $attrName, 'max' => $max]);
+                    return __('validation.max', ['attribute' => $attrName, 'field' => $attrName, 'max' => $max]);
                 }
                 break;
 
@@ -85,7 +108,7 @@ class Validator
 
                     $existing = $this->em->findOneBy($entityClass, [$dbCol => $value]);
                     if ($existing !== null) {
-                        return __('validation.unique', ['attribute' => $attrName]);
+                        return __('validation.unique', ['attribute' => $attrName, 'field' => $attrName]);
                     }
                 }
                 break;
@@ -94,3 +117,4 @@ class Validator
         return null;
     }
 }
+
