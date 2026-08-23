@@ -10,15 +10,14 @@ use App\Webhooks\WebhookDispatcher;
 class DeliverWebhookJob extends Job
 {
     public function __construct(
-        public string $event,
-        public array $payload,
         public string $targetUrl,
+        public array $eventData,
         public string $secret
     ) {}
 
     public function handle(): void
     {
         $dispatcher = new WebhookDispatcher();
-        $dispatcher->dispatch($this->event, $this->payload, $this->targetUrl, $this->secret);
+        $dispatcher->dispatch($this->targetUrl, $this->eventData, $this->secret);
     }
 }
