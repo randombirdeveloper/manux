@@ -18,7 +18,7 @@ class Psr7Response implements ResponseInterface
     public function withStatus(int $code, string $reasonPhrase = ''): self
     {
         $this->statusCode = $code;
-        $this->reasonPhrase = $reasonPhrase;
+        $this->reasonPhrase = $reasonPhrase ?: ($code === 200 ? 'OK' : '');
         return $this;
     }
     public function getReasonPhrase(): string { return $this->reasonPhrase; }
@@ -35,7 +35,7 @@ class Psr7Response implements ResponseInterface
     public function getBody(): StreamInterface
     {
         return new class($this->content) implements StreamInterface {
-            private string &$content;
+            private string $content;
             public function __construct(string &$content) { $this->content = &$content; }
             public function __toString(): string { return $this->content; }
             public function close(): void {}
