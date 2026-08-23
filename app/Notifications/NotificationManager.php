@@ -21,21 +21,22 @@ class NotificationManager
     public function send(object $notifiable, Notification $notification): void
     {
         $channels = $notification->via($notifiable);
+        $userId = property_exists($notifiable, 'id') ? $notifiable->id : 0;
 
-        if (in_array('database', $channels, true)) {
-            $data = $notification->toDatabase($notifiable);
-            // Save to database notification queue or audit log
+        if (in_array('database', $channels, true) && NotificationPreference::isChannelEnabled($userId, 'database')) {
+            $dbChannel = new DatabaseChannel();
+            $dbChannel->send($userId, $notification);
         }
 
-        if (in_array('broadcast', $channels, true)) {
-            $data = $notification->toBroadcast($notifiable);
-            $userId = property_exists($notifiable, 'id') ? (int)$notifiable->id : 0;
-            $this->broadcaster->publish("user-{$userId}-notifications", $data);
+        if (in_array('broadcast', $channels, true) && NotificationPreference::isChannelEnabled($userId, 'broadcast')) {
+            $broadcastChannel = new BroadcastChannel($this->broadcaster);
+            $broadcastChannel->send($userId, $notification);
         }
 
-        if (in_array('mail', $channels, true)) {
-            $mailData = $notification->toMail($notifiable);
-            // Dispatch Mail job
+        if (in_array('mail', $channels, true) && NotificationPreference::isChannelEnabled($userId, 'mail')) {
+            $mailChannel = new MailChannel();
+            $mailChannel->send($userId, $notification);
         }
     }
+
 }

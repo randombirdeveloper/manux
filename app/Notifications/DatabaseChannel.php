@@ -16,15 +16,21 @@ class DatabaseChannel
         $this->em = $em ?? new EntityManager();
     }
 
-    public function send(int $userId, string $type, array $data): NotificationEntity
+    public function send(int $userId, string|Notification $type, ?array $data = null): NotificationEntity
     {
         $entity = new NotificationEntity();
         $entity->user_id = $userId;
-        $entity->type = $type;
-        $entity->data = json_encode($data, JSON_UNESCAPED_UNICODE);
+        if ($type instanceof Notification) {
+            $entity->type = get_class($type);
+            $entity->data = json_encode($type->toDatabase((object)['id' => $userId]), JSON_UNESCAPED_UNICODE);
+        } else {
+            $entity->type = $type;
+            $entity->data = json_encode($data ?? [], JSON_UNESCAPED_UNICODE);
+        }
         $entity->created_at = date('Y-m-d H:i:s');
         $this->em->save($entity);
 
         return $entity;
     }
+
 }
