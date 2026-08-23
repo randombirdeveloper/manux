@@ -40,9 +40,11 @@ foreach ($testFiles as $file) {
         $instance = new $className();
 
         // Run setUp if present
-        $setUp = $reflection->getMethod('setUp');
-        if ($setUp && $setUp->getDeclaringClass()->getName() === $className) {
-            $instance->setUp();
+        if ($reflection->hasMethod('setUp')) {
+            $setUp = $reflection->getMethod('setUp');
+            if ($setUp && $setUp->getDeclaringClass()->getName() === $className) {
+                $instance->setUp();
+            }
         }
 
         try {
