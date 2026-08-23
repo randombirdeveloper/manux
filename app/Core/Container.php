@@ -9,8 +9,28 @@ use Exception;
 
 class Container implements ContainerInterface
 {
+    private static ?Container $instance = null;
     private array $bindings = [];
     private array $instances = [];
+    private array $singletons = [];
+
+    public function __construct()
+    {
+        self::$instance = $this;
+    }
+
+    public static function getInstance(): Container
+    {
+        if (self::$instance === null) {
+            self::$instance = new Container();
+        }
+        return self::$instance;
+    }
+
+    public static function setInstance(?Container $container): void
+    {
+        self::$instance = $container;
+    }
 
     public function bind(string $abstract, mixed $concrete = null): void
     {
@@ -23,7 +43,12 @@ class Container implements ContainerInterface
     public function singleton(string $abstract, mixed $concrete = null): void
     {
         $this->bind($abstract, $concrete);
-        // Singleton resolution logic
+        $this->singletons[$abstract] = true;
+    }
+
+    public function instance(string $abstract, mixed $instance): void
+    {
+        $this->instances[$abstract] = $instance;
     }
 
     public function get(string $id): mixed
@@ -42,6 +67,10 @@ class Container implements ContainerInterface
             $object = $concrete($this);
         } else {
             $object = $this->build($concrete);
+        }
+
+        if (isset($this->singletons[$id])) {
+            $this->instances[$id] = $object;
         }
 
         return $object;

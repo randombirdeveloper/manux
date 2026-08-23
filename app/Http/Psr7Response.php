@@ -14,6 +14,15 @@ class Psr7Response implements ResponseInterface
     private array $headers = [];
     private string $content = '';
 
+    public function __construct(int $statusCode = 200, array $headers = [], string $content = '')
+    {
+        $this->statusCode = $statusCode;
+        foreach ($headers as $name => $value) {
+            $this->headers[strtolower($name)] = (array)$value;
+        }
+        $this->content = $content;
+    }
+
     public function getStatusCode(): int { return $this->statusCode; }
     public function withStatus(int $code, string $reasonPhrase = ''): self
     {

@@ -10,7 +10,7 @@ use Psr\Http\Message\StreamInterface;
 
 class Psr7Request implements ServerRequestInterface
 {
-    private string $method;
+    private string $method = 'GET';
     private array $headers = [];
     private array $queryParams = [];
     private array $parsedBody = [];
@@ -52,8 +52,10 @@ class Psr7Request implements ServerRequestInterface
     public function withUploadedFiles(array $uploadedFiles): self { return $this; }
     public function getParsedBody(): mixed { return $this->parsedBody; }
     public function withParsedBody($data): self { $this->parsedBody = (array)$data; return $this; }
-    public function getAttributes(): array { return []; }
-    public function getAttribute(string $name, $default = null): mixed { return $default; }
-    public function withAttribute(string $name, $value): self { return $this; }
-    public function withoutAttribute(string $name): self { return $this; }
+    private array $attributes = [];
+
+    public function getAttributes(): array { return $this->attributes; }
+    public function getAttribute(string $name, $default = null): mixed { return $this->attributes[$name] ?? $default; }
+    public function withAttribute(string $name, $value): self { $new = clone $this; $new->attributes[$name] = $value; return $new; }
+    public function withoutAttribute(string $name): self { $new = clone $this; unset($new->attributes[$name]); return $new; }
 }
