@@ -7,10 +7,12 @@ namespace App\Moderation;
 class ModerationEngine
 {
     private array $bannedKeywords;
+    private ProfanityFilter $profanityFilter;
 
-    public function __construct(array $bannedKeywords = ['spam', 'casino', 'phishing', 'viagra'])
+    public function __construct(array $bannedKeywords = ['spam', 'casino', 'phishing', 'viagra'], ?ProfanityFilter $profanityFilter = null)
     {
         $this->bannedKeywords = $bannedKeywords;
+        $this->profanityFilter = $profanityFilter ?? new ProfanityFilter();
     }
 
     public function inspectText(string $text): array
@@ -25,6 +27,11 @@ class ModerationEngine
             }
         }
 
+        if ($this->profanityFilter->containsProfanity($text)) {
+            $flagged = true;
+            $matches[] = 'profanity';
+        }
+
         return [
             'is_flagged' => $flagged,
             'matches' => array_unique($matches),
@@ -34,6 +41,7 @@ class ModerationEngine
 
     public function sanitizeText(string $text, string $replacement = '***'): string
     {
+        $text = $this->profanityFilter->filter($text, 'en', $replacement);
         foreach ($this->bannedKeywords as $word) {
             $text = preg_replace('/\b' . preg_quote($word, '/') . '\b/i', $replacement, $text);
         }
