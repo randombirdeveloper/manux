@@ -162,7 +162,7 @@ class MemoryPdo
                             if (str_starts_with($paramKey, '_')) {
                                 continue;
                             }
-                            if (array_key_exists($paramKey, $row) && (string)$row[$paramKey] !== (string)$val) {
+                            if (!array_key_exists($paramKey, $row) || (string)$row[$paramKey] !== (string)$val) {
                                 $match = false;
                                 break;
                             }
