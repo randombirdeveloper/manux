@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Search;
+
+use App\Database\EntityManager;
+
+class SearchManager
+{
+    private EntityManager $em;
+    private string $meiliHost;
+    private bool $fallbackToSql = true;
+
+    public function __construct(?EntityManager $em = null, string $meiliHost = 'http://meilisearch:7700')
+    {
+        $this->em = $em ?? new EntityManager();
+        $this->meiliHost = $meiliHost;
+    }
+
+    public function index(string $indexName, array $documents): bool
+    {
+        try {
+            $ch = curl_init("{$this->meiliHost}/indexes/{$indexName}/documents");
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_POST, true);
+            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($documents, JSON_UNESCAPED_UNICODE));
+            curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 2);
+
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            return $httpCode >= 200 && $httpCode < 300;
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    public function search(string $indexName, string $query, int $limit = 20): array
+    {
+        // Attempt Meilisearch search first
+        try {
+            $url = "{$this->meiliHost}/indexes/{$indexName}/search?q=" . urlencode($query) . "&limit={$limit}";
+            $ch = curl_init($url);
+            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ch, CURLOPT_TIMEOUT, 2);
+
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            curl_close($ch);
+
+            if ($httpCode === 200 && $response !== false) {
+                $data = json_decode((string)$response, true);
+                if (isset($data['hits'])) {
+                    return $data['hits'];
+                }
+            }
+        } catch (\Throwable $e) {
+            // Meilisearch offline -> Graceful Fallback to SQL LIKE / FULLTEXT
+        }
+
+        if ($this->fallbackToSql) {
+            return $this->searchSqlFallback($indexName, $query, $limit);
+        }
+
+        return [];
+    }
+
+    private function searchSqlFallback(string $indexName, string $query, int $limit): array
+    {
+        $pdo = $this->em->getConnection()->getPdo();
+        $table = $indexName;
+
+        if (!in_array($table, ['threads', 'posts', 'users', 'categories'], true)) {
+            $table = 'threads';
+        }
+
+        $sql = "SELECT * FROM {$table} WHERE title LIKE :q LIMIT {$limit}";
+        if ($table === 'posts') {
+            $sql = "SELECT * FROM {$table} WHERE content LIKE :q LIMIT {$limit}";
+        } elseif ($table === 'categories') {
+            $sql = "SELECT * FROM {$table} WHERE name LIKE :q OR description LIKE :q LIMIT {$limit}";
+        } elseif ($table === 'users') {
+            $sql = "SELECT * FROM {$table} WHERE username LIKE :q OR email LIKE :q LIMIT {$limit}";
+        }
+
+        try {
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute(['q' => "%{$query}%"]);
+            return $stmt->fetchAll();
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+}

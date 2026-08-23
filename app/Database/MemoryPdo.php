@@ -162,9 +162,27 @@ class MemoryPdo
                             if (str_starts_with($paramKey, '_')) {
                                 continue;
                             }
-                            if (!array_key_exists($paramKey, $row) || (string)$row[$paramKey] !== (string)$val) {
-                                $match = false;
-                                break;
+
+                            $cleanVal = trim((string)$val, '%');
+
+                            if (array_key_exists($paramKey, $row)) {
+                                if ((string)$row[$paramKey] !== (string)$val && !str_contains((string)$row[$paramKey], $cleanVal)) {
+                                    $match = false;
+                                    break;
+                                }
+                            } else {
+                                // Search across text/string fields in row for wildcard query
+                                $foundInAnyField = false;
+                                foreach ($row as $colVal) {
+                                    if (is_string($colVal) && str_contains(strtolower($colVal), strtolower($cleanVal))) {
+                                        $foundInAnyField = true;
+                                        break;
+                                    }
+                                }
+                                if (!$foundInAnyField) {
+                                    $match = false;
+                                    break;
+                                }
                             }
                         }
 
