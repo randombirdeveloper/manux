@@ -3,5 +3,9 @@
 declare(strict_types=1);
 
 return [
-    // Service Providers registered during framework boot
+    App\Providers\DatabaseServiceProvider::class,
+    App\Providers\QueueServiceProvider::class,
+    App\Providers\SearchServiceProvider::class,
+    App\Providers\BroadcastServiceProvider::class,
+    App\Providers\AuthServiceProvider::class,
 ];
