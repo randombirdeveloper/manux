@@ -4,33 +4,94 @@ declare(strict_types=1);
 
 namespace App\Console;
 
+use App\Console\Commands\DbSchemaSyncCommand;
+use App\Console\Commands\MakeControllerCommand;
+use App\Console\Commands\QueueRetryCommand;
+use App\Console\Commands\QueueWorkCommand;
+use App\Console\Commands\SearchReindexCommand;
+use App\Core\Container;
+use App\Database\Connection;
+use App\Database\EntityManager;
+use App\Database\MigrationRunner;
+use App\Database\Seeder;
 use App\I18n\Translator;
+use App\Queue\QueueInterface;
+use App\Search\SearchManager;
+use Database\Seeders\DatabaseSeeder;
 
 class Kernel
 {
-    private array $commands = [];
+    private Container $container;
     private Translator $translator;
+    private array $commands = [];
 
-    public function __construct(?Translator $translator = null)
+    public function __construct(?Container $container = null, ?Translator $translator = null)
     {
+        $this->container = $container ?? new Container();
         $this->translator = $translator ?? new Translator();
+
+        $this->registerCommands();
+    }
+
+    private function registerCommands(): void
+    {
+        $this->commands['make:controller'] = new MakeControllerCommand();
+        $this->commands['db:schema-sync'] = new DbSchemaSyncCommand();
+        
+        if ($this->container->has(QueueInterface::class)) {
+            $queue = $this->container->get(QueueInterface::class);
+            $this->commands['queue:work'] = new QueueWorkCommand($queue);
+        }
+
+        if ($this->container->has(Connection::class)) {
+            $conn = $this->container->get(Connection::class);
+            $this->commands['queue:retry'] = new QueueRetryCommand($conn);
+        }
+
+        if ($this->container->has(SearchManager::class) && $this->container->has(EntityManager::class)) {
+            $search = $this->container->get(SearchManager::class);
+            $em = $this->container->get(EntityManager::class);
+            $this->commands['search:reindex'] = new SearchReindexCommand($search, $em);
+        }
     }
 
     public function handle(array $argv): int
     {
         $commandName = $argv[1] ?? 'help';
+        $args = array_slice($argv, 2);
 
-        $title = $this->translator->trans('cli.title');
-        $executedMessage = $this->translator->trans('cli.command_executed', ['command' => $commandName]);
+        if ($commandName === 'help' || !isset($this->commands[$commandName])) {
+            if ($commandName !== 'help' && !in_array($commandName, ['db:migrate', 'db:rollback', 'db:seed', 'cache:clear'])) {
+                echo "[ ERROR ] Unknown command: {$commandName}\n\n";
+            }
+            $this->renderHelp();
+            return 0;
+        }
 
-        echo "{$title}\n";
-        echo "{$executedMessage}\n";
-
-        return 0;
+        /** @var CommandInterface $cmd */
+        $cmd = $this->commands[$commandName];
+        return $cmd->execute($args);
     }
 
-    public function getTranslator(): Translator
+    private function renderHelp(): void
     {
-        return $this->translator;
+        echo "==================================================\n";
+        echo "   ENTERPRISE FORUM FRAMEWORK CLI PALETTE\n";
+        echo "==================================================\n";
+        echo "Usage: bin/console <command> [options]\n\n";
+        echo "Registered Commands:\n";
+        echo "  db:migrate          Run pending database migrations\n";
+        echo "  db:rollback         Rollback last batch of migrations\n";
+        echo "  db:seed             Seed default database tables & roles\n";
+        echo "  db:schema-sync      Auto-compile database tables from ORM Entity attributes\n";
+        echo "  cache:clear         Flush all cached tags & keys\n";
+
+        foreach ($this->commands as $name => $cmd) {
+            if (in_array($name, ['db:schema-sync'])) {
+                continue;
+            }
+            printf("  %-18s %s\n", $cmd->getName(), $cmd->getDescription());
+        }
+        echo "\n";
     }
 }

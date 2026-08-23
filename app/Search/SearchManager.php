@@ -9,11 +9,13 @@ use App\Database\EntityManager;
 class SearchManager
 {
     private EntityManager $em;
+    private ?MeilisearchDriver $driver;
     private string $meiliHost;
     private bool $fallbackToSql = true;
 
-    public function __construct(?EntityManager $em = null, string $meiliHost = 'http://meilisearch:7700')
+    public function __construct(?MeilisearchDriver $driver = null, ?EntityManager $em = null, string $meiliHost = 'http://meilisearch:7700')
     {
+        $this->driver = $driver;
         $this->em = $em ?? new EntityManager();
         $this->meiliHost = $meiliHost;
     }
