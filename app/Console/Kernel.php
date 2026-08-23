@@ -6,18 +6,18 @@ namespace App\Console;
 
 use App\Console\Commands\DbSchemaSyncCommand;
 use App\Console\Commands\MakeControllerCommand;
+use App\Console\Commands\MakeEntityCommand;
+use App\Console\Commands\MakeMigrationCommand;
+use App\Console\Commands\PluginCommand;
 use App\Console\Commands\QueueRetryCommand;
 use App\Console\Commands\QueueWorkCommand;
 use App\Console\Commands\SearchReindexCommand;
 use App\Core\Container;
 use App\Database\Connection;
 use App\Database\EntityManager;
-use App\Database\MigrationRunner;
-use App\Database\Seeder;
 use App\I18n\Translator;
 use App\Queue\QueueInterface;
 use App\Search\SearchManager;
-use Database\Seeders\DatabaseSeeder;
 
 class Kernel
 {
@@ -41,6 +41,9 @@ class Kernel
     private function registerCommands(): void
     {
         $this->commands['make:controller'] = new MakeControllerCommand();
+        $this->commands['make:migration'] = new MakeMigrationCommand();
+        $this->commands['make:entity'] = new MakeEntityCommand();
+        $this->commands['plugin:manage'] = new PluginCommand();
         $this->commands['db:schema-sync'] = new DbSchemaSyncCommand();
         
         if ($this->container->has(QueueInterface::class)) {
