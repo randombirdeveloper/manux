@@ -30,16 +30,28 @@ class Pipeline implements RequestHandlerInterface
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
-        if (!isset($this->middlewares[$this->index])) {
+        return $this->handleAt($request, 0);
+    }
+
+    public function handleAt(ServerRequestInterface $request, int $index): ResponseInterface
+    {
+        if (!isset($this->middlewares[$index])) {
             if ($this->fallbackHandler !== null) {
                 return $this->fallbackHandler->handle($request);
             }
-            return new Psr7Response(404, ['Content-Type' => ['text/html']], __('error.not_found'));
+            return new Psr7Response(404, ['Content-Type' => 'text/html'], __('messages.error.not_found'));
         }
 
-        $middleware = $this->middlewares[$this->index];
-        $this->index++;
+        $middleware = $this->middlewares[$index];
+        
+        $next = new class($this, $index + 1) implements RequestHandlerInterface {
+            public function __construct(private Pipeline $pipeline, private int $nextIndex) {}
+            public function handle(ServerRequestInterface $req): ResponseInterface {
+                return $this->pipeline->handleAt($req, $this->nextIndex);
+            }
+        };
 
-        return $middleware->process($request, $this);
+        return $middleware->process($request, $next);
     }
+
 }
