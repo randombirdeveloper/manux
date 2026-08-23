@@ -67,8 +67,21 @@ class Kernel
 
     public function handle(array $argv): int
     {
-        $commandName = $argv[1] ?? 'help';
-        $args = array_slice($argv, 2);
+        $parsedArgs = [];
+        $commandName = null;
+
+        foreach (array_slice($argv, 1) as $arg) {
+            if (str_starts_with($arg, '--lang=')) {
+                $lang = substr($arg, 7);
+                $this->translator->setLocale($lang);
+            } elseif ($commandName === null && !str_starts_with($arg, '--')) {
+                $commandName = $arg;
+            } else {
+                $parsedArgs[] = $arg;
+            }
+        }
+
+        $commandName = $commandName ?? 'help';
 
         $title = $this->translator->trans('cli.title');
         $executedMessage = $this->translator->trans('cli.command_executed', ['command' => $commandName]);
@@ -86,8 +99,9 @@ class Kernel
 
         /** @var CommandInterface $cmd */
         $cmd = $this->commands[$commandName];
-        return $cmd->execute($args);
+        return $cmd->execute($parsedArgs);
     }
+
 
     private function renderHelp(): void
     {

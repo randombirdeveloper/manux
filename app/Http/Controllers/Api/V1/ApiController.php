@@ -17,18 +17,27 @@ abstract class ApiController
         ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
 
         $headers['Content-Type'] = 'application/json; charset=utf-8';
+        if (function_exists('app') && app()->has(\App\I18n\Translator::class)) {
+            $headers['Content-Language'] = app(\App\I18n\Translator::class)->getLocale();
+        }
+
         return new Psr7Response($statusCode, $headers, $payload);
     }
 
-    protected function jsonError(string $messageKey, int $statusCode = 400, array $errors = [], array $headers = []): Psr7Response
+    protected function jsonError(string $messageKey, int $statusCode = 400, array $replace = [], array $errors = [], array $headers = []): Psr7Response
     {
         $payload = json_encode([
             'success' => false,
-            'message' => __($messageKey),
+            'message' => __($messageKey, $replace),
             'errors' => $errors,
         ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
 
         $headers['Content-Type'] = 'application/json; charset=utf-8';
+        if (function_exists('app') && app()->has(\App\I18n\Translator::class)) {
+            $headers['Content-Language'] = app(\App\I18n\Translator::class)->getLocale();
+        }
+
         return new Psr7Response($statusCode, $headers, $payload);
     }
 }
+
