@@ -1,0 +1,16 @@
+version: '3.8'
+
+services:
+  test_app:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: dev
+    container_name: forum_test_app
+    environment:
+      - APP_ENV=testing
+      - DB_CONNECTION=sqlite
+      - DB_DATABASE=:memory:
+    volumes:
+      - .:/var/www/html
+    command: ["vendor/bin/phpunit"]

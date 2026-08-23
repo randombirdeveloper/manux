@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http;
+
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Message\UriInterface;
+use Psr\Http\Message\StreamInterface;
+
+class Psr7Request implements ServerRequestInterface
+{
+    private string $method;
+    private array $headers = [];
+    private array $queryParams = [];
+    private array $parsedBody = [];
+    private array $serverParams = [];
+
+    public static function fromGlobals(): self
+    {
+        $instance = new self();
+        $instance->method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        $instance->queryParams = $_GET;
+        $instance->parsedBody = $_POST;
+        $instance->serverParams = $_SERVER;
+        return $instance;
+    }
+
+    public function getProtocolVersion(): string { return '1.1'; }
+    public function withProtocolVersion(string $version): self { return $this; }
+    public function getHeaders(): array { return $this->headers; }
+    public function hasHeader(string $name): bool { return isset($this->headers[strtolower($name)]); }
+    public function getHeader(string $name): array { return $this->headers[strtolower($name)] ?? []; }
+    public function getHeaderLine(string $name): string { return implode(', ', $this->getHeader($name)); }
+    public function withHeader(string $name, $value): self { $this->headers[strtolower($name)] = (array)$value; return $this; }
+    public function withAddedHeader(string $name, $value): self { return $this; }
+    public function withoutHeader(string $name): self { unset($this->headers[strtolower($name)]); return $this; }
+    public function getBody(): StreamInterface { throw new \BadMethodCallException(); }
+    public function withBody(StreamInterface $body): self { return $this; }
+    public function getRequestTarget(): string { return '/'; }
+    public function withRequestTarget(string $requestTarget): self { return $this; }
+    public function getMethod(): string { return $this->method; }
+    public function withMethod(string $method): self { $this->method = $method; return $this; }
+    public function getUri(): UriInterface { throw new \BadMethodCallException(); }
+    public function withUri(UriInterface $uri, bool $preserveHost = false): self { return $this; }
+    public function getServerParams(): array { return $this->serverParams; }
+    public function getCookieParams(): array { return $_COOKIE; }
+    public function withCookieParams(array $cookies): self { return $this; }
+    public function getQueryParams(): array { return $this->queryParams; }
+    public function withQueryParams(array $query): self { $this->queryParams = $query; return $this; }
+    public function getUploadedFiles(): array { return []; }
+    public function withUploadedFiles(array $uploadedFiles): self { return $this; }
+    public function getParsedBody(): mixed { return $this->parsedBody; }
+    public function withParsedBody($data): self { $this->parsedBody = (array)$data; return $this; }
+    public function getAttributes(): array { return []; }
+    public function getAttribute(string $name, $default = null): mixed { return $default; }
+    public function withAttribute(string $name, $value): self { return $this; }
+    public function withoutAttribute(string $name): self { return $this; }
+}
