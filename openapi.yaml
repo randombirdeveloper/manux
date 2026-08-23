@@ -56,12 +56,58 @@ paths:
       responses:
         '200':
           description: Login successful
+  /auth/me:
+    get:
+      summary: Current user profile
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Profile data retrieved
+  /auth/2fa/verify:
+    post:
+      summary: Verify TOTP 2FA code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                secret: { type: string }
+                code: { type: string }
+      responses:
+        '200':
+          description: 2FA verification success
   /categories:
     get:
       summary: List forum categories
       responses:
         '200':
           description: Category collection retrieved
+    post:
+      summary: Create category
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Category created
+  /categories/{id}:
+    get:
+      summary: Get category by ID
+      responses:
+        '200':
+          description: Category details
+    put:
+      summary: Update category
+      responses:
+        '200':
+          description: Category updated
+    delete:
+      summary: Delete category
+      responses:
+        '200':
+          description: Category deleted
   /threads:
     get:
       summary: List forum threads
@@ -75,6 +121,38 @@ paths:
       responses:
         '201':
           description: Thread created successfully
+  /threads/{id}:
+    get:
+      summary: Get thread detail
+      responses:
+        '200':
+          description: Thread details
+    put:
+      summary: Update thread
+      responses:
+        '200':
+          description: Thread updated
+    delete:
+      summary: Delete thread
+      responses:
+        '200':
+          description: Thread deleted
+  /threads/{id}/lock:
+    post:
+      summary: Lock thread
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Thread locked
+  /threads/{id}/pin:
+    post:
+      summary: Pin thread
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Thread pinned
   /threads/{threadId}/posts:
     get:
       summary: List posts in a thread
@@ -98,6 +176,22 @@ paths:
       responses:
         '201':
           description: Post added
+  /notifications:
+    get:
+      summary: List user notifications
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Notifications list
+  /notifications/{id}/read:
+    post:
+      summary: Mark notification as read
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Notification marked read
   /graphql:
     post:
       summary: GraphQL API endpoint

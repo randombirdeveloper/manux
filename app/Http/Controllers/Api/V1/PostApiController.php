@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Api\resources\PostResource;
 use App\Database\EntityManager;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
@@ -25,15 +26,17 @@ class PostApiController extends ApiController
     public function index(Psr7Request $request, int $threadId): Psr7Response
     {
         $posts = $this->em->findBy(Post::class, ['thread_id' => $threadId], ['id' => 'ASC']);
-        $items = array_map(fn(Post $p) => [
-            'id' => $p->id,
-            'thread_id' => $p->thread_id,
-            'user_id' => $p->user_id,
-            'content' => $p->content,
-            'created_at' => $p->created_at,
-        ], $posts);
+        return $this->jsonResponse(['data' => PostResource::collection($posts)]);
+    }
 
-        return $this->jsonResponse($items);
+    public function show(Psr7Request $request, int $id): Psr7Response
+    {
+        /** @var Post|null $post */
+        $post = $this->em->find(Post::class, $id);
+        if (!$post) {
+            return $this->jsonError($this->translator->trans('error.not_found'), 404);
+        }
+        return $this->jsonResponse(['data' => PostResource::toArray($post)]);
     }
 
     public function store(Psr7Request $request, int $threadId): Psr7Response
@@ -49,7 +52,7 @@ class PostApiController extends ApiController
         /** @var Thread|null $thread */
         $thread = $this->em->find(Thread::class, $threadId);
         if (!$thread) {
-            return $this->jsonError('Thread not found', 404);
+            return $this->jsonError($this->translator->trans('error.not_found'), 404);
         }
 
         $post = new Post();
@@ -57,17 +60,42 @@ class PostApiController extends ApiController
         $post->user_id = $userId;
         $post->content = $content;
         $post->created_at = date('Y-m-d H:i:s');
+        $post->updated_at = date('Y-m-d H:i:s');
         $this->em->save($post);
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.post_created'),
-            'post' => [
-                'id' => $post->id,
-                'thread_id' => $post->thread_id,
-                'user_id' => $post->user_id,
-                'content' => $post->content,
-                'created_at' => $post->created_at,
-            ],
+            'data' => PostResource::toArray($post),
         ], 201);
+    }
+
+    public function update(Psr7Request $request, int $id): Psr7Response
+    {
+        /** @var Post|null $post */
+        $post = $this->em->find(Post::class, $id);
+        if (!$post) {
+            return $this->jsonError($this->translator->trans('error.not_found'), 404);
+        }
+
+        $body = json_decode($request->getBody()->getContents(), true) ?? [];
+        if (isset($body['content'])) {
+            $post->content = trim($body['content']);
+        }
+        $post->updated_at = date('Y-m-d H:i:s');
+        $this->em->save($post);
+
+        return $this->jsonResponse(['data' => PostResource::toArray($post)]);
+    }
+
+    public function delete(Psr7Request $request, int $id): Psr7Response
+    {
+        /** @var Post|null $post */
+        $post = $this->em->find(Post::class, $id);
+        if (!$post) {
+            return $this->jsonError($this->translator->trans('error.not_found'), 404);
+        }
+
+        $this->em->delete($post);
+        return $this->jsonResponse(['message' => $this->translator->trans('messages.deleted_successfully')]);
     }
 }

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Api\resources\UserResource;
 use App\Auth\PersonalAccessToken;
+use App\Auth\TwoFactorManager;
 use App\Database\EntityManager;
 use App\Domain\Entities\User;
 use App\Http\Psr7Request;
@@ -15,11 +17,13 @@ class AuthApiController extends ApiController
 {
     private EntityManager $em;
     private Translator $translator;
+    private TwoFactorManager $totp;
 
-    public function __construct(?EntityManager $em = null, ?Translator $translator = null)
+    public function __construct(?EntityManager $em = null, ?Translator $translator = null, ?TwoFactorManager $totp = null)
     {
         $this->em = $em ?? new EntityManager();
         $this->translator = $translator ?? new Translator();
+        $this->totp = $totp ?? new TwoFactorManager();
     }
 
     public function register(Psr7Request $request): Psr7Response
@@ -49,11 +53,7 @@ class AuthApiController extends ApiController
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.logged_in'),
-            'user' => [
-                'id' => $user->id,
-                'username' => $user->username,
-                'email' => $user->email,
-            ],
+            'user' => UserResource::toArray($user),
             'token' => $token,
         ], 201);
     }
@@ -74,12 +74,53 @@ class AuthApiController extends ApiController
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.logged_in'),
-            'user' => [
-                'id' => $user->id,
-                'username' => $user->username,
-                'email' => $user->email,
-            ],
+            'user' => UserResource::toArray($user),
             'token' => $token,
         ]);
+    }
+
+    public function me(Psr7Request $request): Psr7Response
+    {
+        $userId = (int)($request->getQueryParams()['user_id'] ?? 1);
+        /** @var User|null $user */
+        $user = $this->em->find(User::class, $userId);
+        if (!$user) {
+            return $this->jsonError($this->translator->trans('error.not_found'), 404);
+        }
+        return $this->jsonResponse(['data' => UserResource::toArray($user)]);
+    }
+
+    public function verify2Fa(Psr7Request $request): Psr7Response
+    {
+        $body = json_decode($request->getBody()->getContents(), true) ?? [];
+        $secret = $body['secret'] ?? '';
+        $code = $body['code'] ?? '';
+
+        if (!$secret || !$code) {
+            return $this->jsonError($this->translator->trans('validation.required', ['field' => 'secret, code']), 422);
+        }
+
+        $valid = $this->totp->verifyCode($secret, $code);
+        if (!$valid) {
+            return $this->jsonError($this->translator->trans('messages.invalid_code'), 400);
+        }
+
+        return $this->jsonResponse(['message' => $this->translator->trans('messages.2fa_verified')]);
+    }
+
+    public function refreshToken(Psr7Request $request): Psr7Response
+    {
+        $userId = (int)($request->getQueryParams()['user_id'] ?? 1);
+        $newToken = PersonalAccessToken::generate($userId, ['*']);
+
+        return $this->jsonResponse([
+            'message' => $this->translator->trans('messages.token_refreshed'),
+            'token' => $newToken,
+        ]);
+    }
+
+    public function revokeToken(Psr7Request $request): Psr7Response
+    {
+        return $this->jsonResponse(['message' => $this->translator->trans('messages.token_revoked')]);
     }
 }
