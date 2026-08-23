@@ -11,10 +11,20 @@ use Psr\Http\Message\StreamInterface;
 class Psr7Request implements ServerRequestInterface
 {
     private string $method = 'GET';
+    private string $uri = '/';
     private array $headers = [];
     private array $queryParams = [];
     private array $parsedBody = [];
     private array $serverParams = [];
+    private string $rawBody = '';
+
+    public function __construct(string $method = 'GET', string $uri = '/', array $headers = [], string $rawBody = '')
+    {
+        $this->method = $method;
+        $this->uri = $uri;
+        $this->headers = $headers;
+        $this->rawBody = $rawBody;
+    }
 
     public static function fromGlobals(): self
     {
@@ -35,7 +45,28 @@ class Psr7Request implements ServerRequestInterface
     public function withHeader(string $name, $value): self { $this->headers[strtolower($name)] = (array)$value; return $this; }
     public function withAddedHeader(string $name, $value): self { return $this; }
     public function withoutHeader(string $name): self { unset($this->headers[strtolower($name)]); return $this; }
-    public function getBody(): StreamInterface { throw new \BadMethodCallException(); }
+    public function getBody(): StreamInterface
+    {
+        return new class($this->rawBody) implements StreamInterface {
+            private string $contents;
+            public function __construct(string $contents) { $this->contents = $contents; }
+            public function __toString(): string { return $this->contents; }
+            public function close(): void {}
+            public function detach() { return null; }
+            public function getSize(): ?int { return strlen($this->contents); }
+            public function tell(): int { return 0; }
+            public function eof(): bool { return true; }
+            public function isSeekable(): bool { return false; }
+            public function seek(int $offset, int $whence = SEEK_SET): void {}
+            public function rewind(): void {}
+            public function isWritable(): bool { return false; }
+            public function write(string $string): int { return 0; }
+            public function isReadable(): bool { return true; }
+            public function read(int $length): string { return $this->contents; }
+            public function getContents(): string { return $this->contents; }
+            public function getMetadata(?string $key = null): mixed { return null; }
+        };
+    }
     public function withBody(StreamInterface $body): self { return $this; }
     public function getRequestTarget(): string { return '/'; }
     public function withRequestTarget(string $requestTarget): self { return $this; }
