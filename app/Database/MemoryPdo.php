@@ -129,8 +129,8 @@ class MemoryPdo
             };
         }
 
-        // 3. SELECT * FROM table
-        if (preg_match('/SELECT (?:MAX\(batch\)|migration|\*) FROM ([a-zA-Z0-9_]+)/i', $statement, $m)) {
+        // 3. SELECT * / COUNT(*) / MAX(...) FROM table
+        if (preg_match('/SELECT (?:MAX\(batch\)|COUNT\(\*\)|migration|\*|[a-zA-Z0-9_,\s]+) FROM ([a-zA-Z0-9_]+)/i', $statement, $m)) {
             $tableName = $m[1];
 
             return new class($this, $tableName, $statement) extends MemoryPdoStatement {
@@ -181,6 +181,10 @@ class MemoryPdo
                             }
                         }
                         $filtered = [['MAX(batch)' => $maxBatch]];
+                    }
+
+                    if (str_contains($this->sql, 'COUNT(*)')) {
+                        $filtered = [['COUNT(*)' => count($filtered)]];
                     }
 
                     $ref = new \ReflectionClass(MemoryPdoStatement::class);
