@@ -3,10 +3,61 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/../app/helpers.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use App\Console\Kernel;
+use App\Console\Commands\DbSchemaSyncCommand;
+use App\Database\Connection;
+use App\Database\MigrationRunner;
+use App\Database\Seeder;
+use Database\Seeders\DatabaseSeeder;
 
-$kernel = new Kernel();
-$exitCode = $kernel->handle($argv);
-exit($exitCode);
+$command = $argv[1] ?? 'help';
+
+switch ($command) {
+    case 'db:migrate':
+        $connection = new Connection();
+        $runner = new MigrationRunner($connection);
+        $executed = $runner->runUp();
+        echo "[ OK ] Applied " . count($executed) . " migrations successfully.\n";
+        exit(0);
+
+    case 'db:rollback':
+        $connection = new Connection();
+        $runner = new MigrationRunner($connection);
+        $rolledBack = $runner->runDown();
+        echo "[ OK ] Rolled back " . count($rolledBack) . " migrations successfully.\n";
+        exit(0);
+
+    case 'db:seed':
+        $connection = new Connection();
+        $em = new \App\Database\EntityManager($connection);
+        $seeder = new DatabaseSeeder();
+        $seeder->run($em);
+        echo "[ OK ] Database seeded successfully.\n";
+        exit(0);
+
+    case 'db:schema-sync':
+        $cmd = new DbSchemaSyncCommand();
+        exit($cmd->handle(array_slice($argv, 2)));
+
+    case 'cache:clear':
+        $cache = new \App\Cache\Cache();
+        $cache->clear();
+        echo "[ OK ] Cache storage flushed successfully.\n";
+        exit(0);
+
+    case 'help':
+    default:
+        echo "==================================================\n";
+        echo "   ENTERPRISE FORUM FRAMEWORK CLI PALETTE\n";
+        echo "==================================================\n";
+        echo "Usage: bin/console <command>\n\n";
+        echo "Commands:\n";
+        echo "  db:migrate      Run pending database migrations\n";
+        echo "  db:rollback     Rollback last batch of migrations\n";
+        echo "  db:seed         Seed default database tables & roles\n";
+        echo "  db:schema-sync  Auto-compile database tables from ORM Entity attributes\n";
+        echo "  cache:clear     Flush all cached tags & keys\n";
+        exit(0);
+}
