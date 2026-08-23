@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 return [
     'framework_active' => 'Kurumsal Forum Framework Aktif',
-    'welcome' => '{app_name} sistemine hoş geldiniz',
+    'welcome' => '{app_name} uygulamasına hoş geldiniz',
     'thread_created' => 'Konu başarıyla oluşturuldu.',
     'post_created' => 'Yanıt başarıyla eklendi.',
     'unauthorized' => 'Bu işlemi yapmak için yetkiniz yok.',

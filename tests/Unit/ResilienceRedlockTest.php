@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Resilience\Redlock;
+
+final class ResilienceRedlockTest
+{
+    public function testRedlockAcquiresAndReleasesLock(): void
+    {
+        $redlock = new Redlock();
+        $resource = 'thread_like_101_user_5';
+
+        $token = $redlock->lock($resource, 5000);
+        assert($token !== null, 'Should acquire lock on free resource');
+
+        $secondToken = $redlock->lock($resource, 5000);
+        assert($secondToken === null, 'Should fail to acquire lock on already locked resource');
+
+        $released = $redlock->unlock($resource, $token);
+        assert($released === true, 'Should successfully release lock with valid token');
+
+        $reAcquired = $redlock->lock($resource, 5000);
+        assert($reAcquired !== null, 'Should acquire lock again after previous release');
+    }
+}

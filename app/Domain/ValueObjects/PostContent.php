@@ -26,7 +26,9 @@ final class PostContent
         }
 
         $this->raw = $trimmed;
-        $this->sanitized = (new XssFilter())->clean($trimmed);
+        /** @var string $sanitized */
+        $sanitized = XssFilter::sanitize($trimmed);
+        $this->sanitized = $sanitized;
     }
 
     public function getRaw(): string

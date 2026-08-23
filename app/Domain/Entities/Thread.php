@@ -55,4 +55,26 @@ class Thread
         $this->created_at = date('Y-m-d H:i:s');
         $this->updated_at = date('Y-m-d H:i:s');
     }
+
+    public function getIsLocked(): bool
+    {
+        return $this->is_locked;
+    }
+
+    public function setIsLocked(bool $is_locked): self
+    {
+        $this->is_locked = $is_locked;
+        return $this;
+    }
+
+    public function getDeletedAt(): ?string
+    {
+        return $this->deleted_at;
+    }
+
+    public function setDeletedAt(?string $deleted_at): self
+    {
+        $this->deleted_at = $deleted_at;
+        return $this;
+    }
 }
