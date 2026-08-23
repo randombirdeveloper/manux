@@ -42,4 +42,26 @@ class Post
         $this->created_at = date('Y-m-d H:i:s');
         $this->updated_at = date('Y-m-d H:i:s');
     }
+
+    public function getContent(): string
+    {
+        return $this->content;
+    }
+
+    public function setContent(string $content): self
+    {
+        $this->content = $content;
+        return $this;
+    }
+
+    public function getIsSolution(): bool
+    {
+        return $this->is_solution;
+    }
+
+    public function setIsSolution(bool $is_solution): self
+    {
+        $this->is_solution = $is_solution;
+        return $this;
+    }
 }
