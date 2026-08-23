@@ -12,13 +12,19 @@ class Connection
     private mixed $pdo = null;
     private array $config;
 
-    public function __construct(array $config = [])
+    public function __construct(array|MemoryPdo|PDO $config = [])
     {
-        $this->config = $config ?: [
-            'driver' => 'sqlite',
-            'database' => __DIR__ . '/../../storage/database.sqlite',
-        ];
+        if ($config instanceof PDO || $config instanceof MemoryPdo) {
+            $this->pdo = $config;
+            $this->config = ['driver' => 'memory'];
+        } else {
+            $this->config = $config ?: [
+                'driver' => 'sqlite',
+                'database' => __DIR__ . '/../../storage/database.sqlite',
+            ];
+        }
     }
+
 
     public function getPdo(): PDO|MemoryPdo
     {

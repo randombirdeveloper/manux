@@ -25,13 +25,14 @@ jobs:
         run: composer install --prefer-dist --no-progress --no-interaction
 
       - name: Check Code Style (PHP-CS-Fixer)
-        run: vendor/bin/php-cs-fixer check --dry-run --diff || true
+        run: vendor/bin/php-cs-fixer check --dry-run --diff
 
       - name: Static Analysis (PHPStan)
-        run: vendor/bin/phpstan analyse --level=8 app || true
+        run: vendor/bin/phpstan analyse --level=8 app
 
-      - name: Run Tests (PHPUnit)
-        run: vendor/bin/phpunit || true
+      - name: Run Enterprise Test Suite
+        run: php tests/runner.php
 
       - name: Build Docker Image Test
         run: docker build -f docker/php/Dockerfile --target prod -t forum-app:latest .
+
