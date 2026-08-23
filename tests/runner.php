@@ -9,7 +9,11 @@ echo "\n==================================================\n";
 echo "   ENTERPRISE FRAMEWORK TEST RUNNER\n";
 echo "==================================================\n\n";
 
-$testFiles = glob(__DIR__ . '/Unit/*Test.php');
+$testFiles = array_merge(
+    glob(__DIR__ . '/Unit/*Test.php') ?: [],
+    glob(__DIR__ . '/Feature/*Test.php') ?: [],
+    glob(__DIR__ . '/Integration/*Test.php') ?: []
+);
 
 $totalTests = 0;
 $totalAssertions = 0;
@@ -20,7 +24,8 @@ $failures = [];
 foreach ($testFiles as $file) {
     require_once $file;
 
-    $className = 'Tests\\Unit\\' . basename($file, '.php');
+    $subDir = basename(dirname($file));
+    $className = "Tests\\{$subDir}\\" . basename($file, '.php');
 
     if (!class_exists($className)) {
         continue;

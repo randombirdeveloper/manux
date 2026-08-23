@@ -20,6 +20,21 @@ services:
       redis:
         condition: service_healthy
 
+  queue_worker:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile
+      target: dev
+    container_name: forum_queue_worker
+    restart: unless-stopped
+    command: ["php", "bin/console", "queue:work"]
+    volumes:
+      - .:/var/www/html
+    networks:
+      - forum_network
+    depends_on:
+      - app
+
   web:
     image: nginx:alpine
     container_name: forum_web
@@ -90,6 +105,35 @@ services:
       timeout: 5s
       retries: 5
 
+  minio:
+    image: minio/minio:latest
+    container_name: forum_minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minio_root
+      MINIO_ROOT_PASSWORD: minio_secret
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - forum_network
+
+  mercure:
+    image: dunglas/mercure
+    container_name: forum_mercure
+    restart: unless-stopped
+    environment:
+      SERVER_NAME: ':80'
+      MERCURE_PUBLISHER_JWT_KEY: '!ChangeThisMercureHubJWTSecretKey!'
+      MERCURE_SUBSCRIBER_JWT_KEY: '!ChangeThisMercureHubJWTSecretKey!'
+    ports:
+      - "3000:80"
+    networks:
+      - forum_network
+
   mailpit:
     image: axllent/mailpit
     container_name: forum_mailpit
@@ -108,3 +152,4 @@ volumes:
   mariadb_data:
   redis_data:
   meili_data:
+  minio_data:

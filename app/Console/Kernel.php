@@ -25,10 +25,15 @@ class Kernel
     private Translator $translator;
     private array $commands = [];
 
-    public function __construct(?Container $container = null, ?Translator $translator = null)
+    public function __construct(Container|Translator|null $container = null, ?Translator $translator = null)
     {
-        $this->container = $container ?? new Container();
-        $this->translator = $translator ?? new Translator();
+        if ($container instanceof Translator) {
+            $this->translator = $container;
+            $this->container = new Container();
+        } else {
+            $this->container = $container ?? new Container();
+            $this->translator = $translator ?? new Translator();
+        }
 
         $this->registerCommands();
     }
@@ -60,7 +65,13 @@ class Kernel
         $commandName = $argv[1] ?? 'help';
         $args = array_slice($argv, 2);
 
-        if ($commandName === 'help' || !isset($this->commands[$commandName])) {
+        $title = $this->translator->trans('cli.title');
+        $executedMessage = $this->translator->trans('cli.command_executed', ['command' => $commandName]);
+
+        echo "{$title}\n";
+        echo "{$executedMessage}\n\n";
+
+        if (!isset($this->commands[$commandName])) {
             if ($commandName !== 'help' && !in_array($commandName, ['db:migrate', 'db:rollback', 'db:seed', 'cache:clear'])) {
                 echo "[ ERROR ] Unknown command: {$commandName}\n\n";
             }

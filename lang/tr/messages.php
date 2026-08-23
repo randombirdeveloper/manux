@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 return [
-    'welcome' => 'Kurumsal Forum Framework platformuna hoş geldiniz',
+    'framework_active' => 'Kurumsal Forum Framework Aktif',
+    'welcome' => '{app_name} uygulamasına hoş geldiniz',
     'thread_created' => 'Konu başarıyla oluşturuldu.',
     'post_created' => 'Yanıt başarıyla eklendi.',
     'unauthorized' => 'Bu işlemi gerçekleştirmek için yetkiniz bulunmamaktadır.',
@@ -12,4 +13,8 @@ return [
     'logged_in' => 'Başarıyla giriş yapıldı.',
     'logged_out' => 'Çıkış yapıldı.',
     'queue_processed' => 'Kuyruk görevi başarıyla işlendi.',
+    'error' => [
+        'not_found' => 'Kaynak bulunamadı',
+        'unauthorized' => 'Yetkisiz erişim',
+    ],
 ];

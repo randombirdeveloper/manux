@@ -22,7 +22,9 @@ class Psr7Request implements ServerRequestInterface
     {
         $this->method = $method;
         $this->uri = $uri;
-        $this->headers = $headers;
+        foreach ($headers as $k => $v) {
+            $this->headers[strtolower((string)$k)] = (array)$v;
+        }
         $this->rawBody = $rawBody;
     }
 
@@ -72,7 +74,7 @@ class Psr7Request implements ServerRequestInterface
     public function withRequestTarget(string $requestTarget): self { return $this; }
     public function getMethod(): string { return $this->method; }
     public function withMethod(string $method): self { $this->method = $method; return $this; }
-    public function getUri(): UriInterface { throw new \BadMethodCallException(); }
+    public function getUri(): UriInterface { return new Psr7Uri($this->uri); }
     public function withUri(UriInterface $uri, bool $preserveHost = false): self { return $this; }
     public function getServerParams(): array { return $this->serverParams; }
     public function getCookieParams(): array { return $_COOKIE; }

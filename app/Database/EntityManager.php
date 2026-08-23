@@ -100,6 +100,11 @@ class EntityManager
         return $results[0] ?? null;
     }
 
+    public function findAll(string $entityClass): array
+    {
+        return $this->findBy($entityClass, []);
+    }
+
     public function findBy(string $entityClass, array $criteria = [], array $orderBy = [], ?int $limit = null): array
     {
         $ref = new ReflectionClass($entityClass);

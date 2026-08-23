@@ -13,11 +13,33 @@ class SearchManager
     private string $meiliHost;
     private bool $fallbackToSql = true;
 
-    public function __construct(?MeilisearchDriver $driver = null, ?EntityManager $em = null, string $meiliHost = 'http://meilisearch:7700')
-    {
-        $this->driver = $driver;
-        $this->em = $em ?? new EntityManager();
-        $this->meiliHost = $meiliHost;
+    public function __construct(
+        MeilisearchDriver|EntityManager|null $driver = null,
+        EntityManager|string|null $em = null,
+        string $meiliHost = 'http://meilisearch:7700'
+    ) {
+        if ($driver instanceof EntityManager) {
+            $this->em = $driver;
+            $this->driver = null;
+            if (is_string($em)) {
+                $this->meiliHost = $em;
+            } else {
+                $this->meiliHost = $meiliHost;
+            }
+        } else {
+            $this->driver = $driver;
+            if ($em instanceof EntityManager) {
+                $this->em = $em;
+                $this->meiliHost = $meiliHost;
+            } else {
+                $this->em = new EntityManager();
+                if (is_string($em)) {
+                    $this->meiliHost = $em;
+                } else {
+                    $this->meiliHost = $meiliHost;
+                }
+            }
+        }
     }
 
     public function index(string $indexName, array $documents): bool
