@@ -9,7 +9,7 @@ use App\Core\Container;
 class QueryBus
 {
     private Container $container;
-    /** @var array<string, string|callable> */
+    /** @var array<string, string|callable|object> */
     private array $handlers = [];
 
     public function __construct(?Container $container = null)
@@ -17,7 +17,7 @@ class QueryBus
         $this->container = $container ?? Container::getInstance();
     }
 
-    public function register(string $queryClass, string|callable $handler): void
+    public function register(string $queryClass, string|callable|object $handler): void
     {
         $this->handlers[$queryClass] = $handler;
     }
@@ -36,12 +36,16 @@ class QueryBus
 
         $handler = $this->handlers[$queryClass];
 
+        if (is_object($handler) && method_exists($handler, 'handle')) {
+            return $handler->handle($query);
+        }
+
         if (is_callable($handler)) {
             return call_user_func($handler, $query);
         }
 
         /** @var QueryHandlerInterface $handlerInstance */
-        $handlerInstance = $this->container->get($handler);
+        $handlerInstance = $this->container->get((string)$handler);
         return $handlerInstance->handle($query);
     }
 }

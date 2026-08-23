@@ -16,10 +16,10 @@ class ThreadResource
             'attributes' => [
                 'title' => $thread->title,
                 'slug' => $thread->slug,
-                'content' => $thread->content,
+                'content' => property_exists($thread, 'content') ? $thread->content : '',
                 'views' => $thread->views,
-                'is_sticky' => $thread->is_sticky,
-                'is_locked' => $thread->is_locked,
+                'is_pinned' => $thread->is_pinned ?? false,
+                'is_locked' => $thread->is_locked ?? false,
                 'created_at' => $thread->created_at,
                 'updated_at' => $thread->updated_at,
             ],

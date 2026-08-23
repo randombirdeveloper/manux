@@ -49,6 +49,18 @@ class EntityManager
         $this->pendingDeletes[] = $entity;
     }
 
+    public function save(object $entity): void
+    {
+        $this->persist($entity);
+        $this->flush();
+    }
+
+    public function delete(object $entity): void
+    {
+        $this->remove($entity);
+        $this->flush();
+    }
+
     public function flush(): void
     {
         $pdo = $this->connection->getPdo();
