@@ -13,6 +13,7 @@ class Logger extends AbstractLogger
 {
     /** @var HandlerInterface[] */
     private array $handlers = [];
+    private array $globalContext = [];
 
     public function __construct(array $handlers = [])
     {
@@ -28,11 +29,25 @@ class Logger extends AbstractLogger
         $this->handlers[] = $handler;
     }
 
+    public function withContext(array $context): self
+    {
+        $new = clone $this;
+        $new->globalContext = array_merge($this->globalContext, $context);
+        return $new;
+    }
+
+    public function setCorrelationId(string $requestId): void
+    {
+        $this->globalContext['request_id'] = $requestId;
+    }
+
     public function log($level, \Stringable|string $message, array $context = []): void
     {
         $msg = (string)$message;
+        $mergedContext = array_merge($this->globalContext, $context);
         foreach ($this->handlers as $handler) {
-            $handler->handle((string)$level, $msg, $context);
+            $handler->handle((string)$level, $msg, $mergedContext);
         }
     }
 }
+
