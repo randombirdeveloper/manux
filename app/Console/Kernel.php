@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console;
 
+use App\Console\Commands\BackupCommand;
 use App\Console\Commands\DbSchemaSyncCommand;
 use App\Console\Commands\MakeControllerCommand;
 use App\Console\Commands\MakeEntityCommand;
@@ -45,7 +46,8 @@ class Kernel
         $this->commands['make:entity'] = new MakeEntityCommand();
         $this->commands['plugin:manage'] = new PluginCommand();
         $this->commands['db:schema-sync'] = new DbSchemaSyncCommand();
-        
+        $this->commands['backup:run'] = new BackupCommand();
+
         if ($this->container->has(QueueInterface::class)) {
             $queue = $this->container->get(QueueInterface::class);
             $this->commands['queue:work'] = new QueueWorkCommand($queue);
