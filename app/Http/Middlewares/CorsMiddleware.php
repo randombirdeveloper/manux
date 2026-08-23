@@ -28,7 +28,9 @@ class CorsMiddleware implements MiddlewareInterface
         return $response
             ->withHeader('Access-Control-Allow-Origin', '*')
             ->withHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS')
-            ->withHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, X-Request-ID, X-CSRF-Token')
+            ->withHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, X-Request-ID, X-CSRF-Token, X-App-Locale, Idempotency-Key')
+            ->withHeader('Access-Control-Expose-Headers', 'Content-Language, X-Request-ID, X-Cache-Hit')
             ->withHeader('Access-Control-Max-Age', '86400');
     }
+
 }
