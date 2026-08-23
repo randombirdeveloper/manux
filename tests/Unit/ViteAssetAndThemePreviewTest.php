@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\View\ThemeManager;
+
+class ViteAssetAndThemePreviewTest
+{
+    public function testThemePreviewMode(): void
+    {
+        $tm = new ThemeManager('default');
+        assert($tm->getActiveTheme() === 'default', 'Active theme should be default');
+
+        $tm->setPreviewTheme('dark_mode');
+        assert($tm->getActiveTheme() === 'dark_mode', 'Preview theme should override active theme');
+
+        $tm->setPreviewTheme(null);
+        assert($tm->getActiveTheme() === 'default', 'Clearing preview theme reverts back to active theme');
+    }
+
+    public function testViteAssetResolution(): void
+    {
+        $tm = new ThemeManager('default');
+
+        $devAsset = $tm->themeAsset('assets/js/main.js', true);
+        assert(str_contains($devAsset, 'http://localhost:5173'), 'Dev asset should point to Vite dev server');
+
+        $prodAsset = $tm->themeAsset('assets/js/main.js', false);
+        assert(str_contains($prodAsset, '/themes/default/assets/js/main.js'), 'Prod asset without manifest should return asset path');
+    }
+}

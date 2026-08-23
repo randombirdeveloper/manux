@@ -55,13 +55,20 @@ class ThemeManager
         return __DIR__ . "/templates/{$template}.php";
     }
 
-    public function themeAsset(string $path): string
+    public function themeAsset(string $path, bool $isDev = false): string
     {
         $current = $this->getActiveTheme();
-        $manifestFile = "{$this->themesPath}/{$current}/manifest.json";
 
+        if ($isDev) {
+            return "http://localhost:5173/themes/{$current}/{$path}";
+        }
+
+        $manifestFile = "{$this->themesPath}/{$current}/manifest.json";
         if (file_exists($manifestFile)) {
             $manifest = json_decode((string)file_get_contents($manifestFile), true);
+            if (isset($manifest[$path]['file'])) {
+                return "/build/" . $manifest[$path]['file'];
+            }
             if (isset($manifest[$path])) {
                 return "/themes/{$current}/" . $manifest[$path];
             }
@@ -69,4 +76,5 @@ class ThemeManager
 
         return "/themes/{$current}/{$path}";
     }
+
 }
