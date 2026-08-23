@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Cqrs\Outbox;
+
+use App\Database\EntityManager;
+use App\Domain\Entities\OutboxMessage;
+
+class OutboxDispatcher
+{
+    private EntityManager $em;
+
+    public function __construct(?EntityManager $em = null)
+    {
+        $this->em = $em ?? new EntityManager();
+    }
+
+    public function dispatch(object $event): OutboxMessage
+    {
+        $message = new OutboxMessage();
+        $message->event_name = get_class($event);
+        $message->payload = json_encode($event, JSON_UNESCAPED_UNICODE);
+        $message->status = 'pending';
+
+        $this->em->persist($message);
+        $this->em->flush();
+
+        return $message;
+    }
+}
