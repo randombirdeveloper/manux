@@ -19,6 +19,10 @@ return [
     'badge_awarded' => 'Rozet başarıyla kazanıldı.',
     'gdpr_erased' => 'Kullanıcı kişisel verileri silindi ve anonimleştirildi.',
     'session_revoked' => 'Oturum başarıyla sonlandırıldı.',
+    'threads_count' => '{0} Konu yok|{1} 1 konu|[2,*] :count konu',
+    'posts_count' => '{0} Gönderi yok|{1} 1 gönderi|[2,*] :count gönderi',
+    'notifications_count' => '{0} Okunmamış bildirim yok|{1} 1 okunmamış bildirim|[2,*] :count okunmamış bildirim',
+    'users_count' => '{0} Aktif kullanıcı yok|{1} 1 aktif kullanıcı|[2,*] :count aktif kullanıcı',
     'error' => [
         'not_found' => 'Kaynak bulunamadı',
         'unauthorized' => 'Yetkisiz erişim',
@@ -31,3 +35,4 @@ return [
         'already_voted' => 'Bu ankette zaten oy kullandınız.',
     ],
 ];
+

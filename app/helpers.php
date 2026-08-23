@@ -44,3 +44,17 @@ if (!function_exists('trans')) {
         return __($key, $replace, $locale);
     }
 }
+
+if (!function_exists('trans_choice')) {
+    function trans_choice(string $key, int|float $number, array $replace = [], ?string $locale = null): string
+    {
+        if (app()->has(Translator::class)) {
+            /** @var Translator $translator */
+            $translator = app()->get(Translator::class);
+            return $translator->choice($key, $number, $replace, $locale);
+        }
+
+        return $key;
+    }
+}
+

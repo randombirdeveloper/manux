@@ -3,12 +3,13 @@
 /storage/logs/*.log
 /storage/cache/*
 /storage/uploads/*
+/storage/backups/*
 !/storage/logs/.gitkeep
 !/storage/cache/.gitkeep
 !/storage/uploads/.gitkeep
+!/storage/backups/.gitkeep
 /node_modules/
 .DS_Store
 .idea/
 .vscode/
 .git_old/
-

@@ -55,6 +55,50 @@ class Translator
         return $this->makeReplacements($line, $replace);
     }
 
+    public function choice(string $key, int|float $number, array $replace = [], ?string $locale = null): string
+    {
+        $replace['count'] = $replace['count'] ?? $number;
+        $line = $this->trans($key, $replace, $locale);
+
+        if (str_contains($line, '|')) {
+            $segments = explode('|', $line);
+
+            foreach ($segments as $segment) {
+                $trimmed = trim($segment);
+                if (preg_match('/^\{(\d+)\}\s*(.*)$/', $trimmed, $matches)) {
+                    if ((int)$matches[1] === (int)$number) {
+                        return $this->makeReplacements($matches[2], $replace);
+                    }
+                } elseif (preg_match('/^\[(\d+|\*),(\d+|\*)\]\s*(.*)$/', $trimmed, $matches)) {
+                    $min = $matches[1] === '*' ? -PHP_INT_MAX : (int)$matches[1];
+                    $max = $matches[2] === '*' ? PHP_INT_MAX : (int)$matches[2];
+                    if ($number >= $min && $number <= $max) {
+                        return $this->makeReplacements($matches[3], $replace);
+                    }
+                }
+            }
+
+            $count = count($segments);
+            if ($count === 3) {
+                if ($number == 0) {
+                    $line = $segments[0];
+                } elseif ($number == 1) {
+                    $line = $segments[1];
+                } else {
+                    $line = $segments[2];
+                }
+            } elseif ($count === 2) {
+                if ($number == 1) {
+                    $line = $segments[0];
+                } else {
+                    $line = $segments[1];
+                }
+            }
+        }
+
+        return $this->makeReplacements(trim($line), $replace);
+    }
+
     private function getLine(string $locale, string $key): ?string
     {
         $parts = explode('.', $key);
@@ -107,3 +151,4 @@ class Translator
         return $line;
     }
 }
+

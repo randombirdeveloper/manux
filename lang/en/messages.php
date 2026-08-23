@@ -18,7 +18,10 @@ return [
     'tag_created' => 'Tag created successfully.',
     'badge_awarded' => 'Badge awarded successfully.',
     'gdpr_erased' => 'User personal data erased and anonymized.',
-    'session_revoked' => 'Session revoked successfully.',
+    'threads_count' => '{0} No threads|{1} 1 thread|[2,*] :count threads',
+    'posts_count' => '{0} No posts|{1} 1 post|[2,*] :count posts',
+    'notifications_count' => '{0} No unread notifications|{1} 1 unread notification|[2,*] :count unread notifications',
+    'users_count' => '{0} No active users|{1} 1 active user|[2,*] :count active users',
     'error' => [
         'not_found' => 'Resource not found',
         'unauthorized' => 'Unauthorized access',
@@ -31,3 +34,4 @@ return [
         'already_voted' => 'You have already voted in this poll.',
     ],
 ];
+

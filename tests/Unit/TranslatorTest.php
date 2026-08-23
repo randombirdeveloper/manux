@@ -51,12 +51,13 @@ class TranslatorTest extends TestCase
 
     public function testFallbackLocaleWhenKeyMissingInTargetLocale(): void
     {
-        $this->translator->setLocale('de'); // German locale not created yet
+        $this->translator->setLocale('fr'); // French locale not created yet
         $this->translator->setFallbackLocale('en');
 
         $text = $this->translator->trans('messages.framework_active');
         $this->assertEquals('Enterprise Forum Framework Active', $text);
     }
+
 
     public function testReturnsKeyIfTranslationNotFoundInAnyLocale(): void
     {
