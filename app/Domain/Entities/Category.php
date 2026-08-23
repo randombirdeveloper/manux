@@ -8,22 +8,29 @@ use App\Database\Attributes\Column;
 use App\Database\Attributes\Entity;
 use App\Database\Attributes\PrimaryKey;
 use App\Database\Attributes\SoftDeletable;
+use App\Database\Attributes\Translatable;
+use App\Domain\TranslatableTrait;
 
 #[Entity(table: 'categories')]
 #[SoftDeletable]
 class Category
 {
+    use TranslatableTrait;
+
     #[PrimaryKey(strategy: 'auto')]
     public ?int $id = null;
 
     #[Column(type: 'string')]
+    #[Translatable]
     public string $name = '';
 
     #[Column(type: 'string')]
     public string $slug = '';
 
     #[Column(type: 'string', nullable: true)]
+    #[Translatable]
     public ?string $description = null;
+
 
     #[Column(type: 'integer', nullable: true)]
     public ?int $parent_id = null;
