@@ -10,16 +10,26 @@ use App\Domain\Entities\Thread;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\View\TemplateEngine;
 
 class ThreadController
 {
     private EntityManager $em;
     private Translator $translator;
+    private TemplateEngine $view;
 
-    public function __construct(?EntityManager $em = null, ?Translator $translator = null)
+    public function __construct(?EntityManager $em = null, ?Translator $translator = null, ?TemplateEngine $view = null)
     {
         $this->em = $em ?? new EntityManager();
         $this->translator = $translator ?? new Translator();
+        $this->view = $view ?? new TemplateEngine();
+    }
+
+    public function index(Psr7Request $request): Psr7Response
+    {
+        $threads = $this->em->findBy(Thread::class, [], ['id' => 'DESC'], 20);
+        $html = $this->view->render('threads/index', ['threads' => $threads, 'title' => 'Forum Discussions'], 'layouts/main');
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }
 
     public function show(Psr7Request $request, int $id): Psr7Response
@@ -31,13 +41,7 @@ class ThreadController
         }
 
         $posts = $this->em->findBy(Post::class, ['thread_id' => $id], ['id' => 'ASC']);
-
-        $html = "<div class='thread-header'><h1>" . htmlspecialchars($thread->title) . "</h1></div>";
-        $html .= "<div class='thread-content'><p>" . htmlspecialchars($thread->content) . "</p></div><hr>";
-        $html .= "<h3>Replies (" . count($posts) . ")</h3>";
-        foreach ($posts as $p) {
-            $html .= "<div class='post-box'><p>" . htmlspecialchars($p->content) . "</p></div>";
-        }
+        $html = $this->view->render('threads/show', ['thread' => $thread, 'posts' => $posts, 'title' => $thread->title], 'layouts/main');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }
