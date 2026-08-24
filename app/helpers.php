@@ -113,3 +113,38 @@ if (!function_exists('theme_asset')) {
         return site_url("{$themesDir}/{$theme}/assets/{$path}");
     }
 }
+
+if (!function_exists('route')) {
+    function route(string $name, array $params = [], ?string $locale = null): string
+    {
+        static $routeRegistry = null;
+        if ($routeRegistry === null) {
+            $routeRegistry = require __DIR__ . '/../routes/route_registry.php';
+        }
+
+        $routeDef = $routeRegistry[$name] ?? null;
+        if ($routeDef === null) {
+            return site_url($name);
+        }
+
+        $hrefKey = $routeDef['href'] ?? null;
+        $pathTemplate = null;
+
+        if ($hrefKey) {
+            $translated = __($hrefKey, [], $locale);
+            if ($translated !== $hrefKey && !empty($translated)) {
+                $pathTemplate = $translated;
+            }
+        }
+
+        if ($pathTemplate === null) {
+            $pathTemplate = $routeDef['slug'] ?? '/';
+        }
+
+        foreach ($params as $key => $val) {
+            $pathTemplate = str_replace("{{$key}}", (string)$val, $pathTemplate);
+        }
+
+        return site_url($pathTemplate);
+    }
+}

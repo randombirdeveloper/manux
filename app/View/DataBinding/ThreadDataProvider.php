@@ -6,6 +6,7 @@ namespace App\View\DataBinding;
 
 use App\Database\Connection;
 use PDO;
+use Throwable;
 
 class ThreadDataProvider implements DataProviderInterface
 {
@@ -24,10 +25,12 @@ class ThreadDataProvider implements DataProviderInterface
     public function getData(array $params = []): array
     {
         $limit = (int)($params['limit'] ?? 10);
-        $pdo = $this->connection->getPdo();
-
-        $stmt = $pdo->query("SELECT id, title, slug, content, views, created_at FROM threads WHERE is_locked = 0 ORDER BY id DESC LIMIT {$limit}");
-        return $stmt ? $stmt->fetchAll(PDO::FETCH_OBJ) : [];
+        try {
+            $pdo = $this->connection->getPdo();
+            $stmt = $pdo->query("SELECT id, title, slug, views, created_at FROM threads WHERE is_locked = 0 ORDER BY id DESC LIMIT {$limit}");
+            return $stmt ? $stmt->fetchAll(PDO::FETCH_OBJ) : [];
+        } catch (Throwable) {
+            return [];
+        }
     }
 }
-
