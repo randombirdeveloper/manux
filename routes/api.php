@@ -76,11 +76,14 @@ $router->group('/api/v1', function (Router $r) {
     $r->delete('/builder/layouts/{slug}', [\App\Http\Controllers\Api\V1\PageBuilderApiController::class, 'deleteLayout']);
     $r->post('/builder/preview', [\App\Http\Controllers\Api\V1\PageBuilderApiController::class, 'preview']);
 
-    // Theme Customizer
+    // Theme Customizer & Multi-Theme Engine
     $r->get('/theme/available', [\App\Http\Controllers\Api\V1\ThemeCustomizerApiController::class, 'availableThemes']);
     $r->get('/theme/customize', [\App\Http\Controllers\Api\V1\ThemeCustomizerApiController::class, 'getCustomizations']);
     $r->post('/theme/customize', [\App\Http\Controllers\Api\V1\ThemeCustomizerApiController::class, 'saveCustomizations']);
     $r->post('/theme/reset', [\App\Http\Controllers\Api\V1\ThemeCustomizerApiController::class, 'reset']);
+    $r->get('/theme/presets', [\App\Http\Controllers\Api\V1\ThemeEngineApiController::class, 'presets']);
+    $r->post('/theme/presets/apply', [\App\Http\Controllers\Api\V1\ThemeEngineApiController::class, 'applyPreset']);
+    $r->post('/theme/switch', [\App\Http\Controllers\Api\V1\ThemeEngineApiController::class, 'switchTheme']);
 });
 
 $router->group('/api/v2', function (Router $r) {

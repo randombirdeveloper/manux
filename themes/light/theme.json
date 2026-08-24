@@ -1,0 +1,17 @@
+{
+  "name": "Light Clean Theme",
+  "version": "1.0.0",
+  "author": "Forum Framework Team",
+  "description": "Bright, clean light theme inheriting from default theme",
+  "parent": "default",
+  "supports": ["page-builder", "custom-colors"],
+  "defaults": {
+    "colors": {
+      "primary": "#0284c7",
+      "secondary": "#4f46e5",
+      "bg": "#f8fafc",
+      "surface": "#ffffff",
+      "text": "#0f172a"
+    }
+  }
+}

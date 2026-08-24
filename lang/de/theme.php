@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'title' => 'Theme-Engine & Paket-Manager',
+    'preset_applied' => 'Theme-Voreinstellung :preset erfolgreich angewendet',
+    'invalid_package' => 'Ungültiges Theme-ZIP-Paket oder fehlende theme.json',
+    'installed_success' => 'Theme :theme erfolgreich installiert',
+    'preset_not_found' => 'Theme-Voreinstellung :preset nicht gefunden',
+    'presets' => [
+        'default_dark' => 'Standard Dunkel',
+        'default_light' => 'Sauber Hell',
+        'cyberpunk' => 'Cyberpunk Neon',
+        'nord' => 'Nordischer Frost',
+        'emerald' => 'Smaragdgrün',
+        'sunset' => 'Sonnenuntergang',
+    ],
+];
