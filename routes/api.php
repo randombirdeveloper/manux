@@ -11,6 +11,9 @@ use App\Http\Controllers\Api\V1\NotificationApiController;
 use App\Http\Controllers\Api\V1\VoteApiController;
 use App\Http\Controllers\Api\V1\BookmarkApiController;
 use App\Http\Controllers\Api\V1\SubscriptionApiController;
+use App\Http\Controllers\Api\V1\PollApiController;
+use App\Http\Controllers\Api\V1\TagApiController;
+use App\Http\Controllers\Api\V1\BadgeApiController;
 
 /** @var Router $router */
 
@@ -24,6 +27,18 @@ $router->group('/api/v1', function (Router $r) {
     // Categories
     $r->get('/categories', [CategoryApiController::class, 'index']);
     $r->post('/categories', [CategoryApiController::class, 'store']);
+
+    // Tags
+    $r->get('/tags', [TagApiController::class, 'index']);
+    $r->post('/tags', [TagApiController::class, 'store']);
+
+    // Badges
+    $r->get('/badges', [BadgeApiController::class, 'index']);
+    $r->get('/users/{userId}/badges', [BadgeApiController::class, 'userBadges']);
+
+    // Polls
+    $r->get('/polls/{id}', [PollApiController::class, 'show']);
+    $r->post('/polls/{id}/vote', [PollApiController::class, 'vote']);
 
     // Threads
     $r->get('/threads', [ThreadApiController::class, 'index']);
