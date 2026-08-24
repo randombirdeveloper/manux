@@ -30,7 +30,11 @@ class TemplateEngine
         $content = ShortcodeEngine::parse((string)$content);
 
         if ($layout !== null) {
-            $layoutPath = $this->themeManager->resolveTemplate("layouts/{$layout}");
+            $layoutName = ltrim($layout, '/');
+            if (!str_starts_with($layoutName, 'layouts/')) {
+                $layoutName = "layouts/{$layoutName}";
+            }
+            $layoutPath = $this->themeManager->resolveTemplate($layoutName);
             if (file_exists($layoutPath)) {
                 ob_start();
                 require $layoutPath;

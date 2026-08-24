@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\GraphQL\GraphQLController;
+use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminContactController;
 use App\Http\Controllers\Admin\AdminLanguageController;
@@ -90,6 +91,30 @@ $tree = [
         'permission' => 'admin.access',
         'middlewares' => [],
         'children' => [
+            'admin.login' => [
+                'name' => 'admin.login',
+                'callback' => [AdminAuthController::class, 'showLogin'],
+                'methods' => ['GET'],
+                'href' => 'routes.admin_login',
+                'slug' => '/login',
+                'permission' => null,
+            ],
+            'admin.login.post' => [
+                'name' => 'admin.login.post',
+                'callback' => [AdminAuthController::class, 'login'],
+                'methods' => ['POST'],
+                'href' => 'routes.admin_login_post',
+                'slug' => '/login',
+                'permission' => null,
+            ],
+            'admin.logout' => [
+                'name' => 'admin.logout',
+                'callback' => [AdminAuthController::class, 'logout'],
+                'methods' => ['GET', 'POST'],
+                'href' => 'routes.admin_logout',
+                'slug' => '/logout',
+                'permission' => null,
+            ],
             'admin.dashboard' => [
                 'name' => 'admin.dashboard',
                 'callback' => [AdminBuilderWebController::class, 'dashboard'],

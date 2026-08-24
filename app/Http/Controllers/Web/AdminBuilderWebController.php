@@ -35,7 +35,7 @@ class AdminBuilderWebController
             'reports_count' => 3,
         ];
 
-        $html = $this->templateEngine->render('admin/dashboard', ['stats' => $stats], 'main');
+        $html = $this->templateEngine->render('admin/dashboard', ['stats' => $stats, 'activeRoute' => 'dashboard'], 'admin');
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }
 
@@ -54,7 +54,7 @@ class AdminBuilderWebController
         </div>
         <script type='module' src='/themes/default/assets/js/core/app.js'></script>";
 
-        $html = $this->templateEngine->render('threads/index', ['content' => $builderHtml, 'threads' => []], 'main');
+        $html = $this->templateEngine->render('threads/index', ['content' => $builderHtml, 'threads' => [], 'activeRoute' => 'builder'], 'admin');
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }
 
@@ -103,7 +103,7 @@ class AdminBuilderWebController
 
         $customizerHtml .= "</div></div></div></div></div>";
 
-        $html = $this->templateEngine->render('threads/index', ['content' => $customizerHtml, 'threads' => []], 'main');
+        $html = $this->templateEngine->render('threads/index', ['content' => $customizerHtml, 'threads' => [], 'activeRoute' => 'themes_customize'], 'admin');
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }
 }
