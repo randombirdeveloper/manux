@@ -5,7 +5,7 @@ Bu dosya, projenin anlık durumunu, geçmişte alınan mimari kararları ve tekn
 ---
 
 ## 📌 Proje Özeti
-Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, Hexagonal Architecture, CQRS, Outbox Pattern) uygun olarak geliştirilmiş kurumsal düzeyde modüler bir PHP 8.3+ forum altyapısıdır. Proje; bağımsız veritabanı sürücüsü, özel ORM/EntityManager, çoklu kiracılık (multi-tenancy), çoklu dil (i18n), Meilisearch düşme (fallback) mekanizması, **WordPress Elementor benzeri Visual Page Builder**, **Özel WYSIWYG Zengin Metin Editörü**, **Kurumsal Çoklu Tema Mimarisi (Parent/Child Kalıtımı, Asset Enqueuer, Tema Önayarları, Tema Hook Injector ve ZIP Paket Kurucusu)** sunar.
+Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, Hexagonal Architecture, CQRS, Outbox Pattern) uygun olarak geliştirilmiş kurumsal düzeyde modüler bir PHP 8.3+ forum altyapısıdır. Proje; bağımsız veritabanı sürücüsü, özel ORM/EntityManager, çoklu kiracılık (multi-tenancy), çoklu dil (i18n), Meilisearch düşme (fallback) mekanizması, **WordPress Elementor benzeri Visual Page Builder**, **Özel WYSIWYG Zengin Metin Editörü**, **Kurumsal Çoklu Tema Mimarisi, Tema Pazarı İstemcisi, Lisans Doğrulama Motoru, Üretim CSS Derleyicisi ve Canlı Önizleme Senkronizasyonu (SSE Live Sync)** sunar.
 
 ---
 
@@ -18,20 +18,23 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
   - `ThemePresetManager`: Renk ve font paleti önayarları (`cyberpunk`, `nord`, `emerald`, `default_dark`, `default_light`).
   - `ThemeHookEngine`: Şablon içi dinamik hook ve eklenti aksiyonu enjeksiyonu (`@hook('before_header')`).
   - `ThemePackageInstaller`: ZIP tema paketleri yükleyicisi ve `theme.json` bildirim doğrulayıcısı.
+  - `ThemeMarketplaceClient`: Üçüncü parti tema mağazasından keşif ve paket indirme.
+  - `ThemeLicensingEngine`: Ücretli temalar için lisans anahtarı doğrulama.
+  - `ThemeCompiler`: HSL token'larını sıkıştırıp üretim `.min.css` üreten derleyici motor.
 - **Form Oluşturucu & SEO Meta Bileşenleri**: `InputComponent`, `ButtonComponent` ile dinamik form oluşturucu, `SeoMetaComponent` ile otomatik JSON-LD ve OpenGraph injection.
 - **Hazır Blok Şablonları (Block Templates)**: `TemplateRegistry`, `HeroSectionTemplate`, `FeaturesGridTemplate` ile hazır bölüm şablonları.
 - **CLI İçe ve Dışa Aktarma Komutları**: `ExportLayoutCommand` (`layout:export`) ve `ImportLayoutCommand` (`layout:import`) ile JSON formatında sayfa aktarımı.
 - **Özel WYSIWYG Editör**: Çerçeve bağımsız, zengin metin biçimlendirme araç çubuğu sunan `CustomWysiwygEditor` bileşeni.
-- **REST ve GraphQL API**: Versiyonlanmış REST uç noktaları (`/api/v1`, `/api/v2`), Page Builder & Theme Engine API endpoint'leri (`/api/v1/theme/presets`, `/api/v1/theme/switch`).
+- **REST ve GraphQL API**: Versiyonlanmış REST uç noktaları (`/api/v1`, `/api/v2`), Page Builder & Theme Engine API endpoint'leri (`/api/v1/theme/marketplace`, `/api/v1/theme/license/verify`, `/api/v1/theme/compile`, `/api/v1/theme/live-sync`).
 - **Çoklu Dil (i18n) Sistemi**: İngilizce (`en`), Türkçe (`tr`) ve Almanca (`de`) dil desteği, dinamik yerel tespiti, sayfa oluşturucu, bileşen, tema ve CLI çeviri sözlükleri (`builder.php`, `components.php`, `cli.php`, `theme.php`).
 - **Güvenlik ve Dayanıklılık (Resilience)**: Circuit Breaker, Redlock dağıtık kilit, Rate Limiting, Honeypot antispam koruması, CSRF koruması, Audit Logger ve RFC7807 problem detayları hata yönetimi.
 - **Veritabanı ve Migrasyonlar**: `theme_customizations`, `page_layouts` ve `layout_revisions` dahil 26 adet veritabanı tablosunu kapsayan geri alınabilir migrasyon yapısı.
-- **Test ve Geliştirici Araçları**: 189+ başarılı birim ve entegrasyon testi, `Makefile` otomasyon komutları ve OpenAPI 3.0 dokümantasyonu (`docs/openapi.yaml`).
+- **Test ve Geliştirici Araçları**: 193+ başarılı birim ve entegrasyon testi, `Makefile` otomasyon komutları ve OpenAPI 3.0 dokümantasyonu (`docs/openapi.yaml`).
 
 ---
 
 ## 🚧 Şu An Üzerinde Çalışılan İş
-- Visual Page Builder & Enterprise Multi-Theme Engine modüllerinin tüm aşamaları (AC-AN) eksiksiz tamamlandı, testler doğrulandı.
+- Visual Page Builder & Enterprise Multi-Theme Engine modüllerinin tüm aşamaları (AC-AO) eksiksiz tamamlandı, testler doğrulandı.
 
 ---
 
@@ -60,4 +63,4 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 
 ## 📅 Son Güncelleme
 - **Tarih**: 2026-08-24
-- **Not**: Enterprise Multi-Theme Engine (Parent/Child kalıtımı, Asset Enqueuer, Önayarlar, Hook Injector, ZIP Kurucusu) tamamlandı. Test süiti 189/189 geçiyor.
+- **Not**: Enterprise Multi-Theme Engine (Pazaryeri İstemcisi, Lisans Motoru, Üretim CSS Derleyicisi, SSE Live Sync API) tamamlandı. Test süiti 193/193 geçiyor.
