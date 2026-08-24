@@ -35,6 +35,14 @@ return [
     'sidebar' => [
         'name' => 'Sidebar',
     ],
+    'seo' => [
+        'name' => 'SEO Meta Injector',
+        'meta_description' => 'Enterprise Forum Platform',
+    ],
+    'form' => [
+        'input_label' => 'Input Field',
+        'submit_button' => 'Submit Form',
+    ],
     'forum' => [
         'thread_list' => 'Discussion List',
         'thread_card' => 'Discussion Card',

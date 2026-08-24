@@ -35,6 +35,14 @@ return [
     'sidebar' => [
         'name' => 'Yan Menü',
     ],
+    'seo' => [
+        'name' => 'SEO Meta Enjektörü',
+        'meta_description' => 'Kurumsal Forum Platformu',
+    ],
+    'form' => [
+        'input_label' => 'Girdi Alanı',
+        'submit_button' => 'Formu Gönder',
+    ],
     'forum' => [
         'thread_list' => 'Tartışma Listesi',
         'thread_card' => 'Tartışma Kartı',
