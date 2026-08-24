@@ -27,6 +27,8 @@ class CategoryListComponent extends AbstractComponent
     {
         return [
             'title' => __('components.navbar.categories'),
+            'show_icons' => true,
+            'show_subcategories' => true,
         ];
     }
 
@@ -34,6 +36,8 @@ class CategoryListComponent extends AbstractComponent
     {
         return [
             'title' => 'text',
+            'show_icons' => 'boolean',
+            'show_subcategories' => 'boolean',
         ];
     }
 
@@ -44,27 +48,76 @@ class CategoryListComponent extends AbstractComponent
         $title = $this->sanitize($p['title']);
         $categories = $slots['categories'] ?? [];
 
-        $html = "<div class='card mb-6'>
-            <h2 class='text-2xl mb-4'>{$title}</h2>
-            <div class='grid grid--cols-2 gap--md'>";
+        // Separate parent categories from subcategories
+        $parentCategories = [];
+        $subCategoriesMap = [];
 
         foreach ($categories as $cat) {
+            $parentId = $cat->parent_id ?? null;
+            if ($parentId === null || $parentId === 0) {
+                $parentCategories[] = $cat;
+            } else {
+                $subCategoriesMap[$parentId][] = $cat;
+            }
+        }
+
+        if (empty($parentCategories)) {
+            $parentCategories = $categories;
+        }
+
+        $html = "<div class='card mb-6'>
+            <h2 class='text-2xl mb-4 flex items--center gap--sm'>
+                <span>📂</span>
+                <span>{$title}</span>
+            </h2>
+            <div class='flex flex--column gap--md'>";
+
+        foreach ($parentCategories as $cat) {
+            $catId = $cat->id ?? 0;
             $catName = $this->sanitize($cat->name ?? '');
             $catSlug = $this->sanitize($cat->slug ?? '');
             $desc = $this->sanitize($cat->description ?? '');
+            $icon = $this->sanitize($cat->icon ?? '📁');
+            $layoutType = $cat->layout_type ?? 'large';
 
             $catUrl = url('/c/' . $catSlug);
+            $paddingClass = $layoutType === 'compact' ? 'p-3' : 'p-5';
+            $titleSize = $layoutType === 'compact' ? 'text-md font-bold' : 'text-xl font-bold';
 
-            $html .= "<div class='card card--hoverable card--glass p-4'>
-                <h3 class='text-lg mb-1'>
-                    <a href='{$catUrl}' class='text-primary'>{$catName}</a>
-                </h3>
-                <p class='text-xs text-muted mb-0'>{$desc}</p>
-            </div>";
+            $html .= "<div class='card card--hoverable card--glass {$paddingClass} flex flex--column gap--sm'>
+                <div class='flex items--center gap--md'>
+                    <div class='category-icon text-3xl flex items--center justify--center rounded-circle p-2 bg-primary-soft'>
+                        {$icon}
+                    </div>
+                    <div class='flex-grow'>
+                        <h3 class='{$titleSize} mb-1'>
+                            <a href='{$catUrl}' class='text-primary hover:underline'>{$catName}</a>
+                        </h3>
+                        " . (!empty($desc) ? "<p class='text-sm text-muted mb-0'>{$desc}</p>" : "") . "
+                    </div>
+                </div>";
+
+            // Render subcategories if any exist
+            if (!empty($subCategoriesMap[$catId])) {
+                $html .= "<div class='subcategories-list flex flex--wrap gap--xs mt-2 pl-6 border-left border-primary'>";
+                foreach ($subCategoriesMap[$catId] as $subCat) {
+                    $subName = $this->sanitize($subCat->name ?? '');
+                    $subSlug = $this->sanitize($subCat->slug ?? '');
+                    $subIcon = $this->sanitize($subCat->icon ?? '🏷️');
+                    $subUrl = url('/c/' . $subSlug);
+
+                    $html .= "<a href='{$subUrl}' class='badge badge--ghost hover:badge--primary text-xs flex items--center gap--xs'>
+                        <span>{$subIcon}</span>
+                        <span>{$subName}</span>
+                    </a>";
+                }
+                $html .= "</div>";
+            }
+
+            $html .= "</div>";
         }
 
         $html .= "</div></div>";
         return $html;
     }
 }
-

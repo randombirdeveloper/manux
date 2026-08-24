@@ -34,6 +34,18 @@ class Category
     #[Column(type: 'integer', nullable: true)]
     public ?int $parent_id = null;
 
+    #[Column(type: 'string', nullable: true)]
+    public ?string $icon = '📁';
+
+    #[Column(type: 'string')]
+    public string $icon_type = 'emoji';
+
+    #[Column(type: 'string')]
+    public string $layout_type = 'large';
+
+    #[Column(type: 'integer')]
+    public int $order_position = 0;
+
     #[Column(type: 'string')]
     public string $created_at = '';
 
