@@ -81,8 +81,8 @@ class SuperAdminAndAdminModulesTest extends TestCase
         $manager = new SettingsSchemaManager();
         $schema = $manager->getSchema();
 
-        $this->assertArrayHasKey('registration_open', $schema);
-        $this->assertArrayHasKey('threads_per_page', $schema);
+        $this->assertTrue(isset($schema['registration_open']));
+        $this->assertTrue(isset($schema['threads_per_page']));
 
         $manager->updateSetting('threads_per_page', 25);
         $updatedSchema = $manager->getSchema();
@@ -139,9 +139,9 @@ class SuperAdminAndAdminModulesTest extends TestCase
         $trReq = new Psr7Request('GET', '/admin/uyeler');
         $deReq = new Psr7Request('GET', '/admin/mitglieder');
 
-        $resEng = $router->dispatch($englishReq);
-        $resTr = $router->dispatch($trReq);
-        $resDe = $router->dispatch($deReq);
+        $resEng = $router->handle($englishReq);
+        $resTr = $router->handle($trReq);
+        $resDe = $router->handle($deReq);
 
         $this->assertEquals(200, $resEng->getStatusCode());
         $this->assertEquals(200, $resTr->getStatusCode());
@@ -154,13 +154,13 @@ class SuperAdminAndAdminModulesTest extends TestCase
         $tr = require __DIR__ . '/../../lang/tr/admin.php';
         $de = require __DIR__ . '/../../lang/de/admin.php';
 
-        $this->assertArrayHasKey('nav', $en);
-        $this->assertArrayHasKey('nav', $tr);
-        $this->assertArrayHasKey('nav', $de);
+        $this->assertTrue(isset($en['nav']));
+        $this->assertTrue(isset($tr['nav']));
+        $this->assertTrue(isset($de['nav']));
 
-        $this->assertArrayHasKey('routes', $en);
-        $this->assertArrayHasKey('routes', $tr);
-        $this->assertArrayHasKey('routes', $de);
+        $this->assertTrue(isset($en['routes']));
+        $this->assertTrue(isset($tr['routes']));
+        $this->assertTrue(isset($de['routes']));
 
         $this->assertEquals('uyeler', $tr['routes']['members']);
         $this->assertEquals('mitglieder', $de['routes']['members']);
