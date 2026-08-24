@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Console\Commands\CompileThemeCssCommand;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;
@@ -37,5 +38,16 @@ class ExtendedSeederAndToolingTest
     {
         $makefilePath = __DIR__ . '/../../Makefile';
         assert(file_exists($makefilePath), 'Makefile must exist');
+    }
+
+    public function testCompileThemeCssCommand(): void
+    {
+        $cmd = new CompileThemeCssCommand();
+        ob_start();
+        $exitCode = $cmd->handle('default');
+        $output = ob_get_clean();
+
+        assert($exitCode === 0);
+        assert(!empty($output));
     }
 }
