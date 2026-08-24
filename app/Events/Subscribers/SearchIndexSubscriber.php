@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Events\Subscribers;
+
+use App\Events\EventDispatcher;
+use App\Events\ThreadCreatedEvent;
+use App\Search\SearchManager;
+
+class SearchIndexSubscriber
+{
+    public function __construct(
+        private ?SearchManager $search = null
+    ) {
+        $this->search = $search ?? new SearchManager();
+    }
+
+    public function subscribe(EventDispatcher $dispatcher): void
+    {
+        $dispatcher->listen(ThreadCreatedEvent::class, [$this, 'onThreadCreated']);
+    }
+
+    public function onThreadCreated(ThreadCreatedEvent $event): void
+    {
+        $this->search->indexThread([
+            'id' => $event->thread_id,
+            'title' => $event->title,
+            'slug' => $event->slug,
+            'user_id' => $event->user_id,
+        ]);
+    }
+}
