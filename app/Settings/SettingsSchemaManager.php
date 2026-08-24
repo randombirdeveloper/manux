@@ -37,6 +37,16 @@ class SettingsSchemaManager
             'label' => 'admin.modules.settings.site_author',
             'default' => 'Forum Administrator',
         ],
+        'assets_dir' => [
+            'type' => 'text',
+            'label' => 'admin.modules.settings.assets_dir',
+            'default' => 'assets',
+        ],
+        'themes_dir' => [
+            'type' => 'text',
+            'label' => 'admin.modules.settings.themes_dir',
+            'default' => 'themes',
+        ],
         'registration_open' => [
             'type' => 'boolean',
             'label' => 'admin.modules.settings.registration_open',

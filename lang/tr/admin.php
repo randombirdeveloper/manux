@@ -165,6 +165,8 @@ return [
             'site_description' => 'Site Açıklaması (Meta Description)',
             'site_keywords' => 'Anahtar Kelimeler (Meta Keywords)',
             'site_author' => 'Site Yazarı (Meta Author)',
+            'assets_dir' => 'Statik Varlıklar Klasör Adı (Assets Directory)',
+            'themes_dir' => 'Tema Klasör Adı (Themes Directory)',
             'registration_open' => 'Yeni Üye Kayıtları Açık',
             'registration_reason' => 'Kayıt Kapatma Nedeni',
             'maintenance_mode' => 'Bakım Modu Etkin',

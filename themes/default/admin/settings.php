@@ -9,7 +9,7 @@
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="/admin/settings" class="card">
+    <form method="POST" action="<?= url('/admin/settings') ?>" class="card">
         <div class="card-body flex flex-col gap-4">
             <?php foreach ($schema as $key => $meta): ?>
                 <div class="flex flex-col gap-1 border-b pb-4">

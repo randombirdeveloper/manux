@@ -37,7 +37,7 @@ $siteAuthor = (string)$settingsMgr->getSetting('site_author', 'Forum Admin');
     <div class="admin-wrapper">
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-header">
-                <a href="/admin" class="sidebar-brand">
+                <a href="<?= url('/admin') ?>" class="sidebar-brand">
                     <span class="sidebar-icon">🛡️</span>
                     <span class="brand-text"><?= __('admin.title') ?></span>
                 </a>
@@ -45,63 +45,63 @@ $siteAuthor = (string)$settingsMgr->getSetting('site_author', 'Forum Admin');
             </div>
             <nav class="sidebar-nav">
                 <div class="sidebar-group-title"><?= __('admin.nav.general') ?></div>
-                <a href="/admin" class="sidebar-item <?= ($activeRoute ?? '') === 'dashboard' ? 'active' : '' ?>">
+                <a href="<?= url('/admin') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'dashboard' ? 'active' : '' ?>">
                     <span class="sidebar-icon">📊</span>
                     <span><?= __('admin.nav.dashboard') ?></span>
                 </a>
-                <a href="/admin/ui-showcase" class="sidebar-item <?= ($activeRoute ?? '') === 'ui_showcase' ? 'active' : '' ?>">
+                <a href="<?= url('/admin/ui-showcase') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'ui_showcase' ? 'active' : '' ?>">
                     <span class="sidebar-icon">🎨</span>
                     <span><?= __('admin.nav.ui_showcase') ?></span>
                 </a>
 
                 <div class="sidebar-group-title"><?= __('admin.nav.content') ?></div>
-                <a href="/admin/categories" class="sidebar-item <?= ($activeRoute ?? '') === 'categories' ? 'active' : '' ?>">
+                <a href="<?= url('/admin/categories') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'categories' ? 'active' : '' ?>">
                     <span class="sidebar-icon">📁</span>
                     <span><?= __('admin.nav.categories') ?></span>
                 </a>
-                <a href="/admin/topics" class="sidebar-item <?= ($activeRoute ?? '') === 'topics' ? 'active' : '' ?>">
+                <a href="<?= url('/admin/topics') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'topics' ? 'active' : '' ?>">
                     <span class="sidebar-icon">💬</span>
                     <span><?= __('admin.nav.topics') ?></span>
                 </a>
 
                 <div class="sidebar-group-title"><?= __('admin.nav.members') ?></div>
-                <a href="/admin/members" class="sidebar-item <?= ($activeRoute ?? '') === 'members' ? 'active' : '' ?>">
+                <a href="<?= url('/admin/members') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'members' ? 'active' : '' ?>">
                     <span class="sidebar-icon">👥</span>
                     <span><?= __('admin.nav.members_list') ?></span>
                 </a>
-                <a href="/admin/roles" class="sidebar-item <?= ($activeRoute ?? '') === 'roles' ? 'active' : '' ?>">
+                <a href="<?= url('/admin/roles') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'roles' ? 'active' : '' ?>">
                     <span class="sidebar-icon">🔑</span>
                     <span><?= __('admin.nav.roles') ?></span>
                 </a>
 
                 <div class="sidebar-group-title"><?= __('admin.nav.appearance') ?></div>
-                <a href="/admin/themes" class="sidebar-item <?= ($activeRoute ?? '') === 'themes' ? 'active' : '' ?>">
+                <a href="<?= url('/admin/themes') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'themes' ? 'active' : '' ?>">
                     <span class="sidebar-icon">🎭</span>
                     <span><?= __('admin.nav.themes') ?></span>
                 </a>
-                <a href="/admin/plugins" class="sidebar-item <?= ($activeRoute ?? '') === 'plugins' ? 'active' : '' ?>">
+                <a href="<?= url('/admin/plugins') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'plugins' ? 'active' : '' ?>">
                     <span class="sidebar-icon">🧩</span>
                     <span><?= __('admin.nav.plugins') ?></span>
                 </a>
 
                 <div class="sidebar-group-title"><?= __('admin.nav.system') ?></div>
-                <a href="/admin/languages" class="sidebar-item <?= ($activeRoute ?? '') === 'languages' ? 'active' : '' ?>">
+                <a href="<?= url('/admin/languages') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'languages' ? 'active' : '' ?>">
                     <span class="sidebar-icon">🌐</span>
                     <span><?= __('admin.nav.languages') ?></span>
                 </a>
-                <a href="/admin/contact" class="sidebar-item <?= ($activeRoute ?? '') === 'contact' ? 'active' : '' ?>">
+                <a href="<?= url('/admin/contact') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'contact' ? 'active' : '' ?>">
                     <span class="sidebar-icon">📞</span>
                     <span><?= __('admin.nav.contact') ?></span>
                 </a>
-                <a href="/admin/social" class="sidebar-item <?= ($activeRoute ?? '') === 'social' ? 'active' : '' ?>">
+                <a href="<?= url('/admin/social') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'social' ? 'active' : '' ?>">
                     <span class="sidebar-icon">🔗</span>
                     <span><?= __('admin.nav.social') ?></span>
                 </a>
-                <a href="/admin/private-messages" class="sidebar-item <?= ($activeRoute ?? '') === 'private_messages' ? 'active' : '' ?>">
+                <a href="<?= url('/admin/private-messages') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'private_messages' ? 'active' : '' ?>">
                     <span class="sidebar-icon">✉️</span>
                     <span><?= __('admin.nav.private_messages') ?></span>
                 </a>
-                <a href="/admin/settings" class="sidebar-item <?= ($activeRoute ?? '') === 'settings' ? 'active' : '' ?>">
+                <a href="<?= url('/admin/settings') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'settings' ? 'active' : '' ?>">
                     <span class="sidebar-icon">⚙️</span>
                     <span><?= __('admin.nav.settings') ?></span>
                 </a>

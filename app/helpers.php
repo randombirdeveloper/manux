@@ -76,9 +76,40 @@ if (!function_exists('site_url')) {
     }
 }
 
+if (!function_exists('url')) {
+    function url(string $path = ''): string
+    {
+        return site_url($path);
+    }
+}
+
 if (!function_exists('asset')) {
     function asset(string $path): string
     {
-        return site_url(ltrim($path, '/'));
+        static $settingsManager = null;
+        if ($settingsManager === null) {
+            $settingsManager = new \App\Settings\SettingsSchemaManager();
+        }
+        $assetsDir = trim((string)$settingsManager->getSetting('assets_dir', 'assets'), '/');
+        $path = ltrim($path, '/');
+        if (str_starts_with($path, "{$assetsDir}/")) {
+            $path = substr($path, strlen("{$assetsDir}/"));
+        } elseif (str_starts_with($path, "assets/")) {
+            $path = substr($path, 7);
+        }
+        return site_url("{$assetsDir}/{$path}");
+    }
+}
+
+if (!function_exists('theme_asset')) {
+    function theme_asset(string $path, string $theme = 'default'): string
+    {
+        static $settingsManager = null;
+        if ($settingsManager === null) {
+            $settingsManager = new \App\Settings\SettingsSchemaManager();
+        }
+        $themesDir = trim((string)$settingsManager->getSetting('themes_dir', 'themes'), '/');
+        $path = ltrim($path, '/');
+        return site_url("{$themesDir}/{$theme}/assets/{$path}");
     }
 }

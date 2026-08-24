@@ -165,6 +165,8 @@ return [
             'site_description' => 'Beschreibung (Meta Description)',
             'site_keywords' => 'Schlüsselwörter (Meta Keywords)',
             'site_author' => 'Autor (Meta Author)',
+            'assets_dir' => 'Statische Assets Verzeichnisname',
+            'themes_dir' => 'Themes Verzeichnisname',
             'registration_open' => 'Neue Registrierungen erlauben',
             'registration_reason' => 'Grund für Deaktivierung',
             'maintenance_mode' => 'Wartungsmodus aktivieren',
