@@ -119,6 +119,43 @@ class AuthApiController extends ApiController
         ]);
     }
 
+    public function forgotPassword(Psr7Request $request): Psr7Response
+    {
+        $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
+        $email = trim($body['email'] ?? '');
+        if (!$email) {
+            return $this->jsonError($this->translator->trans('validation.required', ['field' => 'email']), 422);
+        }
+
+        $resetMgr = new \App\Auth\PasswordResetManager($this->em);
+        $token = $resetMgr->createResetToken($email);
+
+        return $this->jsonResponse([
+            'message' => $this->translator->trans('messages.password_reset_sent'),
+            'reset_token' => $token,
+        ]);
+    }
+
+    public function resetPassword(Psr7Request $request): Psr7Response
+    {
+        $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
+        $token = $body['token'] ?? '';
+        $password = $body['password'] ?? '';
+
+        if (!$token || !$password) {
+            return $this->jsonError($this->translator->trans('validation.required', ['field' => 'token, password']), 422);
+        }
+
+        $resetMgr = new \App\Auth\PasswordResetManager($this->em);
+        $success = $resetMgr->resetPassword($token, $password);
+
+        if (!$success) {
+            return $this->jsonError($this->translator->trans('messages.invalid_reset_token'), 400);
+        }
+
+        return $this->jsonResponse(['message' => $this->translator->trans('messages.password_reset_success')]);
+    }
+
     public function revokeToken(Psr7Request $request): Psr7Response
     {
         return $this->jsonResponse(['message' => $this->translator->trans('messages.token_revoked')]);

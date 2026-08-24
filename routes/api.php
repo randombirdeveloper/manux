@@ -15,6 +15,8 @@ $router->group('/api/v1', function (Router $r) {
     // Auth endpoints
     $r->post('/auth/register', [AuthApiController::class, 'register']);
     $r->post('/auth/login', [AuthApiController::class, 'login']);
+    $r->post('/auth/forgot-password', [AuthApiController::class, 'forgotPassword']);
+    $r->post('/auth/reset-password', [AuthApiController::class, 'resetPassword']);
 
     // Categories
     $r->get('/categories', [CategoryApiController::class, 'index']);

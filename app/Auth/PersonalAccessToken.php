@@ -21,6 +21,12 @@ class PersonalAccessToken
         ];
     }
 
+    public static function generate(int $userId, array $scopes = ['*']): string
+    {
+        $tokenData = self::createToken($userId, 'default', $scopes);
+        return $tokenData['plain_text_token'];
+    }
+
     public static function verify(string $plainTextToken, string $hash): bool
     {
         return hash_equals(hash('sha256', $plainTextToken), $hash);
