@@ -15,13 +15,14 @@ class TableBuilder
         return new self();
     }
 
-    public function addColumn(string $key, string $label, ?callable $formatter = null, string $align = 'left'): self
+    public function addColumn(string $key, string $label, ?callable $formatter = null, string $align = 'left', bool $sortable = true): self
     {
         $this->columns[$key] = [
             'key' => $key,
             'label' => $label,
             'formatter' => $formatter,
             'align' => $align,
+            'sortable' => $sortable,
         ];
         return $this;
     }
@@ -60,7 +61,9 @@ class TableBuilder
         $html .= "<thead class='bg-dark-bg/80 text-dark-muted uppercase tracking-wider font-semibold border-b border-dark-border'><tr>";
         foreach ($this->columns as $col) {
             $alignClass = $col['align'] === 'right' ? 'text-right' : ($col['align'] === 'center' ? 'text-center' : 'text-left');
-            $html .= "<th class='px-6 py-3.5 {$alignClass}'>" . htmlspecialchars($col['label']) . "</th>";
+            $sortAttr = $col['sortable'] ? " data-sort-key='" . htmlspecialchars($col['key']) . "' data-sort-dir='none' class='px-6 py-3.5 {$alignClass} select-none cursor-pointer hover:text-white transition-colors'" : " class='px-6 py-3.5 {$alignClass}'";
+            $sortIcon = $col['sortable'] ? " <i class='sort-icon fa-solid fa-sort text-dark-muted/40 ml-1 text-[10px]'></i>" : "";
+            $html .= "<th{$sortAttr}>" . htmlspecialchars($col['label']) . "{$sortIcon}</th>";
         }
         $html .= "</tr></thead>";
         $html .= "<tbody class='divide-y divide-dark-border'>";

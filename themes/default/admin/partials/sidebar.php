@@ -1,5 +1,5 @@
 <!-- Sidebar (Classic DarkPan / HelpDesk Style) -->
-<aside id="sidebar" class="w-64 bg-dark-surface border-r border-dark-border transition-all duration-300 flex flex-col z-50">
+<aside id="sidebar" class="fixed inset-y-0 left-0 -translate-x-full md:translate-x-0 md:static md:inset-auto w-64 bg-dark-surface border-r border-dark-border transition-all duration-300 flex flex-col z-50">
     <!-- Brand Header -->
     <div class="px-5 py-4 flex items-center justify-between border-b border-dark-border bg-black/20">
         <a href="<?= route('admin.dashboard') ?>" class="flex items-center gap-3 text-brand-600 font-bold text-xl no-underline tracking-wide">
@@ -11,13 +11,13 @@
         </button>
     </div>
 
-    <!-- User Profile Card in Sidebar (Matching DarkPan & CORONA reference) -->
+    <!-- User Profile Card in Sidebar -->
     <div class="px-5 py-4 border-b border-dark-border flex items-center gap-3 bg-white/[0.02]">
         <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-brand-700 to-brand-500 border-2 border-brand-600 text-white font-bold flex items-center justify-center relative flex-shrink-0 shadow-lg shadow-brand-600/30">
             SA
             <span class="w-3 h-3 bg-emerald-500 border-2 border-dark-surface rounded-full absolute bottom-0 right-0"></span>
         </div>
-        <div class="overflow-hidden">
+        <div class="overflow-hidden user-profile-info">
             <h4 class="text-sm font-semibold text-white m-0 truncate">Admin User</h4>
             <p class="text-xs text-dark-muted m-0 truncate">Super Admin</p>
         </div>

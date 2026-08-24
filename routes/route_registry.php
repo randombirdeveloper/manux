@@ -219,6 +219,22 @@ $tree = [
                 'slug' => '/roles',
                 'permission' => 'admin.roles',
             ],
+            'admin.roles.edit' => [
+                'name' => 'admin.roles.edit',
+                'callback' => [AdminRoleController::class, 'edit'],
+                'methods' => ['GET'],
+                'href' => 'routes.roles',
+                'slug' => '/roles/edit/{id}',
+                'permission' => 'admin.roles',
+            ],
+            'admin.roles.store' => [
+                'name' => 'admin.roles.store',
+                'callback' => [AdminRoleController::class, 'store'],
+                'methods' => ['POST'],
+                'href' => 'routes.roles',
+                'slug' => '/roles/permissions',
+                'permission' => 'admin.roles',
+            ],
             'admin.contact' => [
                 'name' => 'admin.contact',
                 'callback' => [AdminContactController::class, 'index'],

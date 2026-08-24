@@ -140,8 +140,9 @@ class FormBuilder
 
             case 'checkbox':
                 $checked = $field['checked'] ? 'checked' : '';
-                $html .= "<label class='flex items-center gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border hover:border-brand-600/50 cursor-pointer transition-all'>
-                    <input type='checkbox' name='{$name}' value='1' {$checked} class='w-4 h-4 rounded bg-dark-surface border-dark-border text-brand-600 focus:ring-brand-600'>
+                $activeBgClass = $field['checked'] ? 'border-brand-600/50 bg-brand-600/5' : 'border-dark-border';
+                $html .= "<label class='checkbox-wrapper flex items-center gap-3 p-3 rounded-xl bg-dark-bg border {$activeBgClass} hover:border-brand-600/50 cursor-pointer transition-all'>
+                    <input type='checkbox' name='{$name}' value='1' {$checked} class='custom-checkbox'>
                     <span class='text-xs font-semibold text-white'>{$label}</span>
                 </label>";
                 break;

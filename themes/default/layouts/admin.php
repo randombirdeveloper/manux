@@ -18,7 +18,10 @@ $scriptsPartial = $themeManager->resolveTemplate('admin/partials/scripts');
     <?php if (file_exists($headPartial)) include $headPartial; ?>
 </head>
 <body class="bg-dark-bg text-dark-text font-outfit antialiased">
-    <div class="flex min-h-screen bg-dark-bg">
+    <!-- Mobile Sidebar Dark Overlay -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden md:hidden"></div>
+
+    <div class="flex min-h-screen bg-dark-bg relative">
         <!-- Sidebar Modular Component -->
         <?php if (file_exists($sidebarPartial)) include $sidebarPartial; ?>
 

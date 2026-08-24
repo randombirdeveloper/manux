@@ -13,6 +13,9 @@
 <!-- FontAwesome 6 Icons -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
+<!-- External Admin Custom CSS -->
+<link rel="stylesheet" href="<?= url('/assets/css/admin.css') ?>">
+
 <!-- Tailwind CSS Play CDN -->
 <script src="https://cdn.tailwindcss.com"></script>
 <script>

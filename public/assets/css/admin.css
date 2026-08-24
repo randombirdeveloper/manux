@@ -1,0 +1,66 @@
+/* Custom Checkbox */
+.custom-checkbox {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #232738;
+    border-radius: 5px;
+    background: #090a0f;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+.custom-checkbox:checked {
+    background: #eb1536;
+    border-color: #eb1536;
+}
+
+.custom-checkbox:checked::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 1px;
+    width: 5px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.custom-checkbox:hover {
+    border-color: #eb1536;
+}
+
+.custom-checkbox:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(235, 21, 54, 0.15);
+}
+
+/* Sortable Table Header */
+[data-sort-key] {
+    cursor: pointer;
+    user-select: none;
+}
+
+[data-sort-key]:hover {
+    color: #f8fafc;
+}
+
+/* Checkbox wrapper active state */
+.checkbox-wrapper {
+    transition: all 0.2s ease;
+}
+
+/* Sidebar mobile overlay */
+#sidebar-overlay {
+    transition: opacity 0.3s ease;
+}
+
+/* Smooth accordion */
+.accordion-content-animated {
+    transition: max-height 0.3s ease;
+    overflow: hidden;
+}
