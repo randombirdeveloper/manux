@@ -160,12 +160,18 @@ return [
         ],
         'settings' => [
             'title' => 'System Settings Schema',
+            'site_name' => 'Site Name',
+            'site_url' => 'Site URL Address',
+            'site_description' => 'Site Description (Meta Description)',
+            'site_keywords' => 'Keywords (Meta Keywords)',
+            'site_author' => 'Author (Meta Author)',
             'registration_open' => 'Allow New User Registration',
             'registration_reason' => 'Registration Disabled Reason',
             'maintenance_mode' => 'Enable Maintenance Mode',
             'maintenance_reason' => 'Maintenance Mode Announcement',
             'threads_per_page' => 'Threads Per Page',
             'overview_enabled' => 'Enable Overview Widget',
+            'saved_success' => 'System settings successfully saved to database.',
         ],
     ],
 ];

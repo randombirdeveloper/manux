@@ -1,10 +1,20 @@
+<?php
+$settingsMgr = new \App\Settings\SettingsSchemaManager();
+$siteName = (string)$settingsMgr->getSetting('site_name', 'Enterprise Forum');
+$siteDesc = (string)$settingsMgr->getSetting('site_description', 'Enterprise Forum Platform');
+$siteKeywords = (string)$settingsMgr->getSetting('site_keywords', 'forum, php, enterprise');
+$siteAuthor = (string)$settingsMgr->getSetting('site_author', 'Forum Admin');
+?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($locale ?? 'en') ?>" data-theme="<?= htmlspecialchars($themeMode ?? 'dark') ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($title ?? __('admin.title')) ?></title>
-    <link rel="stylesheet" href="/assets/css/ui-framework.css">
+    <meta name="description" content="<?= htmlspecialchars($siteDesc) ?>">
+    <meta name="keywords" content="<?= htmlspecialchars($siteKeywords) ?>">
+    <meta name="author" content="<?= htmlspecialchars($siteAuthor) ?>">
+    <title><?= htmlspecialchars(($pageTitle ?? __('admin.title')) . ' | ' . $siteName) ?></title>
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset('assets/css/ui-framework.css')) ?>">
     <style>
         .admin-wrapper { display: flex; min-height: 100vh; }
         .sidebar { width: 16rem; background-color: var(--color-bg-surface); border-right: 1px solid var(--color-border); transition: width 0.2s ease; display: flex; flex-direction: column; }

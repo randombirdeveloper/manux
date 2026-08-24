@@ -14,7 +14,9 @@ class DatabaseServiceProvider extends ServiceProvider
     {
         $this->container->singleton(Connection::class, function () {
             $config = require __DIR__ . '/../../config/database.php';
-            return new Connection($config);
+            $default = $config['default'] ?? 'mariadb';
+            $connConfig = $config['connections'][$default] ?? ($config['connections']['mariadb'] ?? []);
+            return new Connection($connConfig);
         });
 
         $this->container->singleton(EntityManager::class, function () {

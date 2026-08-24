@@ -160,12 +160,18 @@ return [
         ],
         'settings' => [
             'title' => 'Schema-basierte Systemeinstellungen',
+            'site_name' => 'Website-Name',
+            'site_url' => 'Website-URL',
+            'site_description' => 'Beschreibung (Meta Description)',
+            'site_keywords' => 'Schlüsselwörter (Meta Keywords)',
+            'site_author' => 'Autor (Meta Author)',
             'registration_open' => 'Neue Registrierungen erlauben',
             'registration_reason' => 'Grund für Deaktivierung',
             'maintenance_mode' => 'Wartungsmodus aktivieren',
             'maintenance_reason' => 'Wartungsmodus-Ankündigung',
             'threads_per_page' => 'Themen pro Seite',
             'overview_enabled' => 'Übersichts-Widget aktivieren',
+            'saved_success' => 'Systemeinstellungen erfolgreich in der Datenbank gespeichert.',
         ],
     ],
 ];

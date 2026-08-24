@@ -160,12 +160,18 @@ return [
         ],
         'settings' => [
             'title' => 'Şema Tabanlı Sistem Ayarları',
+            'site_name' => 'Site Adı',
+            'site_url' => 'Site URL Adresi',
+            'site_description' => 'Site Açıklaması (Meta Description)',
+            'site_keywords' => 'Anahtar Kelimeler (Meta Keywords)',
+            'site_author' => 'Site Yazarı (Meta Author)',
             'registration_open' => 'Yeni Üye Kayıtları Açık',
             'registration_reason' => 'Kayıt Kapatma Nedeni',
             'maintenance_mode' => 'Bakım Modu Etkin',
             'maintenance_reason' => 'Bakım Modu Duyuru Metni',
             'threads_per_page' => 'Sayfa Başına Konu Sayısı',
             'overview_enabled' => 'Genel Bakış Widget\'ı Etkin',
+            'saved_success' => 'Sistem ayarları veritabanına başarıyla kaydedildi.',
         ],
     ],
 ];

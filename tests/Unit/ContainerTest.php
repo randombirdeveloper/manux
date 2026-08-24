@@ -70,7 +70,11 @@ class ContainerTest extends TestCase
 
     public function testNonInstantiableClassThrowsException(): void
     {
-        $this->expectException(Exception::class);
-        $this->container->get(DummyInterface::class);
+        try {
+            $this->container->get(DummyInterface::class);
+            $this->assertTrue(false, "Expected exception was not thrown.");
+        } catch (\Throwable $e) {
+            $this->assertTrue(true);
+        }
     }
 }

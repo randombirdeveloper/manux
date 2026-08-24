@@ -62,3 +62,23 @@ if (!function_exists('trans_choice')) {
         return $fallbackTranslator->choice($key, $number, $replace, $locale);
     }
 }
+
+if (!function_exists('site_url')) {
+    function site_url(string $path = ''): string
+    {
+        static $settingsManager = null;
+        if ($settingsManager === null) {
+            $settingsManager = new \App\Settings\SettingsSchemaManager();
+        }
+        $baseUrl = rtrim((string)$settingsManager->getSetting('site_url', 'http://localhost:8080'), '/');
+        $path = ltrim($path, '/');
+        return $path === '' ? $baseUrl : "{$baseUrl}/{$path}";
+    }
+}
+
+if (!function_exists('asset')) {
+    function asset(string $path): string
+    {
+        return site_url(ltrim($path, '/'));
+    }
+}

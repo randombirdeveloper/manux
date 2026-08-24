@@ -32,6 +32,9 @@ foreach ($testFiles as $file) {
     }
 
     $reflection = new ReflectionClass($className);
+    if ($reflection->isInterface() || $reflection->isAbstract() || !$reflection->isInstantiable()) {
+        continue;
+    }
     $methods = $reflection->getMethods(ReflectionMethod::IS_PUBLIC);
 
     foreach ($methods as $method) {
@@ -42,7 +45,7 @@ foreach ($testFiles as $file) {
         $totalTests++;
         $testName = "{$className}::{$method->getName()}";
 
-        $instance = new $className();
+        $instance = $reflection->newInstanceWithoutConstructor();
 
         // Run setUp if present
         if ($reflection->hasMethod('setUp')) {

@@ -74,6 +74,10 @@ $router->get('/admin/settings', [AdminSettingsController::class, 'index']);
 $router->get('/admin/ayarlar', [AdminSettingsController::class, 'index']);
 $router->get('/admin/einstellungen', [AdminSettingsController::class, 'index']);
 
+$router->post('/admin/settings', [AdminSettingsController::class, 'store']);
+$router->post('/admin/ayarlar', [AdminSettingsController::class, 'store']);
+$router->post('/admin/einstellungen', [AdminSettingsController::class, 'store']);
+
 $router->get('/healthz', [HealthController::class, 'healthz']);
 $router->get('/readyz', [HealthController::class, 'readyz']);
 
