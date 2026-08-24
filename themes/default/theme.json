@@ -1,0 +1,22 @@
+{
+  "name": "Default Enterprise Theme",
+  "version": "1.0.0",
+  "author": "Forum Framework Team",
+  "description": "Modern, responsive enterprise forum theme with dark mode support",
+  "parent": null,
+  "supports": ["page-builder", "dark-mode", "rtl", "custom-colors"],
+  "regions": ["header", "sidebar-left", "sidebar-right", "footer", "before-content", "after-content"],
+  "defaults": {
+    "colors": {
+      "primary": "#0284c7",
+      "secondary": "#6366f1",
+      "bg": "#090d16",
+      "surface": "#1e293b",
+      "text": "#f8fafc"
+    },
+    "typography": {
+      "font_base": "Inter",
+      "font_heading": "Outfit"
+    }
+  }
+}

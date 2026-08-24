@@ -37,13 +37,11 @@ class ThemeManager
     {
         $current = $this->getActiveTheme();
 
-        // 1. Check active theme
         $activeFile = "{$this->themesPath}/{$current}/{$template}.php";
         if (file_exists($activeFile)) {
             return $activeFile;
         }
 
-        // 2. Check parent theme fallback
         if ($current !== $this->parentTheme) {
             $parentFile = "{$this->themesPath}/{$this->parentTheme}/{$template}.php";
             if (file_exists($parentFile)) {
@@ -51,7 +49,6 @@ class ThemeManager
             }
         }
 
-        // 3. Fallback to default template inside app/View/templates
         return __DIR__ . "/templates/{$template}.php";
     }
 
@@ -77,4 +74,34 @@ class ThemeManager
         return "/themes/{$current}/{$path}";
     }
 
+    public function getThemeConfig(string $themeName): ?array
+    {
+        $configFile = "{$this->themesPath}/{$themeName}/theme.json";
+        if (file_exists($configFile)) {
+            return json_decode((string)file_get_contents($configFile), true);
+        }
+        return null;
+    }
+
+    public function getAvailableThemes(): array
+    {
+        $themes = [];
+        if (!is_dir($this->themesPath)) {
+            return $themes;
+        }
+
+        $dirs = glob("{$this->themesPath}/*", GLOB_ONLYDIR);
+        if ($dirs !== false) {
+            foreach ($dirs as $dir) {
+                $name = basename($dir);
+                $config = $this->getThemeConfig($name) ?? ['name' => ucfirst($name), 'version' => '1.0.0'];
+                $themes[] = array_merge([
+                    'slug' => $name,
+                    'is_active' => ($name === $this->getActiveTheme()),
+                ], $config);
+            }
+        }
+
+        return $themes;
+    }
 }
