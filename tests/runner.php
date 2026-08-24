@@ -50,9 +50,8 @@ foreach ($testFiles as $file) {
         // Run setUp if present
         if ($reflection->hasMethod('setUp')) {
             $setUp = $reflection->getMethod('setUp');
-            if ($setUp && $setUp->getDeclaringClass()->getName() === $className) {
-                $instance->setUp();
-            }
+            $setUp->setAccessible(true);
+            $setUp->invoke($instance);
         }
 
         try {
