@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace App\Search;
 
+use App\Logging\Logger;
+
 class MeilisearchDriver
 {
     private string $host;
     private string $key;
+    private Logger $logger;
 
-    public function __construct(array $config = [])
+    public function __construct(array $config = [], ?Logger $logger = null)
     {
         $this->host = rtrim($config['host'] ?? 'http://127.0.0.1:7700', '/');
         $this->key = $config['key'] ?? 'masterKey123';
+        $this->logger = $logger ?? new Logger();
     }
 
     public function getHost(): string
@@ -47,8 +51,14 @@ class MeilisearchDriver
         ]);
 
         $response = curl_exec($ch);
+        $errno = curl_errno($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
+
+        if ($errno !== 0) {
+            $this->logger->warning(__('errors.internal_error'), ['index' => $indexName, 'errno' => $errno]);
+            return false;
+        }
 
         return $code >= 200 && $code < 300;
     }
@@ -77,10 +87,11 @@ class MeilisearchDriver
         ]);
 
         $response = curl_exec($ch);
+        $errno = curl_errno($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
 
-        if ($code === 200 && is_string($response)) {
+        if ($errno === 0 && $code === 200 && is_string($response)) {
             $data = json_decode($response, true);
             return $data['hits'] ?? [];
         }
@@ -88,4 +99,3 @@ class MeilisearchDriver
         return [];
     }
 }
-

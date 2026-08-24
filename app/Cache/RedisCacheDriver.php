@@ -47,7 +47,7 @@ class RedisCacheDriver implements CacheInterface
             return $default;
         }
 
-        $data = @unserialize($val);
+        $data = @unserialize($val, ['allowed_classes' => true]);
         return $data !== false ? $data : $default;
     }
 
@@ -106,9 +106,7 @@ class RedisCacheDriver implements CacheInterface
         foreach ($tags as $tag) {
             $keys = $this->redis->sMembers("tag:{$tag}");
             if (is_array($keys) && !empty($keys)) {
-                foreach ($keys as $key) {
-                    $this->redis->del($key);
-                }
+                $this->redis->del(...$keys);
             }
             $this->redis->del("tag:{$tag}");
         }
@@ -143,7 +141,9 @@ class RedisCacheDriver implements CacheInterface
 
     public function has(string $key): bool
     {
-        return $this->get($key) !== null;
+        if (!$this->redis || !$this->redis->isConnected()) {
+            return false;
+        }
+        return (bool)$this->redis->exists("cache:{$key}");
     }
 }
-

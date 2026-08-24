@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Storage;
 
+use App\Logging\Logger;
+
 class S3CompatibleDriver implements FilesystemInterface
 {
     private string $endpoint;
@@ -12,8 +14,9 @@ class S3CompatibleDriver implements FilesystemInterface
     private string $secret;
     private string $region;
     private LocalDriver $fallbackLocal;
+    private Logger $logger;
 
-    public function __construct(array $config = [])
+    public function __construct(array $config = [], ?Logger $logger = null)
     {
         $this->endpoint = rtrim($config['endpoint'] ?? 'http://127.0.0.1:9000', '/');
         $this->bucket = $config['bucket'] ?? 'forum-bucket';
@@ -22,6 +25,7 @@ class S3CompatibleDriver implements FilesystemInterface
         $this->region = $config['region'] ?? 'us-east-1';
 
         $this->fallbackLocal = new LocalDriver();
+        $this->logger = $logger ?? new Logger();
     }
 
     public function put(string $path, string $content): bool
@@ -44,10 +48,11 @@ class S3CompatibleDriver implements FilesystemInterface
         ]);
 
         $response = curl_exec($ch);
+        $errno = curl_errno($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
 
-        if ($code >= 200 && $code < 300) {
+        if ($errno === 0 && $code >= 200 && $code < 300) {
             return true;
         }
 
@@ -68,10 +73,11 @@ class S3CompatibleDriver implements FilesystemInterface
         ]);
 
         $response = curl_exec($ch);
+        $errno = curl_errno($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
 
-        if ($code === 200 && is_string($response)) {
+        if ($errno === 0 && $code === 200 && is_string($response)) {
             return $response;
         }
 
@@ -93,10 +99,15 @@ class S3CompatibleDriver implements FilesystemInterface
         ]);
 
         curl_exec($ch);
+        $errno = curl_errno($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
 
-        return ($code >= 200 && $code < 300) || $this->fallbackLocal->delete($path);
+        if ($errno === 0 && $code >= 200 && $code < 300) {
+            return true;
+        }
+
+        return $this->fallbackLocal->delete($path);
     }
 
     public function exists(string $path): bool
@@ -113,10 +124,15 @@ class S3CompatibleDriver implements FilesystemInterface
         ]);
 
         curl_exec($ch);
+        $errno = curl_errno($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         curl_close($ch);
 
-        return $code === 200 || $this->fallbackLocal->exists($path);
+        if ($errno === 0 && $code === 200) {
+            return true;
+        }
+
+        return $this->fallbackLocal->exists($path);
     }
 
     public function url(string $path): string
@@ -124,4 +140,3 @@ class S3CompatibleDriver implements FilesystemInterface
         return "{$this->endpoint}/{$this->bucket}/" . ltrim($path, '/');
     }
 }
-
