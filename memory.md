@@ -5,26 +5,28 @@ Bu dosya, projenin anlık durumunu, geçmişte alınan mimari kararları ve tekn
 ---
 
 ## 📌 Proje Özeti
-Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, Hexagonal Architecture, CQRS, Outbox Pattern) uygun olarak geliştirilmiş kurumsal düzeyde modüler bir PHP 8.3+ forum altyapısıdır. Proje; bağımsız veritabanı sürücüsü, özel ORM/EntityManager, çoklu kiracılık (multi-tenancy), çoklu dil (i18n), Meilisearch düşme (fallback) mekanizması ve tam test kapsayıcılığı sunar.
+Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, Hexagonal Architecture, CQRS, Outbox Pattern) uygun olarak geliştirilmiş kurumsal düzeyde modüler bir PHP 8.3+ forum altyapısıdır. Proje; bağımsız veritabanı sürücüsü, özel ORM/EntityManager, çoklu kiracılık (multi-tenancy), çoklu dil (i18n), Meilisearch düşme (fallback) mekanizması, **WordPress Elementor benzeri Visual Page Builder**, **Özel WYSIWYG Zengin Metin Editörü**, **Gelişmiş Tema Özelleştirici ve CSS Design System** sunar.
 
 ---
 
 ## ✅ Tamamlanan Özellikler ve Modüller
 - **Etki Alanı (Domain) ve Katmanlı Mimarı**: `RepositoryInterface`, entity sınıfları (`Thread`, `Post`, `User`, `Category`, `Tag`, `Badge`, `Vote`, `Bookmark`, `ThreadSubscription`, `ConversationMessage` vb.) ve Value Object'ler (`Email`, `Slug`).
-- **CQRS ve Asenkron Outbox Sistemi**: Ayrıştırılmış `CommandBus`, `QueryBus` yapıları ve güvenilir domain event yayılımı sağlayan `OutboxProcessor`.
-- **Domain Event ve Subscriber Ekosistemi**: `NotificationSubscriber`, `SearchIndexSubscriber`, `ReputationSubscriber` ile olay odaklı mimari.
-- **REST ve GraphQL API**: Versiyonlanmış REST uç noktaları (`/api/v1`, `/api/v2`) ve dinamik alan seçimli `/graphql` sorgu katmanı.
-- **Çoklu Dil (i18n) Sistemi**: İngilizce (`en`), Türkçe (`tr`) ve Almanca (`de`) dil desteği, dinamik yerel tespiti ve çoğullaştırma kuralları.
+- **Görsel Sayfa Oluşturucu (Visual Page Builder)**: WordPress Elementor benzeri hiyerarşik (Section -> Row -> Column -> Widget) JSON layout motoru (`PageBuilderEngine`, `LayoutManager`, `PageBuilderRenderer`), revizyon takibi, sürükle-bırak JavaScript motoru (`DragDropEngine`) ve 18+ sürüklenip bırakılabilir UI bileşeni.
+- **Özel WYSIWYG Editör**: Çerçeve bağımsız, zengin metin biçimlendirme araç çubuğu sunan `CustomWysiwygEditor` bileşeni.
+- **Gelişmiş Tema Motoru ve Özelleştirici**: `ThemeManager`, `ThemeCustomizer`, DB tabanlı renk/font özelleştirme (`theme_customizations`), dinamik CSS değişkeni üretimi ve dark/light tema desteği.
+- **CSS Design System & Token Mimarisi**: Design Tokens (`tokens.css`), Reset (`base.css`), Bileşenler (`components.css`), Responsive Grid (`layout.css`), Animasyonlar (`animations.css`) ve Utility sınıfları (`utilities.css`).
+- **REST ve GraphQL API**: Versiyonlanmış REST uç noktaları (`/api/v1`, `/api/v2`), Page Builder & Customizer API endpoint'leri ve dinamik alan seçimli `/graphql` sorgu katmanı.
+- **Çoklu Dil (i18n) Sistemi**: İngilizce (`en`), Türkçe (`tr`) ve Almanca (`de`) dil desteği, dinamik yerel tespiti, sayfa oluşturucu ve bileşen çeviri sözlükleri (`builder.php`, `components.php`).
 - **Güvenlik ve Dayanıklılık (Resilience)**: Circuit Breaker, Redlock dağıtık kilit, Rate Limiting, Honeypot antispam koruması, CSRF koruması, Audit Logger ve RFC7807 problem detayları hata yönetimi.
 - **Oyunlaştırma ve Moderasyon**: Puan tabanlı itibar motoru, otomatik `BadgeEngine`, `ProfanityFilter` sövgü filtresi, `ModerationEngine` ve rapor yönetim sistemi.
 - **Medya İşleme**: Otomatik görsel boyutlandırma, kırpma ve önizleme üreten `ImageProcessor` ve `UploadApiController`.
-- **Veritabanı ve Migrasyonlar**: 23 adet veritabanı tablosunu kapsayan geri alınabilir migrasyon yapısı.
-- **Test ve Geliştirici Araçları**: 165/165 başarılı birim ve entegrasyon testi, `Makefile` otomasyon komutları ve OpenAPI 3.0 dokümantasyonu (`docs/openapi.yaml`).
+- **Veritabanı ve Migrasyonlar**: `theme_customizations`, `page_layouts` ve `layout_revisions` dahil 26 adet veritabanı tablosunu kapsayan geri alınabilir migrasyon yapısı.
+- **Test ve Geliştirici Araçları**: 175+ başarılı birim ve entegrasyon testi, `Makefile` otomasyon komutları ve OpenAPI 3.0 dokümantasyonu (`docs/openapi.yaml`).
 
 ---
 
 ## 🚧 Şu An Üzerinde Çalışılan İş
-- Proje kök dizininde canlı takip dosyalarının (`memory.md`, `agents.md`, `skills.md`) oluşturulması ve mimari kuralların yapılandırılması.
+- Visual Page Builder & Advanced Theme Engine modüllerinin geliştirilmesi (Aşama AC-AK) tamamlandı, testler doğrulandı.
 
 ---
 
@@ -42,12 +44,13 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 | **Outbox Pattern İle Olay İşleme** | Domain event'lerin veritabanı işlemiyle aynı transaction içinde kaydedilip asenkron işlenmesini sağlayarak veri tutarsızlığı ve kuyruk çökmesi risklerini önlemek. |
 | **Sıfır Hardcoded Metin Prensibi** | Tüm kullanıcı arayüzü, log ve hata mesajlarının `lang/` altındaki i18n anahtarlarından okunarak çoklu dil genişletilebilirliğini garanti altına almak. |
 | **Sıfır Yorum Satırı Standartı** | Yorum satırlarının güncelliğini yitirmesini engellemek, geliştiricileri temiz, kendini açıklayan ve küçük fonksiyonlu kod yazmaya zorlamak. |
+| **Vanilla JS Web Component / ES Module Mimarisi** | Frontend bağımlılık karmaşasını ve bundler zorunluluğunu ortadan kaldırarak PHP-first felsefesiyle %100 uyumlu, yüksek performanslı sürükle-bırak sayfa oluşturucu sunmak. |
 | **SQLite Memory & File İzolasyonu** | Test paketinin her senaryoda bağımsız çalışmasını temin etmek ve harici veritabanı bağımlılığını ortadan kaldırmak. |
 
 ---
 
 ## 📋 Sıradaki Adımlar / Yapılacaklar Listesi
-- [ ] Yeni eklenecek ekran veya API modüllerinde i18n dil dosyalarına eksiksiz anahtar eklenmesi.
+- [ ] Yeni eklenecek temaların `theme.json` standartlarına uygun şablon paketlerinin oluşturulması.
 - [ ] GraphQL şemasının mutation ve ilişkisel filtreler açısından genişletilmesi.
 - [ ] Geliştirme ortamı için Docker Compose orkestrasyon senaryolarının optimize edilmesi.
 
@@ -55,4 +58,4 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 
 ## 📅 Son Güncelleme
 - **Tarih**: 2026-08-24
-- **Not**: Projeye canlı takip dosyaları (`memory.md`, `agents.md`, `skills.md`) eklendi. Test süiti 165/165 geçiyor.
+- **Not**: Visual Page Builder, Custom WYSIWYG Editör, Tema Özelleştirici ve CSS Design System entegrasyonu tamamlandı. Test süiti 176/176 geçiyor.

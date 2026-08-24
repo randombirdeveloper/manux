@@ -74,7 +74,10 @@ class PageBuilderEngineTest
         assert($saved['name'] === 'Forum Home');
         assert(isset($saved['layout_data']['sections']));
 
-        $revisions = $manager->getRevisions((int)$saved['id']);
+        $savedId = (int)($saved['id'] ?? 0);
+        assert($savedId > 0);
+
+        $revisions = $manager->getRevisions($savedId);
         assert(!empty($revisions));
         assert((int)$revisions[0]['version'] === 1);
 
