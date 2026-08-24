@@ -1,93 +1,108 @@
-<div class="flex flex-col gap-6">
-    <div class="card">
-        <div class="card-header">
-            <h3 class="text-base font-semibold m-0">Buttons & Variants</h3>
-        </div>
-        <div class="card-body flex flex-wrap gap-3">
-            <button class="btn btn-primary">Primary Button</button>
-            <button class="btn btn-secondary">Secondary Button</button>
-            <button class="btn btn-outline">Outline Button</button>
-            <button class="btn btn-ghost">Ghost Button</button>
-            <button class="btn btn-danger">Danger Button</button>
-            <button class="btn btn-primary btn-sm">Small</button>
-            <button class="btn btn-primary btn-lg">Large</button>
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
+                <i class="fa-solid fa-palette text-brand-600"></i>
+                <span>UI Component System & OOP Form Builder</span>
+            </h1>
+            <p class="text-xs text-dark-muted m-0 mt-1">Design tokens, buttons, form controls, OOP FormBuilder rendering, badges, and accordions.</p>
         </div>
     </div>
 
-    <div class="card">
-        <div class="card-header">
-            <h3 class="text-base font-semibold m-0">Form Controls & Input Groups</h3>
+    <!-- Buttons & Variants Card -->
+    <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md space-y-4">
+        <h3 class="text-sm font-bold text-white uppercase tracking-wider m-0 flex items-center gap-2 border-b border-dark-border pb-3">
+            <i class="fa-solid fa-toggle-on text-brand-600"></i>
+            <span>Buttons & Size Variants</span>
+        </h3>
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+            <button class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-4 py-2 rounded-full shadow-lg shadow-brand-600/30 transition-all">Primary Button</button>
+            <button class="bg-dark-bg border border-dark-border text-white font-semibold text-xs px-4 py-2 rounded-full hover:bg-dark-hover transition-all">Secondary Button</button>
+            <button class="border border-brand-600/60 text-brand-500 font-semibold text-xs px-4 py-2 rounded-full hover:bg-brand-600 hover:text-white transition-all">Outline Button</button>
+            <button class="text-dark-muted hover:text-white font-semibold text-xs px-4 py-2 rounded-full hover:bg-dark-hover transition-all">Ghost Button</button>
+            <button class="bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs px-4 py-2 rounded-full shadow-lg shadow-rose-600/30 transition-all">Danger Button</button>
+            <button class="bg-brand-600 text-white font-semibold text-[11px] px-3 py-1.5 rounded-full">Small</button>
+            <button class="bg-brand-600 text-white font-semibold text-sm px-6 py-3 rounded-full shadow-xl shadow-brand-600/30">Large</button>
         </div>
-        <div class="card-body grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-                <label class="label">Text Input</label>
-                <input type="text" class="input" placeholder="Enter text...">
+    </div>
+
+    <!-- OOP Form Builder Component Section -->
+    <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md space-y-4">
+        <div class="border-b border-dark-border pb-3 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider m-0 flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-brand-600"></i>
+                <span>OOP FormBuilder Generated Component Form (`$form->add(...)`)</span>
+            </h3>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-500 uppercase font-mono">App\Form\FormBuilder</span>
+        </div>
+        <div class="pt-2">
+            <?php if (isset($demoForm) && $demoForm instanceof \App\Form\FormBuilder): ?>
+                <?= $demoForm->render() ?>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <!-- Badges & Alerts Section -->
+    <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md space-y-4">
+        <h3 class="text-sm font-bold text-white uppercase tracking-wider m-0 flex items-center gap-2 border-b border-dark-border pb-3">
+            <i class="fa-solid fa-bell text-brand-600"></i>
+            <span>Badges & System Alerts</span>
+        </h3>
+        
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-brand-600/15 text-brand-500 border border-brand-600/30">Primary</span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Success</span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">Warning</span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">Danger</span>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30">Info</span>
+        </div>
+
+        <div class="space-y-3 pt-3">
+            <div class="p-4 bg-emerald-500/15 border border-emerald-500/30 rounded-xl text-emerald-400 text-xs font-semibold flex items-center gap-3">
+                <i class="fa-solid fa-circle-check text-base"></i>
+                <span>Operation completed successfully.</span>
             </div>
-            <div>
-                <label class="label">Select Menu</label>
-                <select class="select">
-                    <option>Option 1</option>
-                    <option>Option 2</option>
-                </select>
+            <div class="p-4 bg-amber-500/15 border border-amber-500/30 rounded-xl text-amber-400 text-xs font-semibold flex items-center gap-3">
+                <i class="fa-solid fa-triangle-exclamation text-base"></i>
+                <span>Please review your security preferences.</span>
             </div>
-            <div>
-                <label class="label">Toggle Switch</label>
-                <label class="switch">
-                    <input type="checkbox" checked>
-                    <span class="slider"></span>
-                </label>
+            <div class="p-4 bg-rose-500/15 border border-rose-500/30 rounded-xl text-rose-400 text-xs font-semibold flex items-center gap-3">
+                <i class="fa-solid fa-circle-xmark text-base"></i>
+                <span>An unexpected error occurred.</span>
             </div>
-            <div>
-                <label class="label">Input Group</label>
-                <div class="input-group">
-                    <input type="text" class="input" placeholder="Search item...">
-                    <button class="btn btn-primary">Search</button>
+        </div>
+    </div>
+
+    <!-- Accordion Component Section -->
+    <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md space-y-4">
+        <h3 class="text-sm font-bold text-white uppercase tracking-wider m-0 flex items-center gap-2 border-b border-dark-border pb-3">
+            <i class="fa-solid fa-layer-group text-brand-600"></i>
+            <span>Accordion Collapsible Components</span>
+        </h3>
+        
+        <div class="space-y-3 pt-2">
+            <div class="border border-dark-border rounded-xl overflow-hidden bg-dark-bg/40">
+                <div class="accordion-header p-4 flex items-center justify-between cursor-pointer border-b border-dark-border hover:bg-dark-hover/50 transition-colors">
+                    <span class="text-xs font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-folder text-brand-600"></i> Permission Group 1
+                    </span>
+                    <i class="fa-solid fa-chevron-down text-xs text-dark-muted"></i>
+                </div>
+                <div class="p-4 text-xs text-dark-muted">
+                    Accordion content paragraph demonstrating dynamic collapsible panels with Tailwind styling.
                 </div>
             </div>
-        </div>
-    </div>
 
-    <div class="card">
-        <div class="card-header">
-            <h3 class="text-base font-semibold m-0">Badges & Alerts</h3>
-        </div>
-        <div class="card-body flex flex-col gap-4">
-            <div class="flex gap-2">
-                <span class="badge badge-primary">Primary</span>
-                <span class="badge badge-success">Success</span>
-                <span class="badge badge-warning">Warning</span>
-                <span class="badge badge-danger">Danger</span>
-                <span class="badge badge-info">Info</span>
-            </div>
-            <div class="alert alert-success">Operation completed successfully.</div>
-            <div class="alert alert-warning">Please review your security preferences.</div>
-            <div class="alert alert-danger">An unexpected error occurred.</div>
-        </div>
-    </div>
-
-    <div class="card">
-        <div class="card-header">
-            <h3 class="text-base font-semibold m-0">Accordion Component</h3>
-        </div>
-        <div class="card-body">
-            <div class="accordion">
-                <div class="accordion-item open">
-                    <div class="accordion-header">
-                        <span>Permission Group 1</span>
-                        <span>▼</span>
-                    </div>
-                    <div class="accordion-content">
-                        Accordion content paragraph demonstrating dynamic collapsible panels.
-                    </div>
+            <div class="border border-dark-border rounded-xl overflow-hidden bg-dark-bg/40">
+                <div class="accordion-header p-4 flex items-center justify-between cursor-pointer border-b border-dark-border hover:bg-dark-hover/50 transition-colors">
+                    <span class="text-xs font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-folder text-brand-600"></i> Permission Group 2
+                    </span>
+                    <i class="fa-solid fa-chevron-down text-xs text-dark-muted"></i>
                 </div>
-                <div class="accordion-item">
-                    <div class="accordion-header">
-                        <span>Permission Group 2</span>
-                        <span>▼</span>
-                    </div>
-                    <div class="accordion-content">
-                        Second group permission item content.
-                    </div>
+                <div class="p-4 text-xs text-dark-muted">
+                    Second group permission item content with clean OOP and Tailwind integration.
                 </div>
             </div>
         </div>
