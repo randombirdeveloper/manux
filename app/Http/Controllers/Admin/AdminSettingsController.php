@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Psr7Request;
+use App\Http\Psr7Response;
+use App\I18n\Translator;
+use App\Settings\SettingsSchemaManager;
+use App\View\TemplateEngine;
+
+class AdminSettingsController
+{
+    private TemplateEngine $view;
+    private Translator $translator;
+    private SettingsSchemaManager $settingsSchemaManager;
+
+    public function __construct(?TemplateEngine $view = null, ?Translator $translator = null, ?SettingsSchemaManager $settingsSchemaManager = null)
+    {
+        $this->view = $view ?? new TemplateEngine();
+        $this->translator = $translator ?? new Translator();
+        $this->settingsSchemaManager = $settingsSchemaManager ?? new SettingsSchemaManager();
+    }
+
+    public function index(Psr7Request $request): Psr7Response
+    {
+        $schema = $this->settingsSchemaManager->getSchema();
+
+        $html = $this->view->render('admin/settings', [
+            'pageTitle' => $this->translator->trans('admin.modules.settings.title'),
+            'activeRoute' => 'settings',
+            'schema' => $schema,
+        ], 'layouts/admin');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+}
