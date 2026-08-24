@@ -16,7 +16,7 @@ RUN apk add --no-cache \
     mariadb-client \
     && docker-php-ext-install pdo pdo_mysql intl gd zip opcache
 
-RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers \
     && pecl install redis xdebug \
     && docker-php-ext-enable redis xdebug \
     && apk del .build-deps
