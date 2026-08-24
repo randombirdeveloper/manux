@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Http\Psr7Request;
+use App\Http\Router;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminContactController;
 use App\Http\Controllers\Admin\AdminLanguageController;
@@ -18,6 +19,7 @@ use App\Http\Controllers\Admin\AdminThemeController;
 use App\Http\Controllers\Admin\AdminTopicController;
 use App\Http\Controllers\Admin\AdminUiShowcaseController;
 use App\Security\SuperAdminGuard;
+use App\Settings\SettingsSchemaManager;
 use App\View\Components\DataTableComponent;
 use PHPUnit\Framework\TestCase;
 
@@ -46,6 +48,45 @@ class SuperAdminAndAdminModulesTest extends TestCase
         $html = $dt->render($columns, $items, $actions);
         $this->assertStringContainsString('<table class="table">', $html);
         $this->assertStringContainsString('Test Item', $html);
+    }
+
+    public function testDataTableComponentPaginationAndFormatter(): void
+    {
+        $dt = new DataTableComponent();
+        $columns = [
+            [
+                'key' => 'status',
+                'label' => 'Status',
+                'formatter' => function ($val) {
+                    return "<span>" . strtoupper($val) . "</span>";
+                }
+            ],
+        ];
+        $items = [
+            ['status' => 'active'],
+        ];
+        $pagination = [
+            'current_page' => 1,
+            'total_pages' => 3,
+        ];
+
+        $html = $dt->render($columns, $items, [], $pagination);
+        $this->assertStringContainsString('<span>ACTIVE</span>', $html);
+        $this->assertStringContainsString('?page=2', $html);
+        $this->assertStringContainsString('?page=3', $html);
+    }
+
+    public function testSettingsSchemaManagerGetSchemaAndUpdates(): void
+    {
+        $manager = new SettingsSchemaManager();
+        $schema = $manager->getSchema();
+
+        $this->assertArrayHasKey('registration_open', $schema);
+        $this->assertArrayHasKey('threads_per_page', $schema);
+
+        $manager->updateSetting('threads_per_page', 25);
+        $updatedSchema = $manager->getSchema();
+        $this->assertEquals(25, $updatedSchema['threads_per_page']['value']);
     }
 
     public function testAdminModuleControllersRespond200(): void
@@ -87,5 +128,41 @@ class SuperAdminAndAdminModulesTest extends TestCase
 
         $settingsController = new AdminSettingsController();
         $this->assertEquals(200, $settingsController->index($request)->getStatusCode());
+    }
+
+    public function testLocalizedAdminRoutesResolvableInRouter(): void
+    {
+        $router = new Router();
+        require __DIR__ . '/../../routes/web.php';
+
+        $englishReq = new Psr7Request('GET', '/admin/members');
+        $trReq = new Psr7Request('GET', '/admin/uyeler');
+        $deReq = new Psr7Request('GET', '/admin/mitglieder');
+
+        $resEng = $router->dispatch($englishReq);
+        $resTr = $router->dispatch($trReq);
+        $resDe = $router->dispatch($deReq);
+
+        $this->assertEquals(200, $resEng->getStatusCode());
+        $this->assertEquals(200, $resTr->getStatusCode());
+        $this->assertEquals(200, $resDe->getStatusCode());
+    }
+
+    public function testAdminTranslationsCompleteness(): void
+    {
+        $en = require __DIR__ . '/../../lang/en/admin.php';
+        $tr = require __DIR__ . '/../../lang/tr/admin.php';
+        $de = require __DIR__ . '/../../lang/de/admin.php';
+
+        $this->assertArrayHasKey('nav', $en);
+        $this->assertArrayHasKey('nav', $tr);
+        $this->assertArrayHasKey('nav', $de);
+
+        $this->assertArrayHasKey('routes', $en);
+        $this->assertArrayHasKey('routes', $tr);
+        $this->assertArrayHasKey('routes', $de);
+
+        $this->assertEquals('uyeler', $tr['routes']['members']);
+        $this->assertEquals('mitglieder', $de['routes']['members']);
     }
 }
