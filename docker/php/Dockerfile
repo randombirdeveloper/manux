@@ -5,7 +5,7 @@ FROM php:8.3-fpm-alpine AS base
 WORKDIR /var/www/html
 
 # Install system dependencies & PHP extensions
-RUN apk add --no-linux-headers --no-cache \
+RUN apk add --no-cache \
     bash \
     curl \
     git \
