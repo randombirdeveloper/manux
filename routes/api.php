@@ -61,6 +61,12 @@ $router->group('/api/v1', function (Router $r) {
 
     // Notifications
     $r->get('/notifications', [NotificationApiController::class, 'index']);
+
+    // Conversations / Private Messaging
+    $r->get('/conversations', [\App\Http\Controllers\Api\V1\ConversationApiController::class, 'index']);
+    $r->post('/conversations', [\App\Http\Controllers\Api\V1\ConversationApiController::class, 'store']);
+    $r->get('/conversations/{id}/messages', [\App\Http\Controllers\Api\V1\ConversationApiController::class, 'messages']);
+    $r->post('/conversations/{id}/messages', [\App\Http\Controllers\Api\V1\ConversationApiController::class, 'sendMessage']);
 });
 
 $router->group('/api/v2', function (Router $r) {
