@@ -1,0 +1,72 @@
+openapi: 3.0.3
+info:
+  title: Enterprise Forum Framework REST & GraphQL API
+  description: Enterprise-grade PHP Forum API supporting CQRS, Hexagonal Architecture, Multi-tenancy, and Multilingual (i18n) responses.
+  version: 2.0.0
+servers:
+  - url: http://localhost:8000
+    description: Local Development Server
+paths:
+  /api/v1/auth/register:
+    post:
+      summary: Register a new user account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, email, password]
+              properties:
+                username: { type: string, example: "john_doe" }
+                email: { type: string, example: "john@example.com" }
+                password: { type: string, example: "Secret123!" }
+      responses:
+        '201':
+          description: User registered successfully
+  /api/v1/auth/login:
+    post:
+      summary: Authenticate user and return JWT bearer token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, example: "john@example.com" }
+                password: { type: string, example: "Secret123!" }
+      responses:
+        '200':
+          description: JWT Access Token
+  /api/v1/threads:
+    get:
+      summary: List forum discussion threads with pagination
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: per_page
+          in: query
+          schema: { type: integer, default: 15 }
+      responses:
+        '200':
+          description: List of threads
+    post:
+      summary: Create a new discussion thread
+      responses:
+        '201':
+          description: Thread created
+  /api/v1/upload:
+    post:
+      summary: Upload media file or avatar image
+      responses:
+        '201':
+          description: File uploaded successfully
+  /api/v2/version:
+    get:
+      summary: Get API v2 version details
+      responses:
+        '200':
+          description: Version information
