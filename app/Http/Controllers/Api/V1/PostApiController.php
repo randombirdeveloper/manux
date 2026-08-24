@@ -41,7 +41,7 @@ class PostApiController extends ApiController
 
     public function store(Psr7Request $request, int $threadId): Psr7Response
     {
-        $body = json_decode($request->getBody()->getContents(), true) ?? [];
+        $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $content = trim($body['content'] ?? '');
         $userId = (int)($body['user_id'] ?? 1);
 

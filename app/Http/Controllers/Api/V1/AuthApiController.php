@@ -28,7 +28,7 @@ class AuthApiController extends ApiController
 
     public function register(Psr7Request $request): Psr7Response
     {
-        $body = json_decode($request->getBody()->getContents(), true) ?? [];
+        $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $username = trim($body['username'] ?? '');
         $email = trim($body['email'] ?? '');
         $password = $body['password'] ?? '';
@@ -60,7 +60,7 @@ class AuthApiController extends ApiController
 
     public function login(Psr7Request $request): Psr7Response
     {
-        $body = json_decode($request->getBody()->getContents(), true) ?? [];
+        $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $email = trim($body['email'] ?? '');
         $password = $body['password'] ?? '';
 
@@ -92,7 +92,7 @@ class AuthApiController extends ApiController
 
     public function verify2Fa(Psr7Request $request): Psr7Response
     {
-        $body = json_decode($request->getBody()->getContents(), true) ?? [];
+        $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $secret = $body['secret'] ?? '';
         $code = $body['code'] ?? '';
 

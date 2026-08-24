@@ -30,6 +30,9 @@ class CqrsExpandedTest
     private CommandBus $commandBus;
     private QueryBus $queryBus;
 
+    private User $user;
+    private Category $cat;
+
     public function setUp(): void
     {
         $dbPath = __DIR__ . '/../../storage/test_cqrs.sqlite';
@@ -42,23 +45,25 @@ class CqrsExpandedTest
             'database' => $dbPath,
         ]);
         $this->em = new EntityManager($conn);
+        \App\Core\Container::getInstance()->instance(Connection::class, $conn);
+        \App\Core\Container::getInstance()->instance(EntityManager::class, $this->em);
         $this->commandBus = new CommandBus(null, $this->em);
         $this->queryBus = new QueryBus();
 
         $runner = new MigrationRunner($conn);
         $runner->runUp();
 
-        $user = new User();
-        $user->username = 'cqrsuser';
-        $user->email = 'cqrs@forum.local';
-        $user->password_hash = password_hash('secret', PASSWORD_ARGON2ID);
-        $this->em->persist($user);
+        $this->user = new User();
+        $this->user->username = 'cqrsuser_' . uniqid();
+        $this->user->email = 'cqrs_' . uniqid() . '@forum.local';
+        $this->user->password_hash = password_hash('secret', PASSWORD_ARGON2ID);
+        $this->em->persist($this->user);
         $this->em->flush();
 
-        $cat = new Category();
-        $cat->name = 'CQRS Category';
-        $cat->slug = 'cqrs-category';
-        $this->em->persist($cat);
+        $this->cat = new Category();
+        $this->cat->name = 'CQRS Category ' . uniqid();
+        $this->cat->slug = 'cqrs-category-' . uniqid();
+        $this->em->persist($this->cat);
         $this->em->flush();
 
         // Register handlers
@@ -76,31 +81,31 @@ class CqrsExpandedTest
         $this->setUp();
 
         // 1. Create Thread via CommandBus
-        $thread = $this->commandBus->dispatch(new CreateThreadCommand(1, 1, 'CQRS Thread Title', 'CQRS Initial Content text'));
+        $thread = $this->commandBus->dispatch(new CreateThreadCommand($this->cat->id, $this->user->id, 'CQRS Thread Title', 'CQRS Initial Content text'));
         if (!$thread->id) {
             throw new \RuntimeException("Thread creation failed");
         }
 
         // 2. Create Post via CommandBus
-        $post = $this->commandBus->dispatch(new CreatePostCommand($thread->id, 1, 'CQRS Post reply content'));
+        $post = $this->commandBus->dispatch(new CreatePostCommand($thread->id, $this->user->id, 'CQRS Post reply content'));
         if (!$post->id) {
             throw new \RuntimeException("Post creation failed");
         }
 
         // 3. Lock Thread
-        $lockedThread = $this->commandBus->dispatch(new LockThreadCommand($thread->id, 1));
+        $lockedThread = $this->commandBus->dispatch(new LockThreadCommand($thread->id, $this->user->id));
         if (!$lockedThread->is_locked) {
             throw new \RuntimeException("Thread lock failed");
         }
 
         // 4. Ban User
-        $bannedUser = $this->commandBus->dispatch(new BanUserCommand(1, 'Spamming'));
+        $bannedUser = $this->commandBus->dispatch(new BanUserCommand($this->user->id, 'Spamming'));
         if ($bannedUser->is_active !== false) {
             throw new \RuntimeException("User ban failed");
         }
 
         // 5. Query Thread List
-        $list = $this->queryBus->ask(new GetThreadListQuery(1, 10));
+        $list = $this->queryBus->ask(new GetThreadListQuery($this->cat->id, 10));
         if (count($list) < 1) {
             throw new \RuntimeException("GetThreadListQuery returned empty");
         }

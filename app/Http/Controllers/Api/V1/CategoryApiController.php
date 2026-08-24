@@ -40,7 +40,7 @@ class CategoryApiController extends ApiController
 
     public function store(Psr7Request $request): Psr7Response
     {
-        $body = json_decode($request->getBody()->getContents(), true) ?? $request->getParsedBody();
+        $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $name = trim($body['name'] ?? '');
         $description = trim($body['description'] ?? '');
 
@@ -65,7 +65,7 @@ class CategoryApiController extends ApiController
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
         }
 
-        $body = json_decode($request->getBody()->getContents(), true) ?? [];
+        $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         if (isset($body['name'])) {
             $category->name = trim($body['name']);
             $category->slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $category->name), '-'));

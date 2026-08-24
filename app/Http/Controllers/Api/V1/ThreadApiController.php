@@ -43,7 +43,7 @@ class ThreadApiController extends ApiController
 
     public function store(Psr7Request $request): Psr7Response
     {
-        $body = json_decode($request->getBody()->getContents(), true) ?? $request->getParsedBody();
+        $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
 
         $categoryId = (int)($body['category_id'] ?? 1);
         $userId = (int)($body['user_id'] ?? 1);

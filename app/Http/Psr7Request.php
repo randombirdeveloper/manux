@@ -26,6 +26,11 @@ class Psr7Request implements ServerRequestInterface
             $this->headers[strtolower((string)$k)] = (array)$v;
         }
         $this->rawBody = $rawBody;
+
+        if (($pos = strpos($uri, '?')) !== false) {
+            $queryString = substr($uri, $pos + 1);
+            parse_str($queryString, $this->queryParams);
+        }
     }
 
     public static function fromGlobals(): self

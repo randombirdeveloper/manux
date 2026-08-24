@@ -22,6 +22,9 @@ class RestApiExpandedTest
     private EntityManager $em;
     private Translator $translator;
 
+    private User $user;
+    private Category $cat;
+
     public function setUp(): void
     {
         $dbPath = __DIR__ . '/../../storage/test_rest_api.sqlite';
@@ -34,22 +37,24 @@ class RestApiExpandedTest
             'database' => $dbPath,
         ]);
         $this->em = new EntityManager($conn);
+        \App\Core\Container::getInstance()->instance(Connection::class, $conn);
+        \App\Core\Container::getInstance()->instance(EntityManager::class, $this->em);
         $this->translator = new Translator();
 
         $runner = new MigrationRunner($conn);
         $runner->runUp();
 
-        $user = new User();
-        $user->username = 'apiuser';
-        $user->email = 'api@forum.local';
-        $user->password_hash = password_hash('secret', PASSWORD_ARGON2ID);
-        $this->em->persist($user);
+        $this->user = new User();
+        $this->user->username = 'apiuser_' . uniqid();
+        $this->user->email = 'api_' . uniqid() . '@forum.local';
+        $this->user->password_hash = password_hash('secret', PASSWORD_ARGON2ID);
+        $this->em->persist($this->user);
         $this->em->flush();
 
-        $cat = new Category();
-        $cat->name = 'General Tech';
-        $cat->slug = 'general-tech';
-        $this->em->persist($cat);
+        $this->cat = new Category();
+        $this->cat->name = 'General Tech ' . uniqid();
+        $this->cat->slug = 'general-tech-' . uniqid();
+        $this->em->persist($this->cat);
         $this->em->flush();
     }
 
@@ -59,7 +64,7 @@ class RestApiExpandedTest
         $controller = new CategoryApiController($this->em, $this->translator);
 
         // Store
-        $req = new Psr7Request('POST', '/api/v1/categories', [], json_encode(['name' => 'PHP Development', 'description' => 'PHP framework talks']));
+        $req = new Psr7Request('POST', '/api/v1/categories', [], json_encode(['name' => 'PHP Development ' . uniqid(), 'description' => 'PHP framework talks']));
         $res = $controller->store($req);
         if ($res->getStatusCode() !== 201) {
             throw new \RuntimeException("Expected 201, got " . $res->getStatusCode());
@@ -73,8 +78,8 @@ class RestApiExpandedTest
         }
 
         // Show
-        $reqShow = new Psr7Request('GET', '/api/v1/categories/1');
-        $resShow = $controller->show($reqShow, 1);
+        $reqShow = new Psr7Request('GET', '/api/v1/categories/' . $this->cat->id);
+        $resShow = $controller->show($reqShow, $this->cat->id);
         if ($resShow->getStatusCode() !== 200) {
             throw new \RuntimeException("Expected 200, got " . $resShow->getStatusCode());
         }
@@ -88,8 +93,8 @@ class RestApiExpandedTest
 
         // Store Thread
         $reqThread = new Psr7Request('POST', '/api/v1/threads', [], json_encode([
-            'category_id' => 1,
-            'user_id' => 1,
+            'category_id' => $this->cat->id,
+            'user_id' => $this->user->id,
             'title' => 'API Thread Title',
             'content' => 'API Thread Content long enough',
         ]));
@@ -98,18 +103,21 @@ class RestApiExpandedTest
             throw new \RuntimeException("Expected 201 on thread store, got " . $resThread->getStatusCode());
         }
 
+        $threadData = json_decode((string)$resThread->getBody(), true);
+        $threadId = (int)($threadData['data']['data']['id'] ?? $threadData['data']['id'] ?? 1);
+
         // Store Post
-        $reqPost = new Psr7Request('POST', '/api/v1/threads/1/posts', [], json_encode([
-            'user_id' => 1,
+        $reqPost = new Psr7Request('POST', "/api/v1/threads/{$threadId}/posts", [], json_encode([
+            'user_id' => $this->user->id,
             'content' => 'First reply to thread',
         ]));
-        $resPost = $postCtrl->store($reqPost, 1);
+        $resPost = $postCtrl->store($reqPost, $threadId);
         if ($resPost->getStatusCode() !== 201) {
             throw new \RuntimeException("Expected 201 on post store, got " . $resPost->getStatusCode());
         }
 
         // Lock Thread
-        $resLock = $threadCtrl->lock(new Psr7Request('POST', '/api/v1/threads/1/lock'), 1);
+        $resLock = $threadCtrl->lock(new Psr7Request('POST', "/api/v1/threads/{$threadId}/lock"), $threadId);
         if ($resLock->getStatusCode() !== 200) {
             throw new \RuntimeException("Expected 200 on lock thread, got " . $resLock->getStatusCode());
         }
@@ -122,13 +130,13 @@ class RestApiExpandedTest
         $notifCtrl = new NotificationApiController($this->em, $this->translator);
 
         // Me
-        $resMe = $authCtrl->me(new Psr7Request('GET', '/api/v1/auth/me?user_id=1'));
+        $resMe = $authCtrl->me(new Psr7Request('GET', "/api/v1/auth/me?user_id={$this->user->id}"));
         if ($resMe->getStatusCode() !== 200) {
             throw new \RuntimeException("Expected 200 on me endpoint");
         }
 
         // Notifications index
-        $resNotif = $notifCtrl->index(new Psr7Request('GET', '/api/v1/notifications?user_id=1'));
+        $resNotif = $notifCtrl->index(new Psr7Request('GET', "/api/v1/notifications?user_id={$this->user->id}"));
         if ($resNotif->getStatusCode() !== 200) {
             throw new \RuntimeException("Expected 200 on notifications index");
         }
