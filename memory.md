@@ -5,12 +5,16 @@ Bu dosya, projenin anlık durumunu, geçmişte alınan mimari kararları ve tekn
 ---
 
 ## 📌 Proje Özeti
-Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, Hexagonal Architecture, CQRS, Outbox Pattern) uygun olarak geliştirilmiş kurumsal düzeyde modüler bir PHP 8.3+ forum altyapısıdır. Proje; bağımsız veritabanı sürücüsü, özel ORM/EntityManager, çoklu kiracılık (multi-tenancy), çoklu dil (i18n), Meilisearch düşme (fallback) mekanizması, **WordPress Elementor benzeri Visual Page Builder**, **Özel WYSIWYG Zengin Metin Editörü**, **Kurumsal Çoklu Tema Mimarisi, Tema Pazarı İstemcisi, Lisans Doğrulama Motoru, Üretim CSS Derleyicisi ve Makefile Otomasyon Komutları** sunar.
+Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, Hexagonal Architecture, CQRS, Outbox Pattern) uygun olarak geliştirilmiş kurumsal düzeyde modüler bir PHP 8.3+ forum altyapısıdır. Proje; bağımsız veritabanı sürücüsü, özel ORM/EntityManager, çoklu kiracılık (multi-tenancy), çoklu dil (i18n), Meilisearch düşme (fallback) mekanizması, **WordPress Elementor benzeri Visual Page Builder**, **Özel WYSIWYG Zengin Metin Editörü**, **Kurumsal Çoklu Tema Mimarisi, Global Error Handler, Fatal Interceptor ve SQLite Kilit Dayanıklılığı** sunar.
 
 ---
 
 ## ✅ Tamamlanan Özellikler ve Modüller
 - **Etki Alanı (Domain) ve Katmanlı Mimarı**: `RepositoryInterface`, entity sınıfları (`Thread`, `Post`, `User`, `Category`, `Tag`, `Badge`, `Vote`, `Bookmark`, `ThreadSubscription`, `ConversationMessage` vb.) ve Value Object'ler (`Email`, `Slug`).
+- **Global Error Handler & Fatal Interceptor**:
+  - `GlobalErrorHandler`: Yakalanmamış PHP hata/uyarıları, exception'ları ve `register_shutdown_function` ile fatal error'ları yakalayan merkezi yönetici.
+  - API uç noktaları için RFC 7807 `Problem Details` JSON formatında yanıt, web gezintisi için kurumsal dark tema hata sayfası.
+  - `ConnectionRetryHandler`: SQLite `SQLITE_BUSY` veritabanı kilitlenme hatalarında 3 defaya kadar üssel bekleme (exponential backoff) ile sorgu otomatik yeniden deneme mekanizması.
 - **Görsel Sayfa Oluşturucu (Visual Page Builder)**: WordPress Elementor benzeri hiyerarşik (Section -> Row -> Column -> Widget) JSON layout motoru (`PageBuilderEngine`, `LayoutManager`, `PageBuilderRenderer`), revizyon takibi, sürükle-bırak JavaScript motoru (`DragDropEngine`) ve 21+ sürüklenip bırakılabilir UI/Form bileşeni.
 - **Kurumsal Çoklu Tema Mimarisi (Enterprise Multi-Theme Engine)**:
   - `ThemeInheritanceResolver`: Parent/Child tema kalıtımı ve şablon arama zinciri (Cascade).
@@ -26,15 +30,15 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 - **CLI İçe ve Dışa Aktarma Komutları**: `ExportLayoutCommand` (`layout:export`), `ImportLayoutCommand` (`layout:import`) ve `CompileThemeCssCommand` (`theme:compile`) ile JSON formatında sayfa aktarımı ve stil derleme.
 - **Özel WYSIWYG Editör**: Çerçeve bağımsız, zengin metin biçimlendirme araç çubuğu sunan `CustomWysiwygEditor` bileşeni.
 - **REST ve GraphQL API**: Versiyonlanmış REST uç noktaları (`/api/v1`, `/api/v2`), Page Builder & Theme Engine API endpoint'leri (`/api/v1/theme/marketplace`, `/api/v1/theme/license/verify`, `/api/v1/theme/compile`, `/api/v1/theme/live-sync`).
-- **Çoklu Dil (i18n) Sistemi**: İngilizce (`en`), Türkçe (`tr`) ve Almanca (`de`) dil desteği, dinamik yerel tespiti, sayfa oluşturucu, bileşen, tema ve CLI çeviri sözlükleri (`builder.php`, `components.php`, `cli.php`, `theme.php`).
+- **Çoklu Dil (i18n) Sistemi**: İngilizce (`en`), Türkçe (`tr`) ve Almanca (`de`) dil desteği, dinamik yerel tespiti, sayfa oluşturucu, bileşen, tema, hata ve CLI çeviri sözlükleri (`builder.php`, `components.php`, `cli.php`, `theme.php`, `errors.php`).
 - **Güvenlik ve Dayanıklılık (Resilience)**: Circuit Breaker, Redlock dağıtık kilit, Rate Limiting, Honeypot antispam koruması, CSRF koruması, Audit Logger ve RFC7807 problem detayları hata yönetimi.
 - **Veritabanı ve Migrasyonlar**: `theme_customizations`, `page_layouts` ve `layout_revisions` dahil 26 adet veritabanı tablosunu kapsayan geri alınabilir migrasyon yapısı.
-- **Test ve Otomasyon Araçları**: 194+ başarılı birim ve entegrasyon testi, `Makefile` otomasyon komutları (`make theme-compile`) ve OpenAPI 3.0 dokümantasyonu (`docs/openapi.yaml`).
+- **Test ve Otomasyon Araçları**: 198+ başarılı birim ve entegrasyon testi, `Makefile` otomasyon komutları (`make theme-compile`) ve OpenAPI 3.0 dokümantasyonu (`docs/openapi.yaml`).
 
 ---
 
 ## 🚧 Şu An Üzerinde Çalışılan İş
-- Visual Page Builder & Enterprise Multi-Theme Engine modüllerinin tüm aşamaları (AC-AP) eksiksiz tamamlandı, testler doğrulandı.
+- Visual Page Builder, Enterprise Multi-Theme Engine & Global Error Handling (Aşama AC-AQ) tamamlandı, testler doğrulandı.
 
 ---
 
@@ -47,6 +51,7 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 
 | Karar | Neden Alındı? |
 |---|---|
+| **Centralized Shutdown & Fatal Interceptor** | PHP fatal hatası veya bellek taşması durumlarında sunucu yollarının (path leak) dışarı sızmasını önlemek ve kullanıcıya kurumsal hata sayfası dönmek. |
 | **Hexagonal / DDD Katmanlaması** | İş kurallarını (domain) framework, veritabanı ve HTTP katmanlarından tamamen ayırarak kodun sürdürülebilirliğini ve test edilebilirliğini sağlamak. |
 | **Parent/Child Tema Kalıtımı** | Çocuk temaların sadece değiştirmek istedikleri şablonları barındırmasını sağlayarak kod tekrarını önlemek ve ana temadan güvenle güncellenebilirliği temin etmek. |
 | **Sıfır Hardcoded Metin Prensibi** | Tüm kullanıcı arayüzü, log ve hata mesajlarının `lang/` altındaki i18n anahtarlarından okunarak çoklu dil genişletilebilirliğini garanti altına almak. |
@@ -63,4 +68,4 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 
 ## 📅 Son Güncelleme
 - **Tarih**: 2026-08-24
-- **Not**: Enterprise Multi-Theme Engine ve Geliştirici Otomasyonu (CompileThemeCssCommand, Makefile komutları) tamamlandı. Test süiti 194/194 geçiyor.
+- **Not**: Global Error Handler, Shutdown Interceptor, SQLite Lock Retry ve i18n Hata Sözlükleri tamamlandı. Test süiti 198/198 geçiyor.
