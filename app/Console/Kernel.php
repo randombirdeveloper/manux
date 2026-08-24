@@ -13,12 +13,14 @@ use App\Console\Commands\PluginCommand;
 use App\Console\Commands\QueueRetryCommand;
 use App\Console\Commands\QueueWorkCommand;
 use App\Console\Commands\SearchReindexCommand;
+use App\Core\Config;
 use App\Core\Container;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\I18n\Translator;
 use App\Queue\QueueInterface;
 use App\Search\SearchManager;
+use Throwable;
 
 class Kernel
 {
@@ -92,7 +94,7 @@ class Kernel
 
             if (!isset($this->commands[$commandName])) {
                 if ($commandName !== 'help' && !in_array($commandName, ['db:migrate', 'db:rollback', 'db:seed', 'cache:clear'])) {
-                    echo "[ ERROR ] Unknown command: {$commandName}\n\n";
+                    echo "[ ERROR ] " . $this->translator->trans('cli.unknown_command', ['command' => $commandName]) . "\n\n";
                 }
                 $this->renderHelp();
                 return 0;
@@ -100,9 +102,9 @@ class Kernel
 
             $cmd = $this->commands[$commandName];
             return $cmd->execute($parsedArgs);
-        } catch (\Throwable $e) {
-            echo "\n[ ERROR ] Command execution failed: " . $e->getMessage() . "\n";
-            if (\App\Core\Config::get('app.debug', false)) {
+        } catch (Throwable $e) {
+            echo "\n[ ERROR ] " . $this->translator->trans('cli.command_failed', ['error' => $e->getMessage()]) . "\n";
+            if (Config::get('app.debug', false)) {
                 echo "File: " . $e->getFile() . ":" . $e->getLine() . "\n";
                 echo "Stack trace:\n" . $e->getTraceAsString() . "\n";
             }
@@ -113,15 +115,10 @@ class Kernel
     private function renderHelp(): void
     {
         echo "==================================================\n";
-        echo "   ENTERPRISE FORUM FRAMEWORK CLI PALETTE\n";
+        echo "   " . $this->translator->trans('cli.help_palette_title') . "\n";
         echo "==================================================\n";
-        echo "Usage: bin/console <command> [options]\n\n";
-        echo "Registered Commands:\n";
-        echo "  db:migrate          Run pending database migrations\n";
-        echo "  db:rollback         Rollback last batch of migrations\n";
-        echo "  db:seed             Seed default database tables & roles\n";
-        echo "  db:schema-sync      Auto-compile database tables from ORM Entity attributes\n";
-        echo "  cache:clear         Flush all cached tags & keys\n";
+        echo $this->translator->trans('cli.help_palette_usage') . "\n\n";
+        echo $this->translator->trans('cli.help_registered_commands') . "\n";
 
         foreach ($this->commands as $name => $cmd) {
             if (in_array($name, ['db:schema-sync'])) {
@@ -132,4 +129,3 @@ class Kernel
         echo "\n";
     }
 }
-

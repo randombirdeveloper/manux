@@ -24,7 +24,7 @@ class QueueWorkCommand implements CommandInterface
 
     public function getDescription(): string
     {
-        return 'Process jobs on the queue';
+        return __('cli.queue_work_desc');
     }
 
     public function execute(array $args): int
@@ -32,12 +32,11 @@ class QueueWorkCommand implements CommandInterface
         $queueName = $args[0] ?? 'default';
         $maxJobs = isset($args['--once']) ? 1 : 0;
 
-        echo "[ INFO ] Processing queue jobs for channel '{$queueName}'...\n";
+        echo "[ INFO ] " . __('cli.processing_queue_channel', ['channel' => $queueName]) . "\n";
         $worker = new Worker($this->queue);
         $processed = $worker->work($queueName, $maxJobs);
 
-        echo "[ OK ] Processed {$processed} jobs.\n";
+        echo "[ OK ] " . __('cli.processed_queue_jobs', ['count' => (string)$processed]) . "\n";
         return 0;
     }
 }
-

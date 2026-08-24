@@ -16,7 +16,7 @@ class PluginCommand implements CommandInterface
 
     public function getDescription(): string
     {
-        return 'Manage framework plugins (list, boot)';
+        return __('cli.plugin_manage_desc');
     }
 
     public function execute(array $args): int
@@ -24,11 +24,10 @@ class PluginCommand implements CommandInterface
         $manager = new PluginManager();
         $manager->loadPlugins();
 
-        echo "[ SUCCESS ] Active Plugins Loaded:\n";
+        echo "[ SUCCESS ] " . __('cli.active_plugins_loaded') . "\n";
         foreach ($manager->getPlugins() as $plugin) {
             echo " - " . $plugin->getName() . " (v" . $plugin->getVersion() . ")\n";
         }
         return 0;
     }
 }
-

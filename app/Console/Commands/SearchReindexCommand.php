@@ -27,7 +27,7 @@ class SearchReindexCommand implements CommandInterface
 
     public function getDescription(): string
     {
-        return 'Rebuild search engine index from database entities';
+        return __('cli.search_reindex_desc');
     }
 
     public function execute(array $args): int
@@ -36,17 +36,23 @@ class SearchReindexCommand implements CommandInterface
         $count = 0;
 
         foreach ($threads as $thread) {
-            $this->search->index('threads', (string)$thread->getId(), [
-                'title' => $thread->getTitle(),
-                'content' => $thread->getContent(),
-                'user_id' => $thread->getUserId(),
-                'category_id' => $thread->getCategoryId(),
+            $id = method_exists($thread, 'getId') ? $thread->getId() : ($thread->id ?? 0);
+            $title = method_exists($thread, 'getTitle') ? $thread->getTitle() : ($thread->title ?? '');
+            $content = method_exists($thread, 'getContent') ? $thread->getContent() : ($thread->content ?? '');
+            $userId = method_exists($thread, 'getUserId') ? $thread->getUserId() : ($thread->user_id ?? 0);
+            $categoryId = method_exists($thread, 'getCategoryId') ? $thread->getCategoryId() : ($thread->category_id ?? 0);
+
+            $this->search->index('threads', [
+                'id' => $id,
+                'title' => $title,
+                'content' => $content,
+                'user_id' => $userId,
+                'category_id' => $categoryId,
             ]);
             $count++;
         }
 
-        echo "[ OK ] Re-indexed {$count} threads into search engine.\n";
+        echo "[ OK ] " . __('cli.reindexed_threads_success', ['count' => (string)$count]) . "\n";
         return 0;
     }
 }
-

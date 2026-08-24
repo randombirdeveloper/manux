@@ -15,7 +15,7 @@ class MakeMigrationCommand implements CommandInterface
 
     public function getDescription(): string
     {
-        return 'Generate a new migration file stub';
+        return __('cli.make_migration_desc');
     }
 
     public function execute(array $args): int
@@ -24,11 +24,10 @@ class MakeMigrationCommand implements CommandInterface
         $filename = date('Y_m_d_His') . "_{$name}.php";
         $targetPath = __DIR__ . "/../../../database/migrations/{$filename}";
 
-        $stub = "<?php\n\ndeclare(strict_types=1);\n\nuse App\\Database\\Migration;\n\nreturn new class extends Migration {\n    public function up(object \$pdo): void\n    {\n        // Migration logic\n    }\n\n    public function down(object \$pdo): void\n    {\n        // Rollback logic\n    }\n};\n";
+        $stub = "<?php\n\ndeclare(strict_types=1);\n\nuse App\\Database\\Migration;\n\nreturn new class extends Migration {\n    public function up(object \$pdo): void\n    {\n    }\n\n    public function down(object \$pdo): void\n    {\n    }\n};\n";
 
         file_put_contents($targetPath, $stub);
-        echo "[ SUCCESS ] Migration created: {$filename}\n";
+        echo "[ SUCCESS ] " . __('cli.migration_created_success', ['file' => $filename]) . "\n";
         return 0;
     }
 }
-

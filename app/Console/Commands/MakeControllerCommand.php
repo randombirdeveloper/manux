@@ -15,14 +15,14 @@ class MakeControllerCommand implements CommandInterface
 
     public function getDescription(): string
     {
-        return 'Generate a new Web or API Controller class stub';
+        return __('cli.make_controller_desc');
     }
 
     public function execute(array $args): int
     {
         $name = $args[0] ?? null;
         if (!$name) {
-            echo "[ ERROR ] Please specify controller name (e.g., bin/console make:controller ThreadController)\n";
+            echo "[ ERROR ] " . __('cli.controller_name_required') . "\n";
             return 1;
         }
 
@@ -36,7 +36,7 @@ class MakeControllerCommand implements CommandInterface
 
         $filePath = "{$dir}/{$className}.php";
         if (file_exists($filePath)) {
-            echo "[ ERROR ] Controller {$className} already exists!\n";
+            echo "[ ERROR ] " . __('cli.controller_exists', ['name' => $className]) . "\n";
             return 1;
         }
 
@@ -64,8 +64,7 @@ class {$className}
 PHP;
 
         file_put_contents($filePath, $stub);
-        echo "[ OK ] Controller created at: {$filePath}\n";
+        echo "[ OK ] " . __('cli.controller_created', ['path' => $filePath]) . "\n";
         return 0;
     }
 }
-

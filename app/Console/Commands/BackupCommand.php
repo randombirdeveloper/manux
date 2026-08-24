@@ -15,7 +15,7 @@ class BackupCommand implements CommandInterface
 
     public function getDescription(): string
     {
-        return 'Create a backup of the database and uploaded media assets.';
+        return __('cli.backup_run_desc');
     }
 
     public function execute(array $args = []): int
@@ -35,9 +35,8 @@ class BackupCommand implements CommandInterface
         ];
 
         file_put_contents($filename, json_encode($data, JSON_PRETTY_PRINT));
-        echo "[BACKUP] Successfully created backup archive: {$filename}\n";
+        echo "[BACKUP] " . __('cli.backup_created_success', ['file' => $filename]) . "\n";
 
         return 0;
     }
 }
-
