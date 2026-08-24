@@ -84,6 +84,10 @@ $router->group('/api/v1', function (Router $r) {
     $r->get('/theme/presets', [\App\Http\Controllers\Api\V1\ThemeEngineApiController::class, 'presets']);
     $r->post('/theme/presets/apply', [\App\Http\Controllers\Api\V1\ThemeEngineApiController::class, 'applyPreset']);
     $r->post('/theme/switch', [\App\Http\Controllers\Api\V1\ThemeEngineApiController::class, 'switchTheme']);
+    $r->get('/theme/marketplace', [\App\Http\Controllers\Api\V1\ThemeMarketplaceApiController::class, 'marketplace']);
+    $r->post('/theme/license/verify', [\App\Http\Controllers\Api\V1\ThemeMarketplaceApiController::class, 'verifyLicense']);
+    $r->post('/theme/compile', [\App\Http\Controllers\Api\V1\ThemeMarketplaceApiController::class, 'compile']);
+    $r->get('/theme/live-sync', [\App\Http\Controllers\Api\V1\ThemeMarketplaceApiController::class, 'liveSync']);
 });
 
 $router->group('/api/v2', function (Router $r) {

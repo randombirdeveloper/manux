@@ -8,6 +8,10 @@ return [
     'invalid_package' => 'Ungültiges Theme-ZIP-Paket oder fehlende theme.json',
     'installed_success' => 'Theme :theme erfolgreich installiert',
     'preset_not_found' => 'Theme-Voreinstellung :preset nicht gefunden',
+    'license_valid' => 'Theme-Lizenz erfolgreich verifiziert',
+    'license_invalid' => 'Ungültiger oder abgelaufener Theme-Lizenzschlüssel',
+    'compiled_success' => 'Theme-CSS-Stylesheet erfolgreich kompiliert',
+    'marketplace_error' => 'Keine Verbindung zum Theme-Marketplace-Repository möglich',
     'presets' => [
         'default_dark' => 'Standard Dunkel',
         'default_light' => 'Sauber Hell',
