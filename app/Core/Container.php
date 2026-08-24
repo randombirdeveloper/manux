@@ -100,7 +100,7 @@ class Container implements ContainerInterface
 
         foreach ($parameters as $parameter) {
             $type = $parameter->getType();
-            if ($type && !$type->isBuiltin()) {
+            if ($type instanceof \ReflectionNamedType && !$type->isBuiltin()) {
                 $dependencies[] = $this->get($type->getName());
             } else {
                 if ($parameter->isDefaultValueAvailable()) {
