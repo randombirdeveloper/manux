@@ -12,7 +12,6 @@ use App\Http\Psr7Request;
 use App\View\Components\ComponentRegistry;
 use App\View\Components\HeroComponent;
 use App\View\PageBuilder\LayoutManager;
-use App\View\PageBuilder\PageBuilderEngine;
 use App\View\ThemeCustomizer;
 use App\View\ThemeManager;
 
@@ -38,7 +37,7 @@ class PageBuilderApiTest
 
         assert($response->getStatusCode() === 200);
         $body = json_decode((string)$response->getBody(), true);
-        assert($body['status'] === 'success');
+        assert($body['success'] === true);
         assert(!empty($body['data']));
     }
 
@@ -53,7 +52,7 @@ class PageBuilderApiTest
             'layout_data' => ['sections' => []],
         ];
 
-        $request = new Psr7Request('POST', '/api/v1/builder/layouts', [], [], json_encode($payload));
+        $request = new Psr7Request('POST', '/api/v1/builder/layouts', [], json_encode($payload));
         $saveResponse = $controller->saveLayout($request);
         assert($saveResponse->getStatusCode() === 200);
 
@@ -80,7 +79,7 @@ class PageBuilderApiTest
                 'colors' => ['primary' => '#123456'],
             ],
         ];
-        $saveReq = new Psr7Request('POST', '/api/v1/theme/customize', [], [], json_encode($savePayload));
+        $saveReq = new Psr7Request('POST', '/api/v1/theme/customize', [], json_encode($savePayload));
         $saveResp = $controller->saveCustomizations($saveReq);
         assert($saveResp->getStatusCode() === 200);
 

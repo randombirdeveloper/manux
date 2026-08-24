@@ -22,7 +22,7 @@ class ThemeCustomizerApiController extends ApiController
 
     public function availableThemes(Psr7Request $request): Psr7Response
     {
-        return $this->jsonSuccess($this->manager->getAvailableThemes());
+        return $this->jsonResponse($this->manager->getAvailableThemes());
     }
 
     public function getCustomizations(Psr7Request $request): Psr7Response
@@ -31,7 +31,7 @@ class ThemeCustomizerApiController extends ApiController
         $data = $this->customizer->getCustomizations($theme);
         $css = $this->customizer->generateCustomCss($theme);
 
-        return $this->jsonSuccess([
+        return $this->jsonResponse([
             'theme' => $theme,
             'customizations' => $data,
             'css' => $css,
@@ -47,7 +47,7 @@ class ThemeCustomizerApiController extends ApiController
         $this->customizer->saveBatch($theme, $custom);
         $css = $this->customizer->generateCustomCss($theme);
 
-        return $this->jsonSuccess([
+        return $this->jsonResponse([
             'theme' => $theme,
             'css' => $css,
             'message' => __('messages.success'),
@@ -60,6 +60,6 @@ class ThemeCustomizerApiController extends ApiController
         $theme = $data['theme'] ?? $this->manager->getActiveTheme();
 
         $this->customizer->resetCustomizations($theme);
-        return $this->jsonSuccess(['theme' => $theme, 'status' => 'reset']);
+        return $this->jsonResponse(['theme' => $theme, 'status' => 'reset']);
     }
 }

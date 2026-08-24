@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-use App\Http\Router;
+use App\GraphQL\GraphQLController;
+use App\Http\Controllers\HealthController;
+use App\Http\Controllers\Web\AdminBuilderWebController;
+use App\Http\Controllers\Web\ForumController;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
-use App\Http\Controllers\HealthController;
-use App\GraphQL\GraphQLController;
+use App\Http\Router;
 use App\Metrics\MetricsCollector;
 
 /** @var Router $router */
 
-$router->get('/', function (Psr7Request $request) {
-    return new Psr7Response(200, ['Content-Type' => 'application/json'], json_encode([
-        'status' => 'success',
-        'message' => __('messages.framework_active'),
-        'version' => '3.0.0-enterprise'
-    ], JSON_UNESCAPED_UNICODE));
-});
+$router->get('/', [ForumController::class, 'index']);
+
+$router->get('/admin', [AdminBuilderWebController::class, 'dashboard']);
+$router->get('/admin/builder/{slug}', [AdminBuilderWebController::class, 'builder']);
+$router->get('/admin/themes/customize', [AdminBuilderWebController::class, 'customizer']);
 
 $router->get('/healthz', [HealthController::class, 'healthz']);
 $router->get('/readyz', [HealthController::class, 'readyz']);

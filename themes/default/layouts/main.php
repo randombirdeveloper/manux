@@ -1,32 +1,30 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($title ?? 'Enterprise Forum Framework') ?></title>
-    <style>
-        body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 0; }
-        .navbar { background: #1e293b; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; }
-        .navbar a { color: #38bdf8; text-decoration: none; font-weight: 600; margin-right: 1.5rem; }
-        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
-        .card { background: #1e293b; border-radius: 0.5rem; padding: 1.5rem; border: 1px solid #334155; margin-bottom: 1.5rem; }
-        .btn { background: #0284c7; color: white; border: none; padding: 0.5rem 1rem; border-radius: 0.25rem; cursor: pointer; text-decoration: none; font-weight: 500; }
-        .btn:hover { background: #0369a1; }
-        .badge { background: #334155; color: #94a3b8; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.85rem; }
-    </style>
+    <title><?= htmlspecialchars($title ?? __('components.hero.title')) ?></title>
+    <link rel="stylesheet" href="/themes/default/assets/css/style.css">
 </head>
-<body>
-    <nav class="navbar">
-        <div>
-            <a href="/">Forum Home</a>
-            <a href="/admin">Admin Dashboard</a>
+<body class="bg-bg text-main">
+    <nav class="navbar card--glass p-4 mb-6 flex justify--between items--center">
+        <div class="flex gap--md items--center">
+            <a href="/" class="text-xl text-primary text-bold"><?= __('components.navbar.brand') ?></a>
+            <a href="/admin" class="btn btn--ghost btn--sm"><?= __('builder.title') ?></a>
+            <a href="/admin/themes/customize" class="btn btn--ghost btn--sm"><?= __('builder.customizer') ?></a>
         </div>
-        <div>
-            <a href="/login">Login</a>
+        <div class="flex gap--sm items--center">
+            <button type="button" id="theme-toggle" class="btn btn--ghost btn--sm">🌙</button>
+            <a href="/login" class="btn btn--ghost btn--sm"><?= __('components.navbar.login') ?></a>
+            <a href="/register" class="btn btn--primary btn--sm"><?= __('components.navbar.register') ?></a>
         </div>
     </nav>
-    <div class="container">
+    <main class="container">
         <?= $content ?>
-    </div>
+    </main>
+    <footer class="card p-6 mt-8 text-center text-sm text-muted">
+        <p class="mb-0">&copy; <?= date('Y') ?> <?= __('components.navbar.brand') ?>. <?= __('components.footer.copyright') ?></p>
+    </footer>
+    <script type="module" src="/themes/default/assets/js/core/app.js"></script>
 </body>
 </html>

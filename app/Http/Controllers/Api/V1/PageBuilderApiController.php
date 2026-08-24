@@ -28,12 +28,12 @@ class PageBuilderApiController extends ApiController
 
     public function components(Psr7Request $request): Psr7Response
     {
-        return $this->jsonSuccess($this->registry->getCatalog());
+        return $this->jsonResponse($this->registry->getCatalog());
     }
 
     public function layouts(Psr7Request $request): Psr7Response
     {
-        return $this->jsonSuccess($this->layoutManager->getAllLayouts());
+        return $this->jsonResponse($this->layoutManager->getAllLayouts());
     }
 
     public function showLayout(Psr7Request $request): Psr7Response
@@ -45,7 +45,7 @@ class PageBuilderApiController extends ApiController
             return $this->jsonError(__('messages.error.not_found'), 404);
         }
 
-        return $this->jsonSuccess($layout);
+        return $this->jsonResponse($layout);
     }
 
     public function saveLayout(Psr7Request $request): Psr7Response
@@ -63,7 +63,7 @@ class PageBuilderApiController extends ApiController
 
         $id = $this->layoutManager->saveLayout($name, $slug, $layoutData, $route);
 
-        return $this->jsonSuccess([
+        return $this->jsonResponse([
             'id' => $id,
             'message' => __('builder.layout_saved'),
         ]);
@@ -73,7 +73,7 @@ class PageBuilderApiController extends ApiController
     {
         $slug = $request->getAttribute('slug');
         $this->layoutManager->deleteLayout($slug);
-        return $this->jsonSuccess(['status' => 'deleted']);
+        return $this->jsonResponse(['status' => 'deleted']);
     }
 
     public function preview(Psr7Request $request): Psr7Response
@@ -82,6 +82,6 @@ class PageBuilderApiController extends ApiController
         $layoutData = $data['layout_data'] ?? [];
         $html = $this->engine->renderPage($layoutData);
 
-        return $this->jsonSuccess(['html' => $html]);
+        return $this->jsonResponse(['html' => $html]);
     }
 }
