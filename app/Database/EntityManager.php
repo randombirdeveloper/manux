@@ -134,7 +134,7 @@ class EntityManager
         }
     }
 
-    public function findBy(string $entityClass, array $criteria = [], array $orderBy = [], ?int $limit = null, int $offset = 0): array
+    public function findBy(string $entityClass, array $criteria = [], array $orderBy = [], ?int $limit = null, ?int $offset = null): array
     {
         SqlInjectionGuard::inspect($criteria);
         SqlInjectionGuard::inspect($orderBy);
@@ -168,8 +168,9 @@ class EntityManager
 
         if ($limit !== null) {
             $sql .= " LIMIT {$limit}";
-            if ($offset > 0) {
-                $sql .= " OFFSET {$offset}";
+            $offsetVal = $offset ?? 0;
+            if ($offsetVal > 0) {
+                $sql .= " OFFSET {$offsetVal}";
             }
         }
 

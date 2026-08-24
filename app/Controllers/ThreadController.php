@@ -28,7 +28,7 @@ class ThreadController
     public function index(Psr7Request $request): Psr7Response
     {
         $threads = $this->em->findBy(Thread::class, [], ['id' => 'DESC'], 20);
-        $html = $this->view->render('threads/index', ['threads' => $threads, 'title' => 'Forum Discussions'], 'layouts/main');
+        $html = $this->view->render('threads/index', ['threads' => $threads, 'title' => $this->translator->trans('messages.forum_discussions')], 'layouts/main');
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }
 
@@ -37,7 +37,8 @@ class ThreadController
 
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
-            return new Psr7Response(404, ['Content-Type' => 'text/html'], '<h1>404 Thread Not Found</h1>');
+            $notFoundMsg = $this->translator->trans('messages.not_found_404');
+            return new Psr7Response(404, ['Content-Type' => 'text/html'], "<h1>{$notFoundMsg}</h1>");
         }
 
         $posts = $this->em->findBy(Post::class, ['thread_id' => $id], ['id' => 'ASC']);

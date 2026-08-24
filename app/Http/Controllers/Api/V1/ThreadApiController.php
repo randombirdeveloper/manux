@@ -13,15 +13,19 @@ use App\Domain\Entities\Thread;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 
+use App\I18n\Translator;
+
 class ThreadApiController extends ApiController
 {
     private EntityManager $em;
     private CommandBus $commandBus;
+    private Translator $translator;
 
-    public function __construct(?EntityManager $em = null, ?CommandBus $commandBus = null)
+    public function __construct(?EntityManager $em = null, ?CommandBus $commandBus = null, ?Translator $translator = null)
     {
         $this->em = $em ?? new EntityManager();
         $this->commandBus = $commandBus ?? new CommandBus(null, $this->em);
+        $this->translator = $translator ?? new Translator();
         $this->commandBus->register(CreateThreadCommand::class, new CreateThreadHandler($this->em));
     }
 
@@ -36,7 +40,7 @@ class ThreadApiController extends ApiController
 
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
-            return $this->jsonError('Thread not found', 404);
+            return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
         return $this->jsonResponse(['data' => ThreadResource::toArray($thread)]);
     }
@@ -62,7 +66,7 @@ class ThreadApiController extends ApiController
 
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
-            return $this->jsonError('Thread not found', 404);
+            return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
 
         $body = json_decode($request->getBody()->getContents(), true) ?? [];
@@ -83,11 +87,11 @@ class ThreadApiController extends ApiController
 
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
-            return $this->jsonError('Thread not found', 404);
+            return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
 
         $this->em->delete($thread);
-        return $this->jsonResponse(['message' => 'Thread deleted successfully']);
+        return $this->jsonResponse(['message' => $this->translator->trans('messages.thread_deleted')]);
     }
 
     public function lock(Psr7Request $request, int $id): Psr7Response
@@ -95,7 +99,7 @@ class ThreadApiController extends ApiController
 
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
-            return $this->jsonError('Thread not found', 404);
+            return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
 
         $thread->is_locked = true;
@@ -110,7 +114,7 @@ class ThreadApiController extends ApiController
 
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
-            return $this->jsonError('Thread not found', 404);
+            return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
 
         $thread->is_sticky = true;
