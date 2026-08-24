@@ -10,20 +10,30 @@ use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
+use App\View\PageBuilder\LayoutManager;
+use App\View\ThemeCustomizer;
 
 class GraphQLController
 {
     private EntityManager $em;
+    private LayoutManager $layoutManager;
+    private ThemeCustomizer $themeCustomizer;
 
-    public function __construct(?EntityManager $em = null)
-    {
+    public function __construct(
+        ?EntityManager $em = null,
+        ?LayoutManager $layoutManager = null,
+        ?ThemeCustomizer $themeCustomizer = null
+    ) {
         $this->em = $em ?? new EntityManager();
+        $this->layoutManager = $layoutManager ?? new LayoutManager();
+        $this->themeCustomizer = $themeCustomizer ?? new ThemeCustomizer();
     }
 
     public function handle(Psr7Request $request): Psr7Response
     {
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $query = trim($body['query'] ?? '');
+        $variables = $body['variables'] ?? [];
 
         if (empty($query)) {
             return new Psr7Response(400, ['Content-Type' => 'application/json'], json_encode([
@@ -59,6 +69,29 @@ class GraphQLController
                 'name' => $c->name,
                 'slug' => $c->slug,
             ], $categories);
+        }
+
+        if (str_contains($query, 'pageLayouts')) {
+            $data['pageLayouts'] = $this->layoutManager->getAllLayouts();
+        }
+
+        if (str_contains($query, 'savePageLayout')) {
+            $name = $variables['name'] ?? 'GraphQL Page';
+            $slug = $variables['slug'] ?? 'graphql-page';
+            $layoutData = $variables['layoutData'] ?? ['sections' => []];
+
+            $id = $this->layoutManager->saveLayout($name, $slug, $layoutData);
+            $data['savePageLayout'] = ['id' => $id, 'slug' => $slug, 'status' => 'saved'];
+        }
+
+        if (str_contains($query, 'updateThemeCustomization')) {
+            $theme = $variables['theme'] ?? 'default';
+            $section = $variables['section'] ?? 'colors';
+            $key = $variables['key'] ?? 'primary';
+            $val = $variables['value'] ?? '#0284c7';
+
+            $this->themeCustomizer->saveCustomization($theme, $section, $key, $val);
+            $data['updateThemeCustomization'] = ['theme' => $theme, 'status' => 'updated'];
         }
 
         return new Psr7Response(200, ['Content-Type' => 'application/json'], json_encode([
