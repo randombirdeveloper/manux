@@ -110,6 +110,21 @@ class Router implements RequestHandlerInterface
                     }
                 }
 
+                if (!empty($route['middlewares'])) {
+                    $pipeline = new Pipeline();
+                    foreach ($route['middlewares'] as $mw) {
+                        $instance = is_string($mw) ? $this->container->get($mw) : $mw;
+                        $pipeline->pipe($instance);
+                    }
+                    $pipeline->setFallbackHandler(new class($this, $route['handler']) implements RequestHandlerInterface {
+                        public function __construct(private Router $router, private mixed $handler) {}
+                        public function handle(ServerRequestInterface $request): ResponseInterface {
+                            return $this->router->dispatchHandler($this->handler, $request);
+                        }
+                    });
+                    return $pipeline->handle($request);
+                }
+
                 return $this->dispatchHandler($route['handler'], $request);
             }
         }
@@ -119,7 +134,7 @@ class Router implements RequestHandlerInterface
         return $response->withStatus(404);
     }
 
-    private function dispatchHandler(callable|string|array $handler, ServerRequestInterface $request): ResponseInterface
+    public function dispatchHandler(callable|string|array $handler, ServerRequestInterface $request): ResponseInterface
     {
         if (is_callable($handler)) {
             $result = call_user_func($handler, $request);

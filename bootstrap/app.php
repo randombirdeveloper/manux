@@ -19,6 +19,17 @@ foreach ($providers as $providerClass) {
     $provider->boot();
 }
 
+use App\Http\Router;
+
+$router = new Router($container);
+if (file_exists(__DIR__ . '/../routes/web.php')) {
+    require __DIR__ . '/../routes/web.php';
+}
+if (file_exists(__DIR__ . '/../routes/api.php')) {
+    require __DIR__ . '/../routes/api.php';
+}
+$container->instance(Router::class, $router);
+
 $pipeline = new Pipeline();
 $pipeline->pipe(new RequestIdMiddleware());
 $pipeline->pipe(new LocaleMiddleware());
@@ -27,5 +38,5 @@ $pipeline->pipe(new CorsMiddleware());
 
 $container->instance(Pipeline::class, $pipeline);
 
-return new App($container, null, $pipeline);
+return new App($container, null, $pipeline, $router);
 
