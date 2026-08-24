@@ -127,18 +127,24 @@ if (!function_exists('route')) {
             return site_url($name);
         }
 
-        $hrefKey = $routeDef['href'] ?? null;
-        $pathTemplate = null;
+        $prefixHref = $routeDef['prefix_href'] ?? '';
+        $childHref = $routeDef['href'] ?? '';
+        $fallbackPrefixSlug = $routeDef['prefix_slug'] ?? '';
+        $fallbackChildSlug = $routeDef['slug'] ?? '';
 
-        if ($hrefKey) {
-            $translated = __($hrefKey, [], $locale);
-            if ($translated !== $hrefKey && !empty($translated)) {
-                $pathTemplate = $translated;
-            }
+        $prefix = $prefixHref !== '' ? __($prefixHref, [], $locale) : '';
+        if ($prefix === $prefixHref) {
+            $prefix = $fallbackPrefixSlug;
         }
 
-        if ($pathTemplate === null) {
-            $pathTemplate = $routeDef['slug'] ?? '/';
+        $child = $childHref !== '' ? __($childHref, [], $locale) : '';
+        if ($child === $childHref) {
+            $child = $fallbackChildSlug;
+        }
+
+        $pathTemplate = '/' . trim(trim($prefix, '/') . '/' . trim($child, '/'), '/');
+        if ($pathTemplate === '//') {
+            $pathTemplate = '/';
         }
 
         foreach ($params as $key => $val) {

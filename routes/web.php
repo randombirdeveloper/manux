@@ -14,22 +14,30 @@ foreach ($routeRegistry as $routeDef) {
     $callback = $routeDef['callback'];
     $middlewares = $routeDef['middlewares'] ?? [];
 
-    $hrefKey = $routeDef['href'] ?? null;
-    $fallbackSlug = $routeDef['slug'] ?? '/';
+    $prefixHref = $routeDef['prefix_href'] ?? '';
+    $childHref = $routeDef['href'] ?? '';
+    $fallbackPrefixSlug = $routeDef['prefix_slug'] ?? '';
+    $fallbackChildSlug = $routeDef['slug'] ?? '';
 
     $pathsToRegister = [];
 
-    if ($hrefKey) {
-        foreach ($supportedLocales as $locale) {
-            $translated = __($hrefKey, [], $locale);
-            if ($translated !== $hrefKey && !empty($translated)) {
-                $pathsToRegister[$translated] = true;
-            }
+    foreach ($supportedLocales as $locale) {
+        $prefix = $prefixHref !== '' ? __($prefixHref, [], $locale) : '';
+        if ($prefix === $prefixHref) {
+            $prefix = $fallbackPrefixSlug;
         }
-    }
 
-    if (empty($pathsToRegister)) {
-        $pathsToRegister[$fallbackSlug] = true;
+        $child = $childHref !== '' ? __($childHref, [], $locale) : '';
+        if ($child === $childHref) {
+            $child = $fallbackChildSlug;
+        }
+
+        $fullPath = '/' . trim(trim($prefix, '/') . '/' . trim($child, '/'), '/');
+        if ($fullPath === '//') {
+            $fullPath = '/';
+        }
+
+        $pathsToRegister[$fullPath] = true;
     }
 
     foreach (array_keys($pathsToRegister) as $path) {
