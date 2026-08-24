@@ -87,3 +87,15 @@ $router->get('/metrics', function () {
 });
 
 $router->post('/graphql', [GraphQLController::class, 'handle']);
+
+$router->get('/themes/{path:.*}', function ($request) {
+    $path = $request->getAttribute('path') ?? '';
+    $controller = new \App\Http\Controllers\AssetController();
+    return $controller->serveThemeAsset($path);
+});
+
+$router->get('/assets/{path:.*}', function ($request) {
+    $path = $request->getAttribute('path') ?? '';
+    $controller = new \App\Http\Controllers\AssetController();
+    return $controller->servePublicAsset($path);
+});
