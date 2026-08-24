@@ -42,22 +42,26 @@ class NavbarComponent extends AbstractComponent
         $p = $this->mergeProps($props);
 
         $brand = $this->sanitize($p['brand']);
-        $homeUrl = $this->sanitize($p['home_url']);
+        $homeUrl = url($p['home_url']);
 
         $homeText = __('components.navbar.home');
         $threadsText = __('components.navbar.threads');
         $loginText = __('components.navbar.login');
         $registerText = __('components.navbar.register');
 
+        $urlHome = url('/');
+        $urlThreads = url('/threads');
+        $urlLogin = url('/login');
+        $urlRegister = url('/register');
+
         return "<nav class='navbar flex justify--between items--center p-4 mb-6 card--glass'>
             <a href='{$homeUrl}' class='text-xl text-primary text-bold'>{$brand}</a>
             <div class='flex gap--md items--center'>
-                <a href='/' class='btn btn--ghost btn--sm'>{$homeText}</a>
-                <a href='/threads' class='btn btn--ghost btn--sm'>{$threadsText}</a>
-                <a href='/login' class='btn btn--ghost btn--sm'>{$loginText}</a>
-                <a href='/register' class='btn btn--primary btn--sm'>{$registerText}</a>
+                <a href='{$urlHome}' class='btn btn--ghost btn--sm'>{$homeText}</a>
+                <a href='{$urlThreads}' class='btn btn--ghost btn--sm'>{$threadsText}</a>
+                <a href='{$urlLogin}' class='btn btn--ghost btn--sm'>{$loginText}</a>
+                <a href='{$urlRegister}' class='btn btn--primary btn--sm'>{$registerText}</a>
             </div>
         </nav>";
     }
 }
-

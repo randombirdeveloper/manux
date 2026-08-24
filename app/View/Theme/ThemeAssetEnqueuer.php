@@ -41,7 +41,11 @@ class ThemeAssetEnqueuer
     {
         $html = '';
         foreach ($this->styles as $handle => $asset) {
-            $url = htmlspecialchars($asset['src']) . '?v=' . $asset['version'];
+            $src = $asset['src'];
+            if (!str_starts_with($src, 'http://') && !str_starts_with($src, 'https://')) {
+                $src = asset($src);
+            }
+            $url = htmlspecialchars($src) . '?v=' . $asset['version'];
             $html .= "<link rel='stylesheet' id='style-{$handle}' href='{$url}' />\n";
         }
         return $html;
@@ -52,7 +56,11 @@ class ThemeAssetEnqueuer
         $html = '';
         foreach ($this->scripts as $handle => $asset) {
             if ($asset['in_footer'] === $footer) {
-                $url = htmlspecialchars($asset['src']) . '?v=' . $asset['version'];
+                $src = $asset['src'];
+                if (!str_starts_with($src, 'http://') && !str_starts_with($src, 'https://')) {
+                    $src = asset($src);
+                }
+                $url = htmlspecialchars($src) . '?v=' . $asset['version'];
                 $html .= "<script type='module' id='script-{$handle}' src='{$url}'></script>\n";
             }
         }

@@ -63,10 +63,12 @@ class ThreadListComponent extends AbstractComponent
                 $viewsText = __('components.forum.views');
                 $createdAt = $this->sanitize((string)($thread->created_at ?? ''));
 
+                $threadUrl = url('/t/' . $threadId);
+
                 $html .= "<div class='card card--hoverable p-4 flex justify--between items--center'>
                     <div>
                         <h3 class='text-lg mb-1'>
-                            <a href='/t/{$threadId}' class='text-primary'>{$threadTitle}</a>
+                            <a href='{$threadUrl}' class='text-primary'>{$threadTitle}</a>
                         </h3>
                         <span class='text-xs text-dim'>{$createdAt}</span>
                     </div>

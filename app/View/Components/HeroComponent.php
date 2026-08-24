@@ -56,9 +56,9 @@ class HeroComponent extends AbstractComponent
         $title = $this->sanitize($p['title']);
         $subtitle = $this->sanitize($p['subtitle']);
         $primaryText = $this->sanitize($p['cta_primary_text']);
-        $primaryUrl = $this->sanitize($p['cta_primary_url']);
+        $primaryUrl = url($p['cta_primary_url']);
         $secondaryText = $this->sanitize($p['cta_secondary_text']);
-        $secondaryUrl = $this->sanitize($p['cta_secondary_url']);
+        $secondaryUrl = url($p['cta_secondary_url']);
 
         return "<div class='card card--glass text-{$p['align']} p-8 mb-6 animate--slide-up'>
             <h1 class='text-4xl text-primary mb-2'>{$title}</h1>

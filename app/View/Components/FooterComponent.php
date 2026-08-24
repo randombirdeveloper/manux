@@ -44,11 +44,15 @@ class FooterComponent extends AbstractComponent
         $privacy = __('components.footer.privacy');
         $terms = __('components.footer.terms');
 
+        $urlAbout = url('/about');
+        $urlPrivacy = url('/privacy');
+        $urlTerms = url('/terms');
+
         return "<footer class='card p-6 mt-8 text-center text-sm text-muted'>
             <div class='flex justify--center gap--lg mb-4'>
-                <a href='/about' class='text-muted'>{$about}</a>
-                <a href='/privacy' class='text-muted'>{$privacy}</a>
-                <a href='/terms' class='text-muted'>{$terms}</a>
+                <a href='{$urlAbout}' class='text-muted'>{$about}</a>
+                <a href='{$urlPrivacy}' class='text-muted'>{$privacy}</a>
+                <a href='{$urlTerms}' class='text-muted'>{$terms}</a>
             </div>
             <p class='mb-0'>&copy; " . date('Y') . " {$copyright}</p>
         </footer>";

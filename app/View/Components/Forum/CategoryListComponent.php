@@ -53,9 +53,11 @@ class CategoryListComponent extends AbstractComponent
             $catSlug = $this->sanitize($cat->slug ?? '');
             $desc = $this->sanitize($cat->description ?? '');
 
+            $catUrl = url('/c/' . $catSlug);
+
             $html .= "<div class='card card--hoverable card--glass p-4'>
                 <h3 class='text-lg mb-1'>
-                    <a href='/c/{$catSlug}' class='text-primary'>{$catName}</a>
+                    <a href='{$catUrl}' class='text-primary'>{$catName}</a>
                 </h3>
                 <p class='text-xs text-muted mb-0'>{$desc}</p>
             </div>";

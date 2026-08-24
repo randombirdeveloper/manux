@@ -6,7 +6,7 @@
         <?php foreach ($threads as $thread): ?>
             <div style="border-bottom: 1px solid #334155; padding: 1rem 0;">
                 <h3 style="margin: 0 0 0.5rem 0;">
-                    <a href="/thread/<?= $thread->id ?>" style="color: #38bdf8; text-decoration: none;">
+                    <a href="<?= htmlspecialchars(url('/thread/' . $thread->id)) ?>" style="color: #38bdf8; text-decoration: none;">
                         <?= htmlspecialchars($thread->title) ?>
                     </a>
                 </h3>
