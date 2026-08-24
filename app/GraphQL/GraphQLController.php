@@ -22,7 +22,7 @@ class GraphQLController
 
     public function handle(Psr7Request $request): Psr7Response
     {
-        $body = json_decode($request->getBody()->getContents(), true) ?? [];
+        $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $query = trim($body['query'] ?? '');
 
         if (empty($query)) {
@@ -41,6 +41,15 @@ class GraphQLController
                 'slug' => $t->slug,
                 'views' => $t->views,
             ], $threads);
+        }
+
+        if (str_contains($query, 'posts')) {
+            $posts = $this->em->findAll(Post::class);
+            $data['posts'] = array_map(fn(Post $p) => [
+                'id' => $p->id,
+                'content' => $p->content,
+                'thread_id' => $p->thread_id,
+            ], $posts);
         }
 
         if (str_contains($query, 'categories')) {
