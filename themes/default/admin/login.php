@@ -66,7 +66,7 @@
                 </div>
             <?php endif; ?>
 
-            <form action="<?= url('/admin/login') ?>" method="POST" class="space-y-5">
+            <form action="<?= route('admin.login.post') ?>" method="POST" class="space-y-5">
                 <div>
                     <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted mb-2">Username or Email</label>
                     <div class="relative">

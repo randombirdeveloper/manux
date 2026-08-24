@@ -23,7 +23,7 @@
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= url('/admin/settings') ?>" class="bg-dark-surface border border-dark-border rounded-xl shadow-md overflow-hidden">
+    <form method="POST" action="<?= route('admin.settings.store') ?>" class="bg-dark-surface border border-dark-border rounded-xl shadow-md overflow-hidden">
         <div class="p-6 space-y-6 divide-y divide-dark-border">
             <?php foreach ($schema as $key => $meta): ?>
                 <div class="pt-6 first:pt-0 space-y-2">

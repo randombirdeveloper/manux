@@ -117,12 +117,38 @@ if (!function_exists('theme_asset')) {
 if (!function_exists('route')) {
     function route(string $name, array $params = [], ?string $locale = null): string
     {
-        static $routeRegistry = null;
-        if ($routeRegistry === null) {
-            $routeRegistry = require __DIR__ . '/../routes/route_registry.php';
+        static $flatRegistry = null;
+        if ($flatRegistry === null) {
+            $tree = require __DIR__ . '/../routes/route_registry.php';
+            $flatRegistry = [];
+
+            if (isset($tree['public'])) {
+                foreach ($tree['public'] as $key => $def) {
+                    $flatRegistry[$key] = $def;
+                }
+            }
+
+            if (isset($tree['admin'])) {
+                $adminPrefixHref = $tree['admin']['prefix_href'] ?? '';
+                $adminPrefixSlug = $tree['admin']['prefix_slug'] ?? '/admin';
+                if (isset($tree['admin']['children'])) {
+                    foreach ($tree['admin']['children'] as $key => $def) {
+                        $def['prefix_href'] = $adminPrefixHref;
+                        $def['prefix_slug'] = $adminPrefixSlug;
+                        $flatRegistry[$key] = $def;
+                    }
+                }
+            }
+
+            // Fallback for direct top-level keys
+            foreach ($tree as $key => $def) {
+                if (!isset($flatRegistry[$key]) && is_array($def) && isset($def['slug'])) {
+                    $flatRegistry[$key] = $def;
+                }
+            }
         }
 
-        $routeDef = $routeRegistry[$name] ?? null;
+        $routeDef = $flatRegistry[$name] ?? null;
         if ($routeDef === null) {
             return site_url($name);
         }

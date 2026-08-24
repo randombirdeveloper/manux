@@ -61,7 +61,7 @@ class AdminAuthController
                 $_SESSION['role_id'] = $user->role_id;
                 $_SESSION['admin_authenticated'] = true;
 
-                return new Psr7Response(302, ['Location' => url('/admin')]);
+                return new Psr7Response(302, ['Location' => route('admin.dashboard')]);
             }
         }
 
@@ -75,7 +75,7 @@ class AdminAuthController
             $_SESSION['role_id'] = 1;
             $_SESSION['admin_authenticated'] = true;
 
-            return new Psr7Response(302, ['Location' => url('/admin')]);
+            return new Psr7Response(302, ['Location' => route('admin.dashboard')]);
         }
 
         $html = $this->view->render('admin/login', [
@@ -92,6 +92,6 @@ class AdminAuthController
             session_start();
         }
         unset($_SESSION['admin_authenticated']);
-        return new Psr7Response(302, ['Location' => url('/admin/login')]);
+        return new Psr7Response(302, ['Location' => route('admin.login')]);
     }
 }

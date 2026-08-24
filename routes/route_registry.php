@@ -179,6 +179,22 @@ $tree = [
                 'slug' => '/categories',
                 'permission' => 'admin.categories',
             ],
+            'admin.categories.store' => [
+                'name' => 'admin.categories.store',
+                'callback' => [AdminCategoryController::class, 'store'],
+                'methods' => ['POST'],
+                'href' => 'routes.categories_store',
+                'slug' => '/categories',
+                'permission' => 'admin.categories',
+            ],
+            'admin.categories.delete' => [
+                'name' => 'admin.categories.delete',
+                'callback' => [AdminCategoryController::class, 'delete'],
+                'methods' => ['POST'],
+                'href' => 'routes.categories_delete',
+                'slug' => '/categories/delete/{id}',
+                'permission' => 'admin.categories',
+            ],
             'admin.topics' => [
                 'name' => 'admin.topics',
                 'callback' => [AdminTopicController::class, 'index'],
@@ -226,6 +242,14 @@ $tree = [
                 'href' => 'routes.private_messages',
                 'slug' => '/private-messages',
                 'permission' => 'admin.private_messages',
+            ],
+            'admin.settings' => [
+                'name' => 'admin.settings',
+                'callback' => [AdminSettingsController::class, 'index'],
+                'methods' => ['GET'],
+                'href' => 'routes.settings',
+                'slug' => '/settings',
+                'permission' => 'admin.settings',
             ],
             'admin.settings.index' => [
                 'name' => 'admin.settings.index',

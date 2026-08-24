@@ -19,7 +19,7 @@
             <i class="fa-solid fa-folder-plus text-brand-600"></i>
             <span>Add New Category / Subcategory</span>
         </h4>
-        <form action="<?= url('/admin/categories') ?>" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form action="<?= route('admin.categories.store') ?>" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
                 <label class="block text-xs font-semibold text-dark-muted mb-1">Category Name</label>
                 <input type="text" name="name" required class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-sm text-white focus:border-brand-600 outline-none" placeholder="e.g. PHP Architecture">
@@ -90,7 +90,7 @@
                             <td class="px-6 py-4 text-dark-muted"><?= htmlspecialchars($cat->description ?? '-') ?></td>
                             <td class="px-6 py-4"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-500 uppercase"><?= htmlspecialchars($cat->layout_type ?? 'large') ?></span></td>
                             <td class="px-6 py-4 text-right">
-                                <form action="<?= url('/admin/categories/delete/' . $cat->id) ?>" method="POST" class="inline" onsubmit="return confirm('Delete this category?');">
+                                <form action="<?= route('admin.categories.delete', ['id' => $cat->id]) ?>" method="POST" class="inline" onsubmit="return confirm('Delete this category?');">
                                     <button type="submit" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-600/30 transition-all">Delete</button>
                                 </form>
                             </td>
@@ -106,7 +106,7 @@
                                     <td class="px-6 py-3 text-dark-muted"><?= htmlspecialchars($child->description ?? '-') ?></td>
                                     <td class="px-6 py-3"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-400 uppercase"><?= htmlspecialchars($child->layout_type ?? 'compact') ?></span></td>
                                     <td class="px-6 py-3 text-right">
-                                        <form action="<?= url('/admin/categories/delete/' . $child->id) ?>" method="POST" class="inline" onsubmit="return confirm('Delete subcategory?');">
+                                        <form action="<?= route('admin.categories.delete', ['id' => $child->id]) ?>" method="POST" class="inline" onsubmit="return confirm('Delete subcategory?');">
                                             <button type="submit" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-600/30 transition-all">Delete</button>
                                         </form>
                                     </td>
