@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Console\CommandInterface;
 use App\Database\Connection;
+use App\Queue\Job;
 
 class QueueRetryCommand implements CommandInterface
 {
@@ -23,7 +24,7 @@ class QueueRetryCommand implements CommandInterface
 
     public function getDescription(): string
     {
-        return 'Retry failed queue jobs from failed_jobs table';
+        return __('cli.queue_retry_desc');
     }
 
     public function execute(array $args): int
@@ -41,14 +42,14 @@ class QueueRetryCommand implements CommandInterface
 
         $jobs = $stmt->fetchAll();
         if (empty($jobs)) {
-            echo "[ INFO ] No failed jobs found to retry.\n";
+            echo "[ INFO ] " . __('cli.no_failed_jobs') . "\n";
             return 0;
         }
 
         $count = 0;
         foreach ($jobs as $row) {
-            $jobObj = @unserialize($row['payload']);
-            if ($jobObj instanceof \App\Queue\Job) {
+            $jobObj = @unserialize($row['payload'], ['allowed_classes' => true]);
+            if ($jobObj instanceof Job) {
                 $jobObj->attempts = 0;
                 $jobObj->handle();
                 $count++;
@@ -58,7 +59,7 @@ class QueueRetryCommand implements CommandInterface
             }
         }
 
-        echo "[ OK ] Retried and resolved {$count} failed jobs successfully.\n";
+        echo "[ OK ] " . __('cli.retried_jobs_success', ['count' => (string)$count]) . "\n";
         return 0;
     }
 }

@@ -4,14 +4,22 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
+use App\Core\Config;
+use App\Exceptions\UnauthorizedException;
+
 class JwtManager
 {
     private string $secret;
     private int $ttl;
 
-    public function __construct(string $secret = 'super_secret_jwt_key_enterprise_forum_123', int $ttl = 86400)
+    public function __construct(?string $secret = null, int $ttl = 86400)
     {
-        $this->secret = $secret;
+        $resolvedSecret = $secret ?? Config::get('app.jwt_secret', $_ENV['JWT_SECRET'] ?? 'default_jwt_secret_key_change_in_prod');
+        if (empty($resolvedSecret)) {
+            throw new UnauthorizedException(__('errors.unauthorized'));
+        }
+
+        $this->secret = $resolvedSecret;
         $this->ttl = $ttl;
     }
 

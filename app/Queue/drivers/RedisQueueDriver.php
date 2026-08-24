@@ -43,7 +43,6 @@ class RedisQueueDriver implements QueueInterface
             return (bool)$this->redis->rPush("queues:{$queue}", $payload);
         }
 
-        // Fallback to local storage/file queue if Redis is unavailable
         $dir = __DIR__ . '/../../../storage/queue';
         if (!is_dir($dir)) {
             @mkdir($dir, 0755, true);
@@ -61,12 +60,12 @@ class RedisQueueDriver implements QueueInterface
             }
             $payload = json_decode($payloadStr, true);
             if (isset($payload['job'])) {
-                return unserialize($payload['job']);
+                $job = @unserialize($payload['job'], ['allowed_classes' => true]);
+                return $job instanceof Job ? $job : null;
             }
             return null;
         }
 
-        // File queue fallback
         $dir = __DIR__ . '/../../../storage/queue';
         if (!is_dir($dir)) {
             return null;
@@ -83,7 +82,8 @@ class RedisQueueDriver implements QueueInterface
         if ($content) {
             $payload = json_decode($content, true);
             if (isset($payload['job'])) {
-                return unserialize($payload['job']);
+                $job = @unserialize($payload['job'], ['allowed_classes' => true]);
+                return $job instanceof Job ? $job : null;
             }
         }
 

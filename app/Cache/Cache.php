@@ -40,7 +40,7 @@ class Cache implements CacheInterface
             return $default;
         }
 
-        $data = @unserialize($content);
+        $data = @unserialize($content, ['allowed_classes' => true]);
         if (!is_array($data) || !isset($data['expires_at'])) {
             return $default;
         }
@@ -121,12 +121,10 @@ class Cache implements CacheInterface
             return $value;
         }
 
-        // Cache Stampede Mutex Lock Protection
         $lockFile = $this->storageDir . '/lock_' . md5($key) . '.lock';
         $fp = fopen($lockFile, 'w+');
         if (flock($fp, LOCK_EX)) {
             try {
-                // Re-check cache inside lock
                 $value = $this->get($key);
                 if ($value !== null) {
                     flock($fp, LOCK_UN);

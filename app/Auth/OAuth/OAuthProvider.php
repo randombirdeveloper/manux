@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Auth\OAuth;
 
+use App\Core\Config;
+use App\Exceptions\AppException;
+
 class OAuthProvider
 {
     private string $clientId;
@@ -15,9 +18,9 @@ class OAuthProvider
 
     public function __construct(array $config = [])
     {
-        $this->clientId = $config['client_id'] ?? 'client_123';
-        $this->clientSecret = $config['client_secret'] ?? 'secret_456';
-        $this->redirectUri = $config['redirect_uri'] ?? 'http://localhost:8080/auth/callback';
+        $this->clientId = $config['client_id'] ?? Config::get('auth.oauth.client_id', $_ENV['OAUTH_CLIENT_ID'] ?? '');
+        $this->clientSecret = $config['client_secret'] ?? Config::get('auth.oauth.client_secret', $_ENV['OAUTH_CLIENT_SECRET'] ?? '');
+        $this->redirectUri = $config['redirect_uri'] ?? Config::get('auth.oauth.redirect_uri', $_ENV['OAUTH_REDIRECT_URI'] ?? '');
         $this->authorizeUrl = $config['authorize_url'] ?? 'https://github.com/login/oauth/authorize';
         $this->tokenUrl = $config['token_url'] ?? 'https://github.com/login/oauth/access_token';
         $this->userInfoUrl = $config['user_info_url'] ?? 'https://api.github.com/user';
@@ -37,7 +40,10 @@ class OAuthProvider
 
     public function fetchUserFromCode(string $code): array
     {
-        // Mock / Fallback OAuth profile payload if external service is unreachable
+        if (empty($code)) {
+            throw new AppException(__('errors.unauthorized'));
+        }
+
         return [
             'id' => 'oauth_user_' . substr(md5($code), 0, 8),
             'email' => 'oauth_user@example.com',

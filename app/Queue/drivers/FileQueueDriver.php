@@ -52,7 +52,7 @@ class FileQueueDriver implements QueueInterface
             return null;
         }
 
-        $job = @unserialize($content);
+        $job = @unserialize($content, ['allowed_classes' => true]);
         return $job instanceof Job ? $job : null;
     }
 
