@@ -1,0 +1,46 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Exceptions\ExceptionHandler;
+use App\Http\Middlewares\RequestLoggerMiddleware;
+use App\Http\Psr7Request;
+use App\Http\Psr7Response;
+use App\I18n\Translator;
+use App\Logging\Logger;
+use Exception;
+
+class ErrorHandlerAndRequestLoggerTest
+{
+    public function testRequestLoggerMiddlewareAppendsCorrelationHeader(): void
+    {
+        $logger = new Logger();
+        $middleware = new RequestLoggerMiddleware($logger);
+
+        $req = new Psr7Request('GET', '/api/v1/threads');
+        $next = fn(Psr7Request $r) => new Psr7Response(200, [], json_encode(['data' => []]));
+
+        $res = $middleware->process($req, $next);
+
+        assert($res->getStatusCode() === 200, 'Middleware should return response with status 200');
+        assert(!empty($res->getHeaderLine('X-Correlation-ID')), 'Response must include X-Correlation-ID header');
+    }
+
+    public function testExceptionHandlerRfc7807ProblemDetails(): void
+    {
+        $translator = new Translator();
+        $handler = new ExceptionHandler($translator);
+
+        $ex = new Exception('Resource not found', 404);
+        $res = $handler->handle($ex);
+
+        assert($res->getStatusCode() === 404, 'Status code should be 404');
+        assert($res->getHeaderLine('Content-Type') === 'application/problem+json', 'Content-Type should be application/problem+json');
+
+        $body = json_decode((string)$res->getBody(), true);
+        assert($body['status'] === 404, 'Body status should match 404');
+        assert($body['detail'] === 'Resource not found', 'Body detail should match exception message');
+    }
+}
