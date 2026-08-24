@@ -23,3 +23,4 @@ class MinRule implements RuleInterface
         return 'validation.min';
     }
 }
+

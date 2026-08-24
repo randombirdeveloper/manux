@@ -40,3 +40,4 @@ final class Email
         return $this->value;
     }
 }
+

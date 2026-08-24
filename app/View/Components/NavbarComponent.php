@@ -60,3 +60,4 @@ class NavbarComponent extends AbstractComponent
         </nav>";
     }
 }
+

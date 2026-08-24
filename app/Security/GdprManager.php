@@ -20,7 +20,7 @@ class GdprManager
 
     public function exportUserData(int $userId): array
     {
-        /** @var User|null $user */
+
         $user = $this->em->find(User::class, $userId);
         if (!$user) {
             return [];
@@ -53,7 +53,7 @@ class GdprManager
 
     public function anonymizeUser(int $userId): bool
     {
-        /** @var User|null $user */
+
         $user = $this->em->find(User::class, $userId);
         if (!$user) {
             return false;
@@ -67,3 +67,4 @@ class GdprManager
         return true;
     }
 }
+

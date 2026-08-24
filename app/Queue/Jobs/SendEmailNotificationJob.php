@@ -21,3 +21,4 @@ class SendEmailNotificationJob extends Job
         $channel->sendRaw($this->toEmail, $this->subject, $this->bodyHtml);
     }
 }
+

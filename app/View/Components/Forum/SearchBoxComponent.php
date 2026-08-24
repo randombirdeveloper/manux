@@ -55,3 +55,4 @@ class SearchBoxComponent extends AbstractComponent
         </div>";
     }
 }
+

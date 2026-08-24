@@ -124,3 +124,4 @@ class S3CompatibleDriver implements FilesystemInterface
         return "{$this->endpoint}/{$this->bucket}/" . ltrim($path, '/');
     }
 }
+

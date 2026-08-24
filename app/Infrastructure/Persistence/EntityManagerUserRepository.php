@@ -16,7 +16,7 @@ class EntityManagerUserRepository implements UserRepositoryInterface
 
     public function find(int $id): ?User
     {
-        /** @var User|null $result */
+
         $result = $this->em->find(User::class, $id);
         return $result;
     }
@@ -57,3 +57,4 @@ class EntityManagerUserRepository implements UserRepositoryInterface
         return $this->findOneBy(['username' => $username]);
     }
 }
+

@@ -25,7 +25,7 @@ class OutboxProcessor
         $processedCount = 0;
 
         foreach ($messages as $msg) {
-            /** @var OutboxMessage $msg */
+
             try {
                 $payloadData = json_decode($msg->payload, true);
                 $eventClass = $msg->event_name;
@@ -56,3 +56,4 @@ class OutboxProcessor
         return $processedCount;
     }
 }
+

@@ -11,7 +11,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 class Pipeline implements RequestHandlerInterface
 {
-    /** @var MiddlewareInterface[] */
+
     private array $middlewares = [];
     private ?RequestHandlerInterface $fallbackHandler = null;
     private int $index = 0;
@@ -43,7 +43,7 @@ class Pipeline implements RequestHandlerInterface
         }
 
         $middleware = $this->middlewares[$index];
-        
+
         $next = new class($this, $index + 1) implements RequestHandlerInterface {
             public function __construct(private Pipeline $pipeline, private int $nextIndex) {}
             public function handle(ServerRequestInterface $req): ResponseInterface {
@@ -55,3 +55,4 @@ class Pipeline implements RequestHandlerInterface
     }
 
 }
+

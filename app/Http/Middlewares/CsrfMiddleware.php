@@ -24,7 +24,7 @@ class CsrfMiddleware implements MiddlewareInterface
         }
 
         $method = strtoupper($request->getMethod());
-        // Bearer token stateless API requests skip CSRF check
+
         $authHeader = $request->getHeaderLine('Authorization');
         $isBearerApi = str_starts_with($authHeader, 'Bearer ');
 
@@ -97,3 +97,4 @@ class CsrfMiddleware implements MiddlewareInterface
         return true;
     }
 }
+

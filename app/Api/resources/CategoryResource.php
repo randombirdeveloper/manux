@@ -27,3 +27,4 @@ class CategoryResource
         return array_map([self::class, 'toArray'], $categories);
     }
 }
+

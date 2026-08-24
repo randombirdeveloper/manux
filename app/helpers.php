@@ -10,7 +10,7 @@ use App\I18n\Translator;
 if (!function_exists('app')) {
     function app(?string $abstract = null): mixed
     {
-        /** @var Container $container */
+
         static $container = null;
 
         if ($container === null) {
@@ -29,7 +29,7 @@ if (!function_exists('__')) {
     function __(string $key, array $replace = [], ?string $locale = null): string
     {
         if (app()->has(Translator::class)) {
-            /** @var Translator $translator */
+
             $translator = app()->get(Translator::class);
             return $translator->trans($key, $replace, $locale);
         }
@@ -49,7 +49,7 @@ if (!function_exists('trans_choice')) {
     function trans_choice(string $key, int|float $number, array $replace = [], ?string $locale = null): string
     {
         if (app()->has(Translator::class)) {
-            /** @var Translator $translator */
+
             $translator = app()->get(Translator::class);
             return $translator->choice($key, $number, $replace, $locale);
         }

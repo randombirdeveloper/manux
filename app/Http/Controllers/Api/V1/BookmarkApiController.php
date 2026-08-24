@@ -26,7 +26,6 @@ class BookmarkApiController extends ApiController
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $userId = (int)($body['user_id'] ?? 1);
 
-        /** @var Bookmark|null $existing */
         $existing = $this->em->findOneBy(Bookmark::class, [
             'user_id' => $userId,
             'thread_id' => $threadId,
@@ -45,3 +44,4 @@ class BookmarkApiController extends ApiController
         return $this->jsonResponse(['message' => $this->translator->trans('messages.bookmark_added'), 'bookmarked' => true], 201);
     }
 }
+

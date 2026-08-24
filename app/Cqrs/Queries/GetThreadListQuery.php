@@ -12,3 +12,4 @@ class GetThreadListQuery
         public int $offset = 0
     ) {}
 }
+

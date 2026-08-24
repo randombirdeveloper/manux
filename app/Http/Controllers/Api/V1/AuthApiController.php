@@ -64,7 +64,6 @@ class AuthApiController extends ApiController
         $email = trim($body['email'] ?? '');
         $password = $body['password'] ?? '';
 
-        /** @var User|null $user */
         $user = $this->em->findOneBy(User::class, ['email' => $email]);
         if (!$user || !password_verify($password, $user->password_hash ?? '')) {
             return $this->jsonError($this->translator->trans('messages.invalid_credentials'), 401);
@@ -82,7 +81,7 @@ class AuthApiController extends ApiController
     public function me(Psr7Request $request): Psr7Response
     {
         $userId = (int)($request->getQueryParams()['user_id'] ?? 1);
-        /** @var User|null $user */
+
         $user = $this->em->find(User::class, $userId);
         if (!$user) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
@@ -161,3 +160,4 @@ class AuthApiController extends ApiController
         return $this->jsonResponse(['message' => $this->translator->trans('messages.token_revoked')]);
     }
 }
+

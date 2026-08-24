@@ -9,3 +9,4 @@ interface DataProviderInterface
     public function getName(): string;
     public function getData(array $params = []): array;
 }
+

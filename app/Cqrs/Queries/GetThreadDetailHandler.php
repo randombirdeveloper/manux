@@ -20,10 +20,9 @@ class GetThreadDetailHandler implements QueryHandlerInterface
 
     public function handle(object $query): ?array
     {
-        /** @var GetThreadDetailQuery $q */
+
         $q = $query;
 
-        /** @var Thread|null $thread */
         $thread = $this->em->find(Thread::class, $q->thread_id);
         if (!$thread) {
             return null;
@@ -37,3 +36,4 @@ class GetThreadDetailHandler implements QueryHandlerInterface
         ];
     }
 }
+

@@ -59,3 +59,4 @@ if (!function_exists('config')) {
         return \App\Core\Config::get($key, $default);
     }
 }
+

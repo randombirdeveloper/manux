@@ -19,7 +19,7 @@ class GetThreadListHandler implements QueryHandlerInterface
 
     public function handle(object $query): array
     {
-        /** @var GetThreadListQuery $q */
+
         $q = $query;
 
         $criteria = [];
@@ -30,3 +30,4 @@ class GetThreadListHandler implements QueryHandlerInterface
         return $this->em->findBy(Thread::class, $criteria, ['id' => 'DESC'], $q->limit);
     }
 }
+

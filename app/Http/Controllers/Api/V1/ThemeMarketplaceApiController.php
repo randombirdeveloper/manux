@@ -73,3 +73,4 @@ class ThemeMarketplaceApiController extends ApiController
         return new Psr7Response(200, ['Content-Type' => 'text/event-stream', 'Cache-Control' => 'no-cache'], $ssePayload);
     }
 }
+

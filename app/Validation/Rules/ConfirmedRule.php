@@ -17,3 +17,4 @@ class ConfirmedRule implements RuleInterface
         return __('validation.confirmed', ['field' => $field]);
     }
 }
+

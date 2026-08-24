@@ -8,7 +8,7 @@ use App\I18n\Translator;
 
 final class SessionManager
 {
-    /** @var array<string, array{user_id: int, ip: string, user_agent: string, last_active: string}> */
+
     private static array $activeSessions = [];
 
     public function __construct(private ?Translator $translator = null) {}
@@ -58,3 +58,4 @@ final class SessionManager
         return $revoked;
     }
 }
+

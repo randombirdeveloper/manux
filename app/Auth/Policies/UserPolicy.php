@@ -23,3 +23,4 @@ class UserPolicy
         return true;
     }
 }
+

@@ -42,10 +42,10 @@ class Worker
             ]);
 
             if ($job->attempts < $job->maxTries) {
-                // Re-queue for retry with backoff
+
                 $this->queueDriver->push($job, $queue);
             } else {
-                // Exceeded max attempts: log to failed_jobs DLQ table
+
                 $job->failed($e);
                 $this->recordFailedJob($queue, $job, $e);
             }
@@ -70,3 +70,4 @@ class Worker
         }
     }
 }
+

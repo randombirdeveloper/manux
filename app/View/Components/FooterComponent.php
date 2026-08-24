@@ -54,3 +54,4 @@ class FooterComponent extends AbstractComponent
         </footer>";
     }
 }
+

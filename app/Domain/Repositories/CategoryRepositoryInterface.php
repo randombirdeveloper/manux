@@ -10,3 +10,4 @@ interface CategoryRepositoryInterface extends RepositoryInterface
 {
     public function findBySlug(string $slug): ?Category;
 }
+

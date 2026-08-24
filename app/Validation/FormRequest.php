@@ -55,3 +55,4 @@ abstract class FormRequest
         return $this->errors;
     }
 }
+

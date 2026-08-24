@@ -22,7 +22,6 @@ class SchemaGenerator
             throw new \InvalidArgumentException("Class {$entityClass} is missing #[Entity] attribute.");
         }
 
-        /** @var Entity $entityAttr */
         $entityAttr = $entityAttrs[0]->newInstance();
         $tableName = !empty($entityAttr->table) ? $entityAttr->table : strtolower($ref->getShortName()) . 's';
 
@@ -51,7 +50,7 @@ class SchemaGenerator
             $dbColName = $propName;
 
             if (!empty($colAttrs)) {
-                /** @var Column $colAttr */
+
                 $colAttr = $colAttrs[0]->newInstance();
                 $colType = $colAttr->type;
                 $isNullable = $colAttr->nullable;
@@ -73,10 +72,9 @@ class SchemaGenerator
             $columnDefs[] = "{$dbColName} {$sqlType} {$nullSql}";
         }
 
-        // Handle SoftDeletable attribute if not manually added as property
         $softAttrs = $ref->getAttributes(SoftDeletable::class);
         if (!empty($softAttrs)) {
-            /** @var SoftDeletable $softAttr */
+
             $softAttr = $softAttrs[0]->newInstance();
             $softCol = $softAttr->column;
             if (!in_array($softCol, array_map(fn($p) => $p->getName(), $ref->getProperties()), true)) {
@@ -142,3 +140,4 @@ class SchemaGenerator
         return 'VARCHAR(255)';
     }
 }
+

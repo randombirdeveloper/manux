@@ -26,3 +26,4 @@ class PollOption
     #[Column(type: 'integer')]
     public int $votes_count = 0;
 }
+

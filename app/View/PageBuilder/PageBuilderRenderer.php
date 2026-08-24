@@ -36,3 +36,4 @@ class PageBuilderRenderer
         return $this->templateEngine->render('threads/index', ['content' => $contentHtml, 'threads' => []], $layout);
     }
 }
+

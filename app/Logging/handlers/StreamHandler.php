@@ -25,3 +25,4 @@ class StreamHandler implements HandlerInterface
         @file_put_contents($this->stream, $logLine, FILE_APPEND | LOCK_EX);
     }
 }
+

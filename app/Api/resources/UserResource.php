@@ -27,3 +27,4 @@ class UserResource
         return array_map(fn(User $u) => self::toArray($u), $users);
     }
 }
+

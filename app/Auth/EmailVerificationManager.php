@@ -22,7 +22,7 @@ class EmailVerificationManager
         $token = bin2hex(random_bytes(16));
         $this->verificationTokens[$token] = [
             'user_id' => $user->id,
-            'expires_at' => time() + 86400, // 24 hours TTL
+            'expires_at' => time() + 86400,
         ];
         return $token;
     }
@@ -39,7 +39,6 @@ class EmailVerificationManager
             return false;
         }
 
-        /** @var User|null $user */
         $user = $this->em->find(User::class, $data['user_id']);
         if (!$user) {
             return false;
@@ -52,3 +51,4 @@ class EmailVerificationManager
         return true;
     }
 }
+

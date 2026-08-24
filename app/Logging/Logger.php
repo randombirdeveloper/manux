@@ -11,7 +11,7 @@ use Psr\Log\InvalidArgumentException;
 
 class Logger extends AbstractLogger
 {
-    /** @var HandlerInterface[] */
+
     private array $handlers = [];
     private array $globalContext = [];
 

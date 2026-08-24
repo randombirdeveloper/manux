@@ -11,3 +11,4 @@ interface DomainEventInterface extends StoppableEventInterface
     public function getEventName(): string;
     public function getOccurredOn(): \DateTimeImmutable;
 }
+

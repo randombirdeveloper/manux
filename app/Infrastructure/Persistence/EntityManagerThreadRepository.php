@@ -16,7 +16,7 @@ class EntityManagerThreadRepository implements ThreadRepositoryInterface
 
     public function find(int $id): ?Thread
     {
-        /** @var Thread|null $result */
+
         $result = $this->em->find(Thread::class, $id);
         return $result;
     }
@@ -71,3 +71,4 @@ class EntityManagerThreadRepository implements ThreadRepositoryInterface
         }
     }
 }
+

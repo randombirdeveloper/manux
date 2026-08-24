@@ -31,7 +31,6 @@ class Category
     #[Translatable]
     public ?string $description = null;
 
-
     #[Column(type: 'integer', nullable: true)]
     public ?int $parent_id = null;
 
@@ -50,3 +49,4 @@ class Category
         $this->updated_at = date('Y-m-d H:i:s');
     }
 }
+

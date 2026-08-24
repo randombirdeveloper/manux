@@ -8,10 +8,7 @@ use App\Exceptions\ForbiddenException;
 
 class IdorGuard
 {
-    /**
-     * Enforce resource ownership or administrative privilege.
-     * Throws ForbiddenException if access is unauthorized.
-     */
+
     public static function checkOwnership(int $resourceOwnerId, int $currentUserId, bool $isAdmin = false, string $resourceName = 'Resource'): void
     {
         if ($currentUserId <= 0) {
@@ -23,9 +20,6 @@ class IdorGuard
         }
     }
 
-    /**
-     * Validate that a user belongs to the requested conversation or tenant organization.
-     */
     public static function checkParticipant(array $allowedUserIds, int $currentUserId, bool $isAdmin = false): void
     {
         if (!in_array($currentUserId, $allowedUserIds, true) && !$isAdmin) {
@@ -33,3 +27,4 @@ class IdorGuard
         }
     }
 }
+

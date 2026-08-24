@@ -29,3 +29,4 @@ class OutboxDispatcher
         return $message;
     }
 }
+

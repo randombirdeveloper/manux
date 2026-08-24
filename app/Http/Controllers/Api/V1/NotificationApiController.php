@@ -42,7 +42,7 @@ class NotificationApiController extends ApiController
 
     public function markAsRead(Psr7Request $request, int $id): Psr7Response
     {
-        /** @var NotificationEntity|null $notification */
+
         $notification = $this->em->find(NotificationEntity::class, $id);
         if (!$notification) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
@@ -54,3 +54,4 @@ class NotificationApiController extends ApiController
         return $this->jsonResponse(['message' => $this->translator->trans('messages.notification_read')]);
     }
 }
+

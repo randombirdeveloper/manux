@@ -25,7 +25,6 @@ class Connection
         }
     }
 
-
     public function getPdo(): PDO|MemoryPdo
     {
         if ($this->pdo === null) {
@@ -84,7 +83,7 @@ class Connection
     public function acquireLock(string $name = 'migration_lock', int $timeout = 10): bool
     {
         if (($this->config['driver'] ?? 'sqlite') === 'sqlite') {
-            return true; // SQLite handles single writer lock at file level
+            return true;
         }
 
         $stmt = $this->getPdo()->prepare("SELECT GET_LOCK(:name, :timeout) AS acquired");
@@ -105,3 +104,4 @@ class Connection
         return !empty($row['released']);
     }
 }
+

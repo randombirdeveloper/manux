@@ -13,3 +13,4 @@ class CreateThreadCommand
         public string $content
     ) {}
 }
+

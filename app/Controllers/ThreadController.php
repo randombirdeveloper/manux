@@ -34,7 +34,7 @@ class ThreadController
 
     public function show(Psr7Request $request, int $id): Psr7Response
     {
-        /** @var Thread|null $thread */
+
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
             return new Psr7Response(404, ['Content-Type' => 'text/html'], '<h1>404 Thread Not Found</h1>');
@@ -46,3 +46,4 @@ class ThreadController
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }
 }
+

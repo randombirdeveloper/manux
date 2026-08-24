@@ -26,11 +26,12 @@ class ReputationSubscriber
 
     public function onThreadCreated(ThreadCreatedEvent $event): void
     {
-        // Award reputation points for creating a thread
+
     }
 
     public function onPostCreated(PostCreatedEvent $event): void
     {
-        // Award reputation points for creating a post
+
     }
 }
+

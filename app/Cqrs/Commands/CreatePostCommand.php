@@ -12,3 +12,4 @@ class CreatePostCommand
         public string $content
     ) {}
 }
+

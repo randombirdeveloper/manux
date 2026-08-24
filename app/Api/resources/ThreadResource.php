@@ -31,3 +31,4 @@ class ThreadResource
         return array_map(fn(Thread $t) => self::toArray($t), $threads);
     }
 }
+

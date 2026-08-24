@@ -55,3 +55,4 @@ class BadgeApiController extends ApiController
         return $this->jsonResponse(['data' => $result]);
     }
 }
+

@@ -65,7 +65,7 @@ class GlobalErrorHandler
                 'trace' => $exception->getTraceAsString(),
             ]);
         } catch (Throwable) {
-            // Fallback in case logger fails
+
             $logDir = __DIR__ . '/../../storage/logs';
             if (!is_dir($logDir)) {
                 @mkdir($logDir, 0755, true);
@@ -131,3 +131,4 @@ class GlobalErrorHandler
         return new ExceptionHandler();
     }
 }
+

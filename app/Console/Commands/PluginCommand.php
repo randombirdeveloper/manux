@@ -31,3 +31,4 @@ class PluginCommand implements CommandInterface
         return 0;
     }
 }
+

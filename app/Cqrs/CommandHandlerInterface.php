@@ -8,3 +8,4 @@ interface CommandHandlerInterface
 {
     public function handle(object $command): mixed;
 }
+

@@ -10,10 +10,6 @@ class IntrusionDetectionSystem
 {
     private static array $alerts = [];
 
-    /**
-     * Inspect request parameters and body for potential security threats.
-     * Returns an array of detected threat types if any.
-     */
     public static function inspectRequest(ServerRequestInterface $request): array
     {
         $detectedThreats = [];
@@ -36,17 +32,14 @@ class IntrusionDetectionSystem
         foreach ($allData as $key => $val) {
             $valStr = is_string($val) ? $val : json_encode($val);
 
-            // XSS Detection
             if (preg_match('/<script|onerror\s*=|onload\s*=|javascript\s*:/i', $valStr)) {
                 $detectedThreats[] = 'XSS_ATTEMPT';
             }
 
-            // Path Traversal / RFI Detection
             if (str_contains($valStr, '../') || preg_match('/^(?:php|phar|data|expect):\/\//i', $valStr)) {
                 $detectedThreats[] = 'PATH_TRAVERSAL_RFI';
             }
 
-            // SQL Injection Detection
             if (preg_match('/UNION\s+SELECT|;\s*DROP\s+TABLE|--\s*$/i', $valStr)) {
                 $detectedThreats[] = 'SQL_INJECTION';
             }
@@ -75,3 +68,4 @@ class IntrusionDetectionSystem
         self::$alerts = [];
     }
 }
+

@@ -36,3 +36,4 @@ class FeatureFlags
         self::$flags[$flagName] = $value;
     }
 }
+

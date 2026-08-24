@@ -32,7 +32,6 @@ class LocalDriver implements FilesystemInterface
             @mkdir($dir, 0755, true);
         }
 
-        // Security Hardening: Strip EXIF GPS metadata & sanitize SVG/PHP webshell injection
         $content = $this->sanitizeImageContent($path, $content);
 
         return file_put_contents($targetPath, $content, LOCK_EX) !== false;
@@ -83,13 +82,11 @@ class LocalDriver implements FilesystemInterface
     {
         $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 
-        // SVG XSS sanitization
         if ($ext === 'svg') {
             $content = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $content);
             $content = preg_replace('/on[a-z]+\s*=\s*"[^"]*"/i', '', $content);
         }
 
-        // Strip embedded PHP webshell code in image comments/metadata
         if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
             $content = preg_replace('/<\?php/i', '', $content);
             $content = preg_replace('/<\?=/i', '', $content);
@@ -98,3 +95,4 @@ class LocalDriver implements FilesystemInterface
         return $content;
     }
 }
+

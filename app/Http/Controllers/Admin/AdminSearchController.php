@@ -41,3 +41,4 @@ class AdminSearchController extends ApiController
         ]);
     }
 }
+

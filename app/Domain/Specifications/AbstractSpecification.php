@@ -57,3 +57,4 @@ final class NotSpecification extends AbstractSpecification
         return !$this->spec->isSatisfiedBy($candidate);
     }
 }
+

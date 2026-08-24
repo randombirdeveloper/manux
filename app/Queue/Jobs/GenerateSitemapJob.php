@@ -15,3 +15,4 @@ class GenerateSitemapJob extends Job
         $generator->generate();
     }
 }
+

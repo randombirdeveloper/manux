@@ -30,3 +30,4 @@ class ThreadDataProvider implements DataProviderInterface
         return $stmt ? $stmt->fetchAll(PDO::FETCH_OBJ) : [];
     }
 }
+

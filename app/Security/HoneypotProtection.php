@@ -30,12 +30,11 @@ class HoneypotProtection
 
     public function isSpam(array $data): bool
     {
-        // 1. Check if honeypot field was filled
+
         if (!empty($data[$this->honeyFieldName])) {
             return true;
         }
 
-        // 2. Check form submission speed
         if (isset($data[$this->timeFieldName])) {
             $submittedTime = (int)$data[$this->timeFieldName];
             if ((time() - $submittedTime) < $this->minimumSeconds) {
@@ -46,3 +45,4 @@ class HoneypotProtection
         return false;
     }
 }
+

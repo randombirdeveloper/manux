@@ -7,7 +7,7 @@ namespace App\View\Components;
 class ComponentRegistry
 {
     private static ?ComponentRegistry $instance = null;
-    /** @var array<string, ComponentInterface> */
+
     private array $components = [];
 
     public static function getInstance(): self
@@ -64,3 +64,4 @@ class ComponentRegistry
         $this->components = [];
     }
 }
+

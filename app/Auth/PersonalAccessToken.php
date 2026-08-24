@@ -32,3 +32,4 @@ class PersonalAccessToken
         return hash_equals(hash('sha256', $plainTextToken), $hash);
     }
 }
+

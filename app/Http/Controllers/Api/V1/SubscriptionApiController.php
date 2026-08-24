@@ -26,7 +26,6 @@ class SubscriptionApiController extends ApiController
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $userId = (int)($body['user_id'] ?? 1);
 
-        /** @var ThreadSubscription|null $existing */
         $existing = $this->em->findOneBy(ThreadSubscription::class, [
             'user_id' => $userId,
             'thread_id' => $threadId,
@@ -45,3 +44,4 @@ class SubscriptionApiController extends ApiController
         return $this->jsonResponse(['message' => $this->translator->trans('messages.subscribed'), 'subscribed' => true], 201);
     }
 }
+

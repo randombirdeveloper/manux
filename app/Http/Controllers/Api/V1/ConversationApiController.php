@@ -58,7 +58,7 @@ class ConversationApiController extends ApiController
 
     public function messages(Psr7Request $request, int $conversationId): Psr7Response
     {
-        /** @var Conversation|null $conversation */
+
         $conversation = $this->em->find(Conversation::class, $conversationId);
         if (!$conversation) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
@@ -67,7 +67,6 @@ class ConversationApiController extends ApiController
         $currentUserId = (int)($request->getAttribute('user_id') ?? 1);
         $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
 
-        // IDOR Authorization Check: User must be conversation creator or admin
         if ($conversation->creator_id !== $currentUserId && !$isAdmin) {
             return $this->jsonError($this->translator->trans('error.forbidden'), 403);
         }
@@ -78,7 +77,7 @@ class ConversationApiController extends ApiController
 
     public function sendMessage(Psr7Request $request, int $conversationId): Psr7Response
     {
-        /** @var Conversation|null $conversation */
+
         $conversation = $this->em->find(Conversation::class, $conversationId);
         if (!$conversation) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
@@ -87,7 +86,6 @@ class ConversationApiController extends ApiController
         $currentUserId = (int)($request->getAttribute('user_id') ?? 1);
         $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
 
-        // IDOR Authorization Check: User must be conversation creator or admin
         if ($conversation->creator_id !== $currentUserId && !$isAdmin) {
             return $this->jsonError($this->translator->trans('error.forbidden'), 403);
         }
@@ -111,3 +109,4 @@ class ConversationApiController extends ApiController
         ], 201);
     }
 }
+

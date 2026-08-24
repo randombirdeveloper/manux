@@ -90,7 +90,7 @@ class Validator
         $attrName = ucfirst(str_replace('_', ' ', $field));
 
         if (isset($this->customRules[$ruleName])) {
-            /** @var RuleInterface $ruleObj */
+
             $ruleObj = $this->customRules[$ruleName];
             if (!$ruleObj->validate($field, $value, $params, $data)) {
                 return $ruleObj->message($attrName, $params);

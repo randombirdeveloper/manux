@@ -31,7 +31,7 @@ class PostApiController extends ApiController
 
     public function show(Psr7Request $request, int $id): Psr7Response
     {
-        /** @var Post|null $post */
+
         $post = $this->em->find(Post::class, $id);
         if (!$post) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
@@ -49,7 +49,6 @@ class PostApiController extends ApiController
             return $this->jsonError($this->translator->trans('validation.required', ['field' => 'content']), 422);
         }
 
-        /** @var Thread|null $thread */
         $thread = $this->em->find(Thread::class, $threadId);
         if (!$thread) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
@@ -71,7 +70,7 @@ class PostApiController extends ApiController
 
     public function update(Psr7Request $request, int $id): Psr7Response
     {
-        /** @var Post|null $post */
+
         $post = $this->em->find(Post::class, $id);
         if (!$post) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
@@ -80,7 +79,6 @@ class PostApiController extends ApiController
         $currentUserId = (int)($request->getAttribute('user_id') ?? 1);
         $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
 
-        // IDOR Authorization check: user must be post owner or admin
         if ($post->user_id !== $currentUserId && !$isAdmin) {
             return $this->jsonError($this->translator->trans('error.forbidden'), 403);
         }
@@ -97,7 +95,7 @@ class PostApiController extends ApiController
 
     public function delete(Psr7Request $request, int $id): Psr7Response
     {
-        /** @var Post|null $post */
+
         $post = $this->em->find(Post::class, $id);
         if (!$post) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
@@ -106,7 +104,6 @@ class PostApiController extends ApiController
         $currentUserId = (int)($request->getAttribute('user_id') ?? 1);
         $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
 
-        // IDOR Authorization check: user must be post owner or admin
         if ($post->user_id !== $currentUserId && !$isAdmin) {
             return $this->jsonError($this->translator->trans('error.forbidden'), 403);
         }
@@ -115,3 +112,4 @@ class PostApiController extends ApiController
         return $this->jsonResponse(['message' => $this->translator->trans('messages.deleted_successfully')]);
     }
 }
+

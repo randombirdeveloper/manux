@@ -9,7 +9,7 @@ use Psr\EventDispatcher\StoppableEventInterface;
 
 class EventDispatcher implements EventDispatcherInterface
 {
-    /** @var array<string, array<callable>> */
+
     private array $listeners = [];
 
     public function listen(string $eventClass, callable $listener): void
@@ -31,7 +31,7 @@ class EventDispatcher implements EventDispatcherInterface
             }
 
             if ($listener instanceof AsyncListenerInterface) {
-                // If listener is async, queue it instead of synchronous execution
+
                 $listener->queue($event);
             } else {
                 $listener($event);
@@ -41,3 +41,4 @@ class EventDispatcher implements EventDispatcherInterface
         return $event;
     }
 }
+

@@ -64,3 +64,4 @@ class PostComponent extends AbstractComponent
         </div>";
     }
 }
+

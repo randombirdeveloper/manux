@@ -49,3 +49,4 @@ class SearchReindexCommand implements CommandInterface
         return 0;
     }
 }
+

@@ -17,7 +17,6 @@ class ImageProcessor
             mkdir($dir, 0755, true);
         }
 
-        // Mock thumbnail generation by copying file
         return copy($sourcePath, $targetPath);
     }
 
@@ -26,3 +25,4 @@ class ImageProcessor
         return file_exists($filePath);
     }
 }
+

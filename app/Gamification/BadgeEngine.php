@@ -43,3 +43,4 @@ class BadgeEngine
         return $awarded;
     }
 }
+

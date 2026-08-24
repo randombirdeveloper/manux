@@ -24,3 +24,4 @@ class UserBadge
         $this->awarded_at = date('Y-m-d H:i:s');
     }
 }
+

@@ -11,3 +11,4 @@ class LockThreadCommand
         public int $user_id
     ) {}
 }
+

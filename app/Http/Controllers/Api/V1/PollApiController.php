@@ -24,7 +24,7 @@ class PollApiController extends ApiController
 
     public function show(Psr7Request $request, int $id): Psr7Response
     {
-        /** @var Poll|null $poll */
+
         $poll = $this->em->find(Poll::class, $id);
         if (!$poll) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
@@ -52,7 +52,6 @@ class PollApiController extends ApiController
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $optionId = (int)($body['option_id'] ?? 0);
 
-        /** @var PollOption|null $option */
         $option = $this->em->find(PollOption::class, $optionId);
         if (!$option || $option->poll_id !== $id) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
@@ -64,3 +63,4 @@ class PollApiController extends ApiController
         return $this->jsonResponse(['message' => $this->translator->trans('messages.vote_recorded'), 'votes_count' => $option->votes_count]);
     }
 }
+

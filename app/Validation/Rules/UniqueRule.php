@@ -44,3 +44,4 @@ class UniqueRule implements RuleInterface
         return 'validation.unique';
     }
 }
+

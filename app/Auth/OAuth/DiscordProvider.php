@@ -23,3 +23,4 @@ class DiscordProvider extends OAuthProvider
         ]);
     }
 }
+

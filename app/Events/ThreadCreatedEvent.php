@@ -11,3 +11,4 @@ class ThreadCreatedEvent
     public string $title = '';
     public string $slug = '';
 }
+

@@ -6,11 +6,7 @@ namespace App\Moderation;
 
 final class MentionParser
 {
-    /**
-     * Parse @username tags from content text
-     *
-     * @return string[] Array of unique usernames mentioned
-     */
+
     public function parse(string $content): array
     {
         $matches = [];
@@ -23,9 +19,6 @@ final class MentionParser
         return array_values(array_unique($matches[1]));
     }
 
-    /**
-     * Format content by turning @username into HTML profile links
-     */
     public function renderLinks(string $content, string $baseUrl = '/users/'): string
     {
         return preg_replace_callback('/@([a-zA-Z0-9_\-]+)/', function (array $match) use ($baseUrl) {
@@ -35,3 +28,4 @@ final class MentionParser
         }, $content) ?? $content;
     }
 }
+

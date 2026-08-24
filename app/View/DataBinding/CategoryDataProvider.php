@@ -28,3 +28,4 @@ class CategoryDataProvider implements DataProviderInterface
         return $stmt->fetchAll(PDO::FETCH_OBJ);
     }
 }
+

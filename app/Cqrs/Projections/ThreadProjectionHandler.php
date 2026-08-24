@@ -23,7 +23,7 @@ class ThreadProjectionHandler
 
     public function onThreadCreated(ThreadCreatedEvent $event): void
     {
-        // Flush thread list cache tag
+
         if (method_exists($this->cache, 'flushTags')) {
             $this->cache->flushTags(['threads', 'category_' . $event->thread->category_id]);
         }
@@ -31,8 +31,7 @@ class ThreadProjectionHandler
 
     public function onPostCreated(PostCreatedEvent $event): void
     {
-        // Update thread reply count and timestamp projection
-        /** @var Thread|null $thread */
+
         $thread = $this->em->find(Thread::class, $event->post->thread_id);
         if ($thread) {
             $thread->updated_at = date('Y-m-d H:i:s');
@@ -44,3 +43,4 @@ class ThreadProjectionHandler
         }
     }
 }
+

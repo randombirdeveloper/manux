@@ -64,3 +64,4 @@ class RateLimiterMiddleware implements MiddlewareInterface
             ->withHeader('X-RateLimit-Reset', (string)(time() + $this->decaySeconds));
     }
 }
+

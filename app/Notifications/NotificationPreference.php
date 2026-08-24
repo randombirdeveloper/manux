@@ -15,7 +15,7 @@ class NotificationPreference
 
     public static function isChannelEnabled(int|string $userId, string $channel): bool
     {
-        return self::$userPreferences[$userId][$channel] ?? true; // enabled by default
+        return self::$userPreferences[$userId][$channel] ?? true;
     }
 
     public static function getPreferences(int|string $userId): array
@@ -27,3 +27,4 @@ class NotificationPreference
         ];
     }
 }
+

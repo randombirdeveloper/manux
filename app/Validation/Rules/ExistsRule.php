@@ -35,3 +35,4 @@ class ExistsRule implements RuleInterface
         return 'validation.exists';
     }
 }
+

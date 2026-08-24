@@ -32,3 +32,4 @@ class ThreadLockedEvent implements DomainEventInterface
         return $this->stopped;
     }
 }
+

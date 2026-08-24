@@ -38,3 +38,4 @@ class ThemeInheritanceResolver
         return __DIR__ . "/../templates/{$template}.php";
     }
 }
+

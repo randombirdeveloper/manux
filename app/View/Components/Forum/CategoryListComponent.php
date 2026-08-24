@@ -65,3 +65,4 @@ class CategoryListComponent extends AbstractComponent
         return $html;
     }
 }
+

@@ -21,3 +21,4 @@ class DeliverWebhookJob extends Job
         $dispatcher->dispatch($this->targetUrl, $this->eventData, $this->secret);
     }
 }
+

@@ -62,3 +62,4 @@ class SeoMetaComponent extends AbstractComponent
         <script type='application/ld+json'>{$jsonLd}</script>";
     }
 }
+

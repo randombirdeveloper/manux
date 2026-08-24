@@ -16,7 +16,7 @@ class EntityManagerPostRepository implements PostRepositoryInterface
 
     public function find(int $id): ?Post
     {
-        /** @var Post|null $result */
+
         $result = $this->em->find(Post::class, $id);
         return $result;
     }
@@ -57,3 +57,4 @@ class EntityManagerPostRepository implements PostRepositoryInterface
         return $this->findBy(['user_id' => $userId], ['created_at' => 'DESC'], $limit);
     }
 }
+

@@ -17,3 +17,4 @@ if (!interface_exists(CacheInterface::class)) {
         public function has(string $key): bool;
     }
 }
+

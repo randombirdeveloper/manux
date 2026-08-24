@@ -31,3 +31,4 @@ class MakeEntityCommand implements CommandInterface
         return 0;
     }
 }
+

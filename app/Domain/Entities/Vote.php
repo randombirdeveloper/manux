@@ -18,13 +18,13 @@ class Vote
     public int $user_id = 0;
 
     #[Column(type: 'string')]
-    public string $votable_type = 'thread'; // thread or post
+    public string $votable_type = 'thread';
 
     #[Column(type: 'integer')]
     public int $votable_id = 0;
 
     #[Column(type: 'integer')]
-    public int $value = 1; // +1 or -1
+    public int $value = 1;
 
     #[Column(type: 'string')]
     public string $created_at = '';
@@ -34,3 +34,4 @@ class Vote
         $this->created_at = date('Y-m-d H:i:s');
     }
 }
+

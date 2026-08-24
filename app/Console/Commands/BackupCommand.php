@@ -40,3 +40,4 @@ class BackupCommand implements CommandInterface
         return 0;
     }
 }
+

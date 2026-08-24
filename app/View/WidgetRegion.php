@@ -32,3 +32,4 @@ class WidgetRegion
         self::$regions = [];
     }
 }
+

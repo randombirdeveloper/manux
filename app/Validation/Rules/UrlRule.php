@@ -19,3 +19,4 @@ class UrlRule implements RuleInterface
         return 'validation.url';
     }
 }
+

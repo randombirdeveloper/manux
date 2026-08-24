@@ -22,7 +22,6 @@ class RequestLoggerMiddleware
         $startTime = microtime(true);
         $correlationId = $request->getHeaderLine('X-Correlation-ID') ?: bin2hex(random_bytes(8));
 
-        /** @var Psr7Response $response */
         $response = $next($request);
 
         $durationMs = round((microtime(true) - $startTime) * 1000, 2);
@@ -42,3 +41,4 @@ class RequestLoggerMiddleware
         return $response->withHeader('X-Correlation-ID', $correlationId);
     }
 }
+

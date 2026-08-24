@@ -51,3 +51,4 @@ class ProfanityFilter
         return false;
     }
 }
+

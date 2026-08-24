@@ -18,7 +18,7 @@ class DatabaseServiceProvider extends ServiceProvider
         });
 
         $this->container->singleton(EntityManager::class, function () {
-            /** @var Connection $connection */
+
             $connection = $this->container->get(Connection::class);
             return new EntityManager($connection);
         });
@@ -26,6 +26,7 @@ class DatabaseServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Connection check or pre-warm if required
+
     }
 }
+

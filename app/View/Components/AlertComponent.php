@@ -53,3 +53,4 @@ class AlertComponent extends AbstractComponent
         </div>";
     }
 }
+

@@ -16,7 +16,7 @@ class ProcessMediaUploadJob extends Job
 
     public function handle(): void
     {
-        /** @var FilesystemInterface $fs */
+
         $fs = new LocalDriver();
         if ($fs->exists($this->filePath)) {
             $processor = new \App\Storage\ImageProcessor();
@@ -26,3 +26,4 @@ class ProcessMediaUploadJob extends Job
         }
     }
 }
+

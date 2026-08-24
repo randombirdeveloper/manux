@@ -91,3 +91,4 @@ class ThemeCustomizer
         return $stmt->execute(['theme' => $themeName, 'tenant' => $tenantId]);
     }
 }
+

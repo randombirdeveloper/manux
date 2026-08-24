@@ -11,3 +11,4 @@ interface QueueInterface
     public function size(string $queue = 'default'): int;
     public function clear(string $queue = 'default'): bool;
 }
+

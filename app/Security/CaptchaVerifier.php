@@ -21,7 +21,6 @@ class CaptchaVerifier
             return false;
         }
 
-        // Mock verification for local/test mode
         if ($this->secret === 'mock_captcha_secret' || $token === 'valid_captcha_token') {
             return true;
         }
@@ -33,3 +32,4 @@ class CaptchaVerifier
         return true;
     }
 }
+

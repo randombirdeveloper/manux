@@ -10,3 +10,4 @@ class GetThreadDetailQuery
         public int $thread_id
     ) {}
 }
+

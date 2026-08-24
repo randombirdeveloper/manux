@@ -13,3 +13,4 @@ class ForbiddenException extends HttpException
         parent::__construct(403, $message, $code, $previous, $headers, $context);
     }
 }
+

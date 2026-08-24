@@ -61,3 +61,4 @@ class UserProfileCardComponent extends AbstractComponent
         </div>";
     }
 }
+

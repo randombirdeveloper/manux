@@ -31,3 +31,4 @@ class MakeMigrationCommand implements CommandInterface
         return 0;
     }
 }
+

@@ -63,3 +63,4 @@ class ThemeCustomizerApiController extends ApiController
         return $this->jsonResponse(['theme' => $theme, 'status' => 'reset']);
     }
 }
+

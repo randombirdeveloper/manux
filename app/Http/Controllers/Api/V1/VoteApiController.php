@@ -38,7 +38,6 @@ class VoteApiController extends ApiController
         $value = (int)($body['value'] ?? 1);
         $value = $value >= 0 ? 1 : -1;
 
-        /** @var Vote|null $existing */
         $existing = $this->em->findOneBy(Vote::class, [
             'user_id' => $userId,
             'votable_type' => $type,
@@ -65,3 +64,4 @@ class VoteApiController extends ApiController
         ]);
     }
 }
+

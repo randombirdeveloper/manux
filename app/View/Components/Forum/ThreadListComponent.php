@@ -80,3 +80,4 @@ class ThreadListComponent extends AbstractComponent
         return $html;
     }
 }
+

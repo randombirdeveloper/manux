@@ -32,3 +32,4 @@ class UserRegisteredEvent implements DomainEventInterface
         return $this->stopped;
     }
 }
+

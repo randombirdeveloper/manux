@@ -18,7 +18,7 @@ class RbacEngine
 
     public function userHasPermission(int $roleId, string $permissionSlug): bool
     {
-        if ($roleId === 1) { // Admin role always has all permissions
+        if ($roleId === 1) {
             return true;
         }
 
@@ -27,14 +27,12 @@ class RbacEngine
             return $this->permissionCache[$cacheKey];
         }
 
-        /** @var \App\Domain\Entities\Permission|null $perm */
         $perm = $this->em->findOneBy(\App\Domain\Entities\Permission::class, ['slug' => $permissionSlug]);
         if ($perm === null || $perm->id === null) {
             $this->permissionCache[$cacheKey] = false;
             return false;
         }
 
-        /** @var \App\Domain\Entities\RolePermission|null $rolePerm */
         $rolePerm = $this->em->findOneBy(\App\Domain\Entities\RolePermission::class, [
             'role_id' => $roleId,
             'permission_id' => $perm->id,
@@ -46,3 +44,4 @@ class RbacEngine
         return $hasPerm;
     }
 }
+

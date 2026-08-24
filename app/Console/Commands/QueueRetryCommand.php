@@ -63,3 +63,4 @@ class QueueRetryCommand implements CommandInterface
         return 0;
     }
 }
+

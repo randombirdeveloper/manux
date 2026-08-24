@@ -28,7 +28,7 @@ class LocaleMiddleware implements MiddlewareInterface
 
         $container = Container::getInstance();
         if ($container->has(Translator::class)) {
-            /** @var Translator $translator */
+
             $translator = $container->get(Translator::class);
             $translator->setLocale($locale);
         }
@@ -73,3 +73,4 @@ class LocaleMiddleware implements MiddlewareInterface
         return $this->defaultLocale;
     }
 }
+

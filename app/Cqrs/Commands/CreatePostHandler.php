@@ -26,7 +26,7 @@ class CreatePostHandler implements CommandHandlerInterface
 
     public function handle(object $command): Post
     {
-        /** @var CreatePostCommand $cmd */
+
         $cmd = $command;
 
         $errors = $this->validator->validate([
@@ -41,7 +41,6 @@ class CreatePostHandler implements CommandHandlerInterface
             throw new ValidationException($errors);
         }
 
-        /** @var Thread|null $thread */
         $thread = $this->em->find(Thread::class, $cmd->thread_id);
         if (!$thread) {
             throw new NotFoundException(__('messages.not_found'));
@@ -63,3 +62,4 @@ class CreatePostHandler implements CommandHandlerInterface
         return $post;
     }
 }
+

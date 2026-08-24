@@ -20,10 +20,9 @@ class BanUserHandler implements CommandHandlerInterface
 
     public function handle(object $command): User
     {
-        /** @var BanUserCommand $cmd */
+
         $cmd = $command;
 
-        /** @var User|null $user */
         $user = $this->em->find(User::class, $cmd->user_id);
         if (!$user) {
             throw new NotFoundException(__('messages.not_found'));
@@ -35,3 +34,4 @@ class BanUserHandler implements CommandHandlerInterface
         return $user;
     }
 }
+

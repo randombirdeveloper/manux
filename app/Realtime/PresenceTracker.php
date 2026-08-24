@@ -34,3 +34,4 @@ class PresenceTracker
         return count(self::$presenceMap[$channel] ?? []);
     }
 }
+

@@ -40,7 +40,7 @@ class Psr7Response implements ResponseInterface
     public function withHeader(string $name, $value): self { $this->headers[strtolower($name)] = (array)$value; return $this; }
     public function withAddedHeader(string $name, $value): self { return $this; }
     public function withoutHeader(string $name): self { unset($this->headers[strtolower($name)]); return $this; }
-    
+
     public function getBody(): StreamInterface
     {
         return new class($this->content) implements StreamInterface {
@@ -81,3 +81,4 @@ class Psr7Response implements ResponseInterface
         echo $this->content;
     }
 }
+

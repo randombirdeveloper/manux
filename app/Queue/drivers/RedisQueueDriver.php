@@ -121,3 +121,4 @@ class RedisQueueDriver implements QueueInterface
         return true;
     }
 }
+

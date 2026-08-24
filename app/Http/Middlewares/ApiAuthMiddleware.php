@@ -60,3 +60,4 @@ class ApiAuthMiddleware implements MiddlewareInterface
         return $handler->handle($exception, $request);
     }
 }
+

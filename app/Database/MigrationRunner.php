@@ -141,3 +141,4 @@ class MigrationRunner
         return $stmt ? (int)$stmt->fetchColumn() : 0;
     }
 }
+

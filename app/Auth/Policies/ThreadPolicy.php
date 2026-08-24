@@ -25,3 +25,4 @@ class ThreadPolicy
         return $user->role_id === Role::ROLE_ADMIN || $user->role_id === Role::ROLE_MODERATOR;
     }
 }
+

@@ -35,3 +35,4 @@ class Permission
         $this->updated_at = date('Y-m-d H:i:s');
     }
 }
+

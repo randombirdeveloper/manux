@@ -52,7 +52,7 @@ class ErrorHandlingMiddleware implements MiddlewareInterface
                 'path' => $request->getUri()?->getPath(),
             ]);
         } catch (Throwable) {
-            // Ignore log failures during error processing
+
         }
     }
 
@@ -65,3 +65,4 @@ class ErrorHandlingMiddleware implements MiddlewareInterface
         return new ExceptionHandler();
     }
 }
+

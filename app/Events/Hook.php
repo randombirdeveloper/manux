@@ -57,3 +57,4 @@ class Hook
         self::$filters = [];
     }
 }
+

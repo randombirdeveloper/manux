@@ -32,7 +32,7 @@ trait TranslatableTrait
         }
 
         if ($locale === null && Container::getInstance()->has(Translator::class)) {
-            /** @var Translator $translator */
+
             $translator = Container::getInstance()->get(Translator::class);
             $locale = $translator->getLocale();
         }
@@ -68,3 +68,4 @@ trait TranslatableTrait
         return ['en' => (string)$val];
     }
 }
+

@@ -15,6 +15,7 @@ abstract class Job
 
     public function failed(\Throwable $exception): void
     {
-        // Default hook when max attempts are exceeded
+
     }
 }
+

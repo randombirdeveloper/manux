@@ -40,3 +40,4 @@ class QueueWorkCommand implements CommandInterface
         return 0;
     }
 }
+

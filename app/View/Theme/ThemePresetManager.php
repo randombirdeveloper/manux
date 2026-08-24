@@ -86,3 +86,4 @@ class ThemePresetManager
         return true;
     }
 }
+

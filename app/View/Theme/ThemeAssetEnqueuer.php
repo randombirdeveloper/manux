@@ -65,3 +65,4 @@ class ThemeAssetEnqueuer
         $this->scripts = [];
     }
 }
+

@@ -26,7 +26,7 @@ final class PostContent
         }
 
         $this->raw = $trimmed;
-        /** @var string $sanitized */
+
         $sanitized = XssFilter::sanitize($trimmed);
         $this->sanitized = $sanitized;
     }
@@ -51,3 +51,4 @@ final class PostContent
         return $this->sanitized;
     }
 }
+

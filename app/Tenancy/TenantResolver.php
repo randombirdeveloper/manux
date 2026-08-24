@@ -12,13 +12,12 @@ class TenantResolver
 
     public function resolve(Psr7Request $request): string
     {
-        // 1. Check X-Tenant-ID header
+
         $header = $request->getHeaderLine('X-Tenant-ID') ?: $request->getHeaderLine('x-tenant-id');
         if (!empty($header)) {
             return preg_replace('/[^a-z0-9_-]/i', '', $header);
         }
 
-        // 2. Check Subdomain from Host header or URI
         $host = $request->getHeaderLine('Host');
         if (empty($host) && method_exists($request, 'getUri')) {
             $parsedHost = parse_url((string)$request->getUri(), PHP_URL_HOST);
@@ -40,3 +39,4 @@ class TenantResolver
         return $this->defaultTenant;
     }
 }
+

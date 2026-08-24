@@ -11,3 +11,4 @@ interface SpecificationInterface
     public function or(SpecificationInterface $other): SpecificationInterface;
     public function not(): SpecificationInterface;
 }
+

@@ -48,3 +48,4 @@ abstract class ApiController
         return $handler->handle($exception);
     }
 }
+

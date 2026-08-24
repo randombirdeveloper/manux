@@ -11,3 +11,4 @@ abstract class Migration
     abstract public function up(object $pdo): void;
     abstract public function down(object $pdo): void;
 }
+

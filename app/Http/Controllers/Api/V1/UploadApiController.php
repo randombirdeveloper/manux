@@ -29,10 +29,8 @@ class UploadApiController extends ApiController
         $content = $body['content'] ?? 'fake_binary_image_content';
         $contentString = is_string($content) ? $content : json_encode($content);
 
-        // Sanitize original filename against path traversal
         $sanitizedFilename = \App\Security\PathSanitizer::sanitizeFilename($rawFilename);
 
-        // Double extension check (e.g. shell.php.jpg)
         $parts = explode('.', strtolower($sanitizedFilename));
         foreach ($parts as $part) {
             if (in_array($part, $this->dangerousExtensions, true)) {
@@ -40,25 +38,21 @@ class UploadApiController extends ApiController
             }
         }
 
-        // Single extension check
         $ext = strtolower(pathinfo($sanitizedFilename, PATHINFO_EXTENSION));
         if (!in_array($ext, $this->allowedExtensions, true)) {
             return $this->jsonError($this->translator->trans('validation.file'), 422);
         }
 
-        // Maximum file size limit (10MB)
         if (strlen($contentString) > 10 * 1024 * 1024) {
             return $this->jsonError($this->translator->trans('validation.max'), 422);
         }
 
-        // Polyglot binary inspection & magic byte check
         try {
             \App\Security\FileUploadSanitizer::inspectBinaryContent($contentString, $ext);
         } catch (\InvalidArgumentException $e) {
             return $this->jsonError($this->translator->trans('validation.file'), 422);
         }
 
-        // Generate safe unique target filename using UUID/hash to prevent path traversal & overwrites
         $uniqueName = bin2hex(random_bytes(16)) . '.' . $ext;
         $targetPath = 'uploads/' . date('Y/m/') . $uniqueName;
 
@@ -71,3 +65,4 @@ class UploadApiController extends ApiController
         ], 201);
     }
 }
+

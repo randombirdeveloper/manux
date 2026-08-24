@@ -15,7 +15,6 @@ final class ReputationEngine
     public const EVENT_UPVOTED = 'upvoted';
     public const EVENT_DOWNVOTED = 'downvoted';
 
-    /** @var array<string, int> */
     private array $pointRules = [
         self::EVENT_THREAD_CREATED => 5,
         self::EVENT_POST_CREATED => 2,
@@ -50,3 +49,4 @@ final class ReputationEngine
         };
     }
 }
+

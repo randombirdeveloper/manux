@@ -48,3 +48,4 @@ class ModerationEngine
         return $text;
     }
 }
+

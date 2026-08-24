@@ -146,3 +146,4 @@ class RedisCacheDriver implements CacheInterface
         return $this->get($key) !== null;
     }
 }
+

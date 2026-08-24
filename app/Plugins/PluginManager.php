@@ -12,7 +12,7 @@ class PluginManager
 {
     private Container $container;
     private Connection $connection;
-    /** @var PluginInterface[] */
+
     private array $loadedPlugins = [];
 
     public function __construct(?Container $container = null, ?Connection $connection = null)
@@ -58,3 +58,4 @@ class PluginManager
         }
     }
 }
+

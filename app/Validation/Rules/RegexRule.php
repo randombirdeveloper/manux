@@ -20,3 +20,4 @@ class RegexRule implements RuleInterface
         return 'validation.regex';
     }
 }
+

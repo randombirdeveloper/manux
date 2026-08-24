@@ -98,7 +98,6 @@ class Kernel
                 return 0;
             }
 
-            /** @var CommandInterface $cmd */
             $cmd = $this->commands[$commandName];
             return $cmd->execute($parsedArgs);
         } catch (\Throwable $e) {
@@ -110,7 +109,6 @@ class Kernel
             return 1;
         }
     }
-
 
     private function renderHelp(): void
     {
@@ -134,3 +132,4 @@ class Kernel
         echo "\n";
     }
 }
+

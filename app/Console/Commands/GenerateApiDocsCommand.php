@@ -28,3 +28,4 @@ class GenerateApiDocsCommand implements CommandInterface
         return 1;
     }
 }
+

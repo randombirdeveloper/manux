@@ -32,7 +32,7 @@ class ReportManager
 
     public function resolveReport(int $reportId, string $status = 'resolved'): Report
     {
-        /** @var Report|null $report */
+
         $report = $this->em->find(Report::class, $reportId);
         if (!$report) {
             throw new \InvalidArgumentException('Report not found');
@@ -48,3 +48,4 @@ class ReportManager
         return $this->em->findBy(Report::class, ['status' => 'pending'], ['id' => 'DESC']);
     }
 }
+

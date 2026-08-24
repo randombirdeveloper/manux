@@ -89,3 +89,4 @@ class TwoFactorManager
         return $binary;
     }
 }
+

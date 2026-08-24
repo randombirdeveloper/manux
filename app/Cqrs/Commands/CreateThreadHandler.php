@@ -28,7 +28,7 @@ class CreateThreadHandler implements CommandHandlerInterface
 
     public function handle(object $command): Thread
     {
-        /** @var CreateThreadCommand $cmd */
+
         $cmd = $command;
 
         $errors = $this->validator->validate([
@@ -71,3 +71,4 @@ class CreateThreadHandler implements CommandHandlerInterface
         return $thread;
     }
 }
+

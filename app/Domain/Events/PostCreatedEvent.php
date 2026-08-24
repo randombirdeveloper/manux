@@ -33,3 +33,4 @@ class PostCreatedEvent implements DomainEventInterface
         return $this->stopped;
     }
 }
+

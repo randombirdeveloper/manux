@@ -45,3 +45,4 @@ class SitemapGenerator
         return $xml;
     }
 }
+

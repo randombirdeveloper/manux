@@ -34,3 +34,4 @@ class HttpException extends AppException
         return $this->headers;
     }
 }
+

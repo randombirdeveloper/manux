@@ -78,3 +78,4 @@ class Thread
         return $this;
     }
 }
+

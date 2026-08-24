@@ -22,3 +22,4 @@ class SearchServiceProvider extends ServiceProvider
         });
     }
 }
+

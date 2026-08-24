@@ -37,16 +37,13 @@ class IdempotencyMiddleware implements MiddlewareInterface
 
         $cacheKey = 'idempotency:' . md5($idempotencyKey);
 
-        // 1. Check in-memory / cache
         $cached = $this->getCachedResponse($cacheKey);
         if ($cached !== null) {
             return $cached->withHeader('X-Cache-Hit', 'Idempotency');
         }
 
-        // 2. Process request
         $response = $handler->handle($request);
 
-        // 3. Cache successful or client-error responses
         if ($response->getStatusCode() < 500) {
             $this->storeCachedResponse($cacheKey, $response);
         }
@@ -86,3 +83,4 @@ class IdempotencyMiddleware implements MiddlewareInterface
         }
     }
 }
+

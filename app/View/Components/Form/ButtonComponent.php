@@ -54,3 +54,4 @@ class ButtonComponent extends AbstractComponent
         </div>";
     }
 }
+

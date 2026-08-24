@@ -27,3 +27,4 @@ class PostResource
         return array_map(fn(Post $p) => self::toArray($p), $posts);
     }
 }
+

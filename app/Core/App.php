@@ -61,7 +61,6 @@ class App
         }
     }
 
-
     public function getContainer(): Container
     {
         return $this->container;

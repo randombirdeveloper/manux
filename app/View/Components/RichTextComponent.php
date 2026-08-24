@@ -47,3 +47,4 @@ class RichTextComponent extends AbstractComponent
         </div>";
     }
 }
+

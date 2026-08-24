@@ -20,10 +20,9 @@ class LockThreadHandler implements CommandHandlerInterface
 
     public function handle(object $command): Thread
     {
-        /** @var LockThreadCommand $cmd */
+
         $cmd = $command;
 
-        /** @var Thread|null $thread */
         $thread = $this->em->find(Thread::class, $cmd->thread_id);
         if (!$thread) {
             throw new NotFoundException(__('messages.not_found'));
@@ -36,3 +35,4 @@ class LockThreadHandler implements CommandHandlerInterface
         return $thread;
     }
 }
+

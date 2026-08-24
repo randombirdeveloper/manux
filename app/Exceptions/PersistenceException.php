@@ -7,3 +7,4 @@ namespace App\Exceptions;
 class PersistenceException extends AppException
 {
 }
+

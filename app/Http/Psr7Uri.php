@@ -32,3 +32,4 @@ class Psr7Uri implements UriInterface
     public function withFragment(string $fragment): self { return $this; }
     public function __toString(): string { return $this->uri; }
 }
+

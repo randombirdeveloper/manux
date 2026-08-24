@@ -26,3 +26,4 @@ trait SingletonTrait
         self::$instance = null;
     }
 }
+

@@ -67,3 +67,4 @@ if (!class_exists(AbstractLogger::class)) {
         public function debug(\Stringable|string $message, array $context = []): void { $this->log('debug', $message, $context); }
     }
 }
+

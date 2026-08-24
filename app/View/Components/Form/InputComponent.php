@@ -61,3 +61,4 @@ class InputComponent extends AbstractComponent
         </div>";
     }
 }
+

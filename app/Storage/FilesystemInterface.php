@@ -12,3 +12,4 @@ interface FilesystemInterface
     public function exists(string $path): bool;
     public function url(string $path): string;
 }
+

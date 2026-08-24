@@ -58,3 +58,4 @@ class MetricsCollector
         return new Psr7Response(200, ['Content-Type' => 'text/plain; version=0.0.4; charset=utf-8'], $this->renderPrometheusText());
     }
 }
+

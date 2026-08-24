@@ -70,3 +70,4 @@ class HeroComponent extends AbstractComponent
         </div>";
     }
 }
+

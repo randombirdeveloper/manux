@@ -33,7 +33,7 @@ class ThreadApiController extends ApiController
 
     public function show(Psr7Request $request, int $id): Psr7Response
     {
-        /** @var Thread|null $thread */
+
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
             return $this->jsonError('Thread not found', 404);
@@ -51,7 +51,7 @@ class ThreadApiController extends ApiController
         $content = (string)($body['content'] ?? '');
 
         $cmd = new CreateThreadCommand($categoryId, $userId, $title, $content);
-        /** @var Thread $thread */
+
         $thread = $this->commandBus->dispatch($cmd);
 
         return $this->jsonResponse(['data' => ThreadResource::toArray($thread)], 201);
@@ -59,7 +59,7 @@ class ThreadApiController extends ApiController
 
     public function update(Psr7Request $request, int $id): Psr7Response
     {
-        /** @var Thread|null $thread */
+
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
             return $this->jsonError('Thread not found', 404);
@@ -80,7 +80,7 @@ class ThreadApiController extends ApiController
 
     public function delete(Psr7Request $request, int $id): Psr7Response
     {
-        /** @var Thread|null $thread */
+
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
             return $this->jsonError('Thread not found', 404);
@@ -92,7 +92,7 @@ class ThreadApiController extends ApiController
 
     public function lock(Psr7Request $request, int $id): Psr7Response
     {
-        /** @var Thread|null $thread */
+
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
             return $this->jsonError('Thread not found', 404);
@@ -107,7 +107,7 @@ class ThreadApiController extends ApiController
 
     public function pin(Psr7Request $request, int $id): Psr7Response
     {
-        /** @var Thread|null $thread */
+
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
             return $this->jsonError('Thread not found', 404);
@@ -120,3 +120,4 @@ class ThreadApiController extends ApiController
         return $this->jsonResponse(['data' => ThreadResource::toArray($thread)]);
     }
 }
+

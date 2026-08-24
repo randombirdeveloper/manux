@@ -23,7 +23,7 @@ class CircuitBreaker
         $state = $this->getState();
         if ($state['status'] === 'OPEN') {
             if (time() - $state['last_failure'] > $this->cooldownSeconds) {
-                // Transition to HALF_OPEN
+
                 $this->setState('HALF_OPEN', $state['failures'], $state['last_failure']);
             } else {
                 if ($fallback) {
@@ -70,3 +70,4 @@ class CircuitBreaker
         ];
     }
 }
+

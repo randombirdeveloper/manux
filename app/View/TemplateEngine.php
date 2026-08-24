@@ -27,7 +27,6 @@ class TemplateEngine
         }
         $content = ob_get_clean();
 
-        // Shortcode parsing
         $content = ShortcodeEngine::parse((string)$content);
 
         if ($layout !== null) {
@@ -42,3 +41,4 @@ class TemplateEngine
         return $content;
     }
 }
+

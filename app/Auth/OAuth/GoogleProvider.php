@@ -23,3 +23,4 @@ class GoogleProvider extends OAuthProvider
         ]);
     }
 }
+

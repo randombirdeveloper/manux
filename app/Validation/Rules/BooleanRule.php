@@ -20,3 +20,4 @@ class BooleanRule implements RuleInterface
         return 'validation.boolean';
     }
 }
+

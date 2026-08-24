@@ -23,3 +23,4 @@ class GitHubProvider extends OAuthProvider
         ]);
     }
 }
+

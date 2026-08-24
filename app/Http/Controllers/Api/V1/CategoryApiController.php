@@ -30,7 +30,7 @@ class CategoryApiController extends ApiController
 
     public function show(Psr7Request $request, int $id): Psr7Response
     {
-        /** @var Category|null $category */
+
         $category = $this->em->find(Category::class, $id);
         if (!$category) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
@@ -59,7 +59,7 @@ class CategoryApiController extends ApiController
 
     public function update(Psr7Request $request, int $id): Psr7Response
     {
-        /** @var Category|null $category */
+
         $category = $this->em->find(Category::class, $id);
         if (!$category) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
@@ -80,7 +80,7 @@ class CategoryApiController extends ApiController
 
     public function delete(Psr7Request $request, int $id): Psr7Response
     {
-        /** @var Category|null $category */
+
         $category = $this->em->find(Category::class, $id);
         if (!$category) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
@@ -90,3 +90,4 @@ class CategoryApiController extends ApiController
         return $this->jsonResponse(['message' => $this->translator->trans('messages.deleted_successfully')]);
     }
 }
+

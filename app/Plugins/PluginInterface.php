@@ -13,3 +13,4 @@ interface PluginInterface
     public function boot(Container $container): void;
     public function getMigrations(): array;
 }
+

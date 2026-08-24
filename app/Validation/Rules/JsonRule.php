@@ -23,3 +23,4 @@ class JsonRule implements RuleInterface
         return 'validation.json';
     }
 }
+

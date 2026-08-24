@@ -17,6 +17,7 @@ abstract class ServiceProvider
 
     public function boot(): void
     {
-        // Override in child provider if needed
+
     }
 }
+

@@ -88,12 +88,11 @@ class MemoryPdo
 
     public function prepare(string $statement): MemoryPdoStatement
     {
-        // 1. SELECT GET_LOCK / RELEASE_LOCK
+
         if (str_contains($statement, 'GET_LOCK') || str_contains($statement, 'RELEASE_LOCK')) {
             return new MemoryPdoStatement([['acquired' => 1, 'released' => 1]]);
         }
 
-        // 2. INSERT INTO table (cols) VALUES (params)
         if (preg_match('/INSERT INTO ([a-zA-Z0-9_]+)\s*\(([^)]+)\)\s*VALUES\s*\(([^)]+)\)/i', $statement, $m)) {
             $tableName = $m[1];
             $cols = array_map('trim', explode(',', $m[2]));
@@ -129,7 +128,6 @@ class MemoryPdo
             };
         }
 
-        // 3. SELECT * / COUNT(*) / MAX(...) FROM table
         if (preg_match('/SELECT (?:MAX\(batch\)|COUNT\(\*\)|migration|\*|[a-zA-Z0-9_,\s]+) FROM ([a-zA-Z0-9_]+)/i', $statement, $m)) {
             $tableName = $m[1];
 
@@ -171,7 +169,7 @@ class MemoryPdo
                                     break;
                                 }
                             } else {
-                                // Search across text/string fields in row for wildcard query
+
                                 $foundInAnyField = false;
                                 foreach ($row as $colVal) {
                                     if (is_string($colVal) && str_contains(strtolower($colVal), strtolower($cleanVal))) {
@@ -214,7 +212,6 @@ class MemoryPdo
             };
         }
 
-        // 4. UPDATE table SET ...
         if (preg_match('/UPDATE ([a-zA-Z0-9_]+) SET/i', $statement, $m)) {
             $tableName = $m[1];
 
@@ -252,7 +249,6 @@ class MemoryPdo
             };
         }
 
-        // 5. DELETE FROM table ...
         if (preg_match('/DELETE FROM ([a-zA-Z0-9_]+)/i', $statement, $m)) {
             $tableName = $m[1];
 
@@ -312,3 +308,4 @@ class MemoryPdo
         $this->tables[$table] = $rows;
     }
 }
+

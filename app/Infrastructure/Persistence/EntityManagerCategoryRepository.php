@@ -16,7 +16,7 @@ class EntityManagerCategoryRepository implements CategoryRepositoryInterface
 
     public function find(int $id): ?Category
     {
-        /** @var Category|null $result */
+
         $result = $this->em->find(Category::class, $id);
         return $result;
     }
@@ -52,3 +52,4 @@ class EntityManagerCategoryRepository implements CategoryRepositoryInterface
         return $this->findOneBy(['slug' => $slug]);
     }
 }
+

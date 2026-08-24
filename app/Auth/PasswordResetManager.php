@@ -19,7 +19,7 @@ class PasswordResetManager
 
     public function createResetToken(string $email): ?string
     {
-        /** @var User|null $user */
+
         $user = $this->em->findOneBy(User::class, ['email' => $email]);
         if (!$user) {
             return null;
@@ -83,7 +83,6 @@ class PasswordResetManager
             return false;
         }
 
-        /** @var User|null $user */
         $user = $this->em->findOneBy(User::class, ['email' => $email]);
         if (!$user) {
             return false;
@@ -95,3 +94,4 @@ class PasswordResetManager
         return true;
     }
 }
+
