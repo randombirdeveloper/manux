@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Enterprise Forum Framework REST & GraphQL API
-  description: Enterprise-grade PHP Forum API supporting CQRS, Hexagonal Architecture, Multi-tenancy, and Multilingual (i18n) responses.
+  description: Enterprise-grade PHP Forum API supporting CQRS, Hexagonal Architecture, Multi-tenancy, RFC 7807 Problem Details Error Handling, Visual Page Builder, Theme Engine, and Multilingual (i18n) responses.
   version: 2.0.0
 servers:
   - url: http://localhost:8000
@@ -24,6 +24,8 @@ paths:
       responses:
         '201':
           description: User registered successfully
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /api/v1/auth/login:
     post:
       summary: Authenticate user and return JWT bearer token
@@ -40,6 +42,8 @@ paths:
       responses:
         '200':
           description: JWT Access Token
+        '401':
+          $ref: '#/components/responses/UnauthorizedError'
   /api/v1/threads:
     get:
       summary: List forum discussion threads with pagination
@@ -55,18 +59,120 @@ paths:
           description: List of threads
     post:
       summary: Create a new discussion thread
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [category_id, user_id, title, content]
+              properties:
+                category_id: { type: integer, example: 1 }
+                user_id: { type: integer, example: 1 }
+                title: { type: string, example: "Welcome to our forum" }
+                content: { type: string, example: "This is the initial discussion content." }
       responses:
         '201':
           description: Thread created
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/categories:
+    get:
+      summary: List all categories
+      responses:
+        '200':
+          description: List of categories
+    post:
+      summary: Create a category
+      responses:
+        '201':
+          description: Category created
+  /api/v1/builder/layouts:
+    get:
+      summary: Get all saved Visual Page Builder layouts
+      responses:
+        '200':
+          description: List of page layouts
+    post:
+      summary: Save or update a Page Builder layout
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, slug, layout_data]
+              properties:
+                name: { type: string, example: "Landing Page" }
+                slug: { type: string, example: "landing-page" }
+                layout_data: { type: object }
+      responses:
+        '200':
+          description: Layout saved
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/theme/marketplace:
+    get:
+      summary: Get available third-party themes from marketplace
+      responses:
+        '200':
+          description: List of featured themes
   /api/v1/upload:
     post:
       summary: Upload media file or avatar image
       responses:
         '201':
           description: File uploaded successfully
+        '422':
+          $ref: '#/components/responses/ValidationError'
   /api/v2/version:
     get:
       summary: Get API v2 version details
       responses:
         '200':
           description: Version information
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ProblemDetails:
+      type: object
+      description: RFC 7807 Problem Details Object
+      required: [type, title, status, detail]
+      properties:
+        type: { type: string, example: "https://tools.ietf.org/html/rfc7807" }
+        title: { type: string, example: "Not Found" }
+        status: { type: integer, example: 404 }
+        detail: { type: string, example: "Resource not found" }
+        timestamp: { type: string, format: date-time }
+        invalid_params: { type: object }
+  responses:
+    NotFoundError:
+      description: Resource not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ValidationError:
+      description: Validation failed for submitted payload
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    UnauthorizedError:
+      description: Authentication required or invalid token
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    ForbiddenError:
+      description: Permission denied
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
