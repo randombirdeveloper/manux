@@ -43,6 +43,9 @@ switch ($command) {
         exit(0);
 
     case 'db:seed':
+        if (file_exists(__DIR__ . '/../database/seeders/DatabaseSeeder.php')) {
+            require_once __DIR__ . '/../database/seeders/DatabaseSeeder.php';
+        }
         $connection = $container->has(Connection::class) ? $container->get(Connection::class) : new Connection();
         $em = new \App\Database\EntityManager($connection);
         $seeder = new DatabaseSeeder();
