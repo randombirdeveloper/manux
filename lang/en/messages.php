@@ -28,6 +28,8 @@ return [
     'thread_deleted' => 'Thread deleted successfully.',
     'forum_discussions' => 'Forum Discussions',
     'not_found_404' => '404 Not Found',
+    'server_error' => 'An internal server error occurred.',
+    'not_found' => 'The requested page or resource could not be found.',
     'login' => 'Login',
     'submit' => 'Submit',
     'error' => [

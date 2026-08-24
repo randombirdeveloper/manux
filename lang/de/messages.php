@@ -28,6 +28,8 @@ return [
     'thread_deleted' => 'Thema erfolgreich gelöscht.',
     'forum_discussions' => 'Forum-Diskussionen',
     'not_found_404' => '404 Nicht Gefunden',
+    'server_error' => 'Ein interner Serverfehler ist aufgetreten.',
+    'not_found' => 'Die angeforderte Seite oder Ressource wurde nicht gefunden.',
     'login' => 'Anmelden',
     'submit' => 'Absenden',
     'error' => [

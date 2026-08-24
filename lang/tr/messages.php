@@ -28,6 +28,8 @@ return [
     'thread_deleted' => 'Konu başarıyla silindi.',
     'forum_discussions' => 'Forum Tartışmaları',
     'not_found_404' => '404 Bulunamadı',
+    'server_error' => 'Sunucuda beklenmeyen dahili bir hata oluştu.',
+    'not_found' => 'İstenen sayfa veya kaynak bulunamadı.',
     'login' => 'Giriş',
     'submit' => 'Gönder',
     'error' => [
