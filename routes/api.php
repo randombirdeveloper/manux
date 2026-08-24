@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V1\SubscriptionApiController;
 use App\Http\Controllers\Api\V1\PollApiController;
 use App\Http\Controllers\Api\V1\TagApiController;
 use App\Http\Controllers\Api\V1\BadgeApiController;
+use App\Http\Controllers\Api\V1\UploadApiController;
 
 /** @var Router $router */
 
@@ -23,6 +24,9 @@ $router->group('/api/v1', function (Router $r) {
     $r->post('/auth/login', [AuthApiController::class, 'login']);
     $r->post('/auth/forgot-password', [AuthApiController::class, 'forgotPassword']);
     $r->post('/auth/reset-password', [AuthApiController::class, 'resetPassword']);
+
+    // File Upload
+    $r->post('/upload', [UploadApiController::class, 'upload']);
 
     // Categories
     $r->get('/categories', [CategoryApiController::class, 'index']);

@@ -1,0 +1,65 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Http\Controllers\Api\V1\UploadApiController;
+use App\Http\Psr7Request;
+use App\Queue\Jobs\ProcessMediaUploadJob;
+use App\Storage\ImageProcessor;
+use App\Storage\LocalDriver;
+use App\I18n\Translator;
+
+class FileUploadTest
+{
+    private LocalDriver $storage;
+    private Translator $translator;
+
+    public function setUp(): void
+    {
+        $this->storage = new LocalDriver(__DIR__ . '/../../storage/test_uploads');
+        $this->translator = new Translator();
+    }
+
+    public function testFileUploadApiController(): void
+    {
+        $this->setUp();
+        $controller = new UploadApiController($this->storage, $this->translator);
+
+        $req = new Psr7Request('POST', '/api/v1/upload', [], json_encode([
+            'filename' => 'avatar.png',
+            'content' => 'fake_png_header_bytes',
+        ]));
+        $res = $controller->upload($req);
+
+        assert($res->getStatusCode() === 201, 'Upload should return 201 Created');
+        $body = json_decode((string)$res->getBody(), true);
+        assert(isset($body['data']['path']), 'Response should contain file path');
+        assert($this->storage->exists($body['data']['path']), 'File should exist on storage');
+
+        // Invalid file extension
+        $reqInvalid = new Psr7Request('POST', '/api/v1/upload', [], json_encode([
+            'filename' => 'script.exe',
+            'content' => 'malicious_code',
+        ]));
+        $resInvalid = $controller->upload($reqInvalid);
+        assert($resInvalid->getStatusCode() === 422, 'Invalid extension should return 422');
+    }
+
+    public function testImageProcessorAndJob(): void
+    {
+        $this->setUp();
+        $sourceFile = __DIR__ . '/../../storage/test_uploads/source.png';
+        $this->storage->write('source.png', 'fake_image_content');
+
+        $processor = new ImageProcessor();
+        $thumbFile = __DIR__ . '/../../storage/test_uploads/source_thumb.png';
+        $ok = $processor->generateThumbnail($sourceFile, $thumbFile);
+        assert($ok === true, 'Thumbnail generation should succeed');
+        assert(file_exists($thumbFile), 'Thumbnail file should be created');
+
+        $job = new ProcessMediaUploadJob($sourceFile);
+        $job->handle();
+    }
+}

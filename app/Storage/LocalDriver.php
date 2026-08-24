@@ -32,6 +32,11 @@ class LocalDriver implements FilesystemInterface
         return file_put_contents($targetPath, $content, LOCK_EX) !== false;
     }
 
+    public function write(string $path, string $content): bool
+    {
+        return $this->put($path, $content);
+    }
+
     public function get(string $path): ?string
     {
         $targetPath = $this->storageDir . '/' . ltrim($path, '/');
@@ -40,6 +45,11 @@ class LocalDriver implements FilesystemInterface
         }
         $content = @file_get_contents($targetPath);
         return $content !== false ? $content : null;
+    }
+
+    public function read(string $path): ?string
+    {
+        return $this->get($path);
     }
 
     public function delete(string $path): bool

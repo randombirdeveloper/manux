@@ -19,9 +19,10 @@ class ProcessMediaUploadJob extends Job
         /** @var FilesystemInterface $fs */
         $fs = new LocalDriver();
         if ($fs->exists($this->filePath)) {
-            // Processing media file (thumbnail generation, compression validation)
-            $content = $fs->read($this->filePath);
-            // Simulate processing confirmation
+            $processor = new \App\Storage\ImageProcessor();
+            $thumbPath = str_replace('.', '_thumb.', $this->filePath);
+            $processor->generateThumbnail($this->filePath, $thumbPath, 200, 200);
+            $processor->optimize($this->filePath);
         }
     }
 }
