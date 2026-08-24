@@ -23,6 +23,13 @@ return [
     'posts_count' => '{0} Keine Beiträge|{1} 1 Beitrag|[2,*] :count Beiträge',
     'notifications_count' => '{0} Keine ungelesenen Benachrichtigungen|{1} 1 ungelesene Benachrichtigung|[2,*] :count ungelesene Benachrichtigungen',
     'users_count' => '{0} Keine aktiven Benutzer|{1} 1 aktiver Benutzer|[2,*] :count aktive Benutzer',
+    'search_reindexed_success' => 'Suchindex erfolgreich neu aufgebaut.',
+    'thread_not_found' => 'Thema nicht gefunden.',
+    'thread_deleted' => 'Thema erfolgreich gelöscht.',
+    'forum_discussions' => 'Forum-Diskussionen',
+    'not_found_404' => '404 Nicht Gefunden',
+    'login' => 'Anmelden',
+    'submit' => 'Absenden',
     'error' => [
         'not_found' => 'Ressource nicht gefunden',
         'unauthorized' => 'Unbefugter Zugriff',

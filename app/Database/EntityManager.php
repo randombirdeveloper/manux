@@ -118,7 +118,23 @@ class EntityManager
         return $this->findBy($entityClass, []);
     }
 
-    public function findBy(string $entityClass, array $criteria = [], array $orderBy = [], ?int $limit = null): array
+    public function chunk(string $entityClass, int $chunkSize, callable $callback, array $criteria = []): void
+    {
+        $offset = 0;
+        while (true) {
+            $results = $this->findBy($entityClass, $criteria, ['id' => 'ASC'], $chunkSize, $offset);
+            if (empty($results)) {
+                break;
+            }
+            $callback($results);
+            if (count($results) < $chunkSize) {
+                break;
+            }
+            $offset += $chunkSize;
+        }
+    }
+
+    public function findBy(string $entityClass, array $criteria = [], array $orderBy = [], ?int $limit = null, int $offset = 0): array
     {
         SqlInjectionGuard::inspect($criteria);
         SqlInjectionGuard::inspect($orderBy);
@@ -152,6 +168,9 @@ class EntityManager
 
         if ($limit !== null) {
             $sql .= " LIMIT {$limit}";
+            if ($offset > 0) {
+                $sql .= " OFFSET {$offset}";
+            }
         }
 
         $stmt = $this->connection->getPdo()->prepare($sql);

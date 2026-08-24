@@ -23,6 +23,13 @@ return [
     'posts_count' => '{0} Gönderi yok|{1} 1 gönderi|[2,*] :count gönderi',
     'notifications_count' => '{0} Okunmamış bildirim yok|{1} 1 okunmamış bildirim|[2,*] :count okunmamış bildirim',
     'users_count' => '{0} Aktif kullanıcı yok|{1} 1 aktif kullanıcı|[2,*] :count aktif kullanıcı',
+    'search_reindexed_success' => 'Arama indeksi başarıyla yeniden oluşturuldu.',
+    'thread_not_found' => 'Konu bulunamadı.',
+    'thread_deleted' => 'Konu başarıyla silindi.',
+    'forum_discussions' => 'Forum Tartışmaları',
+    'not_found_404' => '404 Bulunamadı',
+    'login' => 'Giriş',
+    'submit' => 'Gönder',
     'error' => [
         'not_found' => 'Kaynak bulunamadı',
         'unauthorized' => 'Yetkisiz erişim',

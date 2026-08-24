@@ -23,6 +23,13 @@ return [
     'posts_count' => '{0} No posts|{1} 1 post|[2,*] :count posts',
     'notifications_count' => '{0} No unread notifications|{1} 1 unread notification|[2,*] :count unread notifications',
     'users_count' => '{0} No active users|{1} 1 active user|[2,*] :count active users',
+    'search_reindexed_success' => 'Search index rebuilt successfully.',
+    'thread_not_found' => 'Thread not found.',
+    'thread_deleted' => 'Thread deleted successfully.',
+    'forum_discussions' => 'Forum Discussions',
+    'not_found_404' => '404 Not Found',
+    'login' => 'Login',
+    'submit' => 'Submit',
     'error' => [
         'not_found' => 'Resource not found',
         'unauthorized' => 'Unauthorized access',
