@@ -16,10 +16,9 @@ RUN apk add --no-cache \
     mariadb-client \
     && docker-php-ext-install pdo pdo_mysql intl gd zip opcache
 
-# Install Redis PHP extension
 RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
-    && pecl install redis \
-    && docker-php-ext-enable redis \
+    && pecl install redis xdebug \
+    && docker-php-ext-enable redis xdebug \
     && apk del .build-deps
 
 # Copy composer from official image
@@ -32,10 +31,6 @@ RUN composer install --no-scripts --no-autoloader --no-interaction --prefer-dist
 
 # --- Stage 3: Development ---
 FROM base AS dev
-RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
-    && pecl install xdebug \
-    && docker-php-ext-enable xdebug \
-    && apk del .build-deps
 COPY --from=deps /var/www/html/vendor /var/www/html/vendor
 COPY . .
 RUN composer dump-autoload --optimize
