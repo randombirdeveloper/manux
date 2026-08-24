@@ -11,9 +11,11 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 
 ## ✅ Tamamlanan Özellikler ve Modüller
 - **Etki Alanı (Domain) ve Katmanlı Mimarı**: `RepositoryInterface`, entity sınıfları (`Thread`, `Post`, `User`, `Category`, `Tag`, `Badge`, `Vote`, `Bookmark`, `ThreadSubscription`, `ConversationMessage` vb.) ve Value Object'ler (`Email`, `Slug`).
-- **Global Error Handler & Fatal Interceptor**:
+- **Global Error Handler & Domain Exception Architecture**:
   - `GlobalErrorHandler`: Yakalanmamış PHP hata/uyarıları, exception'ları ve `register_shutdown_function` ile fatal error'ları yakalayan merkezi yönetici.
+  - Özel Domain İstisna Sınıfları (`AppException`, `HttpException`, `NotFoundException`, `ValidationException`, `UnauthorizedException`, `ForbiddenException`, `RateLimitExceededException`).
   - API uç noktaları için RFC 7807 `Problem Details` JSON formatında yanıt, web gezintisi için kurumsal dark tema hata sayfası.
+  - `ErrorHandlingMiddleware`: HTTP Pipeline en başında tüm exception'ları yakalayıp `X-Request-ID` correlation ID ile loglama ve dönüştürme.
   - `ConnectionRetryHandler`: SQLite `SQLITE_BUSY` veritabanı kilitlenme hatalarında 3 defaya kadar üssel bekleme (exponential backoff) ile sorgu otomatik yeniden deneme mekanizması.
 - **Görsel Sayfa Oluşturucu (Visual Page Builder)**: WordPress Elementor benzeri hiyerarşik (Section -> Row -> Column -> Widget) JSON layout motoru (`PageBuilderEngine`, `LayoutManager`, `PageBuilderRenderer`), revizyon takibi, sürükle-bırak JavaScript motoru (`DragDropEngine`) ve 21+ sürüklenip bırakılabilir UI/Form bileşeni.
 - **Kurumsal Çoklu Tema Mimarisi (Enterprise Multi-Theme Engine)**:
@@ -33,12 +35,12 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 - **Çoklu Dil (i18n) Sistemi**: İngilizce (`en`), Türkçe (`tr`) ve Almanca (`de`) dil desteği, dinamik yerel tespiti, sayfa oluşturucu, bileşen, tema, hata ve CLI çeviri sözlükleri (`builder.php`, `components.php`, `cli.php`, `theme.php`, `errors.php`).
 - **Güvenlik ve Dayanıklılık (Resilience)**: Circuit Breaker, Redlock dağıtık kilit, Rate Limiting, Honeypot antispam koruması, CSRF koruması, Audit Logger ve RFC7807 problem detayları hata yönetimi.
 - **Veritabanı ve Migrasyonlar**: `theme_customizations`, `page_layouts` ve `layout_revisions` dahil 26 adet veritabanı tablosunu kapsayan geri alınabilir migrasyon yapısı.
-- **Test ve Otomasyon Araçları**: 198+ başarılı birim ve entegrasyon testi, `Makefile` otomasyon komutları (`make theme-compile`) ve OpenAPI 3.0 dokümantasyonu (`docs/openapi.yaml`).
+- **Test ve Otomasyon Araçları**: 205 adet başarılı birim ve entegrasyon testi, `Makefile` otomasyon komutları (`make theme-compile`) ve OpenAPI 3.0 dokümantasyonu (`docs/openapi.yaml`).
 
 ---
 
 ## 🚧 Şu An Üzerinde Çalışılan İş
-- Visual Page Builder, Enterprise Multi-Theme Engine & Global Error Handling (Aşama AC-AQ) tamamlandı, testler doğrulandı.
+- Global Error Handler Entegrasyonu ve Manuel Try-Catch Refactoring işlemleri tamamlandı, testler doğrulandı.
 
 ---
 
@@ -68,4 +70,4 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 
 ## 📅 Son Güncelleme
 - **Tarih**: 2026-08-24
-- **Not**: Global Error Handler, Shutdown Interceptor, SQLite Lock Retry ve i18n Hata Sözlükleri tamamlandı. Test süiti 198/198 geçiyor.
+- **Not**: Global Error Handler, Domain Exceptions, Shutdown Interceptor, SQLite Lock Retry ve i18n Hata Sözlükleri tamamlandı. Test süiti 205/205 geçiyor.
