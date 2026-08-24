@@ -41,13 +41,65 @@ class DatabaseSeeder extends Seeder
 
         // 2. Seed Permissions
         $permissions = [
+            // Threads
+            ['name' => 'View Threads', 'slug' => 'thread.view'],
             ['name' => 'Create Thread', 'slug' => 'thread.create'],
-            ['name' => 'Edit Thread', 'slug' => 'thread.edit'],
-            ['name' => 'Delete Thread', 'slug' => 'thread.delete'],
+            ['name' => 'Edit Own Thread', 'slug' => 'thread.edit'],
+            ['name' => 'Edit Any Thread', 'slug' => 'thread.edit_any'],
+            ['name' => 'Delete Own Thread', 'slug' => 'thread.delete'],
+            ['name' => 'Delete Any Thread', 'slug' => 'thread.delete_any'],
             ['name' => 'Lock Thread', 'slug' => 'thread.lock'],
+            ['name' => 'Pin Sticky Thread', 'slug' => 'thread.pin'],
+
+            // Posts
+            ['name' => 'View Posts', 'slug' => 'post.view'],
             ['name' => 'Create Post', 'slug' => 'post.create'],
-            ['name' => 'Edit Post', 'slug' => 'post.edit'],
-            ['name' => 'Delete Post', 'slug' => 'post.delete'],
+            ['name' => 'Edit Own Post', 'slug' => 'post.edit'],
+            ['name' => 'Edit Any Post', 'slug' => 'post.edit_any'],
+            ['name' => 'Delete Own Post', 'slug' => 'post.delete'],
+            ['name' => 'Delete Any Post', 'slug' => 'post.delete_any'],
+
+            // Categories
+            ['name' => 'View Categories', 'slug' => 'category.view'],
+            ['name' => 'Create Category', 'slug' => 'category.create'],
+            ['name' => 'Edit Category', 'slug' => 'category.edit'],
+            ['name' => 'Delete Category', 'slug' => 'category.delete'],
+
+            // Members
+            ['name' => 'View Members', 'slug' => 'member.view'],
+            ['name' => 'Create Member', 'slug' => 'member.create'],
+            ['name' => 'Edit Member', 'slug' => 'member.edit'],
+            ['name' => 'Delete/Ban Member', 'slug' => 'member.delete'],
+            ['name' => 'Change Member Role', 'slug' => 'member.edit_role'],
+
+            // Roles
+            ['name' => 'View Roles', 'slug' => 'role.view'],
+            ['name' => 'Create Role', 'slug' => 'role.create'],
+            ['name' => 'Edit Role', 'slug' => 'role.edit'],
+            ['name' => 'Delete Role', 'slug' => 'role.delete'],
+
+            // Themes & Plugins
+            ['name' => 'View Themes', 'slug' => 'theme.view'],
+            ['name' => 'Customize Theme', 'slug' => 'theme.customize'],
+            ['name' => 'Install Theme', 'slug' => 'theme.install'],
+            ['name' => 'View Plugins', 'slug' => 'plugin.view'],
+            ['name' => 'Manage Plugins', 'slug' => 'plugin.manage'],
+
+            // Languages
+            ['name' => 'View Languages', 'slug' => 'language.view'],
+            ['name' => 'Edit Languages', 'slug' => 'language.edit'],
+
+            // PM & Moderation
+            ['name' => 'Send Private Message', 'slug' => 'pm.send'],
+            ['name' => 'Audit Private Messages', 'slug' => 'pm.view_all'],
+            ['name' => 'View Moderation Queue', 'slug' => 'moderation.view'],
+            ['name' => 'Resolve Moderation Reports', 'slug' => 'moderation.act'],
+
+            // Settings & System
+            ['name' => 'View System Settings', 'slug' => 'settings.view'],
+            ['name' => 'Edit System Settings', 'slug' => 'settings.edit'],
+            ['name' => 'View Audit Logs', 'slug' => 'system.logs'],
+            ['name' => 'Manage System Backups', 'slug' => 'system.backups'],
             ['name' => 'Admin Panel Access', 'slug' => 'admin.access'],
         ];
 
@@ -71,7 +123,7 @@ class DatabaseSeeder extends Seeder
             $em->persist($rpAdmin);
 
             // Member permissions
-            if (in_array($slug, ['thread.create', 'post.create', 'post.edit'], true)) {
+            if (in_array($slug, ['thread.view', 'thread.create', 'thread.edit', 'thread.delete', 'post.view', 'post.create', 'post.edit', 'post.delete', 'category.view', 'member.view', 'pm.send'], true)) {
                 $rpMember = new RolePermission();
                 $rpMember->role_id = $roleMember->id;
                 $rpMember->permission_id = $perm->id;
@@ -79,7 +131,7 @@ class DatabaseSeeder extends Seeder
             }
 
             // Moderator permissions
-            if (in_array($slug, ['thread.create', 'thread.edit', 'thread.lock', 'post.create', 'post.edit', 'post.delete'], true)) {
+            if (in_array($slug, ['thread.view', 'thread.create', 'thread.edit', 'thread.edit_any', 'thread.delete', 'thread.delete_any', 'thread.lock', 'thread.pin', 'post.view', 'post.create', 'post.edit', 'post.edit_any', 'post.delete', 'post.delete_any', 'category.view', 'member.view', 'moderation.view', 'moderation.act', 'pm.send'], true)) {
                 $rpMod = new RolePermission();
                 $rpMod->role_id = $roleMod->id;
                 $rpMod->permission_id = $perm->id;
