@@ -47,6 +47,26 @@ class SettingsSchemaManager
             'label' => 'admin.modules.settings.themes_dir',
             'default' => 'themes',
         ],
+        'demo_mode' => [
+            'type' => 'boolean',
+            'label' => 'admin.modules.settings.demo_mode',
+            'default' => false,
+        ],
+        'custom_404_title' => [
+            'type' => 'text',
+            'label' => 'admin.modules.settings.custom_404_title',
+            'default' => '404 - Sayfa Bulunamadı',
+        ],
+        'custom_404_content' => [
+            'type' => 'textarea',
+            'label' => 'admin.modules.settings.custom_404_content',
+            'default' => 'Aradığınız sayfa mevcut değil veya başka bir adrese taşınmış olabilir.',
+        ],
+        'custom_404_css' => [
+            'type' => 'textarea',
+            'label' => 'admin.modules.settings.custom_404_css',
+            'default' => '',
+        ],
         'registration_open' => [
             'type' => 'boolean',
             'label' => 'admin.modules.settings.registration_open',

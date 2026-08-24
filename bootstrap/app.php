@@ -46,6 +46,7 @@ $pipeline->pipe(new RequestIdMiddleware());
 $pipeline->pipe(new LocaleMiddleware());
 $pipeline->pipe(new SecurityHeadersMiddleware());
 $pipeline->pipe(new CorsMiddleware());
+$pipeline->pipe(new \App\Http\Middlewares\DemoModeMiddleware());
 $pipeline->pipe(new CsrfMiddleware());
 $pipeline->pipe(new RateLimiterMiddleware(null, 120, 60, 'global'));
 

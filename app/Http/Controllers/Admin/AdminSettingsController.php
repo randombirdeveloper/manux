@@ -41,6 +41,18 @@ class AdminSettingsController
     {
         $body = $request->getParsedBody() ?? [];
         $settingsData = $body['settings'] ?? $body;
+        $userId = $request->getAttribute('user_id') ?? $body['user_id'] ?? 1;
+
+        if (!\App\Security\SuperAdminGuard::isSuperAdmin($userId)) {
+            $schema = $this->settingsSchemaManager->getSchema();
+            $html = $this->view->render('admin/settings', [
+                'pageTitle' => $this->translator->trans('admin.modules.settings.title'),
+                'activeRoute' => 'settings',
+                'schema' => $schema,
+                'errorMessage' => 'Özel 404 sayfası ve sistem ayarlarını düzenlemek için Super Admin yetkisi gereklidir.',
+            ], 'layouts/admin');
+            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        }
 
         $this->settingsSchemaManager->saveSettings($settingsData);
         $schema = $this->settingsSchemaManager->getSchema();
