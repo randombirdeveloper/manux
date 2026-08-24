@@ -33,9 +33,11 @@ class LayoutManager
         ]);
 
         $layout = $this->getLayoutBySlug($slug, $tenantId);
-        $layoutId = (int)$layout['id'];
+        $layoutId = (int)($layout['id'] ?? $pdo->lastInsertId());
 
-        $this->createRevision($layoutId, $layoutData, $authorId);
+        if ($layoutId > 0) {
+            $this->createRevision($layoutId, $layoutData, $authorId);
+        }
 
         return $layoutId;
     }
