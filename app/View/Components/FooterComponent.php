@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\View\Components;
+
+class FooterComponent extends AbstractComponent
+{
+    public function getName(): string
+    {
+        return 'footer';
+    }
+
+    public function getCategory(): string
+    {
+        return 'navigation';
+    }
+
+    public function getIcon(): string
+    {
+        return 'layout-footer';
+    }
+
+    public function getDefaultProps(): array
+    {
+        return [
+            'copyright' => __('components.footer.copyright'),
+        ];
+    }
+
+    public function getEditableProps(): array
+    {
+        return [
+            'copyright' => 'text',
+        ];
+    }
+
+    public function render(array $props = [], array $slots = []): string
+    {
+        $p = $this->mergeProps($props);
+
+        $copyright = $this->sanitize($p['copyright']);
+        $about = __('components.footer.about');
+        $privacy = __('components.footer.privacy');
+        $terms = __('components.footer.terms');
+
+        return "<footer class='card p-6 mt-8 text-center text-sm text-muted'>
+            <div class='flex justify--center gap--lg mb-4'>
+                <a href='/about' class='text-muted'>{$about}</a>
+                <a href='/privacy' class='text-muted'>{$privacy}</a>
+                <a href='/terms' class='text-muted'>{$terms}</a>
+            </div>
+            <p class='mb-0'>&copy; " . date('Y') . " {$copyright}</p>
+        </footer>";
+    }
+}

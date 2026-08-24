@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'hero' => [
+        'name' => 'Ana Karşılama Afişi',
+        'title' => 'Kurumsal Forum Platformuna Hoş Geldiniz',
+        'subtitle' => 'Modern, ölçeklenebilir ve olay odaklı topluluk platformu',
+        'cta_primary' => 'Tartışmaları İncele',
+        'cta_secondary' => 'Topluluğa Katıl',
+    ],
+    'card' => [
+        'name' => 'İçerik Kartı',
+        'title' => 'Kart Başlığı',
+        'content' => 'Kart açıklama metni buraya gelecek.',
+    ],
+    'navbar' => [
+        'name' => 'Navigasyon Çubuğu',
+        'brand' => 'Forum Platformu',
+        'home' => 'Ana Sayfa',
+        'threads' => 'Tartışmalar',
+        'categories' => 'Kategoriler',
+        'members' => 'Üyeler',
+        'login' => 'Giriş Yap',
+        'register' => 'Kayıt Ol',
+    ],
+    'footer' => [
+        'name' => 'Alt Bilgi',
+        'copyright' => 'Tüm hakları saklıdır.',
+        'about' => 'Hakkımızda',
+        'privacy' => 'Gizlilik Politikası',
+        'terms' => 'Kullanım Koşulları',
+    ],
+    'sidebar' => [
+        'name' => 'Yan Menü',
+    ],
+    'forum' => [
+        'thread_list' => 'Tartışma Listesi',
+        'thread_card' => 'Tartışma Kartı',
+        'post' => 'Forum Mesajı',
+        'categories' => 'Kategori Listesi',
+        'user_profile' => 'Kullanıcı Profil Kartı',
+        'recent_activity' => 'Son Aktiviteler',
+        'online_users' => 'Çevrimiçi Üyeler',
+        'tag_cloud' => 'Popüler Etiketler',
+        'leaderboard' => 'Liderlik Tablosu',
+        'poll' => 'Topluluk Anketi',
+        'search_box' => 'Forumda Ara',
+        'new_thread_form' => 'Yeni Tartışma Formu',
+        'no_threads' => 'Bu bölümde henüz tartışma bulunmuyor.',
+        'replies' => 'Yanıtlar',
+        'views' => 'Görüntüleme',
+        'author' => 'Yazar',
+        'created_at' => 'Tarih',
+    ],
+];

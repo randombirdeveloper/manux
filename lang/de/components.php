@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'hero' => [
+        'name' => 'Hero-Banner',
+        'title' => 'Willkommen im Enterprise Forum Framework',
+        'subtitle' => 'Moderne, skalierbare, ereignisgesteuerte Community-Plattform',
+        'cta_primary' => 'Diskussionen durchsuchen',
+        'cta_secondary' => 'Community beitreten',
+    ],
+    'card' => [
+        'name' => 'Inhaltskarte',
+        'title' => 'Karten-Titel',
+        'content' => 'Karten-Beschreibungstext kommt hierhin.',
+    ],
+    'navbar' => [
+        'name' => 'Navigationsleiste',
+        'brand' => 'Forum Framework',
+        'home' => 'Startseite',
+        'threads' => 'Diskussionen',
+        'categories' => 'Kategorien',
+        'members' => 'Mitglieder',
+        'login' => 'Anmelden',
+        'register' => 'Registrieren',
+    ],
+    'footer' => [
+        'name' => 'Fußzeile',
+        'copyright' => 'Alle Rechte vorbehalten.',
+        'about' => 'Über uns',
+        'privacy' => 'Datenschutz',
+        'terms' => 'Nutzungsbedingungen',
+    ],
+    'sidebar' => [
+        'name' => 'Seitenleiste',
+    ],
+    'forum' => [
+        'thread_list' => 'Diskussionsliste',
+        'thread_card' => 'Diskussionskarte',
+        'post' => 'Forum-Beitrag',
+        'categories' => 'Kategorienliste',
+        'user_profile' => 'Benutzerprofilkarte',
+        'recent_activity' => 'Letzte Aktivitäten',
+        'online_users' => 'Online-Mitglieder',
+        'tag_cloud' => 'Beliebte Tags',
+        'leaderboard' => 'Bestenliste',
+        'poll' => 'Community-Umfrage',
+        'search_box' => 'Forum durchsuchen',
+        'new_thread_form' => 'Neue Diskussion',
+        'no_threads' => 'Keine Diskussionen in diesem Bereich gefunden.',
+        'replies' => 'Antworten',
+        'views' => 'Aufrufe',
+        'author' => 'Autor',
+        'created_at' => 'Erstellt',
+    ],
+];
