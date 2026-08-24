@@ -37,12 +37,17 @@ if (file_exists(__DIR__ . '/../routes/api.php')) {
 }
 $container->instance(Router::class, $router);
 
+use App\Http\Middlewares\CsrfMiddleware;
+use App\Http\Middlewares\RateLimiterMiddleware;
+
 $pipeline = new Pipeline();
 $pipeline->pipe(new ErrorHandlingMiddleware($container));
 $pipeline->pipe(new RequestIdMiddleware());
 $pipeline->pipe(new LocaleMiddleware());
 $pipeline->pipe(new SecurityHeadersMiddleware());
 $pipeline->pipe(new CorsMiddleware());
+$pipeline->pipe(new CsrfMiddleware());
+$pipeline->pipe(new RateLimiterMiddleware(null, 120, 60, 'global'));
 
 $container->instance(Pipeline::class, $pipeline);
 

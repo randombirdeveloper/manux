@@ -9,4 +9,6 @@ return [
     'unauthorized' => 'Authentifizierung ist erforderlich, um auf diese Ressource zuzugreifen',
     'forbidden' => 'Sie haben keine Berechtigung, diese Aktion auszuführen',
     'not_found' => 'Die angeforderte Ressource konnte nicht gefunden werden',
+    'missing_primary_key' => 'Entität ohne Primärschlüssel kann nicht aktualisiert werden',
+    'optimistic_lock_conflict' => 'Optimistischer Sperrkonflikt: Die Entität wurde von einer anderen Transaktion geändert',
 ];

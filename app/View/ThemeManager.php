@@ -35,48 +35,51 @@ class ThemeManager
 
     public function resolveTemplate(string $template): string
     {
-        $current = $this->getActiveTheme();
+        $current = \App\Security\PathSanitizer::sanitizeFilename($this->getActiveTheme());
+        $safeTemplate = \App\Security\PathSanitizer::sanitizePath($template);
 
-        $activeFile = "{$this->themesPath}/{$current}/{$template}.php";
+        $activeFile = "{$this->themesPath}/{$current}/{$safeTemplate}.php";
         if (file_exists($activeFile)) {
             return $activeFile;
         }
 
         if ($current !== $this->parentTheme) {
-            $parentFile = "{$this->themesPath}/{$this->parentTheme}/{$template}.php";
+            $parentFile = "{$this->themesPath}/{$this->parentTheme}/{$safeTemplate}.php";
             if (file_exists($parentFile)) {
                 return $parentFile;
             }
         }
 
-        return __DIR__ . "/templates/{$template}.php";
+        return __DIR__ . "/templates/{$safeTemplate}.php";
     }
 
     public function themeAsset(string $path, bool $isDev = false): string
     {
-        $current = $this->getActiveTheme();
+        $current = \App\Security\PathSanitizer::sanitizeFilename($this->getActiveTheme());
+        $safePath = \App\Security\PathSanitizer::sanitizePath($path);
 
         if ($isDev) {
-            return "http://localhost:5173/themes/{$current}/{$path}";
+            return "http://localhost:5173/themes/{$current}/{$safePath}";
         }
 
         $manifestFile = "{$this->themesPath}/{$current}/manifest.json";
         if (file_exists($manifestFile)) {
             $manifest = json_decode((string)file_get_contents($manifestFile), true);
-            if (isset($manifest[$path]['file'])) {
-                return "/build/" . $manifest[$path]['file'];
+            if (isset($manifest[$safePath]['file'])) {
+                return "/build/" . $manifest[$safePath]['file'];
             }
-            if (isset($manifest[$path])) {
-                return "/themes/{$current}/" . $manifest[$path];
+            if (isset($manifest[$safePath])) {
+                return "/themes/{$current}/" . $manifest[$safePath];
             }
         }
 
-        return "/themes/{$current}/{$path}";
+        return "/themes/{$current}/{$safePath}";
     }
 
     public function getThemeConfig(string $themeName): ?array
     {
-        $configFile = "{$this->themesPath}/{$themeName}/theme.json";
+        $safeTheme = \App\Security\PathSanitizer::sanitizeFilename($themeName);
+        $configFile = "{$this->themesPath}/{$safeTheme}/theme.json";
         if (file_exists($configFile)) {
             return json_decode((string)file_get_contents($configFile), true);
         }

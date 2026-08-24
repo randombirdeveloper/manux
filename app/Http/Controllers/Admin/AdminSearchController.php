@@ -27,11 +27,11 @@ class AdminSearchController extends ApiController
         $threads = $this->em->findAll(Thread::class);
         $count = 0;
         foreach ($threads as $t) {
-            $this->search->index('threads', (string)$t->id, [
+            $this->search->index('threads', [[
                 'id' => $t->id,
                 'title' => $t->title,
                 'content' => $t->content,
-            ]);
+            ]]);
             $count++;
         }
 

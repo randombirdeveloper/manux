@@ -21,10 +21,8 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         $this->container->singleton(Gate::class, function () {
-            $rbac = $this->container->get(RbacEngine::class);
-            $gate = new Gate($rbac);
-            $gate->policy(Thread::class, new ThreadPolicy());
-            return $gate;
+            Gate::definePolicy(Thread::class, new ThreadPolicy());
+            return new Gate();
         });
     }
 }

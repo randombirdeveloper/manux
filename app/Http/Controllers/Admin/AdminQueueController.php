@@ -21,7 +21,7 @@ class AdminQueueController extends ApiController
     public function stats(Psr7Request $request): Psr7Response
     {
         // Query failed jobs count and queue status
-        $failedJobs = $this->em->getConnection()->query("SELECT COUNT(*) as count FROM failed_jobs")->fetch()['count'] ?? 0;
+        $failedJobs = $this->em->getConnection()->getPdo()->query("SELECT COUNT(*) as count FROM failed_jobs")->fetch()['count'] ?? 0;
 
         return $this->jsonResponse([
             'queue' => 'default',

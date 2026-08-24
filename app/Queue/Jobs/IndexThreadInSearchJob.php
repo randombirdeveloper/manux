@@ -18,10 +18,10 @@ class IndexThreadInSearchJob extends Job
     public function handle(): void
     {
         $search = new SearchManager();
-        $search->index('threads', (string)$this->threadId, [
+        $search->index('threads', [[
             'id' => $this->threadId,
             'title' => $this->title,
             'content' => $this->content,
-        ]);
+        ]]);
     }
 }

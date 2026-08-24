@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace App\Resilience;
 
-use Redis;
+use App\Logging\Logger;
 use Exception;
+use Redis;
 
 final class Redlock
 {
+    private static array $memoryLocks = [];
     private ?Redis $redis = null;
+    private Logger $logger;
 
-    public function __construct(?Redis $redis = null)
+    public function __construct(?Redis $redis = null, ?Logger $logger = null)
     {
         $this->redis = $redis;
+        $this->logger = $logger ?? new Logger();
     }
 
     public function lock(string $resource, int $ttlMs = 10000): ?string
@@ -28,18 +32,16 @@ final class Redlock
                     return $token;
                 }
                 return null;
-            } catch (Exception) {
-                // Fallback to local memory lock simulation when Redis is offline
+            } catch (Exception $e) {
+                $this->logger->warning($e->getMessage(), ['resource' => $resource]);
             }
         }
 
-        // Local in-memory fallback for test/single-instance mode
-        static $memoryLocks = [];
-        if (isset($memoryLocks[$key]) && $memoryLocks[$key]['expires_at'] > microtime(true)) {
+        if (isset(self::$memoryLocks[$key]) && self::$memoryLocks[$key]['expires_at'] > microtime(true)) {
             return null;
         }
 
-        $memoryLocks[$key] = [
+        self::$memoryLocks[$key] = [
             'token' => $token,
             'expires_at' => microtime(true) + ($ttlMs / 1000),
         ];
@@ -61,18 +63,21 @@ final class Redlock
                     end
                 ';
                 return (bool) $this->redis->eval($script, [$key, $token], 1);
-            } catch (Exception) {
-                // Fallback
+            } catch (Exception $e) {
+                $this->logger->warning($e->getMessage(), ['resource' => $resource]);
             }
         }
 
-        // Memory fallback
-        static $memoryLocks = [];
-        if (isset($memoryLocks[$key]) && memoryLocks[$key]['token'] === $token) {
-            unset($memoryLocks[$key]);
+        if (isset(self::$memoryLocks[$key]) && self::$memoryLocks[$key]['token'] === $token) {
+            unset(self::$memoryLocks[$key]);
             return true;
         }
 
         return false;
+    }
+
+    public static function clearMemoryLocks(): void
+    {
+        self::$memoryLocks = [];
     }
 }

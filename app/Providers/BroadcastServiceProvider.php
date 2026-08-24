@@ -17,7 +17,10 @@ class BroadcastServiceProvider extends ServiceProvider
             $driverName = $config['default'] ?? 'mercure';
             $driverConfig = $config['connections'][$driverName] ?? [];
 
-            $driver = new MercureDriver($driverConfig);
+            $driver = new MercureDriver(
+                $driverConfig['url'] ?? 'http://mercure/.well-known/mercure',
+                $driverConfig['secret'] ?? ''
+            );
             return new BroadcastManager($driver);
         });
     }

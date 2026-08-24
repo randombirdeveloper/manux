@@ -11,11 +11,15 @@ use App\Database\Attributes\Entity;
 use App\Database\Attributes\PrimaryKey;
 use App\Database\Attributes\SoftDeletable;
 use App\Database\Attributes\Version;
+use App\Exceptions\PersistenceException;
+use App\Security\SqlInjectionGuard;
 use PDO;
 use ReflectionClass;
+use ReflectionProperty;
 
 class EntityManager
 {
+    private static array $reflectionCache = [];
     private Connection $connection;
     private array $pendingInserts = [];
     private array $pendingUpdates = [];
@@ -33,7 +37,7 @@ class EntityManager
 
     public function persist(object $entity): void
     {
-        $ref = new ReflectionClass($entity);
+        $ref = $this->getReflection($entity);
         $primaryKey = $this->getPrimaryKeyProperty($ref);
         $id = $primaryKey ? $primaryKey->getValue($entity) : null;
 
@@ -71,17 +75,14 @@ class EntityManager
         }
 
         try {
-            // Process Inserts
             foreach ($this->pendingInserts as $entity) {
                 $this->executeInsert($pdo, $entity);
             }
 
-            // Process Updates
             foreach ($this->pendingUpdates as $entity) {
                 $this->executeUpdate($pdo, $entity);
             }
 
-            // Process Deletes (Soft delete or hard delete)
             foreach ($this->pendingDeletes as $entity) {
                 $this->executeDelete($pdo, $entity);
             }
@@ -119,8 +120,11 @@ class EntityManager
 
     public function findBy(string $entityClass, array $criteria = [], array $orderBy = [], ?int $limit = null): array
     {
-        $ref = new ReflectionClass($entityClass);
-        $table = $this->getTableName($ref);
+        SqlInjectionGuard::inspect($criteria);
+        SqlInjectionGuard::inspect($orderBy);
+
+        $ref = $this->getReflectionByClass($entityClass);
+        $table = SqlInjectionGuard::escapeIdentifier($this->getTableName($ref));
         $softDeleteCol = $this->getSoftDeleteColumn($ref);
 
         $sql = "SELECT * FROM {$table} WHERE 1=1";
@@ -131,15 +135,17 @@ class EntityManager
         }
 
         foreach ($criteria as $field => $value) {
-            $sql .= " AND {$field} = :{$field}";
-            $params[$field] = $value;
+            $safeField = SqlInjectionGuard::escapeIdentifier((string)$field);
+            $sql .= " AND {$safeField} = :{$safeField}";
+            $params[$safeField] = $value;
         }
 
         if (!empty($orderBy)) {
             $orderParts = [];
             foreach ($orderBy as $field => $direction) {
+                $safeField = preg_replace('/[^a-zA-Z0-9_]/', '', (string)$field);
                 $dir = strtoupper($direction) === 'DESC' ? 'DESC' : 'ASC';
-                $orderParts[] = "{$field} {$dir}";
+                $orderParts[] = "{$safeField} {$dir}";
             }
             $sql .= " ORDER BY " . implode(', ', $orderParts);
         }
@@ -162,7 +168,7 @@ class EntityManager
 
     private function executeInsert(object $pdo, object $entity): void
     {
-        $ref = new ReflectionClass($entity);
+        $ref = $this->getReflection($entity);
         $table = $this->getTableName($ref);
         $cols = [];
         $params = [];
@@ -201,13 +207,13 @@ class EntityManager
 
     private function executeUpdate(object $pdo, object $entity): void
     {
-        $ref = new ReflectionClass($entity);
+        $ref = $this->getReflection($entity);
         $table = $this->getTableName($ref);
         $pkProp = $this->getPrimaryKeyProperty($ref);
         $versionProp = $this->getVersionProperty($ref);
 
         if (!$pkProp) {
-            throw new \Exception("Cannot update entity without primary key");
+            throw new PersistenceException(__('errors.missing_primary_key'));
         }
 
         $id = $pkProp->getValue($entity);
@@ -250,13 +256,13 @@ class EntityManager
         $stmt->execute($values);
 
         if ($versionProp && $stmt->rowCount() === 0) {
-            throw new \Exception("Optimistic locking conflict: Entity {$table}#{$id} was modified by another transaction.");
+            throw new PersistenceException(__('errors.optimistic_lock_conflict'));
         }
     }
 
     private function executeDelete(object $pdo, object $entity): void
     {
-        $ref = new ReflectionClass($entity);
+        $ref = $this->getReflection($entity);
         $table = $this->getTableName($ref);
         $pkProp = $this->getPrimaryKeyProperty($ref);
         $softCol = $this->getSoftDeleteColumn($ref);
@@ -279,7 +285,7 @@ class EntityManager
 
     private function hydrate(string $entityClass, array $row): object
     {
-        $ref = new ReflectionClass($entityClass);
+        $ref = $this->getReflectionByClass($entityClass);
         $instance = $ref->newInstanceWithoutConstructor();
 
         foreach ($ref->getProperties() as $prop) {
@@ -299,11 +305,24 @@ class EntityManager
         return $instance;
     }
 
+    private function getReflection(object $entity): ReflectionClass
+    {
+        return $this->getReflectionByClass(get_class($entity));
+    }
+
+    private function getReflectionByClass(string $className): ReflectionClass
+    {
+        if (!isset(self::$reflectionCache[$className])) {
+            self::$reflectionCache[$className] = new ReflectionClass($className);
+        }
+
+        return self::$reflectionCache[$className];
+    }
+
     private function getTableName(ReflectionClass $ref): string
     {
         $attrs = $ref->getAttributes(Entity::class);
         if (!empty($attrs)) {
-            /** @var Entity $entityAttr */
             $entityAttr = $attrs[0]->newInstance();
             if (!empty($entityAttr->table)) {
                 return $entityAttr->table;
@@ -313,7 +332,7 @@ class EntityManager
         return strtolower($ref->getShortName()) . 's';
     }
 
-    private function getPrimaryKeyProperty(ReflectionClass $ref): ?\ReflectionProperty
+    private function getPrimaryKeyProperty(ReflectionClass $ref): ?ReflectionProperty
     {
         foreach ($ref->getProperties() as $prop) {
             if (!empty($prop->getAttributes(PrimaryKey::class)) || $prop->getName() === 'id') {
@@ -323,7 +342,7 @@ class EntityManager
         return null;
     }
 
-    private function getVersionProperty(ReflectionClass $ref): ?\ReflectionProperty
+    private function getVersionProperty(ReflectionClass $ref): ?ReflectionProperty
     {
         foreach ($ref->getProperties() as $prop) {
             if (!empty($prop->getAttributes(Version::class))) {
@@ -337,7 +356,6 @@ class EntityManager
     {
         $attrs = $ref->getAttributes(SoftDeletable::class);
         if (!empty($attrs)) {
-            /** @var SoftDeletable $softAttr */
             $softAttr = $attrs[0]->newInstance();
             return $softAttr->column;
         }

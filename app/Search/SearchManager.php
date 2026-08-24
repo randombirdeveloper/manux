@@ -111,8 +111,9 @@ class SearchManager
         }
 
         try {
+            $escapedQuery = addcslashes($query, '%_\\');
             $stmt = $pdo->prepare($sql);
-            $stmt->execute(['q' => "%{$query}%"]);
+            $stmt->execute(['q' => "%{$escapedQuery}%"]);
             return $stmt->fetchAll();
         } catch (\Throwable $e) {
             return [];

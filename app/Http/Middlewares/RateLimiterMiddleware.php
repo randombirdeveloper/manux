@@ -17,18 +17,22 @@ class RateLimiterMiddleware implements MiddlewareInterface
     private Cache $cache;
     private int $maxAttempts;
     private int $decaySeconds;
+    private string $prefix;
 
-    public function __construct(?Cache $cache = null, int $maxAttempts = 60, int $decaySeconds = 60)
+    public function __construct(?Cache $cache = null, int $maxAttempts = 60, int $decaySeconds = 60, string $prefix = 'api')
     {
         $this->cache = $cache ?? new Cache();
         $this->maxAttempts = $maxAttempts;
         $this->decaySeconds = $decaySeconds;
+        $this->prefix = $prefix;
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $clientIp = $request->getServerParams()['REMOTE_ADDR'] ?? '127.0.0.1';
-        $key = 'rate_limit_' . md5($clientIp . '_' . $request->getRequestTarget());
+        $userId = $request->getAttribute('user_id');
+        $identifier = $userId ? "user_{$userId}" : "ip_{$clientIp}";
+        $key = 'rate_limit_' . $this->prefix . '_' . md5($identifier . '_' . $request->getRequestTarget());
 
         $hits = (int)$this->cache->get($key, 0);
 

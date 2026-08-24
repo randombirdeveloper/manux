@@ -18,9 +18,15 @@ class LocalDriver implements FilesystemInterface
         }
     }
 
+    private function resolveSafePath(string $path): string
+    {
+        $cleanPath = \App\Security\PathSanitizer::sanitizePath($path);
+        return $this->storageDir . '/' . ltrim($cleanPath, '/');
+    }
+
     public function put(string $path, string $content): bool
     {
-        $targetPath = $this->storageDir . '/' . ltrim($path, '/');
+        $targetPath = $this->resolveSafePath($path);
         $dir = dirname($targetPath);
         if (!is_dir($dir)) {
             @mkdir($dir, 0755, true);
@@ -39,7 +45,7 @@ class LocalDriver implements FilesystemInterface
 
     public function get(string $path): ?string
     {
-        $targetPath = $this->storageDir . '/' . ltrim($path, '/');
+        $targetPath = $this->resolveSafePath($path);
         if (!file_exists($targetPath)) {
             return null;
         }
@@ -54,7 +60,7 @@ class LocalDriver implements FilesystemInterface
 
     public function delete(string $path): bool
     {
-        $targetPath = $this->storageDir . '/' . ltrim($path, '/');
+        $targetPath = $this->resolveSafePath($path);
         if (file_exists($targetPath)) {
             return @unlink($targetPath);
         }
@@ -63,12 +69,14 @@ class LocalDriver implements FilesystemInterface
 
     public function exists(string $path): bool
     {
-        return file_exists($this->storageDir . '/' . ltrim($path, '/'));
+        $targetPath = $this->resolveSafePath($path);
+        return file_exists($targetPath);
     }
 
     public function url(string $path): string
     {
-        return rtrim($this->baseUrl, '/') . '/' . ltrim($path, '/');
+        $cleanPath = \App\Security\PathSanitizer::sanitizePath($path);
+        return rtrim($this->baseUrl, '/') . '/' . ltrim($cleanPath, '/');
     }
 
     private function sanitizeImageContent(string $path, string $content): string

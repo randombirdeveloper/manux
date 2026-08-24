@@ -125,16 +125,23 @@ class Translator
 
     private function loadGroup(string $locale, string $group): void
     {
-        if (isset($this->loaded[$locale][$group])) {
+        $safeLocale = \App\Security\PathSanitizer::sanitizeFilename($locale);
+        $safeGroup = \App\Security\PathSanitizer::sanitizeFilename($group);
+
+        if (isset($this->loaded[$safeLocale][$safeGroup])) {
             return;
         }
 
-        $file = "{$this->langPath}/{$locale}/{$group}.php";
+        $file = "{$this->langPath}/{$safeLocale}/{$safeGroup}.php";
 
         if (file_exists($file)) {
-            $this->loaded[$locale][$group] = require $file;
+            $this->loaded[$safeLocale][$safeGroup] = require $file;
         } else {
-            $this->loaded[$locale][$group] = [];
+            $this->loaded[$safeLocale][$safeGroup] = [];
+        }
+
+        if ($safeLocale !== $locale || $safeGroup !== $group) {
+            $this->loaded[$locale][$group] = $this->loaded[$safeLocale][$safeGroup];
         }
     }
 
