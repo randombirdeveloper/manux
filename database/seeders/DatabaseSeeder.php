@@ -130,6 +130,19 @@ class DatabaseSeeder extends Seeder
         $post->content = 'Welcome to the enterprise forum framework! This post demonstrates domain entities and ORM persistence.';
         $em->persist($post);
 
+        // 8. Seed Tags & Badges
+        $tag = new \App\Domain\Entities\Tag();
+        $tag->name = 'DDD';
+        $tag->slug = 'ddd';
+        $tag->color = '#3b82f6';
+        $em->persist($tag);
+
+        $badge = new \App\Domain\Entities\Badge();
+        $badge->name = 'Pioneer';
+        $badge->description = 'Awarded to early platform contributors';
+        $badge->min_reputation = 100;
+        $em->persist($badge);
+
         $em->flush();
     }
 }

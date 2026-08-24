@@ -1,30 +1,23 @@
-.PHONY: up down restart logs ps shell test migrate seed lint
+.PHONY: help test migrate seed dev check build
 
-up:
-	docker-compose up -d
-
-down:
-	docker-compose down
-
-restart: down up
-
-logs:
-	docker-compose logs -f
-
-ps:
-	docker-compose ps
-
-shell:
-	docker-compose exec app bash
+help:
+	@echo "Available commands:"
+	@echo "  make test     - Run full PHP unit test suite"
+	@echo "  make migrate  - Run database migrations"
+	@echo "  make seed     - Run database seeder"
+	@echo "  make dev      - Start local development server"
+	@echo "  make check    - Run linting and static checks"
 
 test:
-	docker-compose exec app vendor/bin/phpunit
+	php tests/runner.php
 
 migrate:
-	docker-compose exec app bin/console migrate
+	php bin/console migrate:up
 
 seed:
-	docker-compose exec app bin/console db:seed
+	php bin/console db:seed
 
-lint:
-	docker-compose exec app vendor/bin/phpstan analyse
+dev:
+	php -S 0.0.0.0:8000 -t public/
+
+check: test

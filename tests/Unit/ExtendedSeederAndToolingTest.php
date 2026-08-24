@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Database\Connection;
+use App\Database\EntityManager;
+use App\Database\MigrationRunner;
+use App\Domain\Entities\Badge;
+use App\Domain\Entities\Tag;
+use Database\Seeders\DatabaseSeeder;
+
+class ExtendedSeederAndToolingTest
+{
+    public function testDatabaseSeederRunsAndPopulatesTagsAndBadges(): void
+    {
+        $conn = new Connection([
+            'driver' => 'sqlite',
+            'database' => ':memory:',
+        ]);
+        $em = new EntityManager($conn);
+        $runner = new MigrationRunner($conn);
+        $runner->runUp();
+
+        $seeder = new DatabaseSeeder();
+        $seeder->run($em);
+
+        $tags = $em->findAll(Tag::class);
+        assert(count($tags) >= 1, 'Seeder should populate tags');
+
+        $badges = $em->findAll(Badge::class);
+        assert(count($badges) >= 1, 'Seeder should populate badges');
+    }
+
+    public function testMakefileExists(): void
+    {
+        $makefilePath = __DIR__ . '/../../Makefile';
+        assert(file_exists($makefilePath), 'Makefile must exist');
+    }
+}
