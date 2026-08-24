@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Http\Psr7Request;
+use App\Exceptions\ForbiddenException;
+use App\Exceptions\HttpException;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\UnauthorizedException;
+use App\Exceptions\ValidationException;
 use App\Http\Psr7Response;
 
 abstract class ApiController
@@ -26,18 +30,14 @@ abstract class ApiController
 
     protected function jsonError(string $messageKey, int $statusCode = 400, array $replace = [], array $errors = [], array $headers = []): Psr7Response
     {
-        $payload = json_encode([
-            'success' => false,
-            'message' => __($messageKey, $replace),
-            'errors' => $errors,
-        ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        $message = __($messageKey, $replace);
 
-        $headers['Content-Type'] = 'application/json; charset=utf-8';
-        if (function_exists('app') && app()->has(\App\I18n\Translator::class)) {
-            $headers['Content-Language'] = app(\App\I18n\Translator::class)->getLocale();
-        }
-
-        return new Psr7Response($statusCode, $headers, $payload);
+        match ($statusCode) {
+            404 => throw new NotFoundException($message, 0, null, $headers),
+            401 => throw new UnauthorizedException($message, 0, null, $headers),
+            403 => throw new ForbiddenException($message, 0, null, $headers),
+            422 => throw new ValidationException($errors ?: ['error' => [$message]], $message, 0, null, $headers),
+            default => throw new HttpException($statusCode, $message, 0, null, $headers),
+        };
     }
 }
-

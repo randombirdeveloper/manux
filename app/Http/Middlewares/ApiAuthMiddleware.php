@@ -6,7 +6,7 @@ namespace App\Http\Middlewares;
 
 use App\Auth\JwtManager;
 use App\Auth\PersonalAccessToken;
-use App\Http\Psr7Response;
+use App\Exceptions\UnauthorizedException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -27,7 +27,7 @@ class ApiAuthMiddleware implements MiddlewareInterface
     {
         $authHeader = $request->getHeaderLine('Authorization');
         if (empty($authHeader) || !str_starts_with($authHeader, 'Bearer ')) {
-            return $this->unauthorizedResponse();
+            throw new UnauthorizedException(__('messages.unauthorized'));
         }
 
         $token = trim(substr($authHeader, 7));
@@ -48,16 +48,6 @@ class ApiAuthMiddleware implements MiddlewareInterface
             return $handler->handle($request);
         }
 
-        return $this->unauthorizedResponse();
-    }
-
-    private function unauthorizedResponse(): ResponseInterface
-    {
-        $response = new Psr7Response(401, ['Content-Type' => 'application/json']);
-        $response->getBody()->write(json_encode([
-            'success' => false,
-            'message' => __('messages.unauthorized')
-        ], JSON_UNESCAPED_UNICODE));
-        return $response;
+        throw new UnauthorizedException(__('messages.unauthorized'));
     }
 }

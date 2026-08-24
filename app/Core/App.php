@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core;
 
+use App\Exceptions\ExceptionHandler;
 use App\Http\Pipeline;
 use App\Http\Router;
 use App\Http\Psr7Request;
@@ -52,13 +53,11 @@ class App
 
             return $response;
         } catch (\Throwable $e) {
-            $response = new Psr7Response(500, ['Content-Type' => 'application/json']);
-            $response->getBody()->write(json_encode([
-                'success' => false,
-                'message' => $this->translator->trans('messages.error.not_found'),
-                'error' => $e->getMessage()
-            ], JSON_UNESCAPED_UNICODE));
-            return $response;
+            $exceptionHandler = $this->container->has(ExceptionHandler::class)
+                ? $this->container->get(ExceptionHandler::class)
+                : new ExceptionHandler($this->translator);
+
+            return $exceptionHandler->handle($e, $request);
         }
     }
 

@@ -67,39 +67,48 @@ class Kernel
 
     public function handle(array $argv): int
     {
-        $parsedArgs = [];
-        $commandName = null;
+        try {
+            $parsedArgs = [];
+            $commandName = null;
 
-        foreach (array_slice($argv, 1) as $arg) {
-            if (str_starts_with($arg, '--lang=')) {
-                $lang = substr($arg, 7);
-                $this->translator->setLocale($lang);
-            } elseif ($commandName === null && !str_starts_with($arg, '--')) {
-                $commandName = $arg;
-            } else {
-                $parsedArgs[] = $arg;
+            foreach (array_slice($argv, 1) as $arg) {
+                if (str_starts_with($arg, '--lang=')) {
+                    $lang = substr($arg, 7);
+                    $this->translator->setLocale($lang);
+                } elseif ($commandName === null && !str_starts_with($arg, '--')) {
+                    $commandName = $arg;
+                } else {
+                    $parsedArgs[] = $arg;
+                }
             }
-        }
 
-        $commandName = $commandName ?? 'help';
+            $commandName = $commandName ?? 'help';
 
-        $title = $this->translator->trans('cli.title');
-        $executedMessage = $this->translator->trans('cli.command_executed', ['command' => $commandName]);
+            $title = $this->translator->trans('cli.title');
+            $executedMessage = $this->translator->trans('cli.command_executed', ['command' => $commandName]);
 
-        echo "{$title}\n";
-        echo "{$executedMessage}\n\n";
+            echo "{$title}\n";
+            echo "{$executedMessage}\n\n";
 
-        if (!isset($this->commands[$commandName])) {
-            if ($commandName !== 'help' && !in_array($commandName, ['db:migrate', 'db:rollback', 'db:seed', 'cache:clear'])) {
-                echo "[ ERROR ] Unknown command: {$commandName}\n\n";
+            if (!isset($this->commands[$commandName])) {
+                if ($commandName !== 'help' && !in_array($commandName, ['db:migrate', 'db:rollback', 'db:seed', 'cache:clear'])) {
+                    echo "[ ERROR ] Unknown command: {$commandName}\n\n";
+                }
+                $this->renderHelp();
+                return 0;
             }
-            $this->renderHelp();
-            return 0;
-        }
 
-        /** @var CommandInterface $cmd */
-        $cmd = $this->commands[$commandName];
-        return $cmd->execute($parsedArgs);
+            /** @var CommandInterface $cmd */
+            $cmd = $this->commands[$commandName];
+            return $cmd->execute($parsedArgs);
+        } catch (\Throwable $e) {
+            echo "\n[ ERROR ] Command execution failed: " . $e->getMessage() . "\n";
+            if (\App\Core\Config::get('app.debug', false)) {
+                echo "File: " . $e->getFile() . ":" . $e->getLine() . "\n";
+                echo "Stack trace:\n" . $e->getTraceAsString() . "\n";
+            }
+            return 1;
+        }
     }
 
 

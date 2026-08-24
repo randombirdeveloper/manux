@@ -8,6 +8,7 @@ use App\Core\Container;
 use App\Exceptions\GlobalErrorHandler;
 use App\Http\Pipeline;
 use App\Http\Middlewares\RequestIdMiddleware;
+use App\Http\Middlewares\ErrorHandlingMiddleware;
 use App\Http\Middlewares\LocaleMiddleware;
 use App\Http\Middlewares\SecurityHeadersMiddleware;
 use App\Http\Middlewares\CorsMiddleware;
@@ -37,6 +38,7 @@ if (file_exists(__DIR__ . '/../routes/api.php')) {
 $container->instance(Router::class, $router);
 
 $pipeline = new Pipeline();
+$pipeline->pipe(new ErrorHandlingMiddleware($container));
 $pipeline->pipe(new RequestIdMiddleware());
 $pipeline->pipe(new LocaleMiddleware());
 $pipeline->pipe(new SecurityHeadersMiddleware());

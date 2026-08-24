@@ -4,17 +4,24 @@ declare(strict_types=1);
 
 namespace App\Exceptions;
 
+use App\Core\Container;
+use App\Logging\Logger;
 use Throwable;
 
 class GlobalErrorHandler
 {
     private static bool $registered = false;
+    private static ?Logger $logger = null;
+    private static ?ExceptionHandler $exceptionHandler = null;
 
-    public static function register(): void
+    public static function register(?Logger $logger = null, ?ExceptionHandler $exceptionHandler = null): void
     {
         if (self::$registered) {
             return;
         }
+
+        self::$logger = $logger;
+        self::$exceptionHandler = $exceptionHandler;
 
         set_error_handler([self::class, 'handleError']);
         set_exception_handler([self::class, 'handleException']);
@@ -46,70 +53,81 @@ class GlobalErrorHandler
         }
     }
 
-    private static function logException(Throwable $exception): void
+    public static function logException(Throwable $exception): void
     {
-        $logDir = __DIR__ . '/../../storage/logs';
-        if (!is_dir($logDir)) {
-            @mkdir($logDir, 0755, true);
+        try {
+            $logger = self::getLogger();
+            $logger->error($exception->getMessage(), [
+                'exception' => get_class($exception),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
+                'code' => $exception->getCode(),
+                'trace' => $exception->getTraceAsString(),
+            ]);
+        } catch (Throwable) {
+            // Fallback in case logger fails
+            $logDir = __DIR__ . '/../../storage/logs';
+            if (!is_dir($logDir)) {
+                @mkdir($logDir, 0755, true);
+            }
+            $entry = sprintf(
+                "[%s] CRITICAL: %s in %s:%d\nStack Trace:\n%s\n",
+                date('Y-m-d H:i:s'),
+                $exception->getMessage(),
+                $exception->getFile(),
+                $exception->getLine(),
+                $exception->getTraceAsString()
+            );
+            @file_put_contents($logDir . '/app.log', $entry, FILE_APPEND);
         }
-        $logFile = $logDir . '/app.log';
-        $entry = sprintf(
-            "[%s] ERROR: %s in %s:%d\nStack Trace:\n%s\n",
-            date('Y-m-d H:i:s'),
-            $exception->getMessage(),
-            $exception->getFile(),
-            $exception->getLine(),
-            $exception->getTraceAsString()
-        );
-        @file_put_contents($logFile, $entry, FILE_APPEND);
     }
 
     public static function renderResponse(Throwable $exception): void
     {
+        if (php_sapi_name() === 'cli') {
+            $file = $exception->getFile();
+            $line = $exception->getLine();
+            $msg = $exception->getMessage();
+            $class = get_class($exception);
+            fwrite(STDERR, "\n[ FATAL EXCEPTION ] {$class}: {$msg} in {$file}:{$line}\n\n");
+            return;
+        }
+
         if (headers_sent()) {
             return;
         }
 
-        $isApi = isset($_SERVER['REQUEST_URI']) && str_contains($_SERVER['REQUEST_URI'], '/api/');
-        $statusCode = 500;
+        $handler = self::getExceptionHandler();
+        $response = $handler->handle($exception);
+        $response->send();
+        exit;
+    }
 
-        if ($isApi) {
-            header('Content-Type: application/problem+json', true, $statusCode);
-            echo json_encode([
-                'type' => 'https://tools.ietf.org/html/rfc7807',
-                'title' => __('errors.internal_error'),
-                'status' => $statusCode,
-                'detail' => __('errors.fatal_error'),
-                'timestamp' => date('c'),
-            ], JSON_UNESCAPED_UNICODE);
-            exit;
+    private static function getLogger(): Logger
+    {
+        if (self::$logger !== null) {
+            return self::$logger;
         }
 
-        header('Content-Type: text/html; charset=UTF-8', true, $statusCode);
-        $title = __('errors.internal_error');
-        $msg = __('errors.fatal_error');
+        $container = Container::getInstance();
+        if ($container->has(Logger::class)) {
+            return $container->get(Logger::class);
+        }
 
-        echo "<!DOCTYPE html>
-        <html lang='en'>
-        <head>
-            <meta charset='UTF-8'>
-            <title>{$title}</title>
-            <style>
-                body { background: #090d16; color: #f8fafc; font-family: system-ui, sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
-                .card { background: #1e293b; border: 1px solid rgba(255,255,255,0.1); padding: 2.5rem; border-radius: 1rem; text-align: center; max-width: 480px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.5); }
-                h1 { color: #f43f5e; margin-top: 0; font-size: 1.75rem; }
-                p { color: #94a3b8; line-height: 1.6; }
-                .btn { display: inline-block; background: #0284c7; color: #fff; text-decoration: none; padding: 0.75rem 1.5rem; border-radius: 0.5rem; margin-top: 1rem; font-weight: 600; }
-            </style>
-        </head>
-        <body>
-            <div class='card'>
-                <h1>{$title}</h1>
-                <p>{$msg}</p>
-                <a href='/' class='btn'>Return Home</a>
-            </div>
-        </body>
-        </html>";
-        exit;
+        return new Logger();
+    }
+
+    private static function getExceptionHandler(): ExceptionHandler
+    {
+        if (self::$exceptionHandler !== null) {
+            return self::$exceptionHandler;
+        }
+
+        $container = Container::getInstance();
+        if ($container->has(ExceptionHandler::class)) {
+            return $container->get(ExceptionHandler::class);
+        }
+
+        return new ExceptionHandler();
     }
 }
