@@ -68,6 +68,9 @@ class ExceptionHandler
         $detail = $isDebug || $statusCode < 500 ? $exception->getMessage() : $this->translator->trans('messages.server_error');
 
         $problemDetails = [
+            'success' => false,
+            'message' => $detail,
+            'error' => $detail,
             'type' => 'https://tools.ietf.org/html/rfc7807',
             'title' => $title,
             'status' => $statusCode,
@@ -77,6 +80,7 @@ class ExceptionHandler
 
         if ($exception instanceof ValidationException) {
             $problemDetails['invalid_params'] = $exception->getErrors();
+            $problemDetails['errors'] = $exception->getErrors();
         }
 
         if ($isDebug) {

@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Middlewares;
 
 use App\Cache\Cache;
-use App\Http\Psr7Response;
+use App\Exceptions\ExceptionHandler;
+use App\Exceptions\RateLimitExceededException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -32,17 +33,18 @@ class RateLimiterMiddleware implements MiddlewareInterface
         $hits = (int)$this->cache->get($key, 0);
 
         if ($hits >= $this->maxAttempts) {
-            $response = new Psr7Response(429, ['Content-Type' => ['application/json']]);
-            $response->getBody()->write(json_encode([
-                'error' => __('error.too_many_requests'),
-                'retry_after' => $this->decaySeconds,
-            ], JSON_UNESCAPED_UNICODE));
+            $headers = [
+                'X-RateLimit-Limit' => (string)$this->maxAttempts,
+                'X-RateLimit-Remaining' => '0',
+                'X-RateLimit-Reset' => (string)(time() + $this->decaySeconds),
+                'Retry-After' => (string)$this->decaySeconds,
+            ];
+            $exception = new RateLimitExceededException($this->decaySeconds, __('error.too_many_requests'), 0, null, $headers);
+            $exceptionHandler = function_exists('app') && app()->has(ExceptionHandler::class)
+                ? app(ExceptionHandler::class)
+                : new ExceptionHandler();
 
-            return $response
-                ->withHeader('X-RateLimit-Limit', (string)$this->maxAttempts)
-                ->withHeader('X-RateLimit-Remaining', '0')
-                ->withHeader('X-RateLimit-Reset', (string)(time() + $this->decaySeconds))
-                ->withHeader('Retry-After', (string)$this->decaySeconds);
+            return $exceptionHandler->handle($exception, $request);
         }
 
         $hits++;

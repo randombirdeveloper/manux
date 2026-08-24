@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Exceptions\ExceptionHandler;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\HttpException;
 use App\Exceptions\NotFoundException;
@@ -32,12 +33,18 @@ abstract class ApiController
     {
         $message = __($messageKey, $replace);
 
-        match ($statusCode) {
-            404 => throw new NotFoundException($message, 0, null, $headers),
-            401 => throw new UnauthorizedException($message, 0, null, $headers),
-            403 => throw new ForbiddenException($message, 0, null, $headers),
-            422 => throw new ValidationException($errors ?: ['error' => [$message]], $message, 0, null, $headers),
-            default => throw new HttpException($statusCode, $message, 0, null, $headers),
+        $exception = match ($statusCode) {
+            404 => new NotFoundException($message, 0, null, $headers),
+            401 => new UnauthorizedException($message, 0, null, $headers),
+            403 => new ForbiddenException($message, 0, null, $headers),
+            422 => new ValidationException($errors ?: ['error' => [$message]], $message, 0, null, $headers),
+            default => new HttpException($statusCode, $message, 0, null, $headers),
         };
+
+        $handler = function_exists('app') && app()->has(ExceptionHandler::class)
+            ? app(ExceptionHandler::class)
+            : new ExceptionHandler();
+
+        return $handler->handle($exception);
     }
 }

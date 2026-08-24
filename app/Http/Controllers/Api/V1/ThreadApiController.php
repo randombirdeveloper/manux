@@ -50,16 +50,11 @@ class ThreadApiController extends ApiController
         $title = (string)($body['title'] ?? '');
         $content = (string)($body['content'] ?? '');
 
-        try {
-            $cmd = new CreateThreadCommand($categoryId, $userId, $title, $content);
-            /** @var Thread $thread */
-            $thread = $this->commandBus->dispatch($cmd);
+        $cmd = new CreateThreadCommand($categoryId, $userId, $title, $content);
+        /** @var Thread $thread */
+        $thread = $this->commandBus->dispatch($cmd);
 
-            return $this->jsonResponse(['data' => ThreadResource::toArray($thread)], 201);
-        } catch (\InvalidArgumentException $e) {
-            $errors = json_decode($e->getMessage(), true) ?? ['error' => $e->getMessage()];
-            return $this->jsonError('validation.failed', 422, $errors);
-        }
+        return $this->jsonResponse(['data' => ThreadResource::toArray($thread)], 201);
     }
 
     public function update(Psr7Request $request, int $id): Psr7Response

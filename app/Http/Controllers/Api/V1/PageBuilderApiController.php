@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Exceptions\NotFoundException;
+use App\Exceptions\ValidationException;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\View\Components\ComponentRegistry;
@@ -38,11 +40,11 @@ class PageBuilderApiController extends ApiController
 
     public function showLayout(Psr7Request $request): Psr7Response
     {
-        $slug = $request->getAttribute('slug');
+        $slug = (string)$request->getAttribute('slug');
         $layout = $this->layoutManager->getLayoutBySlug($slug);
 
         if (!$layout) {
-            return $this->jsonError(__('messages.error.not_found'), 404);
+            throw new NotFoundException(__('messages.not_found'));
         }
 
         return $this->jsonResponse($layout);
@@ -58,7 +60,7 @@ class PageBuilderApiController extends ApiController
         $route = trim($data['route_pattern'] ?? '');
 
         if (empty($name) || empty($slug)) {
-            return $this->jsonError(__('validation.required', ['field' => 'name/slug']), 422);
+            throw new ValidationException(['field' => [__('validation.required', ['field' => 'name/slug'])]]);
         }
 
         $id = $this->layoutManager->saveLayout($name, $slug, $layoutData, $route);
@@ -71,7 +73,7 @@ class PageBuilderApiController extends ApiController
 
     public function deleteLayout(Psr7Request $request): Psr7Response
     {
-        $slug = $request->getAttribute('slug');
+        $slug = (string)$request->getAttribute('slug');
         $this->layoutManager->deleteLayout($slug);
         return $this->jsonResponse(['status' => 'deleted']);
     }

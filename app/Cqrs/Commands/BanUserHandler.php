@@ -7,6 +7,7 @@ namespace App\Cqrs\Commands;
 use App\Cqrs\CommandHandlerInterface;
 use App\Database\EntityManager;
 use App\Domain\Entities\User;
+use App\Exceptions\NotFoundException;
 
 class BanUserHandler implements CommandHandlerInterface
 {
@@ -25,7 +26,7 @@ class BanUserHandler implements CommandHandlerInterface
         /** @var User|null $user */
         $user = $this->em->find(User::class, $cmd->user_id);
         if (!$user) {
-            throw new \InvalidArgumentException('User not found');
+            throw new NotFoundException(__('messages.not_found'));
         }
 
         $user->is_active = false;

@@ -22,14 +22,14 @@ class LayoutManager
         $json = json_encode($layoutData, JSON_UNESCAPED_UNICODE);
 
         $stmt = $pdo->prepare("INSERT INTO page_layouts (name, slug, route_pattern, layout_data, tenant_id)
-            VALUES (:name, :slug, :route, :data, :tenant)
+            VALUES (:name, :slug, :route, :data, :tenant_id)
             ON CONFLICT(slug, tenant_id) DO UPDATE SET name = :name, route_pattern = :route, layout_data = :data, updated_at = CURRENT_TIMESTAMP");
         $stmt->execute([
             'name' => $name,
             'slug' => $slug,
             'route' => $routePattern,
             'data' => $json,
-            'tenant' => $tenantId,
+            'tenant_id' => $tenantId,
         ]);
 
         $layout = $this->getLayoutBySlug($slug, $tenantId);
@@ -45,31 +45,31 @@ class LayoutManager
     public function getLayoutBySlug(string $slug, string $tenantId = 'default'): ?array
     {
         $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("SELECT * FROM page_layouts WHERE slug = :slug AND tenant_id = :tenant");
-        $stmt->execute(['slug' => $slug, 'tenant' => $tenantId]);
+        $stmt = $pdo->prepare("SELECT * FROM page_layouts WHERE slug = :slug AND tenant_id = :tenant_id");
+        $stmt->execute(['slug' => $slug, 'tenant_id' => $tenantId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$row) {
             return null;
         }
 
-        $row['layout_data'] = json_decode($row['layout_data'], true) ?? [];
+        $row['layout_data'] = json_decode($row['layout_data'] ?? '', true) ?? [];
         return $row;
     }
 
     public function getAllLayouts(string $tenantId = 'default'): array
     {
         $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("SELECT id, name, slug, route_pattern, is_active, updated_at FROM page_layouts WHERE tenant_id = :tenant ORDER BY name ASC");
-        $stmt->execute(['tenant' => $tenantId]);
+        $stmt = $pdo->prepare("SELECT id, name, slug, route_pattern, is_active, updated_at FROM page_layouts WHERE tenant_id = :tenant_id ORDER BY name ASC");
+        $stmt->execute(['tenant_id' => $tenantId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function deleteLayout(string $slug, string $tenantId = 'default'): bool
     {
         $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("DELETE FROM page_layouts WHERE slug = :slug AND tenant_id = :tenant");
-        return $stmt->execute(['slug' => $slug, 'tenant' => $tenantId]);
+        $stmt = $pdo->prepare("DELETE FROM page_layouts WHERE slug = :slug AND tenant_id = :tenant_id");
+        return $stmt->execute(['slug' => $slug, 'tenant_id' => $tenantId]);
     }
 
     private function createRevision(int $layoutId, array $layoutData, int $authorId = 0): void

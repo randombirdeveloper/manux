@@ -10,6 +10,7 @@ use App\Database\EntityManager;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Events\ThreadCreatedEvent;
+use App\Exceptions\ValidationException;
 use App\Validation\Validator;
 
 class CreateThreadHandler implements CommandHandlerInterface
@@ -30,7 +31,6 @@ class CreateThreadHandler implements CommandHandlerInterface
         /** @var CreateThreadCommand $cmd */
         $cmd = $command;
 
-        // 1. Validation with localized i18n messages
         $errors = $this->validator->validate([
             'title' => $cmd->title,
             'content' => $cmd->content,
@@ -42,10 +42,9 @@ class CreateThreadHandler implements CommandHandlerInterface
         ]);
 
         if (!empty($errors)) {
-            throw new \InvalidArgumentException(json_encode($errors, JSON_UNESCAPED_UNICODE));
+            throw new ValidationException($errors);
         }
 
-        // 2. Persist Thread Entity
         $thread = new Thread();
         $thread->category_id = $cmd->category_id;
         $thread->user_id = $cmd->user_id;
@@ -54,7 +53,6 @@ class CreateThreadHandler implements CommandHandlerInterface
         $this->em->persist($thread);
         $this->em->flush();
 
-        // 3. Persist Initial Post Entity
         $post = new Post();
         $post->thread_id = $thread->id;
         $post->user_id = $cmd->user_id;
@@ -62,7 +60,6 @@ class CreateThreadHandler implements CommandHandlerInterface
         $this->em->persist($post);
         $this->em->flush();
 
-        // 4. Dispatch Domain Event to Transactional Outbox
         $event = new ThreadCreatedEvent();
         $event->thread_id = $thread->id;
         $event->user_id = $cmd->user_id;

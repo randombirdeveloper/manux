@@ -8,6 +8,9 @@ use App\Cqrs\CommandHandlerInterface;
 use App\Database\EntityManager;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
+use App\Exceptions\ForbiddenException;
+use App\Exceptions\NotFoundException;
+use App\Exceptions\ValidationException;
 use App\Validation\Validator;
 
 class CreatePostHandler implements CommandHandlerInterface
@@ -35,17 +38,17 @@ class CreatePostHandler implements CommandHandlerInterface
         ]);
 
         if (!empty($errors)) {
-            throw new \InvalidArgumentException(json_encode($errors, JSON_UNESCAPED_UNICODE));
+            throw new ValidationException($errors);
         }
 
         /** @var Thread|null $thread */
         $thread = $this->em->find(Thread::class, $cmd->thread_id);
         if (!$thread) {
-            throw new \InvalidArgumentException('Thread not found');
+            throw new NotFoundException(__('messages.not_found'));
         }
 
         if ($thread->is_locked) {
-            throw new \LogicException('Cannot post to a locked thread');
+            throw new ForbiddenException(__('error.thread_locked'));
         }
 
         $post = new Post();

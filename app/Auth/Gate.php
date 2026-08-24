@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Auth;
 
 use App\Domain\Entities\User;
+use App\Exceptions\ForbiddenException;
 
 class Gate
 {
@@ -43,7 +44,7 @@ class Gate
     public static function authorize(User $user, string $ability, object $target): void
     {
         if (!self::allows($user, $ability, $target)) {
-            throw new \RuntimeException(__('error.forbidden'));
+            throw new ForbiddenException(__('error.forbidden'));
         }
     }
 }

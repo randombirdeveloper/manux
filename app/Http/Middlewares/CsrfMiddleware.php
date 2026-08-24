@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Middlewares;
 
-use App\Http\Psr7Response;
+use App\Exceptions\ExceptionHandler;
+use App\Exceptions\ForbiddenException;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -30,11 +31,12 @@ class CsrfMiddleware implements MiddlewareInterface
             $token = $parsedBody['_token'] ?? $request->getHeaderLine('X-CSRF-Token');
 
             if (empty($token) || !hash_equals($_SESSION[$this->sessionKey], (string)$token)) {
-                $response = new Psr7Response(403, ['Content-Type' => ['application/json']]);
-                $response->getBody()->write(json_encode([
-                    'error' => __('error.csrf_token_mismatch'),
-                ], JSON_UNESCAPED_UNICODE));
-                return $response;
+                $exception = new ForbiddenException(__('error.csrf_token_mismatch'));
+                $handler = function_exists('app') && app()->has(ExceptionHandler::class)
+                    ? app(ExceptionHandler::class)
+                    : new ExceptionHandler();
+
+                return $handler->handle($exception, $request);
             }
         }
 
