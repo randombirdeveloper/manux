@@ -3,12 +3,15 @@
 declare(strict_types=1);
 
 use App\Core\App;
+use App\Core\Config;
 use App\Core\Container;
 use App\Http\Pipeline;
 use App\Http\Middlewares\RequestIdMiddleware;
 use App\Http\Middlewares\LocaleMiddleware;
 use App\Http\Middlewares\SecurityHeadersMiddleware;
 use App\Http\Middlewares\CorsMiddleware;
+
+Config::load(__DIR__ . '/../config');
 
 $container = Container::getInstance();
 
