@@ -67,6 +67,20 @@ $router->group('/api/v1', function (Router $r) {
     $r->post('/conversations', [\App\Http\Controllers\Api\V1\ConversationApiController::class, 'store']);
     $r->get('/conversations/{id}/messages', [\App\Http\Controllers\Api\V1\ConversationApiController::class, 'messages']);
     $r->post('/conversations/{id}/messages', [\App\Http\Controllers\Api\V1\ConversationApiController::class, 'sendMessage']);
+
+    // Page Builder
+    $r->get('/builder/components', [\App\Http\Controllers\Api\V1\PageBuilderApiController::class, 'components']);
+    $r->get('/builder/layouts', [\App\Http\Controllers\Api\V1\PageBuilderApiController::class, 'layouts']);
+    $r->get('/builder/layouts/{slug}', [\App\Http\Controllers\Api\V1\PageBuilderApiController::class, 'showLayout']);
+    $r->post('/builder/layouts', [\App\Http\Controllers\Api\V1\PageBuilderApiController::class, 'saveLayout']);
+    $r->delete('/builder/layouts/{slug}', [\App\Http\Controllers\Api\V1\PageBuilderApiController::class, 'deleteLayout']);
+    $r->post('/builder/preview', [\App\Http\Controllers\Api\V1\PageBuilderApiController::class, 'preview']);
+
+    // Theme Customizer
+    $r->get('/theme/available', [\App\Http\Controllers\Api\V1\ThemeCustomizerApiController::class, 'availableThemes']);
+    $r->get('/theme/customize', [\App\Http\Controllers\Api\V1\ThemeCustomizerApiController::class, 'getCustomizations']);
+    $r->post('/theme/customize', [\App\Http\Controllers\Api\V1\ThemeCustomizerApiController::class, 'saveCustomizations']);
+    $r->post('/theme/reset', [\App\Http\Controllers\Api\V1\ThemeCustomizerApiController::class, 'reset']);
 });
 
 $router->group('/api/v2', function (Router $r) {
