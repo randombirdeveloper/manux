@@ -79,13 +79,17 @@ class Router implements RequestHandlerInterface
 
     public function handle(ServerRequestInterface $request): ResponseInterface
     {
-        $uri = rtrim($request->getServerParams()['REQUEST_URI'] ?? '/', '/');
-        if ($uri === '') {
-            $uri = '/';
+        $uri = $request->getUri()->getPath();
+        if (empty($uri) || $uri === '/') {
+            $uri = $request->getServerParams()['REQUEST_URI'] ?? '/';
         }
         $pos = strpos($uri, '?');
         if ($pos !== false) {
             $uri = substr($uri, 0, $pos);
+        }
+        $uri = rtrim($uri, '/');
+        if ($uri === '') {
+            $uri = '/';
         }
 
         $method = strtoupper($request->getMethod());
