@@ -202,7 +202,9 @@
             </h3>
             <a href="#" class="text-xs font-semibold text-brand-600 hover:text-brand-500 transition-colors">Show All</a>
         </div>
-        <div class="overflow-x-auto">
+
+        <!-- Desktop View Table (hidden on mobile, visible on md+) -->
+        <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-dark-bg/80 text-dark-muted uppercase tracking-wider font-semibold border-b border-dark-border">
                     <tr>
@@ -247,6 +249,57 @@
                     </tr>
                 </tbody>
             </table>
+        </div>
+
+        <!-- Mobile Responsive Cards View (visible on mobile, hidden on md+) -->
+        <div class="block md:hidden p-4 space-y-4 divide-y divide-dark-border">
+            <!-- Mobile Card 1 -->
+            <div class="space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-dark-muted">Invoice</span>
+                    <span class="font-bold text-white">INV-0123</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-dark-muted">User</span>
+                    <span class="text-slate-300">Jhon Doe</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-dark-muted">Amount</span>
+                    <span class="font-bold text-white">$123</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-dark-muted">Status</span>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400">Paid</span>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-dark-border/40">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-dark-muted">Date: 01 Jan 2026</span>
+                    <a href="#" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-3.5 py-1.5 rounded-lg shadow-md shadow-brand-600/30 transition-all">Detail</a>
+                </div>
+            </div>
+
+            <!-- Mobile Card 2 -->
+            <div class="space-y-2.5 pt-4">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-dark-muted">Invoice</span>
+                    <span class="font-bold text-white">INV-0124</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-dark-muted">User</span>
+                    <span class="text-slate-300">Stella Johnson</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-dark-muted">Amount</span>
+                    <span class="font-bold text-white">$450</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-dark-muted">Status</span>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400">Paid</span>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-dark-border/40">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-dark-muted">Date: 01 Jan 2026</span>
+                    <a href="#" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-3.5 py-1.5 rounded-lg shadow-md shadow-brand-600/30 transition-all">Detail</a>
+                </div>
+            </div>
         </div>
     </div>
 </div>

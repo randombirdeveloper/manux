@@ -4,9 +4,9 @@
         <div>
             <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
                 <i class="fa-solid fa-palette text-brand-600"></i>
-                <span>UI Component System & OOP Form Builder</span>
+                <span>UI Component System & OOP Form/Table Builders</span>
             </h1>
-            <p class="text-xs text-dark-muted m-0 mt-1">Design tokens, buttons, form controls, OOP FormBuilder rendering, badges, and accordions.</p>
+            <p class="text-xs text-dark-muted m-0 mt-1">Design tokens, buttons, form controls, OOP FormBuilder rendering, TableBuilder with responsive mobile card views, badges, and accordions.</p>
         </div>
     </div>
 
@@ -41,6 +41,20 @@
                 <?= $demoForm->render() ?>
             <?php endif; ?>
         </div>
+    </div>
+
+    <!-- OOP Table Builder Component Section (With Mobile Card View) -->
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white uppercase tracking-wider m-0 flex items-center gap-2">
+                <i class="fa-solid fa-table text-brand-600"></i>
+                <span>OOP TableBuilder Component (Desktop Table / Mobile Responsive Cards)</span>
+            </h3>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-500 uppercase font-mono">App\Table\TableBuilder</span>
+        </div>
+        <?php if (isset($demoTable) && $demoTable instanceof \App\Table\TableBuilder): ?>
+            <?= $demoTable->render() ?>
+        <?php endif; ?>
     </div>
 
     <!-- Badges & Alerts Section -->

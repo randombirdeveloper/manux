@@ -8,6 +8,7 @@ use App\Form\FormBuilder;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Table\TableBuilder;
 use App\View\TemplateEngine;
 
 class AdminUiShowcaseController
@@ -70,10 +71,37 @@ class AdminUiShowcaseController
                 'checked' => true,
             ]);
 
+        $demoTable = TableBuilder::create()
+            ->addColumn('date', 'Date', function ($val) {
+                return "<span class='font-mono text-dark-muted'>{$val}</span>";
+            })
+            ->addColumn('invoice', 'Invoice', function ($val) {
+                return "<span class='font-bold text-white'>{$val}</span>";
+            })
+            ->addColumn('customer', 'Customer / User', function ($val) {
+                return "<span class='text-slate-300'>{$val}</span>";
+            })
+            ->addColumn('amount', 'Amount', function ($val) {
+                return "<span class='font-bold text-white'>{$val}</span>";
+            })
+            ->addColumn('status', 'Status', function ($val) {
+                $color = $val === 'Paid' ? 'emerald' : ($val === 'Pending' ? 'amber' : 'rose');
+                return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-{$color}-500/15 text-{$color}-400 border border-{$color}-500/30'>{$val}</span>";
+            })
+            ->addColumn('actions', 'Action', function ($val, $row) {
+                return "<a href='#' class='bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-3.5 py-1.5 rounded-lg shadow-md shadow-brand-600/30 transition-all inline-block'>Detail</a>";
+            }, 'right')
+            ->setRows([
+                ['date' => '01 Jan 2026', 'invoice' => 'INV-0123', 'customer' => 'Stella Johnson', 'amount' => '$123', 'status' => 'Paid'],
+                ['date' => '01 Jan 2026', 'invoice' => 'INV-0124', 'customer' => 'Jhon Doe', 'amount' => '$450', 'status' => 'Paid'],
+                ['date' => '01 Jan 2026', 'invoice' => 'INV-0125', 'customer' => 'Admin User', 'amount' => '$890', 'status' => 'Pending'],
+            ]);
+
         $html = $this->view->render('admin/ui-showcase', [
             'pageTitle' => $this->translator->trans('admin.nav.ui_showcase'),
             'activeRoute' => 'ui_showcase',
             'demoForm' => $demoForm,
+            'demoTable' => $demoTable,
         ], 'admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
