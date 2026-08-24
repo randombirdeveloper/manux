@@ -1,0 +1,58 @@
+# memory.md — Proje Hafızası
+
+Bu dosya, projenin anlık durumunu, geçmişte alınan mimari kararları ve teknik borç durumunu kaydetmek amacıyla oluşturulmuş canlı bir belgedir. Yeni bir oturumda veya geliştirme sürecinde projeyi sıfırdan incelemeden mevcut durumu ve bağlamı kavramayı sağlar.
+
+---
+
+## 📌 Proje Özeti
+Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, Hexagonal Architecture, CQRS, Outbox Pattern) uygun olarak geliştirilmiş kurumsal düzeyde modüler bir PHP 8.3+ forum altyapısıdır. Proje; bağımsız veritabanı sürücüsü, özel ORM/EntityManager, çoklu kiracılık (multi-tenancy), çoklu dil (i18n), Meilisearch düşme (fallback) mekanizması ve tam test kapsayıcılığı sunar.
+
+---
+
+## ✅ Tamamlanan Özellikler ve Modüller
+- **Etki Alanı (Domain) ve Katmanlı Mimarı**: `RepositoryInterface`, entity sınıfları (`Thread`, `Post`, `User`, `Category`, `Tag`, `Badge`, `Vote`, `Bookmark`, `ThreadSubscription`, `ConversationMessage` vb.) ve Value Object'ler (`Email`, `Slug`).
+- **CQRS ve Asenkron Outbox Sistemi**: Ayrıştırılmış `CommandBus`, `QueryBus` yapıları ve güvenilir domain event yayılımı sağlayan `OutboxProcessor`.
+- **Domain Event ve Subscriber Ekosistemi**: `NotificationSubscriber`, `SearchIndexSubscriber`, `ReputationSubscriber` ile olay odaklı mimari.
+- **REST ve GraphQL API**: Versiyonlanmış REST uç noktaları (`/api/v1`, `/api/v2`) ve dinamik alan seçimli `/graphql` sorgu katmanı.
+- **Çoklu Dil (i18n) Sistemi**: İngilizce (`en`), Türkçe (`tr`) ve Almanca (`de`) dil desteği, dinamik yerel tespiti ve çoğullaştırma kuralları.
+- **Güvenlik ve Dayanıklılık (Resilience)**: Circuit Breaker, Redlock dağıtık kilit, Rate Limiting, Honeypot antispam koruması, CSRF koruması, Audit Logger ve RFC7807 problem detayları hata yönetimi.
+- **Oyunlaştırma ve Moderasyon**: Puan tabanlı itibar motoru, otomatik `BadgeEngine`, `ProfanityFilter` sövgü filtresi, `ModerationEngine` ve rapor yönetim sistemi.
+- **Medya İşleme**: Otomatik görsel boyutlandırma, kırpma ve önizleme üreten `ImageProcessor` ve `UploadApiController`.
+- **Veritabanı ve Migrasyonlar**: 23 adet veritabanı tablosunu kapsayan geri alınabilir migrasyon yapısı.
+- **Test ve Geliştirici Araçları**: 165/165 başarılı birim ve entegrasyon testi, `Makefile` otomasyon komutları ve OpenAPI 3.0 dokümantasyonu (`docs/openapi.yaml`).
+
+---
+
+## 🚧 Şu An Üzerinde Çalışılan İş
+- Proje kök dizininde canlı takip dosyalarının (`memory.md`, `agents.md`, `skills.md`) oluşturulması ve mimari kuralların yapılandırılması.
+
+---
+
+## 🛠️ Bilinen Sorunlar ve Teknik Borç
+- **Doctrine / Custom ORM İlişkisi**: Projedeki ORM katmanı şu anda custom `EntityManager` ile yürütülmektedir; Doctrine adlandırması kullanılan repository'ler gelecekte tam Doctrine paketine çevrilmeye hazırdır.
+- **GraphQL Parser Genişletme**: `GraphQLController` şu anda temeldeki entity sorgularını dinamik alan seçimi ile desteklemektedir; karmaşık ilişkisel GraphQL mutation'ları eklenebilir.
+
+---
+
+## 📐 Alınan Önemli Mimari Kararlar ve Nedenleri
+
+| Karar | Neden Alındı? |
+|---|---|
+| **Hexagonal / DDD Katmanlaması** | İş kurallarını (domain) framework, veritabanı ve HTTP katmanlarından tamamen ayırarak kodun sürdürülebilirliğini ve test edilebilirliğini sağlamak. |
+| **Outbox Pattern İle Olay İşleme** | Domain event'lerin veritabanı işlemiyle aynı transaction içinde kaydedilip asenkron işlenmesini sağlayarak veri tutarsızlığı ve kuyruk çökmesi risklerini önlemek. |
+| **Sıfır Hardcoded Metin Prensibi** | Tüm kullanıcı arayüzü, log ve hata mesajlarının `lang/` altındaki i18n anahtarlarından okunarak çoklu dil genişletilebilirliğini garanti altına almak. |
+| **Sıfır Yorum Satırı Standartı** | Yorum satırlarının güncelliğini yitirmesini engellemek, geliştiricileri temiz, kendini açıklayan ve küçük fonksiyonlu kod yazmaya zorlamak. |
+| **SQLite Memory & File İzolasyonu** | Test paketinin her senaryoda bağımsız çalışmasını temin etmek ve harici veritabanı bağımlılığını ortadan kaldırmak. |
+
+---
+
+## 📋 Sıradaki Adımlar / Yapılacaklar Listesi
+- [ ] Yeni eklenecek ekran veya API modüllerinde i18n dil dosyalarına eksiksiz anahtar eklenmesi.
+- [ ] GraphQL şemasının mutation ve ilişkisel filtreler açısından genişletilmesi.
+- [ ] Geliştirme ortamı için Docker Compose orkestrasyon senaryolarının optimize edilmesi.
+
+---
+
+## 📅 Son Güncelleme
+- **Tarih**: 2026-08-24
+- **Not**: Projeye canlı takip dosyaları (`memory.md`, `agents.md`, `skills.md`) eklendi. Test süiti 165/165 geçiyor.
