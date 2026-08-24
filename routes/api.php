@@ -25,6 +25,9 @@ $router->group('/api/v1', function (Router $r) {
     $r->post('/auth/forgot-password', [AuthApiController::class, 'forgotPassword']);
     $r->post('/auth/reset-password', [AuthApiController::class, 'resetPassword']);
 
+    // Moderation
+    $r->post('/reports', [ReportApiController::class, 'store']);
+
     // File Upload
     $r->post('/upload', [UploadApiController::class, 'upload']);
 
@@ -58,4 +61,13 @@ $router->group('/api/v1', function (Router $r) {
 
     // Notifications
     $r->get('/notifications', [NotificationApiController::class, 'index']);
+});
+
+$router->group('/api/v2', function (Router $r) {
+    $r->get('/version', function () {
+        return new \App\Http\Psr7Response(200, ['Content-Type' => 'application/json'], json_encode([
+            'version' => 'v2.0.0-beta',
+            'status' => 'active',
+        ]));
+    });
 });

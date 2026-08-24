@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Http\Psr7Request;
+use App\Http\Router;
+
+class ApiVersioningAndRoutingTest
+{
+    public function testApiV2VersioningRouteResolution(): void
+    {
+        $router = new Router();
+        require __DIR__ . '/../../routes/api.php';
+
+        $req = new Psr7Request('GET', '/api/v2/version');
+        $res = $router->handle($req);
+
+        assert($res->getStatusCode() === 200, 'API v2 version endpoint should return 200 OK');
+        $body = json_decode((string)$res->getBody(), true);
+        assert($body['version'] === 'v2.0.0-beta', 'API v2 version match');
+    }
+}
