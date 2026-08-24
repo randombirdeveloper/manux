@@ -8,6 +8,9 @@ use App\Http\Controllers\Api\V1\CategoryApiController;
 use App\Http\Controllers\Api\V1\ThreadApiController;
 use App\Http\Controllers\Api\V1\PostApiController;
 use App\Http\Controllers\Api\V1\NotificationApiController;
+use App\Http\Controllers\Api\V1\VoteApiController;
+use App\Http\Controllers\Api\V1\BookmarkApiController;
+use App\Http\Controllers\Api\V1\SubscriptionApiController;
 
 /** @var Router $router */
 
@@ -25,10 +28,14 @@ $router->group('/api/v1', function (Router $r) {
     // Threads
     $r->get('/threads', [ThreadApiController::class, 'index']);
     $r->post('/threads', [ThreadApiController::class, 'store']);
+    $r->post('/threads/{threadId}/vote', [VoteApiController::class, 'voteThread']);
+    $r->post('/threads/{threadId}/bookmark', [BookmarkApiController::class, 'toggle']);
+    $r->post('/threads/{threadId}/subscribe', [SubscriptionApiController::class, 'toggle']);
 
     // Posts
     $r->get('/threads/{threadId}/posts', [PostApiController::class, 'index']);
     $r->post('/threads/{threadId}/posts', [PostApiController::class, 'store']);
+    $r->post('/posts/{postId}/vote', [VoteApiController::class, 'votePost']);
 
     // Notifications
     $r->get('/notifications', [NotificationApiController::class, 'index']);
