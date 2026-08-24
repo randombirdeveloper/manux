@@ -4,8 +4,18 @@ declare(strict_types=1);
 
 namespace App\Webhooks;
 
+use App\Logging\Logger;
+use Throwable;
+
 class WebhookDispatcher
 {
+    private Logger $logger;
+
+    public function __construct(?Logger $logger = null)
+    {
+        $this->logger = $logger ?? new Logger();
+    }
+
     public static function generateSignature(string $payload, string $secret): string
     {
         return 'sha256=' . hash_hmac('sha256', $payload, $secret);
@@ -35,11 +45,18 @@ class WebhookDispatcher
             curl_setopt($ch, CURLOPT_TIMEOUT, 3);
 
             $response = curl_exec($ch);
+            $errno = curl_errno($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             curl_close($ch);
 
+            if ($errno !== 0) {
+                $this->logger->warning(__('errors.internal_error'), ['url' => $targetUrl, 'errno' => $errno]);
+                return false;
+            }
+
             return $httpCode >= 200 && $httpCode < 300;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
+            $this->logger->warning($e->getMessage(), ['url' => $targetUrl]);
             return false;
         }
     }

@@ -11,6 +11,10 @@ use App\Database\Attributes\PrimaryKey;
 #[Entity(table: 'roles')]
 class Role
 {
+    public const ROLE_ADMIN = 1;
+    public const ROLE_MEMBER = 2;
+    public const ROLE_MODERATOR = 3;
+
     #[PrimaryKey(strategy: 'auto')]
     public ?int $id = null;
 

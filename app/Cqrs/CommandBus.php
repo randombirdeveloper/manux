@@ -7,18 +7,22 @@ namespace App\Cqrs;
 use App\Core\Container;
 use App\Database\EntityManager;
 use App\Domain\Entities\AuditLog;
+use App\Logging\Logger;
+use InvalidArgumentException;
+use Throwable;
 
 class CommandBus
 {
     private Container $container;
     private EntityManager $em;
-    /** @var array<string, string|callable|object> */
+    private Logger $logger;
     private array $handlers = [];
 
-    public function __construct(?Container $container = null, ?EntityManager $em = null)
+    public function __construct(?Container $container = null, ?EntityManager $em = null, ?Logger $logger = null)
     {
         $this->container = $container ?? Container::getInstance();
         $this->em = $em ?? new EntityManager();
+        $this->logger = $logger ?? new Logger();
     }
 
     public function register(string $commandClass, string|callable|object $handler): void
@@ -30,21 +34,18 @@ class CommandBus
     {
         $commandClass = get_class($command);
         if (!isset($this->handlers[$commandClass])) {
-            // Auto-resolve convention: CreateThreadCommand -> CreateThreadHandler
             $handlerClass = str_replace('Command', 'Handler', $commandClass);
             if (class_exists($handlerClass)) {
                 $this->handlers[$commandClass] = $handlerClass;
             } else {
-                throw new \InvalidArgumentException("No CommandHandler registered for {$commandClass}");
+                throw new InvalidArgumentException("No CommandHandler registered for {$commandClass}");
             }
         }
 
         $handler = $this->handlers[$commandClass];
 
-        // Audit Log Middleware
         $this->recordAuditLog($command);
 
-        // Transaction Middleware wrapping command execution
         $connection = $this->em->getConnection();
         $inTx = $connection->inTransaction();
 
@@ -58,7 +59,6 @@ class CommandBus
             } elseif ($handler instanceof CommandHandlerInterface) {
                 $result = $handler->handle($command);
             } else {
-                /** @var CommandHandlerInterface $handlerInstance */
                 $handlerInstance = $this->container->get($handler);
                 $result = $handlerInstance->handle($command);
             }
@@ -70,7 +70,7 @@ class CommandBus
             }
 
             return $result;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             if (!$inTx && $connection->inTransaction()) {
                 $connection->rollBack();
             }
@@ -87,11 +87,11 @@ class CommandBus
             $audit->entity_type = 'Command';
             $audit->entity_id = '0';
             $audit->changes_json = json_encode(get_object_vars($command), JSON_UNESCAPED_UNICODE);
-            $audit->ip_address = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
+            $audit->ip_address = property_exists($command, 'ip_address') && is_string($command->ip_address) ? $command->ip_address : '127.0.0.1';
 
             $this->em->persist($audit);
-        } catch (\Throwable $e) {
-            // Audit log failure should not break critical flow
+        } catch (Throwable $e) {
+            $this->logger->warning($e->getMessage(), ['command' => get_class($command)]);
         }
     }
 }

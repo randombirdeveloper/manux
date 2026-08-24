@@ -9,6 +9,7 @@ use App\Http\Psr7Response;
 use App\Search\SearchManager;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
+use Throwable;
 
 class HealthController
 {
@@ -53,24 +54,28 @@ class HealthController
 
     private function checkDatabase(): bool
     {
+        if ($this->connection === null) {
+            return false;
+        }
+
         try {
-            if ($this->connection !== null) {
-                $this->connection->query('SELECT 1');
-            }
+            $this->connection->query('SELECT 1');
             return true;
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return false;
         }
     }
 
     private function checkSearch(): bool
     {
+        if ($this->searchManager === null) {
+            return false;
+        }
+
         try {
-            if ($this->searchManager !== null) {
-                $this->searchManager->search('threads', 'ping');
-            }
+            $this->searchManager->search('threads', 'ping');
             return true;
-        } catch (\Throwable) {
+        } catch (Throwable) {
             return false;
         }
     }

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Search;
 
 use App\Database\EntityManager;
+use App\Logging\Logger;
+use Throwable;
 
 class SearchManager
 {
@@ -12,20 +14,20 @@ class SearchManager
     private ?MeilisearchDriver $driver;
     private string $meiliHost;
     private bool $fallbackToSql = true;
+    private Logger $logger;
 
     public function __construct(
         MeilisearchDriver|EntityManager|null $driver = null,
         EntityManager|string|null $em = null,
-        string $meiliHost = 'http://meilisearch:7700'
+        string $meiliHost = 'http://meilisearch:7700',
+        ?Logger $logger = null
     ) {
+        $this->logger = $logger ?? new Logger();
+
         if ($driver instanceof EntityManager) {
             $this->em = $driver;
             $this->driver = null;
-            if (is_string($em)) {
-                $this->meiliHost = $em;
-            } else {
-                $this->meiliHost = $meiliHost;
-            }
+            $this->meiliHost = is_string($em) ? $em : $meiliHost;
         } else {
             $this->driver = $driver;
             if ($em instanceof EntityManager) {
@@ -33,11 +35,7 @@ class SearchManager
                 $this->meiliHost = $meiliHost;
             } else {
                 $this->em = new EntityManager();
-                if (is_string($em)) {
-                    $this->meiliHost = $em;
-                } else {
-                    $this->meiliHost = $meiliHost;
-                }
+                $this->meiliHost = is_string($em) ? $em : $meiliHost;
             }
         }
     }
@@ -53,18 +51,24 @@ class SearchManager
             curl_setopt($ch, CURLOPT_TIMEOUT, 2);
 
             $response = curl_exec($ch);
+            $errno = curl_errno($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             curl_close($ch);
 
+            if ($errno !== 0) {
+                $this->logger->warning(__('errors.internal_error'), ['index' => $indexName, 'errno' => $errno]);
+                return false;
+            }
+
             return $httpCode >= 200 && $httpCode < 300;
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
+            $this->logger->warning($e->getMessage(), ['index' => $indexName]);
             return false;
         }
     }
 
     public function search(string $indexName, string $query, int $limit = 20): array
     {
-        // Attempt Meilisearch search first
         try {
             $url = "{$this->meiliHost}/indexes/{$indexName}/search?q=" . urlencode($query) . "&limit={$limit}";
             $ch = curl_init($url);
@@ -72,17 +76,18 @@ class SearchManager
             curl_setopt($ch, CURLOPT_TIMEOUT, 2);
 
             $response = curl_exec($ch);
+            $errno = curl_errno($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             curl_close($ch);
 
-            if ($httpCode === 200 && $response !== false) {
+            if ($errno === 0 && $httpCode === 200 && $response !== false) {
                 $data = json_decode((string)$response, true);
                 if (isset($data['hits'])) {
                     return $data['hits'];
                 }
             }
-        } catch (\Throwable $e) {
-            // Meilisearch offline -> Graceful Fallback to SQL LIKE / FULLTEXT
+        } catch (Throwable $e) {
+            $this->logger->info($e->getMessage(), ['fallback' => 'sql']);
         }
 
         if ($this->fallbackToSql) {
@@ -115,7 +120,8 @@ class SearchManager
             $stmt = $pdo->prepare($sql);
             $stmt->execute(['q' => "%{$escapedQuery}%"]);
             return $stmt->fetchAll();
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
+            $this->logger->warning($e->getMessage(), ['query' => $query]);
             return [];
         }
     }
