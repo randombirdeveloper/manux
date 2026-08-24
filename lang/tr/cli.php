@@ -36,4 +36,9 @@ return [
     'queue_work_desc' => 'Kuyruktaki işleri işler',
     'queue_retry_desc' => 'failed_jobs tablosundaki başarısız işleri yeniden dener',
     'search_reindex_desc' => 'Veritabanı varlıklarından arama indeksini yeniden derler',
+    'export_layout_desc' => 'Sayfa düzeni JSON yapısını dışa aktarır',
+    'import_layout_desc' => 'Dosyadan sayfa düzeni JSON yapısını içe aktarır',
+    'compile_theme_desc' => 'Belirtilen tema için CSS önayarlarını ve varlıkları derler',
+    'generate_apidocs_desc' => 'OpenAPI 3.0 dokümantasyon spesifikasyon dosyasını oluşturur',
+    'apidocs_generated_success' => 'OpenAPI dokümantasyon spesifikasyonu doğrulandı.',
 ];

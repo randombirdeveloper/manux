@@ -36,4 +36,9 @@ return [
     'queue_work_desc' => 'Verarbeitet Jobs in der Warteschlange',
     'queue_retry_desc' => 'Wiederholt fehlgeschlagene Jobs aus der Tabelle failed_jobs',
     'search_reindex_desc' => 'Baut den Suchmaschinenindex aus Datenbankentitäten neu auf',
+    'export_layout_desc' => 'Exportiert die Seitenlayout-JSON-Struktur',
+    'import_layout_desc' => 'Importiert die Seitenlayout-JSON-Struktur aus einer Datei',
+    'compile_theme_desc' => 'Kompiliert CSS-Voreinstellungen für das angegebene Thema',
+    'generate_apidocs_desc' => 'Erstellt die OpenAPI 3.0 Dokumentationsspezifikationsdatei',
+    'apidocs_generated_success' => 'OpenAPI-Dokumentationsspezifikation verifiziert.',
 ];

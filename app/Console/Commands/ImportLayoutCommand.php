@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Console\CommandInterface;
 use App\View\PageBuilder\LayoutManager;
 
-class ImportLayoutCommand
+class ImportLayoutCommand implements CommandInterface
 {
     private LayoutManager $layoutManager;
 
@@ -15,9 +16,25 @@ class ImportLayoutCommand
         $this->layoutManager = $layoutManager ?? new LayoutManager();
     }
 
+    public function getName(): string
+    {
+        return 'layout:import';
+    }
+
+    public function getDescription(): string
+    {
+        return __('cli.import_layout_desc');
+    }
+
+    public function execute(array $args): int
+    {
+        $filePath = $args[0] ?? '';
+        return $this->handle($filePath);
+    }
+
     public function handle(string $filePath): int
     {
-        if (!file_exists($filePath)) {
+        if (!$filePath || !file_exists($filePath)) {
             echo __('cli.invalid_file', ['file' => $filePath]) . PHP_EOL;
             return 1;
         }

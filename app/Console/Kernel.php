@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace App\Console;
 
 use App\Console\Commands\BackupCommand;
+use App\Console\Commands\CompileThemeCssCommand;
 use App\Console\Commands\DbSchemaSyncCommand;
+use App\Console\Commands\ExportLayoutCommand;
+use App\Console\Commands\GenerateApiDocsCommand;
+use App\Console\Commands\ImportLayoutCommand;
 use App\Console\Commands\MakeControllerCommand;
 use App\Console\Commands\MakeEntityCommand;
 use App\Console\Commands\MakeMigrationCommand;
@@ -49,6 +53,10 @@ class Kernel
         $this->commands['plugin:manage'] = new PluginCommand();
         $this->commands['db:schema-sync'] = new DbSchemaSyncCommand();
         $this->commands['backup:run'] = new BackupCommand();
+        $this->commands['layout:export'] = new ExportLayoutCommand();
+        $this->commands['layout:import'] = new ImportLayoutCommand();
+        $this->commands['theme:compile'] = new CompileThemeCssCommand();
+        $this->commands['docs:generate'] = new GenerateApiDocsCommand();
 
         if ($this->container->has(QueueInterface::class)) {
             $queue = $this->container->get(QueueInterface::class);

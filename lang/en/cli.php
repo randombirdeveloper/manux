@@ -36,4 +36,9 @@ return [
     'queue_work_desc' => 'Process jobs on the queue',
     'queue_retry_desc' => 'Retry failed queue jobs from failed_jobs table',
     'search_reindex_desc' => 'Rebuild search engine index from database entities',
+    'export_layout_desc' => 'Export page layout JSON structure',
+    'import_layout_desc' => 'Import page layout JSON structure from file',
+    'compile_theme_desc' => 'Compile CSS presets and assets for specified theme',
+    'generate_apidocs_desc' => 'Generate OpenAPI 3.0 documentation specification file',
+    'apidocs_generated_success' => 'OpenAPI documentation specification verified.',
 ];
