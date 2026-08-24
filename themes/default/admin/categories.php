@@ -1,32 +1,41 @@
-<div class="flex flex-col gap-6">
-    <div class="flex justify-between items-center">
+<div class="space-y-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <h3 class="text-2xl font-bold m-0"><?= __('admin.modules.categories.title') ?></h3>
-            <p class="text-sm text-muted m-0">Kategori hiyerarşisi, ikonlar, düzen türleri ve alt kategorileri yönetin.</p>
+            <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
+                <i class="fa-solid fa-folder-tree text-brand-600"></i>
+                <span><?= __('admin.modules.categories.title') ?></span>
+            </h1>
+            <p class="text-xs text-dark-muted m-0 mt-1">Manage parent-child category tree, left side icons, descriptions, and layout modes.</p>
         </div>
-        <button type="button" onclick="document.getElementById('createCategoryModal').classList.toggle('hidden')" class="btn btn--primary btn--sm">+ <?= __('admin.common.create') ?></button>
+        <button type="button" onclick="document.getElementById('createCategoryModal').classList.toggle('hidden')" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-4 py-2 rounded-full shadow-lg shadow-brand-600/30 flex items-center gap-2 transition-all">
+            <i class="fa-solid fa-plus"></i>
+            <span><?= __('admin.common.create') ?> Category</span>
+        </button>
     </div>
 
-    <!-- Create Category Form Modal / Card -->
-    <div id="createCategoryModal" class="card card--glass p-6 hidden border-primary">
-        <h4 class="text-lg font-bold mb-4">Yeni Kategori / Alt Kategori Ekle</h4>
-        <form action="<?= url('/admin/categories') ?>" method="POST" class="grid grid--cols-2 gap--md">
+    <!-- Create Category Form Card -->
+    <div id="createCategoryModal" class="bg-dark-surface border border-dark-border rounded-xl p-6 hidden shadow-xl">
+        <h4 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+            <i class="fa-solid fa-folder-plus text-brand-600"></i>
+            <span>Add New Category / Subcategory</span>
+        </h4>
+        <form action="<?= url('/admin/categories') ?>" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-                <label class="form-label text-sm text-muted">Kategori Adı</label>
-                <input type="text" name="name" required class="form-control" placeholder="Örn: PHP Mimarisi">
+                <label class="block text-xs font-semibold text-dark-muted mb-1">Category Name</label>
+                <input type="text" name="name" required class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-sm text-white focus:border-brand-600 outline-none" placeholder="e.g. PHP Architecture">
             </div>
             <div>
-                <label class="form-label text-sm text-muted">Slug (Opsiyonel)</label>
-                <input type="text" name="slug" class="form-control" placeholder="php-mimarisi">
+                <label class="block text-xs font-semibold text-dark-muted mb-1">Slug (Optional)</label>
+                <input type="text" name="slug" class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-sm text-white focus:border-brand-600 outline-none" placeholder="php-architecture">
             </div>
-            <div class="grid--col-span-2">
-                <label class="form-label text-sm text-muted">Kısa Açıklama (Description)</label>
-                <textarea name="description" rows="2" class="form-control" placeholder="Kategori hakkında kısa özet bilgi..."></textarea>
+            <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-dark-muted mb-1">Short Description</label>
+                <textarea name="description" rows="2" class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-sm text-white focus:border-brand-600 outline-none" placeholder="Category summary..."></textarea>
             </div>
             <div>
-                <label class="form-label text-sm text-muted">Üst Kategori (Parent Category)</label>
-                <select name="parent_id" class="form-control">
-                    <option value="">-- Ana Kategori (Kök) --</option>
+                <label class="block text-xs font-semibold text-dark-muted mb-1">Parent Category</label>
+                <select name="parent_id" class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-sm text-white focus:border-brand-600 outline-none">
+                    <option value="">-- Main Root Category --</option>
                     <?php if (!empty($categories)): ?>
                         <?php foreach ($categories as $c): ?>
                             <option value="<?= $c->id ?>"><?= htmlspecialchars($c->name) ?></option>
@@ -35,70 +44,70 @@
                 </select>
             </div>
             <div>
-                <label class="form-label text-sm text-muted">Sol İkon / Emoji (Icon)</label>
-                <input type="text" name="icon" class="form-control" value="📁" placeholder="📁 veya 🚀">
+                <label class="block text-xs font-semibold text-dark-muted mb-1">Left Icon / Emoji</label>
+                <input type="text" name="icon" class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-sm text-white focus:border-brand-600 outline-none" value="📁">
             </div>
             <div>
-                <label class="form-label text-sm text-muted">Düzen Türü (Layout Size)</label>
-                <select name="layout_type" class="form-control">
-                    <option value="large">Büyük Kategori (Large)</option>
-                    <option value="compact">Küçük / Kompakt Kategori (Compact)</option>
+                <label class="block text-xs font-semibold text-dark-muted mb-1">Layout Mode</label>
+                <select name="layout_type" class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-sm text-white focus:border-brand-600 outline-none">
+                    <option value="large">Large Category Card</option>
+                    <option value="compact">Compact / Small Category</option>
                 </select>
             </div>
             <div>
-                <label class="form-label text-sm text-muted">Sıralama Pozisyonu</label>
-                <input type="number" name="order_position" value="0" class="form-control">
+                <label class="block text-xs font-semibold text-dark-muted mb-1">Order Position</label>
+                <input type="number" name="order_position" value="0" class="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-sm text-white focus:border-brand-600 outline-none">
             </div>
-            <div class="grid--col-span-2 flex justify--end gap--sm mt-2">
-                <button type="button" onclick="document.getElementById('createCategoryModal').classList.add('hidden')" class="btn btn--ghost btn--sm">İptal</button>
-                <button type="submit" class="btn btn--primary btn--sm">Kaydet</button>
+            <div class="md:col-span-2 flex justify-end gap-3 mt-3">
+                <button type="button" onclick="document.getElementById('createCategoryModal').classList.add('hidden')" class="px-4 py-2 rounded-lg text-xs font-semibold text-dark-muted hover:text-white bg-dark-bg hover:bg-dark-hover transition-all">Cancel</button>
+                <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-5 py-2 rounded-lg shadow-md shadow-brand-600/30 transition-all">Save Category</button>
             </div>
         </form>
     </div>
 
-    <!-- Category Tree View Table -->
-    <div class="card p-0 overflow-hidden">
-        <table class="table w-full">
-            <thead>
-                <tr class="bg-surface border-bottom">
-                    <th class="p-3 text-left">İkon</th>
-                    <th class="p-3 text-left">Kategori Adı</th>
-                    <th class="p-3 text-left">Açıklama</th>
-                    <th class="p-3 text-left">Düzen</th>
-                    <th class="p-3 text-right">İşlemler</th>
+    <!-- Category Tree View Table Card -->
+    <div class="bg-dark-surface border border-dark-border rounded-xl overflow-hidden shadow-md">
+        <table class="w-full text-left text-xs">
+            <thead class="bg-dark-bg/80 text-dark-muted uppercase tracking-wider font-semibold border-b border-dark-border">
+                <tr>
+                    <th class="px-6 py-3">Icon</th>
+                    <th class="px-6 py-3">Category Name</th>
+                    <th class="px-6 py-3">Description</th>
+                    <th class="px-6 py-3">Layout</th>
+                    <th class="px-6 py-3 text-right">Actions</th>
                 </tr>
             </thead>
-            <tbody>
+            <tbody class="divide-y divide-dark-border">
                 <?php if (!empty($categoryTree)): ?>
                     <?php foreach ($categoryTree as $treeNode): ?>
                         <?php $cat = $treeNode['category']; ?>
-                        <tr class="border-bottom hover:bg-surface-soft font-bold">
-                            <td class="p-3 text-2xl"><?= htmlspecialchars($cat->icon ?? '📁') ?></td>
-                            <td class="p-3 text-primary">
+                        <tr class="hover:bg-dark-hover/50 transition-colors font-semibold">
+                            <td class="px-6 py-4 text-2xl"><?= htmlspecialchars($cat->icon ?? '📁') ?></td>
+                            <td class="px-6 py-4 text-white font-bold text-sm">
                                 <?= htmlspecialchars($cat->name) ?>
-                                <span class="badge badge--ghost text-xs ml-2">ID: <?= $cat->id ?></span>
+                                <span class="px-2 py-0.5 rounded text-[10px] bg-dark-bg text-dark-muted border border-dark-border ml-2 font-mono">ID: <?= $cat->id ?></span>
                             </td>
-                            <td class="p-3 text-sm text-muted"><?= htmlspecialchars($cat->description ?? '-') ?></td>
-                            <td class="p-3 text-xs"><span class="badge badge--primary"><?= htmlspecialchars($cat->layout_type ?? 'large') ?></span></td>
-                            <td class="p-3 text-right">
-                                <form action="<?= url('/admin/categories/delete/' . $cat->id) ?>" method="POST" style="display:inline;" onsubmit="return confirm('Bu kategoriyi silmek istediğinizden emin misiniz?');">
-                                    <button type="submit" class="btn btn--danger btn--xs">Sil</button>
+                            <td class="px-6 py-4 text-dark-muted"><?= htmlspecialchars($cat->description ?? '-') ?></td>
+                            <td class="px-6 py-4"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-500 uppercase"><?= htmlspecialchars($cat->layout_type ?? 'large') ?></span></td>
+                            <td class="px-6 py-4 text-right">
+                                <form action="<?= url('/admin/categories/delete/' . $cat->id) ?>" method="POST" class="inline" onsubmit="return confirm('Delete this category?');">
+                                    <button type="submit" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-600/30 transition-all">Delete</button>
                                 </form>
                             </td>
                         </tr>
                         <?php if (!empty($treeNode['children'])): ?>
                             <?php foreach ($treeNode['children'] as $child): ?>
-                                <tr class="border-bottom bg-surface-soft text-sm">
-                                    <td class="p-3 text-xl pl-8">└── <?= htmlspecialchars($child->icon ?? '🏷️') ?></td>
-                                    <td class="p-3 pl-8 text-main">
+                                <tr class="hover:bg-dark-hover/50 transition-colors bg-dark-bg/40 text-xs">
+                                    <td class="px-6 py-3 pl-12 text-lg text-brand-500">└── <?= htmlspecialchars($child->icon ?? '🏷️') ?></td>
+                                    <td class="px-6 py-3 pl-12 text-slate-300">
                                         <?= htmlspecialchars($child->name) ?>
-                                        <span class="badge badge--ghost text-xs ml-2">Alt Kategori</span>
+                                        <span class="px-2 py-0.5 rounded text-[10px] bg-dark-elevated text-dark-muted ml-2">Subcategory</span>
                                     </td>
-                                    <td class="p-3 text-xs text-muted"><?= htmlspecialchars($child->description ?? '-') ?></td>
-                                    <td class="p-3 text-xs"><span class="badge badge--secondary"><?= htmlspecialchars($child->layout_type ?? 'compact') ?></span></td>
-                                    <td class="p-3 text-right">
-                                        <form action="<?= url('/admin/categories/delete/' . $child->id) ?>" method="POST" style="display:inline;" onsubmit="return confirm('Alt kategoriyi silmek istiyor musunuz?');">
-                                            <button type="submit" class="btn btn--danger btn--xs">Sil</button>
+                                    <td class="px-6 py-3 text-dark-muted"><?= htmlspecialchars($child->description ?? '-') ?></td>
+                                    <td class="px-6 py-3"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-cyan-500/15 text-cyan-400 uppercase"><?= htmlspecialchars($child->layout_type ?? 'compact') ?></span></td>
+                                    <td class="px-6 py-3 text-right">
+                                        <form action="<?= url('/admin/categories/delete/' . $child->id) ?>" method="POST" class="inline" onsubmit="return confirm('Delete subcategory?');">
+                                            <button type="submit" class="bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-600/30 transition-all">Delete</button>
                                         </form>
                                     </td>
                                 </tr>
@@ -107,7 +116,7 @@
                     <?php endforeach; ?>
                 <?php else: ?>
                     <tr>
-                        <td colspan="5" class="p-6 text-center text-muted">Henüz kayıtlı kategori bulunmamaktadır.</td>
+                        <td colspan="5" class="px-6 py-8 text-center text-dark-muted">No categories created yet.</td>
                     </tr>
                 <?php endif; ?>
             </tbody>

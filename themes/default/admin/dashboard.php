@@ -1,170 +1,252 @@
-<div class="flex flex-col gap-6">
-    <!-- Page Header Title -->
-    <div class="flex justify-between items-center">
+<div class="space-y-6">
+    <!-- Dashboard Top Bar -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold m-0 text-white flex items-center gap-3">
-                <i class="fa-solid fa-gauge-high text-primary"></i>
+            <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
+                <i class="fa-solid fa-gauge text-brand-600"></i>
                 <span>Admin Control Panel</span>
             </h1>
-            <p class="text-sm text-muted m-0">Platform overview, system metrics, and real-time activity analytics.</p>
+            <p class="text-xs text-dark-muted m-0 mt-1">Real-time system overview, active metrics, and activity status.</p>
         </div>
-        <div class="flex gap-2">
-            <button class="btn btn-primary btn-sm flex items-center gap-2">
+        <div class="flex items-center gap-3">
+            <button class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-4 py-2 rounded-full shadow-lg shadow-brand-600/30 flex items-center gap-2 transition-all">
                 <i class="fa-solid fa-plus"></i>
-                <span>Quick Action</span>
+                <span>Create New</span>
             </button>
         </div>
     </div>
 
-    <!-- 4 Primary Stat Cards (Matching DarkPan Reference Layout) -->
-    <div class="grid grid--cols-4 gap--md">
-        <!-- Stat Card 1 -->
-        <div class="card card--glass p-5 flex items-center justify-between border-surface hover:border-primary transition-all">
+    <!-- 4 Primary Stat Cards Grid (Matching DarkPan & HelpDesk reference) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Users Stat Card -->
+        <div class="bg-dark-surface border border-dark-border rounded-xl p-5 flex items-center justify-between hover:border-brand-600/60 transition-all shadow-md">
             <div>
-                <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Total Users</p>
-                <h2 class="text-3xl font-bold text-primary m-0"><?= number_format($stats['users_count'] ?? 120) ?></h2>
-                <span class="text-xs text-success flex items-center gap-1 mt-1">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-dark-muted m-0">Total Users</p>
+                <h2 class="text-3xl font-bold text-white m-0 mt-1"><?= number_format($stats['users_count'] ?? 120) ?></h2>
+                <p class="text-xs text-emerald-400 font-medium m-0 mt-2 flex items-center gap-1">
                     <i class="fa-solid fa-arrow-trend-up"></i> +12% this week
-                </span>
+                </p>
             </div>
-            <div class="w-12 h-12 rounded-circle bg-primary-alpha text-primary text-xl flex items-center justify-center">
+            <div class="w-12 h-12 rounded-xl bg-brand-600/15 text-brand-600 text-xl flex items-center justify-center">
                 <i class="fa-solid fa-users"></i>
             </div>
         </div>
 
-        <!-- Stat Card 2 -->
-        <div class="card card--glass p-5 flex items-center justify-between border-surface hover:border-primary transition-all">
+        <!-- Threads Stat Card -->
+        <div class="bg-dark-surface border border-dark-border rounded-xl p-5 flex items-center justify-between hover:border-brand-600/60 transition-all shadow-md">
             <div>
-                <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Total Threads</p>
-                <h2 class="text-3xl font-bold text-primary m-0"><?= number_format($stats['threads_count'] ?? 450) ?></h2>
-                <span class="text-xs text-success flex items-center gap-1 mt-1">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-dark-muted m-0">Total Threads</p>
+                <h2 class="text-3xl font-bold text-white m-0 mt-1"><?= number_format($stats['threads_count'] ?? 450) ?></h2>
+                <p class="text-xs text-emerald-400 font-medium m-0 mt-2 flex items-center gap-1">
                     <i class="fa-solid fa-arrow-trend-up"></i> +8% this week
-                </span>
+                </p>
             </div>
-            <div class="w-12 h-12 rounded-circle bg-primary-alpha text-primary text-xl flex items-center justify-center">
+            <div class="w-12 h-12 rounded-xl bg-brand-600/15 text-brand-600 text-xl flex items-center justify-center">
                 <i class="fa-solid fa-comments"></i>
             </div>
         </div>
 
-        <!-- Stat Card 3 -->
-        <div class="card card--glass p-5 flex items-center justify-between border-surface hover:border-primary transition-all">
+        <!-- Posts Stat Card -->
+        <div class="bg-dark-surface border border-dark-border rounded-xl p-5 flex items-center justify-between hover:border-brand-600/60 transition-all shadow-md">
             <div>
-                <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Total Posts</p>
-                <h2 class="text-3xl font-bold text-primary m-0"><?= number_format($stats['posts_count'] ?? 1890) ?></h2>
-                <span class="text-xs text-success flex items-center gap-1 mt-1">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-dark-muted m-0">Total Posts</p>
+                <h2 class="text-3xl font-bold text-white m-0 mt-1"><?= number_format($stats['posts_count'] ?? 1890) ?></h2>
+                <p class="text-xs text-emerald-400 font-medium m-0 mt-2 flex items-center gap-1">
                     <i class="fa-solid fa-arrow-trend-up"></i> +24% this month
-                </span>
+                </p>
             </div>
-            <div class="w-12 h-12 rounded-circle bg-primary-alpha text-primary text-xl flex items-center justify-center">
-                <i class="fa-solid fa-chart-simple"></i>
+            <div class="w-12 h-12 rounded-xl bg-brand-600/15 text-brand-600 text-xl flex items-center justify-center">
+                <i class="fa-solid fa-paper-plane"></i>
             </div>
         </div>
 
-        <!-- Stat Card 4 -->
-        <div class="card card--glass p-5 flex items-center justify-between border-surface hover:border-primary transition-all">
+        <!-- Pending Reports Stat Card -->
+        <div class="bg-dark-surface border border-dark-border rounded-xl p-5 flex items-center justify-between hover:border-brand-600/60 transition-all shadow-md">
             <div>
-                <p class="text-xs font-semibold text-muted uppercase tracking-wider mb-1">Pending Reports</p>
-                <h2 class="text-3xl font-bold text-primary m-0"><?= number_format($stats['reports_count'] ?? 3) ?></h2>
-                <span class="text-xs text-warning flex items-center gap-1 mt-1">
-                    <i class="fa-solid fa-clock"></i> Requires moderation
-                </span>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-dark-muted m-0">Pending Reports</p>
+                <h2 class="text-3xl font-bold text-brand-600 m-0 mt-1"><?= number_format($stats['reports_count'] ?? 3) ?></h2>
+                <p class="text-xs text-amber-400 font-medium m-0 mt-2 flex items-center gap-1">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Requires review
+                </p>
             </div>
-            <div class="w-12 h-12 rounded-circle bg-primary-alpha text-primary text-xl flex items-center justify-center">
-                <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-        </div>
-    </div>
-
-    <!-- Analytics Charts Cards (Matching DarkPan Sales & Revenue Visuals) -->
-    <div class="grid grid--cols-2 gap--md">
-        <!-- Chart Card 1 -->
-        <div class="card card--glass p-5 border-surface">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-base font-bold m-0 text-white flex items-center gap-2">
-                    <i class="fa-solid fa-chart-column text-primary"></i>
-                    <span>Weekly Member Traffic & Registrations</span>
-                </h3>
-                <a href="#" class="text-xs text-primary hover:underline">Show All</a>
-            </div>
-            <div class="w-full h-48 flex items-end justify-between gap-3 pt-6 border-bottom border-surface px-2">
-                <!-- Bar chart items -->
-                <div class="flex-1 bg-surface-hover rounded-t flex flex-col justify-end items-center transition-all hover:bg-primary" style="height: 40%;"><span class="text-xs text-muted mb-1">Mon</span></div>
-                <div class="flex-1 bg-surface-hover rounded-t flex flex-col justify-end items-center transition-all hover:bg-primary" style="height: 65%;"><span class="text-xs text-muted mb-1">Tue</span></div>
-                <div class="flex-1 bg-surface-hover rounded-t flex flex-col justify-end items-center transition-all hover:bg-primary" style="height: 50%;"><span class="text-xs text-muted mb-1">Wed</span></div>
-                <div class="flex-1 bg-surface-hover rounded-t flex flex-col justify-end items-center transition-all hover:bg-primary" style="height: 85%;"><span class="text-xs text-muted mb-1">Thu</span></div>
-                <div class="flex-1 bg-primary rounded-t flex flex-col justify-end items-center" style="height: 100%;"><span class="text-xs text-white mb-1 font-bold">Fri</span></div>
-                <div class="flex-1 bg-surface-hover rounded-t flex flex-col justify-end items-center transition-all hover:bg-primary" style="height: 70%;"><span class="text-xs text-muted mb-1">Sat</span></div>
-                <div class="flex-1 bg-surface-hover rounded-t flex flex-col justify-end items-center transition-all hover:bg-primary" style="height: 60%;"><span class="text-xs text-muted mb-1">Sun</span></div>
-            </div>
-        </div>
-
-        <!-- Chart Card 2 -->
-        <div class="card card--glass p-5 border-surface">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-base font-bold m-0 text-white flex items-center gap-2">
-                    <i class="fa-solid fa-chart-area text-primary"></i>
-                    <span>Discussion & Post Activity Trends</span>
-                </h3>
-                <a href="#" class="text-xs text-primary hover:underline">Show All</a>
-            </div>
-            <div class="w-full h-48 rounded bg-primary-alpha flex items-center justify-center p-4 relative overflow-hidden">
-                <!-- Glowing Area Chart Mockup -->
-                <svg viewBox="0 0 500 150" class="w-full h-full text-primary" style="filter: drop-shadow(0 4px 10px rgba(235, 21, 54, 0.5));">
-                    <path fill="rgba(235, 21, 54, 0.25)" stroke="#eb1536" stroke-width="3" d="M0,120 Q100,20 200,90 T400,30 T500,70 L500,150 L0,150 Z"></path>
-                </svg>
+            <div class="w-12 h-12 rounded-xl bg-brand-600/15 text-brand-600 text-xl flex items-center justify-center">
+                <i class="fa-solid fa-flag"></i>
             </div>
         </div>
     </div>
 
-    <!-- Recent System Activity Table (Matching DarkPan Recent Sales Table) -->
-    <div class="card card--glass p-0 overflow-hidden border-surface">
-        <div class="p-5 flex justify-between items-center border-bottom border-surface">
-            <h3 class="text-base font-bold m-0 text-white flex items-center gap-2">
-                <i class="fa-solid fa-list-check text-primary"></i>
-                <span>Recent Activity & Audit Trail</span>
+    <!-- Analytics & CORONA Reference Grid (Current Balance Donut + Open Projects List) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left: Donut Circle Chart & Transfers Card (Matching CORONA screenshot) -->
+        <div class="bg-dark-surface border border-dark-border rounded-xl p-6 flex flex-col justify-between shadow-md">
+            <div>
+                <h3 class="text-base font-bold text-white m-0">Current Balance & Health</h3>
+                <p class="text-xs text-dark-muted m-0 mt-1">Resource allocation and active queue utilization</p>
+
+                <!-- Glowing Donut Arc -->
+                <div class="py-6 flex flex-col items-center justify-center relative">
+                    <div class="w-40 h-40 rounded-full border-8 border-dark-border border-t-brand-600 border-r-brand-600 flex flex-col items-center justify-center shadow-lg shadow-brand-600/20">
+                        <span class="text-2xl font-bold text-white">360$</span>
+                        <span class="text-[10px] text-dark-muted">Total Expense</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Transfer List -->
+            <div class="space-y-3 pt-4 border-t border-dark-border">
+                <div class="flex items-center justify-between p-3 bg-dark-bg/60 rounded-lg">
+                    <div>
+                        <p class="text-xs font-semibold text-white m-0">Transfer to Stripe</p>
+                        <p class="text-[10px] text-dark-muted m-0">Dec 25, 2026</p>
+                    </div>
+                    <span class="text-sm font-bold text-white">650$</span>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-dark-bg/60 rounded-lg">
+                    <div>
+                        <p class="text-xs font-semibold text-white m-0">Transfer to Paypal</p>
+                        <p class="text-[10px] text-dark-muted m-0">Dec 31, 2026</p>
+                    </div>
+                    <span class="text-sm font-bold text-white">530$</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Open Projects & Activity List (Matching CORONA screenshot) -->
+        <div class="lg:col-span-2 bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h3 class="text-base font-bold text-white m-0">Open Projects & Tasks</h3>
+                    <p class="text-xs text-dark-muted m-0 mt-1">Your real-time background status and task queues</p>
+                </div>
+                <a href="#" class="text-xs font-semibold text-brand-600 hover:text-brand-500 transition-colors">View History</a>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Task 1 -->
+                <div class="flex items-center justify-between p-4 bg-dark-bg/50 rounded-xl border border-dark-border hover:border-brand-600/40 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-sky-500/15 text-sky-400 text-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-file-code"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white m-0">New Document</h4>
+                            <p class="text-xs text-dark-muted m-0 mt-0.5">Broadcast web app mockup</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-dark-muted">15 minutes ago</span>
+                        <p class="text-xs font-medium text-slate-300 m-0 mt-0.5">30 tasks, 5 issues</p>
+                    </div>
+                </div>
+
+                <!-- Task 2 -->
+                <div class="flex items-center justify-between p-4 bg-dark-bg/50 rounded-xl border border-dark-border hover:border-brand-600/40 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-emerald-500/15 text-emerald-400 text-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white m-0">New Design</h4>
+                            <p class="text-xs text-dark-muted m-0 mt-0.5">Upload new theme design</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-dark-muted">1 hour ago</span>
+                        <p class="text-xs font-medium text-slate-300 m-0 mt-0.5">23 tasks, 5 issues</p>
+                    </div>
+                </div>
+
+                <!-- Task 3 -->
+                <div class="flex items-center justify-between p-4 bg-dark-bg/50 rounded-xl border border-dark-border hover:border-brand-600/40 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-cyan-500/15 text-cyan-400 text-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-clock"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white m-0">Project Meeting</h4>
+                            <p class="text-xs text-dark-muted m-0 mt-0.5">New project architecture discussion</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-dark-muted">35 minutes ago</span>
+                        <p class="text-xs font-medium text-slate-300 m-0 mt-0.5">15 tasks, 2 issues</p>
+                    </div>
+                </div>
+
+                <!-- Task 4 -->
+                <div class="flex items-center justify-between p-4 bg-dark-bg/50 rounded-xl border border-dark-border hover:border-brand-600/40 transition-all">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 rounded-lg bg-amber-500/15 text-amber-400 text-lg flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-envelope-open-text"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-semibold text-white m-0">Broadcast Mail</h4>
+                            <p class="text-xs text-dark-muted m-0 mt-0.5">Sent release details to team</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs text-dark-muted">55 minutes ago</span>
+                        <p class="text-xs font-medium text-slate-300 m-0 mt-0.5">35 tasks, 7 issues</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity Table (Matching DarkPan & CORONA reference table) -->
+    <div class="bg-dark-surface border border-dark-border rounded-xl overflow-hidden shadow-md">
+        <div class="px-6 py-4 border-b border-dark-border flex items-center justify-between">
+            <h3 class="text-base font-bold text-white m-0 flex items-center gap-2">
+                <i class="fa-solid fa-receipt text-brand-600"></i>
+                <span>Recent System Activity & Invoices</span>
             </h3>
-            <a href="<?= url('/admin/system') ?>" class="text-xs text-primary hover:underline">View Full Log</a>
+            <a href="#" class="text-xs font-semibold text-brand-600 hover:text-brand-500 transition-colors">Show All</a>
         </div>
-        <table class="table w-full text-sm">
-            <thead>
-                <tr class="bg-surface text-muted text-xs uppercase tracking-wider">
-                    <th class="p-3 text-left">Date</th>
-                    <th class="p-3 text-left">Event / Activity</th>
-                    <th class="p-3 text-left">User</th>
-                    <th class="p-3 text-left">Status</th>
-                    <th class="p-3 text-right">Action</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr class="border-bottom border-surface hover:bg-surface-hover">
-                    <td class="p-3 font-mono text-xs text-muted">2026-08-24 21:00</td>
-                    <td class="p-3 text-white font-medium">New Thread Created: "DDD Architecture in PHP 8.3"</td>
-                    <td class="p-3">Jhon Doe</td>
-                    <td class="p-3"><span class="badge badge--success text-xs">Published</span></td>
-                    <td class="p-3 text-right"><a href="#" class="btn btn-primary btn-xs">Detail</a></td>
-                </tr>
-                <tr class="border-bottom border-surface hover:bg-surface-hover">
-                    <td class="p-3 font-mono text-xs text-muted">2026-08-24 20:45</td>
-                    <td class="p-3 text-white font-medium">Category Created: "PHP Architecture"</td>
-                    <td class="p-3">Admin User</td>
-                    <td class="p-3"><span class="badge badge--success text-xs">Completed</span></td>
-                    <td class="p-3 text-right"><a href="#" class="btn btn-primary btn-xs">Detail</a></td>
-                </tr>
-                <tr class="border-bottom border-surface hover:bg-surface-hover">
-                    <td class="p-3 font-mono text-xs text-muted">2026-08-24 19:30</td>
-                    <td class="p-3 text-white font-medium">System Backup Generated</td>
-                    <td class="p-3">System Job</td>
-                    <td class="p-3"><span class="badge badge--info text-xs">Archived</span></td>
-                    <td class="p-3 text-right"><a href="#" class="btn btn-primary btn-xs">Detail</a></td>
-                </tr>
-                <tr class="border-bottom border-surface hover:bg-surface-hover">
-                    <td class="p-3 font-mono text-xs text-muted">2026-08-24 18:15</td>
-                    <td class="p-3 text-white font-medium">Content Report Submitted #1042</td>
-                    <td class="p-3">Moderator</td>
-                    <td class="p-3"><span class="badge badge--warning text-xs">Pending</span></td>
-                    <td class="p-3 text-right"><a href="#" class="btn btn-primary btn-xs">Detail</a></td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead class="bg-dark-bg/80 text-dark-muted uppercase tracking-wider font-semibold border-b border-dark-border">
+                    <tr>
+                        <th class="px-6 py-3">Date</th>
+                        <th class="px-6 py-3">Invoice</th>
+                        <th class="px-6 py-3">User</th>
+                        <th class="px-6 py-3">Amount</th>
+                        <th class="px-6 py-3">Status</th>
+                        <th class="px-6 py-3 text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-dark-border">
+                    <tr class="hover:bg-dark-hover/50 transition-colors">
+                        <td class="px-6 py-4 text-dark-muted font-mono">01 Jan 2026</td>
+                        <td class="px-6 py-4 font-semibold text-white">INV-0123</td>
+                        <td class="px-6 py-4 text-slate-300">Jhon Doe</td>
+                        <td class="px-6 py-4 font-bold text-white">$123</td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400">Paid</span></td>
+                        <td class="px-6 py-4 text-right">
+                            <a href="#" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-3.5 py-1.5 rounded-lg shadow-md shadow-brand-600/30 transition-all inline-block">Detail</a>
+                        </td>
+                    </tr>
+                    <tr class="hover:bg-dark-hover/50 transition-colors">
+                        <td class="px-6 py-4 text-dark-muted font-mono">01 Jan 2026</td>
+                        <td class="px-6 py-4 font-semibold text-white">INV-0124</td>
+                        <td class="px-6 py-4 text-slate-300">Stella Johnson</td>
+                        <td class="px-6 py-4 font-bold text-white">$450</td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400">Paid</span></td>
+                        <td class="px-6 py-4 text-right">
+                            <a href="#" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-3.5 py-1.5 rounded-lg shadow-md shadow-brand-600/30 transition-all inline-block">Detail</a>
+                        </td>
+                    </tr>
+                    <tr class="hover:bg-dark-hover/50 transition-colors">
+                        <td class="px-6 py-4 text-dark-muted font-mono">01 Jan 2026</td>
+                        <td class="px-6 py-4 font-semibold text-white">INV-0125</td>
+                        <td class="px-6 py-4 text-slate-300">Admin User</td>
+                        <td class="px-6 py-4 font-bold text-white">$890</td>
+                        <td class="px-6 py-4"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400">Pending</span></td>
+                        <td class="px-6 py-4 text-right">
+                            <a href="#" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-3.5 py-1.5 rounded-lg shadow-md shadow-brand-600/30 transition-all inline-block">Detail</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>

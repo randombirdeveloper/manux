@@ -6,7 +6,7 @@ $siteKeywords = (string)$settingsMgr->getSetting('site_keywords', 'forum, php, e
 $siteAuthor = (string)$settingsMgr->getSetting('site_author', 'Forum Admin');
 ?>
 <!DOCTYPE html>
-<html lang="<?= htmlspecialchars($locale ?? 'en') ?>" data-theme="<?= htmlspecialchars($themeMode ?? 'dark') ?>">
+<html lang="<?= htmlspecialchars($locale ?? 'en') ?>" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,419 +23,179 @@ $siteAuthor = (string)$settingsMgr->getSetting('site_author', 'Forum Admin');
     <!-- FontAwesome 6 Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
-    <link rel="stylesheet" href="<?= htmlspecialchars(asset('assets/css/ui-framework.css')) ?>">
-
-    <style>
-        :root {
-            --admin-bg: #0b0c10;
-            --admin-surface: #141622;
-            --admin-surface-hover: #1e2130;
-            --admin-border: #222638;
-            --admin-primary: #eb1536;
-            --admin-primary-hover: #c40e2b;
-            --admin-text-main: #f8fafc;
-            --admin-text-muted: #94a3b8;
-            --font-outfit: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    <!-- Tailwind CSS Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              outfit: ['Outfit', 'sans-serif'],
+            },
+            colors: {
+              brand: {
+                DEFAULT: '#eb1536',
+                hover: '#be123c',
+                50: '#fff1f2',
+                100: '#ffe4e6',
+                500: '#f43f5e',
+                600: '#eb1536',
+                700: '#be123c',
+                800: '#9f1239',
+                900: '#881337',
+              },
+              dark: {
+                bg: '#090a0f',
+                surface: '#12141d',
+                elevated: '#1a1d29',
+                border: '#232738',
+                hover: '#1e2130',
+                text: '#f8fafc',
+                muted: '#94a3b8',
+              }
+            }
+          }
         }
-
-        body {
-            background-color: var(--admin-bg);
-            color: var(--admin-text-main);
-            font-family: var(--font-outfit);
-            margin: 0;
-            padding: 0;
-        }
-
-        .admin-wrapper {
-            display: flex;
-            min-height: 100vh;
-            background-color: var(--admin-bg);
-        }
-
-        /* Sidebar Styling (Classic DarkPan Style) */
-        .sidebar {
-            width: 16.5rem;
-            background-color: var(--admin-surface);
-            border-right: 1px solid var(--admin-border);
-            transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex;
-            flex-direction: column;
-            z-index: 100;
-        }
-
-        .sidebar.collapsed {
-            width: 4.5rem;
-        }
-
-        .sidebar-header {
-            padding: 1.25rem 1.25rem;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid var(--admin-border);
-            background-color: rgba(0, 0, 0, 0.2);
-        }
-
-        .sidebar-brand {
-            font-weight: 700;
-            color: var(--admin-primary);
-            font-size: 1.25rem;
-            display: flex;
-            align-items: center;
-            gap: 0.625rem;
-            text-decoration: none;
-            white-space: nowrap;
-        }
-
-        .sidebar-user-profile {
-            padding: 1.25rem;
-            display: flex;
-            align-items: center;
-            gap: 0.875rem;
-            border-bottom: 1px solid var(--admin-border);
-            background-color: rgba(255, 255, 255, 0.02);
-        }
-
-        .sidebar.collapsed .sidebar-user-profile {
-            display: none;
-        }
-
-        .profile-avatar {
-            width: 2.75rem;
-            height: 2.75rem;
-            border-radius: 50%;
-            border: 2px solid var(--admin-primary);
-            position: relative;
-            background: linear-gradient(135deg, #eb1536, #881337);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            color: #ffffff;
-        }
-
-        .status-online {
-            position: absolute;
-            bottom: 2px;
-            right: 2px;
-            width: 0.625rem;
-            height: 0.625rem;
-            background-color: #10b981;
-            border: 2px solid var(--admin-surface);
-            border-radius: 50%;
-        }
-
-        .user-info .user-name {
-            font-size: 0.9375rem;
-            font-weight: 600;
-            color: #ffffff;
-            margin: 0;
-            line-height: 1.2;
-        }
-
-        .user-info .user-role {
-            font-size: 0.75rem;
-            color: var(--admin-text-muted);
-            margin: 0;
-        }
-
-        .sidebar-nav {
-            padding: 1rem 0.75rem;
-            flex: 1;
-            overflow-y: auto;
-            display: flex;
-            flex-direction: column;
-            gap: 0.375rem;
-        }
-
-        .sidebar-group-title {
-            font-size: 0.6875rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: #64748b;
-            padding: 0.875rem 0.875rem 0.375rem 0.875rem;
-            font-weight: 700;
-        }
-
-        .sidebar.collapsed .sidebar-group-title {
-            display: none;
-        }
-
-        .sidebar-item {
-            display: flex;
-            align-items: center;
-            gap: 0.875rem;
-            padding: 0.75rem 1rem;
-            border-radius: 9999px; /* Curved Pill Shape matching reference */
-            color: var(--admin-text-muted);
-            font-size: 0.9375rem;
-            font-weight: 500;
-            transition: all 0.2s ease;
-            white-space: nowrap;
-            text-decoration: none;
-        }
-
-        .sidebar-item:hover {
-            background-color: var(--admin-surface-hover);
-            color: #ffffff;
-            text-decoration: none;
-            transform: translateX(4px);
-        }
-
-        .sidebar-item.active {
-            background-color: var(--admin-primary);
-            color: #ffffff;
-            font-weight: 600;
-            box-shadow: 0 4px 15px rgba(235, 21, 54, 0.4);
-        }
-
-        .sidebar-item i {
-            width: 1.25rem;
-            font-size: 1.1rem;
-            text-align: center;
-            flex-shrink: 0;
-        }
-
-        .sidebar.collapsed .brand-text,
-        .sidebar.collapsed .sidebar-item span:not(.sidebar-icon) {
-            display: none;
-        }
-
-        /* Header Bar Styling */
-        .header {
-            height: 4.25rem;
-            background-color: var(--admin-surface);
-            border-bottom: 1px solid var(--admin-border);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 1.75rem;
-            position: sticky;
-            top: 0;
-            z-index: 90;
-        }
-
-        .header-search {
-            position: relative;
-            width: 18rem;
-        }
-
-        .header-search input {
-            width: 100%;
-            background-color: var(--admin-bg);
-            border: 1px solid var(--admin-border);
-            border-radius: 9999px;
-            padding: 0.5rem 1rem 0.5rem 2.5rem;
-            color: #ffffff;
-            font-size: 0.875rem;
-            outline: none;
-            transition: border-color 0.2s ease;
-        }
-
-        .header-search input:focus {
-            border-color: var(--admin-primary);
-        }
-
-        .header-search i {
-            position: absolute;
-            left: 0.875rem;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--admin-text-muted);
-            font-size: 0.875rem;
-        }
-
-        .main-content {
-            flex: 1;
-            padding: 1.75rem;
-            background-color: var(--admin-bg);
-        }
-
-        .btn-primary, .btn--primary {
-            background-color: var(--admin-primary) !important;
-            border-color: var(--admin-primary) !important;
-            color: #ffffff !important;
-            border-radius: 9999px !important;
-            font-family: var(--font-outfit) !important;
-            font-weight: 600 !important;
-        }
-
-        .btn-primary:hover, .btn--primary:hover {
-            background-color: var(--admin-primary-hover) !important;
-            box-shadow: 0 4px 15px rgba(235, 21, 54, 0.35) !important;
-        }
-
-        .swatch-btn {
-            width: 2rem;
-            height: 2rem;
-            border-radius: 50%;
-            border: 2px solid var(--admin-border);
-            cursor: pointer;
-            transition: transform 0.15s ease;
-        }
-        .swatch-btn:hover { transform: scale(1.1); }
-    </style>
+      }
+    </script>
 </head>
-<body>
-    <div class="admin-wrapper">
-        <!-- Classic Sidebar -->
-        <aside class="sidebar" id="sidebar">
-            <div class="sidebar-header">
-                <a href="<?= url('/admin') ?>" class="sidebar-brand">
-                    <i class="fa-solid fa-shield-halved text-xl"></i>
+<body class="bg-dark-bg text-dark-text font-outfit antialiased">
+    <div class="flex min-h-screen bg-dark-bg">
+        <!-- Sidebar (Classic DarkPan / HelpDesk Style) -->
+        <aside id="sidebar" class="w-64 bg-dark-surface border-r border-dark-border transition-all duration-300 flex flex-col z-50">
+            <!-- Brand Header -->
+            <div class="px-5 py-4 flex items-center justify-between border-b border-dark-border bg-black/20">
+                <a href="<?= url('/admin') ?>" class="flex items-center gap-3 text-brand-600 font-bold text-xl no-underline tracking-wide">
+                    <i class="fa-solid fa-shield-halved text-2xl"></i>
                     <span class="brand-text">DarkPan</span>
                 </a>
-                <button type="button" id="sidebar-toggle" class="btn btn-ghost btn-sm text-muted">
+                <button type="button" id="sidebar-toggle" class="text-dark-muted hover:text-white p-1 text-lg">
                     <i class="fa-solid fa-bars"></i>
                 </button>
             </div>
 
-            <!-- Profile Info Widget in Sidebar -->
-            <div class="sidebar-user-profile">
-                <div class="profile-avatar">
+            <!-- User Profile Card in Sidebar (Matching DarkPan & CORONA reference) -->
+            <div class="px-5 py-4 border-b border-dark-border flex items-center gap-3 bg-white/[0.02]">
+                <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-brand-700 to-brand-500 border-2 border-brand-600 text-white font-bold flex items-center justify-center relative flex-shrink-0 shadow-lg shadow-brand-600/30">
                     SA
-                    <div class="status-online"></div>
+                    <span class="w-3 h-3 bg-emerald-500 border-2 border-dark-surface rounded-full absolute bottom-0 right-0"></span>
                 </div>
-                <div class="user-info">
-                    <p class="user-name">Admin User</p>
-                    <p class="user-role">Super Admin</p>
+                <div class="overflow-hidden">
+                    <h4 class="text-sm font-semibold text-white m-0 truncate">Admin User</h4>
+                    <p class="text-xs text-dark-muted m-0 truncate">Super Admin</p>
                 </div>
             </div>
 
-            <nav class="sidebar-nav">
-                <div class="sidebar-group-title"><?= __('admin.nav.general') ?></div>
-                <a href="<?= url('/admin') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'dashboard' ? 'active' : '' ?>">
-                    <i class="fa-solid fa-chart-line"></i>
+            <!-- Sidebar Navigation Menu -->
+            <nav class="flex-1 px-3 py-4 overflow-y-auto space-y-1">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-4 py-2"><?= __('admin.nav.general') ?></div>
+                <a href="<?= url('/admin') ?>" class="flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all <?= ($activeRoute ?? '') === 'dashboard' ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30' : 'text-dark-muted hover:bg-dark-hover hover:text-white' ?>">
+                    <i class="fa-solid fa-chart-line w-5 text-center text-base"></i>
                     <span><?= __('admin.nav.dashboard') ?></span>
                 </a>
-                <a href="<?= url('/admin/ui-showcase') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'ui_showcase' ? 'active' : '' ?>">
-                    <i class="fa-solid fa-palette"></i>
+                <a href="<?= url('/admin/ui-showcase') ?>" class="flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all <?= ($activeRoute ?? '') === 'ui_showcase' ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30' : 'text-dark-muted hover:bg-dark-hover hover:text-white' ?>">
+                    <i class="fa-solid fa-palette w-5 text-center text-base"></i>
                     <span><?= __('admin.nav.ui_showcase') ?></span>
                 </a>
 
-                <div class="sidebar-group-title"><?= __('admin.nav.content') ?></div>
-                <a href="<?= url('/admin/categories') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'categories' ? 'active' : '' ?>">
-                    <i class="fa-solid fa-folder-tree"></i>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-4 py-2 mt-4"><?= __('admin.nav.content') ?></div>
+                <a href="<?= url('/admin/categories') ?>" class="flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all <?= ($activeRoute ?? '') === 'categories' ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30' : 'text-dark-muted hover:bg-dark-hover hover:text-white' ?>">
+                    <i class="fa-solid fa-folder-tree w-5 text-center text-base"></i>
                     <span><?= __('admin.nav.categories') ?></span>
                 </a>
-                <a href="<?= url('/admin/topics') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'topics' ? 'active' : '' ?>">
-                    <i class="fa-solid fa-comments"></i>
+                <a href="<?= url('/admin/topics') ?>" class="flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all <?= ($activeRoute ?? '') === 'topics' ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30' : 'text-dark-muted hover:bg-dark-hover hover:text-white' ?>">
+                    <i class="fa-solid fa-comments w-5 text-center text-base"></i>
                     <span><?= __('admin.nav.topics') ?></span>
                 </a>
 
-                <div class="sidebar-group-title"><?= __('admin.nav.members') ?></div>
-                <a href="<?= url('/admin/members') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'members' ? 'active' : '' ?>">
-                    <i class="fa-solid fa-users"></i>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-4 py-2 mt-4"><?= __('admin.nav.members') ?></div>
+                <a href="<?= url('/admin/members') ?>" class="flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all <?= ($activeRoute ?? '') === 'members' ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30' : 'text-dark-muted hover:bg-dark-hover hover:text-white' ?>">
+                    <i class="fa-solid fa-users w-5 text-center text-base"></i>
                     <span><?= __('admin.nav.members_list') ?></span>
                 </a>
-                <a href="<?= url('/admin/roles') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'roles' ? 'active' : '' ?>">
-                    <i class="fa-solid fa-user-shield"></i>
+                <a href="<?= url('/admin/roles') ?>" class="flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all <?= ($activeRoute ?? '') === 'roles' ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30' : 'text-dark-muted hover:bg-dark-hover hover:text-white' ?>">
+                    <i class="fa-solid fa-user-shield w-5 text-center text-base"></i>
                     <span><?= __('admin.nav.roles') ?></span>
                 </a>
 
-                <div class="sidebar-group-title"><?= __('admin.nav.appearance') ?></div>
-                <a href="<?= url('/admin/themes') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'themes' ? 'active' : '' ?>">
-                    <i class="fa-solid fa-masks-theater"></i>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-4 py-2 mt-4"><?= __('admin.nav.appearance') ?></div>
+                <a href="<?= url('/admin/themes') ?>" class="flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all <?= ($activeRoute ?? '') === 'themes' ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30' : 'text-dark-muted hover:bg-dark-hover hover:text-white' ?>">
+                    <i class="fa-solid fa-masks-theater w-5 text-center text-base"></i>
                     <span><?= __('admin.nav.themes') ?></span>
                 </a>
-                <a href="<?= url('/admin/plugins') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'plugins' ? 'active' : '' ?>">
-                    <i class="fa-solid fa-puzzle-piece"></i>
+                <a href="<?= url('/admin/plugins') ?>" class="flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all <?= ($activeRoute ?? '') === 'plugins' ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30' : 'text-dark-muted hover:bg-dark-hover hover:text-white' ?>">
+                    <i class="fa-solid fa-puzzle-piece w-5 text-center text-base"></i>
                     <span><?= __('admin.nav.plugins') ?></span>
                 </a>
 
-                <div class="sidebar-group-title"><?= __('admin.nav.system') ?></div>
-                <a href="<?= url('/admin/languages') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'languages' ? 'active' : '' ?>">
-                    <i class="fa-solid fa-language"></i>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 px-4 py-2 mt-4"><?= __('admin.nav.system') ?></div>
+                <a href="<?= url('/admin/languages') ?>" class="flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all <?= ($activeRoute ?? '') === 'languages' ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30' : 'text-dark-muted hover:bg-dark-hover hover:text-white' ?>">
+                    <i class="fa-solid fa-language w-5 text-center text-base"></i>
                     <span><?= __('admin.nav.languages') ?></span>
                 </a>
-                <a href="<?= url('/admin/contact') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'contact' ? 'active' : '' ?>">
-                    <i class="fa-solid fa-headset"></i>
+                <a href="<?= url('/admin/contact') ?>" class="flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all <?= ($activeRoute ?? '') === 'contact' ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30' : 'text-dark-muted hover:bg-dark-hover hover:text-white' ?>">
+                    <i class="fa-solid fa-headset w-5 text-center text-base"></i>
                     <span><?= __('admin.nav.contact') ?></span>
                 </a>
-                <a href="<?= url('/admin/social') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'social' ? 'active' : '' ?>">
-                    <i class="fa-solid fa-share-nodes"></i>
+                <a href="<?= url('/admin/social') ?>" class="flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all <?= ($activeRoute ?? '') === 'social' ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30' : 'text-dark-muted hover:bg-dark-hover hover:text-white' ?>">
+                    <i class="fa-solid fa-share-nodes w-5 text-center text-base"></i>
                     <span><?= __('admin.nav.social') ?></span>
                 </a>
-                <a href="<?= url('/admin/private-messages') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'private_messages' ? 'active' : '' ?>">
-                    <i class="fa-solid fa-paper-plane"></i>
+                <a href="<?= url('/admin/private-messages') ?>" class="flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all <?= ($activeRoute ?? '') === 'private_messages' ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30' : 'text-dark-muted hover:bg-dark-hover hover:text-white' ?>">
+                    <i class="fa-solid fa-paper-plane w-5 text-center text-base"></i>
                     <span><?= __('admin.nav.private_messages') ?></span>
                 </a>
-                <a href="<?= url('/admin/settings') ?>" class="sidebar-item <?= ($activeRoute ?? '') === 'settings' ? 'active' : '' ?>">
-                    <i class="fa-solid fa-sliders"></i>
+                <a href="<?= url('/admin/settings') ?>" class="flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all <?= ($activeRoute ?? '') === 'settings' ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30' : 'text-dark-muted hover:bg-dark-hover hover:text-white' ?>">
+                    <i class="fa-solid fa-sliders w-5 text-center text-base"></i>
                     <span><?= __('admin.nav.settings') ?></span>
                 </a>
             </nav>
         </aside>
 
-        <div class="flex-1 flex flex-col min-h-screen">
-            <!-- Top Header -->
-            <header class="header">
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+            <!-- Top Navigation Header -->
+            <header class="h-16 bg-dark-surface border-b border-dark-border px-6 flex items-center justify-between sticky top-0 z-40">
                 <div class="flex items-center gap-4">
-                    <div class="header-search hidden md:block">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" placeholder="Search system...">
+                    <div class="relative hidden md:block w-72">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-sm"></i>
+                        <input type="text" placeholder="Search Here.." class="w-full bg-dark-bg border border-dark-border rounded-full py-1.5 pl-10 pr-4 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all">
                     </div>
                 </div>
+
                 <div class="flex items-center gap-4">
-                    <button type="button" class="btn btn-ghost btn-sm text-muted relative" title="Messages">
+                    <button type="button" class="relative text-dark-muted hover:text-white p-2 rounded-lg hover:bg-dark-elevated transition-all">
                         <i class="fa-solid fa-envelope text-lg"></i>
-                        <span class="badge badge--danger text-xs absolute -top-1 -right-1 px-1">3</span>
+                        <span class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1">3</span>
                     </button>
-                    <button type="button" class="btn btn-ghost btn-sm text-muted relative" title="Notifications">
+
+                    <button type="button" class="relative text-dark-muted hover:text-white p-2 rounded-lg hover:bg-dark-elevated transition-all">
                         <i class="fa-solid fa-bell text-lg"></i>
-                        <span class="badge badge--danger text-xs absolute -top-1 -right-1 px-1">5</span>
+                        <span class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1">5</span>
                     </button>
 
-                    <button type="button" id="theme-widget-trigger" class="btn btn-ghost btn-sm text-muted" title="Theme Settings">
-                        <i class="fa-solid fa-sliders text-lg"></i>
-                    </button>
-
-                    <div class="flex items-center gap-2 pl-3 border-l border-surface">
-                        <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-xs font-bold text-white">SA</div>
-                        <span class="text-sm font-medium text-main">Admin User <i class="fa-solid fa-chevron-down text-xs text-muted ml-1"></i></span>
+                    <div class="flex items-center gap-3 pl-4 border-l border-dark-border">
+                        <div class="w-9 h-9 rounded-full bg-brand-600 flex items-center justify-center text-xs font-bold text-white shadow-md">
+                            SA
+                        </div>
+                        <span class="text-sm font-semibold text-white flex items-center gap-1">
+                            Admin User
+                            <i class="fa-solid fa-chevron-down text-xs text-dark-muted ml-1"></i>
+                        </span>
                     </div>
                 </div>
             </header>
 
-            <main class="main-content">
+            <!-- Main Page View Container -->
+            <main class="flex-1 p-6 bg-dark-bg">
                 <?= $content ?>
             </main>
 
-            <footer class="p-4 text-center text-xs text-muted border-t border-surface">
-                <p class="m-0">&copy; <?= date('Y') ?> Enterprise Forum Framework — Classic DarkPan Admin Panel v2.5</p>
+            <!-- Footer -->
+            <footer class="p-4 text-center text-xs text-dark-muted border-t border-dark-border bg-dark-surface">
+                <p class="m-0">&copy; <?= date('Y') ?> Enterprise Forum Framework — Classic Tailwind DarkPan Admin</p>
             </footer>
-        </div>
-    </div>
-
-    <!-- Theme Settings Modal -->
-    <div id="theme-widget-modal" class="modal-backdrop hidden">
-        <div class="modal card card--glass p-6">
-            <div class="flex justify-between items-center mb-4">
-                <h3 class="text-lg font-bold m-0"><?= __('admin.theme_widget.title') ?></h3>
-                <button type="button" id="theme-modal-close" class="btn btn-ghost btn-sm">✕</button>
-            </div>
-            <div class="flex flex-col gap-4">
-                <div>
-                    <label class="form-label mb-2 text-sm text-muted">Mode Theme</label>
-                    <div class="flex gap-3">
-                        <button type="button" id="toggle-dark" class="btn btn-secondary btn-sm">🌙 <?= __('admin.theme_widget.dark_mode') ?></button>
-                        <button type="button" id="toggle-light" class="btn btn-secondary btn-sm">☀️ <?= __('admin.theme_widget.light_mode') ?></button>
-                    </div>
-                </div>
-                <div>
-                    <label class="form-label mb-2 text-sm text-muted">Primary Accent Colors</label>
-                    <div class="flex gap-3">
-                        <button type="button" class="swatch-btn" style="background-color: #eb1536;" data-color="#eb1536" title="Crimson Red"></button>
-                        <button type="button" class="swatch-btn" style="background-color: #2563eb;" data-color="#2563eb" title="Cyber Blue"></button>
-                        <button type="button" class="swatch-btn" style="background-color: #10b981;" data-color="#10b981" title="Emerald Green"></button>
-                        <button type="button" class="swatch-btn" style="background-color: #f59e0b;" data-color="#f59e0b" title="Amber Gold"></button>
-                    </div>
-                </div>
-            </div>
-            <div class="flex justify-end gap-2 mt-6">
-                <button type="button" id="btn-session-theme" class="btn btn-ghost btn-sm"><?= __('admin.theme_widget.session_only') ?></button>
-                <button type="button" id="btn-save-theme" class="btn btn-primary btn-sm"><?= __('admin.theme_widget.save_db') ?></button>
-            </div>
         </div>
     </div>
 
@@ -443,37 +203,12 @@ $siteAuthor = (string)$settingsMgr->getSetting('site_author', 'Forum Admin');
         document.addEventListener('DOMContentLoaded', () => {
             const sidebar = document.getElementById('sidebar');
             const sidebarToggle = document.getElementById('sidebar-toggle');
-            if (sidebarToggle) {
-                sidebarToggle.addEventListener('click', () => sidebar.classList.toggle('collapsed'));
-            }
-
-            const modal = document.getElementById('theme-widget-modal');
-            const trigger = document.getElementById('theme-widget-trigger');
-            const closeBtn = document.getElementById('theme-modal-close');
-
-            if (trigger) trigger.addEventListener('click', () => modal.classList.remove('hidden'));
-            if (closeBtn) closeBtn.addEventListener('click', () => modal.classList.add('hidden'));
-
-            document.getElementById('toggle-dark')?.addEventListener('click', () => document.documentElement.setAttribute('data-theme', 'dark'));
-            document.getElementById('toggle-light')?.addEventListener('click', () => document.documentElement.setAttribute('data-theme', 'light'));
-
-            document.querySelectorAll('.swatch-btn').forEach(btn => {
-                btn.addEventListener('click', () => {
-                    const color = btn.getAttribute('data-color');
-                    document.documentElement.style.setProperty('--admin-primary', color);
-                    document.documentElement.style.setProperty('--color-primary', color);
+            if (sidebarToggle && sidebar) {
+                sidebarToggle.addEventListener('click', () => {
+                    sidebar.classList.toggle('w-64');
+                    sidebar.classList.toggle('w-20');
                 });
-            });
-
-            document.getElementById('btn-session-theme')?.addEventListener('click', () => {
-                sessionStorage.setItem('theme_mode', document.documentElement.getAttribute('data-theme'));
-                modal.classList.add('hidden');
-            });
-
-            document.getElementById('btn-save-theme')?.addEventListener('click', () => {
-                localStorage.setItem('theme_mode', document.documentElement.getAttribute('data-theme'));
-                modal.classList.add('hidden');
-            });
+            }
         });
     </script>
 </body>
