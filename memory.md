@@ -10,15 +10,12 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 ---
 
 ## ✅ Tamamlanan Özellikler ve Modüller
-- **Kapsamlı Bug ve Güvenlik Denetimi & Düzeltmeler (2026-08-24)**:
-  - **Redlock Fatal Error & State Fix**: `$memoryLocks` değişken adı hatası düzeltildi ve sınıf seviyesinde paylaşımlı statik kilitleme sağlandı.
-  - **Güvenli Serialization**: Tüm `unserialize()` çağrıları `allowed_classes` parametresi ile PHP Object Injection (RCE) saldırılarına karşı korumaya alındı.
-  - **JWT & OAuth Güvenliği**: JwtManager içerisindeki hardcoded secret kaldırıldı ve `APP_JWT_SECRET` konfigürasyonuna bağlandı. OAuth provider credential'ları dinamikleştirildi.
-  - **CORS & Güvenlik Header'ları**: Wildcard `*` kaldırılıp konfigürasyondan okunarak origin eşleştirmesi yapıldı.
-  - **Kalıcı Şifre Sıfırlama**: In-memory password reset token'ları `027_create_password_resets_table.php` migrasyonu ile veritabanına taşındı.
-  - **Temiz Mimari & Sorumluluk İzolasyonu**: CQRS `CommandBus` üzerindeki `$_SERVER['REMOTE_ADDR']` bağımlılığı temizlendi. `HealthController` mock sonuçlar yerine gerçek veritabanı ve arama bağlantılarını doğrulayacak şekilde güncellendi. `ThreadPolicy` sihirli sayıları `Role` sabitlerine taşındı.
-  - **Sıfır Yorum Satırı Standartı**: `app/` altındaki tüm 307 PHP dosyasındaki 104 adet yorum satırı (`//`, `/* */`) tamamen temizlendi.
-  - **Tam i18n Uyumluğu**: CLI komut çıktıları ve hata mesajları İngilizce (`en`), Türkçe (`tr`) ve Almanca (`de`) çeviri sözlüklerine taşındı.
+- **Kapsamlı Proje Taraması, Performans ve Mimari İyileştirmeler (2026-08-24 - Phase 1-5)**:
+  - **Thread::$content Warning & Chunking Fix**: `AdminSearchController` üzerindeki tanımsız `$t->content` runtime uyarısı düzeltildi. `EntityManager`'a bellek dostu `chunk()` metodu eklenerek OOM riski engellendi.
+  - **E-Posta Sürücü Mimari İzolasyonu (Sendmail Shell Error Fix)**: `MailChannel` katmanı `MailerInterface` ve `LogMailer` sürücüsüyle soyutlandı; MTA bulunmayan ortamlarda fırlatılan `sh: /usr/sbin/sendmail: not found` kabuk uyarısı tamamen giderildi.
+  - **%100 Çoklu Dil (i18n) Uyumu & Sıfır Hardcoded Metin**: `ThreadApiController`, `ThreadController`, `AuthController` ve CLI sınıflarındaki ham metinler `lang/en/`, `lang/tr/` ve `lang/de/` çeviri anahtarlarına bağlandı.
+  - **CLI Komut Standartlaştırması & Palette Entegrasyonu**: `ExportLayoutCommand`, `ImportLayoutCommand`, `CompileThemeCssCommand` ve `GenerateApiDocsCommand` sınıfları `CommandInterface` ile standartlaştırılıp `Console/Kernel` komut paletine kaydedildi.
+  - **Veritabanı Performans İndeksleri**: `028_add_performance_indexes.php` migrasyonu ile `threads`, `posts`, `outbox_messages` ve `notifications` tablolarına bileşik indeksler tanımlandı.
 - **Etki Alanı (Domain) ve Katmanlı Mimarı**: `RepositoryInterface`, entity sınıfları (`Thread`, `Post`, `User`, `Category`, `Tag`, `Badge`, `Vote`, `Bookmark`, `ThreadSubscription`, `ConversationMessage` vb.) ve Value Object'ler (`Email`, `Slug`).
 - **Global Error Handler & Domain Exception Architecture**:
   - `GlobalErrorHandler`: Yakalanmamış PHP hata/uyarıları, exception'ları ve `register_shutdown_function` ile fatal error'ları yakalayan merkezi yönetici.
@@ -79,4 +76,5 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 
 ## 📅 Son Güncelleme
 - **Tarih**: 2026-08-24
-- **Not**: Kapsamlı bug taraması ve düzeltmeleri tamamlandı. 3 CRITICAL runtime bug, 5 CRITICAL güvenlik açığı, 8 HIGH mimari ihlal giderildi. 104 yorum satırı temizlendi ve tüm CLI mesajları i18n'e taşındı. Test süiti 246/246 geçiyor.
+- **Not**: Kapsamlı proje taraması, bug düzeltmeleri, bellek chunking optimizasyonu, mail driver soyutlaması, i18n çevirileri, CLI palet senkronizasyonu ve veritabanı performans indeks migrasyonu tamamlandı. 246/246 test %100 başarıyla geçiyor.
+
