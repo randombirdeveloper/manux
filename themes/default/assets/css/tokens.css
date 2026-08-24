@@ -1,28 +1,30 @@
 /* Design Tokens - Forum Framework Theme System */
 
 :root {
-  /* Color Palette - Dark Default Theme (HSL Tailored) */
-  --color-bg: #090d16;
-  --color-bg-alt: #0f172a;
-  --color-surface: #1e293b;
-  --color-surface-hover: #334155;
-  --color-surface-border: #334155;
-  --color-border: #1e293b;
-  --color-border-hover: #475569;
+  /* Color Palette - Premium Obsidian Dark Mode with Crimson Red Accent */
+  --color-bg: #0b0c10;
+  --color-bg-alt: #12141c;
+  --color-surface: #181a24;
+  --color-surface-hover: #222533;
+  --color-surface-border: #292d3e;
+  --color-border: #232736;
+  --color-border-hover: #343a4e;
 
   --color-text-main: #f8fafc;
   --color-text-muted: #94a3b8;
   --color-text-dim: #64748b;
-  --color-text-inverse: #0f172a;
+  --color-text-inverse: #0b0c10;
 
-  --color-primary: #0284c7;
-  --color-primary-hover: #0369a1;
-  --color-primary-light: #38bdf8;
-  --color-primary-alpha: rgba(2, 132, 199, 0.15);
+  /* Primary Color: Rich Crimson Red */
+  --color-primary: #e11d48;
+  --color-primary-hover: #be123c;
+  --color-primary-light: #fb7185;
+  --color-primary-alpha: rgba(225, 29, 72, 0.18);
+  --color-on-primary: #ffffff;
 
-  --color-secondary: #6366f1;
-  --color-secondary-hover: #4f46e5;
-  --color-secondary-light: #818cf8;
+  --color-secondary: #881337;
+  --color-secondary-hover: #9f1239;
+  --color-secondary-light: #fda4af;
 
   --color-accent: #f59e0b;
   --color-accent-hover: #d97706;
@@ -72,11 +74,11 @@
   --radius-xl: 1rem;
   --radius-full: 9999px;
 
-  /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.25);
-  --shadow-glow: 0 0 20px rgba(56, 189, 248, 0.25);
+  /* Shadows & Glows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.35);
+  --shadow-glow: 0 0 25px rgba(225, 29, 72, 0.35);
 
   /* Transitions */
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
@@ -97,23 +99,23 @@
 
 /* Light Theme Variant */
 [data-theme="light"] {
-  --color-bg: #f8fafc;
-  --color-bg-alt: #f1f5f9;
+  --color-bg: #fafafa;
+  --color-bg-alt: #f4f4f5;
   --color-surface: #ffffff;
-  --color-surface-hover: #f1f5f9;
-  --color-surface-border: #e2e8f0;
-  --color-border: #e2e8f0;
-  --color-border-hover: #cbd5e1;
+  --color-surface-hover: #f4f4f5;
+  --color-surface-border: #e4e4e7;
+  --color-border: #e4e4e7;
+  --color-border-hover: #d4d4d8;
 
-  --color-text-main: #0f172a;
-  --color-text-muted: #64748b;
-  --color-text-dim: #94a3b8;
-  --color-text-inverse: #f8fafc;
+  --color-text-main: #18181b;
+  --color-text-muted: #71717a;
+  --color-text-dim: #a1a1aa;
+  --color-text-inverse: #ffffff;
 
-  --color-primary: #0284c7;
-  --color-primary-hover: #0369a1;
-  --color-primary-light: #0369a1;
-  --color-primary-alpha: rgba(2, 132, 199, 0.08);
+  --color-primary: #e11d48;
+  --color-primary-hover: #be123c;
+  --color-primary-light: #fb7185;
+  --color-primary-alpha: rgba(225, 29, 72, 0.1);
 
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -1px rgba(0, 0, 0, 0.04);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);

@@ -16,19 +16,20 @@ $siteAuthor = (string)$settingsMgr->getSetting('site_author', 'Forum Admin');
     <title><?= htmlspecialchars(($pageTitle ?? __('admin.title')) . ' | ' . $siteName) ?></title>
     <link rel="stylesheet" href="<?= htmlspecialchars(asset('assets/css/ui-framework.css')) ?>">
     <style>
-        .admin-wrapper { display: flex; min-height: 100vh; }
-        .sidebar { width: 16rem; background-color: var(--color-bg-surface); border-right: 1px solid var(--color-border); transition: width 0.2s ease; display: flex; flex-direction: column; }
+        body { background-color: var(--color-bg); color: var(--color-text-main); font-family: var(--font-family-base); margin: 0; }
+        .admin-wrapper { display: flex; min-height: 100vh; background-color: var(--color-bg); }
+        .sidebar { width: 16rem; background-color: var(--color-surface); border-right: 1px solid var(--color-border); transition: width 0.2s ease; display: flex; flex-direction: column; }
         .sidebar.collapsed { width: 4.5rem; }
-        .sidebar-header { padding: 1.25rem 1rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); }
-        .sidebar-brand { font-weight: 700; color: var(--color-primary); font-size: 1.125rem; display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
+        .sidebar-header { padding: 1.25rem 1rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); background-color: var(--color-bg-alt); }
+        .sidebar-brand { font-weight: 700; color: var(--color-primary); font-size: 1.125rem; display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; text-decoration: none; }
         .sidebar-nav { padding: 1rem 0.5rem; flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.25rem; }
-        .sidebar-group-title { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--color-text-muted); padding: 0.75rem 0.75rem 0.25rem 0.75rem; font-weight: 700; }
-        .sidebar-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 0.75rem; border-radius: var(--radius-md); color: var(--color-text-secondary); font-size: 0.875rem; font-weight: 500; transition: all 0.15s ease; white-space: nowrap; }
-        .sidebar-item:hover { background-color: var(--color-bg-elevated); color: var(--color-text-primary); text-decoration: none; }
-        .sidebar-item.active { background-color: var(--color-primary); color: var(--color-on-primary); }
+        .sidebar-group-title { font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-dim); padding: 0.875rem 0.75rem 0.25rem 0.75rem; font-weight: 700; }
+        .sidebar-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.625rem 0.875rem; border-radius: var(--radius-md); color: var(--color-text-muted); font-size: 0.875rem; font-weight: 500; transition: all 0.2s ease; white-space: nowrap; text-decoration: none; }
+        .sidebar-item:hover { background-color: var(--color-surface-hover); color: var(--color-text-main); text-decoration: none; transform: translateX(2px); }
+        .sidebar-item.active { background-color: var(--color-primary); color: #ffffff; font-weight: 600; box-shadow: var(--shadow-glow); }
         .sidebar-icon { width: 1.25rem; height: 1.25rem; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
-        .header { height: 4rem; background-color: var(--color-bg-surface); border-bottom: 1px solid var(--color-border); display: flex; align-items: center; justify-content: space-between; padding: 0 1.5rem; sticky: top; z-index: 100; }
-        .main-content { flex: 1; padding: 1.5rem; background-color: var(--color-bg-base); }
+        .header { height: 4rem; background-color: var(--color-surface); border-bottom: 1px solid var(--color-border); display: flex; align-items: center; justify-content: space-between; padding: 0 1.5rem; position: sticky; top: 0; z-index: 100; }
+        .main-content { flex: 1; padding: 1.75rem; background-color: var(--color-bg); }
         .swatch-btn { width: 2rem; height: 2rem; border-radius: 50%; border: 2px solid var(--color-border); cursor: pointer; transition: transform 0.15s ease; }
         .swatch-btn:hover { transform: scale(1.1); }
     </style>
