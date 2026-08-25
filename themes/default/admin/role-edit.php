@@ -1,3 +1,7 @@
+<?php
+use App\Form\FormBuilder;
+?>
+
 <div class="space-y-6">
     <!-- Success Banner -->
     <?php if (!empty($success)): ?>
@@ -24,19 +28,26 @@
         <div class="flex items-center gap-2">
             <button type="button" data-action="select-all" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-dark-surface border border-dark-border text-dark-muted hover:text-white transition-all"><?= __('admin.common.select_all') ?></button>
             <button type="button" data-action="deselect-all" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-dark-surface border border-dark-border text-dark-muted hover:text-white transition-all"><?= __('admin.common.deselect_all') ?></button>
-            <button type="submit" form="permissions-form" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-5 py-2.5 rounded-full shadow-lg shadow-brand-600/30 flex items-center gap-2 transition-all">
+            <button type="submit" form="permissions-form" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-5 py-2.5 rounded-full flex items-center gap-2 transition-all">
                 <i class="fa-solid fa-floppy-disk"></i>
                 <span><?= __('admin.modules.roles.save_permissions') ?></span>
             </button>
         </div>
     </div>
 
-    <!-- Permission Search Bar -->
+    <!-- Permission Search Bar via FormBuilder -->
     <div class="bg-dark-surface border border-dark-border rounded-xl p-4 shadow-md">
-        <div class="relative w-full">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-sm"></i>
-            <input type="text" data-permission-search class="w-full bg-dark-bg border border-dark-border rounded-lg py-2.5 pl-10 pr-4 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all" placeholder="<?= __('admin.modules.roles.search_permissions') ?>">
-        </div>
+        <?php
+        $searchBuilder = FormBuilder::create('#', 'GET')
+            ->setWrapForm(false)
+            ->text('permission_search', [
+                'label' => '',
+                'placeholder' => __('admin.modules.roles.search_permissions'),
+                'icon' => 'fa-magnifying-glass',
+                'class' => 'data-permission-search',
+            ]);
+        echo $searchBuilder->renderFieldsOnly();
+        ?>
     </div>
 
     <!-- Permission Accordion Groups Form -->

@@ -36,6 +36,28 @@ class AdminPanelComponentsTest
         assert(str_contains($html, 'checkbox-wrapper'), 'Form checkbox label wrapper must include checkbox-wrapper class');
     }
 
+    public function testFormBuilderIconInputRendering(): void
+    {
+        $form = FormBuilder::create('/search', 'GET')
+            ->text('q', ['label' => 'Search', 'icon' => 'fa-magnifying-glass']);
+
+        $html = $form->render();
+
+        assert(str_contains($html, 'fa-magnifying-glass'), 'Form text input with icon option must render FontAwesome icon class');
+        assert(str_contains($html, 'pl-10'), 'Input element must have pl-10 padding for icon spacing');
+    }
+
+    public function testFormBuilderCustomSelectRendering(): void
+    {
+        $form = FormBuilder::create('/save', 'POST')
+            ->select('status', ['active' => 'Active', 'inactive' => 'Inactive'], ['label' => 'Status', 'icon' => 'fa-sliders']);
+
+        $html = $form->render();
+
+        assert(str_contains($html, 'appearance-none'), 'Custom select must use appearance-none class');
+        assert(str_contains($html, 'fa-chevron-down'), 'Custom select must render dropdown chevron indicator');
+    }
+
     public function testAdminRoleControllerIndexAndEditResponses(): void
     {
         $controller = new AdminRoleController();

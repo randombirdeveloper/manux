@@ -10,6 +10,9 @@ class FormBuilder
     private string $method;
     private array $fields = [];
     private array $attributes = [];
+    private string $submitLabel = 'Submit Form';
+    private string $submitClass = 'bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-5 py-2.5 rounded-full transition-all';
+    private bool $wrapForm = true;
 
     public function __construct(string $action = '', string $method = 'POST', array $attributes = [])
     {
@@ -21,6 +24,24 @@ class FormBuilder
     public static function create(string $action = '', string $method = 'POST', array $attributes = []): self
     {
         return new self($action, $method, $attributes);
+    }
+
+    public function setSubmitLabel(string $label): self
+    {
+        $this->submitLabel = $label;
+        return $this;
+    }
+
+    public function setSubmitClass(string $class): self
+    {
+        $this->submitClass = $class;
+        return $this;
+    }
+
+    public function setWrapForm(bool $wrap): self
+    {
+        $this->wrapForm = $wrap;
+        return $this;
     }
 
     public function add(string $type, string $name, array $options = []): self
@@ -37,6 +58,8 @@ class FormBuilder
             'checked' => $options['checked'] ?? false,
             'rows' => $options['rows'] ?? 3,
             'class' => $options['class'] ?? '',
+            'icon' => $options['icon'] ?? null,
+            'id' => $options['id'] ?? null,
         ], $options);
 
         return $this;
@@ -108,8 +131,11 @@ class FormBuilder
         $placeholder = htmlspecialchars((string)($field['placeholder'] ?? ''));
         $help = htmlspecialchars((string)($field['help'] ?? ''));
         $required = $field['required'] ? 'required' : '';
+        $icon = !empty($field['icon']) ? htmlspecialchars((string)$field['icon']) : null;
+        $idAttr = !empty($field['id']) ? "id='" . htmlspecialchars((string)$field['id']) . "'" : "";
 
-        $inputStyles = "w-full bg-dark-bg border border-dark-border rounded-xl px-4 py-2.5 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all";
+        $basePadding = $icon !== null ? "pl-10 pr-4" : "px-4";
+        $inputStyles = "w-full bg-dark-bg border border-dark-border rounded-xl {$basePadding} py-2.5 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all " . htmlspecialchars((string)($field['class'] ?? ''));
 
         $html = "<div class='space-y-1.5'>";
         if ($type !== 'checkbox' && $type !== 'toggle') {
@@ -119,21 +145,30 @@ class FormBuilder
         switch ($type) {
             case 'textarea':
                 $rows = (int)($field['rows'] ?? 3);
-                $html .= "<textarea name='{$name}' rows='{$rows}' placeholder='{$placeholder}' {$required} class='{$inputStyles}'>{$value}</textarea>";
+                $html .= "<textarea name='{$name}' {$idAttr} rows='{$rows}' placeholder='{$placeholder}' {$required} class='{$inputStyles}'>{$value}</textarea>";
                 break;
 
             case 'select':
-                $html .= "<select name='{$name}' {$required} class='{$inputStyles} cursor-pointer'>";
+                $selectPadding = $icon !== null ? "pl-10 pr-10" : "px-4 pr-10";
+                $selectStyles = "w-full bg-dark-bg border border-dark-border rounded-xl {$selectPadding} py-2.5 text-sm text-white appearance-none cursor-pointer focus:border-brand-600 outline-none transition-all " . htmlspecialchars((string)($field['class'] ?? ''));
+                
+                $html .= "<div class='relative flex items-center'>";
+                if ($icon !== null) {
+                    $html .= "<span class='absolute left-3.5 text-dark-muted text-xs pointer-events-none'><i class='fa-solid {$icon}'></i></span>";
+                }
+                $html .= "<select name='{$name}' {$idAttr} {$required} class='{$selectStyles}'>";
                 foreach ($field['options'] as $val => $optLabel) {
                     $selected = (string)$val === (string)$field['value'] ? 'selected' : '';
-                    $html .= "<option value='" . htmlspecialchars((string)$val) . "' {$selected}>" . htmlspecialchars((string)$optLabel) . "</option>";
+                    $html .= "<option value='" . htmlspecialchars((string)$val) . "' {$selected} class='bg-dark-surface text-white'>" . htmlspecialchars((string)$optLabel) . "</option>";
                 }
                 $html .= "</select>";
+                $html .= "<span class='absolute right-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none'><i class='fa-solid fa-chevron-down'></i></span>";
+                $html .= "</div>";
                 break;
 
             case 'color':
                 $html .= "<div class='flex items-center gap-3 bg-dark-bg border border-dark-border rounded-xl p-2'>
-                    <input type='color' name='{$name}' value='{$value}' class='w-10 h-10 rounded-lg bg-transparent border-0 cursor-pointer'>
+                    <input type='color' name='{$name}' {$idAttr} value='{$value}' class='w-10 h-10 rounded-lg bg-transparent border-0 cursor-pointer'>
                     <span class='font-mono text-xs text-white'>{$value}</span>
                 </div>";
                 break;
@@ -142,7 +177,7 @@ class FormBuilder
                 $checked = $field['checked'] ? 'checked' : '';
                 $activeBgClass = $field['checked'] ? 'border-brand-600/50 bg-brand-600/5' : 'border-dark-border';
                 $html .= "<label class='checkbox-wrapper flex items-center gap-3 p-3 rounded-xl bg-dark-bg border {$activeBgClass} hover:border-brand-600/50 cursor-pointer transition-all'>
-                    <input type='checkbox' name='{$name}' value='1' {$checked} class='custom-checkbox'>
+                    <input type='checkbox' name='{$name}' {$idAttr} value='1' {$checked} class='custom-checkbox'>
                     <span class='text-xs font-semibold text-white'>{$label}</span>
                 </label>";
                 break;
@@ -152,7 +187,7 @@ class FormBuilder
                 $html .= "<label class='flex items-center justify-between p-3 rounded-xl bg-dark-bg border border-dark-border cursor-pointer'>
                     <span class='text-xs font-semibold text-white'>{$label}</span>
                     <div class='relative inline-flex items-center cursor-pointer'>
-                        <input type='checkbox' name='{$name}' value='1' {$checked} class='sr-only peer'>
+                        <input type='checkbox' name='{$name}' {$idAttr} value='1' {$checked} class='sr-only peer'>
                         <div class=\"w-11 h-6 bg-dark-surface border border-dark-border peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-dark-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600\"></div>
                     </div>
                 </label>";
@@ -171,7 +206,14 @@ class FormBuilder
                 break;
 
             default:
-                $html .= "<input type='{$type}' name='{$name}' value='{$value}' placeholder='{$placeholder}' {$required} class='{$inputStyles}'>";
+                if ($icon !== null) {
+                    $html .= "<div class='relative flex items-center'>";
+                    $html .= "<span class='absolute left-3.5 text-dark-muted text-xs pointer-events-none'><i class='fa-solid {$icon}'></i></span>";
+                    $html .= "<input type='{$type}' name='{$name}' {$idAttr} value='{$value}' placeholder='{$placeholder}' {$required} class='{$inputStyles}'>";
+                    $html .= "</div>";
+                } else {
+                    $html .= "<input type='{$type}' name='{$name}' {$idAttr} value='{$value}' placeholder='{$placeholder}' {$required} class='{$inputStyles}'>";
+                }
                 break;
         }
 
@@ -183,17 +225,28 @@ class FormBuilder
         return $html;
     }
 
+    public function renderFieldsOnly(): string
+    {
+        $html = "";
+        foreach ($this->fields as $field) {
+            $html .= $this->renderField($field);
+        }
+        return $html;
+    }
+
     public function render(): string
     {
+        if (!$this->wrapForm) {
+            return $this->renderFieldsOnly();
+        }
+
         $action = htmlspecialchars($this->action);
         $method = htmlspecialchars($this->method);
 
         $html = "<form action='{$action}' method='{$method}' class='space-y-4'>";
-        foreach ($this->fields as $field) {
-            $html .= $this->renderField($field);
-        }
+        $html .= $this->renderFieldsOnly();
         $html .= "<div class='flex justify-end gap-3 pt-2'>";
-        $html .= "<button type='submit' class='bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-5 py-2.5 rounded-full shadow-lg shadow-brand-600/30 transition-all'>Submit Form</button>";
+        $html .= "<button type='submit' class='{$this->submitClass}'>" . htmlspecialchars($this->submitLabel) . "</button>";
         $html .= "</div>";
         $html .= "</form>";
 

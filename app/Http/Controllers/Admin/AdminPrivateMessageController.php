@@ -7,47 +7,54 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
-use App\Security\SuperAdminGuard;
-use App\View\Components\DataTableComponent;
+use App\Table\TableBuilder;
 use App\View\TemplateEngine;
 
 class AdminPrivateMessageController
 {
     private TemplateEngine $view;
     private Translator $translator;
-    private DataTableComponent $dataTable;
 
-    public function __construct(?TemplateEngine $view = null, ?Translator $translator = null, ?DataTableComponent $dataTable = null)
+    public function __construct(?TemplateEngine $view = null, ?Translator $translator = null)
     {
         $this->view = $view ?? new TemplateEngine();
         $this->translator = $translator ?? new Translator();
-        $this->dataTable = $dataTable ?? new DataTableComponent($this->translator);
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $columns = [
-            ['key' => 'sender', 'label' => $this->translator->trans('admin.modules.private_messages.sender')],
-            ['key' => 'receiver', 'label' => $this->translator->trans('admin.modules.private_messages.receiver')],
-            ['key' => 'content', 'label' => $this->translator->trans('admin.modules.private_messages.content')],
-            ['key' => 'sent_at', 'label' => $this->translator->trans('admin.modules.private_messages.sent_at')],
-        ];
-
         $messages = [
             ['sender' => 'alice', 'receiver' => 'bob', 'content' => 'Hello, can you check the forum rules?', 'sent_at' => '2026-08-24 14:30'],
             ['sender' => 'charlie', 'receiver' => 'david', 'content' => 'Thanks for the moderation update!', 'sent_at' => '2026-08-24 15:10'],
         ];
 
-        $actions = [
-            ['label' => 'Inspect', 'type' => 'secondary', 'url' => '#'],
-        ];
+        $tableBuilder = TableBuilder::create()
+            ->addColumn('sender', $this->translator->trans('admin.modules.private_messages.sender'), function($val) {
+                return "<span class='text-brand-400 font-semibold'><i class='fa-solid fa-paper-plane text-xs mr-1.5'></i>" . htmlspecialchars((string)$val) . "</span>";
+            })
+            ->addColumn('receiver', $this->translator->trans('admin.modules.private_messages.receiver'), function($val) {
+                return "<span class='text-white font-semibold'><i class='fa-solid fa-user text-xs mr-1.5 text-dark-muted'></i>" . htmlspecialchars((string)$val) . "</span>";
+            })
+            ->addColumn('content', $this->translator->trans('admin.modules.private_messages.content'), function($val) {
+                return "<span class='text-dark-muted'>" . htmlspecialchars((string)$val) . "</span>";
+            })
+            ->addColumn('sent_at', $this->translator->trans('admin.modules.private_messages.sent_at'), function($val) {
+                return "<span class='font-mono text-xs text-dark-muted'>" . htmlspecialchars((string)$val) . "</span>";
+            }, 'center')
+            ->addColumn('actions', 'Actions', function($val, $row) {
+                return "<div class='flex justify-end gap-2'>
+                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>Inspect</button>
+                </div>";
+            }, 'right');
 
-        $tableHtml = $this->dataTable->render($columns, $messages, $actions);
+        foreach ($messages as $msg) {
+            $tableBuilder->addRow($msg);
+        }
 
         $html = $this->view->render('admin/private-messages', [
             'pageTitle' => $this->translator->trans('admin.modules.private_messages.title'),
             'activeRoute' => 'private_messages',
-            'tableHtml' => $tableHtml,
+            'tableHtml' => $tableBuilder->render(),
         ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);

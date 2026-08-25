@@ -1,6 +1,28 @@
 <?php
-$themeManager = new \App\View\ThemeManager();
+use App\Form\FormBuilder;
+use App\View\ThemeManager;
+
+$themeManager = new ThemeManager();
 $headPartial = $themeManager->resolveTemplate('admin/partials/head');
+
+$loginForm = FormBuilder::create(route('admin.login.post'), 'POST')
+    ->setSubmitLabel('Sign In to Admin Panel')
+    ->setSubmitClass('w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all')
+    ->text('username', [
+        'label' => 'Username or Email',
+        'placeholder' => 'admin@example.com',
+        'required' => true,
+        'icon' => 'fa-user',
+    ])
+    ->password('password', [
+        'label' => 'Password',
+        'placeholder' => '••••••••',
+        'required' => true,
+        'icon' => 'fa-lock',
+    ])
+    ->checkbox('remember', [
+        'label' => 'Remember admin session',
+    ]);
 ?>
 <!DOCTYPE html>
 <html lang="en" class="dark">
@@ -18,7 +40,7 @@ $headPartial = $themeManager->resolveTemplate('admin/partials/head');
             <p class="text-xs text-dark-muted m-0">Enterprise Administrative Authentication Portal</p>
         </div>
 
-        <!-- Login Card -->
+        <!-- Login Card via FormBuilder -->
         <div class="bg-dark-surface border border-dark-border rounded-2xl p-8 shadow-2xl shadow-black/80 space-y-6">
             <?php if (!empty($error)): ?>
                 <div class="p-4 bg-rose-500/15 border border-rose-500/30 rounded-xl text-rose-400 text-xs font-semibold flex items-center gap-3">
@@ -27,38 +49,7 @@ $headPartial = $themeManager->resolveTemplate('admin/partials/head');
                 </div>
             <?php endif; ?>
 
-            <form action="<?= route('admin.login.post') ?>" method="POST" class="space-y-5">
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted mb-2">Username or Email</label>
-                    <div class="relative">
-                        <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-dark-muted text-sm"></i>
-                        <input type="text" name="username" required autofocus placeholder="admin@example.com" class="w-full bg-dark-bg border border-dark-border rounded-xl py-3 pl-11 pr-4 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all">
-                    </div>
-                </div>
-
-                <div>
-                    <div class="flex items-center justify-between mb-2">
-                        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted m-0">Password</label>
-                        <span class="text-[11px] text-dark-muted font-mono">Protected Realm</span>
-                    </div>
-                    <div class="relative">
-                        <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-dark-muted text-sm"></i>
-                        <input type="password" name="password" required placeholder="••••••••" class="w-full bg-dark-bg border border-dark-border rounded-xl py-3 pl-11 pr-4 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all">
-                    </div>
-                </div>
-
-                <div class="flex items-center justify-between text-xs pt-1">
-                    <label class="flex items-center gap-2 cursor-pointer text-dark-muted hover:text-white">
-                        <input type="checkbox" name="remember" class="w-4 h-4 rounded bg-dark-bg border-dark-border text-brand-600 focus:ring-brand-600">
-                        <span>Remember admin session</span>
-                    </label>
-                </div>
-
-                <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm py-3.5 px-4 rounded-xl shadow-lg shadow-brand-600/30 flex items-center justify-center gap-2 transition-all">
-                    <i class="fa-solid fa-right-to-bracket"></i>
-                    <span>Sign In to Admin Panel</span>
-                </button>
-            </form>
+            <?= $loginForm->render() ?>
         </div>
 
         <!-- Footer Notice -->

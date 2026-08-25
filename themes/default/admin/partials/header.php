@@ -6,10 +6,20 @@
             <i class="fa-solid fa-bars text-lg"></i>
         </button>
 
-        <!-- Full-Width Search Input -->
-        <div class="relative w-full">
-            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-sm"></i>
-            <input type="text" placeholder="<?= __('admin.header.search_placeholder') ?>" class="w-full bg-dark-bg border border-dark-border rounded-lg py-2.5 pl-11 pr-4 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all">
+        <!-- Full-Width Search Input via FormBuilder -->
+        <div class="w-full">
+            <?php
+            use App\Form\FormBuilder;
+            echo FormBuilder::create('#', 'GET')
+                ->setWrapForm(false)
+                ->text('q', [
+                    'label' => '',
+                    'placeholder' => __('admin.header.search_placeholder'),
+                    'icon' => 'fa-magnifying-glass',
+                    'class' => 'rounded-lg py-2.5',
+                ])
+                ->renderFieldsOnly();
+            ?>
         </div>
     </div>
 

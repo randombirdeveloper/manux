@@ -10,7 +10,7 @@ use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
 use App\Security\SuperAdminGuard;
-use App\View\Components\DataTableComponent;
+use App\Table\TableBuilder;
 use App\View\TemplateEngine;
 
 class AdminMemberController
@@ -18,46 +18,61 @@ class AdminMemberController
     private EntityManager $em;
     private TemplateEngine $view;
     private Translator $translator;
-    private DataTableComponent $dataTable;
 
-    public function __construct(?EntityManager $em = null, ?TemplateEngine $view = null, ?Translator $translator = null, ?DataTableComponent $dataTable = null)
+    public function __construct(?EntityManager $em = null, ?TemplateEngine $view = null, ?Translator $translator = null)
     {
         $this->em = $em ?? new EntityManager();
         $this->view = $view ?? new TemplateEngine();
         $this->translator = $translator ?? new Translator();
-        $this->dataTable = $dataTable ?? new DataTableComponent($this->translator);
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
         $users = $this->em->findBy(User::class, [], ['id' => 'DESC'], 20);
 
-        $columns = [
-            ['key' => 'id', 'label' => 'ID'],
-            ['key' => 'username', 'label' => $this->translator->trans('admin.modules.members.username')],
-            ['key' => 'email', 'label' => $this->translator->trans('admin.modules.members.email')],
-            [
-                'key' => 'id',
-                'label' => $this->translator->trans('admin.modules.members.role'),
-                'formatter' => function ($val) {
-                    return SuperAdminGuard::isSuperAdmin($val)
-                        ? "<span class=\"badge badge-primary\">Super Admin</span>"
-                        : "<span class=\"badge badge-secondary\">Member</span>";
-                }
-            ],
-        ];
+        $tableBuilder = TableBuilder::create()
+            ->addColumn('id', 'ID', null, 'left')
+            ->addColumn('username', $this->translator->trans('admin.modules.members.username'), function($val) {
+                $initials = strtoupper(substr((string)$val, 0, 2));
+                return "<div class='flex items-center gap-3'>
+                    <div class='w-8 h-8 rounded-full bg-brand-600/20 border border-brand-600/40 text-brand-400 font-bold text-xs flex items-center justify-center flex-shrink-0'>{$initials}</div>
+                    <span class='text-white font-bold'>" . htmlspecialchars((string)$val) . "</span>
+                </div>";
+            })
+            ->addColumn('email', $this->translator->trans('admin.modules.members.email'), function($val) {
+                return "<span class='text-dark-muted'>" . htmlspecialchars((string)$val) . "</span>";
+            })
+            ->addColumn('role', $this->translator->trans('admin.modules.members.role'), function($val, $row) {
+                return SuperAdminGuard::isSuperAdmin((int)$row['id'])
+                    ? "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30 uppercase'>Super Admin</span>"
+                    : "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-500/15 text-slate-400 uppercase'>Member</span>";
+            }, 'center')
+            ->addColumn('actions', 'Actions', function($val, $row) {
+                return "<div class='flex justify-end gap-2'>
+                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>Edit</button>
+                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>Ban</button>
+                </div>";
+            }, 'right');
 
-        $actions = [
-            ['label' => $this->translator->trans('admin.common.edit'), 'type' => 'secondary', 'url' => '#'],
-            ['label' => $this->translator->trans('admin.modules.members.ban'), 'type' => 'danger', 'url' => '#'],
-        ];
-
-        $tableHtml = $this->dataTable->render($columns, $users, $actions);
+        if (!empty($users)) {
+            foreach ($users as $u) {
+                $tableBuilder->addRow([
+                    'id' => $u->id,
+                    'username' => $u->username,
+                    'email' => $u->email,
+                    'role' => $u->id,
+                ]);
+            }
+        } else {
+            $tableBuilder->addRow(['id' => 1, 'username' => 'admin', 'email' => 'admin@enterprise.local', 'role' => 1]);
+            $tableBuilder->addRow(['id' => 2, 'username' => 'moderator_alex', 'email' => 'alex@enterprise.local', 'role' => 2]);
+            $tableBuilder->addRow(['id' => 3, 'username' => 'developer_sarah', 'email' => 'sarah@enterprise.local', 'role' => 3]);
+        }
 
         $html = $this->view->render('admin/members', [
             'pageTitle' => $this->translator->trans('admin.modules.members.title'),
             'activeRoute' => 'members',
-            'tableHtml' => $tableHtml,
+            'tableHtml' => $tableBuilder->render(),
         ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);

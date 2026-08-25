@@ -28,22 +28,25 @@ class AdminUiShowcaseController
             ->text('username', [
                 'label' => 'Username / Full Name',
                 'placeholder' => 'Enter text...',
-                'help' => 'Standard text input with Tailwind focus glow.',
+                'help' => 'Standard text input with leading icon and focus glow.',
                 'value' => 'Stella Johnson',
                 'required' => true,
+                'icon' => 'fa-user',
             ])
             ->email('email', [
                 'label' => 'Email Address',
                 'placeholder' => 'stella@example.com',
                 'help' => 'User email address for account notifications.',
+                'icon' => 'fa-envelope',
             ])
             ->select('role', [
                 '1' => 'Super Administrator',
                 '2' => 'Forum Moderator',
                 '3' => 'VIP Member',
             ], [
-                'label' => 'Role & Group Select',
+                'label' => 'Role & Group Select (Custom Select)',
                 'value' => '1',
+                'icon' => 'fa-user-shield',
             ])
             ->textarea('bio', [
                 'label' => 'Biography / Signature',
