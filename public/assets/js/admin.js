@@ -243,70 +243,32 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // =========================================================
-    //  APPEARANCE MODE (Dark / Light)
-    // =========================================================
-    const applyThemeMode = (mode) => {
-        const root = document.documentElement;
-        if (mode === 'light') {
-            root.classList.remove('dark');
-            root.classList.add('light');
-        } else {
-            root.classList.remove('light');
-            root.classList.add('dark');
-        }
-        localStorage.setItem('theme_mode', mode);
-
-        // Highlight active mode button
-        document.querySelectorAll('[data-theme-mode]').forEach(btn => {
-            if (btn.dataset.themeMode === mode) {
-                btn.classList.add('border-brand-600', 'bg-brand-600/10');
-            } else {
-                btn.classList.remove('border-brand-600', 'bg-brand-600/10');
-            }
-        });
-    };
-
-    // =========================================================
-    //  ACCENT COLOR PALETTE
-    //  Sets ALL 6 CSS variables for full system-wide override
+    //  ACCENT COLOR PALETTE MAP (Dark & Light Variants)
+    //  Light Mode Defaults to Modern Royal Blue (#2563eb)
     // =========================================================
     const accentColors = {
         crimson: {
-            primary: '#eb1536',
-            hover: '#d0102d',
-            mutedBg: 'rgba(235, 21, 54, 0.15)',
-            border: 'rgba(235, 21, 54, 0.4)',
-            shadow: 'rgba(235, 21, 54, 0.3)',
-            ring: 'rgba(235, 21, 54, 0.2)'
+            dark: { primary: '#eb1536', hover: '#d0102d', mutedBg: 'rgba(235, 21, 54, 0.15)', border: 'rgba(235, 21, 54, 0.4)', shadow: 'rgba(235, 21, 54, 0.3)', ring: 'rgba(235, 21, 54, 0.2)' },
+            light: { primary: '#dc2626', hover: '#b91c1c', mutedBg: 'rgba(220, 38, 38, 0.12)', border: 'rgba(220, 38, 38, 0.35)', shadow: 'rgba(220, 38, 38, 0.25)', ring: 'rgba(220, 38, 38, 0.2)' }
         },
         emerald: {
-            primary: '#10b981',
-            hover: '#059669',
-            mutedBg: 'rgba(16, 185, 129, 0.15)',
-            border: 'rgba(16, 185, 129, 0.4)',
-            shadow: 'rgba(16, 185, 129, 0.3)',
-            ring: 'rgba(16, 185, 129, 0.2)'
+            dark: { primary: '#10b981', hover: '#059669', mutedBg: 'rgba(16, 185, 129, 0.15)', border: 'rgba(16, 185, 129, 0.4)', shadow: 'rgba(16, 185, 129, 0.3)', ring: 'rgba(16, 185, 129, 0.2)' },
+            light: { primary: '#059669', hover: '#047857', mutedBg: 'rgba(5, 150, 105, 0.12)', border: 'rgba(5, 150, 105, 0.35)', shadow: 'rgba(5, 150, 105, 0.25)', ring: 'rgba(5, 150, 105, 0.2)' }
         },
         indigo: {
-            primary: '#6366f1',
-            hover: '#4f46e5',
-            mutedBg: 'rgba(99, 102, 241, 0.15)',
-            border: 'rgba(99, 102, 241, 0.4)',
-            shadow: 'rgba(99, 102, 241, 0.3)',
-            ring: 'rgba(99, 102, 241, 0.2)'
+            dark: { primary: '#6366f1', hover: '#4f46e5', mutedBg: 'rgba(99, 102, 241, 0.15)', border: 'rgba(99, 102, 241, 0.4)', shadow: 'rgba(99, 102, 241, 0.3)', ring: 'rgba(99, 102, 241, 0.2)' },
+            light: { primary: '#2563eb', hover: '#1d4ed8', mutedBg: 'rgba(37, 99, 235, 0.12)', border: 'rgba(37, 99, 235, 0.35)', shadow: 'rgba(37, 99, 235, 0.25)', ring: 'rgba(37, 99, 235, 0.2)' }
         },
         amber: {
-            primary: '#f59e0b',
-            hover: '#d97706',
-            mutedBg: 'rgba(245, 158, 11, 0.15)',
-            border: 'rgba(245, 158, 11, 0.4)',
-            shadow: 'rgba(245, 158, 11, 0.3)',
-            ring: 'rgba(245, 158, 11, 0.2)'
+            dark: { primary: '#f59e0b', hover: '#d97706', mutedBg: 'rgba(245, 158, 11, 0.15)', border: 'rgba(245, 158, 11, 0.4)', shadow: 'rgba(245, 158, 11, 0.3)', ring: 'rgba(245, 158, 11, 0.2)' },
+            light: { primary: '#d97706', hover: '#b45309', mutedBg: 'rgba(217, 119, 6, 0.12)', border: 'rgba(217, 119, 6, 0.35)', shadow: 'rgba(217, 119, 6, 0.25)', ring: 'rgba(217, 119, 6, 0.2)' }
         }
     };
 
-    const applyThemeAccent = (accent) => {
-        const pal = accentColors[accent] || accentColors.crimson;
+    const applyThemeAccent = (accent, mode) => {
+        const currentMode = mode || (document.documentElement.classList.contains('light') ? 'light' : 'dark');
+        const accentEntry = accentColors[accent] || accentColors.crimson;
+        const pal = accentEntry[currentMode] || accentEntry.dark;
         const root = document.documentElement;
 
         root.style.setProperty('--brand-primary', pal.primary);
@@ -331,11 +293,36 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
+    const applyThemeMode = (mode) => {
+        const root = document.documentElement;
+        if (mode === 'light') {
+            root.classList.remove('dark');
+            root.classList.add('light');
+        } else {
+            root.classList.remove('light');
+            root.classList.add('dark');
+        }
+        localStorage.setItem('theme_mode', mode);
+
+        // Highlight active mode button
+        document.querySelectorAll('[data-theme-mode]').forEach(btn => {
+            if (btn.dataset.themeMode === mode) {
+                btn.classList.add('border-brand-600', 'bg-brand-600/10');
+            } else {
+                btn.classList.remove('border-brand-600', 'bg-brand-600/10');
+            }
+        });
+
+        // Re-apply current accent color for selected mode
+        let currentAccent = localStorage.getItem('theme_accent') || (mode === 'light' ? 'indigo' : 'crimson');
+        applyThemeAccent(currentAccent, mode);
+    };
+
     // Restore stored theme settings on startup
     const savedMode = localStorage.getItem('theme_mode') || 'dark';
-    const savedAccent = localStorage.getItem('theme_accent') || 'crimson';
+    const savedAccent = localStorage.getItem('theme_accent') || (savedMode === 'light' ? 'indigo' : 'crimson');
     applyThemeMode(savedMode);
-    applyThemeAccent(savedAccent);
+    applyThemeAccent(savedAccent, savedMode);
 
     // =========================================================
     //  ACCORDION TOGGLE

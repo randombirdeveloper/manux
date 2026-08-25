@@ -1,5 +1,5 @@
 /* ========================================
-   Root Theme Accent Color Variables
+   Root Theme Accent Color Variables (Dark Default)
    ======================================== */
 :root {
     --brand-primary: #eb1536;
@@ -11,7 +11,8 @@
 }
 
 /* ========================================
-   Light Theme Variables
+   Light Theme Complete Component Adaptations
+   Default Light Primary Color: Rich Blue (#2563eb)
    ======================================== */
 html.light {
     --bg-dark-bg: #f8fafc;
@@ -20,14 +21,171 @@ html.light {
     --bg-dark-hover: #f1f5f9;
     --text-white: #0f172a;
     --text-dark-muted: #64748b;
+    --brand-primary: #2563eb;
+    --brand-hover: #1d4ed8;
+    --brand-muted-bg: rgba(37, 99, 235, 0.12);
+    --brand-border: rgba(37, 99, 235, 0.35);
+    --brand-shadow: rgba(37, 99, 235, 0.25);
+    --brand-ring: rgba(37, 99, 235, 0.2);
 }
 
-html.light body { background-color: #f8fafc; color: #0f172a; }
-html.light .bg-dark-bg { background-color: #f8fafc; }
-html.light .bg-dark-surface { background-color: #ffffff; }
-html.light .border-dark-border { border-color: #e2e8f0; }
-html.light .text-white { color: #0f172a; }
-html.light .text-dark-muted { color: #64748b; }
+html.light body {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+}
+
+/* Structural Layout Surface Overrides */
+html.light .bg-dark-bg { background-color: #f8fafc !important; }
+html.light .bg-dark-surface { background-color: #ffffff !important; }
+html.light .bg-dark-elevated { background-color: #ffffff !important; }
+html.light .bg-dark-hover { background-color: #f1f5f9 !important; }
+html.light .border-dark-border { border-color: #e2e8f0 !important; }
+html.light .text-white { color: #0f172a !important; }
+html.light .text-dark-muted { color: #64748b !important; }
+
+/* Translucent Background & Border Utility Overrides */
+html.light .bg-white\/\[0\.02\],
+html.light .bg-white\/5,
+html.light .bg-white\/10 {
+    background-color: rgba(15, 23, 42, 0.03) !important;
+}
+
+html.light .border-white\/10,
+html.light .border-white\/5 {
+    border-color: #cbd5e1 !important;
+}
+
+html.light .border-white\/20 {
+    border-color: #94a3b8 !important;
+}
+
+html.light .divide-dark-border > :not([hidden]) ~ :not([hidden]) {
+    border-color: #e2e8f0 !important;
+}
+
+/* ========================================
+   Light Mode Data Tables & Cards Integration
+   ======================================== */
+html.light .data-table-container {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.03) !important;
+}
+
+html.light table {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+}
+
+html.light table thead {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+
+html.light table th {
+    color: #475569 !important;
+    border-color: #e2e8f0 !important;
+}
+
+html.light table td {
+    color: #0f172a !important;
+    border-color: #e2e8f0 !important;
+}
+
+html.light table tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+html.light table tbody tr:hover {
+    background-color: #f1f5f9 !important;
+}
+
+html.light [data-table-card] {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light [data-table-card]:hover {
+    border-color: var(--brand-primary) !important;
+    box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.12) !important;
+}
+
+/* ========================================
+   Light Mode Form Controls & Search
+   ======================================== */
+html.light input[type="text"],
+html.light input[type="email"],
+html.light input[type="password"],
+html.light input[type="number"],
+html.light textarea,
+html.light select,
+html.light .custom-select-trigger {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+}
+
+html.light input::placeholder,
+html.light textarea::placeholder {
+    color: #94a3b8 !important;
+}
+
+html.light input:hover,
+html.light textarea:hover,
+html.light select:hover,
+html.light .custom-select-trigger:hover {
+    border-color: #94a3b8 !important;
+}
+
+html.light input:focus,
+html.light textarea:focus,
+html.light select:focus,
+html.light .custom-select-trigger:focus {
+    border-color: var(--brand-primary) !important;
+    box-shadow: 0 0 0 3px var(--brand-ring) !important;
+}
+
+html.light .custom-checkbox {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+}
+
+html.light .custom-checkbox:checked {
+    background-color: var(--brand-primary) !important;
+    border-color: var(--brand-primary) !important;
+}
+
+html.light .custom-select-dropdown,
+html.light #global-search-results {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light .custom-select-option:hover,
+html.light .search-result-item:hover,
+html.light .search-result-item.active-keyboard-item {
+    background-color: #f1f5f9 !important;
+}
+
+/* ========================================
+   Light Mode Sidebar & Header Adjustments
+   ======================================== */
+html.light #sidebar {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
+
+html.light .sidebar-brand-header {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+
+html.light header {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+}
 
 /* ========================================
    System-Wide Dynamic Theme Accent Overrides

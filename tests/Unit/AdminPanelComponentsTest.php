@@ -182,6 +182,9 @@ class AdminPanelComponentsTest
         assert(str_contains($css, '--brand-border'), 'admin.css must define --brand-border CSS variable');
         assert(str_contains($css, '--brand-shadow'), 'admin.css must define --brand-shadow CSS variable');
         assert(str_contains($css, 'var(--brand-primary)'), 'admin.css must override brand color utility classes with var(--brand-primary)');
+        assert(str_contains($css, 'html.light'), 'admin.css must contain html.light theme adaptations');
+        assert(str_contains($css, '#2563eb'), 'admin.css must define blue #2563eb as default primary color in light mode');
+        assert(str_contains($css, 'html.light .data-table-container'), 'admin.css must contain data table light mode styles');
         assert(str_contains($css, 'data-sidebar-state="compact"'), 'admin.css must contain compact sidebar CSS rules');
         assert(str_contains($css, 'data-sidebar-state="hidden"'), 'admin.css must contain hidden sidebar CSS rules');
         assert(str_contains($css, 'data-sidebar-state="expanded"'), 'admin.css must contain expanded sidebar CSS rules');
