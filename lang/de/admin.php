@@ -72,6 +72,18 @@ return [
         'settings' => 'einstellungen',
         'ui_showcase' => 'ui-showcase',
     ],
+    'theme_widget' => [
+        'title' => 'Theme-Anpassung',
+        'dark_mode' => 'Dunkler Modus',
+        'light_mode' => 'Heller Modus',
+        'appearance_mode' => 'Erscheinungsbild-Modus',
+        'accent_palette' => 'Akzentfarben-Palette',
+        'crimson_red' => 'Karmesinrot',
+        'emerald_green' => 'Smaragdgrün',
+        'indigo_blue' => 'Indigoblau',
+        'amber_gold' => 'Bernsteingelb',
+        'reset_default' => 'Auf Standard zurücksetzen',
+    ],
     'modules' => [
         'roles' => [
             'title' => 'Rollen & Berechtigungen',

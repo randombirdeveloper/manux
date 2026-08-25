@@ -245,6 +245,14 @@ document.addEventListener('DOMContentLoaded', () => {
             applyThemeAccent('crimson');
             return;
         }
+
+        // Close panel if user clicks outside panel and toggle button
+        if (!e.target.closest('[data-theme-customizer-panel]') && !e.target.closest('[data-theme-customizer-toggle]')) {
+            const panel = document.querySelector('[data-theme-customizer-panel]');
+            if (panel && !panel.classList.contains('hidden')) {
+                panel.classList.add('hidden');
+            }
+        }
     });
 
     // Appearance Mode (Dark / Light) Switcher
@@ -417,7 +425,6 @@ document.addEventListener('DOMContentLoaded', () => {
             firstInp = inp;
         }
 
-        // Trigger change event on custom select hidden input so table sort and form handlers respond
         if (firstInp) {
             firstInp.dispatchEvent(new Event('change', { bubbles: true }));
         }
