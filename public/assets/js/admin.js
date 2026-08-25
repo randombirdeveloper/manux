@@ -648,6 +648,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // =========================================================
     //  GLOBAL AJAX LIVE SEARCH autocompletion logic
+    //  (Strict Rule: NEVER open when query length < 2 or empty)
     // =========================================================
     const searchContainer = document.getElementById('global-search-container');
     const searchInput = document.getElementById('global-search-input') || (searchContainer ? searchContainer.querySelector('input[name="q"]') : null);
@@ -657,6 +658,21 @@ document.addEventListener('DOMContentLoaded', () => {
     let selectedIndex = -1;
 
     if (searchInput && searchResults) {
+        // Force hide dropdown on initial load
+        searchResults.classList.add('hidden');
+        searchResults.innerHTML = '';
+
+        const handleSearchResetOrHide = () => {
+            const query = searchInput.value.trim();
+            if (query.length < 2) {
+                searchResults.classList.add('hidden');
+                searchResults.innerHTML = '';
+            }
+        };
+
+        searchInput.addEventListener('focus', handleSearchResetOrHide);
+        searchInput.addEventListener('click', handleSearchResetOrHide);
+
         searchInput.addEventListener('input', (e) => {
             const query = e.target.value.trim();
 
@@ -669,7 +685,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Show animated loading indicator
+            // Show animated loading indicator only when user typed >= 2 chars
             searchResults.classList.remove('hidden');
             searchResults.innerHTML = `
                 <div class="p-4 text-center text-xs text-dark-muted flex items-center justify-center gap-2">
@@ -679,19 +695,36 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
 
             debounceTimer = setTimeout(() => {
-                fetch(`/admin/search/live?q=${encodeURIComponent(query)}`, {
+                const currentVal = searchInput.value.trim();
+                if (currentVal.length < 2) {
+                    searchResults.classList.add('hidden');
+                    searchResults.innerHTML = '';
+                    return;
+                }
+
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+                fetch(`/admin/search/live?q=${encodeURIComponent(currentVal)}`, {
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest',
-                        'Accept': 'application/json'
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
                     }
                 })
                 .then(res => res.json())
                 .then(data => {
+                    // Double check value hasn't been cleared while fetching
+                    if (searchInput.value.trim().length < 2) {
+                        searchResults.classList.add('hidden');
+                        searchResults.innerHTML = '';
+                        return;
+                    }
+
                     const results = data.results || [];
                     if (results.length === 0) {
                         searchResults.innerHTML = `
                             <div class="p-4 text-center text-xs text-dark-muted">
-                                No live search matches found for "${query}"
+                                No live search matches found for "${currentVal}"
                             </div>
                         `;
                         return;
