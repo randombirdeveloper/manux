@@ -43,6 +43,13 @@ html.light .border-dark-border { border-color: #e2e8f0 !important; }
 html.light .text-white { color: #0f172a !important; }
 html.light .text-dark-muted { color: #64748b !important; }
 
+/* Translucent Slash Background Utilities in Light Mode -> Crisp Solid Light Surfaces */
+html.light [class*="bg-dark-bg/"],
+html.light [class*="bg-dark-surface/"],
+html.light [class*="bg-white/"] {
+    background-color: #f8fafc !important;
+}
+
 /* Translucent Background & Border Utility Overrides */
 html.light .bg-white\/\[0\.02\],
 html.light .bg-white\/5,
@@ -61,6 +68,20 @@ html.light .border-white\/20 {
 
 html.light .divide-dark-border > :not([hidden]) ~ :not([hidden]) {
     border-color: #e2e8f0 !important;
+}
+
+/* Light Mode Text Legibility Overrides */
+html.light .text-slate-300,
+html.light .text-slate-200,
+html.light .text-slate-100,
+html.light .text-gray-300,
+html.light .text-gray-200 {
+    color: #334155 !important; /* Crisp slate-700 readable text */
+}
+
+html.light .text-slate-400,
+html.light .text-gray-400 {
+    color: #475569 !important; /* Crisp slate-600 text */
 }
 
 /* ========================================
@@ -170,16 +191,61 @@ html.light .search-result-item.active-keyboard-item {
 }
 
 /* ========================================
-   Light Mode Sidebar & Header Adjustments
+   Light Mode High-Contrast Sidebar & Header Readability
    ======================================== */
 html.light #sidebar {
     background-color: #ffffff !important;
     border-color: #e2e8f0 !important;
 }
 
-html.light .sidebar-brand-header {
+html.light #sidebar .sidebar-brand-header {
     background-color: #f8fafc !important;
     border-color: #e2e8f0 !important;
+}
+
+html.light #sidebar .sidebar-section-title {
+    color: #475569 !important;
+    font-weight: 700 !important;
+}
+
+html.light #sidebar nav a,
+html.light #sidebar nav button {
+    color: #334155 !important;
+}
+
+html.light #sidebar nav a:hover,
+html.light #sidebar nav button:hover {
+    color: #0f172a !important;
+    background-color: #f1f5f9 !important;
+}
+
+html.light #sidebar nav a.bg-brand-600\/15,
+html.light #sidebar nav button.bg-brand-600\/15 {
+    color: var(--brand-primary) !important;
+    font-weight: 700 !important;
+    background-color: var(--brand-muted-bg) !important;
+    border-color: var(--brand-border) !important;
+}
+
+html.light #sidebar .bg-white\/5 {
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+}
+
+html.light #sidebar .text-dark-muted {
+    color: #64748b !important;
+}
+
+html.light #sidebar .text-white {
+    color: #0f172a !important;
+}
+
+html.light #sidebar .user-profile-info span {
+    color: #0f172a !important;
+}
+
+html.light #sidebar .user-profile-info p {
+    color: #64748b !important;
 }
 
 html.light header {
