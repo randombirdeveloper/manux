@@ -202,6 +202,26 @@ class AdminPanelComponentsTest
         assert(!str_contains($js, "getElementById('sidebar-toggle')"), 'admin.js must NOT reference removed #sidebar-toggle element');
     }
 
+    public function testFormBuilderCsrfHiddenField(): void
+    {
+        $form = FormBuilder::create('/save', 'POST')
+            ->text('title', ['label' => 'Title']);
+
+        $html = $form->render();
+
+        assert(str_contains($html, 'name="_token"'), 'POST form rendered by FormBuilder must automatically contain CSRF hidden field with name="_token"');
+    }
+
+    public function testTranslucentInputBorders(): void
+    {
+        $form = FormBuilder::create('/save', 'POST')
+            ->text('title', ['label' => 'Title']);
+
+        $html = $form->render();
+
+        assert(str_contains($html, 'border-white/10'), 'Input fields rendered by FormBuilder must use translucent border-white/10 for smooth rounded corners');
+    }
+
     public function testAdminRoleControllerIndexAndEditResponses(): void
     {
         $controller = new AdminRoleController();

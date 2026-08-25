@@ -3,6 +3,7 @@
 <meta name="description" content="<?= htmlspecialchars($siteDesc ?? 'Enterprise Forum Admin') ?>">
 <meta name="keywords" content="<?= htmlspecialchars($siteKeywords ?? 'forum, php, enterprise') ?>">
 <meta name="author" content="<?= htmlspecialchars($siteAuthor ?? 'Forum Admin') ?>">
+<meta name="csrf-token" content="<?= \App\Http\Middlewares\CsrfMiddleware::getToken() ?>">
 <title><?= htmlspecialchars(($pageTitle ?? __('admin.title')) . ' | ' . ($siteName ?? 'Enterprise Forum')) ?></title>
 
 <!-- Google Font: Outfit -->

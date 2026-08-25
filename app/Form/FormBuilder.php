@@ -151,7 +151,7 @@ class FormBuilder
         $isSearchable = !empty($field['searchable']);
 
         $basePadding = $icon !== null ? "pl-10 pr-4" : "px-4";
-        $inputStyles = "w-full bg-dark-bg border border-dark-border rounded-xl {$basePadding} py-2.5 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all " . htmlspecialchars((string)($field['class'] ?? ''));
+        $inputStyles = "w-full bg-dark-bg border border-white/10 hover:border-white/20 rounded-xl {$basePadding} py-2.5 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all " . htmlspecialchars((string)($field['class'] ?? ''));
 
         $html = "<div class='space-y-1.5'>";
         if ($type !== 'checkbox' && $type !== 'toggle') {
@@ -381,6 +381,9 @@ class FormBuilder
         $method = htmlspecialchars($this->method);
 
         $html = "<form action='{$action}' method='{$method}' class='space-y-4'>";
+        if (strtoupper($this->method) !== 'GET' && class_exists(\App\Http\Middlewares\CsrfMiddleware::class)) {
+            $html .= \App\Http\Middlewares\CsrfMiddleware::getField();
+        }
         $html .= $this->renderFieldsOnly();
         $html .= "<div class='flex justify-end gap-3 pt-2'>";
         $html .= "<button type='submit' class='{$this->submitClass}'>" . htmlspecialchars($this->submitLabel) . "</button>";

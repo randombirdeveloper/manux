@@ -17,7 +17,7 @@ class CsrfMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $this->ensureSessionStarted();
+        self::ensureSessionStarted();
 
         if (empty($_SESSION[$this->sessionKey])) {
             $_SESSION[$this->sessionKey] = bin2hex(random_bytes(32));
@@ -31,23 +31,31 @@ class CsrfMiddleware implements MiddlewareInterface
         if (!$isBearerApi && in_array($method, ['POST', 'PUT', 'DELETE', 'PATCH'], true)) {
             if (!$this->validateOrigin($request)) {
                 $exception = new ForbiddenException(__('error.csrf_token_mismatch'));
-                $handler = function_exists('app') && app()->has(ExceptionHandler::class)
+                $handlerObj = function_exists('app') && app()->has(ExceptionHandler::class)
                     ? app(ExceptionHandler::class)
                     : new ExceptionHandler();
 
-                return $handler->handle($exception, $request);
+                return $handlerObj->handle($exception, $request);
             }
 
             $parsedBody = $request->getParsedBody();
             $token = $parsedBody['_token'] ?? $request->getHeaderLine('X-CSRF-Token');
 
+            // Fallback check for headers sent via varying casing
+            if (empty($token) && method_exists($request, 'getHeaders')) {
+                $headers = array_change_key_case($request->getHeaders(), CASE_LOWER);
+                if (isset($headers['x-csrf-token'][0])) {
+                    $token = $headers['x-csrf-token'][0];
+                }
+            }
+
             if (empty($token) || !hash_equals($_SESSION[$this->sessionKey], (string)$token)) {
                 $exception = new ForbiddenException(__('error.csrf_token_mismatch'));
-                $handler = function_exists('app') && app()->has(ExceptionHandler::class)
+                $handlerObj = function_exists('app') && app()->has(ExceptionHandler::class)
                     ? app(ExceptionHandler::class)
                     : new ExceptionHandler();
 
-                return $handler->handle($exception, $request);
+                return $handlerObj->handle($exception, $request);
             }
         }
 
@@ -87,14 +95,18 @@ class CsrfMiddleware implements MiddlewareInterface
     {
         $origin = $request->getHeaderLine('Origin');
         if (!empty($origin)) {
-            $originHost = parse_url($origin, PHP_URL_HOST);
+            $originHost = strtolower((string)parse_url($origin, PHP_URL_HOST));
             $appHost = $request->getHeaderLine('Host') ?: ($_SERVER['HTTP_HOST'] ?? 'localhost');
-            $appHost = explode(':', $appHost)[0];
-            if ($originHost && strtolower($originHost) !== strtolower($appHost)) {
+            $appHost = strtolower(explode(':', $appHost)[0]);
+
+            if ($originHost !== '' && $originHost !== $appHost) {
+                $localHosts = ['localhost', '127.0.0.1', '::1'];
+                if (in_array($originHost, $localHosts, true) && in_array($appHost, $localHosts, true)) {
+                    return true;
+                }
                 return false;
             }
         }
         return true;
     }
 }
-
