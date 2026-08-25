@@ -1152,4 +1152,67 @@ html.light .btn-primary * {
     color: #ffffff !important;
 }
 
+/* Custom Checkbox & Label Wrapper Light Mode Contrast */
+html.light .custom-checkbox {
+    background-color: #ffffff !important;
+    border: 2px solid #cbd5e1 !important;
+    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light .custom-checkbox:hover {
+    border-color: var(--brand-primary) !important;
+}
+
+html.light .custom-checkbox:checked {
+    background-color: var(--brand-primary) !important;
+    border-color: var(--brand-primary) !important;
+    box-shadow: 0 2px 4px rgba(37, 99, 235, 0.25) !important;
+}
+
+html.light .custom-checkbox:checked::after {
+    border-color: #ffffff !important;
+}
+
+html.light .checkbox-wrapper {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light .checkbox-wrapper:hover {
+    background-color: #f8fafc !important;
+    border-color: var(--brand-primary) !important;
+}
+
+html.light .checkbox-wrapper p:first-child {
+    color: #0f172a !important;
+    font-weight: 700 !important;
+}
+
+html.light .checkbox-wrapper p:last-child {
+    color: #64748b !important;
+}
+
+/* User Avatar Box Text Readability (Normal, Hover & Light Mode) */
+#header-user-toggle .bg-brand-600,
+html.light #header-user-toggle .bg-brand-600,
+#header-user-toggle:hover .bg-brand-600,
+html.light #header-user-toggle:hover .bg-brand-600 {
+    background-color: var(--brand-primary) !important;
+    color: #ffffff !important;
+}
+
+#header-user-toggle .bg-brand-600,
+#header-user-toggle .bg-brand-600 *,
+html.light #header-user-toggle .bg-brand-600,
+html.light #header-user-toggle .bg-brand-600 *,
+#header-user-toggle:hover .bg-brand-600,
+#header-user-toggle:hover .bg-brand-600 *,
+html.light #header-user-toggle:hover .bg-brand-600,
+html.light #header-user-toggle:hover .bg-brand-600 * {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+
+
 

@@ -833,15 +833,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
         msgList.innerHTML = privateMessages.slice(0, 5).map(m => `
             <div class="p-3.5 flex items-start gap-3 transition-colors cursor-pointer header-popover-item ${m.unread ? 'unread-item bg-brand-600/5' : ''}" data-msg-id="${m.id}">
-                <div class="w-9 h-9 rounded-full ${m.bg} text-white font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-sm">
-                    ${m.initials}
+                <div class="w-9 h-9 rounded-full ${m.bg || 'bg-brand-600'} text-white font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-sm">
+                    ${m.initials || 'PM'}
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between gap-2">
-                        <h5 class="text-xs font-semibold text-white m-0 truncate item-title">${m.sender}</h5>
-                        <span class="text-[10px] text-dark-muted flex-shrink-0">${m.time}</span>
+                        <h5 class="text-xs font-semibold text-white m-0 truncate item-title">${m.sender || 'System'}</h5>
+                        <span class="text-[10px] text-dark-muted flex-shrink-0">${m.time || ''}</span>
                     </div>
-                    <p class="text-xs text-dark-muted m-0 mt-1 line-clamp-1 item-text">${m.excerpt}</p>
+                    <p class="text-xs text-dark-muted m-0 mt-1 line-clamp-1 item-text">${m.excerpt || m.title || ''}</p>
                 </div>
                 ${m.unread ? '<span class="w-2 h-2 rounded-full bg-brand-600 flex-shrink-0 mt-1.5"></span>' : ''}
             </div>
@@ -872,13 +872,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         notifList.innerHTML = notifications.slice(0, 5).map(n => `
             <div class="p-3.5 flex items-start gap-3 transition-colors cursor-pointer header-popover-item ${n.unread ? 'unread-item bg-brand-600/5' : ''}" data-notif-id="${n.id}">
-                <div class="w-9 h-9 rounded-xl ${n.bg} ${n.color} text-sm flex items-center justify-center flex-shrink-0">
-                    <i class="fa-solid ${n.icon}"></i>
+                <div class="w-9 h-9 rounded-xl ${n.bg || 'bg-brand-500/15'} ${n.color || 'text-brand-400'} text-sm flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid ${n.icon || 'fa-bell'}"></i>
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between gap-2">
                         <h5 class="text-xs font-semibold text-white m-0 truncate item-title">${n.title}</h5>
-                        <span class="text-[10px] text-dark-muted flex-shrink-0">${n.time}</span>
+                        <span class="text-[10px] text-dark-muted flex-shrink-0">${n.time || ''}</span>
                     </div>
                     <p class="text-xs text-dark-muted m-0 mt-1 line-clamp-2 item-text">${n.text}</p>
                 </div>
@@ -898,8 +898,40 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    async function loadPrivateMessagesFromDb() {
+        try {
+            const res = await fetch('/api/v1/conversations');
+            if (res.ok) {
+                const json = await res.json();
+                if (json && Array.isArray(json.data) && json.data.length > 0) {
+                    privateMessages = json.data;
+                    renderMessages();
+                }
+            }
+        } catch (e) {
+            // Silently fallback to initial list
+        }
+    }
+
+    async function loadNotificationsFromDb() {
+        try {
+            const res = await fetch('/api/v1/notifications');
+            if (res.ok) {
+                const json = await res.json();
+                if (json && Array.isArray(json.data) && json.data.length > 0) {
+                    notifications = json.data;
+                    renderNotifications();
+                }
+            }
+        } catch (e) {
+            // Silently fallback to initial list
+        }
+    }
+
     renderMessages();
     renderNotifications();
+    loadPrivateMessagesFromDb();
+    loadNotificationsFromDb();
 
     const userToggle = document.getElementById('header-user-toggle');
     const userDropdown = document.getElementById('header-user-dropdown');

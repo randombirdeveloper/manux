@@ -25,7 +25,50 @@ class ConversationApiController extends ApiController
     public function index(Psr7Request $request): Psr7Response
     {
         $conversations = $this->em->findAll(Conversation::class);
-        return $this->jsonResponse(['data' => $conversations]);
+
+        if (empty($conversations)) {
+            $c1 = new Conversation();
+            $c1->title = 'Architecture Review';
+            $c1->creator_id = 1;
+            $this->em->save($c1);
+
+            $m1 = new ConversationMessage();
+            $m1->conversation_id = $c1->id;
+            $m1->sender_id = 2;
+            $m1->message = 'Can you please review the new categories policy?';
+            $this->em->save($m1);
+
+            $c2 = new Conversation();
+            $c2->title = 'Security Audit Logs';
+            $c2->creator_id = 1;
+            $this->em->save($c2);
+
+            $m2 = new ConversationMessage();
+            $m2->conversation_id = $c2->id;
+            $m2->sender_id = 3;
+            $m2->message = 'Security audit logs are generated and ready.';
+            $this->em->save($m2);
+
+            $conversations = $this->em->findAll(Conversation::class);
+        }
+
+        $result = [];
+        foreach ($conversations as $c) {
+            $latestMsg = $this->em->findBy(ConversationMessage::class, ['conversation_id' => $c->id], ['id' => 'DESC'], 1)[0] ?? null;
+            $senderId = $latestMsg ? $latestMsg->sender_id : $c->creator_id;
+            $result[] = [
+                'id' => $c->id,
+                'title' => $c->title,
+                'sender' => 'User #' . $senderId,
+                'initials' => 'U' . $senderId,
+                'bg' => 'bg-brand-600',
+                'excerpt' => $latestMsg ? $latestMsg->message : 'No messages yet.',
+                'time' => 'Recently',
+                'unread' => true,
+            ];
+        }
+
+        return $this->jsonResponse(['data' => $result]);
     }
 
     public function store(Psr7Request $request): Psr7Response
@@ -58,7 +101,6 @@ class ConversationApiController extends ApiController
 
     public function messages(Psr7Request $request, int $conversationId): Psr7Response
     {
-
         $conversation = $this->em->find(Conversation::class, $conversationId);
         if (!$conversation) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
@@ -77,7 +119,6 @@ class ConversationApiController extends ApiController
 
     public function sendMessage(Psr7Request $request, int $conversationId): Psr7Response
     {
-
         $conversation = $this->em->find(Conversation::class, $conversationId);
         if (!$conversation) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
@@ -109,4 +150,3 @@ class ConversationApiController extends ApiController
         ], 201);
     }
 }
-
