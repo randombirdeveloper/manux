@@ -273,6 +273,43 @@ html.light [data-table-card]:hover {
 }
 
 /* ========================================
+   Light Mode Secondary & Action Buttons Legibility
+   ======================================== */
+html.light button.bg-dark-bg,
+html.light a.bg-dark-bg,
+html.light button[class*="bg-dark-bg"],
+html.light a[class*="bg-dark-bg"] {
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light button.bg-dark-bg *,
+html.light a.bg-dark-bg *,
+html.light button[class*="bg-dark-bg"] *,
+html.light a[class*="bg-dark-bg"] * {
+    color: #0f172a !important;
+}
+
+html.light button.bg-dark-bg:hover,
+html.light a.bg-dark-bg:hover,
+html.light button[class*="bg-dark-bg"]:hover,
+html.light a[class*="bg-dark-bg"]:hover {
+    background-color: #f1f5f9 !important;
+    color: var(--brand-primary) !important;
+    border-color: #94a3b8 !important;
+}
+
+html.light button.bg-dark-bg:hover *,
+html.light a.bg-dark-bg:hover *,
+html.light button[class*="bg-dark-bg"]:hover *,
+html.light a[class*="bg-dark-bg"]:hover * {
+    color: var(--brand-primary) !important;
+}
+
+/* ========================================
    Light Mode Form Controls & Search & Custom Select
    ======================================== */
 html.light input[type="text"],
