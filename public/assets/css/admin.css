@@ -1050,3 +1050,63 @@ a.bg-brand-600:hover {
     transition: max-height 0.3s ease;
     overflow: hidden;
 }
+
+/* Header Popover Notification/Message Badges in Light Mode & Dark Mode */
+#header-messages-badge,
+#header-notifications-badge,
+html.light #header-messages-badge,
+html.light #header-notifications-badge {
+    background-color: var(--brand-primary) !important;
+    color: #ffffff !important;
+    font-weight: 800 !important;
+    font-size: 10px !important;
+    line-height: 1 !important;
+    box-shadow: 0 2px 4px rgba(37, 99, 235, 0.4) !important;
+}
+
+/* User Profile Dropdown Styling in Light Mode */
+html.light #header-user-toggle {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+html.light #header-user-toggle:hover {
+    background-color: #f8fafc !important;
+    border-color: #94a3b8 !important;
+}
+
+html.light #header-user-toggle span {
+    color: #0f172a !important;
+    font-weight: 700 !important;
+}
+
+html.light #header-user-dropdown {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light #header-user-dropdown .bg-black\/20 {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+}
+
+html.light #header-user-dropdown h4 {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+}
+
+html.light #header-user-dropdown p {
+    color: #64748b !important;
+}
+
+html.light #header-user-dropdown a {
+    color: #334155 !important;
+}
+
+html.light #header-user-dropdown a:hover {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+

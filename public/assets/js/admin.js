@@ -901,10 +901,15 @@ document.addEventListener('DOMContentLoaded', () => {
     renderMessages();
     renderNotifications();
 
+    const userToggle = document.getElementById('header-user-toggle');
+    const userDropdown = document.getElementById('header-user-dropdown');
+    const userChevron = document.getElementById('header-user-chevron');
+
     if (msgToggle && msgDropdown) {
         msgToggle.addEventListener('click', (e) => {
             e.stopPropagation();
             if (notifDropdown) notifDropdown.classList.add('hidden');
+            if (userDropdown) userDropdown.classList.add('hidden');
             msgDropdown.classList.toggle('hidden');
         });
     }
@@ -913,7 +918,18 @@ document.addEventListener('DOMContentLoaded', () => {
         notifToggle.addEventListener('click', (e) => {
             e.stopPropagation();
             if (msgDropdown) msgDropdown.classList.add('hidden');
+            if (userDropdown) userDropdown.classList.add('hidden');
             notifDropdown.classList.toggle('hidden');
+        });
+    }
+
+    if (userToggle && userDropdown) {
+        userToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (msgDropdown) msgDropdown.classList.add('hidden');
+            if (notifDropdown) notifDropdown.classList.add('hidden');
+            const isHidden = userDropdown.classList.toggle('hidden');
+            if (userChevron) userChevron.classList.toggle('rotate-180', !isHidden);
         });
     }
 
@@ -940,5 +956,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (notifDropdown && !e.target.closest('#header-notifications-container')) {
             notifDropdown.classList.add('hidden');
         }
+        if (userDropdown && !e.target.closest('#header-user-container')) {
+            userDropdown.classList.add('hidden');
+            if (userChevron) userChevron.classList.remove('rotate-180');
+        }
     });
 });
+

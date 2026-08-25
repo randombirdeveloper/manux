@@ -79,22 +79,55 @@
             </div>
         </div>
 
-        <!-- View Public Forum Site Link (Exact 40px Height & rounded-xl Radius Alignment) -->
-        <a href="<?= route('forum.index') ?>" target="_blank" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all flex-shrink-0" title="<?= __('admin.header.view_site') ?>">
-            <i class="fa-solid fa-arrow-up-right-from-square text-base"></i>
-        </a>
+        <!-- User Profile Dropdown Container -->
+        <div class="relative pl-2 border-l border-dark-border h-10 flex items-center" id="header-user-container">
+            <button type="button" id="header-user-toggle" class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover transition-all outline-none cursor-pointer h-10 flex-shrink-0">
+                <div class="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center text-[11px] font-bold text-white shadow-md flex-shrink-0">
+                    SA
+                </div>
+                <div class="hidden sm:flex items-center gap-2 text-left">
+                    <span class="text-xs font-semibold text-white truncate max-w-[120px]">Admin User</span>
+                    <i class="fa-solid fa-chevron-down text-[10px] text-dark-muted transition-transform duration-200" id="header-user-chevron"></i>
+                </div>
+            </button>
 
-        <!-- User Profile & Logout (Exact 40px Height & rounded-xl Radius Alignment) -->
-        <div class="flex items-center gap-3 pl-3 md:pl-4 border-l border-dark-border h-10">
-            <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-xs font-bold text-white shadow-md flex-shrink-0">
-                SA
-            </div>
-            <div class="hidden sm:flex items-center gap-2">
-                <span class="text-sm font-semibold text-white">Admin User</span>
-                <a href="<?= route('admin.logout') ?>" class="text-xs text-rose-400 hover:text-rose-300 font-semibold ml-1.5 flex items-center gap-1" title="<?= __('admin.header.sign_out') ?>">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                    <span><?= __('admin.header.sign_out') ?></span>
-                </a>
+            <!-- User Profile Dropdown Menu -->
+            <div id="header-user-dropdown" class="hidden absolute right-0 top-12 w-64 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md transition-all">
+                <!-- User Info Header Box -->
+                <div class="p-3.5 border-b border-dark-border bg-black/20 flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-xs font-bold text-white shadow-md flex-shrink-0">
+                        SA
+                    </div>
+                    <div class="overflow-hidden">
+                        <h4 class="text-xs font-bold text-white m-0 truncate">Admin User</h4>
+                        <p class="text-[11px] text-dark-muted m-0 truncate">admin@enterprise.local</p>
+                        <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30 uppercase"><?= __('admin.modules.roles.super_admin') ?></span>
+                    </div>
+                </div>
+
+                <!-- Menu Links -->
+                <div class="p-1.5 space-y-0.5">
+                    <a href="<?= route('forum.index') ?>" target="_blank" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-dark-muted hover:text-white hover:bg-dark-hover transition-colors no-underline">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-brand-500 w-4 text-center"></i>
+                        <span><?= __('admin.header.view_site') ?></span>
+                    </a>
+                    <a href="<?= route('admin.settings') ?>" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-dark-muted hover:text-white hover:bg-dark-hover transition-colors no-underline">
+                        <i class="fa-solid fa-sliders text-indigo-400 w-4 text-center"></i>
+                        <span><?= __('admin.nav.settings') ?></span>
+                    </a>
+                    <a href="<?= route('admin.roles') ?>" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-dark-muted hover:text-white hover:bg-dark-hover transition-colors no-underline">
+                        <i class="fa-solid fa-user-shield text-emerald-400 w-4 text-center"></i>
+                        <span><?= __('admin.nav.roles') ?></span>
+                    </a>
+                </div>
+
+                <!-- Logout Action -->
+                <div class="p-1.5 border-t border-dark-border bg-black/20">
+                    <a href="<?= route('admin.logout') ?>" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-400 hover:text-white hover:bg-rose-600/20 transition-colors no-underline">
+                        <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                        <span><?= __('admin.header.sign_out') ?></span>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
