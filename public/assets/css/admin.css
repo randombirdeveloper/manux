@@ -479,7 +479,7 @@ html.light #sidebar nav button[class*="bg-brand-600"] {
 
 /* Active & Open Parent Dropdown Button in Light Mode */
 html.light #sidebar button[data-sidebar-dropdown].bg-dark-hover\/60,
-html.light #sidebar button[data-sidebar-dropdown][class*="bg-dark-hover"] {
+html.light #sidebar button[data-sidebar-dropdown].bg-brand-600 {
     background-color: var(--brand-muted-bg) !important;
     color: var(--brand-primary) !important;
     border: none !important;
@@ -487,27 +487,27 @@ html.light #sidebar button[data-sidebar-dropdown][class*="bg-dark-hover"] {
 }
 
 html.light #sidebar button[data-sidebar-dropdown].bg-dark-hover\/60 span.truncate,
-html.light #sidebar button[data-sidebar-dropdown][class*="bg-dark-hover"] span.truncate {
+html.light #sidebar button[data-sidebar-dropdown].bg-brand-600 span.truncate {
     color: var(--brand-primary) !important;
     font-weight: 700 !important;
 }
 
 html.light #sidebar button[data-sidebar-dropdown].bg-dark-hover\/60 [data-sidebar-chevron],
-html.light #sidebar button[data-sidebar-dropdown][class*="bg-dark-hover"] [data-sidebar-chevron] {
+html.light #sidebar button[data-sidebar-dropdown].bg-brand-600 [data-sidebar-chevron] {
     color: var(--brand-primary) !important;
     font-weight: 700 !important;
 }
 
 html.light #sidebar button[data-sidebar-dropdown].bg-dark-hover\/60 [class*="bg-white/"],
-html.light #sidebar button[data-sidebar-dropdown][class*="bg-dark-hover"] [class*="bg-white/"] {
+html.light #sidebar button[data-sidebar-dropdown].bg-brand-600 [class*="bg-white/"] {
     background-color: var(--brand-primary) !important;
     color: #ffffff !important;
 }
 
 html.light #sidebar button[data-sidebar-dropdown].bg-dark-hover\/60 [class*="bg-white/"] i,
-html.light #sidebar button[data-sidebar-dropdown][class*="bg-dark-hover"] [class*="bg-white/"] i,
 html.light #sidebar button[data-sidebar-dropdown].bg-dark-hover\/60 [class*="bg-white/"] svg,
-html.light #sidebar button[data-sidebar-dropdown][class*="bg-dark-hover"] [class*="bg-white/"] svg {
+html.light #sidebar button[data-sidebar-dropdown].bg-brand-600 [class*="bg-white/"] i,
+html.light #sidebar button[data-sidebar-dropdown].bg-brand-600 [class*="bg-white/"] svg {
     color: #ffffff !important;
 }
 
