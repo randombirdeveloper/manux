@@ -87,7 +87,7 @@ class SidebarBuilder
             $sectionTitle = function_exists('__') ? __($section['title']) : ucfirst($sectionKey);
             $mtClass = $sectionKey !== array_key_first($sections) ? 'mt-5' : '';
 
-            $html .= "<div class='text-[11px] font-bold uppercase tracking-wider text-slate-500 px-4 py-2 {$mtClass}'>";
+            $html .= "<div class='sidebar-section-title text-[11px] font-bold uppercase tracking-wider text-slate-500 px-4 py-2 {$mtClass}'>";
             $html .= htmlspecialchars($sectionTitle);
             $html .= "</div>";
 

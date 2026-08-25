@@ -144,6 +144,32 @@ class AdminPanelComponentsTest
         assert(!str_contains($html, 'style='), 'Theme customizer partial must not contain inline CSS styles');
     }
 
+    public function testPersistentSidebarHeaderToggle(): void
+    {
+        $themeManager = new ThemeManager();
+        $headerPartial = $themeManager->resolveTemplate('admin/partials/header');
+
+        assert(file_exists($headerPartial), 'Header partial template must exist');
+
+        ob_start();
+        include $headerPartial;
+        $html = ob_get_clean();
+
+        assert(str_contains($html, 'id="sidebar-toggle-header"'), 'Header must contain sidebar-toggle-header button');
+        assert(!str_contains($html, 'id="sidebar-toggle-header" class="md:hidden'), 'Header toggle button must not have md:hidden class so it remains visible when sidebar is offscreen');
+    }
+
+    public function testThemeAccentCssVariablesIntegration(): void
+    {
+        $cssPath = __DIR__ . '/../../public/assets/css/admin.css';
+        assert(file_exists($cssPath), 'admin.css file must exist');
+
+        $css = file_get_contents($cssPath);
+        assert(str_contains($css, '--brand-primary'), 'admin.css must define --brand-primary CSS variable');
+        assert(str_contains($css, 'var(--brand-primary)'), 'admin.css must override brand color utility classes with var(--brand-primary)');
+        assert(str_contains($css, 'data-sidebar-state="compact"'), 'admin.css must contain 3-state compact sidebar CSS rules');
+    }
+
     public function testAdminRoleControllerIndexAndEditResponses(): void
     {
         $controller = new AdminRoleController();

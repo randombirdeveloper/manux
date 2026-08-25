@@ -1,9 +1,9 @@
 <!-- Top Navigation Header -->
 <header class="h-16 bg-dark-surface border-b border-dark-border px-4 md:px-6 flex items-center justify-between sticky top-0 z-40">
     <div class="flex items-center gap-3 flex-1 max-w-xl">
-        <!-- Mobile Sidebar Toggle -->
-        <button type="button" id="sidebar-toggle-header" class="md:hidden text-dark-muted hover:text-white p-2 rounded-lg hover:bg-dark-elevated transition-all">
-            <i class="fa-solid fa-bars text-lg"></i>
+        <!-- Persistent Sidebar Toggle Button (Visible on all screen sizes) -->
+        <button type="button" id="sidebar-toggle-header" title="Toggle Sidebar Navigation" class="text-dark-muted hover:text-white p-2 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover transition-all flex items-center justify-center flex-shrink-0">
+            <i class="fa-solid fa-bars text-base"></i>
         </button>
 
         <!-- Full-Width Search Input via FormBuilder -->
@@ -25,19 +25,19 @@
 
     <div class="flex items-center gap-3 md:gap-4 ml-4">
         <!-- Private Messages Link -->
-        <a href="<?= route('admin.private_messages') ?>" class="relative text-dark-muted hover:text-white p-2 rounded-lg hover:bg-dark-elevated transition-all" title="<?= __('admin.header.messages') ?>">
+        <a href="<?= route('admin.private_messages') ?>" class="relative text-dark-muted hover:text-white p-2 rounded-lg hover:bg-dark-hover transition-all" title="<?= __('admin.header.messages') ?>">
             <i class="fa-solid fa-envelope text-lg"></i>
             <span class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1">3</span>
         </a>
 
         <!-- Notifications Link -->
-        <button type="button" class="relative text-dark-muted hover:text-white p-2 rounded-lg hover:bg-dark-elevated transition-all" title="<?= __('admin.header.notifications') ?>">
+        <button type="button" class="relative text-dark-muted hover:text-white p-2 rounded-lg hover:bg-dark-hover transition-all" title="<?= __('admin.header.notifications') ?>">
             <i class="fa-solid fa-bell text-lg"></i>
             <span class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1">5</span>
         </button>
 
         <!-- View Public Forum Site Link -->
-        <a href="<?= route('forum.index') ?>" target="_blank" class="text-dark-muted hover:text-white p-2 rounded-lg hover:bg-dark-elevated transition-all" title="<?= __('admin.header.view_site') ?>">
+        <a href="<?= route('forum.index') ?>" target="_blank" class="text-dark-muted hover:text-white p-2 rounded-lg hover:bg-dark-hover transition-all" title="<?= __('admin.header.view_site') ?>">
             <i class="fa-solid fa-arrow-up-right-from-square text-lg"></i>
         </a>
 
