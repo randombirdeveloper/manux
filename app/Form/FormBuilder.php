@@ -165,8 +165,8 @@ class FormBuilder
                 break;
 
             case 'select':
-                // Enhanced Custom Select with search + multiple support
-                $useCustom = $isMultiple || $isSearchable;
+                // Enhanced Custom Select Component (Default for all FormBuilder selects)
+                $useCustom = $field['custom'] ?? true;
 
                 if ($useCustom) {
                     $html .= $this->renderCustomSelect($field, $name, $icon, $isMultiple, $isSearchable, $placeholder, $required);

@@ -104,7 +104,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const currentDir = th.dataset.sortDir || 'none';
             const newDir = currentDir === 'asc' ? 'desc' : 'asc';
 
-            // Reset all sort indicators in this table
             table.querySelectorAll('[data-sort-key]').forEach(h => {
                 h.dataset.sortDir = 'none';
                 const icon = h.querySelector('.sort-icon');
@@ -148,20 +147,27 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // === Table Toolbar Widget 2: Column Sort Dropdown Widget ===
+    // === Table Toolbar Widget 2: Column Sort Dropdown Widget (Native or Custom Select) ===
     document.addEventListener('change', (e) => {
-        const select = e.target.closest('.data-table-sort-select');
-        if (!select) return;
-        const container = select.closest('.data-table-container');
+        const target = e.target;
+        const container = target.closest('[data-custom-select]') || target.closest('.data-table-sort-select')?.closest('.data-table-container');
         if (!container) return;
 
-        const val = select.value;
+        const isCustom = container.hasAttribute('data-custom-select');
+        const selectName = isCustom ? container.dataset.selectName : '';
+        const isSortSelect = selectName === 'table_sort' || target.classList.contains('data-table-sort-select');
+
+        if (!isSortSelect) return;
+
+        const val = target.value;
         if (!val) return;
         const parts = val.split('_');
         const dir = parts.pop();
         const key = parts.join('_');
 
-        const table = container.querySelector('table');
+        const tableContainer = container.closest('.data-table-container');
+        if (!tableContainer) return;
+        const table = tableContainer.querySelector('table');
         if (!table) return;
         const th = table.querySelector(`[data-sort-key="${key}"]`);
         if (th) {
@@ -199,24 +205,47 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // === Floating Theme Customizer Panel Logic ===
-    const customizerToggle = document.querySelector('[data-theme-customizer-toggle]');
-    const customizerPanel = document.querySelector('[data-theme-customizer-panel]');
-    const customizerClose = document.querySelector('[data-theme-customizer-close]');
-    const customizerReset = document.querySelector('[data-theme-reset]');
-
-    if (customizerToggle && customizerPanel) {
-        customizerToggle.addEventListener('click', (e) => {
+    // === Floating Theme Customizer Panel (Robust Event Delegation) ===
+    document.addEventListener('click', (e) => {
+        const custToggle = e.target.closest('[data-theme-customizer-toggle]');
+        if (custToggle) {
+            e.preventDefault();
             e.stopPropagation();
-            customizerPanel.classList.toggle('hidden');
-        });
-    }
+            const panel = document.querySelector('[data-theme-customizer-panel]');
+            if (panel) {
+                panel.classList.toggle('hidden');
+            }
+            return;
+        }
 
-    if (customizerClose && customizerPanel) {
-        customizerClose.addEventListener('click', () => {
-            customizerPanel.classList.add('hidden');
-        });
-    }
+        const custClose = e.target.closest('[data-theme-customizer-close]');
+        if (custClose) {
+            e.preventDefault();
+            e.stopPropagation();
+            const panel = document.querySelector('[data-theme-customizer-panel]');
+            if (panel) panel.classList.add('hidden');
+            return;
+        }
+
+        const modeBtn = e.target.closest('[data-theme-mode]');
+        if (modeBtn) {
+            applyThemeMode(modeBtn.dataset.themeMode);
+            return;
+        }
+
+        const accentBtn = e.target.closest('[data-theme-accent]');
+        if (accentBtn) {
+            applyThemeAccent(accentBtn.dataset.themeAccent);
+            return;
+        }
+
+        const resetBtn = e.target.closest('[data-theme-reset]');
+        if (resetBtn) {
+            applyThemeMode('dark');
+            applyThemeAccent('crimson');
+            return;
+        }
+    });
 
     // Appearance Mode (Dark / Light) Switcher
     const applyThemeMode = (mode) => {
@@ -237,12 +266,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     };
-
-    document.querySelectorAll('[data-theme-mode]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            applyThemeMode(btn.dataset.themeMode);
-        });
-    });
 
     // Accent Color Palette Switcher
     const accentColors = {
@@ -270,19 +293,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     };
-
-    document.querySelectorAll('[data-theme-accent]').forEach(btn => {
-        btn.addEventListener('click', () => {
-            applyThemeAccent(btn.dataset.themeAccent);
-        });
-    });
-
-    if (customizerReset) {
-        customizerReset.addEventListener('click', () => {
-            applyThemeMode('dark');
-            applyThemeAccent('crimson');
-        });
-    }
 
     // Restore stored settings on startup
     const savedMode = localStorage.getItem('theme_mode') || 'dark';
@@ -385,6 +395,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const inputName = isMultiple ? selectName + '[]' : selectName;
         const selectedValues = JSON.parse(container.dataset.selectValue || '[]');
 
+        let firstInp = null;
         container.querySelectorAll('[data-select-hidden-input]').forEach(el => el.remove());
         if (isMultiple) {
             selectedValues.forEach(v => {
@@ -394,6 +405,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 inp.value = v;
                 inp.dataset.selectHiddenInput = '';
                 container.insertBefore(inp, container.firstChild);
+                if (!firstInp) firstInp = inp;
             });
         } else {
             const inp = document.createElement('input');
@@ -402,6 +414,12 @@ document.addEventListener('DOMContentLoaded', () => {
             inp.value = selectedValues[0] || '';
             inp.dataset.selectHiddenInput = '';
             container.insertBefore(inp, container.firstChild);
+            firstInp = inp;
+        }
+
+        // Trigger change event on custom select hidden input so table sort and form handlers respond
+        if (firstInp) {
+            firstInp.dispatchEvent(new Event('change', { bubbles: true }));
         }
 
         container.querySelectorAll('[data-select-option]').forEach(opt => {

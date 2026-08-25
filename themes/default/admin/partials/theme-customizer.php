@@ -1,10 +1,10 @@
-<!-- Floating Theme Customizer Button (Bottom-Right) -->
-<button type="button" id="theme-customizer-toggle" data-theme-customizer-toggle title="Theme Customizer" class="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white shadow-xl shadow-brand-600/40 flex items-center justify-center text-xl transition-all hover:scale-110 active:scale-95">
+<!-- Floating Theme Customizer Button (Bottom-Right, Flat without Shadow) -->
+<button type="button" id="theme-customizer-toggle" data-theme-customizer-toggle title="Theme Customizer" class="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center text-xl transition-all hover:scale-110 active:scale-95 border border-brand-600/50">
     <i class="fa-solid fa-palette"></i>
 </button>
 
-<!-- Floating Theme Customizer Panel -->
-<div id="theme-customizer-panel" data-theme-customizer-panel class="hidden fixed bottom-22 right-6 z-50 w-80 bg-dark-surface border border-dark-border rounded-2xl p-5 shadow-2xl shadow-black/80 space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-200">
+<!-- Floating Theme Customizer Panel (Flat without Shadow) -->
+<div id="theme-customizer-panel" data-theme-customizer-panel class="hidden fixed bottom-22 right-6 z-50 w-80 bg-dark-surface border border-dark-border rounded-2xl p-5 space-y-5 animate-in fade-in slide-in-from-bottom-4 duration-200">
     <div class="flex items-center justify-between border-b border-dark-border pb-3">
         <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2 m-0">
             <i class="fa-solid fa-sliders text-brand-600"></i>
