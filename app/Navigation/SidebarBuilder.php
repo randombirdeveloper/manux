@@ -64,9 +64,9 @@ class SidebarBuilder
 
         return "
     <div class='user-profile-container px-5 py-4 border-b border-dark-border flex items-center gap-3 bg-white/[0.02]'>
-        <div class='w-11 h-11 rounded-full bg-gradient-to-tr from-brand-700 to-brand-500 border-2 border-brand-600 text-white font-bold flex items-center justify-center relative flex-shrink-0'>
+        <div class='w-11 h-11 rounded-full bg-gradient-to-tr from-brand-700 to-brand-500 border border-brand-600 text-white font-bold flex items-center justify-center relative flex-shrink-0'>
             {$initials}
-            <span class='w-3 h-3 bg-emerald-500 border-2 border-dark-surface rounded-full absolute bottom-0 right-0'></span>
+            <span class='w-2.5 h-2.5 bg-emerald-500 border border-dark-surface rounded-full absolute bottom-0 right-0'></span>
         </div>
         <div class='overflow-hidden user-profile-info'>
             <h4 class='text-sm font-semibold text-white m-0 truncate'>{$name}</h4>
