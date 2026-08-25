@@ -41,6 +41,14 @@ class SidebarConfig
                 'route' => 'admin.categories',
                 'label' => 'admin.nav.categories',
                 'icon' => 'fa-folder-tree',
+                'children' => [
+                    [
+                        'key' => 'categories_list',
+                        'route' => 'admin.categories',
+                        'label' => 'admin.nav.categories_list',
+                        'icon' => 'fa-list',
+                    ],
+                ],
             ],
             [
                 'key' => 'topics',
@@ -110,6 +118,14 @@ class SidebarConfig
                 'route' => 'admin.settings',
                 'label' => 'admin.nav.settings',
                 'icon' => 'fa-sliders',
+                'children' => [
+                    [
+                        'key' => 'settings_general',
+                        'route' => 'admin.settings',
+                        'label' => 'admin.nav.settings_general',
+                        'icon' => 'fa-gear',
+                    ],
+                ],
             ],
         ]);
     }

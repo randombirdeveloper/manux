@@ -46,6 +46,7 @@ return [
         'themes' => 'Themes',
         'languages' => 'Sprachen',
         'categories' => 'Kategorien',
+        'categories_list' => 'Kategorienliste',
         'topics' => 'Themen',
         'members_list' => 'Mitglieder',
         'roles' => 'Rollen & Berechtigungen',
@@ -53,6 +54,7 @@ return [
         'social' => 'Soziale Links',
         'private_messages' => 'Private Nachrichten',
         'settings' => 'Systemeinstellungen',
+        'settings_general' => 'Allgemeine Einstellungen',
         'ui_showcase' => 'UI Framework Showcase',
     ],
     'routes' => [

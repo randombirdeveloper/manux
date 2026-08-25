@@ -46,6 +46,7 @@ return [
         'themes' => 'Temalar',
         'languages' => 'Diller',
         'categories' => 'Kategoriler',
+        'categories_list' => 'Kategori Listesi',
         'topics' => 'Konular',
         'members_list' => 'Üyeler',
         'roles' => 'Roller & İzinler',
@@ -53,6 +54,7 @@ return [
         'social' => 'Sosyal Medya',
         'private_messages' => 'Özel Mesajlar',
         'settings' => 'Sistem Ayarları',
+        'settings_general' => 'Genel Ayarlar',
         'ui_showcase' => 'UI Framework Gösterimi',
     ],
     'routes' => [

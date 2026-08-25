@@ -33,6 +33,22 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // === Sidebar Dropdown Menu Toggle ===
+    document.querySelectorAll('[data-sidebar-dropdown]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const targetId = btn.dataset.sidebarDropdown;
+            const submenu = document.getElementById(targetId);
+            const chevron = btn.querySelector('[data-sidebar-chevron]');
+            if (submenu) {
+                submenu.classList.toggle('hidden');
+            }
+            if (chevron) {
+                chevron.classList.toggle('rotate-180');
+            }
+        });
+    });
+
     // === Table Sorting ===
     document.querySelectorAll('[data-sort-key]').forEach(th => {
         th.addEventListener('click', () => {

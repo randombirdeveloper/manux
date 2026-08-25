@@ -44,4 +44,16 @@ class SidebarBuilderTest
 
         assert(str_contains($html, 'fa-star'), 'SidebarBuilder must render custom section item icon');
     }
+
+    public function testSidebarCollapsibleChildItemsRendering(): void
+    {
+        $config = SidebarConfig::create();
+        $builder = SidebarBuilder::create('categories_list')->setConfig($config);
+        $html = $builder->render();
+
+        assert(str_contains($html, 'data-sidebar-dropdown=\'dropdown-categories\''), 'Parent item must have data-sidebar-dropdown attribute');
+        assert(str_contains($html, 'id=\'dropdown-categories\''), 'Dropdown container must have dropdown-categories id');
+        assert(str_contains($html, 'fa-chevron-down'), 'Parent item must render chevron icon');
+        assert(str_contains($html, 'rotate-180'), 'Chevron must be rotated when child item is active');
+    }
 }

@@ -92,25 +92,68 @@ class SidebarBuilder
             $html .= "</div>";
 
             foreach ($section['items'] as $item) {
-                $isActive = $this->activeRoute === $item['key'];
+                $hasChildren = !empty($item['children']) && is_array($item['children']);
+                $childKeys = $hasChildren ? array_column($item['children'], 'key') : [];
+                $isSelfActive = $this->activeRoute === $item['key'];
+                $isChildActive = in_array($this->activeRoute, $childKeys, true);
+                $isExpanded = $isSelfActive || $isChildActive;
+
                 $itemUrl = function_exists('route') ? route($item['route']) : '#';
                 $itemLabel = function_exists('__') ? __($item['label']) : ucfirst($item['key']);
                 $iconClass = htmlspecialchars($item['icon']);
 
-                $activeClass = $isActive
+                $activeClass = $isSelfActive
                     ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30'
-                    : 'text-dark-muted hover:bg-dark-hover hover:text-white';
+                    : ($isChildActive
+                        ? 'bg-dark-hover text-white font-semibold'
+                        : 'text-dark-muted hover:bg-dark-hover hover:text-white');
 
-                $circleClass = $isActive
+                $circleClass = ($isSelfActive || $isChildActive)
                     ? 'bg-white/20 text-white'
                     : 'bg-white/5 group-hover:bg-white/10 text-dark-muted group-hover:text-white border border-white/5';
 
-                $html .= "<a href='{$itemUrl}' class='group flex items-center gap-3 px-3 py-2 rounded-full text-sm font-medium transition-all {$activeClass}'>";
-                $html .= "<span class='w-8 h-8 rounded-full {$circleClass} flex items-center justify-center flex-shrink-0 text-xs transition-all'>";
-                $html .= "<i class='fa-solid {$iconClass}'></i>";
-                $html .= "</span>";
-                $html .= "<span class='truncate'>" . htmlspecialchars($itemLabel) . "</span>";
-                $html .= "</a>";
+                if ($hasChildren) {
+                    $dropdownId = "dropdown-" . htmlspecialchars($item['key']);
+                    $chevronRotate = $isExpanded ? 'rotate-180' : '';
+                    $hiddenClass = $isExpanded ? '' : 'hidden';
+
+                    $html .= "<div class='space-y-1'>";
+                    $html .= "<a href='{$itemUrl}' data-sidebar-dropdown='{$dropdownId}' class='group flex items-center gap-3 px-3 py-2 rounded-full text-sm font-medium transition-all {$activeClass}'>";
+                    $html .= "<span class='w-8 h-8 rounded-full {$circleClass} flex items-center justify-center flex-shrink-0 text-xs transition-all'>";
+                    $html .= "<i class='fa-solid {$iconClass}'></i>";
+                    $html .= "</span>";
+                    $html .= "<span class='truncate flex-1'>" . htmlspecialchars($itemLabel) . "</span>";
+                    $html .= "<i class='fa-solid fa-chevron-down text-[10px] text-dark-muted group-hover:text-white transition-transform duration-200 {$chevronRotate}' data-sidebar-chevron></i>";
+                    $html .= "</a>";
+
+                    $html .= "<ul id='{$dropdownId}' class='pl-3 mt-1 space-y-1 border-l-2 border-dark-border ml-7 {$hiddenClass}'>";
+                    foreach ($item['children'] as $child) {
+                        $isSubActive = $this->activeRoute === $child['key'];
+                        $subUrl = function_exists('route') ? route($child['route']) : '#';
+                        $subLabel = function_exists('__') ? __($child['label']) : ucfirst($child['key']);
+                        $subIcon = htmlspecialchars($child['icon'] ?? 'fa-circle-dot');
+
+                        $subActiveClass = $isSubActive
+                            ? 'text-brand-500 font-bold bg-brand-600/10'
+                            : 'text-dark-muted hover:text-white hover:bg-dark-hover/50';
+
+                        $html .= "<li>";
+                        $html .= "<a href='{$subUrl}' class='flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-all {$subActiveClass}'>";
+                        $html .= "<i class='fa-solid {$subIcon} text-[10px]'></i>";
+                        $html .= "<span class='truncate'>" . htmlspecialchars($subLabel) . "</span>";
+                        $html .= "</a>";
+                        $html .= "</li>";
+                    }
+                    $html .= "</ul>";
+                    $html .= "</div>";
+                } else {
+                    $html .= "<a href='{$itemUrl}' class='group flex items-center gap-3 px-3 py-2 rounded-full text-sm font-medium transition-all {$activeClass}'>";
+                    $html .= "<span class='w-8 h-8 rounded-full {$circleClass} flex items-center justify-center flex-shrink-0 text-xs transition-all'>";
+                    $html .= "<i class='fa-solid {$iconClass}'></i>";
+                    $html .= "</span>";
+                    $html .= "<span class='truncate'>" . htmlspecialchars($itemLabel) . "</span>";
+                    $html .= "</a>";
+                }
             }
         }
 
