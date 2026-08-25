@@ -1,13 +1,13 @@
 <!-- Top Navigation Header -->
-<header class="h-16 bg-dark-surface border-b border-dark-border px-4 md:px-6 flex items-center justify-between sticky top-0 z-40">
-    <div class="flex items-center gap-3 flex-1">
-        <!-- Persistent Sidebar Toggle Button (Completely Square / rounded-none) -->
+<header class="h-16 bg-dark-surface border-b border-dark-border px-4 md:px-6 flex items-center justify-between sticky top-0 z-40 gap-4">
+    <div class="flex items-center gap-3 flex-1 min-w-0">
+        <!-- Persistent Sidebar Toggle Button (Completely Square 40px Height) -->
         <button type="button" id="sidebar-toggle-header" title="Toggle Sidebar Navigation" class="w-10 h-10 rounded-none aspect-square text-dark-muted hover:text-white border border-dark-border bg-dark-bg hover:bg-dark-hover transition-all flex items-center justify-center flex-shrink-0 p-0">
             <i class="fa-solid fa-bars text-base"></i>
         </button>
 
-        <!-- Full-Width 100% Search Input via FormBuilder -->
-        <div class="w-full">
+        <!-- Full-Width 100% Search Input (Exact 40px Height Alignment) -->
+        <div class="w-full flex items-center h-10">
             <?php
             use App\Form\FormBuilder;
             echo FormBuilder::create('#', 'GET')
@@ -16,39 +16,39 @@
                     'label' => '',
                     'placeholder' => __('admin.header.search_placeholder'),
                     'icon' => 'fa-magnifying-glass',
-                    'class' => 'rounded-lg py-2.5 w-full',
+                    'class' => 'h-10 py-0 flex items-center rounded-xl w-full text-sm',
                 ])
                 ->renderFieldsOnly();
             ?>
         </div>
     </div>
 
-    <div class="flex items-center gap-3 md:gap-4 ml-4">
-        <!-- Private Messages Link -->
-        <a href="<?= route('admin.private_messages') ?>" class="relative text-dark-muted hover:text-white p-2 rounded-lg hover:bg-dark-hover transition-all" title="<?= __('admin.header.messages') ?>">
-            <i class="fa-solid fa-envelope text-lg"></i>
+    <div class="flex items-center gap-2.5 md:gap-3 flex-shrink-0">
+        <!-- Private Messages Link (Exact 40px Height Alignment) -->
+        <a href="<?= route('admin.private_messages') ?>" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0" title="<?= __('admin.header.messages') ?>">
+            <i class="fa-solid fa-envelope text-base"></i>
             <span class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1">3</span>
         </a>
 
-        <!-- Notifications Link -->
-        <button type="button" class="relative text-dark-muted hover:text-white p-2 rounded-lg hover:bg-dark-hover transition-all" title="<?= __('admin.header.notifications') ?>">
-            <i class="fa-solid fa-bell text-lg"></i>
+        <!-- Notifications Link (Exact 40px Height Alignment) -->
+        <button type="button" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0" title="<?= __('admin.header.notifications') ?>">
+            <i class="fa-solid fa-bell text-base"></i>
             <span class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1">5</span>
         </button>
 
-        <!-- View Public Forum Site Link -->
-        <a href="<?= route('forum.index') ?>" target="_blank" class="text-dark-muted hover:text-white p-2 rounded-lg hover:bg-dark-hover transition-all" title="<?= __('admin.header.view_site') ?>">
-            <i class="fa-solid fa-arrow-up-right-from-square text-lg"></i>
+        <!-- View Public Forum Site Link (Exact 40px Height Alignment) -->
+        <a href="<?= route('forum.index') ?>" target="_blank" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all flex-shrink-0" title="<?= __('admin.header.view_site') ?>">
+            <i class="fa-solid fa-arrow-up-right-from-square text-base"></i>
         </a>
 
-        <!-- User Profile & Logout -->
-        <div class="flex items-center gap-3 pl-3 md:pl-4 border-l border-dark-border">
-            <div class="w-9 h-9 rounded-full bg-brand-600 flex items-center justify-center text-xs font-bold text-white shadow-md flex-shrink-0">
+        <!-- User Profile & Logout (Exact 40px Height Alignment) -->
+        <div class="flex items-center gap-3 pl-3 md:pl-4 border-l border-dark-border h-10">
+            <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-xs font-bold text-white shadow-md flex-shrink-0">
                 SA
             </div>
             <div class="hidden sm:flex items-center gap-2">
                 <span class="text-sm font-semibold text-white">Admin User</span>
-                <a href="<?= route('admin.logout') ?>" class="text-xs text-rose-400 hover:text-rose-300 font-semibold ml-2 flex items-center gap-1" title="<?= __('admin.header.sign_out') ?>">
+                <a href="<?= route('admin.logout') ?>" class="text-xs text-rose-400 hover:text-rose-300 font-semibold ml-1.5 flex items-center gap-1" title="<?= __('admin.header.sign_out') ?>">
                     <i class="fa-solid fa-right-from-bracket"></i>
                     <span><?= __('admin.header.sign_out') ?></span>
                 </a>
