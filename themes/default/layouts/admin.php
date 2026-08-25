@@ -33,6 +33,7 @@ $scriptsPartial = $themeManager->resolveTemplate('admin/partials/scripts');
 
             <!-- Content Area -->
             <main class="flex-1 p-6 bg-dark-bg">
+                <?= \App\Navigation\Breadcrumb::render($activeRoute ?? '') ?>
                 <?= $content ?>
             </main>
 

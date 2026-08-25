@@ -55,6 +55,17 @@ html.light div.text-white:not(.bg-brand-600):not(.bg-rose-600):not(.bg-emerald-6
     color: #0f172a !important;
 }
 
+/* Sleek Online Status Indicator Ring */
+.border-dark-surface {
+    border-color: #12141d !important;
+    box-shadow: 0 0 0 2px #12141d !important;
+}
+
+html.light .border-dark-surface {
+    border-color: #ffffff !important;
+    box-shadow: 0 0 0 2px #ffffff !important;
+}
+
 /* Translucent Slash Background Utilities in Light Mode -> Crisp Solid Light Surfaces & High Contrast Icons */
 html.light [class*="bg-dark-bg/"],
 html.light [class*="bg-dark-surface/"],
@@ -260,7 +271,7 @@ html.light [data-table-card]:hover {
 }
 
 /* ========================================
-   Light Mode Form Controls & Search
+   Light Mode Form Controls & Search & Custom Select
    ======================================== */
 html.light input[type="text"],
 html.light input[type="email"],
@@ -272,6 +283,10 @@ html.light .custom-select-trigger {
     background-color: #ffffff !important;
     color: #0f172a !important;
     border-color: #cbd5e1 !important;
+}
+
+html.light .custom-select-trigger * {
+    color: #0f172a !important;
 }
 
 html.light input::placeholder,
@@ -311,10 +326,106 @@ html.light #global-search-results {
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05) !important;
 }
 
+html.light .custom-select-options .custom-select-option {
+    color: #0f172a !important;
+}
+
+html.light .custom-select-options .custom-select-option * {
+    color: #0f172a !important;
+}
+
 html.light .custom-select-option:hover,
 html.light .search-result-item:hover,
 html.light .search-result-item.active-keyboard-item {
     background-color: #f1f5f9 !important;
+}
+
+html.light .custom-select-option-active {
+    background-color: var(--brand-muted-bg) !important;
+    color: var(--brand-primary) !important;
+}
+
+html.light .custom-select-option-active * {
+    color: var(--brand-primary) !important;
+}
+
+html.light .custom-select-tag {
+    background-color: #e2e8f0 !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+html.light .custom-select-tag * {
+    color: #0f172a !important;
+}
+
+/* ========================================
+   Light Mode Theme Customizer Panel
+   ======================================== */
+html.light #theme-customizer-panel {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light #theme-customizer-panel h3,
+html.light #theme-customizer-panel label,
+html.light #theme-customizer-panel span {
+    color: #0f172a !important;
+}
+
+html.light #theme-customizer-panel .text-dark-muted {
+    color: #64748b !important;
+}
+
+html.light #theme-customizer-panel [data-theme-mode] {
+    background-color: #f8fafc !important;
+    color: #1e293b !important;
+    border-color: #e2e8f0 !important;
+}
+
+html.light #theme-customizer-panel [data-theme-mode]:hover {
+    border-color: var(--brand-primary) !important;
+    background-color: #f1f5f9 !important;
+}
+
+html.light #theme-customizer-panel [data-theme-mode].border-brand-600 {
+    background-color: var(--brand-muted-bg) !important;
+    color: var(--brand-primary) !important;
+    border-color: var(--brand-primary) !important;
+}
+
+html.light #theme-customizer-panel [data-theme-customizer-close],
+html.light #theme-customizer-panel [data-theme-reset] {
+    color: #64748b !important;
+}
+
+html.light #theme-customizer-panel [data-theme-customizer-close]:hover,
+html.light #theme-customizer-panel [data-theme-reset]:hover {
+    color: #0f172a !important;
+}
+
+/* ========================================
+   Breadcrumb Component Styling
+   ======================================== */
+.breadcrumb-container a:hover {
+    color: var(--brand-primary) !important;
+}
+
+html.light .breadcrumb-container a {
+    color: #64748b !important;
+}
+
+html.light .breadcrumb-container a:hover {
+    color: var(--brand-primary) !important;
+}
+
+html.light .breadcrumb-container span.text-dark-muted {
+    color: #64748b !important;
+}
+
+html.light .breadcrumb-container span.text-white {
+    color: #0f172a !important;
 }
 
 /* ========================================

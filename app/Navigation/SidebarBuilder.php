@@ -90,9 +90,29 @@ class SidebarBuilder
 
             foreach ($section['items'] as $item) {
                 $hasChildren = !empty($item['children']) && is_array($item['children']);
-                $childKeys = $hasChildren ? array_column($item['children'], 'key') : [];
-                $isSelfActive = $this->activeRoute === $item['key'];
-                $isChildActive = in_array($this->activeRoute, $childKeys, true);
+                $activeClean = str_replace(['admin.', 'admin_'], '', $this->activeRoute);
+                $itemKeyClean = str_replace(['admin.', 'admin_'], '', $item['key']);
+                $itemRouteClean = str_replace(['admin.', 'admin_'], '', $item['route']);
+
+                $isSelfActive = ($this->activeRoute === $item['key'])
+                    || ($this->activeRoute === $item['route'])
+                    || ($activeClean === $itemKeyClean)
+                    || ($activeClean === $itemRouteClean);
+
+                $isChildActive = false;
+                if ($hasChildren) {
+                    foreach ($item['children'] as $child) {
+                        $childKeyClean = str_replace(['admin.', 'admin_'], '', $child['key']);
+                        $childRouteClean = str_replace(['admin.', 'admin_'], '', $child['route']);
+                        if ($this->activeRoute === $child['key']
+                            || $this->activeRoute === $child['route']
+                            || $activeClean === $childKeyClean
+                            || $activeClean === $childRouteClean) {
+                            $isChildActive = true;
+                            break;
+                        }
+                    }
+                }
                 $isExpanded = $isSelfActive || $isChildActive;
 
                 $itemUrl = function_exists('route') ? route($item['route']) : '#';
