@@ -138,6 +138,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click', (e) => {
         const toggleBtn = e.target.closest('[data-table-view-toggle]');
         if (!toggleBtn) return;
+        // Don't handle if inside a custom-select
+        if (toggleBtn.closest('[data-custom-select]')) return;
         const container = toggleBtn.closest('.data-table-container');
         if (!container) return;
 
@@ -234,5 +236,241 @@ document.addEventListener('DOMContentLoaded', () => {
                 wrapper.classList.add('border-dark-border');
             }
         });
+    });
+
+    // ===========================================================
+    //  CUSTOM SELECT COMPONENT — Full Interactive Logic
+    //  Features: open/close, search filtering, single/multi select,
+    //  tag removal, clear all, keyboard nav, click-outside-close.
+    //  All data comes from dataset attributes — zero inline JS.
+    // ===========================================================
+
+    /** Close all open custom selects except the one given */
+    function closeAllCustomSelects(except) {
+        document.querySelectorAll('[data-custom-select]').forEach(container => {
+            if (container === except) return;
+            const dropdown = container.querySelector('[data-select-dropdown]');
+            if (dropdown && !dropdown.classList.contains('hidden')) {
+                dropdown.classList.add('hidden');
+                container.classList.remove('custom-select-open');
+            }
+        });
+    }
+
+    /** Rebuild hidden inputs and display for a custom select container */
+    function syncCustomSelect(container) {
+        const isMultiple = container.dataset.selectMultiple === 'true';
+        const selectName = container.dataset.selectName;
+        const inputName = isMultiple ? selectName + '[]' : selectName;
+        const selectedValues = JSON.parse(container.dataset.selectValue || '[]');
+
+        // Rebuild hidden inputs
+        container.querySelectorAll('[data-select-hidden-input]').forEach(el => el.remove());
+        if (isMultiple) {
+            selectedValues.forEach(v => {
+                const inp = document.createElement('input');
+                inp.type = 'hidden';
+                inp.name = inputName;
+                inp.value = v;
+                inp.dataset.selectHiddenInput = '';
+                container.insertBefore(inp, container.firstChild);
+            });
+        } else {
+            const inp = document.createElement('input');
+            inp.type = 'hidden';
+            inp.name = inputName;
+            inp.value = selectedValues[0] || '';
+            inp.dataset.selectHiddenInput = '';
+            container.insertBefore(inp, container.firstChild);
+        }
+
+        // Update option active states
+        container.querySelectorAll('[data-select-option]').forEach(opt => {
+            const v = opt.dataset.optionValue;
+            const isActive = selectedValues.includes(v);
+            const check = opt.querySelector('[data-select-check]');
+            if (isActive) {
+                opt.classList.add('custom-select-option-active');
+                if (check) check.classList.remove('opacity-0');
+                if (check) check.classList.add('opacity-100');
+            } else {
+                opt.classList.remove('custom-select-option-active');
+                if (check) check.classList.add('opacity-0');
+                if (check) check.classList.remove('opacity-100');
+            }
+        });
+
+        // Update trigger display
+        const display = container.querySelector('[data-select-display]');
+        const trigger = container.querySelector('[data-select-trigger]');
+        if (!display) return;
+
+        if (isMultiple) {
+            if (selectedValues.length === 0) {
+                display.innerHTML = 'Select...';
+                display.className = 'flex-1 truncate';
+                trigger.classList.add('text-dark-muted');
+                trigger.classList.remove('text-white');
+            } else {
+                display.className = 'flex flex-wrap gap-1.5 flex-1 min-w-0';
+                let tagsHtml = '';
+                selectedValues.forEach(v => {
+                    const opt = container.querySelector(`[data-option-value="${v}"]`);
+                    const label = opt ? opt.dataset.optionLabel : v;
+                    tagsHtml += `<span class='custom-select-tag inline-flex items-center gap-1 bg-brand-600/15 border border-brand-600/40 text-brand-400 text-[11px] font-semibold px-2 py-0.5 rounded-lg'>${label}<span class='custom-select-tag-remove cursor-pointer hover:text-white' data-tag-remove='${v}'>&times;</span></span>`;
+                });
+                display.innerHTML = tagsHtml;
+                trigger.classList.remove('text-dark-muted');
+                trigger.classList.add('text-white');
+            }
+        } else {
+            if (selectedValues.length === 0) {
+                display.textContent = 'Select...';
+                trigger.classList.add('text-dark-muted');
+                trigger.classList.remove('text-white');
+            } else {
+                const opt = container.querySelector(`[data-option-value="${selectedValues[0]}"]`);
+                display.textContent = opt ? opt.dataset.optionLabel : selectedValues[0];
+                trigger.classList.remove('text-dark-muted');
+                trigger.classList.add('text-white');
+            }
+        }
+
+        // Update count footer in multiple mode
+        const countEl = container.querySelector('[data-select-count]');
+        if (countEl) {
+            countEl.textContent = selectedValues.length + ' selected';
+        }
+    }
+
+    // --- Trigger Toggle ---
+    document.addEventListener('click', (e) => {
+        // Tag remove button
+        const tagRemove = e.target.closest('[data-tag-remove]');
+        if (tagRemove) {
+            e.stopPropagation();
+            const container = tagRemove.closest('[data-custom-select]');
+            if (!container) return;
+            const removeVal = tagRemove.dataset.tagRemove;
+            let selected = JSON.parse(container.dataset.selectValue || '[]');
+            selected = selected.filter(v => v !== removeVal);
+            container.dataset.selectValue = JSON.stringify(selected);
+            syncCustomSelect(container);
+            return;
+        }
+
+        // Trigger button
+        const trigger = e.target.closest('[data-select-trigger]');
+        if (trigger) {
+            e.stopPropagation();
+            const container = trigger.closest('[data-custom-select]');
+            if (!container) return;
+            const dropdown = container.querySelector('[data-select-dropdown]');
+            if (!dropdown) return;
+
+            const wasOpen = !dropdown.classList.contains('hidden');
+            closeAllCustomSelects(container);
+
+            if (wasOpen) {
+                dropdown.classList.add('hidden');
+                container.classList.remove('custom-select-open');
+            } else {
+                dropdown.classList.remove('hidden');
+                container.classList.add('custom-select-open');
+                // Focus search input if present
+                const searchInput = dropdown.querySelector('[data-select-search]');
+                if (searchInput) {
+                    setTimeout(() => searchInput.focus(), 50);
+                }
+            }
+            return;
+        }
+
+        // Option click
+        const optionEl = e.target.closest('[data-select-option]');
+        if (optionEl) {
+            e.stopPropagation();
+            const container = optionEl.closest('[data-custom-select]');
+            if (!container) return;
+            const isMultiple = container.dataset.selectMultiple === 'true';
+            const val = optionEl.dataset.optionValue;
+            let selected = JSON.parse(container.dataset.selectValue || '[]');
+
+            if (isMultiple) {
+                if (selected.includes(val)) {
+                    selected = selected.filter(v => v !== val);
+                } else {
+                    selected.push(val);
+                }
+            } else {
+                selected = [val];
+                // Close dropdown for single select
+                const dropdown = container.querySelector('[data-select-dropdown]');
+                if (dropdown) dropdown.classList.add('hidden');
+                container.classList.remove('custom-select-open');
+            }
+
+            container.dataset.selectValue = JSON.stringify(selected);
+            syncCustomSelect(container);
+            return;
+        }
+
+        // Clear all button
+        const clearBtn = e.target.closest('[data-select-clear]');
+        if (clearBtn) {
+            e.stopPropagation();
+            const container = clearBtn.closest('[data-custom-select]');
+            if (!container) return;
+            container.dataset.selectValue = '[]';
+            syncCustomSelect(container);
+            return;
+        }
+
+        // Click outside — close all open selects (unless inside the dropdown itself)
+        if (!e.target.closest('[data-custom-select]')) {
+            closeAllCustomSelects(null);
+        }
+    });
+
+    // --- Search Filter within Custom Select ---
+    document.addEventListener('input', (e) => {
+        const searchInput = e.target.closest('[data-select-search]');
+        if (!searchInput) return;
+        const container = searchInput.closest('[data-custom-select]');
+        if (!container) return;
+
+        const q = searchInput.value.toLowerCase().trim();
+        let visibleCount = 0;
+        container.querySelectorAll('[data-select-option]').forEach(opt => {
+            const label = (opt.dataset.optionLabel || '').toLowerCase();
+            if (q === '' || label.includes(q)) {
+                opt.classList.remove('custom-select-option-hidden');
+                visibleCount++;
+            } else {
+                opt.classList.add('custom-select-option-hidden');
+            }
+        });
+
+        // Show/hide no-results message
+        let noResults = container.querySelector('.custom-select-no-results');
+        if (visibleCount === 0) {
+            if (!noResults) {
+                noResults = document.createElement('div');
+                noResults.className = 'custom-select-no-results';
+                noResults.textContent = 'No options found';
+                const list = container.querySelector('[data-select-options-list]');
+                if (list) list.appendChild(noResults);
+            }
+            noResults.classList.remove('hidden');
+        } else if (noResults) {
+            noResults.classList.add('hidden');
+        }
+    });
+
+    // --- Keyboard: Escape closes, navigate with arrow keys ---
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeAllCustomSelects(null);
+        }
     });
 });

@@ -58,6 +58,72 @@ class AdminPanelComponentsTest
         assert(str_contains($html, 'fa-chevron-down'), 'Custom select must render dropdown chevron indicator');
     }
 
+    public function testFormBuilderSearchableSelectRendering(): void
+    {
+        $form = FormBuilder::create('/save', 'POST')
+            ->select('role', ['1' => 'Admin', '2' => 'Editor', '3' => 'Viewer'], [
+                'label' => 'Role',
+                'searchable' => true,
+                'value' => '1',
+            ]);
+
+        $html = $form->render();
+
+        assert(str_contains($html, 'data-custom-select'), 'Searchable select must render custom select container with data-custom-select');
+        assert(str_contains($html, 'data-select-search'), 'Searchable select must render search input with data-select-search');
+        assert(str_contains($html, 'data-select-trigger'), 'Searchable select must render trigger button');
+        assert(str_contains($html, 'data-select-dropdown'), 'Searchable select must render dropdown panel');
+        assert(str_contains($html, 'data-option-value'), 'Searchable select must render option items with data-option-value');
+        assert(str_contains($html, 'data-select-searchable=\'true\''), 'Searchable select container must have data-select-searchable=true');
+    }
+
+    public function testFormBuilderMultipleSelectRendering(): void
+    {
+        $form = FormBuilder::create('/save', 'POST')
+            ->select('perms', [
+                'read' => 'Read',
+                'write' => 'Write',
+                'delete' => 'Delete',
+            ], [
+                'label' => 'Permissions',
+                'multiple' => true,
+                'searchable' => true,
+                'value' => ['read', 'write'],
+                'icon' => 'fa-lock',
+            ]);
+
+        $html = $form->render();
+
+        assert(str_contains($html, "data-select-multiple='true'"), 'Multiple select must have data-select-multiple=true');
+        assert(str_contains($html, 'data-select-clear'), 'Multiple select must have Clear All button');
+        assert(str_contains($html, 'data-tag-remove'), 'Multiple select must render tag remove buttons for selected values');
+        assert(str_contains($html, 'custom-select-tag'), 'Multiple select must render tags for selected values');
+        assert(str_contains($html, 'data-select-footer'), 'Multiple select must render footer with count');
+        assert(str_contains($html, '2 selected'), 'Multiple select footer must show correct count');
+        assert(str_contains($html, 'fa-lock'), 'Multiple select must render leading icon');
+        assert(str_contains($html, "name='perms[]'"), 'Multiple select hidden inputs must use array name syntax');
+    }
+
+    public function testFormBuilderMultipleSelectHiddenInputs(): void
+    {
+        $form = FormBuilder::create('/save', 'POST')
+            ->select('tags', [
+                'php' => 'PHP',
+                'js' => 'JavaScript',
+                'py' => 'Python',
+            ], [
+                'label' => 'Tags',
+                'multiple' => true,
+                'value' => ['php', 'js'],
+            ]);
+
+        $html = $form->render();
+
+        // Must produce 2 hidden inputs
+        $hiddenCount = substr_count($html, 'data-select-hidden-input');
+        assert($hiddenCount === 2, "Multiple select with 2 selected values must produce 2 hidden inputs, got {$hiddenCount}");
+    }
+
     public function testAdminRoleControllerIndexAndEditResponses(): void
     {
         $controller = new AdminRoleController();

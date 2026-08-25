@@ -60,6 +60,8 @@ class FormBuilder
             'class' => $options['class'] ?? '',
             'icon' => $options['icon'] ?? null,
             'id' => $options['id'] ?? null,
+            'multiple' => $options['multiple'] ?? false,
+            'searchable' => $options['searchable'] ?? false,
         ], $options);
 
         return $this;
@@ -122,17 +124,31 @@ class FormBuilder
         return $this->add('file', $name, $options);
     }
 
+    /**
+     * Encode options array as a JSON-safe data attribute value.
+     */
+    private function encodeOptionsDataset(array $options): string
+    {
+        $items = [];
+        foreach ($options as $val => $label) {
+            $items[] = ['value' => (string)$val, 'label' => (string)$label];
+        }
+        return htmlspecialchars(json_encode($items, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8');
+    }
+
     public function renderField(array $field): string
     {
         $type = $field['type'];
         $name = htmlspecialchars($field['name']);
         $label = htmlspecialchars($field['label']);
-        $value = htmlspecialchars((string)($field['value'] ?? ''));
+        $value = is_array($field['value'] ?? '') ? '' : htmlspecialchars((string)($field['value'] ?? ''));
         $placeholder = htmlspecialchars((string)($field['placeholder'] ?? ''));
         $help = htmlspecialchars((string)($field['help'] ?? ''));
         $required = $field['required'] ? 'required' : '';
         $icon = !empty($field['icon']) ? htmlspecialchars((string)$field['icon']) : null;
         $idAttr = !empty($field['id']) ? "id='" . htmlspecialchars((string)$field['id']) . "'" : "";
+        $isMultiple = !empty($field['multiple']);
+        $isSearchable = !empty($field['searchable']);
 
         $basePadding = $icon !== null ? "pl-10 pr-4" : "px-4";
         $inputStyles = "w-full bg-dark-bg border border-dark-border rounded-xl {$basePadding} py-2.5 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all " . htmlspecialchars((string)($field['class'] ?? ''));
@@ -149,21 +165,29 @@ class FormBuilder
                 break;
 
             case 'select':
-                $selectPadding = $icon !== null ? "pl-10 pr-10" : "px-4 pr-10";
-                $selectStyles = "w-full bg-dark-bg border border-dark-border rounded-xl {$selectPadding} py-2.5 text-sm text-white appearance-none cursor-pointer focus:border-brand-600 outline-none transition-all " . htmlspecialchars((string)($field['class'] ?? ''));
-                
-                $html .= "<div class='relative flex items-center'>";
-                if ($icon !== null) {
-                    $html .= "<span class='absolute left-3.5 text-dark-muted text-xs pointer-events-none'><i class='fa-solid {$icon}'></i></span>";
+                // Enhanced Custom Select with search + multiple support
+                $useCustom = $isMultiple || $isSearchable;
+
+                if ($useCustom) {
+                    $html .= $this->renderCustomSelect($field, $name, $icon, $isMultiple, $isSearchable, $placeholder, $required);
+                } else {
+                    // Standard styled native select
+                    $selectPadding = $icon !== null ? "pl-10 pr-10" : "px-4 pr-10";
+                    $selectStyles = "w-full bg-dark-bg border border-dark-border rounded-xl {$selectPadding} py-2.5 text-sm text-white appearance-none cursor-pointer focus:border-brand-600 outline-none transition-all " . htmlspecialchars((string)($field['class'] ?? ''));
+
+                    $html .= "<div class='relative flex items-center'>";
+                    if ($icon !== null) {
+                        $html .= "<span class='absolute left-3.5 text-dark-muted text-xs pointer-events-none'><i class='fa-solid {$icon}'></i></span>";
+                    }
+                    $html .= "<select name='{$name}' {$idAttr} {$required} class='{$selectStyles}'>";
+                    foreach ($field['options'] as $val => $optLabel) {
+                        $selected = (string)$val === (string)$field['value'] ? 'selected' : '';
+                        $html .= "<option value='" . htmlspecialchars((string)$val) . "' {$selected} class='bg-dark-surface text-white'>" . htmlspecialchars((string)$optLabel) . "</option>";
+                    }
+                    $html .= "</select>";
+                    $html .= "<span class='absolute right-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none'><i class='fa-solid fa-chevron-down'></i></span>";
+                    $html .= "</div>";
                 }
-                $html .= "<select name='{$name}' {$idAttr} {$required} class='{$selectStyles}'>";
-                foreach ($field['options'] as $val => $optLabel) {
-                    $selected = (string)$val === (string)$field['value'] ? 'selected' : '';
-                    $html .= "<option value='" . htmlspecialchars((string)$val) . "' {$selected} class='bg-dark-surface text-white'>" . htmlspecialchars((string)$optLabel) . "</option>";
-                }
-                $html .= "</select>";
-                $html .= "<span class='absolute right-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none'><i class='fa-solid fa-chevron-down'></i></span>";
-                $html .= "</div>";
                 break;
 
             case 'color':
@@ -222,6 +246,119 @@ class FormBuilder
         }
 
         $html .= "</div>";
+        return $html;
+    }
+
+    /**
+     * Render the fully custom dropdown select with search and multi-select support.
+     * Uses dataset attributes for all interactivity — zero inline JS.
+     */
+    private function renderCustomSelect(array $field, string $name, ?string $icon, bool $isMultiple, bool $isSearchable, string $placeholder, string $required): string
+    {
+        $optionsJson = $this->encodeOptionsDataset($field['options']);
+        $fieldValue = $field['value'] ?? '';
+        $selectedValues = [];
+
+        if ($isMultiple && is_array($fieldValue)) {
+            $selectedValues = array_map('strval', $fieldValue);
+        } elseif ($isMultiple && is_string($fieldValue) && $fieldValue !== '') {
+            $selectedValues = array_map('trim', explode(',', $fieldValue));
+        } elseif (!$isMultiple && $fieldValue !== '') {
+            $selectedValues = [(string)$fieldValue];
+        }
+
+        $selectedJson = htmlspecialchars(json_encode($selectedValues, JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8');
+
+        // Determine display text for the trigger button
+        $displayParts = [];
+        foreach ($field['options'] as $val => $optLabel) {
+            if (in_array((string)$val, $selectedValues, true)) {
+                $displayParts[] = htmlspecialchars((string)$optLabel);
+            }
+        }
+        $displayText = !empty($displayParts) ? implode(', ', $displayParts) : ($placeholder ?: 'Select...');
+        $hasSelection = !empty($displayParts);
+
+        $inputName = $isMultiple ? "{$name}[]" : $name;
+
+        $html = "<div class='custom-select-container relative' data-custom-select data-select-multiple='" . ($isMultiple ? 'true' : 'false') . "' data-select-searchable='" . ($isSearchable ? 'true' : 'false') . "' data-select-options='{$optionsJson}' data-select-value='{$selectedJson}' data-select-name='{$name}'>";
+
+        // Hidden input(s) for form submission
+        if ($isMultiple) {
+            foreach ($selectedValues as $sv) {
+                $html .= "<input type='hidden' name='{$inputName}' value='" . htmlspecialchars($sv) . "' data-select-hidden-input>";
+            }
+        } else {
+            $singleVal = !empty($selectedValues) ? htmlspecialchars($selectedValues[0]) : '';
+            $html .= "<input type='hidden' name='{$inputName}' value='{$singleVal}' data-select-hidden-input>";
+        }
+
+        // Trigger Button
+        $triggerPadding = $icon !== null ? 'pl-10 pr-10' : 'pl-4 pr-10';
+        $textColorClass = $hasSelection ? 'text-white' : 'text-dark-muted';
+        $html .= "<button type='button' class='custom-select-trigger w-full bg-dark-bg border border-dark-border rounded-xl {$triggerPadding} py-2.5 text-sm {$textColorClass} text-left cursor-pointer focus:border-brand-600 outline-none transition-all flex items-center gap-2 relative' data-select-trigger>";
+
+        if ($icon !== null) {
+            $html .= "<span class='absolute left-3.5 text-dark-muted text-xs pointer-events-none'><i class='fa-solid {$icon}'></i></span>";
+        }
+
+        // Selected items display area
+        if ($isMultiple && $hasSelection) {
+            $html .= "<span class='flex flex-wrap gap-1.5 flex-1 min-w-0' data-select-display>";
+            foreach ($displayParts as $idx => $dp) {
+                $sv = $selectedValues[$idx] ?? '';
+                $html .= "<span class='custom-select-tag inline-flex items-center gap-1 bg-brand-600/15 border border-brand-600/40 text-brand-400 text-[11px] font-semibold px-2 py-0.5 rounded-lg'>{$dp}<span class='custom-select-tag-remove cursor-pointer hover:text-white' data-tag-remove='" . htmlspecialchars($sv) . "'>&times;</span></span>";
+            }
+            $html .= "</span>";
+        } else {
+            $html .= "<span class='flex-1 truncate' data-select-display>{$displayText}</span>";
+        }
+
+        $html .= "<span class='absolute right-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none transition-transform custom-select-chevron'><i class='fa-solid fa-chevron-down'></i></span>";
+        $html .= "</button>";
+
+        // Dropdown Panel
+        $html .= "<div class='custom-select-dropdown hidden absolute z-50 w-full mt-1.5 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/60 overflow-hidden' data-select-dropdown>";
+
+        // Search Input inside dropdown
+        if ($isSearchable) {
+            $html .= "<div class='p-2.5 border-b border-dark-border'>";
+            $html .= "<div class='relative'>";
+            $html .= "<span class='absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none'><i class='fa-solid fa-magnifying-glass'></i></span>";
+            $html .= "<input type='text' class='w-full bg-dark-bg border border-dark-border rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all' placeholder='Search options...' data-select-search autocomplete='off'>";
+            $html .= "</div>";
+            $html .= "</div>";
+        }
+
+        // Options List
+        $html .= "<ul class='custom-select-options max-h-52 overflow-y-auto py-1' data-select-options-list>";
+        foreach ($field['options'] as $val => $optLabel) {
+            $valStr = htmlspecialchars((string)$val);
+            $labelStr = htmlspecialchars((string)$optLabel);
+            $isSelected = in_array((string)$val, $selectedValues, true);
+            $selectedClass = $isSelected ? 'custom-select-option-active' : '';
+            $checkMark = $isMultiple
+                ? "<span class='custom-select-check " . ($isSelected ? 'opacity-100' : 'opacity-0') . "' data-select-check><i class='fa-solid fa-check text-[10px] text-brand-500'></i></span>"
+                : ($isSelected ? "<span class='custom-select-check' data-select-check><i class='fa-solid fa-check text-[10px] text-brand-500'></i></span>" : "<span class='custom-select-check opacity-0' data-select-check><i class='fa-solid fa-check text-[10px] text-brand-500'></i></span>");
+
+            $html .= "<li class='custom-select-option {$selectedClass} flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs text-white cursor-pointer hover:bg-dark-hover transition-colors' data-select-option data-option-value='{$valStr}' data-option-label='{$labelStr}'>";
+            $html .= "<span class='truncate'>{$labelStr}</span>{$checkMark}";
+            $html .= "</li>";
+        }
+        $html .= "</ul>";
+
+        // Selected count footer (multiple mode)
+        if ($isMultiple) {
+            $count = count($selectedValues);
+            $html .= "<div class='custom-select-footer px-3.5 py-2 border-t border-dark-border flex items-center justify-between' data-select-footer>";
+            $html .= "<span class='text-[11px] text-dark-muted' data-select-count>{$count} selected</span>";
+            $html .= "<button type='button' class='text-[11px] text-brand-500 hover:text-brand-400 font-semibold transition-colors' data-select-clear>Clear All</button>";
+            $html .= "</div>";
+        }
+
+        $html .= "</div>";
+        $html .= "</div>";
+
         return $html;
     }
 

@@ -43,10 +43,30 @@ class AdminUiShowcaseController
                 '1' => 'Super Administrator',
                 '2' => 'Forum Moderator',
                 '3' => 'VIP Member',
+                '4' => 'Content Editor',
+                '5' => 'Guest Viewer',
             ], [
-                'label' => 'Role & Group Select (Custom Select)',
+                'label' => 'Role (Searchable Select)',
                 'value' => '1',
                 'icon' => 'fa-user-shield',
+                'searchable' => true,
+            ])
+            ->select('permissions', [
+                'read' => 'Read Access',
+                'write' => 'Write Access',
+                'delete' => 'Delete Access',
+                'admin' => 'Admin Panel',
+                'moderate' => 'Moderation',
+                'audit' => 'Audit Logs',
+                'export' => 'Data Export',
+                'import' => 'Data Import',
+            ], [
+                'label' => 'Permissions (Multi Select with Search)',
+                'value' => ['read', 'write'],
+                'icon' => 'fa-shield-halved',
+                'multiple' => true,
+                'searchable' => true,
+                'help' => 'Select multiple permissions. Use the search to filter.',
             ])
             ->textarea('bio', [
                 'label' => 'Biography / Signature',

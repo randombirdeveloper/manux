@@ -32,6 +32,7 @@ $catForm = FormBuilder::create(route('admin.categories.store'), 'POST')
     ->select('parent_id', $parentOptions, [
         'label' => 'Parent Category',
         'icon' => 'fa-sitemap',
+        'searchable' => true,
     ])
     ->text('icon', [
         'label' => 'Left Icon / Emoji',

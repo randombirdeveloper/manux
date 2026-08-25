@@ -64,3 +64,138 @@
     transition: max-height 0.3s ease;
     overflow: hidden;
 }
+
+/* ========================================
+   Custom Select Component
+   ======================================== */
+
+/* Container */
+.custom-select-container {
+    position: relative;
+}
+
+/* Trigger Button */
+.custom-select-trigger {
+    min-height: 42px;
+}
+
+.custom-select-trigger:focus,
+.custom-select-container.custom-select-open .custom-select-trigger {
+    border-color: #eb1536;
+}
+
+.custom-select-container.custom-select-open .custom-select-chevron {
+    transform: translateY(-50%) rotate(180deg);
+}
+
+/* Dropdown Panel */
+.custom-select-dropdown {
+    animation: customSelectSlideDown 0.15s ease-out;
+}
+
+@keyframes customSelectSlideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Options List */
+.custom-select-options {
+    list-style: none;
+    margin: 0;
+    padding: 4px 0;
+    scrollbar-width: thin;
+    scrollbar-color: #232738 transparent;
+}
+
+.custom-select-options::-webkit-scrollbar {
+    width: 5px;
+}
+
+.custom-select-options::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-select-options::-webkit-scrollbar-thumb {
+    background: #232738;
+    border-radius: 10px;
+}
+
+/* Option Items */
+.custom-select-option {
+    transition: background-color 0.12s ease;
+}
+
+.custom-select-option:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+}
+
+.custom-select-option-active {
+    background-color: rgba(235, 21, 54, 0.08);
+}
+
+.custom-select-option-active:hover {
+    background-color: rgba(235, 21, 54, 0.14);
+}
+
+/* Check Mark */
+.custom-select-check {
+    flex-shrink: 0;
+    transition: opacity 0.15s ease;
+}
+
+/* Selected Tags (Multiple Mode) */
+.custom-select-tag {
+    animation: customSelectTagIn 0.15s ease-out;
+    max-width: 160px;
+}
+
+@keyframes customSelectTagIn {
+    from {
+        opacity: 0;
+        transform: scale(0.85);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.custom-select-tag-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    font-size: 13px;
+    line-height: 1;
+    border-radius: 50%;
+    transition: all 0.12s ease;
+}
+
+.custom-select-tag-remove:hover {
+    background-color: rgba(235, 21, 54, 0.3);
+}
+
+/* Footer */
+.custom-select-footer {
+    background-color: rgba(9, 10, 15, 0.4);
+}
+
+/* Empty state when search yields no results */
+.custom-select-no-results {
+    padding: 12px 14px;
+    text-align: center;
+    color: #6b7280;
+    font-size: 11px;
+}
+
+/* Option hidden by search filter */
+.custom-select-option-hidden {
+    display: none;
+}
