@@ -1,12 +1,12 @@
 <!-- Top Navigation Header -->
 <header class="h-16 bg-dark-surface border-b border-dark-border px-4 md:px-6 flex items-center justify-between sticky top-0 z-40">
-    <div class="flex items-center gap-3 flex-1 max-w-xl">
-        <!-- Persistent Sidebar Toggle Button (Visible on all screen sizes) -->
-        <button type="button" id="sidebar-toggle-header" title="Toggle Sidebar Navigation" class="text-dark-muted hover:text-white p-2 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover transition-all flex items-center justify-center flex-shrink-0">
+    <div class="flex items-center gap-3 flex-1">
+        <!-- Persistent Sidebar Toggle Button (Completely Square / rounded-none) -->
+        <button type="button" id="sidebar-toggle-header" title="Toggle Sidebar Navigation" class="w-10 h-10 rounded-none aspect-square text-dark-muted hover:text-white border border-dark-border bg-dark-bg hover:bg-dark-hover transition-all flex items-center justify-center flex-shrink-0 p-0">
             <i class="fa-solid fa-bars text-base"></i>
         </button>
 
-        <!-- Full-Width Search Input via FormBuilder -->
+        <!-- Full-Width 100% Search Input via FormBuilder -->
         <div class="w-full">
             <?php
             use App\Form\FormBuilder;
@@ -16,7 +16,7 @@
                     'label' => '',
                     'placeholder' => __('admin.header.search_placeholder'),
                     'icon' => 'fa-magnifying-glass',
-                    'class' => 'rounded-lg py-2.5',
+                    'class' => 'rounded-lg py-2.5 w-full',
                 ])
                 ->renderFieldsOnly();
             ?>
