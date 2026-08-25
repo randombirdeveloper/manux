@@ -361,8 +361,7 @@ a.bg-brand-600:hover {
    Global AJAX Live Search Dropdown Styles
    ======================================== */
 #global-search-container,
-#global-search-container > div,
-#global-search-container .relative {
+#global-search-container > .relative {
     width: 100% !important;
     max-width: 100% !important;
     height: 2.5rem !important; /* 40px */
@@ -379,7 +378,12 @@ a.bg-brand-600:hover {
     box-sizing: border-box !important;
 }
 
-#global-search-results {
+#global-search-results.hidden {
+    display: none !important;
+}
+
+#global-search-results:not(.hidden) {
+    display: block !important;
     animation: searchResultsFadeIn 0.18s ease-out;
 }
 
