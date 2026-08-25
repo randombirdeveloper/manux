@@ -33,20 +33,26 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // === Sidebar Dropdown Menu Toggle ===
-    document.querySelectorAll('[data-sidebar-dropdown]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            const targetId = btn.dataset.sidebarDropdown;
-            const submenu = document.getElementById(targetId);
-            const chevron = btn.querySelector('[data-sidebar-chevron]');
-            if (submenu) {
-                submenu.classList.toggle('hidden');
-            }
-            if (chevron) {
-                chevron.classList.toggle('rotate-180');
-            }
-        });
+    // === Sidebar Dropdown Menu Toggle (Robust Event Delegation) ===
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sidebar-dropdown]');
+        if (!btn) return;
+        
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const targetId = btn.dataset.sidebarDropdown || btn.getAttribute('data-sidebar-dropdown');
+        if (!targetId) return;
+        
+        const submenu = document.getElementById(targetId);
+        const chevron = btn.querySelector('[data-sidebar-chevron]');
+        
+        if (submenu) {
+            submenu.classList.toggle('hidden');
+        }
+        if (chevron) {
+            chevron.classList.toggle('rotate-180');
+        }
     });
 
     // === Table Sorting ===

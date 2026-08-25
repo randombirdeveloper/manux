@@ -118,15 +118,17 @@ class SidebarBuilder
                     $hiddenClass = $isExpanded ? '' : 'hidden';
 
                     $html .= "<div class='space-y-1'>";
-                    $html .= "<a href='{$itemUrl}' data-sidebar-dropdown='{$dropdownId}' class='group flex items-center gap-3 px-3 py-2 rounded-full text-sm font-medium transition-all {$activeClass}'>";
+                    $html .= "<button type='button' data-sidebar-dropdown='{$dropdownId}' class='w-full group flex items-center justify-between gap-3 px-3 py-2 rounded-full text-sm font-medium transition-all text-left outline-none cursor-pointer {$activeClass}'>";
+                    $html .= "<div class='flex items-center gap-3 overflow-hidden flex-1'>";
                     $html .= "<span class='w-8 h-8 rounded-full {$circleClass} flex items-center justify-center flex-shrink-0 text-xs transition-all'>";
                     $html .= "<i class='fa-solid {$iconClass}'></i>";
                     $html .= "</span>";
-                    $html .= "<span class='truncate flex-1'>" . htmlspecialchars($itemLabel) . "</span>";
-                    $html .= "<i class='fa-solid fa-chevron-down text-[10px] text-dark-muted group-hover:text-white transition-transform duration-200 {$chevronRotate}' data-sidebar-chevron></i>";
-                    $html .= "</a>";
+                    $html .= "<span class='truncate'>" . htmlspecialchars($itemLabel) . "</span>";
+                    $html .= "</div>";
+                    $html .= "<i class='fa-solid fa-chevron-down text-[10px] text-dark-muted group-hover:text-white transition-transform duration-200 flex-shrink-0 {$chevronRotate}' data-sidebar-chevron></i>";
+                    $html .= "</button>";
 
-                    $html .= "<ul id='{$dropdownId}' class='pl-3 mt-1 space-y-1 border-l-2 border-dark-border ml-7 {$hiddenClass}'>";
+                    $html .= "<ul id='{$dropdownId}' class='pl-3 mt-1 space-y-1 border-l-2 border-dark-border ml-7 transition-all {$hiddenClass}'>";
                     foreach ($item['children'] as $child) {
                         $isSubActive = $this->activeRoute === $child['key'];
                         $subUrl = function_exists('route') ? route($child['route']) : '#';
