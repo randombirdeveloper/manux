@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // === Table Sorting ===
+    // === Table Sorting (Header Clicks) ===
     document.querySelectorAll('[data-sort-key]').forEach(th => {
         th.addEventListener('click', () => {
             const table = th.closest('table');
@@ -95,6 +95,70 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             rows.forEach(row => tbody.appendChild(row));
+        });
+    });
+
+    // === Table Toolbar Widget 1: Live Filter Search Widget ===
+    document.addEventListener('input', (e) => {
+        const searchInput = e.target.closest('.data-table-search');
+        if (!searchInput) return;
+        const container = searchInput.closest('.data-table-container');
+        if (!container) return;
+
+        const q = searchInput.value.toLowerCase().trim();
+        container.querySelectorAll('[data-table-row], [data-table-card]').forEach(item => {
+            const text = (item.dataset.searchText || '').toLowerCase();
+            item.style.display = text.includes(q) ? '' : 'none';
+        });
+    });
+
+    // === Table Toolbar Widget 2: Column Sort Dropdown Widget ===
+    document.addEventListener('change', (e) => {
+        const select = e.target.closest('.data-table-sort-select');
+        if (!select) return;
+        const container = select.closest('.data-table-container');
+        if (!container) return;
+
+        const val = select.value;
+        if (!val) return;
+        const parts = val.split('_');
+        const dir = parts.pop();
+        const key = parts.join('_');
+
+        const table = container.querySelector('table');
+        if (!table) return;
+        const th = table.querySelector(`[data-sort-key="${key}"]`);
+        if (th) {
+            th.dataset.sortDir = dir === 'asc' ? 'desc' : 'asc';
+            th.click();
+        }
+    });
+
+    // === Table Toolbar Widget 3: Layout View Mode Switcher (Table vs Card Grid) ===
+    document.addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-table-view-toggle]');
+        if (!toggleBtn) return;
+        const container = toggleBtn.closest('.data-table-container');
+        if (!container) return;
+
+        const mode = toggleBtn.dataset.tableViewToggle;
+        const tableView = container.querySelector('[data-table-view="table"]');
+        const cardsView = container.querySelector('[data-table-view="cards"]');
+
+        if (mode === 'table') {
+            if (tableView) tableView.classList.remove('hidden');
+            if (cardsView) cardsView.classList.add('hidden');
+        } else {
+            if (tableView) tableView.classList.add('hidden');
+            if (cardsView) cardsView.classList.remove('hidden');
+        }
+
+        container.querySelectorAll('[data-table-view-toggle]').forEach(btn => {
+            if (btn.dataset.tableViewToggle === mode) {
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm flex items-center gap-1.5';
+            } else {
+                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-dark-muted hover:text-white hover:bg-dark-hover flex items-center gap-1.5';
+            }
         });
     });
 
