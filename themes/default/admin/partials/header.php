@@ -1,26 +1,19 @@
 <!-- Top Navigation Header -->
 <header class="h-16 bg-dark-surface border-b border-dark-border px-4 md:px-6 flex items-center justify-between sticky top-0 z-40 gap-4">
-    <div class="flex items-center gap-3 flex-1 min-w-0">
+    <div class="flex items-center gap-3 flex-1 min-w-0 h-10">
         <!-- Persistent Sidebar Toggle Button (Harmonized rounded-xl Radius & 40px Height) -->
         <button type="button" id="sidebar-toggle-header" title="Toggle Sidebar Navigation" class="w-10 h-10 rounded-xl aspect-square text-dark-muted hover:text-white border border-dark-border bg-dark-bg hover:bg-dark-hover transition-all flex items-center justify-center flex-shrink-0 p-0">
             <i class="fa-solid fa-bars text-base"></i>
         </button>
 
         <!-- Full-Width 100% Search Input Container with AJAX Live Search Dropdown -->
-        <div class="w-full flex items-center h-10 relative" id="global-search-container">
-            <?php
-            use App\Form\FormBuilder;
-            echo FormBuilder::create('#', 'GET')
-                ->setWrapForm(false)
-                ->text('q', [
-                    'label' => '',
-                    'placeholder' => __('admin.header.search_placeholder'),
-                    'icon' => 'fa-magnifying-glass',
-                    'class' => 'h-10 py-0 flex items-center rounded-xl w-full text-sm',
-                    'id' => 'global-search-input',
-                ])
-                ->renderFieldsOnly();
-            ?>
+        <div class="w-full flex-1 flex items-center h-10 relative" id="global-search-container">
+            <div class="relative w-full h-10 flex items-center">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none z-10">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+                <input type="text" name="q" id="global-search-input" placeholder="<?= __('admin.header.search_placeholder') ?>" autocomplete="off" class="w-full h-10 bg-dark-bg border border-dark-border rounded-xl pl-10 pr-4 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all box-border flex items-center">
+            </div>
 
             <!-- AJAX Live Search Results Dropdown Slot -->
             <div id="global-search-results" class="hidden absolute top-12 left-0 right-0 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden max-h-96 overflow-y-auto backdrop-blur-md transition-all">
@@ -29,7 +22,7 @@
         </div>
     </div>
 
-    <div class="flex items-center gap-2.5 md:gap-3 flex-shrink-0">
+    <div class="flex items-center gap-2.5 md:gap-3 flex-shrink-0 h-10">
         <!-- Private Messages Link (Exact 40px Height & rounded-xl Radius Alignment) -->
         <a href="<?= route('admin.private_messages') ?>" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0" title="<?= __('admin.header.messages') ?>">
             <i class="fa-solid fa-envelope text-base"></i>

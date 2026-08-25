@@ -362,11 +362,21 @@ a.bg-brand-600:hover {
    ======================================== */
 #global-search-container,
 #global-search-container > div,
-#global-search-container .relative,
-#global-search-container input {
+#global-search-container .relative {
     width: 100% !important;
     max-width: 100% !important;
-    flex: 1 1 auto !important;
+    height: 2.5rem !important; /* 40px */
+    display: flex !important;
+    align-items: center !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+#global-search-input {
+    height: 2.5rem !important; /* 40px */
+    line-height: 2.5rem !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
 }
 
 #global-search-results {
