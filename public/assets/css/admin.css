@@ -573,6 +573,61 @@ html.light header {
     border-color: #e2e8f0 !important;
 }
 
+/* Header Popover Dropdown Light Mode Rules */
+html.light #header-messages-dropdown,
+html.light #header-notifications-dropdown {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05) !important;
+}
+
+html.light #header-messages-dropdown .bg-black\/20,
+html.light #header-notifications-dropdown .bg-black\/20,
+html.light #header-messages-dropdown .bg-black\/30,
+html.light #header-notifications-dropdown .bg-black\/30 {
+    background-color: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+}
+
+html.light #header-messages-dropdown h4,
+html.light #header-notifications-dropdown h4 {
+    color: #0f172a !important;
+}
+
+html.light .header-popover-item {
+    background-color: #ffffff !important;
+}
+
+html.light .header-popover-item:hover {
+    background-color: #f1f5f9 !important;
+}
+
+html.light .header-popover-item.unread-item {
+    background-color: rgba(37, 99, 235, 0.04) !important;
+}
+
+html.light .header-popover-item .item-title {
+    color: #0f172a !important;
+    font-weight: 700 !important;
+}
+
+html.light .header-popover-item .item-text {
+    color: #475569 !important;
+}
+
+html.light #header-messages-dropdown a,
+html.light #header-notifications-dropdown a {
+    background-color: #f8fafc !important;
+    color: #0f172a !important;
+    border-color: #e2e8f0 !important;
+}
+
+html.light #header-messages-dropdown a:hover,
+html.light #header-notifications-dropdown a:hover {
+    background-color: #f1f5f9 !important;
+    color: var(--brand-primary) !important;
+}
+
 /* ========================================
    System-Wide Dynamic Theme Accent Overrides
    ======================================== */

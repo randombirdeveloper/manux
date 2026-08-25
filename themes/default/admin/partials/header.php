@@ -23,17 +23,61 @@
     </div>
 
     <div class="flex items-center gap-2.5 md:gap-3 flex-shrink-0 h-10">
-        <!-- Private Messages Link (Exact 40px Height & rounded-xl Radius Alignment) -->
-        <a href="<?= route('admin.private_messages') ?>" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0" title="<?= __('admin.header.messages') ?>">
-            <i class="fa-solid fa-envelope text-base"></i>
-            <span class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1">3</span>
-        </a>
+        <!-- Private Messages Interactive Popover -->
+        <div class="relative" id="header-messages-container">
+            <button type="button" id="header-messages-toggle" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0" title="<?= __('admin.header.messages') ?>">
+                <i class="fa-solid fa-envelope text-base"></i>
+                <span id="header-messages-badge" class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1 shadow-md shadow-brand-600/40">3</span>
+            </button>
 
-        <!-- Notifications Link (Exact 40px Height & rounded-xl Radius Alignment) -->
-        <button type="button" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0" title="<?= __('admin.header.notifications') ?>">
-            <i class="fa-solid fa-bell text-base"></i>
-            <span class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1">5</span>
-        </button>
+            <!-- Messages Popover Panel -->
+            <div id="header-messages-dropdown" class="hidden absolute right-0 top-12 w-80 sm:w-96 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md transition-all">
+                <div class="flex items-center justify-between px-4 py-3 border-b border-dark-border bg-black/20">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-envelope text-brand-600 text-xs"></i>
+                        <h4 class="text-xs font-bold text-white uppercase tracking-wider m-0">Private Messages</h4>
+                        <span id="header-messages-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30">3 Unread</span>
+                    </div>
+                    <button type="button" id="header-messages-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors">Mark all read</button>
+                </div>
+                <div id="header-messages-list" class="divide-y divide-dark-border max-h-80 overflow-y-auto">
+                    <!-- Populated dynamically via JavaScript -->
+                </div>
+                <div class="p-2.5 bg-black/30 border-t border-dark-border text-center">
+                    <a href="<?= route('admin.private_messages') ?>" class="block w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-dark-bg hover:bg-dark-hover border border-dark-border text-center transition-all no-underline">
+                        View All Messages <i class="fa-solid fa-arrow-right text-[10px] ml-1 text-dark-muted"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notifications Interactive Popover -->
+        <div class="relative" id="header-notifications-container">
+            <button type="button" id="header-notifications-toggle" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0" title="<?= __('admin.header.notifications') ?>">
+                <i class="fa-solid fa-bell text-base"></i>
+                <span id="header-notifications-badge" class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1 shadow-md shadow-brand-600/40">5</span>
+            </button>
+
+            <!-- Notifications Popover Panel -->
+            <div id="header-notifications-dropdown" class="hidden absolute right-0 top-12 w-80 sm:w-96 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md transition-all">
+                <div class="flex items-center justify-between px-4 py-3 border-b border-dark-border bg-black/20">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-bell text-brand-600 text-xs"></i>
+                        <h4 class="text-xs font-bold text-white uppercase tracking-wider m-0">Notifications</h4>
+                        <span id="header-notifications-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30">5 Unread</span>
+                    </div>
+                    <button type="button" id="header-notifications-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors">Mark all read</button>
+                </div>
+                <div id="header-notifications-list" class="divide-y divide-dark-border max-h-80 overflow-y-auto">
+                    <!-- Populated dynamically via JavaScript -->
+                </div>
+                <div class="p-2.5 bg-black/30 border-t border-dark-border text-center">
+                    <a href="<?= route('admin.private_messages') ?>" class="block w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-dark-bg hover:bg-dark-hover border border-dark-border text-center transition-all no-underline">
+                        View All Notifications <i class="fa-solid fa-arrow-right text-[10px] ml-1 text-dark-muted"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
 
         <!-- View Public Forum Site Link (Exact 40px Height & rounded-xl Radius Alignment) -->
         <a href="<?= route('forum.index') ?>" target="_blank" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all flex-shrink-0" title="<?= __('admin.header.view_site') ?>">

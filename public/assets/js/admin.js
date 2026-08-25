@@ -786,4 +786,159 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+
+    // =========================================================
+    //  HEADER INTERACTIVE POPOVERS: Messages & Notifications
+    // =========================================================
+    const msgToggle = document.getElementById('header-messages-toggle');
+    const msgDropdown = document.getElementById('header-messages-dropdown');
+    const msgBadge = document.getElementById('header-messages-badge');
+    const msgList = document.getElementById('header-messages-list');
+    const msgUnreadText = document.getElementById('header-messages-unread-count');
+    const msgMarkAll = document.getElementById('header-messages-mark-all');
+
+    const notifToggle = document.getElementById('header-notifications-toggle');
+    const notifDropdown = document.getElementById('header-notifications-dropdown');
+    const notifBadge = document.getElementById('header-notifications-badge');
+    const notifList = document.getElementById('header-notifications-list');
+    const notifUnreadText = document.getElementById('header-notifications-unread-count');
+    const notifMarkAll = document.getElementById('header-notifications-mark-all');
+
+    let privateMessages = [
+        { id: 1, sender: 'Alice Vance', initials: 'AV', bg: 'bg-emerald-600', excerpt: 'Can you please review the new categories policy?', time: '5m ago', unread: true },
+        { id: 2, sender: 'Charlie Root', initials: 'CR', bg: 'bg-indigo-600', excerpt: 'Security audit logs are generated and ready.', time: '22m ago', unread: true },
+        { id: 3, sender: 'David Miller', initials: 'DM', bg: 'bg-amber-500', excerpt: 'Thanks for updating the dark & light mode colors!', time: '1h ago', unread: true },
+        { id: 4, sender: 'Elena Rostova', initials: 'ER', bg: 'bg-rose-600', excerpt: 'Theme marketplace API verification complete.', time: '3h ago', unread: false },
+        { id: 5, sender: 'Frank Castle', initials: 'FC', bg: 'bg-sky-600', excerpt: 'Database migration scripts tested on staging.', time: '1d ago', unread: false }
+    ];
+
+    let notifications = [
+        { id: 1, title: 'New Member Signup', icon: 'fa-user-plus', color: 'text-sky-400', bg: 'bg-sky-500/15', text: 'Sarah Jenkins registered a new account.', time: '10m ago', unread: true },
+        { id: 2, title: 'Security Alert', icon: 'fa-shield-cat', color: 'text-rose-400', bg: 'bg-rose-500/15', text: '3 failed admin login attempts detected.', time: '35m ago', unread: true },
+        { id: 3, title: 'New Thread Posted', icon: 'fa-comments', color: 'text-emerald-400', bg: 'bg-emerald-500/15', text: 'v2.5 Architecture Roadmap published in General.', time: '1h ago', unread: true },
+        { id: 4, title: 'Plugin Updated', icon: 'fa-puzzle-piece', color: 'text-amber-400', bg: 'bg-amber-500/15', text: 'Meilisearch Search Driver updated to v1.2.', time: '2h ago', unread: true },
+        { id: 5, title: 'System Backup Complete', icon: 'fa-database', color: 'text-indigo-400', bg: 'bg-indigo-500/15', text: 'Automated daily backup saved to cloud storage.', time: '4h ago', unread: true }
+    ];
+
+    function renderMessages() {
+        if (!msgList) return;
+        const unreadCount = privateMessages.filter(m => m.unread).length;
+        if (msgBadge) {
+            msgBadge.textContent = unreadCount;
+            msgBadge.classList.toggle('hidden', unreadCount === 0);
+        }
+        if (msgUnreadText) {
+            msgUnreadText.textContent = `${unreadCount} Unread`;
+        }
+
+        msgList.innerHTML = privateMessages.slice(0, 5).map(m => `
+            <div class="p-3.5 flex items-start gap-3 transition-colors cursor-pointer header-popover-item ${m.unread ? 'unread-item bg-brand-600/5' : ''}" data-msg-id="${m.id}">
+                <div class="w-9 h-9 rounded-full ${m.bg} text-white font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-sm">
+                    ${m.initials}
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <h5 class="text-xs font-semibold text-white m-0 truncate item-title">${m.sender}</h5>
+                        <span class="text-[10px] text-dark-muted flex-shrink-0">${m.time}</span>
+                    </div>
+                    <p class="text-xs text-dark-muted m-0 mt-1 line-clamp-1 item-text">${m.excerpt}</p>
+                </div>
+                ${m.unread ? '<span class="w-2 h-2 rounded-full bg-brand-600 flex-shrink-0 mt-1.5"></span>' : ''}
+            </div>
+        `).join('');
+
+        msgList.querySelectorAll('[data-msg-id]').forEach(el => {
+            el.addEventListener('click', () => {
+                const id = parseInt(el.dataset.msgId, 10);
+                const msg = privateMessages.find(m => m.id === id);
+                if (msg) {
+                    msg.unread = false;
+                    renderMessages();
+                }
+            });
+        });
+    }
+
+    function renderNotifications() {
+        if (!notifList) return;
+        const unreadCount = notifications.filter(n => n.unread).length;
+        if (notifBadge) {
+            notifBadge.textContent = unreadCount;
+            notifBadge.classList.toggle('hidden', unreadCount === 0);
+        }
+        if (notifUnreadText) {
+            notifUnreadText.textContent = `${unreadCount} Unread`;
+        }
+
+        notifList.innerHTML = notifications.slice(0, 5).map(n => `
+            <div class="p-3.5 flex items-start gap-3 transition-colors cursor-pointer header-popover-item ${n.unread ? 'unread-item bg-brand-600/5' : ''}" data-notif-id="${n.id}">
+                <div class="w-9 h-9 rounded-xl ${n.bg} ${n.color} text-sm flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid ${n.icon}"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-2">
+                        <h5 class="text-xs font-semibold text-white m-0 truncate item-title">${n.title}</h5>
+                        <span class="text-[10px] text-dark-muted flex-shrink-0">${n.time}</span>
+                    </div>
+                    <p class="text-xs text-dark-muted m-0 mt-1 line-clamp-2 item-text">${n.text}</p>
+                </div>
+                ${n.unread ? '<span class="w-2 h-2 rounded-full bg-brand-600 flex-shrink-0 mt-1.5"></span>' : ''}
+            </div>
+        `).join('');
+
+        notifList.querySelectorAll('[data-notif-id]').forEach(el => {
+            el.addEventListener('click', () => {
+                const id = parseInt(el.dataset.notifId, 10);
+                const notif = notifications.find(n => n.id === id);
+                if (notif) {
+                    notif.unread = false;
+                    renderNotifications();
+                }
+            });
+        });
+    }
+
+    renderMessages();
+    renderNotifications();
+
+    if (msgToggle && msgDropdown) {
+        msgToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (notifDropdown) notifDropdown.classList.add('hidden');
+            msgDropdown.classList.toggle('hidden');
+        });
+    }
+
+    if (notifToggle && notifDropdown) {
+        notifToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (msgDropdown) msgDropdown.classList.add('hidden');
+            notifDropdown.classList.toggle('hidden');
+        });
+    }
+
+    if (msgMarkAll) {
+        msgMarkAll.addEventListener('click', (e) => {
+            e.stopPropagation();
+            privateMessages.forEach(m => m.unread = false);
+            renderMessages();
+        });
+    }
+
+    if (notifMarkAll) {
+        notifMarkAll.addEventListener('click', (e) => {
+            e.stopPropagation();
+            notifications.forEach(n => n.unread = false);
+            renderNotifications();
+        });
+    }
+
+    document.addEventListener('click', (e) => {
+        if (msgDropdown && !e.target.closest('#header-messages-container')) {
+            msgDropdown.classList.add('hidden');
+        }
+        if (notifDropdown && !e.target.closest('#header-notifications-container')) {
+            notifDropdown.classList.add('hidden');
+        }
+    });
 });
