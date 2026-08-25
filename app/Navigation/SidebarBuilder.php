@@ -105,7 +105,7 @@ class SidebarBuilder
                 $activeClass = $isSelfActive
                     ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30'
                     : ($isChildActive
-                        ? 'bg-brand-600/15 text-white font-semibold border border-brand-600/30'
+                        ? 'text-white font-semibold bg-dark-hover/60 border border-white/10'
                         : 'text-dark-muted hover:bg-dark-hover hover:text-white');
 
                 $circleClass = ($isSelfActive || $isChildActive)

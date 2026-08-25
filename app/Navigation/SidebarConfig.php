@@ -37,13 +37,13 @@ class SidebarConfig
 
         $this->addSection('content', 'admin.nav.content', [
             [
-                'key' => 'categories',
+                'key' => 'categories_parent',
                 'route' => 'admin.categories',
                 'label' => 'admin.nav.categories',
                 'icon' => 'fa-folder-tree',
                 'children' => [
                     [
-                        'key' => 'categories_list',
+                        'key' => 'categories',
                         'route' => 'admin.categories',
                         'label' => 'admin.nav.categories_list',
                         'icon' => 'fa-list',
@@ -114,13 +114,13 @@ class SidebarConfig
                 'icon' => 'fa-paper-plane',
             ],
             [
-                'key' => 'settings',
+                'key' => 'settings_parent',
                 'route' => 'admin.settings',
                 'label' => 'admin.nav.settings',
                 'icon' => 'fa-sliders',
                 'children' => [
                     [
-                        'key' => 'settings_general',
+                        'key' => 'settings',
                         'route' => 'admin.settings',
                         'label' => 'admin.nav.settings_general',
                         'icon' => 'fa-gear',

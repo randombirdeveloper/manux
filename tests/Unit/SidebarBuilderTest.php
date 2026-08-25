@@ -48,12 +48,13 @@ class SidebarBuilderTest
     public function testSidebarCollapsibleChildItemsRendering(): void
     {
         $config = SidebarConfig::create();
-        $builder = SidebarBuilder::create('categories_list')->setConfig($config);
+        $builder = SidebarBuilder::create('categories')->setConfig($config);
         $html = $builder->render();
 
-        assert(str_contains($html, 'data-sidebar-dropdown=\'dropdown-categories\''), 'Parent item must have data-sidebar-dropdown attribute');
-        assert(str_contains($html, 'id=\'dropdown-categories\''), 'Dropdown container must have dropdown-categories id');
+        assert(str_contains($html, "data-sidebar-dropdown='dropdown-categories_parent'"), 'Parent item must have data-sidebar-dropdown attribute');
+        assert(str_contains($html, "id='dropdown-categories_parent'"), 'Dropdown container must have dropdown id');
         assert(str_contains($html, 'fa-chevron-down'), 'Parent item must render chevron icon');
         assert(str_contains($html, 'rotate-180'), 'Chevron must be rotated when child item is active');
+        assert(str_contains($html, "class='pl-3.5 pt-2 pb-2 my-2 space-y-2 border-l-2 border-brand-600/40 ml-6 transition-all '"), 'Dropdown container must NOT have hidden class when child is active');
     }
 }
