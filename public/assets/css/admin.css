@@ -1110,3 +1110,46 @@ html.light #header-user-dropdown a:hover {
     color: #0f172a !important;
 }
 
+/* ========================================
+   Redesigned Premium .btn-primary Utility Rules
+   ======================================== */
+.btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    font-weight: 600 !important;
+    border-radius: 9999px !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    cursor: pointer !important;
+    outline: none !important;
+    border: none !important;
+    text-decoration: none !important;
+}
+
+.btn-primary {
+    background-color: var(--brand-primary) !important;
+    color: #ffffff !important;
+    box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3), 0 4px 6px -4px rgba(37, 99, 235, 0.2) !important;
+}
+
+.btn-primary:hover {
+    filter: brightness(1.1) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 14px 20px -3px rgba(37, 99, 235, 0.4), 0 6px 8px -4px rgba(37, 99, 235, 0.3) !important;
+    color: #ffffff !important;
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem !important;
+    font-size: 0.75rem !important;
+    line-height: 1 !important;
+}
+
+html.light .btn-primary,
+html.light .btn-primary * {
+    background-color: var(--brand-primary) !important;
+    color: #ffffff !important;
+}
+
+
