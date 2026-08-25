@@ -46,16 +46,13 @@ class SidebarBuilder
     {
         $dashboardUrl = function_exists('route') ? route('admin.dashboard') : '/admin';
         return "
-    <div class='px-5 py-4 flex items-center justify-between border-b border-dark-border bg-black/20'>
+    <div class='sidebar-brand-header px-5 py-4 flex items-center justify-center border-b border-dark-border bg-black/20'>
         <a href='{$dashboardUrl}' class='flex items-center gap-3 text-brand-600 font-bold text-xl no-underline tracking-wide'>
             <span class='w-9 h-9 rounded-full bg-brand-600/15 border border-brand-600/30 flex items-center justify-center flex-shrink-0 text-brand-600 text-lg'>
                 <i class='fa-solid fa-shield-halved'></i>
             </span>
             <span class='brand-text'>DarkPan</span>
         </a>
-        <button type='button' id='sidebar-toggle' class='text-dark-muted hover:text-white p-1 text-lg'>
-            <i class='fa-solid fa-bars'></i>
-        </button>
     </div>";
     }
 
@@ -66,7 +63,7 @@ class SidebarBuilder
         $role = htmlspecialchars($this->userProfile['role']);
 
         return "
-    <div class='px-5 py-4 border-b border-dark-border flex items-center gap-3 bg-white/[0.02]'>
+    <div class='user-profile-container px-5 py-4 border-b border-dark-border flex items-center gap-3 bg-white/[0.02]'>
         <div class='w-11 h-11 rounded-full bg-gradient-to-tr from-brand-700 to-brand-500 border-2 border-brand-600 text-white font-bold flex items-center justify-center relative flex-shrink-0'>
             {$initials}
             <span class='w-3 h-3 bg-emerald-500 border-2 border-dark-surface rounded-full absolute bottom-0 right-0'></span>

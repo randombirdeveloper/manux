@@ -1,4 +1,6 @@
-/* Root Theme Accent Color Variables */
+/* ========================================
+   Root Theme Accent Color Variables
+   ======================================== */
 :root {
     --brand-primary: #eb1536;
     --brand-hover: #d0102d;
@@ -8,7 +10,9 @@
     --brand-ring: rgba(235, 21, 54, 0.2);
 }
 
-/* Light Theme Variables */
+/* ========================================
+   Light Theme Variables
+   ======================================== */
 html.light {
     --bg-dark-bg: #f8fafc;
     --bg-dark-surface: #ffffff;
@@ -18,32 +22,16 @@ html.light {
     --text-dark-muted: #64748b;
 }
 
-html.light body {
-    background-color: #f8fafc;
-    color: #0f172a;
-}
+html.light body { background-color: #f8fafc; color: #0f172a; }
+html.light .bg-dark-bg { background-color: #f8fafc; }
+html.light .bg-dark-surface { background-color: #ffffff; }
+html.light .border-dark-border { border-color: #e2e8f0; }
+html.light .text-white { color: #0f172a; }
+html.light .text-dark-muted { color: #64748b; }
 
-html.light .bg-dark-bg {
-    background-color: #f8fafc;
-}
-
-html.light .bg-dark-surface {
-    background-color: #ffffff;
-}
-
-html.light .border-dark-border {
-    border-color: #e2e8f0;
-}
-
-html.light .text-white {
-    color: #0f172a;
-}
-
-html.light .text-dark-muted {
-    color: #64748b;
-}
-
-/* System-Wide Dynamic Theme Accent Overrides */
+/* ========================================
+   System-Wide Dynamic Theme Accent Overrides
+   ======================================== */
 .bg-brand-600,
 button.bg-brand-600,
 a.bg-brand-600 {
@@ -88,7 +76,13 @@ a.bg-brand-600:hover {
     border-color: var(--brand-primary) !important;
 }
 
-/* Custom Checkbox */
+/* Gradient from/to overrides for user avatar */
+.from-brand-700 { --tw-gradient-from: var(--brand-hover) !important; }
+.to-brand-500 { --tw-gradient-to: var(--brand-primary) !important; }
+
+/* ========================================
+   Custom Checkbox
+   ======================================== */
 .custom-checkbox {
     appearance: none;
     -webkit-appearance: none;
@@ -129,7 +123,14 @@ a.bg-brand-600:hover {
     box-shadow: 0 0 0 3px var(--brand-ring);
 }
 
-/* Sortable Table Header */
+/* Checkbox wrapper active state */
+.checkbox-wrapper {
+    transition: all 0.2s ease;
+}
+
+/* ========================================
+   Sortable Table Header
+   ======================================== */
 [data-sort-key] {
     cursor: pointer;
     user-select: none;
@@ -139,9 +140,14 @@ a.bg-brand-600:hover {
     color: #f8fafc;
 }
 
-/* Checkbox wrapper active state */
-.checkbox-wrapper {
-    transition: all 0.2s ease;
+/* ========================================
+   Sidebar 3-State Transition
+   ======================================== */
+#sidebar {
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
 }
 
 /* Sidebar mobile overlay */
@@ -149,51 +155,100 @@ a.bg-brand-600:hover {
     transition: opacity 0.3s ease;
 }
 
-/* Smooth accordion */
-.accordion-content-animated {
-    transition: max-height 0.3s ease;
-    overflow: hidden;
+/* --- EXPANDED STATE (default) --- */
+#sidebar[data-sidebar-state="expanded"] {
+    width: 16rem !important; /* 256px / w-64 */
+    min-width: 16rem !important;
+    transform: translateX(0) !important;
 }
 
-/* ========================================
-   Sidebar 3-State Cycle CSS Rules
-   ======================================== */
-#sidebar {
-    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Strict Compact Mode Rules (1st Click) — Icons ONLY, ZERO Text */
+/* --- COMPACT STATE (Icons Only) --- */
 #sidebar[data-sidebar-state="compact"] {
-    width: 5rem !important; /* 80px / w-20 */
+    width: 5rem !important; /* 80px */
+    min-width: 5rem !important;
+    transform: translateX(0) !important;
 }
 
-#sidebar[data-sidebar-state="compact"] .brand-text,
-#sidebar[data-sidebar-state="compact"] .user-profile-info,
-#sidebar[data-sidebar-state="compact"] nav span:not(.w-8):not(.w-6),
-#sidebar[data-sidebar-state="compact"] [data-sidebar-chevron],
-#sidebar[data-sidebar-state="compact"] .sidebar-section-title,
+/* Brand header: center icon, hide text */
+#sidebar[data-sidebar-state="compact"] .sidebar-brand-header {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    justify-content: center !important;
+}
+
+#sidebar[data-sidebar-state="compact"] .sidebar-brand-header a {
+    justify-content: center !important;
+    gap: 0 !important;
+}
+
+#sidebar[data-sidebar-state="compact"] .brand-text {
+    display: none !important;
+}
+
+/* User profile: center avatar, hide text */
+#sidebar[data-sidebar-state="compact"] .user-profile-container {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    justify-content: center !important;
+    gap: 0 !important;
+}
+
+#sidebar[data-sidebar-state="compact"] .user-profile-info {
+    display: none !important;
+}
+
+/* Navigation: hide all text, section titles, chevrons, dropdowns */
+#sidebar[data-sidebar-state="compact"] .sidebar-section-title {
+    display: none !important;
+}
+
+#sidebar[data-sidebar-state="compact"] [data-sidebar-chevron] {
+    display: none !important;
+}
+
 #sidebar[data-sidebar-state="compact"] ul[id^="dropdown-"] {
     display: none !important;
 }
 
+/* Hide ALL span text inside nav links/buttons (but keep icon circles) */
+#sidebar[data-sidebar-state="compact"] nav a > span.truncate,
+#sidebar[data-sidebar-state="compact"] nav button > div > span.truncate {
+    display: none !important;
+}
+
+/* Center nav links and buttons horizontally */
 #sidebar[data-sidebar-state="compact"] nav a,
-#sidebar[data-sidebar-state="compact"] nav button {
+#sidebar[data-sidebar-state="compact"] nav button[data-sidebar-dropdown] {
     justify-content: center !important;
-    padding-left: 0.5rem !important;
-    padding-right: 0.5rem !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    gap: 0 !important;
+    border-radius: 9999px !important;
 }
 
-#sidebar[data-sidebar-state="compact"] .user-profile-avatar-container {
+#sidebar[data-sidebar-state="compact"] nav button[data-sidebar-dropdown] > div {
     justify-content: center !important;
+    gap: 0 !important;
+    flex: unset !important;
 }
 
-/* Hidden Mode Rules (2nd Click) — Completely Offscreen */
+/* Compact nav container */
+#sidebar[data-sidebar-state="compact"] nav {
+    padding-left: 0.625rem !important;
+    padding-right: 0.625rem !important;
+    align-items: center !important;
+}
+
+/* Tooltip on hover for compact mode (CSS-only) */
+#sidebar[data-sidebar-state="compact"] nav a,
+#sidebar[data-sidebar-state="compact"] nav button[data-sidebar-dropdown] {
+    position: relative;
+}
+
+/* --- HIDDEN STATE (Offscreen) --- */
 #sidebar[data-sidebar-state="hidden"] {
     width: 0px !important;
     min-width: 0px !important;
-    overflow: hidden !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
     border-right-width: 0 !important;
     transform: translateX(-100%) !important;
 }
@@ -202,12 +257,10 @@ a.bg-brand-600:hover {
    Custom Select Component
    ======================================== */
 
-/* Container */
 .custom-select-container {
     position: relative;
 }
 
-/* Trigger Button */
 .custom-select-trigger {
     min-height: 42px;
 }
@@ -221,23 +274,15 @@ a.bg-brand-600:hover {
     transform: translateY(-50%) rotate(180deg);
 }
 
-/* Dropdown Panel */
 .custom-select-dropdown {
     animation: customSelectSlideDown 0.15s ease-out;
 }
 
 @keyframes customSelectSlideDown {
-    from {
-        opacity: 0;
-        transform: translateY(-6px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
-/* Options List */
 .custom-select-options {
     list-style: none;
     margin: 0;
@@ -246,20 +291,10 @@ a.bg-brand-600:hover {
     scrollbar-color: #232738 transparent;
 }
 
-.custom-select-options::-webkit-scrollbar {
-    width: 5px;
-}
+.custom-select-options::-webkit-scrollbar { width: 5px; }
+.custom-select-options::-webkit-scrollbar-track { background: transparent; }
+.custom-select-options::-webkit-scrollbar-thumb { background: #232738; border-radius: 10px; }
 
-.custom-select-options::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-.custom-select-options::-webkit-scrollbar-thumb {
-    background: #232738;
-    border-radius: 10px;
-}
-
-/* Option Items */
 .custom-select-option {
     transition: background-color 0.12s ease;
 }
@@ -276,27 +311,19 @@ a.bg-brand-600:hover {
     background-color: var(--brand-muted-bg);
 }
 
-/* Check Mark */
 .custom-select-check {
     flex-shrink: 0;
     transition: opacity 0.15s ease;
 }
 
-/* Selected Tags (Multiple Mode) */
 .custom-select-tag {
     animation: customSelectTagIn 0.15s ease-out;
     max-width: 160px;
 }
 
 @keyframes customSelectTagIn {
-    from {
-        opacity: 0;
-        transform: scale(0.85);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+    from { opacity: 0; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1); }
 }
 
 .custom-select-tag-remove {
@@ -315,12 +342,10 @@ a.bg-brand-600:hover {
     background-color: var(--brand-border);
 }
 
-/* Footer */
 .custom-select-footer {
     background-color: rgba(9, 10, 15, 0.4);
 }
 
-/* Empty state when search yields no results */
 .custom-select-no-results {
     padding: 12px 14px;
     text-align: center;
@@ -328,7 +353,14 @@ a.bg-brand-600:hover {
     font-size: 11px;
 }
 
-/* Option hidden by search filter */
 .custom-select-option-hidden {
     display: none;
+}
+
+/* ========================================
+   Smooth Accordion
+   ======================================== */
+.accordion-content-animated {
+    transition: max-height 0.3s ease;
+    overflow: hidden;
 }

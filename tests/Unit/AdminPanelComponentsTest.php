@@ -156,7 +156,17 @@ class AdminPanelComponentsTest
         $html = ob_get_clean();
 
         assert(str_contains($html, 'id="sidebar-toggle-header"'), 'Header must contain sidebar-toggle-header button');
-        assert(!str_contains($html, 'id="sidebar-toggle-header" class="md:hidden'), 'Header toggle button must not have md:hidden class so it remains visible when sidebar is offscreen');
+        assert(!str_contains($html, 'md:hidden'), 'Header toggle button must be visible on all screen sizes');
+    }
+
+    public function testSidebarNoDuplicateToggleButton(): void
+    {
+        $builder = \App\Navigation\SidebarBuilder::create('dashboard');
+        $html = $builder->render();
+
+        assert(!str_contains($html, 'id=\'sidebar-toggle\''), 'Sidebar must NOT contain a duplicate sidebar-toggle button (toggle is only in the header)');
+        assert(str_contains($html, 'sidebar-brand-header'), 'Sidebar must have sidebar-brand-header class for compact mode styling');
+        assert(str_contains($html, 'user-profile-container'), 'Sidebar must have user-profile-container class for compact mode centering');
     }
 
     public function testThemeAccentCssVariablesIntegration(): void
@@ -166,8 +176,28 @@ class AdminPanelComponentsTest
 
         $css = file_get_contents($cssPath);
         assert(str_contains($css, '--brand-primary'), 'admin.css must define --brand-primary CSS variable');
+        assert(str_contains($css, '--brand-muted-bg'), 'admin.css must define --brand-muted-bg CSS variable');
+        assert(str_contains($css, '--brand-border'), 'admin.css must define --brand-border CSS variable');
+        assert(str_contains($css, '--brand-shadow'), 'admin.css must define --brand-shadow CSS variable');
         assert(str_contains($css, 'var(--brand-primary)'), 'admin.css must override brand color utility classes with var(--brand-primary)');
-        assert(str_contains($css, 'data-sidebar-state="compact"'), 'admin.css must contain 3-state compact sidebar CSS rules');
+        assert(str_contains($css, 'data-sidebar-state="compact"'), 'admin.css must contain compact sidebar CSS rules');
+        assert(str_contains($css, 'data-sidebar-state="hidden"'), 'admin.css must contain hidden sidebar CSS rules');
+        assert(str_contains($css, 'data-sidebar-state="expanded"'), 'admin.css must contain expanded sidebar CSS rules');
+    }
+
+    public function testThemeAccentJsFullVariableSync(): void
+    {
+        $jsPath = __DIR__ . '/../../public/assets/js/admin.js';
+        assert(file_exists($jsPath), 'admin.js file must exist');
+
+        $js = file_get_contents($jsPath);
+        assert(str_contains($js, '--brand-primary'), 'admin.js must set --brand-primary CSS variable');
+        assert(str_contains($js, '--brand-hover'), 'admin.js must set --brand-hover CSS variable');
+        assert(str_contains($js, '--brand-muted-bg'), 'admin.js must set --brand-muted-bg CSS variable');
+        assert(str_contains($js, '--brand-border'), 'admin.js must set --brand-border CSS variable');
+        assert(str_contains($js, '--brand-shadow'), 'admin.js must set --brand-shadow CSS variable');
+        assert(str_contains($js, '--brand-ring'), 'admin.js must set --brand-ring CSS variable');
+        assert(!str_contains($js, "getElementById('sidebar-toggle')"), 'admin.js must NOT reference removed #sidebar-toggle element');
     }
 
     public function testAdminRoleControllerIndexAndEditResponses(): void

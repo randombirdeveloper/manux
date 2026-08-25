@@ -1,97 +1,73 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // === 3-State Sidebar Cycle Toggle ===
-    // State 1: 'expanded' (w-64, labels visible)
-    // State 2: 'compact' (w-20, icons only)
-    // State 3: 'hidden' (w-0 / offscreen)
+    // =========================================================
+    //  3-STATE SIDEBAR TOGGLE
+    //  Cycle: expanded → compact → hidden → expanded
+    //  Only ONE toggle button in header: #sidebar-toggle-header
+    // =========================================================
     const sidebar = document.getElementById('sidebar');
-    const sidebarToggle = document.getElementById('sidebar-toggle');
     const sidebarToggleHeader = document.getElementById('sidebar-toggle-header');
     const sidebarOverlay = document.getElementById('sidebar-overlay');
 
+    const SIDEBAR_STATES = ['expanded', 'compact', 'hidden'];
+
     const applySidebarState = (state) => {
         if (!sidebar) return;
-        sidebar.dataset.sidebarState = state;
+        sidebar.setAttribute('data-sidebar-state', state);
         localStorage.setItem('sidebar_state', state);
 
-        if (state === 'expanded') {
-            sidebar.classList.remove('w-20', 'w-0', 'hidden', '-translate-x-full');
-            sidebar.classList.add('w-64');
-            document.querySelectorAll('.brand-text, .user-profile-info, nav span').forEach(el => {
-                el.classList.remove('hidden');
-            });
-            if (sidebarOverlay) sidebarOverlay.classList.add('hidden');
-        } else if (state === 'compact') {
-            sidebar.classList.remove('w-64', 'w-0', 'hidden', '-translate-x-full');
-            sidebar.classList.add('w-20');
-            document.querySelectorAll('.brand-text, .user-profile-info, nav span').forEach(el => {
-                el.classList.add('hidden');
-            });
-            if (sidebarOverlay) sidebarOverlay.classList.add('hidden');
-        } else if (state === 'hidden') {
-            sidebar.classList.remove('w-64', 'w-20');
-            sidebar.classList.add('-translate-x-full');
-            document.querySelectorAll('.brand-text, .user-profile-info, nav span').forEach(el => {
-                el.classList.add('hidden');
-            });
-            if (sidebarOverlay) sidebarOverlay.classList.add('hidden');
+        // Toggle overlay visibility
+        if (sidebarOverlay) {
+            sidebarOverlay.classList.add('hidden');
         }
     };
 
     const cycleSidebarState = (e) => {
-        if (e) e.stopPropagation();
+        if (e) { e.preventDefault(); e.stopPropagation(); }
         if (!sidebar) return;
 
-        const currentState = sidebar.dataset.sidebarState || (sidebar.classList.contains('w-20') ? 'compact' : 'expanded');
-        let nextState = 'expanded';
-        if (currentState === 'expanded') {
-            nextState = 'compact';
-        } else if (currentState === 'compact') {
-            nextState = 'hidden';
-        } else {
-            nextState = 'expanded';
-        }
-
-        applySidebarState(nextState);
+        const current = sidebar.getAttribute('data-sidebar-state') || 'expanded';
+        const idx = SIDEBAR_STATES.indexOf(current);
+        const next = SIDEBAR_STATES[(idx + 1) % SIDEBAR_STATES.length];
+        applySidebarState(next);
     };
 
-    if (sidebarToggle) sidebarToggle.addEventListener('click', cycleSidebarState);
-    if (sidebarToggleHeader) sidebarToggleHeader.addEventListener('click', cycleSidebarState);
+    if (sidebarToggleHeader) {
+        sidebarToggleHeader.addEventListener('click', cycleSidebarState);
+    }
 
     if (sidebarOverlay) {
-        sidebarOverlay.addEventListener('click', () => {
-            applySidebarState('hidden');
-        });
+        sidebarOverlay.addEventListener('click', () => applySidebarState('hidden'));
     }
 
-    // Initialize sidebar state on load
+    // Restore sidebar state from localStorage
     const savedSidebarState = localStorage.getItem('sidebar_state');
-    if (savedSidebarState && sidebar) {
-        applySidebarState(savedSidebarState);
+    if (sidebar) {
+        applySidebarState(savedSidebarState || 'expanded');
     }
 
-    // === Sidebar Dropdown Menu Toggle (Robust Event Delegation) ===
+    // =========================================================
+    //  SIDEBAR DROPDOWN MENU TOGGLE (Event Delegation)
+    // =========================================================
     document.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-sidebar-dropdown]');
         if (!btn) return;
-        
+
         e.preventDefault();
         e.stopPropagation();
-        
-        const targetId = btn.dataset.sidebarDropdown || btn.getAttribute('data-sidebar-dropdown');
+
+        const targetId = btn.getAttribute('data-sidebar-dropdown');
         if (!targetId) return;
-        
+
         const submenu = document.getElementById(targetId);
         const chevron = btn.querySelector('[data-sidebar-chevron]');
-        
-        if (submenu) {
-            submenu.classList.toggle('hidden');
-        }
-        if (chevron) {
-            chevron.classList.toggle('rotate-180');
-        }
+
+        if (submenu) submenu.classList.toggle('hidden');
+        if (chevron) chevron.classList.toggle('rotate-180');
     });
 
-    // === Table Sorting (Header Clicks) ===
+    // =========================================================
+    //  TABLE SORTING (Header Clicks)
+    // =========================================================
     document.querySelectorAll('[data-sort-key]').forEach(th => {
         th.addEventListener('click', () => {
             const table = th.closest('table');
@@ -133,7 +109,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // === Table Toolbar Widget 1: Live Filter Search Widget ===
+    // =========================================================
+    //  TABLE TOOLBAR: Live Filter Search
+    // =========================================================
     document.addEventListener('input', (e) => {
         const searchInput = e.target.closest('.data-table-search');
         if (!searchInput) return;
@@ -147,7 +125,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // === Table Toolbar Widget 2: Column Sort Dropdown Widget (Native or Custom Select) ===
+    // =========================================================
+    //  TABLE TOOLBAR: Column Sort Dropdown Widget
+    // =========================================================
     document.addEventListener('change', (e) => {
         const target = e.target;
         const container = target.closest('[data-custom-select]') || target.closest('.data-table-sort-select')?.closest('.data-table-container');
@@ -176,7 +156,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // === Table Toolbar Widget 3: Layout View Mode Switcher (Table vs Card Grid) ===
+    // =========================================================
+    //  TABLE TOOLBAR: Layout View Mode Switcher
+    // =========================================================
     document.addEventListener('click', (e) => {
         const toggleBtn = e.target.closest('[data-table-view-toggle]');
         if (!toggleBtn) return;
@@ -205,19 +187,21 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // === Floating Theme Customizer Panel (Robust Event Delegation) ===
+    // =========================================================
+    //  THEME CUSTOMIZER PANEL
+    // =========================================================
     document.addEventListener('click', (e) => {
+        // Toggle button
         const custToggle = e.target.closest('[data-theme-customizer-toggle]');
         if (custToggle) {
             e.preventDefault();
             e.stopPropagation();
             const panel = document.querySelector('[data-theme-customizer-panel]');
-            if (panel) {
-                panel.classList.toggle('hidden');
-            }
+            if (panel) panel.classList.toggle('hidden');
             return;
         }
 
+        // Close button
         const custClose = e.target.closest('[data-theme-customizer-close]');
         if (custClose) {
             e.preventDefault();
@@ -227,18 +211,21 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        // Mode buttons (Dark / Light)
         const modeBtn = e.target.closest('[data-theme-mode]');
         if (modeBtn) {
             applyThemeMode(modeBtn.dataset.themeMode);
             return;
         }
 
+        // Accent color buttons
         const accentBtn = e.target.closest('[data-theme-accent]');
         if (accentBtn) {
             applyThemeAccent(accentBtn.dataset.themeAccent);
             return;
         }
 
+        // Reset button
         const resetBtn = e.target.closest('[data-theme-reset]');
         if (resetBtn) {
             applyThemeMode('dark');
@@ -246,7 +233,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Close panel if user clicks outside panel and toggle button
+        // Click outside panel → close
         if (!e.target.closest('[data-theme-customizer-panel]') && !e.target.closest('[data-theme-customizer-toggle]')) {
             const panel = document.querySelector('[data-theme-customizer-panel]');
             if (panel && !panel.classList.contains('hidden')) {
@@ -255,7 +242,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Appearance Mode (Dark / Light) Switcher
+    // =========================================================
+    //  APPEARANCE MODE (Dark / Light)
+    // =========================================================
     const applyThemeMode = (mode) => {
         const root = document.documentElement;
         if (mode === 'light') {
@@ -266,6 +255,8 @@ document.addEventListener('DOMContentLoaded', () => {
             root.classList.add('dark');
         }
         localStorage.setItem('theme_mode', mode);
+
+        // Highlight active mode button
         document.querySelectorAll('[data-theme-mode]').forEach(btn => {
             if (btn.dataset.themeMode === mode) {
                 btn.classList.add('border-brand-600', 'bg-brand-600/10');
@@ -275,21 +266,59 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    // Accent Color Palette Switcher
+    // =========================================================
+    //  ACCENT COLOR PALETTE
+    //  Sets ALL 6 CSS variables for full system-wide override
+    // =========================================================
     const accentColors = {
-        crimson: { primary: '#eb1536', hover: '#d0102d', ring: 'rgba(235, 21, 54, 0.2)' },
-        emerald: { primary: '#10b981', hover: '#059669', ring: 'rgba(16, 185, 129, 0.2)' },
-        indigo: { primary: '#6366f1', hover: '#4f46e5', ring: 'rgba(99, 102, 241, 0.2)' },
-        amber: { primary: '#f59e0b', hover: '#d97706', ring: 'rgba(245, 158, 11, 0.2)' }
+        crimson: {
+            primary: '#eb1536',
+            hover: '#d0102d',
+            mutedBg: 'rgba(235, 21, 54, 0.15)',
+            border: 'rgba(235, 21, 54, 0.4)',
+            shadow: 'rgba(235, 21, 54, 0.3)',
+            ring: 'rgba(235, 21, 54, 0.2)'
+        },
+        emerald: {
+            primary: '#10b981',
+            hover: '#059669',
+            mutedBg: 'rgba(16, 185, 129, 0.15)',
+            border: 'rgba(16, 185, 129, 0.4)',
+            shadow: 'rgba(16, 185, 129, 0.3)',
+            ring: 'rgba(16, 185, 129, 0.2)'
+        },
+        indigo: {
+            primary: '#6366f1',
+            hover: '#4f46e5',
+            mutedBg: 'rgba(99, 102, 241, 0.15)',
+            border: 'rgba(99, 102, 241, 0.4)',
+            shadow: 'rgba(99, 102, 241, 0.3)',
+            ring: 'rgba(99, 102, 241, 0.2)'
+        },
+        amber: {
+            primary: '#f59e0b',
+            hover: '#d97706',
+            mutedBg: 'rgba(245, 158, 11, 0.15)',
+            border: 'rgba(245, 158, 11, 0.4)',
+            shadow: 'rgba(245, 158, 11, 0.3)',
+            ring: 'rgba(245, 158, 11, 0.2)'
+        }
     };
 
     const applyThemeAccent = (accent) => {
         const pal = accentColors[accent] || accentColors.crimson;
-        document.documentElement.style.setProperty('--brand-primary', pal.primary);
-        document.documentElement.style.setProperty('--brand-hover', pal.hover);
-        document.documentElement.style.setProperty('--brand-ring', pal.ring);
+        const root = document.documentElement;
+
+        root.style.setProperty('--brand-primary', pal.primary);
+        root.style.setProperty('--brand-hover', pal.hover);
+        root.style.setProperty('--brand-muted-bg', pal.mutedBg);
+        root.style.setProperty('--brand-border', pal.border);
+        root.style.setProperty('--brand-shadow', pal.shadow);
+        root.style.setProperty('--brand-ring', pal.ring);
+
         localStorage.setItem('theme_accent', accent);
 
+        // Highlight active accent button with ring + checkmark
         document.querySelectorAll('[data-theme-accent]').forEach(btn => {
             const check = btn.querySelector('.check-icon');
             if (btn.dataset.themeAccent === accent) {
@@ -302,13 +331,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    // Restore stored settings on startup
+    // Restore stored theme settings on startup
     const savedMode = localStorage.getItem('theme_mode') || 'dark';
     const savedAccent = localStorage.getItem('theme_accent') || 'crimson';
     applyThemeMode(savedMode);
     applyThemeAccent(savedAccent);
 
-    // === Accordion Toggle ===
+    // =========================================================
+    //  ACCORDION TOGGLE
+    // =========================================================
     document.querySelectorAll('[data-accordion-toggle]').forEach(header => {
         header.addEventListener('click', (e) => {
             if (e.target.closest('[data-group-toggle]')) return;
@@ -320,7 +351,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // === Permission Group Toggle ===
+    // =========================================================
+    //  PERMISSION GROUP TOGGLE
+    // =========================================================
     document.querySelectorAll('[data-group-toggle]').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -335,7 +368,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // === Select All / Deselect All Permissions ===
+    // =========================================================
+    //  SELECT ALL / DESELECT ALL PERMISSIONS
+    // =========================================================
     const selectAll = document.querySelector('[data-action="select-all"]');
     const deselectAll = document.querySelector('[data-action="deselect-all"]');
     if (selectAll) {
@@ -355,7 +390,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // === Permission Search ===
+    // =========================================================
+    //  PERMISSION SEARCH
+    // =========================================================
     const permSearch = document.querySelector('[data-permission-search]');
     if (permSearch) {
         permSearch.addEventListener('input', (e) => {
@@ -367,7 +404,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // === Custom Checkbox Wrapper Styling ===
+    // =========================================================
+    //  CUSTOM CHECKBOX WRAPPER STYLING
+    // =========================================================
     document.querySelectorAll('.custom-checkbox').forEach(cb => {
         cb.addEventListener('change', () => {
             const wrapper = cb.closest('.checkbox-wrapper');
@@ -382,9 +421,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // ===========================================================
+    // =========================================================
     //  CUSTOM SELECT COMPONENT — Full Interactive Logic
-    // ===========================================================
+    // =========================================================
 
     function closeAllCustomSelects(except) {
         document.querySelectorAll('[data-custom-select]').forEach(container => {
@@ -566,6 +605,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // Custom select search filter
     document.addEventListener('input', (e) => {
         const searchInput = e.target.closest('[data-select-search]');
         if (!searchInput) return;
@@ -599,6 +639,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // Escape key closes custom selects
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeAllCustomSelects(null);
