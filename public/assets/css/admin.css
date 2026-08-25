@@ -23,8 +23,8 @@ html.light {
     --text-dark-muted: #64748b;
     --brand-primary: #2563eb;
     --brand-hover: #1d4ed8;
-    --brand-muted-bg: rgba(37, 99, 235, 0.12);
-    --brand-border: rgba(37, 99, 235, 0.35);
+    --brand-muted-bg: rgba(37, 99, 235, 0.1);
+    --brand-border: rgba(37, 99, 235, 0.25);
     --brand-shadow: rgba(37, 99, 235, 0.25);
     --brand-ring: rgba(37, 99, 235, 0.2);
 }
@@ -40,8 +40,20 @@ html.light .bg-dark-surface { background-color: #ffffff !important; }
 html.light .bg-dark-elevated { background-color: #ffffff !important; }
 html.light .bg-dark-hover { background-color: #f1f5f9 !important; }
 html.light .border-dark-border { border-color: #e2e8f0 !important; }
-html.light .text-white { color: #0f172a !important; }
 html.light .text-dark-muted { color: #64748b !important; }
+
+/* General Light Mode Text Override for dark surface elements */
+html.light p.text-white,
+html.light h1.text-white,
+html.light h2.text-white,
+html.light h3.text-white,
+html.light h4.text-white,
+html.light h5.text-white,
+html.light h6.text-white,
+html.light span.text-white:not(.bg-brand-600):not(.bg-rose-600):not(.bg-emerald-600):not(.bg-indigo-600):not(.bg-amber-500),
+html.light div.text-white:not(.bg-brand-600):not(.bg-rose-600):not(.bg-emerald-600):not(.bg-indigo-600):not(.bg-amber-500) {
+    color: #0f172a !important;
+}
 
 /* Translucent Slash Background Utilities in Light Mode -> Crisp Solid Light Surfaces */
 html.light [class*="bg-dark-bg/"],
@@ -82,6 +94,35 @@ html.light .text-gray-200 {
 html.light .text-slate-400,
 html.light .text-gray-400 {
     color: #475569 !important; /* Crisp slate-600 text */
+}
+
+/* ========================================
+   Enforce Brilliant White Text & Icons on Solid Color Backgrounds in Light Mode
+   ======================================== */
+html.light .bg-brand-600,
+html.light button.bg-brand-600,
+html.light a.bg-brand-600,
+html.light .bg-rose-600,
+html.light .bg-emerald-600,
+html.light .bg-indigo-600,
+html.light .bg-amber-500,
+html.light #theme-customizer-toggle,
+html.light [data-theme-accent],
+html.light .btn-primary {
+    color: #ffffff !important;
+}
+
+html.light .bg-brand-600 *,
+html.light button.bg-brand-600 *,
+html.light a.bg-brand-600 *,
+html.light .bg-rose-600 *,
+html.light .bg-emerald-600 *,
+html.light .bg-indigo-600 *,
+html.light .bg-amber-500 *,
+html.light #theme-customizer-toggle *,
+html.light [data-theme-accent] *,
+html.light .btn-primary * {
+    color: #ffffff !important;
 }
 
 /* ========================================
@@ -259,7 +300,7 @@ html.light .search-result-item.active-keyboard-item {
 }
 
 /* ========================================
-   Light Mode High-Contrast Sidebar & Header Readability
+   Light Mode High-Contrast Ultra-Sleek Sidebar & Header
    ======================================== */
 html.light #sidebar {
     background-color: #ffffff !important;
@@ -294,6 +335,7 @@ html.light #sidebar nav button:hover {
     background-color: #f1f5f9 !important;
 }
 
+/* Ultra-Sleek Active Sidebar Link (No Heavy Box Border) */
 html.light #sidebar nav a.bg-brand-600\/15,
 html.light #sidebar nav button.bg-brand-600\/15,
 html.light #sidebar nav a[class*="bg-brand-600"],
@@ -301,7 +343,25 @@ html.light #sidebar nav button[class*="bg-brand-600"] {
     color: var(--brand-primary) !important;
     font-weight: 700 !important;
     background-color: var(--brand-muted-bg) !important;
-    border: 1px solid var(--brand-border) !important;
+    border: none !important; /* Soft border removed for ultra-sleek appearance */
+}
+
+/* Brilliant White Icon inside Active Sidebar Circle */
+html.light #sidebar nav a.bg-brand-600\/15 .bg-brand-600,
+html.light #sidebar nav button.bg-brand-600\/15 .bg-brand-600,
+html.light #sidebar nav a[class*="bg-brand-600"] .bg-brand-600,
+html.light #sidebar nav button[class*="bg-brand-600"] .bg-brand-600,
+html.light #sidebar .bg-brand-600 {
+    background-color: var(--brand-primary) !important;
+    color: #ffffff !important;
+}
+
+html.light #sidebar nav a.bg-brand-600\/15 .bg-brand-600 *,
+html.light #sidebar nav button.bg-brand-600\/15 .bg-brand-600 *,
+html.light #sidebar nav a[class*="bg-brand-600"] .bg-brand-600 *,
+html.light #sidebar nav button[class*="bg-brand-600"] .bg-brand-600 *,
+html.light #sidebar .bg-brand-600 * {
+    color: #ffffff !important;
 }
 
 html.light #sidebar nav a > span.truncate,
@@ -317,10 +377,6 @@ html.light #sidebar .bg-white\/5 {
 
 html.light #sidebar .text-dark-muted {
     color: #64748b !important;
-}
-
-html.light #sidebar .text-white {
-    color: #0f172a !important;
 }
 
 html.light #sidebar .user-profile-info span {
