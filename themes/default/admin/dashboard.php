@@ -4,14 +4,14 @@
         <div>
             <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
                 <i class="fa-solid fa-gauge text-brand-600"></i>
-                <span>Admin Control Panel</span>
+                <span><?= __('admin.dashboard.title') ?></span>
             </h1>
-            <p class="text-xs text-dark-muted m-0 mt-1">Real-time system overview, active metrics, and activity status.</p>
+            <p class="text-xs text-dark-muted m-0 mt-1"><?= __('admin.dashboard.subtitle') ?></p>
         </div>
         <div class="flex items-center gap-3">
             <button class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-4 py-2 rounded-full shadow-lg shadow-brand-600/30 flex items-center gap-2 transition-all">
                 <i class="fa-solid fa-plus"></i>
-                <span>Create New</span>
+                <span><?= __('admin.dashboard.create_new') ?></span>
             </button>
         </div>
     </div>
@@ -21,10 +21,10 @@
         <!-- Users Stat Card -->
         <div class="bg-dark-surface border border-dark-border rounded-xl p-5 flex items-center justify-between hover:border-brand-600/60 transition-all shadow-md">
             <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-dark-muted m-0">Total Users</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-dark-muted m-0"><?= __('admin.dashboard.total_users') ?></p>
                 <h2 class="text-3xl font-bold text-white m-0 mt-1"><?= number_format($stats['users_count'] ?? 120) ?></h2>
                 <p class="text-xs text-emerald-400 font-medium m-0 mt-2 flex items-center gap-1">
-                    <i class="fa-solid fa-arrow-trend-up"></i> +12% this week
+                    <i class="fa-solid fa-arrow-trend-up"></i> <?= __('admin.dashboard.this_week') ?>
                 </p>
             </div>
             <div class="w-12 h-12 rounded-xl bg-brand-600/15 text-brand-600 text-xl flex items-center justify-center">
@@ -35,10 +35,10 @@
         <!-- Threads Stat Card -->
         <div class="bg-dark-surface border border-dark-border rounded-xl p-5 flex items-center justify-between hover:border-brand-600/60 transition-all shadow-md">
             <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-dark-muted m-0">Total Threads</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-dark-muted m-0"><?= __('admin.nav.topics') ?></p>
                 <h2 class="text-3xl font-bold text-white m-0 mt-1"><?= number_format($stats['threads_count'] ?? 450) ?></h2>
                 <p class="text-xs text-emerald-400 font-medium m-0 mt-2 flex items-center gap-1">
-                    <i class="fa-solid fa-arrow-trend-up"></i> +8% this week
+                    <i class="fa-solid fa-arrow-trend-up"></i> <?= __('admin.dashboard.this_week') ?>
                 </p>
             </div>
             <div class="w-12 h-12 rounded-xl bg-brand-600/15 text-brand-600 text-xl flex items-center justify-center">
@@ -49,7 +49,7 @@
         <!-- Posts Stat Card -->
         <div class="bg-dark-surface border border-dark-border rounded-xl p-5 flex items-center justify-between hover:border-brand-600/60 transition-all shadow-md">
             <div>
-                <p class="text-[11px] font-bold uppercase tracking-wider text-dark-muted m-0">Total Posts</p>
+                <p class="text-[11px] font-bold uppercase tracking-wider text-dark-muted m-0"><?= __('admin.dashboard.total_posts') ?></p>
                 <h2 class="text-3xl font-bold text-white m-0 mt-1"><?= number_format($stats['posts_count'] ?? 1890) ?></h2>
                 <p class="text-xs text-emerald-400 font-medium m-0 mt-2 flex items-center gap-1">
                     <i class="fa-solid fa-arrow-trend-up"></i> +24% this month

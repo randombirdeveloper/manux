@@ -29,21 +29,25 @@ class AdminTopicController
     {
         $threads = $this->em->findBy(Thread::class, [], ['id' => 'DESC'], 20);
 
+        $lockLabel = htmlspecialchars($this->translator->trans('admin.modules.topics.lock'));
+        $unlockLabel = htmlspecialchars($this->translator->trans('admin.modules.topics.unlock'));
+        $deleteLabel = htmlspecialchars($this->translator->trans('admin.common.delete'));
+
         $tableBuilder = TableBuilder::create()
             ->addColumn('id', 'ID', null, 'left')
             ->addColumn('title', $this->translator->trans('admin.modules.topics.topic_title'), function($val) {
                 return "<span class='text-white font-bold'>" . htmlspecialchars((string)$val) . "</span>";
             })
             ->addColumn('views', $this->translator->trans('admin.modules.topics.views'), null, 'center')
-            ->addColumn('is_locked', $this->translator->trans('admin.common.status'), function($val) {
+            ->addColumn('is_locked', $this->translator->trans('admin.common.status'), function($val) use ($lockLabel, $unlockLabel) {
                 return $val
-                    ? "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 uppercase'>Locked</span>"
+                    ? "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 uppercase'>{$lockLabel}</span>"
                     : "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 uppercase'>Open</span>";
             }, 'center')
-            ->addColumn('actions', 'Actions', function($val, $row) {
+            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($lockLabel, $deleteLabel) {
                 return "<div class='flex justify-end gap-2'>
-                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>Lock</button>
-                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>Delete</button>
+                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>{$lockLabel}</button>
+                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$deleteLabel}</button>
                 </div>";
             }, 'right');
 

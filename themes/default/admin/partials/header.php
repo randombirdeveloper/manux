@@ -35,17 +35,17 @@
                 <div class="flex items-center justify-between px-4 py-3 border-b border-dark-border bg-black/20">
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-envelope text-brand-600 text-xs"></i>
-                        <h4 class="text-xs font-bold text-white uppercase tracking-wider m-0">Private Messages</h4>
-                        <span id="header-messages-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30">3 Unread</span>
+                        <h4 class="text-xs font-bold text-white uppercase tracking-wider m-0"><?= __('admin.popover.private_messages') ?></h4>
+                        <span id="header-messages-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30">3 <?= __('admin.popover.unread', ['count' => '']) ?></span>
                     </div>
-                    <button type="button" id="header-messages-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors">Mark all read</button>
+                    <button type="button" id="header-messages-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors"><?= __('admin.popover.mark_all_read') ?></button>
                 </div>
                 <div id="header-messages-list" class="divide-y divide-dark-border max-h-80 overflow-y-auto">
                     <!-- Populated dynamically via JavaScript -->
                 </div>
                 <div class="p-2.5 bg-black/30 border-t border-dark-border text-center">
                     <a href="<?= route('admin.private_messages') ?>" class="block w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-dark-bg hover:bg-dark-hover border border-dark-border text-center transition-all no-underline">
-                        View All Messages <i class="fa-solid fa-arrow-right text-[10px] ml-1 text-dark-muted"></i>
+                        <?= __('admin.popover.view_all_messages') ?> <i class="fa-solid fa-arrow-right text-[10px] ml-1 text-dark-muted"></i>
                     </a>
                 </div>
             </div>
@@ -63,17 +63,17 @@
                 <div class="flex items-center justify-between px-4 py-3 border-b border-dark-border bg-black/20">
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-bell text-brand-600 text-xs"></i>
-                        <h4 class="text-xs font-bold text-white uppercase tracking-wider m-0">Notifications</h4>
-                        <span id="header-notifications-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30">5 Unread</span>
+                        <h4 class="text-xs font-bold text-white uppercase tracking-wider m-0"><?= __('admin.popover.notifications') ?></h4>
+                        <span id="header-notifications-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30">5 <?= __('admin.popover.unread', ['count' => '']) ?></span>
                     </div>
-                    <button type="button" id="header-notifications-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors">Mark all read</button>
+                    <button type="button" id="header-notifications-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors"><?= __('admin.popover.mark_all_read') ?></button>
                 </div>
                 <div id="header-notifications-list" class="divide-y divide-dark-border max-h-80 overflow-y-auto">
                     <!-- Populated dynamically via JavaScript -->
                 </div>
                 <div class="p-2.5 bg-black/30 border-t border-dark-border text-center">
                     <a href="<?= route('admin.private_messages') ?>" class="block w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-dark-bg hover:bg-dark-hover border border-dark-border text-center transition-all no-underline">
-                        View All Notifications <i class="fa-solid fa-arrow-right text-[10px] ml-1 text-dark-muted"></i>
+                        <?= __('admin.popover.view_all_notifications') ?> <i class="fa-solid fa-arrow-right text-[10px] ml-1 text-dark-muted"></i>
                     </a>
                 </div>
             </div>

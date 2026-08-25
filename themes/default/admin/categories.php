@@ -3,7 +3,7 @@ use App\Form\FormBuilder;
 use App\Table\TableBuilder;
 
 // Build Parent Category Options
-$parentOptions = ['' => '-- Main Root Category --'];
+$parentOptions = ['' => '-- ' . __('admin.modules.categories.parent') . ' --'];
 if (!empty($categories)) {
     foreach ($categories as $c) {
         $parentOptions[$c->id] = $c->name;
@@ -12,30 +12,30 @@ if (!empty($categories)) {
 
 // Build Category Form via FormBuilder
 $catForm = FormBuilder::create(route('admin.categories.store'), 'POST')
-    ->setSubmitLabel('Save Category')
+    ->setSubmitLabel(__('admin.common.save'))
     ->text('name', [
-        'label' => 'Category Name',
+        'label' => __('admin.modules.categories.name'),
         'placeholder' => 'e.g. PHP Architecture',
         'required' => true,
         'icon' => 'fa-folder',
     ])
     ->text('slug', [
-        'label' => 'Slug (Optional)',
+        'label' => __('admin.modules.categories.slug'),
         'placeholder' => 'php-architecture',
         'icon' => 'fa-link',
     ])
     ->textarea('description', [
-        'label' => 'Short Description',
+        'label' => __('admin.common.status'),
         'placeholder' => 'Category summary...',
         'rows' => 2,
     ])
     ->select('parent_id', $parentOptions, [
-        'label' => 'Parent Category',
+        'label' => __('admin.modules.categories.parent'),
         'icon' => 'fa-sitemap',
         'searchable' => true,
     ])
     ->text('icon', [
-        'label' => 'Left Icon / Emoji',
+        'label' => 'Icon / Emoji',
         'value' => '📁',
         'icon' => 'fa-icons',
     ])
@@ -47,7 +47,7 @@ $catForm = FormBuilder::create(route('admin.categories.store'), 'POST')
         'icon' => 'fa-table-cells-large',
     ])
     ->number('order_position', [
-        'label' => 'Order Position',
+        'label' => __('admin.modules.categories.order'),
         'value' => 0,
         'icon' => 'fa-arrow-down-1-9',
     ]);
@@ -57,7 +57,7 @@ $tableBuilder = TableBuilder::create()
     ->addColumn('icon', 'Icon', function($val) {
         return "<span class='text-xl'>" . htmlspecialchars((string)$val) . "</span>";
     }, 'center')
-    ->addColumn('name', 'Category Name', function($val, $row) {
+    ->addColumn('name', __('admin.modules.categories.name'), function($val, $row) {
         $prefix = !empty($row['is_sub']) ? "<span class='text-brand-500 mr-1'>└──</span>" : "";
         $subBadge = !empty($row['is_sub']) ? "<span class='px-2 py-0.5 rounded text-[10px] bg-dark-elevated text-dark-muted ml-2'>Subcategory</span>" : "<span class='px-2 py-0.5 rounded text-[10px] bg-dark-bg text-dark-muted border border-dark-border ml-2 font-mono'>ID: {$row['id']}</span>";
         return "{$prefix}<span class='text-white font-bold text-sm'>" . htmlspecialchars((string)$val) . "</span>{$subBadge}";
@@ -69,10 +69,11 @@ $tableBuilder = TableBuilder::create()
         $badgeColor = $val === 'compact' ? 'bg-cyan-500/15 text-cyan-400' : 'bg-brand-600/15 text-brand-500';
         return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold uppercase {$badgeColor}'>" . htmlspecialchars((string)($val ?: 'large')) . "</span>";
     })
-    ->addColumn('actions', 'Actions', function($val, $row) {
+    ->addColumn('actions', __('admin.common.actions'), function($val, $row) {
         $delRoute = route('admin.categories.delete', ['id' => $row['id']]);
+        $delLabel = htmlspecialchars(__('admin.common.delete'));
         return "<form action='{$delRoute}' method='POST' class='inline' onsubmit=\"return confirm('Delete category?');\">
-            <button type='submit' class='bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-600/30 transition-all'>Delete</button>
+            <button type='submit' class='bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-600/30 transition-all'>{$delLabel}</button>
         </form>";
     }, 'right');
 
@@ -114,7 +115,7 @@ if (!empty($categoryTree)) {
         </div>
         <button type="button" onclick="document.getElementById('createCategoryModal').classList.toggle('hidden')" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-4 py-2 rounded-full flex items-center gap-2 transition-all">
             <i class="fa-solid fa-plus"></i>
-            <span><?= __('admin.common.create') ?> Category</span>
+            <span><?= __('admin.common.create') ?></span>
         </button>
     </div>
 
@@ -122,7 +123,7 @@ if (!empty($categoryTree)) {
     <div id="createCategoryModal" class="bg-dark-surface border border-dark-border rounded-xl p-6 hidden">
         <h4 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
             <i class="fa-solid fa-folder-plus text-brand-600"></i>
-            <span>Add New Category / Subcategory</span>
+            <span><?= __('admin.common.create') ?></span>
         </h4>
         <?= $catForm->render() ?>
     </div>

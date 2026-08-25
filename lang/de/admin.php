@@ -26,6 +26,8 @@ return [
         'disabled' => 'Deaktiviert',
         'back' => 'Zurück',
         'toggle_group' => 'Gruppe umschalten',
+        'inspect' => 'Inspektion',
+        'view_all' => 'Alle anzeigen',
     ],
     'header' => [
         'search_placeholder' => 'Im Admin-Panel suchen...',
@@ -33,6 +35,32 @@ return [
         'notifications' => 'Benachrichtigungen',
         'view_site' => 'Website anzeigen',
         'sign_out' => 'Abmelden',
+    ],
+    'popover' => [
+        'private_messages' => 'Private Nachrichten',
+        'notifications' => 'Benachrichtigungen',
+        'unread' => ':count Ungelesen',
+        'mark_all_read' => 'Alle als gelesen markieren',
+        'view_all_messages' => 'Alle Nachrichten anzeigen',
+        'view_all_notifications' => 'Alle Benachrichtigungen anzeigen',
+        'no_unread' => 'Keine ungelesenen Nachrichten',
+    ],
+    'dashboard' => [
+        'title' => 'Admin-Steuerkonsole',
+        'subtitle' => 'Echtzeit-Systemübersicht, aktive Metriken und Aktivitätsstatus.',
+        'create_new' => 'Neu erstellen',
+        'total_users' => 'Gesamtbenutzer',
+        'active_threads' => 'Aktive Themen',
+        'total_posts' => 'Gesamtbeiträge',
+        'system_health' => 'Systemstatus',
+        'recent_activity' => 'Letzte Aktivität',
+        'view_all' => 'Alle anzeigen',
+        'status_operational' => 'Betriebsbereit',
+        'this_week' => '+12% diese Woche',
+    ],
+    'footer' => [
+        'copyright' => 'Alle Rechte vorbehalten.',
+        'version' => 'Enterprise Forum Platform v2.5',
     ],
     'nav' => [
         'general' => 'Allgemein',
@@ -83,6 +111,10 @@ return [
         'indigo_blue' => 'Indigoblau',
         'amber_gold' => 'Bernsteingelb',
         'reset_default' => 'Auf Standard zurücksetzen',
+        'solid_red' => 'Karmesinrot (Standard)',
+        'cyber_blue' => 'Cyberblau',
+        'save_db' => 'Im Backend speichern',
+        'session_only' => 'Nur in Sitzung verwenden',
     ],
     'modules' => [
         'roles' => [

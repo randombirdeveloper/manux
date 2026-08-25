@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Database\EntityManager;
+use App\Domain\Entities\ConversationMessage;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
@@ -14,19 +16,35 @@ class AdminPrivateMessageController
 {
     private TemplateEngine $view;
     private Translator $translator;
+    private EntityManager $em;
 
-    public function __construct(?TemplateEngine $view = null, ?Translator $translator = null)
+    public function __construct(?TemplateEngine $view = null, ?Translator $translator = null, ?EntityManager $em = null)
     {
         $this->view = $view ?? new TemplateEngine();
         $this->translator = $translator ?? new Translator();
+        $this->em = $em ?? new EntityManager();
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $messages = [
-            ['sender' => 'alice', 'receiver' => 'bob', 'content' => 'Hello, can you check the forum rules?', 'sent_at' => '2026-08-24 14:30'],
-            ['sender' => 'charlie', 'receiver' => 'david', 'content' => 'Thanks for the moderation update!', 'sent_at' => '2026-08-24 15:10'],
-        ];
+        $dbMessages = $this->em->findAll(ConversationMessage::class);
+
+        $messages = [];
+        if (!empty($dbMessages)) {
+            foreach ($dbMessages as $msg) {
+                $messages[] = [
+                    'sender' => 'User #' . $msg->sender_id,
+                    'receiver' => 'Conversation #' . $msg->conversation_id,
+                    'content' => $msg->message,
+                    'sent_at' => $msg->created_at ?? date('Y-m-d H:i'),
+                ];
+            }
+        } else {
+            $messages = [
+                ['sender' => 'alice', 'receiver' => 'bob', 'content' => 'Hello, can you check the forum rules?', 'sent_at' => '2026-08-24 14:30'],
+                ['sender' => 'charlie', 'receiver' => 'david', 'content' => 'Thanks for the moderation update!', 'sent_at' => '2026-08-24 15:10'],
+            ];
+        }
 
         $tableBuilder = TableBuilder::create()
             ->addColumn('sender', $this->translator->trans('admin.modules.private_messages.sender'), function($val) {
@@ -41,9 +59,10 @@ class AdminPrivateMessageController
             ->addColumn('sent_at', $this->translator->trans('admin.modules.private_messages.sent_at'), function($val) {
                 return "<span class='font-mono text-xs text-dark-muted'>" . htmlspecialchars((string)$val) . "</span>";
             }, 'center')
-            ->addColumn('actions', 'Actions', function($val, $row) {
+            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) {
+                $inspectLabel = htmlspecialchars($this->translator->trans('admin.common.inspect'));
                 return "<div class='flex justify-end gap-2'>
-                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>Inspect</button>
+                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>{$inspectLabel}</button>
                 </div>";
             }, 'right');
 

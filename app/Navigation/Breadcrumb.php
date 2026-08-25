@@ -7,19 +7,19 @@ namespace App\Navigation;
 class Breadcrumb
 {
     private static array $routeLabels = [
-        'dashboard' => ['parent' => 'General', 'label' => 'Dashboard', 'icon' => 'fa-chart-line'],
-        'ui_showcase' => ['parent' => 'General', 'label' => 'UI Showcase', 'icon' => 'fa-palette'],
-        'categories' => ['parent' => 'Content', 'label' => 'Categories', 'icon' => 'fa-folder-tree'],
-        'topics' => ['parent' => 'Content', 'label' => 'Topics', 'icon' => 'fa-comments'],
-        'members' => ['parent' => 'Members', 'label' => 'Members List', 'icon' => 'fa-users'],
-        'roles' => ['parent' => 'Members', 'label' => 'Role Management', 'icon' => 'fa-user-shield'],
-        'themes' => ['parent' => 'Appearance', 'label' => 'Themes & Compiler', 'icon' => 'fa-masks-theater'],
-        'plugins' => ['parent' => 'Appearance', 'label' => 'Plugins & Extensions', 'icon' => 'fa-puzzle-piece'],
-        'languages' => ['parent' => 'System', 'label' => 'Languages (i18n)', 'icon' => 'fa-language'],
-        'contact' => ['parent' => 'System', 'label' => 'Contact Support', 'icon' => 'fa-headset'],
-        'social' => ['parent' => 'System', 'label' => 'Social Integration', 'icon' => 'fa-share-nodes'],
-        'private_messages' => ['parent' => 'System', 'label' => 'Private Messages', 'icon' => 'fa-paper-plane'],
-        'settings' => ['parent' => 'System', 'label' => 'System Settings', 'icon' => 'fa-sliders'],
+        'dashboard' => ['parent' => 'general', 'label_key' => 'dashboard', 'icon' => 'fa-chart-line'],
+        'ui_showcase' => ['parent' => 'general', 'label_key' => 'ui_showcase', 'icon' => 'fa-palette'],
+        'categories' => ['parent' => 'content', 'label_key' => 'categories', 'icon' => 'fa-folder-tree'],
+        'topics' => ['parent' => 'content', 'label_key' => 'topics', 'icon' => 'fa-comments'],
+        'members' => ['parent' => 'members', 'label_key' => 'members_list', 'icon' => 'fa-users'],
+        'roles' => ['parent' => 'members', 'label_key' => 'roles', 'icon' => 'fa-user-shield'],
+        'themes' => ['parent' => 'appearance', 'label_key' => 'themes', 'icon' => 'fa-masks-theater'],
+        'plugins' => ['parent' => 'appearance', 'label_key' => 'plugins', 'icon' => 'fa-puzzle-piece'],
+        'languages' => ['parent' => 'system', 'label_key' => 'languages', 'icon' => 'fa-language'],
+        'contact' => ['parent' => 'system', 'label_key' => 'contact', 'icon' => 'fa-headset'],
+        'social' => ['parent' => 'system', 'label_key' => 'social', 'icon' => 'fa-share-nodes'],
+        'private_messages' => ['parent' => 'system', 'label_key' => 'private_messages', 'icon' => 'fa-paper-plane'],
+        'settings' => ['parent' => 'system', 'label_key' => 'settings', 'icon' => 'fa-sliders'],
     ];
 
     public static function render(string $activeRoute = ''): string
@@ -30,11 +30,13 @@ class Breadcrumb
         }
 
         $meta = self::$routeLabels[$cleanRoute] ?? [
-            'parent' => 'Admin Panel',
-            'label' => ucfirst($cleanRoute),
+            'parent' => 'general',
+            'label_key' => $cleanRoute,
             'icon' => 'fa-layer-group',
         ];
 
+        $parentLabel = function_exists('__') ? __("admin.nav.{$meta['parent']}") : ucfirst($meta['parent']);
+        $itemLabel = function_exists('__') ? __("admin.nav.{$meta['label_key']}") : ucfirst($meta['label_key']);
         $dashboardUrl = function_exists('route') ? route('admin.dashboard') : '/admin';
 
         $html = "<nav class='breadcrumb-container flex items-center gap-2 text-xs py-2 px-1 text-dark-muted mb-4 select-none' aria-label='Breadcrumb'>";
@@ -44,14 +46,14 @@ class Breadcrumb
         $html .= "</a>";
         $html .= "<i class='fa-solid fa-chevron-right text-[9px] text-dark-muted/40'></i>";
 
-        if (!empty($meta['parent']) && $meta['parent'] !== 'Admin Panel') {
-            $html .= "<span class='font-medium text-dark-muted'>" . htmlspecialchars($meta['parent']) . "</span>";
+        if (!empty($parentLabel)) {
+            $html .= "<span class='font-medium text-dark-muted'>" . htmlspecialchars($parentLabel) . "</span>";
             $html .= "<i class='fa-solid fa-chevron-right text-[9px] text-dark-muted/40'></i>";
         }
 
         $html .= "<span class='font-semibold text-white flex items-center gap-1.5'>";
         $html .= "<i class='fa-solid {$meta['icon']} text-brand-600 text-[11px]'></i>";
-        $html .= "<span>" . htmlspecialchars($meta['label']) . "</span>";
+        $html .= "<span>" . htmlspecialchars($itemLabel) . "</span>";
         $html .= "</span>";
         $html .= "</nav>";
 

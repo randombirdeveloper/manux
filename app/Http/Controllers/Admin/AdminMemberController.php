@@ -30,6 +30,11 @@ class AdminMemberController
     {
         $users = $this->em->findBy(User::class, [], ['id' => 'DESC'], 20);
 
+        $superAdminBadge = htmlspecialchars($this->translator->trans('admin.modules.roles.super_admin'));
+        $memberBadge = htmlspecialchars($this->translator->trans('admin.modules.roles.member'));
+        $editLabel = htmlspecialchars($this->translator->trans('admin.common.edit'));
+        $banLabel = htmlspecialchars($this->translator->trans('admin.modules.members.ban'));
+
         $tableBuilder = TableBuilder::create()
             ->addColumn('id', 'ID', null, 'left')
             ->addColumn('username', $this->translator->trans('admin.modules.members.username'), function($val) {
@@ -42,15 +47,15 @@ class AdminMemberController
             ->addColumn('email', $this->translator->trans('admin.modules.members.email'), function($val) {
                 return "<span class='text-dark-muted'>" . htmlspecialchars((string)$val) . "</span>";
             })
-            ->addColumn('role', $this->translator->trans('admin.modules.members.role'), function($val, $row) {
+            ->addColumn('role', $this->translator->trans('admin.modules.members.role'), function($val, $row) use ($superAdminBadge, $memberBadge) {
                 return SuperAdminGuard::isSuperAdmin((int)$row['id'])
-                    ? "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30 uppercase'>Super Admin</span>"
-                    : "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-500/15 text-slate-400 uppercase'>Member</span>";
+                    ? "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30 uppercase'>{$superAdminBadge}</span>"
+                    : "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-500/15 text-slate-400 uppercase'>{$memberBadge}</span>";
             }, 'center')
-            ->addColumn('actions', 'Actions', function($val, $row) {
+            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($editLabel, $banLabel) {
                 return "<div class='flex justify-end gap-2'>
-                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>Edit</button>
-                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>Ban</button>
+                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>{$editLabel}</button>
+                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$banLabel}</button>
                 </div>";
             }, 'right');
 
