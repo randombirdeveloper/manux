@@ -8,6 +8,7 @@ use App\Form\FormBuilder;
 use App\Http\Controllers\Admin\AdminRoleController;
 use App\Http\Psr7Request;
 use App\Table\TableBuilder;
+use App\View\ThemeManager;
 
 class AdminPanelComponentsTest
 {
@@ -119,9 +120,28 @@ class AdminPanelComponentsTest
 
         $html = $form->render();
 
-        // Must produce 2 hidden inputs
         $hiddenCount = substr_count($html, 'data-select-hidden-input');
         assert($hiddenCount === 2, "Multiple select with 2 selected values must produce 2 hidden inputs, got {$hiddenCount}");
+    }
+
+    public function testThemeCustomizerPartialRendering(): void
+    {
+        $themeManager = new ThemeManager();
+        $customizerPartial = $themeManager->resolveTemplate('admin/partials/theme-customizer');
+
+        assert(file_exists($customizerPartial), 'Theme customizer partial template must exist in themes/default/admin/partials');
+
+        ob_start();
+        include $customizerPartial;
+        $html = ob_get_clean();
+
+        assert(str_contains($html, 'data-theme-customizer-toggle'), 'Theme customizer must render toggle button attribute');
+        assert(str_contains($html, 'data-theme-mode="dark"'), 'Theme customizer must render dark mode option');
+        assert(str_contains($html, 'data-theme-mode="light"'), 'Theme customizer must render light mode option');
+        assert(str_contains($html, 'data-theme-accent="crimson"'), 'Theme customizer must render crimson color preset');
+        assert(str_contains($html, 'data-theme-accent="emerald"'), 'Theme customizer must render emerald color preset');
+        assert(!str_contains($html, '<script>'), 'Theme customizer partial must not contain inline JavaScript');
+        assert(!str_contains($html, 'style='), 'Theme customizer partial must not contain inline CSS styles');
     }
 
     public function testAdminRoleControllerIndexAndEditResponses(): void

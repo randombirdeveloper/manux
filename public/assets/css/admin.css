@@ -1,3 +1,45 @@
+/* Root Theme Variables */
+:root {
+    --brand-primary: #eb1536;
+    --brand-hover: #d0102d;
+    --brand-ring: rgba(235, 21, 54, 0.2);
+}
+
+/* Light Theme Variables */
+html.light {
+    --bg-dark-bg: #f8fafc;
+    --bg-dark-surface: #ffffff;
+    --bg-dark-border: #e2e8f0;
+    --bg-dark-hover: #f1f5f9;
+    --text-white: #0f172a;
+    --text-dark-muted: #64748b;
+}
+
+html.light body {
+    background-color: #f8fafc;
+    color: #0f172a;
+}
+
+html.light .bg-dark-bg {
+    background-color: #f8fafc;
+}
+
+html.light .bg-dark-surface {
+    background-color: #ffffff;
+}
+
+html.light .border-dark-border {
+    border-color: #e2e8f0;
+}
+
+html.light .text-white {
+    color: #0f172a;
+}
+
+html.light .text-dark-muted {
+    color: #64748b;
+}
+
 /* Custom Checkbox */
 .custom-checkbox {
     appearance: none;
@@ -14,8 +56,8 @@
 }
 
 .custom-checkbox:checked {
-    background: #eb1536;
-    border-color: #eb1536;
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
 }
 
 .custom-checkbox:checked::after {
@@ -31,12 +73,12 @@
 }
 
 .custom-checkbox:hover {
-    border-color: #eb1536;
+    border-color: var(--brand-primary);
 }
 
 .custom-checkbox:focus {
     outline: none;
-    box-shadow: 0 0 0 3px rgba(235, 21, 54, 0.15);
+    box-shadow: 0 0 0 3px var(--brand-ring);
 }
 
 /* Sortable Table Header */
@@ -66,6 +108,28 @@
 }
 
 /* ========================================
+   Sidebar 3-State Cycle States
+   ======================================== */
+#sidebar {
+    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#sidebar[data-sidebar-state="compact"] .brand-text,
+#sidebar[data-sidebar-state="compact"] .user-profile-info,
+#sidebar[data-sidebar-state="compact"] nav span,
+#sidebar[data-sidebar-state="compact"] [data-sidebar-chevron] {
+    display: none !important;
+}
+
+#sidebar[data-sidebar-state="hidden"] {
+    width: 0px !important;
+    overflow: hidden !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    border-right-width: 0 !important;
+}
+
+/* ========================================
    Custom Select Component
    ======================================== */
 
@@ -81,7 +145,7 @@
 
 .custom-select-trigger:focus,
 .custom-select-container.custom-select-open .custom-select-trigger {
-    border-color: #eb1536;
+    border-color: var(--brand-primary);
 }
 
 .custom-select-container.custom-select-open .custom-select-chevron {

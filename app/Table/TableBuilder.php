@@ -77,7 +77,7 @@ class TableBuilder
                     'label' => '',
                     'placeholder' => 'Search records...',
                     'icon' => 'fa-magnifying-glass',
-                    'class' => 'py-2 rounded-xl text-xs data-table-search',
+                    'class' => 'py-2 rounded-xl text-sm data-table-search',
                 ])
                 ->renderFieldsOnly();
         }
@@ -96,13 +96,13 @@ class TableBuilder
                 }
             }
 
-            $html .= "<div class='w-48'>";
+            $html .= "<div class='w-52'>";
             $html .= FormBuilder::create('#', 'GET')
                 ->setWrapForm(false)
                 ->select('table_sort', $sortOptions, [
                     'label' => '',
                     'icon' => 'fa-arrow-down-short-wide',
-                    'class' => 'py-2 rounded-xl text-xs data-table-sort-select',
+                    'class' => 'py-2 rounded-xl text-sm data-table-sort-select',
                 ])
                 ->renderFieldsOnly();
             $html .= "</div>";
@@ -111,11 +111,11 @@ class TableBuilder
         // Layout View Toggle Widget (Table View vs Card Grid View)
         if ($this->enableViewToggle) {
             $html .= "<div class='flex items-center bg-dark-bg border border-dark-border rounded-xl p-1 gap-1'>";
-            $html .= "<button type='button' data-table-view-toggle='table' title='Table Layout View' class='px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm flex items-center gap-1.5'>";
-            $html .= "<i class='fa-solid fa-table-cells-large text-[11px]'></i><span class='hidden sm:inline'>Table</span>";
+            $html .= "<button type='button' data-table-view-toggle='table' title='Table Layout View' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm flex items-center gap-1.5'>";
+            $html .= "<i class='fa-solid fa-table-cells-large text-xs'></i><span class='hidden sm:inline'>Table</span>";
             $html .= "</button>";
-            $html .= "<button type='button' data-table-view-toggle='cards' title='Card Grid Layout View' class='px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-dark-muted hover:text-white hover:bg-dark-hover flex items-center gap-1.5'>";
-            $html .= "<i class='fa-solid fa-border-all text-[11px]'></i><span class='hidden sm:inline'>Cards</span>";
+            $html .= "<button type='button' data-table-view-toggle='cards' title='Card Grid Layout View' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all text-dark-muted hover:text-white hover:bg-dark-hover flex items-center gap-1.5'>";
+            $html .= "<i class='fa-solid fa-border-all text-xs'></i><span class='hidden sm:inline'>Cards</span>";
             $html .= "</button>";
             $html .= "</div>";
         }
@@ -129,7 +129,7 @@ class TableBuilder
     public function render(): string
     {
         if (empty($this->rows)) {
-            return "<div class='bg-dark-surface border border-dark-border rounded-xl p-8 text-center text-dark-muted text-sm shadow-md'>"
+            return "<div class='bg-dark-surface border border-dark-border rounded-xl p-8 text-center text-dark-muted text-base shadow-md'>"
                 . htmlspecialchars($this->emptyMessage) .
                 "</div>";
         }
@@ -141,12 +141,12 @@ class TableBuilder
 
         // --- 1. Table View Mode Container ---
         $html .= "<div class='overflow-x-auto transition-all' data-table-view='table'>";
-        $html .= "<table class='w-full text-left text-xs'>";
-        $html .= "<thead class='bg-dark-bg/80 text-dark-muted uppercase tracking-wider font-semibold border-b border-dark-border'><tr>";
+        $html .= "<table class='w-full text-left text-sm'>";
+        $html .= "<thead class='bg-dark-bg/80 text-dark-muted uppercase tracking-wider font-bold text-xs border-b border-dark-border'><tr>";
         foreach ($this->columns as $col) {
             $alignClass = $col['align'] === 'right' ? 'text-right' : ($col['align'] === 'center' ? 'text-center' : 'text-left');
-            $sortAttr = $col['sortable'] ? " data-sort-key='" . htmlspecialchars($col['key']) . "' data-sort-dir='none' class='px-6 py-3.5 {$alignClass} select-none cursor-pointer hover:text-white transition-colors'" : " class='px-6 py-3.5 {$alignClass}'";
-            $sortIcon = $col['sortable'] ? " <i class='sort-icon fa-solid fa-sort text-dark-muted/40 ml-1 text-[10px]'></i>" : "";
+            $sortAttr = $col['sortable'] ? " data-sort-key='" . htmlspecialchars($col['key']) . "' data-sort-dir='none' class='px-6 py-4 {$alignClass} select-none cursor-pointer hover:text-white transition-colors'" : " class='px-6 py-4 {$alignClass}'";
+            $sortIcon = $col['sortable'] ? " <i class='sort-icon fa-solid fa-sort text-dark-muted/40 ml-1 text.xs'></i>" : "";
             $html .= "<th{$sortAttr}>" . htmlspecialchars($col['label']) . "{$sortIcon}</th>";
         }
         $html .= "</tr></thead>";
@@ -163,18 +163,18 @@ class TableBuilder
                 } else {
                     $formattedVal = htmlspecialchars((string)$val);
                 }
-                $html .= "<td class='px-6 py-4 {$alignClass}'>{$formattedVal}</td>";
+                $html .= "<td class='px-6 py-4 {$alignClass} text-sm'>{$formattedVal}</td>";
             }
             $html .= "</tr>";
         }
         $html .= "</tbody></table></div>";
 
-        // --- 2. Card Grid View Mode Container (Hidden by default when view mode is 'table', visible when mode is 'cards') ---
-        $html .= "<div class='hidden p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4' data-table-view='cards' data-table-body='cards'>";
+        // --- 2. Card Grid View Mode Container ---
+        $html .= "<div class='hidden p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5' data-table-view='cards' data-table-body='cards'>";
         foreach ($this->rows as $row) {
             $searchData = htmlspecialchars(strtolower(implode(' ', array_map('strip_tags', array_map('strval', $row)))));
-            $html .= "<div class='bg-dark-bg border border-dark-border rounded-xl p-4 space-y-3 hover:border-brand-600/50 transition-all flex flex-col justify-between' data-table-card data-search-text='{$searchData}'>";
-            $html .= "<div class='space-y-2.5'>";
+            $html .= "<div class='bg-dark-bg border border-dark-border rounded-xl p-5 space-y-3.5 hover:border-brand-600/50 transition-all flex flex-col justify-between shadow-sm' data-table-card data-search-text='{$searchData}'>";
+            $html .= "<div class='space-y-3'>";
             foreach ($this->columns as $key => $col) {
                 if ($key === 'actions') continue;
                 $label = htmlspecialchars($col['label']);
@@ -184,8 +184,8 @@ class TableBuilder
                 } else {
                     $formattedVal = htmlspecialchars((string)$val);
                 }
-                $html .= "<div class='flex items-center justify-between text-xs'>
-                    <span class='text-[11px] font-bold uppercase tracking-wider text-dark-muted'>{$label}</span>
+                $html .= "<div class='flex items-center justify-between text-sm'>
+                    <span class='text-xs font-bold uppercase tracking-wider text-dark-muted'>{$label}</span>
                     <div class='font-medium text-white text-right'>{$formattedVal}</div>
                 </div>";
             }
@@ -196,7 +196,7 @@ class TableBuilder
                 $val = $row['actions'] ?? '';
                 $col = $this->columns['actions'];
                 $formattedVal = $col['formatter'] !== null ? call_user_func($col['formatter'], $val, $row) : htmlspecialchars((string)$val);
-                $html .= "<div class='pt-3 border-t border-dark-border/60 flex items-center justify-end'>{$formattedVal}</div>";
+                $html .= "<div class='pt-3.5 border-t border-dark-border/60 flex items-center justify-end'>{$formattedVal}</div>";
             }
             $html .= "</div>";
         }

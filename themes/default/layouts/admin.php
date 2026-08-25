@@ -10,6 +10,7 @@ $headPartial = $themeManager->resolveTemplate('admin/partials/head');
 $sidebarPartial = $themeManager->resolveTemplate('admin/partials/sidebar');
 $headerPartial = $themeManager->resolveTemplate('admin/partials/header');
 $footerPartial = $themeManager->resolveTemplate('admin/partials/footer');
+$customizerPartial = $themeManager->resolveTemplate('admin/partials/theme-customizer');
 $scriptsPartial = $themeManager->resolveTemplate('admin/partials/scripts');
 ?>
 <!DOCTYPE html>
@@ -39,6 +40,9 @@ $scriptsPartial = $themeManager->resolveTemplate('admin/partials/scripts');
             <?php if (file_exists($footerPartial)) include $footerPartial; ?>
         </div>
     </div>
+
+    <!-- Theme Customizer Partial -->
+    <?php if (file_exists($customizerPartial)) include $customizerPartial; ?>
 
     <!-- Scripts Modular Component -->
     <?php if (file_exists($scriptsPartial)) include $scriptsPartial; ?>

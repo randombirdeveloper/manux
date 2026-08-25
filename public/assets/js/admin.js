@@ -1,36 +1,72 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // === Sidebar Toggle ===
+    // === 3-State Sidebar Cycle Toggle ===
+    // State 1: 'expanded' (w-64, labels visible)
+    // State 2: 'compact' (w-20, icons only)
+    // State 3: 'hidden' (w-0 / offscreen)
     const sidebar = document.getElementById('sidebar');
     const sidebarToggle = document.getElementById('sidebar-toggle');
     const sidebarToggleHeader = document.getElementById('sidebar-toggle-header');
     const sidebarOverlay = document.getElementById('sidebar-overlay');
-    
-    const toggleSidebar = (e) => {
-        if (e) e.stopPropagation();
+
+    const applySidebarState = (state) => {
         if (!sidebar) return;
-        
-        // On mobile (window.innerWidth < 768)
-        if (window.innerWidth < 768) {
-            sidebar.classList.toggle('-translate-x-full');
-            if (sidebarOverlay) sidebarOverlay.classList.toggle('hidden');
-        } else {
-            // On desktop
-            sidebar.classList.toggle('w-64');
-            sidebar.classList.toggle('w-20');
+        sidebar.dataset.sidebarState = state;
+        localStorage.setItem('sidebar_state', state);
+
+        if (state === 'expanded') {
+            sidebar.classList.remove('w-20', 'w-0', 'hidden', '-translate-x-full');
+            sidebar.classList.add('w-64');
             document.querySelectorAll('.brand-text, .user-profile-info, nav span').forEach(el => {
-                el.classList.toggle('hidden');
+                el.classList.remove('hidden');
             });
+            if (sidebarOverlay) sidebarOverlay.classList.add('hidden');
+        } else if (state === 'compact') {
+            sidebar.classList.remove('w-64', 'w-0', 'hidden', '-translate-x-full');
+            sidebar.classList.add('w-20');
+            document.querySelectorAll('.brand-text, .user-profile-info, nav span').forEach(el => {
+                el.classList.add('hidden');
+            });
+            if (sidebarOverlay) sidebarOverlay.classList.add('hidden');
+        } else if (state === 'hidden') {
+            sidebar.classList.remove('w-64', 'w-20');
+            sidebar.classList.add('-translate-x-full');
+            document.querySelectorAll('.brand-text, .user-profile-info, nav span').forEach(el => {
+                el.classList.add('hidden');
+            });
+            if (sidebarOverlay) sidebarOverlay.classList.add('hidden');
         }
     };
 
-    if (sidebarToggle) sidebarToggle.addEventListener('click', toggleSidebar);
-    if (sidebarToggleHeader) sidebarToggleHeader.addEventListener('click', toggleSidebar);
-    
+    const cycleSidebarState = (e) => {
+        if (e) e.stopPropagation();
+        if (!sidebar) return;
+
+        const currentState = sidebar.dataset.sidebarState || (sidebar.classList.contains('w-20') ? 'compact' : 'expanded');
+        let nextState = 'expanded';
+        if (currentState === 'expanded') {
+            nextState = 'compact';
+        } else if (currentState === 'compact') {
+            nextState = 'hidden';
+        } else {
+            nextState = 'expanded';
+        }
+
+        applySidebarState(nextState);
+    };
+
+    if (sidebarToggle) sidebarToggle.addEventListener('click', cycleSidebarState);
+    if (sidebarToggleHeader) sidebarToggleHeader.addEventListener('click', cycleSidebarState);
+
     if (sidebarOverlay) {
         sidebarOverlay.addEventListener('click', () => {
-            if (sidebar) sidebar.classList.add('-translate-x-full');
-            sidebarOverlay.classList.add('hidden');
+            applySidebarState('hidden');
         });
+    }
+
+    // Initialize sidebar state on load
+    const savedSidebarState = localStorage.getItem('sidebar_state');
+    if (savedSidebarState && sidebar) {
+        applySidebarState(savedSidebarState);
     }
 
     // === Sidebar Dropdown Menu Toggle (Robust Event Delegation) ===
@@ -138,7 +174,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click', (e) => {
         const toggleBtn = e.target.closest('[data-table-view-toggle]');
         if (!toggleBtn) return;
-        // Don't handle if inside a custom-select
         if (toggleBtn.closest('[data-custom-select]')) return;
         const container = toggleBtn.closest('.data-table-container');
         if (!container) return;
@@ -157,12 +192,103 @@ document.addEventListener('DOMContentLoaded', () => {
 
         container.querySelectorAll('[data-table-view-toggle]').forEach(btn => {
             if (btn.dataset.tableViewToggle === mode) {
-                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm flex items-center gap-1.5';
+                btn.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm flex items-center gap-1.5';
             } else {
-                btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-dark-muted hover:text-white hover:bg-dark-hover flex items-center gap-1.5';
+                btn.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold transition-all text-dark-muted hover:text-white hover:bg-dark-hover flex items-center gap-1.5';
             }
         });
     });
+
+    // === Floating Theme Customizer Panel Logic ===
+    const customizerToggle = document.querySelector('[data-theme-customizer-toggle]');
+    const customizerPanel = document.querySelector('[data-theme-customizer-panel]');
+    const customizerClose = document.querySelector('[data-theme-customizer-close]');
+    const customizerReset = document.querySelector('[data-theme-reset]');
+
+    if (customizerToggle && customizerPanel) {
+        customizerToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            customizerPanel.classList.toggle('hidden');
+        });
+    }
+
+    if (customizerClose && customizerPanel) {
+        customizerClose.addEventListener('click', () => {
+            customizerPanel.classList.add('hidden');
+        });
+    }
+
+    // Appearance Mode (Dark / Light) Switcher
+    const applyThemeMode = (mode) => {
+        const root = document.documentElement;
+        if (mode === 'light') {
+            root.classList.remove('dark');
+            root.classList.add('light');
+        } else {
+            root.classList.remove('light');
+            root.classList.add('dark');
+        }
+        localStorage.setItem('theme_mode', mode);
+        document.querySelectorAll('[data-theme-mode]').forEach(btn => {
+            if (btn.dataset.themeMode === mode) {
+                btn.classList.add('border-brand-600', 'bg-brand-600/10');
+            } else {
+                btn.classList.remove('border-brand-600', 'bg-brand-600/10');
+            }
+        });
+    };
+
+    document.querySelectorAll('[data-theme-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            applyThemeMode(btn.dataset.themeMode);
+        });
+    });
+
+    // Accent Color Palette Switcher
+    const accentColors = {
+        crimson: { primary: '#eb1536', hover: '#d0102d', ring: 'rgba(235, 21, 54, 0.2)' },
+        emerald: { primary: '#10b981', hover: '#059669', ring: 'rgba(16, 185, 129, 0.2)' },
+        indigo: { primary: '#6366f1', hover: '#4f46e5', ring: 'rgba(99, 102, 241, 0.2)' },
+        amber: { primary: '#f59e0b', hover: '#d97706', ring: 'rgba(245, 158, 11, 0.2)' }
+    };
+
+    const applyThemeAccent = (accent) => {
+        const pal = accentColors[accent] || accentColors.crimson;
+        document.documentElement.style.setProperty('--brand-primary', pal.primary);
+        document.documentElement.style.setProperty('--brand-hover', pal.hover);
+        document.documentElement.style.setProperty('--brand-ring', pal.ring);
+        localStorage.setItem('theme_accent', accent);
+
+        document.querySelectorAll('[data-theme-accent]').forEach(btn => {
+            const check = btn.querySelector('.check-icon');
+            if (btn.dataset.themeAccent === accent) {
+                btn.classList.add('ring-2', 'ring-white');
+                if (check) check.classList.remove('opacity-0');
+            } else {
+                btn.classList.remove('ring-2', 'ring-white');
+                if (check) check.classList.add('opacity-0');
+            }
+        });
+    };
+
+    document.querySelectorAll('[data-theme-accent]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            applyThemeAccent(btn.dataset.themeAccent);
+        });
+    });
+
+    if (customizerReset) {
+        customizerReset.addEventListener('click', () => {
+            applyThemeMode('dark');
+            applyThemeAccent('crimson');
+        });
+    }
+
+    // Restore stored settings on startup
+    const savedMode = localStorage.getItem('theme_mode') || 'dark';
+    const savedAccent = localStorage.getItem('theme_accent') || 'crimson';
+    applyThemeMode(savedMode);
+    applyThemeAccent(savedAccent);
 
     // === Accordion Toggle ===
     document.querySelectorAll('[data-accordion-toggle]').forEach(header => {
@@ -240,12 +366,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // ===========================================================
     //  CUSTOM SELECT COMPONENT — Full Interactive Logic
-    //  Features: open/close, search filtering, single/multi select,
-    //  tag removal, clear all, keyboard nav, click-outside-close.
-    //  All data comes from dataset attributes — zero inline JS.
     // ===========================================================
 
-    /** Close all open custom selects except the one given */
     function closeAllCustomSelects(except) {
         document.querySelectorAll('[data-custom-select]').forEach(container => {
             if (container === except) return;
@@ -257,14 +379,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    /** Rebuild hidden inputs and display for a custom select container */
     function syncCustomSelect(container) {
         const isMultiple = container.dataset.selectMultiple === 'true';
         const selectName = container.dataset.selectName;
         const inputName = isMultiple ? selectName + '[]' : selectName;
         const selectedValues = JSON.parse(container.dataset.selectValue || '[]');
 
-        // Rebuild hidden inputs
         container.querySelectorAll('[data-select-hidden-input]').forEach(el => el.remove());
         if (isMultiple) {
             selectedValues.forEach(v => {
@@ -284,7 +404,6 @@ document.addEventListener('DOMContentLoaded', () => {
             container.insertBefore(inp, container.firstChild);
         }
 
-        // Update option active states
         container.querySelectorAll('[data-select-option]').forEach(opt => {
             const v = opt.dataset.optionValue;
             const isActive = selectedValues.includes(v);
@@ -300,7 +419,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Update trigger display
         const display = container.querySelector('[data-select-display]');
         const trigger = container.querySelector('[data-select-trigger]');
         if (!display) return;
@@ -336,16 +454,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Update count footer in multiple mode
         const countEl = container.querySelector('[data-select-count]');
         if (countEl) {
             countEl.textContent = selectedValues.length + ' selected';
         }
     }
 
-    // --- Trigger Toggle ---
     document.addEventListener('click', (e) => {
-        // Tag remove button
         const tagRemove = e.target.closest('[data-tag-remove]');
         if (tagRemove) {
             e.stopPropagation();
@@ -359,7 +474,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Trigger button
         const trigger = e.target.closest('[data-select-trigger]');
         if (trigger) {
             e.stopPropagation();
@@ -377,7 +491,6 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 dropdown.classList.remove('hidden');
                 container.classList.add('custom-select-open');
-                // Focus search input if present
                 const searchInput = dropdown.querySelector('[data-select-search]');
                 if (searchInput) {
                     setTimeout(() => searchInput.focus(), 50);
@@ -386,7 +499,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Option click
         const optionEl = e.target.closest('[data-select-option]');
         if (optionEl) {
             e.stopPropagation();
@@ -404,7 +516,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } else {
                 selected = [val];
-                // Close dropdown for single select
                 const dropdown = container.querySelector('[data-select-dropdown]');
                 if (dropdown) dropdown.classList.add('hidden');
                 container.classList.remove('custom-select-open');
@@ -415,7 +526,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Clear all button
         const clearBtn = e.target.closest('[data-select-clear]');
         if (clearBtn) {
             e.stopPropagation();
@@ -426,13 +536,11 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Click outside — close all open selects (unless inside the dropdown itself)
         if (!e.target.closest('[data-custom-select]')) {
             closeAllCustomSelects(null);
         }
     });
 
-    // --- Search Filter within Custom Select ---
     document.addEventListener('input', (e) => {
         const searchInput = e.target.closest('[data-select-search]');
         if (!searchInput) return;
@@ -451,7 +559,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Show/hide no-results message
         let noResults = container.querySelector('.custom-select-no-results');
         if (visibleCount === 0) {
             if (!noResults) {
@@ -467,7 +574,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // --- Keyboard: Escape closes, navigate with arrow keys ---
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeAllCustomSelects(null);
