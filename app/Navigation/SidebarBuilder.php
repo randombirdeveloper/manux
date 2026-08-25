@@ -117,7 +117,7 @@ class SidebarBuilder
                     $chevronRotate = $isExpanded ? 'rotate-180' : '';
                     $hiddenClass = $isExpanded ? '' : 'hidden';
 
-                    $html .= "<div class='space-y-1'>";
+                    $html .= "<div class='space-y-1 my-1'>";
                     $html .= "<button type='button' data-sidebar-dropdown='{$dropdownId}' class='w-full group flex items-center justify-between gap-3 px-3 py-2 rounded-full text-sm font-medium transition-all text-left outline-none cursor-pointer {$activeClass}'>";
                     $html .= "<div class='flex items-center gap-3 overflow-hidden flex-1'>";
                     $html .= "<span class='w-8 h-8 rounded-full {$circleClass} flex items-center justify-center flex-shrink-0 text-xs transition-all'>";
@@ -128,7 +128,7 @@ class SidebarBuilder
                     $html .= "<i class='fa-solid fa-chevron-down text-[10px] text-dark-muted group-hover:text-white transition-transform duration-200 flex-shrink-0 {$chevronRotate}' data-sidebar-chevron></i>";
                     $html .= "</button>";
 
-                    $html .= "<ul id='{$dropdownId}' class='pl-3 mt-1 space-y-1 border-l-2 border-dark-border ml-7 transition-all {$hiddenClass}'>";
+                    $html .= "<ul id='{$dropdownId}' class='pl-3.5 my-1.5 space-y-1.5 border-l-2 border-brand-600/30 ml-6 transition-all {$hiddenClass}'>";
                     foreach ($item['children'] as $child) {
                         $isSubActive = $this->activeRoute === $child['key'];
                         $subUrl = function_exists('route') ? route($child['route']) : '#';
@@ -136,12 +136,18 @@ class SidebarBuilder
                         $subIcon = htmlspecialchars($child['icon'] ?? 'fa-circle-dot');
 
                         $subActiveClass = $isSubActive
-                            ? 'text-brand-500 font-bold bg-brand-600/10'
-                            : 'text-dark-muted hover:text-white hover:bg-dark-hover/50';
+                            ? 'bg-brand-600/15 text-brand-400 font-semibold border border-brand-600/30 shadow-sm shadow-brand-600/10'
+                            : 'text-dark-muted hover:text-white hover:bg-dark-hover/80 hover:translate-x-0.5 border border-transparent';
+
+                        $subCircleClass = $isSubActive
+                            ? 'bg-brand-600/20 text-brand-400'
+                            : 'bg-white/5 group-hover/sub:bg-white/10 text-dark-muted group-hover/sub:text-white';
 
                         $html .= "<li>";
-                        $html .= "<a href='{$subUrl}' class='flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-all {$subActiveClass}'>";
-                        $html .= "<i class='fa-solid {$subIcon} text-[10px]'></i>";
+                        $html .= "<a href='{$subUrl}' class='group/sub flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-all {$subActiveClass}'>";
+                        $html .= "<span class='w-6 h-6 rounded-full {$subCircleClass} flex items-center justify-center flex-shrink-0 text-[10px] transition-all'>";
+                        $html .= "<i class='fa-solid {$subIcon}'></i>";
+                        $html .= "</span>";
                         $html .= "<span class='truncate'>" . htmlspecialchars($subLabel) . "</span>";
                         $html .= "</a>";
                         $html .= "</li>";
