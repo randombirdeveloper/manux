@@ -36,6 +36,15 @@ return [
         'view_site' => 'Website anzeigen',
         'sign_out' => 'Abmelden',
     ],
+    'login' => [
+        'title' => 'Admin-Steuerkonsole',
+        'subtitle' => 'Enterprise-Administrator-Authentifizierungsportal',
+        'submit' => 'Anmelden im Admin-Panel',
+        'username_or_email' => 'Benutzername oder E-Mail',
+        'password' => 'Passwort',
+        'remember' => 'Angemeldet bleiben',
+        'footer' => 'Sicheres Admin-Portal',
+    ],
     'popover' => [
         'private_messages' => 'Private Nachrichten',
         'notifications' => 'Benachrichtigungen',

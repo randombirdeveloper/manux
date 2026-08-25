@@ -6,22 +6,22 @@ $themeManager = new ThemeManager();
 $headPartial = $themeManager->resolveTemplate('admin/partials/head');
 
 $loginForm = FormBuilder::create(route('admin.login.post'), 'POST')
-    ->setSubmitLabel('Sign In to Admin Panel')
+    ->setSubmitLabel(__('admin.login.submit'))
     ->setSubmitClass('w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all')
     ->text('username', [
-        'label' => 'Username or Email',
+        'label' => __('admin.login.username_or_email'),
         'placeholder' => 'admin@example.com',
         'required' => true,
         'icon' => 'fa-user',
     ])
     ->password('password', [
-        'label' => 'Password',
+        'label' => __('admin.login.password'),
         'placeholder' => '••••••••',
         'required' => true,
         'icon' => 'fa-lock',
     ])
     ->checkbox('remember', [
-        'label' => 'Remember admin session',
+        'label' => __('admin.login.remember'),
     ]);
 ?>
 <!DOCTYPE html>
@@ -36,8 +36,8 @@ $loginForm = FormBuilder::create(route('admin.login.post'), 'POST')
             <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-600/15 border border-brand-600/40 text-brand-600 text-3xl shadow-xl shadow-brand-600/20">
                 <i class="fa-solid fa-shield-halved"></i>
             </div>
-            <h1 class="text-2xl font-bold text-white tracking-tight m-0">Admin Control Panel</h1>
-            <p class="text-xs text-dark-muted m-0">Enterprise Administrative Authentication Portal</p>
+            <h1 class="text-2xl font-bold text-white tracking-tight m-0"><?= __('admin.login.title') ?></h1>
+            <p class="text-xs text-dark-muted m-0"><?= __('admin.login.subtitle') ?></p>
         </div>
 
         <!-- Login Card via FormBuilder -->
@@ -54,7 +54,7 @@ $loginForm = FormBuilder::create(route('admin.login.post'), 'POST')
 
         <!-- Footer Notice -->
         <p class="text-center text-xs text-dark-muted">
-            &copy; <?= date('Y') ?> Enterprise Forum Framework — Secure Admin Portal
+            &copy; <?= date('Y') ?> Enterprise Forum Framework — <?= __('admin.login.footer') ?>
         </p>
     </div>
 </body>

@@ -36,6 +36,15 @@ return [
         'view_site' => 'Siteye Git',
         'sign_out' => 'Çıkış',
     ],
+    'login' => [
+        'title' => 'Yönetim Kontrol Paneli',
+        'subtitle' => 'Kurumsal Yönetici Doğrulama Portalı',
+        'submit' => 'Yönetim Paneline Giriş Yap',
+        'username_or_email' => 'Kullanıcı Adı veya E-posta',
+        'password' => 'Şifre',
+        'remember' => 'Oturumu hatırla',
+        'footer' => 'Güvenli Yönetim Portalı',
+    ],
     'popover' => [
         'private_messages' => 'Özel Mesajlar',
         'notifications' => 'Bildirimler',

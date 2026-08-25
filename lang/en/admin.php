@@ -36,6 +36,15 @@ return [
         'view_site' => 'View Public Forum Site',
         'sign_out' => 'Exit',
     ],
+    'login' => [
+        'title' => 'Admin Control Panel',
+        'subtitle' => 'Enterprise Administrative Authentication Portal',
+        'submit' => 'Sign In to Admin Panel',
+        'username_or_email' => 'Username or Email',
+        'password' => 'Password',
+        'remember' => 'Remember admin session',
+        'footer' => 'Secure Admin Portal',
+    ],
     'popover' => [
         'private_messages' => 'Private Messages',
         'notifications' => 'Notifications',
