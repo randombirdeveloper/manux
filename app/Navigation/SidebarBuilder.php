@@ -67,7 +67,7 @@ class SidebarBuilder
 
         return "
     <div class='px-5 py-4 border-b border-dark-border flex items-center gap-3 bg-white/[0.02]'>
-        <div class='w-11 h-11 rounded-full bg-gradient-to-tr from-brand-700 to-brand-500 border-2 border-brand-600 text-white font-bold flex items-center justify-center relative flex-shrink-0 shadow-lg shadow-brand-600/30'>
+        <div class='w-11 h-11 rounded-full bg-gradient-to-tr from-brand-700 to-brand-500 border-2 border-brand-600 text-white font-bold flex items-center justify-center relative flex-shrink-0'>
             {$initials}
             <span class='w-3 h-3 bg-emerald-500 border-2 border-dark-surface rounded-full absolute bottom-0 right-0'></span>
         </div>
@@ -103,7 +103,7 @@ class SidebarBuilder
                 $iconClass = htmlspecialchars($item['icon']);
 
                 $activeClass = $isSelfActive
-                    ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30'
+                    ? 'bg-brand-600 text-white font-semibold'
                     : ($isChildActive
                         ? 'text-white font-semibold bg-dark-hover/60 border border-white/10'
                         : 'text-dark-muted hover:bg-dark-hover hover:text-white');
@@ -136,7 +136,7 @@ class SidebarBuilder
                         $subIcon = htmlspecialchars($child['icon'] ?? 'fa-circle-dot');
 
                         $subActiveClass = $isSubActive
-                            ? 'bg-brand-600 text-white font-semibold shadow-lg shadow-brand-600/30 border border-brand-500/40'
+                            ? 'bg-brand-600 text-white font-semibold border border-brand-500/40'
                             : 'text-dark-muted hover:text-white hover:bg-dark-hover/80 hover:translate-x-1 border border-transparent';
 
                         $subCircleClass = $isSubActive
