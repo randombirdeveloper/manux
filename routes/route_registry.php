@@ -283,6 +283,14 @@ $tree = [
                 'slug' => '/settings',
                 'permission' => 'admin.settings',
             ],
+            'admin.search.live' => [
+                'name' => 'admin.search.live',
+                'callback' => [\App\Http\Controllers\Admin\AdminSearchController::class, 'liveSearch'],
+                'methods' => ['GET'],
+                'href' => 'routes.search_live',
+                'slug' => '/search/live',
+                'permission' => 'admin.access',
+            ],
         ],
     ],
 ];

@@ -645,4 +645,125 @@ document.addEventListener('DOMContentLoaded', () => {
             closeAllCustomSelects(null);
         }
     });
+
+    // =========================================================
+    //  GLOBAL AJAX LIVE SEARCH autocompletion logic
+    // =========================================================
+    const searchContainer = document.getElementById('global-search-container');
+    const searchInput = document.getElementById('global-search-input') || (searchContainer ? searchContainer.querySelector('input[name="q"]') : null);
+    const searchResults = document.getElementById('global-search-results');
+
+    let debounceTimer = null;
+    let selectedIndex = -1;
+
+    if (searchInput && searchResults) {
+        searchInput.addEventListener('input', (e) => {
+            const query = e.target.value.trim();
+
+            clearTimeout(debounceTimer);
+            selectedIndex = -1;
+
+            if (query.length < 2) {
+                searchResults.classList.add('hidden');
+                searchResults.innerHTML = '';
+                return;
+            }
+
+            // Show animated loading indicator
+            searchResults.classList.remove('hidden');
+            searchResults.innerHTML = `
+                <div class="p-4 text-center text-xs text-dark-muted flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-spinner fa-spin text-brand-600"></i>
+                    <span>Searching...</span>
+                </div>
+            `;
+
+            debounceTimer = setTimeout(() => {
+                fetch(`/admin/search/live?q=${encodeURIComponent(query)}`, {
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    const results = data.results || [];
+                    if (results.length === 0) {
+                        searchResults.innerHTML = `
+                            <div class="p-4 text-center text-xs text-dark-muted">
+                                No live search matches found for "${query}"
+                            </div>
+                        `;
+                        return;
+                    }
+
+                    let html = '<div class="p-2 space-y-1" data-search-list>';
+                    results.forEach((item, index) => {
+                        html += `
+                            <a href="${item.url}" class="search-result-item flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-xs transition-colors hover:bg-brand-600/10 group" data-index="${index}">
+                                <div class="flex items-center gap-2.5 overflow-hidden flex-1">
+                                    <span class="w-7 h-7 rounded-lg bg-brand-600/15 border border-brand-600/30 flex items-center justify-center text-brand-500 text-xs flex-shrink-0 group-hover:bg-brand-600 group-hover:text-white transition-all">
+                                        <i class="fa-solid ${item.icon}"></i>
+                                    </span>
+                                    <span class="text-white font-medium truncate">${item.title}</span>
+                                </div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/5 text-dark-muted group-hover:bg-brand-600/20 group-hover:text-brand-400 flex-shrink-0">
+                                    ${item.type_label}
+                                </span>
+                            </a>
+                        `;
+                    });
+                    html += '</div>';
+                    searchResults.innerHTML = html;
+                })
+                .catch(() => {
+                    searchResults.innerHTML = `
+                        <div class="p-4 text-center text-xs text-rose-400">
+                            Search failed to load results.
+                        </div>
+                    `;
+                });
+            }, 250);
+        });
+
+        // Keyboard navigation (Arrow keys, Enter, Escape)
+        searchInput.addEventListener('keydown', (e) => {
+            const items = searchResults.querySelectorAll('.search-result-item');
+            if (searchResults.classList.contains('hidden') || items.length === 0) return;
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                selectedIndex = (selectedIndex + 1) % items.length;
+                updateKeyboardSelection(items);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                selectedIndex = (selectedIndex - 1 + items.length) % items.length;
+                updateKeyboardSelection(items);
+            } else if (e.key === 'Enter' && selectedIndex >= 0) {
+                e.preventDefault();
+                const targetLink = items[selectedIndex];
+                if (targetLink) targetLink.click();
+            } else if (e.key === 'Escape') {
+                searchResults.classList.add('hidden');
+            }
+        });
+
+        function updateKeyboardSelection(items) {
+            items.forEach((el, idx) => {
+                if (idx === selectedIndex) {
+                    el.classList.add('active-keyboard-item');
+                    el.scrollIntoView({ block: 'nearest' });
+                } else {
+                    el.classList.remove('active-keyboard-item');
+                }
+            });
+        }
+
+        // Close search results on click outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('#global-search-container')) {
+                searchResults.classList.add('hidden');
+            }
+        });
+    }
 });

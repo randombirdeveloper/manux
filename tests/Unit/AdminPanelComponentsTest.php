@@ -156,6 +156,8 @@ class AdminPanelComponentsTest
         $html = ob_get_clean();
 
         assert(str_contains($html, 'id="sidebar-toggle-header"'), 'Header must contain sidebar-toggle-header button');
+        assert(str_contains($html, 'rounded-xl'), 'Header toggle button must use rounded-xl radius to match other header elements');
+        assert(str_contains($html, 'id="global-search-results"'), 'Header must contain global-search-results slot for AJAX live search');
         assert(!str_contains($html, 'md:hidden'), 'Header toggle button must be visible on all screen sizes');
     }
 

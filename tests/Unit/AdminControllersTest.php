@@ -60,6 +60,22 @@ final class AdminControllersTest
         assert($data['reindexed_count'] > 0, 'Reindexed count should be greater than zero after seeding');
     }
 
+    public function testAdminSearchControllerLiveSearch(): void
+    {
+        $searchManager = new SearchManager();
+        $controller = new AdminSearchController($this->em, $searchManager);
+
+        $request = new Psr7Request('GET', '/admin/search/live', [], '', [], ['q' => 'cat']);
+        $response = $controller->liveSearch($request);
+
+        assert($response->getStatusCode() === 200, 'AdminSearchController liveSearch should return 200 OK');
+        $data = json_decode((string)$response->getBody(), true);
+        assert(isset($data['results']), 'Response should contain results key');
+        assert(is_array($data['results']), 'Results should be an array');
+        assert(count($data['results']) > 0, 'Searching "cat" should match Categories module');
+        assert($data['results'][0]['title'] === 'Categories', 'First match should be Categories');
+    }
+
     public function testAdminLogControllerLogs(): void
     {
         $controller = new AdminLogController();
