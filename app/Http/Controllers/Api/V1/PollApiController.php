@@ -51,11 +51,29 @@ class PollApiController extends ApiController
     {
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $optionId = (int)($body['option_id'] ?? 0);
+        $userId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? $body['user_id'] ?? 1);
 
         $option = $this->em->find(PollOption::class, $optionId);
         if (!$option || $option->poll_id !== $id) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
         }
+
+        $existingVote = $this->em->findOneBy(\App\Domain\Entities\Vote::class, [
+            'user_id' => $userId,
+            'votable_type' => 'poll_option',
+            'votable_id' => $option->id,
+        ]);
+
+        if ($existingVote) {
+            return $this->jsonError($this->translator->trans('messages.already_voted'), 400);
+        }
+
+        $voteRecord = new \App\Domain\Entities\Vote();
+        $voteRecord->user_id = $userId;
+        $voteRecord->votable_type = 'poll_option';
+        $voteRecord->votable_id = $option->id;
+        $voteRecord->value = 1;
+        $this->em->save($voteRecord);
 
         $option->votes_count++;
         $this->em->save($option);

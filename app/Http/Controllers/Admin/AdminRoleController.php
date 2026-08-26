@@ -182,7 +182,8 @@ class AdminRoleController
 
         try {
             $this->em->persist($role);
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            error_log('AdminRoleController create error: ' . $e->getMessage());
         }
 
         $_SESSION['flash_success'] = $this->translator->trans('admin.modules.roles.success_created');
@@ -211,7 +212,8 @@ class AdminRoleController
             $role->updated_at = date('Y-m-d H:i:s');
             try {
                 $this->em->persist($role);
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
+                error_log('AdminRoleController update error: ' . $e->getMessage());
             }
         }
 
@@ -240,7 +242,8 @@ class AdminRoleController
         if ($role !== null) {
             try {
                 $this->em->remove($role);
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
+                error_log('AdminRoleController delete error: ' . $e->getMessage());
             }
         }
 
@@ -307,7 +310,8 @@ class AdminRoleController
             $role->updated_at = date('Y-m-d H:i:s');
             try {
                 $this->em->persist($role);
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
+                error_log('AdminRoleController store role error: ' . $e->getMessage());
             }
         }
 
@@ -338,7 +342,8 @@ class AdminRoleController
                 $rp->permission = $slugStr;
                 $this->em->persist($rp);
             }
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            error_log('AdminRoleController store perms error: ' . $e->getMessage());
         }
 
         $_SESSION['flash_success'] = $this->translator->trans('admin.modules.roles.success_updated');
@@ -403,7 +408,8 @@ class AdminRoleController
             $role->badge = $item['badge'];
             try {
                 $this->em->persist($role);
-            } catch (\Throwable) {
+            } catch (\Throwable $e) {
+                error_log('AdminRoleController seed role error: ' . $e->getMessage());
             }
         }
     }
