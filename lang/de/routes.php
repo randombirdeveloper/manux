@@ -35,4 +35,7 @@ return [
     'graphql' => '/graphql',
     'static_themes' => '/themes/{path:.*}',
     'static_assets' => '/assets/{path:.*}',
+    'audit' => '/audit-protokoll',
+    'logs' => '/protokolle',
+    'queue' => '/warteschlange',
 ];

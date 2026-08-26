@@ -3,13 +3,16 @@
 declare(strict_types=1);
 
 use App\GraphQL\GraphQLController;
+use App\Http\Controllers\Admin\AdminAuditController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminContactController;
 use App\Http\Controllers\Admin\AdminLanguageController;
+use App\Http\Controllers\Admin\AdminLogController;
 use App\Http\Controllers\Admin\AdminMemberController;
 use App\Http\Controllers\Admin\AdminPluginController;
 use App\Http\Controllers\Admin\AdminPrivateMessageController;
+use App\Http\Controllers\Admin\AdminQueueController;
 use App\Http\Controllers\Admin\AdminRoleController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminSocialController;
@@ -313,6 +316,30 @@ $tree = [
                 'methods' => ['GET'],
                 'href' => 'routes.search_live',
                 'slug' => '/search/live',
+                'permission' => 'admin.access',
+            ],
+            'admin.audit' => [
+                'name' => 'admin.audit',
+                'callback' => [AdminAuditController::class, 'index'],
+                'methods' => ['GET'],
+                'href' => 'routes.audit',
+                'slug' => '/audit',
+                'permission' => 'admin.access',
+            ],
+            'admin.logs' => [
+                'name' => 'admin.logs',
+                'callback' => [AdminLogController::class, 'logs'],
+                'methods' => ['GET'],
+                'href' => 'routes.logs',
+                'slug' => '/logs',
+                'permission' => 'admin.access',
+            ],
+            'admin.queue' => [
+                'name' => 'admin.queue',
+                'callback' => [AdminQueueController::class, 'stats'],
+                'methods' => ['GET'],
+                'href' => 'routes.queue',
+                'slug' => '/queue',
                 'permission' => 'admin.access',
             ],
         ],
