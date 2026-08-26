@@ -82,4 +82,65 @@ class AdminTopicController
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }
+
+    public function lock(Psr7Request $request): Psr7Response
+    {
+        $body = $request->getParsedBody() ?? [];
+        $id = (int)($body['id'] ?? $request->getQueryParams()['id'] ?? 0);
+        $thread = $this->em->find(Thread::class, $id);
+        if ($thread !== null && !empty($thread->id)) {
+            $thread->is_locked = true;
+            $thread->updated_at = date('Y-m-d H:i:s');
+            $this->em->save($thread);
+        }
+        return new Psr7Response(302, ['Location' => route('admin.topics')]);
+    }
+
+    public function unlock(Psr7Request $request): Psr7Response
+    {
+        $body = $request->getParsedBody() ?? [];
+        $id = (int)($body['id'] ?? $request->getQueryParams()['id'] ?? 0);
+        $thread = $this->em->find(Thread::class, $id);
+        if ($thread !== null && !empty($thread->id)) {
+            $thread->is_locked = false;
+            $thread->updated_at = date('Y-m-d H:i:s');
+            $this->em->save($thread);
+        }
+        return new Psr7Response(302, ['Location' => route('admin.topics')]);
+    }
+
+    public function delete(Psr7Request $request): Psr7Response
+    {
+        $body = $request->getParsedBody() ?? [];
+        $id = (int)($body['id'] ?? $request->getQueryParams()['id'] ?? 0);
+        $thread = $this->em->find(Thread::class, $id);
+        if ($thread !== null && !empty($thread->id)) {
+            $this->em->delete($thread);
+        }
+        return new Psr7Response(302, ['Location' => route('admin.topics')]);
+    }
+
+    public function bulkAction(Psr7Request $request): Psr7Response
+    {
+        $body = $request->getParsedBody() ?? [];
+        $action = (string)($body['bulk_action'] ?? '');
+        $ids = (array)($body['selected_ids'] ?? []);
+
+        foreach ($ids as $rawId) {
+            $thread = $this->em->find(Thread::class, (int)$rawId);
+            if ($thread === null) {
+                continue;
+            }
+            if ($action === 'lock') {
+                $thread->is_locked = true;
+                $this->em->save($thread);
+            } elseif ($action === 'unlock') {
+                $thread->is_locked = false;
+                $this->em->save($thread);
+            } elseif ($action === 'trash' || $action === 'delete') {
+                $this->em->delete($thread);
+            }
+        }
+        return new Psr7Response(302, ['Location' => route('admin.topics')]);
+    }
 }

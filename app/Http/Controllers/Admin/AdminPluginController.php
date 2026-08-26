@@ -102,4 +102,51 @@ class AdminPluginController
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }
+
+    public function enable(Psr7Request $request): Psr7Response
+    {
+        $body = $request->getParsedBody() ?? [];
+        $name = (string)($body['id'] ?? $request->getQueryParams()['id'] ?? '');
+        if ($name !== '') {
+            $this->pluginManager->enablePlugin($name);
+        }
+        return new Psr7Response(302, ['Location' => route('admin.plugins')]);
+    }
+
+    public function disable(Psr7Request $request): Psr7Response
+    {
+        $body = $request->getParsedBody() ?? [];
+        $name = (string)($body['id'] ?? $request->getQueryParams()['id'] ?? '');
+        if ($name !== '') {
+            $this->pluginManager->disablePlugin($name);
+        }
+        return new Psr7Response(302, ['Location' => route('admin.plugins')]);
+    }
+
+    public function uninstall(Psr7Request $request): Psr7Response
+    {
+        $body = $request->getParsedBody() ?? [];
+        $name = (string)($body['id'] ?? $request->getQueryParams()['id'] ?? '');
+        if ($name !== '') {
+            $this->pluginManager->disablePlugin($name);
+        }
+        return new Psr7Response(302, ['Location' => route('admin.plugins')]);
+    }
+
+    public function bulkAction(Psr7Request $request): Psr7Response
+    {
+        $body = $request->getParsedBody() ?? [];
+        $action = (string)($body['bulk_action'] ?? '');
+        $ids = (array)($body['selected_ids'] ?? []);
+
+        foreach ($ids as $pluginName) {
+            $name = (string)$pluginName;
+            if ($action === 'enable') {
+                $this->pluginManager->enablePlugin($name);
+            } elseif ($action === 'disable' || $action === 'uninstall') {
+                $this->pluginManager->disablePlugin($name);
+            }
+        }
+        return new Psr7Response(302, ['Location' => route('admin.plugins')]);
+    }
 }

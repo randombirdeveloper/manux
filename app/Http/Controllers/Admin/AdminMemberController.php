@@ -107,4 +107,65 @@ class AdminMemberController
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }
+
+    public function ban(Psr7Request $request): Psr7Response
+    {
+        $body = $request->getParsedBody() ?? [];
+        $id = (int)($body['id'] ?? $request->getQueryParams()['id'] ?? 0);
+        $user = $this->em->find(User::class, $id);
+        if ($user !== null && !empty($user->id)) {
+            $user->role_id = 6;
+            $user->updated_at = date('Y-m-d H:i:s');
+            $this->em->save($user);
+        }
+        return new Psr7Response(302, ['Location' => route('admin.members')]);
+    }
+
+    public function unban(Psr7Request $request): Psr7Response
+    {
+        $body = $request->getParsedBody() ?? [];
+        $id = (int)($body['id'] ?? $request->getQueryParams()['id'] ?? 0);
+        $user = $this->em->find(User::class, $id);
+        if ($user !== null && !empty($user->id)) {
+            $user->role_id = 5;
+            $user->updated_at = date('Y-m-d H:i:s');
+            $this->em->save($user);
+        }
+        return new Psr7Response(302, ['Location' => route('admin.members')]);
+    }
+
+    public function delete(Psr7Request $request): Psr7Response
+    {
+        $body = $request->getParsedBody() ?? [];
+        $id = (int)($body['id'] ?? $request->getQueryParams()['id'] ?? 0);
+        $user = $this->em->find(User::class, $id);
+        if ($user !== null && !empty($user->id)) {
+            $this->em->delete($user);
+        }
+        return new Psr7Response(302, ['Location' => route('admin.members')]);
+    }
+
+    public function bulkAction(Psr7Request $request): Psr7Response
+    {
+        $body = $request->getParsedBody() ?? [];
+        $action = (string)($body['bulk_action'] ?? '');
+        $ids = (array)($body['selected_ids'] ?? []);
+
+        foreach ($ids as $rawId) {
+            $user = $this->em->find(User::class, (int)$rawId);
+            if ($user === null) {
+                continue;
+            }
+            if ($action === 'ban') {
+                $user->role_id = 6;
+                $this->em->save($user);
+            } elseif ($action === 'unban' || $action === 'activate') {
+                $user->role_id = 5;
+                $this->em->save($user);
+            } elseif ($action === 'delete') {
+                $this->em->delete($user);
+            }
+        }
+        return new Psr7Response(302, ['Location' => route('admin.members')]);
+    }
 }
