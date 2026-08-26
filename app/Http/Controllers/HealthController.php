@@ -37,7 +37,7 @@ class HealthController
         $checks = [
             'database' => $this->checkDatabase(),
             'search' => $this->checkSearch(),
-            'storage' => is_writable(__DIR__ . '/../../storage'),
+            'storage' => is_writable(dirname(__DIR__, 2) . '/storage'),
         ];
 
         $isReady = !in_array(false, array_values($checks), true);

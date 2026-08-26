@@ -51529,7 +51529,7 @@
                 "id": 1192,
                 "username": "authuser",
                 "email": "authuser@example.com",
-                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$Lnh6TTZQQXhPSFJKb29rTw$0dysBdlg6G+vVBecIKaQHbewXzA7Dw5QUqR6C7iHnbA",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$R2VESDBoV29xdEIxL2VpYQ$OBfM33vNeeYAqqVDnHENpAeSwgGN3wc+spDMWO4IDJs",
                 "role_id": 2,
                 "reputation": 0,
                 "is_active": 1,
@@ -51538,7 +51538,7 @@
                 "created_at": "2026-08-26 13:26:41",
                 "updated_at": "2026-08-26 13:26:41",
                 "deleted_at": null,
-                "version": 9
+                "version": 10
             },
             {
                 "id": 1194,
@@ -53352,6 +53352,21 @@
                 "two_factor_secret": null,
                 "created_at": "2026-08-26 16:05:29",
                 "updated_at": "2026-08-26 16:05:29",
+                "deleted_at": null,
+                "version": 2
+            },
+            {
+                "id": 8513,
+                "username": "verifuser",
+                "email": "verif@example.com",
+                "password_hash": "123",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:06:54",
+                "updated_at": "2026-08-26 16:06:54",
                 "deleted_at": null,
                 "version": 2
             }
@@ -61921,6 +61936,12 @@
                 "email": "authuser@example.com",
                 "token": "6ace78a29a9af4026e2f5f0698d4e0da",
                 "created_at": "2026-08-26 16:05:28"
+            },
+            {
+                "id": 8512,
+                "email": "authuser@example.com",
+                "token": "e3161c2d12d6811b4fe1944714be53fb",
+                "created_at": "2026-08-26 16:06:54"
             }
         ],
         "system_settings": [],
@@ -61944,5 +61965,5 @@
             }
         ]
     },
-    "lastInsertId": 8511
+    "lastInsertId": 8513
 }

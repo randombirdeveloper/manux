@@ -21,9 +21,6 @@ class PollOption
     public string $option_text = '';
 
     #[Column(type: 'integer')]
-    public int $vote_count = 0;
-
-    #[Column(type: 'integer')]
     public int $votes_count = 0;
 }
 
