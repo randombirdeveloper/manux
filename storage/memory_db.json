@@ -2102,6 +2102,96 @@
                 "badge": null,
                 "created_at": "2026-08-26 13:43:01",
                 "updated_at": "2026-08-26 13:43:01"
+            },
+            {
+                "id": 8543,
+                "name": "Administrator",
+                "slug": "admin",
+                "description": "Full system control and moderation power",
+                "is_system": 0,
+                "badge": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8544,
+                "name": "Member",
+                "slug": "member",
+                "description": "Standard forum member",
+                "is_system": 0,
+                "badge": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8545,
+                "name": "Moderator",
+                "slug": "moderator",
+                "description": "Content moderation and category management",
+                "is_system": 0,
+                "badge": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8675,
+                "name": "Administrator",
+                "slug": "admin",
+                "description": "Full system control and moderation power",
+                "is_system": 0,
+                "badge": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8676,
+                "name": "Member",
+                "slug": "member",
+                "description": "Standard forum member",
+                "is_system": 0,
+                "badge": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8677,
+                "name": "Moderator",
+                "slug": "moderator",
+                "description": "Content moderation and category management",
+                "is_system": 0,
+                "badge": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8824,
+                "name": "Administrator",
+                "slug": "admin",
+                "description": "Full system control and moderation power",
+                "is_system": 0,
+                "badge": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8825,
+                "name": "Member",
+                "slug": "member",
+                "description": "Standard forum member",
+                "is_system": 0,
+                "badge": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8826,
+                "name": "Moderator",
+                "slug": "moderator",
+                "description": "Content moderation and category management",
+                "is_system": 0,
+                "badge": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
             }
         ],
         "permissions": [
@@ -23776,6 +23866,1038 @@
                 "description": null,
                 "created_at": "2026-08-26 13:43:01",
                 "updated_at": "2026-08-26 13:43:01"
+            },
+            {
+                "id": 8546,
+                "name": "View Threads",
+                "slug": "thread.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8547,
+                "name": "Create Thread",
+                "slug": "thread.create",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8548,
+                "name": "Edit Own Thread",
+                "slug": "thread.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8549,
+                "name": "Edit Any Thread",
+                "slug": "thread.edit_any",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8550,
+                "name": "Delete Own Thread",
+                "slug": "thread.delete",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8551,
+                "name": "Delete Any Thread",
+                "slug": "thread.delete_any",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8552,
+                "name": "Lock Thread",
+                "slug": "thread.lock",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8553,
+                "name": "Pin Sticky Thread",
+                "slug": "thread.pin",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8554,
+                "name": "View Posts",
+                "slug": "post.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8555,
+                "name": "Create Post",
+                "slug": "post.create",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8556,
+                "name": "Edit Own Post",
+                "slug": "post.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8557,
+                "name": "Edit Any Post",
+                "slug": "post.edit_any",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8558,
+                "name": "Delete Own Post",
+                "slug": "post.delete",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8559,
+                "name": "Delete Any Post",
+                "slug": "post.delete_any",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8560,
+                "name": "View Categories",
+                "slug": "category.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8561,
+                "name": "Create Category",
+                "slug": "category.create",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8562,
+                "name": "Edit Category",
+                "slug": "category.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8563,
+                "name": "Delete Category",
+                "slug": "category.delete",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8564,
+                "name": "View Members",
+                "slug": "member.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8565,
+                "name": "Create Member",
+                "slug": "member.create",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8566,
+                "name": "Edit Member",
+                "slug": "member.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8567,
+                "name": "Delete\/Ban Member",
+                "slug": "member.delete",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8568,
+                "name": "Change Member Role",
+                "slug": "member.edit_role",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8569,
+                "name": "View Roles",
+                "slug": "role.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8570,
+                "name": "Create Role",
+                "slug": "role.create",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8571,
+                "name": "Edit Role",
+                "slug": "role.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8572,
+                "name": "Delete Role",
+                "slug": "role.delete",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8573,
+                "name": "View Themes",
+                "slug": "theme.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8574,
+                "name": "Customize Theme",
+                "slug": "theme.customize",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8575,
+                "name": "Install Theme",
+                "slug": "theme.install",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8576,
+                "name": "View Plugins",
+                "slug": "plugin.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8577,
+                "name": "Manage Plugins",
+                "slug": "plugin.manage",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8578,
+                "name": "View Languages",
+                "slug": "language.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8579,
+                "name": "Edit Languages",
+                "slug": "language.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8580,
+                "name": "Send Private Message",
+                "slug": "pm.send",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8581,
+                "name": "Audit Private Messages",
+                "slug": "pm.view_all",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8582,
+                "name": "View Moderation Queue",
+                "slug": "moderation.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8583,
+                "name": "Resolve Moderation Reports",
+                "slug": "moderation.act",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8584,
+                "name": "View System Settings",
+                "slug": "settings.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8585,
+                "name": "Edit System Settings",
+                "slug": "settings.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8586,
+                "name": "View Audit Logs",
+                "slug": "system.logs",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8587,
+                "name": "Manage System Backups",
+                "slug": "system.backups",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8588,
+                "name": "Admin Panel Access",
+                "slug": "admin.access",
+                "description": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07"
+            },
+            {
+                "id": 8678,
+                "name": "View Threads",
+                "slug": "thread.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8679,
+                "name": "Create Thread",
+                "slug": "thread.create",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8680,
+                "name": "Edit Own Thread",
+                "slug": "thread.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8681,
+                "name": "Edit Any Thread",
+                "slug": "thread.edit_any",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8682,
+                "name": "Delete Own Thread",
+                "slug": "thread.delete",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8683,
+                "name": "Delete Any Thread",
+                "slug": "thread.delete_any",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8684,
+                "name": "Lock Thread",
+                "slug": "thread.lock",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8685,
+                "name": "Pin Sticky Thread",
+                "slug": "thread.pin",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8686,
+                "name": "View Posts",
+                "slug": "post.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8687,
+                "name": "Create Post",
+                "slug": "post.create",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8688,
+                "name": "Edit Own Post",
+                "slug": "post.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8689,
+                "name": "Edit Any Post",
+                "slug": "post.edit_any",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8690,
+                "name": "Delete Own Post",
+                "slug": "post.delete",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8691,
+                "name": "Delete Any Post",
+                "slug": "post.delete_any",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8692,
+                "name": "View Categories",
+                "slug": "category.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8693,
+                "name": "Create Category",
+                "slug": "category.create",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8694,
+                "name": "Edit Category",
+                "slug": "category.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8695,
+                "name": "Delete Category",
+                "slug": "category.delete",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8696,
+                "name": "View Members",
+                "slug": "member.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8697,
+                "name": "Create Member",
+                "slug": "member.create",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8698,
+                "name": "Edit Member",
+                "slug": "member.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8699,
+                "name": "Delete\/Ban Member",
+                "slug": "member.delete",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8700,
+                "name": "Change Member Role",
+                "slug": "member.edit_role",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8701,
+                "name": "View Roles",
+                "slug": "role.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8702,
+                "name": "Create Role",
+                "slug": "role.create",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8703,
+                "name": "Edit Role",
+                "slug": "role.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8704,
+                "name": "Delete Role",
+                "slug": "role.delete",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8705,
+                "name": "View Themes",
+                "slug": "theme.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8706,
+                "name": "Customize Theme",
+                "slug": "theme.customize",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8707,
+                "name": "Install Theme",
+                "slug": "theme.install",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8708,
+                "name": "View Plugins",
+                "slug": "plugin.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8709,
+                "name": "Manage Plugins",
+                "slug": "plugin.manage",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8710,
+                "name": "View Languages",
+                "slug": "language.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8711,
+                "name": "Edit Languages",
+                "slug": "language.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8712,
+                "name": "Send Private Message",
+                "slug": "pm.send",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8713,
+                "name": "Audit Private Messages",
+                "slug": "pm.view_all",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8714,
+                "name": "View Moderation Queue",
+                "slug": "moderation.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8715,
+                "name": "Resolve Moderation Reports",
+                "slug": "moderation.act",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8716,
+                "name": "View System Settings",
+                "slug": "settings.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8717,
+                "name": "Edit System Settings",
+                "slug": "settings.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8718,
+                "name": "View Audit Logs",
+                "slug": "system.logs",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8719,
+                "name": "Manage System Backups",
+                "slug": "system.backups",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8720,
+                "name": "Admin Panel Access",
+                "slug": "admin.access",
+                "description": null,
+                "created_at": "2026-08-26 16:09:10",
+                "updated_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8827,
+                "name": "View Threads",
+                "slug": "thread.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8828,
+                "name": "Create Thread",
+                "slug": "thread.create",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8829,
+                "name": "Edit Own Thread",
+                "slug": "thread.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8830,
+                "name": "Edit Any Thread",
+                "slug": "thread.edit_any",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8831,
+                "name": "Delete Own Thread",
+                "slug": "thread.delete",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8832,
+                "name": "Delete Any Thread",
+                "slug": "thread.delete_any",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8833,
+                "name": "Lock Thread",
+                "slug": "thread.lock",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8834,
+                "name": "Pin Sticky Thread",
+                "slug": "thread.pin",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8835,
+                "name": "View Posts",
+                "slug": "post.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8836,
+                "name": "Create Post",
+                "slug": "post.create",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8837,
+                "name": "Edit Own Post",
+                "slug": "post.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8838,
+                "name": "Edit Any Post",
+                "slug": "post.edit_any",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8839,
+                "name": "Delete Own Post",
+                "slug": "post.delete",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8840,
+                "name": "Delete Any Post",
+                "slug": "post.delete_any",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8841,
+                "name": "View Categories",
+                "slug": "category.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8842,
+                "name": "Create Category",
+                "slug": "category.create",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8843,
+                "name": "Edit Category",
+                "slug": "category.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8844,
+                "name": "Delete Category",
+                "slug": "category.delete",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8845,
+                "name": "View Members",
+                "slug": "member.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8846,
+                "name": "Create Member",
+                "slug": "member.create",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8847,
+                "name": "Edit Member",
+                "slug": "member.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8848,
+                "name": "Delete\/Ban Member",
+                "slug": "member.delete",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8849,
+                "name": "Change Member Role",
+                "slug": "member.edit_role",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8850,
+                "name": "View Roles",
+                "slug": "role.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8851,
+                "name": "Create Role",
+                "slug": "role.create",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8852,
+                "name": "Edit Role",
+                "slug": "role.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8853,
+                "name": "Delete Role",
+                "slug": "role.delete",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8854,
+                "name": "View Themes",
+                "slug": "theme.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8855,
+                "name": "Customize Theme",
+                "slug": "theme.customize",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8856,
+                "name": "Install Theme",
+                "slug": "theme.install",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8857,
+                "name": "View Plugins",
+                "slug": "plugin.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8858,
+                "name": "Manage Plugins",
+                "slug": "plugin.manage",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8859,
+                "name": "View Languages",
+                "slug": "language.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8860,
+                "name": "Edit Languages",
+                "slug": "language.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8861,
+                "name": "Send Private Message",
+                "slug": "pm.send",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8862,
+                "name": "Audit Private Messages",
+                "slug": "pm.view_all",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8863,
+                "name": "View Moderation Queue",
+                "slug": "moderation.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8864,
+                "name": "Resolve Moderation Reports",
+                "slug": "moderation.act",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8865,
+                "name": "View System Settings",
+                "slug": "settings.view",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8866,
+                "name": "Edit System Settings",
+                "slug": "settings.edit",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8867,
+                "name": "View Audit Logs",
+                "slug": "system.logs",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8868,
+                "name": "Manage System Backups",
+                "slug": "system.backups",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
+            },
+            {
+                "id": 8869,
+                "name": "Admin Panel Access",
+                "slug": "admin.access",
+                "description": null,
+                "created_at": "2026-08-26 16:09:14",
+                "updated_at": "2026-08-26 16:09:14"
             }
         ],
         "role_permissions": [
@@ -51372,6 +52494,1320 @@
                 "role_id": 8378,
                 "permission_id": 8423,
                 "permission": ""
+            },
+            {
+                "id": 8589,
+                "role_id": 8543,
+                "permission_id": 8546,
+                "permission": ""
+            },
+            {
+                "id": 8590,
+                "role_id": 8544,
+                "permission_id": 8546,
+                "permission": ""
+            },
+            {
+                "id": 8591,
+                "role_id": 8545,
+                "permission_id": 8546,
+                "permission": ""
+            },
+            {
+                "id": 8592,
+                "role_id": 8543,
+                "permission_id": 8547,
+                "permission": ""
+            },
+            {
+                "id": 8593,
+                "role_id": 8544,
+                "permission_id": 8547,
+                "permission": ""
+            },
+            {
+                "id": 8594,
+                "role_id": 8545,
+                "permission_id": 8547,
+                "permission": ""
+            },
+            {
+                "id": 8595,
+                "role_id": 8543,
+                "permission_id": 8548,
+                "permission": ""
+            },
+            {
+                "id": 8596,
+                "role_id": 8544,
+                "permission_id": 8548,
+                "permission": ""
+            },
+            {
+                "id": 8597,
+                "role_id": 8545,
+                "permission_id": 8548,
+                "permission": ""
+            },
+            {
+                "id": 8598,
+                "role_id": 8543,
+                "permission_id": 8549,
+                "permission": ""
+            },
+            {
+                "id": 8599,
+                "role_id": 8545,
+                "permission_id": 8549,
+                "permission": ""
+            },
+            {
+                "id": 8600,
+                "role_id": 8543,
+                "permission_id": 8550,
+                "permission": ""
+            },
+            {
+                "id": 8601,
+                "role_id": 8544,
+                "permission_id": 8550,
+                "permission": ""
+            },
+            {
+                "id": 8602,
+                "role_id": 8545,
+                "permission_id": 8550,
+                "permission": ""
+            },
+            {
+                "id": 8603,
+                "role_id": 8543,
+                "permission_id": 8551,
+                "permission": ""
+            },
+            {
+                "id": 8604,
+                "role_id": 8545,
+                "permission_id": 8551,
+                "permission": ""
+            },
+            {
+                "id": 8605,
+                "role_id": 8543,
+                "permission_id": 8552,
+                "permission": ""
+            },
+            {
+                "id": 8606,
+                "role_id": 8545,
+                "permission_id": 8552,
+                "permission": ""
+            },
+            {
+                "id": 8607,
+                "role_id": 8543,
+                "permission_id": 8553,
+                "permission": ""
+            },
+            {
+                "id": 8608,
+                "role_id": 8545,
+                "permission_id": 8553,
+                "permission": ""
+            },
+            {
+                "id": 8609,
+                "role_id": 8543,
+                "permission_id": 8554,
+                "permission": ""
+            },
+            {
+                "id": 8610,
+                "role_id": 8544,
+                "permission_id": 8554,
+                "permission": ""
+            },
+            {
+                "id": 8611,
+                "role_id": 8545,
+                "permission_id": 8554,
+                "permission": ""
+            },
+            {
+                "id": 8612,
+                "role_id": 8543,
+                "permission_id": 8555,
+                "permission": ""
+            },
+            {
+                "id": 8613,
+                "role_id": 8544,
+                "permission_id": 8555,
+                "permission": ""
+            },
+            {
+                "id": 8614,
+                "role_id": 8545,
+                "permission_id": 8555,
+                "permission": ""
+            },
+            {
+                "id": 8615,
+                "role_id": 8543,
+                "permission_id": 8556,
+                "permission": ""
+            },
+            {
+                "id": 8616,
+                "role_id": 8544,
+                "permission_id": 8556,
+                "permission": ""
+            },
+            {
+                "id": 8617,
+                "role_id": 8545,
+                "permission_id": 8556,
+                "permission": ""
+            },
+            {
+                "id": 8618,
+                "role_id": 8543,
+                "permission_id": 8557,
+                "permission": ""
+            },
+            {
+                "id": 8619,
+                "role_id": 8545,
+                "permission_id": 8557,
+                "permission": ""
+            },
+            {
+                "id": 8620,
+                "role_id": 8543,
+                "permission_id": 8558,
+                "permission": ""
+            },
+            {
+                "id": 8621,
+                "role_id": 8544,
+                "permission_id": 8558,
+                "permission": ""
+            },
+            {
+                "id": 8622,
+                "role_id": 8545,
+                "permission_id": 8558,
+                "permission": ""
+            },
+            {
+                "id": 8623,
+                "role_id": 8543,
+                "permission_id": 8559,
+                "permission": ""
+            },
+            {
+                "id": 8624,
+                "role_id": 8545,
+                "permission_id": 8559,
+                "permission": ""
+            },
+            {
+                "id": 8625,
+                "role_id": 8543,
+                "permission_id": 8560,
+                "permission": ""
+            },
+            {
+                "id": 8626,
+                "role_id": 8544,
+                "permission_id": 8560,
+                "permission": ""
+            },
+            {
+                "id": 8627,
+                "role_id": 8545,
+                "permission_id": 8560,
+                "permission": ""
+            },
+            {
+                "id": 8628,
+                "role_id": 8543,
+                "permission_id": 8561,
+                "permission": ""
+            },
+            {
+                "id": 8629,
+                "role_id": 8543,
+                "permission_id": 8562,
+                "permission": ""
+            },
+            {
+                "id": 8630,
+                "role_id": 8543,
+                "permission_id": 8563,
+                "permission": ""
+            },
+            {
+                "id": 8631,
+                "role_id": 8543,
+                "permission_id": 8564,
+                "permission": ""
+            },
+            {
+                "id": 8632,
+                "role_id": 8544,
+                "permission_id": 8564,
+                "permission": ""
+            },
+            {
+                "id": 8633,
+                "role_id": 8545,
+                "permission_id": 8564,
+                "permission": ""
+            },
+            {
+                "id": 8634,
+                "role_id": 8543,
+                "permission_id": 8565,
+                "permission": ""
+            },
+            {
+                "id": 8635,
+                "role_id": 8543,
+                "permission_id": 8566,
+                "permission": ""
+            },
+            {
+                "id": 8636,
+                "role_id": 8543,
+                "permission_id": 8567,
+                "permission": ""
+            },
+            {
+                "id": 8637,
+                "role_id": 8543,
+                "permission_id": 8568,
+                "permission": ""
+            },
+            {
+                "id": 8638,
+                "role_id": 8543,
+                "permission_id": 8569,
+                "permission": ""
+            },
+            {
+                "id": 8639,
+                "role_id": 8543,
+                "permission_id": 8570,
+                "permission": ""
+            },
+            {
+                "id": 8640,
+                "role_id": 8543,
+                "permission_id": 8571,
+                "permission": ""
+            },
+            {
+                "id": 8641,
+                "role_id": 8543,
+                "permission_id": 8572,
+                "permission": ""
+            },
+            {
+                "id": 8642,
+                "role_id": 8543,
+                "permission_id": 8573,
+                "permission": ""
+            },
+            {
+                "id": 8643,
+                "role_id": 8543,
+                "permission_id": 8574,
+                "permission": ""
+            },
+            {
+                "id": 8644,
+                "role_id": 8543,
+                "permission_id": 8575,
+                "permission": ""
+            },
+            {
+                "id": 8645,
+                "role_id": 8543,
+                "permission_id": 8576,
+                "permission": ""
+            },
+            {
+                "id": 8646,
+                "role_id": 8543,
+                "permission_id": 8577,
+                "permission": ""
+            },
+            {
+                "id": 8647,
+                "role_id": 8543,
+                "permission_id": 8578,
+                "permission": ""
+            },
+            {
+                "id": 8648,
+                "role_id": 8543,
+                "permission_id": 8579,
+                "permission": ""
+            },
+            {
+                "id": 8649,
+                "role_id": 8543,
+                "permission_id": 8580,
+                "permission": ""
+            },
+            {
+                "id": 8650,
+                "role_id": 8544,
+                "permission_id": 8580,
+                "permission": ""
+            },
+            {
+                "id": 8651,
+                "role_id": 8545,
+                "permission_id": 8580,
+                "permission": ""
+            },
+            {
+                "id": 8652,
+                "role_id": 8543,
+                "permission_id": 8581,
+                "permission": ""
+            },
+            {
+                "id": 8653,
+                "role_id": 8543,
+                "permission_id": 8582,
+                "permission": ""
+            },
+            {
+                "id": 8654,
+                "role_id": 8545,
+                "permission_id": 8582,
+                "permission": ""
+            },
+            {
+                "id": 8655,
+                "role_id": 8543,
+                "permission_id": 8583,
+                "permission": ""
+            },
+            {
+                "id": 8656,
+                "role_id": 8545,
+                "permission_id": 8583,
+                "permission": ""
+            },
+            {
+                "id": 8657,
+                "role_id": 8543,
+                "permission_id": 8584,
+                "permission": ""
+            },
+            {
+                "id": 8658,
+                "role_id": 8543,
+                "permission_id": 8585,
+                "permission": ""
+            },
+            {
+                "id": 8659,
+                "role_id": 8543,
+                "permission_id": 8586,
+                "permission": ""
+            },
+            {
+                "id": 8660,
+                "role_id": 8543,
+                "permission_id": 8587,
+                "permission": ""
+            },
+            {
+                "id": 8661,
+                "role_id": 8543,
+                "permission_id": 8588,
+                "permission": ""
+            },
+            {
+                "id": 8721,
+                "role_id": 8675,
+                "permission_id": 8678,
+                "permission": ""
+            },
+            {
+                "id": 8722,
+                "role_id": 8676,
+                "permission_id": 8678,
+                "permission": ""
+            },
+            {
+                "id": 8723,
+                "role_id": 8677,
+                "permission_id": 8678,
+                "permission": ""
+            },
+            {
+                "id": 8724,
+                "role_id": 8675,
+                "permission_id": 8679,
+                "permission": ""
+            },
+            {
+                "id": 8725,
+                "role_id": 8676,
+                "permission_id": 8679,
+                "permission": ""
+            },
+            {
+                "id": 8726,
+                "role_id": 8677,
+                "permission_id": 8679,
+                "permission": ""
+            },
+            {
+                "id": 8727,
+                "role_id": 8675,
+                "permission_id": 8680,
+                "permission": ""
+            },
+            {
+                "id": 8728,
+                "role_id": 8676,
+                "permission_id": 8680,
+                "permission": ""
+            },
+            {
+                "id": 8729,
+                "role_id": 8677,
+                "permission_id": 8680,
+                "permission": ""
+            },
+            {
+                "id": 8730,
+                "role_id": 8675,
+                "permission_id": 8681,
+                "permission": ""
+            },
+            {
+                "id": 8731,
+                "role_id": 8677,
+                "permission_id": 8681,
+                "permission": ""
+            },
+            {
+                "id": 8732,
+                "role_id": 8675,
+                "permission_id": 8682,
+                "permission": ""
+            },
+            {
+                "id": 8733,
+                "role_id": 8676,
+                "permission_id": 8682,
+                "permission": ""
+            },
+            {
+                "id": 8734,
+                "role_id": 8677,
+                "permission_id": 8682,
+                "permission": ""
+            },
+            {
+                "id": 8735,
+                "role_id": 8675,
+                "permission_id": 8683,
+                "permission": ""
+            },
+            {
+                "id": 8736,
+                "role_id": 8677,
+                "permission_id": 8683,
+                "permission": ""
+            },
+            {
+                "id": 8737,
+                "role_id": 8675,
+                "permission_id": 8684,
+                "permission": ""
+            },
+            {
+                "id": 8738,
+                "role_id": 8677,
+                "permission_id": 8684,
+                "permission": ""
+            },
+            {
+                "id": 8739,
+                "role_id": 8675,
+                "permission_id": 8685,
+                "permission": ""
+            },
+            {
+                "id": 8740,
+                "role_id": 8677,
+                "permission_id": 8685,
+                "permission": ""
+            },
+            {
+                "id": 8741,
+                "role_id": 8675,
+                "permission_id": 8686,
+                "permission": ""
+            },
+            {
+                "id": 8742,
+                "role_id": 8676,
+                "permission_id": 8686,
+                "permission": ""
+            },
+            {
+                "id": 8743,
+                "role_id": 8677,
+                "permission_id": 8686,
+                "permission": ""
+            },
+            {
+                "id": 8744,
+                "role_id": 8675,
+                "permission_id": 8687,
+                "permission": ""
+            },
+            {
+                "id": 8745,
+                "role_id": 8676,
+                "permission_id": 8687,
+                "permission": ""
+            },
+            {
+                "id": 8746,
+                "role_id": 8677,
+                "permission_id": 8687,
+                "permission": ""
+            },
+            {
+                "id": 8747,
+                "role_id": 8675,
+                "permission_id": 8688,
+                "permission": ""
+            },
+            {
+                "id": 8748,
+                "role_id": 8676,
+                "permission_id": 8688,
+                "permission": ""
+            },
+            {
+                "id": 8749,
+                "role_id": 8677,
+                "permission_id": 8688,
+                "permission": ""
+            },
+            {
+                "id": 8750,
+                "role_id": 8675,
+                "permission_id": 8689,
+                "permission": ""
+            },
+            {
+                "id": 8751,
+                "role_id": 8677,
+                "permission_id": 8689,
+                "permission": ""
+            },
+            {
+                "id": 8752,
+                "role_id": 8675,
+                "permission_id": 8690,
+                "permission": ""
+            },
+            {
+                "id": 8753,
+                "role_id": 8676,
+                "permission_id": 8690,
+                "permission": ""
+            },
+            {
+                "id": 8754,
+                "role_id": 8677,
+                "permission_id": 8690,
+                "permission": ""
+            },
+            {
+                "id": 8755,
+                "role_id": 8675,
+                "permission_id": 8691,
+                "permission": ""
+            },
+            {
+                "id": 8756,
+                "role_id": 8677,
+                "permission_id": 8691,
+                "permission": ""
+            },
+            {
+                "id": 8757,
+                "role_id": 8675,
+                "permission_id": 8692,
+                "permission": ""
+            },
+            {
+                "id": 8758,
+                "role_id": 8676,
+                "permission_id": 8692,
+                "permission": ""
+            },
+            {
+                "id": 8759,
+                "role_id": 8677,
+                "permission_id": 8692,
+                "permission": ""
+            },
+            {
+                "id": 8760,
+                "role_id": 8675,
+                "permission_id": 8693,
+                "permission": ""
+            },
+            {
+                "id": 8761,
+                "role_id": 8675,
+                "permission_id": 8694,
+                "permission": ""
+            },
+            {
+                "id": 8762,
+                "role_id": 8675,
+                "permission_id": 8695,
+                "permission": ""
+            },
+            {
+                "id": 8763,
+                "role_id": 8675,
+                "permission_id": 8696,
+                "permission": ""
+            },
+            {
+                "id": 8764,
+                "role_id": 8676,
+                "permission_id": 8696,
+                "permission": ""
+            },
+            {
+                "id": 8765,
+                "role_id": 8677,
+                "permission_id": 8696,
+                "permission": ""
+            },
+            {
+                "id": 8766,
+                "role_id": 8675,
+                "permission_id": 8697,
+                "permission": ""
+            },
+            {
+                "id": 8767,
+                "role_id": 8675,
+                "permission_id": 8698,
+                "permission": ""
+            },
+            {
+                "id": 8768,
+                "role_id": 8675,
+                "permission_id": 8699,
+                "permission": ""
+            },
+            {
+                "id": 8769,
+                "role_id": 8675,
+                "permission_id": 8700,
+                "permission": ""
+            },
+            {
+                "id": 8770,
+                "role_id": 8675,
+                "permission_id": 8701,
+                "permission": ""
+            },
+            {
+                "id": 8771,
+                "role_id": 8675,
+                "permission_id": 8702,
+                "permission": ""
+            },
+            {
+                "id": 8772,
+                "role_id": 8675,
+                "permission_id": 8703,
+                "permission": ""
+            },
+            {
+                "id": 8773,
+                "role_id": 8675,
+                "permission_id": 8704,
+                "permission": ""
+            },
+            {
+                "id": 8774,
+                "role_id": 8675,
+                "permission_id": 8705,
+                "permission": ""
+            },
+            {
+                "id": 8775,
+                "role_id": 8675,
+                "permission_id": 8706,
+                "permission": ""
+            },
+            {
+                "id": 8776,
+                "role_id": 8675,
+                "permission_id": 8707,
+                "permission": ""
+            },
+            {
+                "id": 8777,
+                "role_id": 8675,
+                "permission_id": 8708,
+                "permission": ""
+            },
+            {
+                "id": 8778,
+                "role_id": 8675,
+                "permission_id": 8709,
+                "permission": ""
+            },
+            {
+                "id": 8779,
+                "role_id": 8675,
+                "permission_id": 8710,
+                "permission": ""
+            },
+            {
+                "id": 8780,
+                "role_id": 8675,
+                "permission_id": 8711,
+                "permission": ""
+            },
+            {
+                "id": 8781,
+                "role_id": 8675,
+                "permission_id": 8712,
+                "permission": ""
+            },
+            {
+                "id": 8782,
+                "role_id": 8676,
+                "permission_id": 8712,
+                "permission": ""
+            },
+            {
+                "id": 8783,
+                "role_id": 8677,
+                "permission_id": 8712,
+                "permission": ""
+            },
+            {
+                "id": 8784,
+                "role_id": 8675,
+                "permission_id": 8713,
+                "permission": ""
+            },
+            {
+                "id": 8785,
+                "role_id": 8675,
+                "permission_id": 8714,
+                "permission": ""
+            },
+            {
+                "id": 8786,
+                "role_id": 8677,
+                "permission_id": 8714,
+                "permission": ""
+            },
+            {
+                "id": 8787,
+                "role_id": 8675,
+                "permission_id": 8715,
+                "permission": ""
+            },
+            {
+                "id": 8788,
+                "role_id": 8677,
+                "permission_id": 8715,
+                "permission": ""
+            },
+            {
+                "id": 8789,
+                "role_id": 8675,
+                "permission_id": 8716,
+                "permission": ""
+            },
+            {
+                "id": 8790,
+                "role_id": 8675,
+                "permission_id": 8717,
+                "permission": ""
+            },
+            {
+                "id": 8791,
+                "role_id": 8675,
+                "permission_id": 8718,
+                "permission": ""
+            },
+            {
+                "id": 8792,
+                "role_id": 8675,
+                "permission_id": 8719,
+                "permission": ""
+            },
+            {
+                "id": 8793,
+                "role_id": 8675,
+                "permission_id": 8720,
+                "permission": ""
+            },
+            {
+                "id": 8870,
+                "role_id": 8824,
+                "permission_id": 8827,
+                "permission": ""
+            },
+            {
+                "id": 8871,
+                "role_id": 8825,
+                "permission_id": 8827,
+                "permission": ""
+            },
+            {
+                "id": 8872,
+                "role_id": 8826,
+                "permission_id": 8827,
+                "permission": ""
+            },
+            {
+                "id": 8873,
+                "role_id": 8824,
+                "permission_id": 8828,
+                "permission": ""
+            },
+            {
+                "id": 8874,
+                "role_id": 8825,
+                "permission_id": 8828,
+                "permission": ""
+            },
+            {
+                "id": 8875,
+                "role_id": 8826,
+                "permission_id": 8828,
+                "permission": ""
+            },
+            {
+                "id": 8876,
+                "role_id": 8824,
+                "permission_id": 8829,
+                "permission": ""
+            },
+            {
+                "id": 8877,
+                "role_id": 8825,
+                "permission_id": 8829,
+                "permission": ""
+            },
+            {
+                "id": 8878,
+                "role_id": 8826,
+                "permission_id": 8829,
+                "permission": ""
+            },
+            {
+                "id": 8879,
+                "role_id": 8824,
+                "permission_id": 8830,
+                "permission": ""
+            },
+            {
+                "id": 8880,
+                "role_id": 8826,
+                "permission_id": 8830,
+                "permission": ""
+            },
+            {
+                "id": 8881,
+                "role_id": 8824,
+                "permission_id": 8831,
+                "permission": ""
+            },
+            {
+                "id": 8882,
+                "role_id": 8825,
+                "permission_id": 8831,
+                "permission": ""
+            },
+            {
+                "id": 8883,
+                "role_id": 8826,
+                "permission_id": 8831,
+                "permission": ""
+            },
+            {
+                "id": 8884,
+                "role_id": 8824,
+                "permission_id": 8832,
+                "permission": ""
+            },
+            {
+                "id": 8885,
+                "role_id": 8826,
+                "permission_id": 8832,
+                "permission": ""
+            },
+            {
+                "id": 8886,
+                "role_id": 8824,
+                "permission_id": 8833,
+                "permission": ""
+            },
+            {
+                "id": 8887,
+                "role_id": 8826,
+                "permission_id": 8833,
+                "permission": ""
+            },
+            {
+                "id": 8888,
+                "role_id": 8824,
+                "permission_id": 8834,
+                "permission": ""
+            },
+            {
+                "id": 8889,
+                "role_id": 8826,
+                "permission_id": 8834,
+                "permission": ""
+            },
+            {
+                "id": 8890,
+                "role_id": 8824,
+                "permission_id": 8835,
+                "permission": ""
+            },
+            {
+                "id": 8891,
+                "role_id": 8825,
+                "permission_id": 8835,
+                "permission": ""
+            },
+            {
+                "id": 8892,
+                "role_id": 8826,
+                "permission_id": 8835,
+                "permission": ""
+            },
+            {
+                "id": 8893,
+                "role_id": 8824,
+                "permission_id": 8836,
+                "permission": ""
+            },
+            {
+                "id": 8894,
+                "role_id": 8825,
+                "permission_id": 8836,
+                "permission": ""
+            },
+            {
+                "id": 8895,
+                "role_id": 8826,
+                "permission_id": 8836,
+                "permission": ""
+            },
+            {
+                "id": 8896,
+                "role_id": 8824,
+                "permission_id": 8837,
+                "permission": ""
+            },
+            {
+                "id": 8897,
+                "role_id": 8825,
+                "permission_id": 8837,
+                "permission": ""
+            },
+            {
+                "id": 8898,
+                "role_id": 8826,
+                "permission_id": 8837,
+                "permission": ""
+            },
+            {
+                "id": 8899,
+                "role_id": 8824,
+                "permission_id": 8838,
+                "permission": ""
+            },
+            {
+                "id": 8900,
+                "role_id": 8826,
+                "permission_id": 8838,
+                "permission": ""
+            },
+            {
+                "id": 8901,
+                "role_id": 8824,
+                "permission_id": 8839,
+                "permission": ""
+            },
+            {
+                "id": 8902,
+                "role_id": 8825,
+                "permission_id": 8839,
+                "permission": ""
+            },
+            {
+                "id": 8903,
+                "role_id": 8826,
+                "permission_id": 8839,
+                "permission": ""
+            },
+            {
+                "id": 8904,
+                "role_id": 8824,
+                "permission_id": 8840,
+                "permission": ""
+            },
+            {
+                "id": 8905,
+                "role_id": 8826,
+                "permission_id": 8840,
+                "permission": ""
+            },
+            {
+                "id": 8906,
+                "role_id": 8824,
+                "permission_id": 8841,
+                "permission": ""
+            },
+            {
+                "id": 8907,
+                "role_id": 8825,
+                "permission_id": 8841,
+                "permission": ""
+            },
+            {
+                "id": 8908,
+                "role_id": 8826,
+                "permission_id": 8841,
+                "permission": ""
+            },
+            {
+                "id": 8909,
+                "role_id": 8824,
+                "permission_id": 8842,
+                "permission": ""
+            },
+            {
+                "id": 8910,
+                "role_id": 8824,
+                "permission_id": 8843,
+                "permission": ""
+            },
+            {
+                "id": 8911,
+                "role_id": 8824,
+                "permission_id": 8844,
+                "permission": ""
+            },
+            {
+                "id": 8912,
+                "role_id": 8824,
+                "permission_id": 8845,
+                "permission": ""
+            },
+            {
+                "id": 8913,
+                "role_id": 8825,
+                "permission_id": 8845,
+                "permission": ""
+            },
+            {
+                "id": 8914,
+                "role_id": 8826,
+                "permission_id": 8845,
+                "permission": ""
+            },
+            {
+                "id": 8915,
+                "role_id": 8824,
+                "permission_id": 8846,
+                "permission": ""
+            },
+            {
+                "id": 8916,
+                "role_id": 8824,
+                "permission_id": 8847,
+                "permission": ""
+            },
+            {
+                "id": 8917,
+                "role_id": 8824,
+                "permission_id": 8848,
+                "permission": ""
+            },
+            {
+                "id": 8918,
+                "role_id": 8824,
+                "permission_id": 8849,
+                "permission": ""
+            },
+            {
+                "id": 8919,
+                "role_id": 8824,
+                "permission_id": 8850,
+                "permission": ""
+            },
+            {
+                "id": 8920,
+                "role_id": 8824,
+                "permission_id": 8851,
+                "permission": ""
+            },
+            {
+                "id": 8921,
+                "role_id": 8824,
+                "permission_id": 8852,
+                "permission": ""
+            },
+            {
+                "id": 8922,
+                "role_id": 8824,
+                "permission_id": 8853,
+                "permission": ""
+            },
+            {
+                "id": 8923,
+                "role_id": 8824,
+                "permission_id": 8854,
+                "permission": ""
+            },
+            {
+                "id": 8924,
+                "role_id": 8824,
+                "permission_id": 8855,
+                "permission": ""
+            },
+            {
+                "id": 8925,
+                "role_id": 8824,
+                "permission_id": 8856,
+                "permission": ""
+            },
+            {
+                "id": 8926,
+                "role_id": 8824,
+                "permission_id": 8857,
+                "permission": ""
+            },
+            {
+                "id": 8927,
+                "role_id": 8824,
+                "permission_id": 8858,
+                "permission": ""
+            },
+            {
+                "id": 8928,
+                "role_id": 8824,
+                "permission_id": 8859,
+                "permission": ""
+            },
+            {
+                "id": 8929,
+                "role_id": 8824,
+                "permission_id": 8860,
+                "permission": ""
+            },
+            {
+                "id": 8930,
+                "role_id": 8824,
+                "permission_id": 8861,
+                "permission": ""
+            },
+            {
+                "id": 8931,
+                "role_id": 8825,
+                "permission_id": 8861,
+                "permission": ""
+            },
+            {
+                "id": 8932,
+                "role_id": 8826,
+                "permission_id": 8861,
+                "permission": ""
+            },
+            {
+                "id": 8933,
+                "role_id": 8824,
+                "permission_id": 8862,
+                "permission": ""
+            },
+            {
+                "id": 8934,
+                "role_id": 8824,
+                "permission_id": 8863,
+                "permission": ""
+            },
+            {
+                "id": 8935,
+                "role_id": 8826,
+                "permission_id": 8863,
+                "permission": ""
+            },
+            {
+                "id": 8936,
+                "role_id": 8824,
+                "permission_id": 8864,
+                "permission": ""
+            },
+            {
+                "id": 8937,
+                "role_id": 8826,
+                "permission_id": 8864,
+                "permission": ""
+            },
+            {
+                "id": 8938,
+                "role_id": 8824,
+                "permission_id": 8865,
+                "permission": ""
+            },
+            {
+                "id": 8939,
+                "role_id": 8824,
+                "permission_id": 8866,
+                "permission": ""
+            },
+            {
+                "id": 8940,
+                "role_id": 8824,
+                "permission_id": 8867,
+                "permission": ""
+            },
+            {
+                "id": 8941,
+                "role_id": 8824,
+                "permission_id": 8868,
+                "permission": ""
+            },
+            {
+                "id": 8942,
+                "role_id": 8824,
+                "permission_id": 8869,
+                "permission": ""
             }
         ],
         "users": [
@@ -51529,7 +53965,7 @@
                 "id": 1192,
                 "username": "authuser",
                 "email": "authuser@example.com",
-                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$TzBXQUloSGR6YXMuRmx6ZQ$O4qo46DaXuXeIOi\/K7RL9UFvngXvOQPUNAfap8YBI2c",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$d0dzUEdNSlR2dFQuWXk5dQ$p+vT\/el5iBm+DdkYcz5iSIGptr4FDwZ8ap5q0qR8UnE",
                 "role_id": 2,
                 "reputation": 0,
                 "is_active": 1,
@@ -51538,7 +53974,7 @@
                 "created_at": "2026-08-26 13:26:41",
                 "updated_at": "2026-08-26 13:26:41",
                 "deleted_at": null,
-                "version": 12
+                "version": 13
             },
             {
                 "id": 1194,
@@ -53397,6 +55833,351 @@
                 "two_factor_secret": null,
                 "created_at": "2026-08-26 16:08:49",
                 "updated_at": "2026-08-26 16:08:49",
+                "deleted_at": null,
+                "version": 2
+            },
+            {
+                "id": 8529,
+                "username": "cqrsuser_6a8f0fa2eface",
+                "email": "cqrs_6a8f0fa2efad0@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$VVlTMkdNYUVIWVFXY0xYNA$m6xD8qzMzLABWUhJ9CChbSsBgM55gMs0QI2RaNQ9TeU",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:06",
+                "updated_at": "2026-08-26 16:09:06",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 8531,
+                "username": "cqrsuser_6a8f0fa321bc9",
+                "email": "cqrs_6a8f0fa321bcb@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$MkxYTDQ5bTJ1ZEh4UE9nYg$quJoEB9LOYiAnujaIAcLU7Dn1n1L8GQsO\/cmupZ+Rrs",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 0,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07",
+                "deleted_at": null,
+                "version": 2
+            },
+            {
+                "id": 8541,
+                "username": "john_updated",
+                "email": "john@example.com",
+                "password_hash": "secret_hash",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07",
+                "deleted_at": null,
+                "version": 2
+            },
+            {
+                "id": 8662,
+                "username": "admin",
+                "email": "admin@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$WjN5eW04SDNWNlBsWlpTaw$wBf8Q8ngb8L1V08yMVA1V\/hrWSM+RwsH80oZ85jYcFY",
+                "role_id": 8543,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:09",
+                "updated_at": "2026-08-26 16:09:09",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 8794,
+                "username": "admin",
+                "email": "admin@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$R3JyZEpFelhOWTRYZW1CRg$3l2Oj5CvRT+QyfVeHbIih83898m3X1e15VZogFnZ7uM",
+                "role_id": 8675,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:11",
+                "updated_at": "2026-08-26 16:09:11",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 8943,
+                "username": "admin",
+                "email": "admin@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$bm5xeGp4WUVmcXNZSDFLNA$gGEy3X8+iRXQ1ZXxiKEAcgXHOH544MLVlmeVRYAjvhY",
+                "role_id": 8824,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:15",
+                "updated_at": "2026-08-26 16:09:15",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 8977,
+                "username": "badgeuser",
+                "email": "badge@example.com",
+                "password_hash": "123",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:19",
+                "updated_at": "2026-08-26 16:09:19",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9062,
+                "username": "badgeuser",
+                "email": "badge@example.com",
+                "password_hash": "123",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:23",
+                "updated_at": "2026-08-26 16:09:23",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9140,
+                "username": "repo_user",
+                "email": "repo_user@example.com",
+                "password_hash": "hash123",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:30",
+                "updated_at": "2026-08-26 16:09:30",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9141,
+                "username": "apiuser_6a8f0fbaaaca0",
+                "email": "api_6a8f0fbaaaca2@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$bGxmNy5MZnlEc1cxRFNpeA$EkgymGyXsJv5Lz5w\/C6qXxqcslXduEUgI5Vv+MLdcJU",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:30",
+                "updated_at": "2026-08-26 16:09:30",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9143,
+                "username": "apiuser_6a8f0fbadfce9",
+                "email": "api_6a8f0fbadfceb@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$NDBKa1ZqY1BhWENxOWJzdA$cwornO5ZwrUZxAdulvSpHFepYWAp7B\/Oi5Bkrj32WsE",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:30",
+                "updated_at": "2026-08-26 16:09:30",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9145,
+                "username": "apiuser_6a8f0fbb12a74",
+                "email": "api_6a8f0fbb12a77@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$ejJJZ3hiaUlXenQ5OU92Zw$CAk6Rt345lL\/8l6Zxv23L2vyiJ4w4hNxVw7ZEQ7H2dE",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:31",
+                "updated_at": "2026-08-26 16:09:31",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9147,
+                "username": "apiuser_6a8f0fbb4204f",
+                "email": "api_6a8f0fbb42052@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$UVpuLks1aFVzRDZSNkZJeQ$fSgtEKw9D3VQXCMDBUAKMR6u7AroLKNzMCuhN0bVrOE",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:31",
+                "updated_at": "2026-08-26 16:09:31",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9154,
+                "username": "apiuser_6a8f0fbb73ba8",
+                "email": "api_6a8f0fbb73bac@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$UHRPWXFIWTZqSW1GdDJvYw$sEgWLLrY8AzMKNDT1wxiG6qmEfHLa4Ah89+KRDE+kWA",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:31",
+                "updated_at": "2026-08-26 16:09:31",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9156,
+                "username": "apiuser_6a8f0fbb9a677",
+                "email": "api_6a8f0fbb9a67a@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$Vy9pYlVLOUJLejVuVThZUg$p4vxWrG67EqbVpEt4ibGG64+gELQ4AP4cHpfz4eMJgg",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:31",
+                "updated_at": "2026-08-26 16:09:31",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9164,
+                "username": "repo_user",
+                "email": "repo_user@example.com",
+                "password_hash": "hash123",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:34",
+                "updated_at": "2026-08-26 16:09:34",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9165,
+                "username": "apiuser_6a8f0fbe712fe",
+                "email": "api_6a8f0fbe71300@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$SEdmSDM2b1FTUHZkQS9BOQ$8i41++HwWv3tjqp0AMzWelb95Y4K3si+E2xTFGilV7Y",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:34",
+                "updated_at": "2026-08-26 16:09:34",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9167,
+                "username": "apiuser_6a8f0fbe97390",
+                "email": "api_6a8f0fbe97392@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$NGtIRjBFcXYzY2VnemhOZw$N5V9qXowpIaqerOwmNdnaudVyzW4IrQsLIqj\/ApTpmM",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:34",
+                "updated_at": "2026-08-26 16:09:34",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9169,
+                "username": "apiuser_6a8f0fbebe67b",
+                "email": "api_6a8f0fbebe67e@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$R1VscmQxempzajlHSDBFMg$tMVAKLWzUUmlh79P49r\/O4afdFwmFl1iC0gKC+vt\/uI",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:34",
+                "updated_at": "2026-08-26 16:09:34",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9171,
+                "username": "apiuser_6a8f0fbee73ab",
+                "email": "api_6a8f0fbee73ae@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$YmhQdjVaa0FrVGZGS2pMbA$MNHYnouDb\/isSRcK8Ghdbj0AwckZaFg230MlIxxgrg8",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:34",
+                "updated_at": "2026-08-26 16:09:34",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9178,
+                "username": "apiuser_6a8f0fbf2668b",
+                "email": "api_6a8f0fbf2668f@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$U0xxUzMwUVUuNXhBT0lVbQ$atKi10ykaWfYkALIGZyoJEOHy8GC7W\/9XwKX7A2BxIw",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:35",
+                "updated_at": "2026-08-26 16:09:35",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9180,
+                "username": "apiuser_6a8f0fbf5890d",
+                "email": "api_6a8f0fbf58911@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$LlNCYktXdXlGc0FPWDRHcg$4MvWbrrwFllZClmpsE9WA01C5GqUgHnS9AxEA\/xjeC8",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:35",
+                "updated_at": "2026-08-26 16:09:35",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9188,
+                "username": "verifuser",
+                "email": "verif@example.com",
+                "password_hash": "123",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-26 16:09:39",
+                "updated_at": "2026-08-26 16:09:39",
                 "deleted_at": null,
                 "version": 2
             }
@@ -55669,6 +58450,286 @@
                 "created_at": "2026-08-26 13:43:02",
                 "updated_at": "2026-08-26 13:43:02",
                 "deleted_at": null
+            },
+            {
+                "id": 8530,
+                "name": "CQRS Category 6a8f0fa31e8e5",
+                "slug": "cqrs-category-6a8f0fa31e8e7",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07",
+                "deleted_at": null
+            },
+            {
+                "id": 8532,
+                "name": "CQRS Category 6a8f0fa34d1bc",
+                "slug": "cqrs-category-6a8f0fa34d1bf",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07",
+                "deleted_at": null
+            },
+            {
+                "id": 8663,
+                "name": "General Discussion",
+                "slug": "general-discussion",
+                "description": "Talk about anything related to software engineering and technology.",
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:09",
+                "updated_at": "2026-08-26 16:09:09",
+                "deleted_at": null
+            },
+            {
+                "id": 8664,
+                "name": "PHP Architecture",
+                "slug": "php-architecture",
+                "description": "DDD, CQRS, and enterprise design patterns in PHP.",
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:09",
+                "updated_at": "2026-08-26 16:09:09",
+                "deleted_at": null
+            },
+            {
+                "id": 8795,
+                "name": "General Discussion",
+                "slug": "general-discussion",
+                "description": "Talk about anything related to software engineering and technology.",
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:11",
+                "updated_at": "2026-08-26 16:09:11",
+                "deleted_at": null
+            },
+            {
+                "id": 8796,
+                "name": "PHP Architecture",
+                "slug": "php-architecture",
+                "description": "DDD, CQRS, and enterprise design patterns in PHP.",
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:11",
+                "updated_at": "2026-08-26 16:09:11",
+                "deleted_at": null
+            },
+            {
+                "id": 8944,
+                "name": "General Discussion",
+                "slug": "general-discussion",
+                "description": "Talk about anything related to software engineering and technology.",
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:15",
+                "updated_at": "2026-08-26 16:09:15",
+                "deleted_at": null
+            },
+            {
+                "id": 8945,
+                "name": "PHP Architecture",
+                "slug": "php-architecture",
+                "description": "DDD, CQRS, and enterprise design patterns in PHP.",
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:15",
+                "updated_at": "2026-08-26 16:09:15",
+                "deleted_at": null
+            },
+            {
+                "id": 9142,
+                "name": "General Tech 6a8f0fbadc64e",
+                "slug": "general-tech-6a8f0fbadc651",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:30",
+                "updated_at": "2026-08-26 16:09:30",
+                "deleted_at": null
+            },
+            {
+                "id": 9144,
+                "name": "General Tech 6a8f0fbb0dc9d",
+                "slug": "general-tech-6a8f0fbb0dca0",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:31",
+                "updated_at": "2026-08-26 16:09:31",
+                "deleted_at": null
+            },
+            {
+                "id": 9146,
+                "name": "General Tech 6a8f0fbb3dd84",
+                "slug": "general-tech-6a8f0fbb3dd87",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:31",
+                "updated_at": "2026-08-26 16:09:31",
+                "deleted_at": null
+            },
+            {
+                "id": 9148,
+                "name": "General Tech 6a8f0fbb649db",
+                "slug": "general-tech-6a8f0fbb649de",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:31",
+                "updated_at": "2026-08-26 16:09:31",
+                "deleted_at": null
+            },
+            {
+                "id": 9155,
+                "name": "General Tech 6a8f0fbb96de4",
+                "slug": "general-tech-6a8f0fbb96de6",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:31",
+                "updated_at": "2026-08-26 16:09:31",
+                "deleted_at": null
+            },
+            {
+                "id": 9157,
+                "name": "General Tech 6a8f0fbbc0fe6",
+                "slug": "general-tech-6a8f0fbbc0fe8",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:31",
+                "updated_at": "2026-08-26 16:09:31",
+                "deleted_at": null
+            },
+            {
+                "id": 9166,
+                "name": "General Tech 6a8f0fbe93d37",
+                "slug": "general-tech-6a8f0fbe93d3a",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:34",
+                "updated_at": "2026-08-26 16:09:34",
+                "deleted_at": null
+            },
+            {
+                "id": 9168,
+                "name": "General Tech 6a8f0fbeba2a7",
+                "slug": "general-tech-6a8f0fbeba2aa",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:34",
+                "updated_at": "2026-08-26 16:09:34",
+                "deleted_at": null
+            },
+            {
+                "id": 9170,
+                "name": "General Tech 6a8f0fbee3cde",
+                "slug": "general-tech-6a8f0fbee3ce1",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:34",
+                "updated_at": "2026-08-26 16:09:34",
+                "deleted_at": null
+            },
+            {
+                "id": 9172,
+                "name": "General Tech 6a8f0fbf167c5",
+                "slug": "general-tech-6a8f0fbf167c8",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:35",
+                "updated_at": "2026-08-26 16:09:35",
+                "deleted_at": null
+            },
+            {
+                "id": 9179,
+                "name": "General Tech 6a8f0fbf53f76",
+                "slug": "general-tech-6a8f0fbf53f79",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:35",
+                "updated_at": "2026-08-26 16:09:35",
+                "deleted_at": null
+            },
+            {
+                "id": 9181,
+                "name": "General Tech 6a8f0fbf8163e",
+                "slug": "general-tech-6a8f0fbf81641",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-26 16:09:35",
+                "updated_at": "2026-08-26 16:09:35",
+                "deleted_at": null
             }
         ],
         "threads": [
@@ -57111,6 +60172,201 @@
                 "updated_at": "2026-08-26 13:43:02",
                 "deleted_at": null,
                 "version": 1
+            },
+            {
+                "id": 8534,
+                "category_id": 8532,
+                "user_id": 8531,
+                "title": "CQRS Thread Title",
+                "slug": "cqrs-thread-title-1787760547",
+                "content": "",
+                "is_locked": 1,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07",
+                "deleted_at": null,
+                "version": 2
+            },
+            {
+                "id": 8542,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "Test Soft Delete",
+                "slug": "test-soft-delete",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07",
+                "deleted_at": "2026-08-26 16:09:07",
+                "version": 1
+            },
+            {
+                "id": 8665,
+                "category_id": 8664,
+                "user_id": 8662,
+                "title": "Manux Architecture with DDD in PHP 8.3+",
+                "slug": "manux-architecture-with-ddd-in-php-83",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 42,
+                "created_at": "2026-08-26 16:09:09",
+                "updated_at": "2026-08-26 16:09:09",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 8797,
+                "category_id": 8796,
+                "user_id": 8794,
+                "title": "Manux Architecture with DDD in PHP 8.3+",
+                "slug": "manux-architecture-with-ddd-in-php-83",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 42,
+                "created_at": "2026-08-26 16:09:11",
+                "updated_at": "2026-08-26 16:09:11",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 8801,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "GraphQL Thread",
+                "slug": "graphql-thread",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-26 16:09:11",
+                "updated_at": "2026-08-26 16:09:11",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 8946,
+                "category_id": 8945,
+                "user_id": 8943,
+                "title": "Manux Architecture with DDD in PHP 8.3+",
+                "slug": "manux-architecture-with-ddd-in-php-83",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 42,
+                "created_at": "2026-08-26 16:09:15",
+                "updated_at": "2026-08-26 16:09:15",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 8950,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "GraphQL Thread",
+                "slug": "graphql-thread",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-26 16:09:15",
+                "updated_at": "2026-08-26 16:09:15",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9139,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "Repository Pattern Thread",
+                "slug": "repository-pattern-thread",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 1,
+                "created_at": "2026-08-26 16:09:30",
+                "updated_at": "2026-08-26 16:09:30",
+                "deleted_at": null,
+                "version": 2
+            },
+            {
+                "id": 9150,
+                "category_id": 9148,
+                "user_id": 9147,
+                "title": "API Thread Title",
+                "slug": "api-thread-title-1787760571",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-26 16:09:31",
+                "updated_at": "2026-08-26 16:09:31",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9161,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "High Performance PHP Multithreading",
+                "slug": "high-performance-php-multithreading",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-26 16:09:31",
+                "updated_at": "2026-08-26 16:09:31",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9163,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "Repository Pattern Thread",
+                "slug": "repository-pattern-thread",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 1,
+                "created_at": "2026-08-26 16:09:34",
+                "updated_at": "2026-08-26 16:09:34",
+                "deleted_at": null,
+                "version": 2
+            },
+            {
+                "id": 9174,
+                "category_id": 9172,
+                "user_id": 9171,
+                "title": "API Thread Title",
+                "slug": "api-thread-title-1787760575",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-26 16:09:35",
+                "updated_at": "2026-08-26 16:09:35",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 9185,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "High Performance PHP Multithreading",
+                "slug": "high-performance-php-multithreading",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-26 16:09:35",
+                "updated_at": "2026-08-26 16:09:35",
+                "deleted_at": null,
+                "version": 1
             }
         ],
         "posts": [
@@ -58033,6 +61289,136 @@
                 "created_at": "2026-08-26 13:43:02",
                 "updated_at": "2026-08-26 13:43:02",
                 "deleted_at": null
+            },
+            {
+                "id": 8535,
+                "thread_id": 8534,
+                "user_id": 8531,
+                "content": "CQRS Initial Content text",
+                "is_solution": 0,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07",
+                "deleted_at": null
+            },
+            {
+                "id": 8538,
+                "thread_id": 8534,
+                "user_id": 8531,
+                "content": "CQRS Post reply content",
+                "is_solution": 0,
+                "created_at": "2026-08-26 16:09:07",
+                "updated_at": "2026-08-26 16:09:07",
+                "deleted_at": null
+            },
+            {
+                "id": 8666,
+                "thread_id": 8665,
+                "user_id": 8662,
+                "content": "Welcome to Manux! This post demonstrates domain entities and ORM persistence.",
+                "is_solution": 0,
+                "created_at": "2026-08-26 16:09:09",
+                "updated_at": "2026-08-26 16:09:09",
+                "deleted_at": null
+            },
+            {
+                "id": 8798,
+                "thread_id": 8797,
+                "user_id": 8794,
+                "content": "Welcome to Manux! This post demonstrates domain entities and ORM persistence.",
+                "is_solution": 0,
+                "created_at": "2026-08-26 16:09:11",
+                "updated_at": "2026-08-26 16:09:11",
+                "deleted_at": null
+            },
+            {
+                "id": 8802,
+                "thread_id": 8801,
+                "user_id": 1,
+                "content": "GraphQL Post Content",
+                "is_solution": 0,
+                "created_at": "2026-08-26 16:09:11",
+                "updated_at": "2026-08-26 16:09:11",
+                "deleted_at": null
+            },
+            {
+                "id": 8947,
+                "thread_id": 8946,
+                "user_id": 8943,
+                "content": "Welcome to Manux! This post demonstrates domain entities and ORM persistence.",
+                "is_solution": 0,
+                "created_at": "2026-08-26 16:09:15",
+                "updated_at": "2026-08-26 16:09:15",
+                "deleted_at": null
+            },
+            {
+                "id": 8951,
+                "thread_id": 8950,
+                "user_id": 1,
+                "content": "GraphQL Post Content",
+                "is_solution": 0,
+                "created_at": "2026-08-26 16:09:15",
+                "updated_at": "2026-08-26 16:09:15",
+                "deleted_at": null
+            },
+            {
+                "id": 9151,
+                "thread_id": 9150,
+                "user_id": 9147,
+                "content": "API Thread Content long enough",
+                "is_solution": 0,
+                "created_at": "2026-08-26 16:09:31",
+                "updated_at": "2026-08-26 16:09:31",
+                "deleted_at": null
+            },
+            {
+                "id": 9153,
+                "thread_id": 9150,
+                "user_id": 9147,
+                "content": "First reply to thread",
+                "is_solution": 0,
+                "created_at": "2026-08-26 16:09:31",
+                "updated_at": "2026-08-26 16:09:31",
+                "deleted_at": null
+            },
+            {
+                "id": 9162,
+                "thread_id": 9161,
+                "user_id": 1,
+                "content": "Multithreading and parallel execution using fibers in PHP 8.3.",
+                "is_solution": 0,
+                "created_at": "2026-08-26 16:09:31",
+                "updated_at": "2026-08-26 16:09:31",
+                "deleted_at": null
+            },
+            {
+                "id": 9175,
+                "thread_id": 9174,
+                "user_id": 9171,
+                "content": "API Thread Content long enough",
+                "is_solution": 0,
+                "created_at": "2026-08-26 16:09:35",
+                "updated_at": "2026-08-26 16:09:35",
+                "deleted_at": null
+            },
+            {
+                "id": 9177,
+                "thread_id": 9174,
+                "user_id": 9171,
+                "content": "First reply to thread",
+                "is_solution": 0,
+                "created_at": "2026-08-26 16:09:35",
+                "updated_at": "2026-08-26 16:09:35",
+                "deleted_at": null
+            },
+            {
+                "id": 9186,
+                "thread_id": 9185,
+                "user_id": 1,
+                "content": "Multithreading and parallel execution using fibers in PHP 8.3.",
+                "is_solution": 0,
+                "created_at": "2026-08-26 16:09:35",
+                "updated_at": "2026-08-26 16:09:35",
+                "deleted_at": null
             }
         ],
         "outbox_messages": [
@@ -58473,8 +61859,125 @@
                 "event_name": "App\\Events\\ThreadCreatedEvent",
                 "event_type": "",
                 "payload": "{\"thread_id\":8369,\"user_id\":8366,\"title\":\"CQRS Thread Title\",\"slug\":\"cqrs-thread-title-1787751781\"}",
-                "status": "pending",
+                "status": "processed",
                 "created_at": "2026-08-26 13:43:01",
+                "processed_at": "2026-08-26 16:09:06"
+            },
+            {
+                "id": 8520,
+                "event_name": "Tests\\Unit\\DummyCqrsEvent",
+                "event_type": "",
+                "payload": "{\"name\":\"ThreadCreatedNotification\"}",
+                "status": "processed",
+                "created_at": "2026-08-26 16:09:06",
+                "processed_at": "2026-08-26 16:09:06"
+            },
+            {
+                "id": 8521,
+                "event_name": "Tests\\Unit\\DummyCqrsEvent",
+                "event_type": "",
+                "payload": "{\"name\":\"UserRegistered\"}",
+                "status": "processed",
+                "created_at": "2026-08-26 16:09:06",
+                "processed_at": "2026-08-26 16:09:06"
+            },
+            {
+                "id": 8523,
+                "event_name": "",
+                "event_type": "thread.created",
+                "payload": "{\"thread_id\":101,\"title\":\"Outbox Thread\"}",
+                "status": "processed",
+                "created_at": "2026-08-26 16:09:06",
+                "processed_at": "2026-08-26 16:09:06"
+            },
+            {
+                "id": 8524,
+                "event_name": "",
+                "event_type": "event.type.1",
+                "payload": "{\"index\":1}",
+                "status": "processed",
+                "created_at": "2026-08-26 16:09:06",
+                "processed_at": "2026-08-26 16:09:06"
+            },
+            {
+                "id": 8525,
+                "event_name": "",
+                "event_type": "event.type.2",
+                "payload": "{\"index\":2}",
+                "status": "processed",
+                "created_at": "2026-08-26 16:09:06",
+                "processed_at": "2026-08-26 16:09:06"
+            },
+            {
+                "id": 8526,
+                "event_name": "",
+                "event_type": "event.type.3",
+                "payload": "{\"index\":3}",
+                "status": "processed",
+                "created_at": "2026-08-26 16:09:06",
+                "processed_at": "2026-08-26 16:09:06"
+            },
+            {
+                "id": 8527,
+                "event_name": "",
+                "event_type": "event.type.4",
+                "payload": "{\"index\":4}",
+                "status": "processed",
+                "created_at": "2026-08-26 16:09:06",
+                "processed_at": "2026-08-26 16:09:06"
+            },
+            {
+                "id": 8528,
+                "event_name": "",
+                "event_type": "event.type.5",
+                "payload": "{\"index\":5}",
+                "status": "processed",
+                "created_at": "2026-08-26 16:09:06",
+                "processed_at": "2026-08-26 16:09:06"
+            },
+            {
+                "id": 8536,
+                "event_name": "App\\Events\\ThreadCreatedEvent",
+                "event_type": "",
+                "payload": "{\"thread_id\":8534,\"user_id\":8531,\"title\":\"CQRS Thread Title\",\"slug\":\"cqrs-thread-title-1787760547\"}",
+                "status": "processed",
+                "created_at": "2026-08-26 16:09:07",
+                "processed_at": "2026-08-26 16:09:10"
+            },
+            {
+                "id": 8669,
+                "event_name": "App\\Domain\\Events\\ThreadLockedEvent",
+                "event_type": "",
+                "payload": "{\"threadId\":5,\"lockedBy\":1,\"reason\":\"Test\"}",
+                "status": "failed",
+                "created_at": "2026-08-26 16:09:10",
+                "processed_at": null
+            },
+            {
+                "id": 8818,
+                "event_name": "App\\Domain\\Events\\ThreadLockedEvent",
+                "event_type": "",
+                "payload": "{\"threadId\":5,\"lockedBy\":1,\"reason\":\"Test\"}",
+                "status": "failed",
+                "created_at": "2026-08-26 16:09:14",
+                "processed_at": null
+            },
+            {
+                "id": 9152,
+                "event_name": "App\\Events\\ThreadCreatedEvent",
+                "event_type": "",
+                "payload": "{\"thread_id\":9150,\"user_id\":9147,\"title\":\"API Thread Title\",\"slug\":\"api-thread-title-1787760571\"}",
+                "status": "pending",
+                "created_at": "2026-08-26 16:09:31",
+                "processed_at": null
+            },
+            {
+                "id": 9176,
+                "event_name": "App\\Events\\ThreadCreatedEvent",
+                "event_type": "",
+                "payload": "{\"thread_id\":9174,\"user_id\":9171,\"title\":\"API Thread Title\",\"slug\":\"api-thread-title-1787760575\"}",
+                "status": "pending",
+                "created_at": "2026-08-26 16:09:35",
                 "processed_at": null
             }
         ],
@@ -58984,6 +62487,149 @@
                 "ip_address": "127.0.0.1",
                 "created_at": "2026-08-26 13:43:01",
                 "details": null
+            },
+            {
+                "id": 8518,
+                "user_id": 1,
+                "action": "Tests\\Unit\\DummyCqrs",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"user_id\":1,\"title\":\"Test Command\",\"ip_address\":\"192.168.1.100\"}",
+                "ip_address": "192.168.1.100",
+                "created_at": "2026-08-26 16:09:06",
+                "details": null
+            },
+            {
+                "id": 8519,
+                "user_id": 1,
+                "action": "Tests\\Unit\\DummyCqrs",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"user_id\":1,\"title\":\"Test Command\",\"ip_address\":\"192.168.1.100\"}",
+                "ip_address": "192.168.1.100",
+                "created_at": "2026-08-26 16:09:06",
+                "details": null
+            },
+            {
+                "id": 8522,
+                "user_id": 1,
+                "action": "CreateThread",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"category_id\":1,\"user_id\":1,\"title\":\"CQRS Test Title\",\"content\":\"cqrs-test-title\"}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-26 16:09:06",
+                "details": null
+            },
+            {
+                "id": 8533,
+                "user_id": 8531,
+                "action": "CreateThread",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"category_id\":8532,\"user_id\":8531,\"title\":\"CQRS Thread Title\",\"content\":\"CQRS Initial Content text\"}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-26 16:09:07",
+                "details": null
+            },
+            {
+                "id": 8537,
+                "user_id": 8531,
+                "action": "CreatePost",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"thread_id\":8534,\"user_id\":8531,\"content\":\"CQRS Post reply content\"}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-26 16:09:07",
+                "details": null
+            },
+            {
+                "id": 8539,
+                "user_id": 8531,
+                "action": "LockThread",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"thread_id\":8534,\"user_id\":8531}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-26 16:09:07",
+                "details": null
+            },
+            {
+                "id": 8540,
+                "user_id": 8531,
+                "action": "BanUser",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"user_id\":8531,\"reason\":\"Spamming\"}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-26 16:09:07",
+                "details": null
+            },
+            {
+                "id": 8804,
+                "user_id": 1,
+                "action": "USER_ROLE_CHANGED",
+                "entity_type": "",
+                "entity_id": "",
+                "changes_json": "{}",
+                "ip_address": "192.168.1.100",
+                "created_at": "2026-08-26 16:09:11",
+                "details": "{\"target_user\":10,\"new_role\":\"admin\"}"
+            },
+            {
+                "id": 8806,
+                "user_id": 99,
+                "action": "user.banned",
+                "entity_type": "",
+                "entity_id": "",
+                "changes_json": "{}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-26 16:09:11",
+                "details": "{\"reason\":\"Repeated spam\"}"
+            },
+            {
+                "id": 8953,
+                "user_id": 1,
+                "action": "USER_ROLE_CHANGED",
+                "entity_type": "",
+                "entity_id": "",
+                "changes_json": "{}",
+                "ip_address": "192.168.1.100",
+                "created_at": "2026-08-26 16:09:15",
+                "details": "{\"target_user\":10,\"new_role\":\"admin\"}"
+            },
+            {
+                "id": 8955,
+                "user_id": 99,
+                "action": "user.banned",
+                "entity_type": "",
+                "entity_id": "",
+                "changes_json": "{}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-26 16:09:16",
+                "details": "{\"reason\":\"Repeated spam\"}"
+            },
+            {
+                "id": 9149,
+                "user_id": 9147,
+                "action": "CreateThread",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"category_id\":9148,\"user_id\":9147,\"title\":\"API Thread Title\",\"content\":\"API Thread Content long enough\"}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-26 16:09:31",
+                "details": null
+            },
+            {
+                "id": 9173,
+                "user_id": 9171,
+                "action": "CreateThread",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"category_id\":9172,\"user_id\":9171,\"title\":\"API Thread Title\",\"content\":\"API Thread Content long enough\"}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-26 16:09:35",
+                "details": null
             }
         ],
         "failed_jobs": [
@@ -59201,6 +62847,70 @@
                 "data": "{\"message\":\"New thread created\"}",
                 "read_at": null,
                 "created_at": "2026-08-26 13:36:10"
+            },
+            {
+                "id": 8967,
+                "user_id": 55,
+                "type": "Tests\\Unit\\DummyNotification",
+                "data": "{\"title\":\"System Alert\",\"message\":\"Your post was liked\"}",
+                "read_at": null,
+                "created_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 9158,
+                "user_id": 9156,
+                "type": "system_update",
+                "data": "{\"title\":\"System Update v2.5\",\"message\":\"Manux core updated to v2.5.\",\"icon\":\"fa-rocket\",\"color\":\"text-brand-400\",\"bg\":\"bg-brand-500\\\/15\"}",
+                "read_at": null,
+                "created_at": "2026-08-26 16:09:31"
+            },
+            {
+                "id": 9159,
+                "user_id": 9156,
+                "type": "security_alert",
+                "data": "{\"title\":\"Security Audit Passed\",\"message\":\"CSRF & IDOR protection active.\",\"icon\":\"fa-shield-halved\",\"color\":\"text-emerald-400\",\"bg\":\"bg-emerald-500\\\/15\"}",
+                "read_at": null,
+                "created_at": "2026-08-26 16:09:31"
+            },
+            {
+                "id": 9160,
+                "user_id": 9156,
+                "type": "new_member",
+                "data": "{\"title\":\"New Member Registration\",\"message\":\"Sarah Jenkins joined the forum.\",\"icon\":\"fa-user-plus\",\"color\":\"text-sky-400\",\"bg\":\"bg-sky-500\\\/15\"}",
+                "read_at": null,
+                "created_at": "2026-08-26 16:09:31"
+            },
+            {
+                "id": 9182,
+                "user_id": 9180,
+                "type": "system_update",
+                "data": "{\"title\":\"System Update v2.5\",\"message\":\"Manux core updated to v2.5.\",\"icon\":\"fa-rocket\",\"color\":\"text-brand-400\",\"bg\":\"bg-brand-500\\\/15\"}",
+                "read_at": null,
+                "created_at": "2026-08-26 16:09:35"
+            },
+            {
+                "id": 9183,
+                "user_id": 9180,
+                "type": "security_alert",
+                "data": "{\"title\":\"Security Audit Passed\",\"message\":\"CSRF & IDOR protection active.\",\"icon\":\"fa-shield-halved\",\"color\":\"text-emerald-400\",\"bg\":\"bg-emerald-500\\\/15\"}",
+                "read_at": null,
+                "created_at": "2026-08-26 16:09:35"
+            },
+            {
+                "id": 9184,
+                "user_id": 9180,
+                "type": "new_member",
+                "data": "{\"title\":\"New Member Registration\",\"message\":\"Sarah Jenkins joined the forum.\",\"icon\":\"fa-user-plus\",\"color\":\"text-sky-400\",\"bg\":\"bg-sky-500\\\/15\"}",
+                "read_at": null,
+                "created_at": "2026-08-26 16:09:35"
+            },
+            {
+                "id": 9189,
+                "user_id": 5,
+                "type": "Tests\\Unit\\SampleThreadNotification",
+                "data": "{\"message\":\"New thread created\"}",
+                "read_at": null,
+                "created_at": "2026-08-26 16:09:44"
             }
         ],
         "reports": [
@@ -59239,6 +62949,42 @@
                 "reason": "Inappropriate content",
                 "status": "resolved",
                 "created_at": "2026-08-26 13:35:20"
+            },
+            {
+                "id": 8805,
+                "reporter_id": 1,
+                "target_type": "post",
+                "target_id": 42,
+                "reason": "Inappropriate language",
+                "status": "dismissed",
+                "created_at": "2026-08-26 16:09:11"
+            },
+            {
+                "id": 8807,
+                "reporter_id": 1,
+                "target_type": "post",
+                "target_id": 10,
+                "reason": "Inappropriate content",
+                "status": "resolved",
+                "created_at": "2026-08-26 16:09:11"
+            },
+            {
+                "id": 8954,
+                "reporter_id": 1,
+                "target_type": "post",
+                "target_id": 42,
+                "reason": "Inappropriate language",
+                "status": "dismissed",
+                "created_at": "2026-08-26 16:09:16"
+            },
+            {
+                "id": 8956,
+                "reporter_id": 1,
+                "target_type": "post",
+                "target_id": 10,
+                "reason": "Inappropriate content",
+                "status": "resolved",
+                "created_at": "2026-08-26 16:09:16"
             }
         ],
         "personal_access_tokens": [],
@@ -59279,6 +63025,24 @@
                 "is_closed": 0,
                 "expires_at": null,
                 "created_at": "2026-08-26 13:35:33"
+            },
+            {
+                "id": 8974,
+                "thread_id": 1,
+                "question": "Which PHP version do you use?",
+                "is_multiple_choice": 0,
+                "is_closed": 0,
+                "expires_at": null,
+                "created_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 9059,
+                "thread_id": 1,
+                "question": "Which PHP version do you use?",
+                "is_multiple_choice": 0,
+                "is_closed": 0,
+                "expires_at": null,
+                "created_at": "2026-08-26 16:09:23"
             }
         ],
         "poll_options": [
@@ -59306,6 +63070,20 @@
             {
                 "id": 7616,
                 "poll_id": 7615,
+                "option_text": "PHP 8.2",
+                "vote_count": 0,
+                "votes_count": 1
+            },
+            {
+                "id": 8975,
+                "poll_id": 8974,
+                "option_text": "PHP 8.2",
+                "vote_count": 0,
+                "votes_count": 1
+            },
+            {
+                "id": 9060,
+                "poll_id": 9059,
                 "option_text": "PHP 8.2",
                 "vote_count": 0,
                 "votes_count": 1
@@ -59914,6 +63692,51 @@
                 "icon": "tag",
                 "thread_count": 0,
                 "created_at": "2026-08-26 13:43:02"
+            },
+            {
+                "id": 8667,
+                "name": "DDD",
+                "slug": "ddd",
+                "color": "#3b82f6",
+                "icon": "tag",
+                "thread_count": 0,
+                "created_at": "2026-08-26 16:09:09"
+            },
+            {
+                "id": 8799,
+                "name": "DDD",
+                "slug": "ddd",
+                "color": "#3b82f6",
+                "icon": "tag",
+                "thread_count": 0,
+                "created_at": "2026-08-26 16:09:11"
+            },
+            {
+                "id": 8948,
+                "name": "DDD",
+                "slug": "ddd",
+                "color": "#3b82f6",
+                "icon": "tag",
+                "thread_count": 0,
+                "created_at": "2026-08-26 16:09:15"
+            },
+            {
+                "id": 8973,
+                "name": "Architecture",
+                "slug": "architecture",
+                "color": "#10b981",
+                "icon": "layers",
+                "thread_count": 0,
+                "created_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 9058,
+                "name": "Architecture",
+                "slug": "architecture",
+                "color": "#10b981",
+                "icon": "layers",
+                "thread_count": 0,
+                "created_at": "2026-08-26 16:09:23"
             }
         ],
         "thread_tags": [],
@@ -59945,6 +63768,20 @@
                 "creator_id": 1,
                 "created_at": "2026-08-26 13:35:34",
                 "updated_at": "2026-08-26 13:35:34"
+            },
+            {
+                "id": 9050,
+                "title": "Project Alignment",
+                "creator_id": 1,
+                "created_at": "2026-08-26 16:09:20",
+                "updated_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9136,
+                "title": "Project Alignment",
+                "creator_id": 1,
+                "created_at": "2026-08-26 16:09:24",
+                "updated_at": "2026-08-26 16:09:24"
             }
         ],
         "conversation_messages": [
@@ -60011,6 +63848,38 @@
                 "message": "Sounds great, I reviewed the domain entities!",
                 "is_read": 0,
                 "created_at": "2026-08-26 13:35:34"
+            },
+            {
+                "id": 9051,
+                "conversation_id": 9050,
+                "sender_id": 1,
+                "message": "Hello, let us align on the new DDD architecture!",
+                "is_read": 0,
+                "created_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9052,
+                "conversation_id": 9050,
+                "sender_id": 1,
+                "message": "Sounds great, I reviewed the domain entities!",
+                "is_read": 0,
+                "created_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9137,
+                "conversation_id": 9136,
+                "sender_id": 1,
+                "message": "Hello, let us align on the new DDD architecture!",
+                "is_read": 0,
+                "created_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9138,
+                "conversation_id": 9136,
+                "sender_id": 1,
+                "message": "Sounds great, I reviewed the domain entities!",
+                "is_read": 0,
+                "created_at": "2026-08-26 16:09:24"
             }
         ],
         "badges": [
@@ -60549,6 +64418,46 @@
                 "icon": "award",
                 "min_reputation": 100,
                 "created_at": "2026-08-26 13:43:02"
+            },
+            {
+                "id": 8668,
+                "name": "Pioneer",
+                "description": "Awarded to early platform contributors",
+                "icon": "award",
+                "min_reputation": 100,
+                "created_at": "2026-08-26 16:09:09"
+            },
+            {
+                "id": 8800,
+                "name": "Pioneer",
+                "description": "Awarded to early platform contributors",
+                "icon": "award",
+                "min_reputation": 100,
+                "created_at": "2026-08-26 16:09:11"
+            },
+            {
+                "id": 8949,
+                "name": "Pioneer",
+                "description": "Awarded to early platform contributors",
+                "icon": "award",
+                "min_reputation": 100,
+                "created_at": "2026-08-26 16:09:15"
+            },
+            {
+                "id": 8978,
+                "name": "Veteran Poster",
+                "description": "Awarded for reaching 500 reputation",
+                "icon": "award",
+                "min_reputation": 500,
+                "created_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 9063,
+                "name": "Veteran Poster",
+                "description": "Awarded for reaching 500 reputation",
+                "icon": "award",
+                "min_reputation": 500,
+                "created_at": "2026-08-26 16:09:23"
             }
         ],
         "user_badges": [
@@ -61415,6 +65324,864 @@
                 "user_id": 7617,
                 "badge_id": 7618,
                 "awarded_at": "2026-08-26 13:35:34"
+            },
+            {
+                "id": 8979,
+                "user_id": 8977,
+                "badge_id": 161,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8980,
+                "user_id": 8977,
+                "badge_id": 287,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8981,
+                "user_id": 8977,
+                "badge_id": 413,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8982,
+                "user_id": 8977,
+                "badge_id": 540,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8983,
+                "user_id": 8977,
+                "badge_id": 666,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8984,
+                "user_id": 8977,
+                "badge_id": 792,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8985,
+                "user_id": 8977,
+                "badge_id": 802,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8986,
+                "user_id": 8977,
+                "badge_id": 938,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8987,
+                "user_id": 8977,
+                "badge_id": 1064,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8988,
+                "user_id": 8977,
+                "badge_id": 1190,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8989,
+                "user_id": 8977,
+                "badge_id": 1320,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8990,
+                "user_id": 8977,
+                "badge_id": 1446,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8991,
+                "user_id": 8977,
+                "badge_id": 1572,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8992,
+                "user_id": 8977,
+                "badge_id": 1698,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8993,
+                "user_id": 8977,
+                "badge_id": 1826,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8994,
+                "user_id": 8977,
+                "badge_id": 1956,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8995,
+                "user_id": 8977,
+                "badge_id": 2108,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8996,
+                "user_id": 8977,
+                "badge_id": 2234,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8997,
+                "user_id": 8977,
+                "badge_id": 2399,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8998,
+                "user_id": 8977,
+                "badge_id": 2525,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 8999,
+                "user_id": 8977,
+                "badge_id": 2651,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 9000,
+                "user_id": 8977,
+                "badge_id": 2778,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 9001,
+                "user_id": 8977,
+                "badge_id": 2904,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 9002,
+                "user_id": 8977,
+                "badge_id": 3030,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 9003,
+                "user_id": 8977,
+                "badge_id": 3040,
+                "awarded_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 9004,
+                "user_id": 8977,
+                "badge_id": 3197,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9005,
+                "user_id": 8977,
+                "badge_id": 3327,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9006,
+                "user_id": 8977,
+                "badge_id": 3479,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9007,
+                "user_id": 8977,
+                "badge_id": 3605,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9008,
+                "user_id": 8977,
+                "badge_id": 3736,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9009,
+                "user_id": 8977,
+                "badge_id": 3862,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9010,
+                "user_id": 8977,
+                "badge_id": 3988,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9011,
+                "user_id": 8977,
+                "badge_id": 4114,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9012,
+                "user_id": 8977,
+                "badge_id": 4240,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9013,
+                "user_id": 8977,
+                "badge_id": 4369,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9014,
+                "user_id": 8977,
+                "badge_id": 4495,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9015,
+                "user_id": 8977,
+                "badge_id": 4621,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9016,
+                "user_id": 8977,
+                "badge_id": 4747,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9017,
+                "user_id": 8977,
+                "badge_id": 4873,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9018,
+                "user_id": 8977,
+                "badge_id": 4999,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9019,
+                "user_id": 8977,
+                "badge_id": 5125,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9020,
+                "user_id": 8977,
+                "badge_id": 5254,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9021,
+                "user_id": 8977,
+                "badge_id": 5380,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9022,
+                "user_id": 8977,
+                "badge_id": 5506,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9023,
+                "user_id": 8977,
+                "badge_id": 5632,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9024,
+                "user_id": 8977,
+                "badge_id": 5787,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9025,
+                "user_id": 8977,
+                "badge_id": 5919,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9026,
+                "user_id": 8977,
+                "badge_id": 6065,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9027,
+                "user_id": 8977,
+                "badge_id": 6191,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9028,
+                "user_id": 8977,
+                "badge_id": 6317,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9029,
+                "user_id": 8977,
+                "badge_id": 6327,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9030,
+                "user_id": 8977,
+                "badge_id": 6510,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9031,
+                "user_id": 8977,
+                "badge_id": 6640,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9032,
+                "user_id": 8977,
+                "badge_id": 6792,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9033,
+                "user_id": 8977,
+                "badge_id": 6918,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9034,
+                "user_id": 8977,
+                "badge_id": 7078,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9035,
+                "user_id": 8977,
+                "badge_id": 7210,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9036,
+                "user_id": 8977,
+                "badge_id": 7356,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9037,
+                "user_id": 8977,
+                "badge_id": 7482,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9038,
+                "user_id": 8977,
+                "badge_id": 7608,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9039,
+                "user_id": 8977,
+                "badge_id": 7618,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9040,
+                "user_id": 8977,
+                "badge_id": 7811,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9041,
+                "user_id": 8977,
+                "badge_id": 7941,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9042,
+                "user_id": 8977,
+                "badge_id": 8093,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9043,
+                "user_id": 8977,
+                "badge_id": 8219,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9044,
+                "user_id": 8977,
+                "badge_id": 8350,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9045,
+                "user_id": 8977,
+                "badge_id": 8503,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9046,
+                "user_id": 8977,
+                "badge_id": 8668,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9047,
+                "user_id": 8977,
+                "badge_id": 8800,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9048,
+                "user_id": 8977,
+                "badge_id": 8949,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9049,
+                "user_id": 8977,
+                "badge_id": 8978,
+                "awarded_at": "2026-08-26 16:09:20"
+            },
+            {
+                "id": 9064,
+                "user_id": 9062,
+                "badge_id": 161,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9065,
+                "user_id": 9062,
+                "badge_id": 287,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9066,
+                "user_id": 9062,
+                "badge_id": 413,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9067,
+                "user_id": 9062,
+                "badge_id": 540,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9068,
+                "user_id": 9062,
+                "badge_id": 666,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9069,
+                "user_id": 9062,
+                "badge_id": 792,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9070,
+                "user_id": 9062,
+                "badge_id": 802,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9071,
+                "user_id": 9062,
+                "badge_id": 938,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9072,
+                "user_id": 9062,
+                "badge_id": 1064,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9073,
+                "user_id": 9062,
+                "badge_id": 1190,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9074,
+                "user_id": 9062,
+                "badge_id": 1320,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9075,
+                "user_id": 9062,
+                "badge_id": 1446,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9076,
+                "user_id": 9062,
+                "badge_id": 1572,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9077,
+                "user_id": 9062,
+                "badge_id": 1698,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9078,
+                "user_id": 9062,
+                "badge_id": 1826,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9079,
+                "user_id": 9062,
+                "badge_id": 1956,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9080,
+                "user_id": 9062,
+                "badge_id": 2108,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9081,
+                "user_id": 9062,
+                "badge_id": 2234,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9082,
+                "user_id": 9062,
+                "badge_id": 2399,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9083,
+                "user_id": 9062,
+                "badge_id": 2525,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9084,
+                "user_id": 9062,
+                "badge_id": 2651,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9085,
+                "user_id": 9062,
+                "badge_id": 2778,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9086,
+                "user_id": 9062,
+                "badge_id": 2904,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9087,
+                "user_id": 9062,
+                "badge_id": 3030,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9088,
+                "user_id": 9062,
+                "badge_id": 3040,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9089,
+                "user_id": 9062,
+                "badge_id": 3197,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9090,
+                "user_id": 9062,
+                "badge_id": 3327,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9091,
+                "user_id": 9062,
+                "badge_id": 3479,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9092,
+                "user_id": 9062,
+                "badge_id": 3605,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9093,
+                "user_id": 9062,
+                "badge_id": 3736,
+                "awarded_at": "2026-08-26 16:09:23"
+            },
+            {
+                "id": 9094,
+                "user_id": 9062,
+                "badge_id": 3862,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9095,
+                "user_id": 9062,
+                "badge_id": 3988,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9096,
+                "user_id": 9062,
+                "badge_id": 4114,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9097,
+                "user_id": 9062,
+                "badge_id": 4240,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9098,
+                "user_id": 9062,
+                "badge_id": 4369,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9099,
+                "user_id": 9062,
+                "badge_id": 4495,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9100,
+                "user_id": 9062,
+                "badge_id": 4621,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9101,
+                "user_id": 9062,
+                "badge_id": 4747,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9102,
+                "user_id": 9062,
+                "badge_id": 4873,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9103,
+                "user_id": 9062,
+                "badge_id": 4999,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9104,
+                "user_id": 9062,
+                "badge_id": 5125,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9105,
+                "user_id": 9062,
+                "badge_id": 5254,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9106,
+                "user_id": 9062,
+                "badge_id": 5380,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9107,
+                "user_id": 9062,
+                "badge_id": 5506,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9108,
+                "user_id": 9062,
+                "badge_id": 5632,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9109,
+                "user_id": 9062,
+                "badge_id": 5787,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9110,
+                "user_id": 9062,
+                "badge_id": 5919,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9111,
+                "user_id": 9062,
+                "badge_id": 6065,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9112,
+                "user_id": 9062,
+                "badge_id": 6191,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9113,
+                "user_id": 9062,
+                "badge_id": 6317,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9114,
+                "user_id": 9062,
+                "badge_id": 6327,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9115,
+                "user_id": 9062,
+                "badge_id": 6510,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9116,
+                "user_id": 9062,
+                "badge_id": 6640,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9117,
+                "user_id": 9062,
+                "badge_id": 6792,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9118,
+                "user_id": 9062,
+                "badge_id": 6918,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9119,
+                "user_id": 9062,
+                "badge_id": 7078,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9120,
+                "user_id": 9062,
+                "badge_id": 7210,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9121,
+                "user_id": 9062,
+                "badge_id": 7356,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9122,
+                "user_id": 9062,
+                "badge_id": 7482,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9123,
+                "user_id": 9062,
+                "badge_id": 7608,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9124,
+                "user_id": 9062,
+                "badge_id": 7618,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9125,
+                "user_id": 9062,
+                "badge_id": 7811,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9126,
+                "user_id": 9062,
+                "badge_id": 7941,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9127,
+                "user_id": 9062,
+                "badge_id": 8093,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9128,
+                "user_id": 9062,
+                "badge_id": 8219,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9129,
+                "user_id": 9062,
+                "badge_id": 8350,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9130,
+                "user_id": 9062,
+                "badge_id": 8503,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9131,
+                "user_id": 9062,
+                "badge_id": 8668,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9132,
+                "user_id": 9062,
+                "badge_id": 8800,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9133,
+                "user_id": 9062,
+                "badge_id": 8949,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9134,
+                "user_id": 9062,
+                "badge_id": 8978,
+                "awarded_at": "2026-08-26 16:09:24"
+            },
+            {
+                "id": 9135,
+                "user_id": 9062,
+                "badge_id": 9063,
+                "awarded_at": "2026-08-26 16:09:24"
             }
         ],
         "notification_preferences": [],
@@ -61442,6 +66209,22 @@
                 "votable_id": 1,
                 "value": 1,
                 "created_at": "2026-08-26 13:27:25"
+            },
+            {
+                "id": 8976,
+                "user_id": 1,
+                "votable_type": "poll_option",
+                "votable_id": 8975,
+                "value": 1,
+                "created_at": "2026-08-26 16:09:19"
+            },
+            {
+                "id": 9061,
+                "user_id": 1,
+                "votable_type": "poll_option",
+                "votable_id": 9060,
+                "value": 1,
+                "created_at": "2026-08-26 16:09:23"
             }
         ],
         "bookmarks": [
@@ -61732,6 +66515,198 @@
                 "key_name": null,
                 "value_text": null,
                 "tenant_id": null
+            },
+            {
+                "id": 8674,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8808,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8809,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8810,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8811,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8812,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8813,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8814,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8815,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8816,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8817,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8823,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8957,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8958,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8959,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8960,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8961,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8962,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8963,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8964,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8965,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8966,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 8970,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 9055,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
             }
         ],
         "page_layouts": [
@@ -61830,6 +66805,70 @@
                 "route_pattern": null,
                 "layout_data": null,
                 "tenant_id": "default"
+            },
+            {
+                "id": 8670,
+                "name": "Test Layout",
+                "slug": "test-layout",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            },
+            {
+                "id": 8672,
+                "name": "GraphQL Test",
+                "slug": "gql-test",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            },
+            {
+                "id": 8819,
+                "name": "Test Layout",
+                "slug": "test-layout",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            },
+            {
+                "id": 8821,
+                "name": "GraphQL Test",
+                "slug": "gql-test",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            },
+            {
+                "id": 8968,
+                "name": "Custom Page",
+                "slug": "custom-page",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            },
+            {
+                "id": 8971,
+                "name": "Forum Home",
+                "slug": "home",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            },
+            {
+                "id": 9053,
+                "name": "Custom Page",
+                "slug": "custom-page",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            },
+            {
+                "id": 9056,
+                "name": "Forum Home",
+                "slug": "home",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
             }
         ],
         "layout_revisions": [
@@ -61916,6 +66955,62 @@
                 "version": null,
                 "data_json": null,
                 "author_id": null
+            },
+            {
+                "id": 8671,
+                "layout_id": null,
+                "version": null,
+                "data_json": null,
+                "author_id": null
+            },
+            {
+                "id": 8673,
+                "layout_id": null,
+                "version": null,
+                "data_json": null,
+                "author_id": null
+            },
+            {
+                "id": 8820,
+                "layout_id": null,
+                "version": null,
+                "data_json": null,
+                "author_id": null
+            },
+            {
+                "id": 8822,
+                "layout_id": null,
+                "version": null,
+                "data_json": null,
+                "author_id": null
+            },
+            {
+                "id": 8969,
+                "layout_id": null,
+                "version": null,
+                "data_json": null,
+                "author_id": null
+            },
+            {
+                "id": 8972,
+                "layout_id": null,
+                "version": null,
+                "data_json": null,
+                "author_id": null
+            },
+            {
+                "id": 9054,
+                "layout_id": null,
+                "version": null,
+                "data_json": null,
+                "author_id": null
+            },
+            {
+                "id": 9057,
+                "layout_id": null,
+                "version": null,
+                "data_json": null,
+                "author_id": null
             }
         ],
         "password_resets": [
@@ -61984,6 +67079,12 @@
                 "email": "authuser@example.com",
                 "token": "c565f746ab333adb47f195b15875537e",
                 "created_at": "2026-08-26 16:08:49"
+            },
+            {
+                "id": 9187,
+                "email": "authuser@example.com",
+                "token": "7d9f08c21b72d9030dc7522c5e0f7ab5",
+                "created_at": "2026-08-26 16:09:38"
             }
         ],
         "system_settings": [],
@@ -62004,8 +67105,24 @@
                 "ip_address": null,
                 "user_agent": null,
                 "created_at": null
+            },
+            {
+                "id": 8803,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 8952,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
             }
         ]
     },
-    "lastInsertId": 8517
+    "lastInsertId": 9189
 }

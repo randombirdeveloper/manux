@@ -192,6 +192,80 @@ paths:
       responses:
         '200':
           description: Notification marked read
+  /reports:
+    post:
+      summary: Submit moderation report
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Report submitted successfully
+  /polls/{id}:
+    get:
+      summary: Get poll detail by ID
+      responses:
+        '200':
+          description: Poll detail with options
+  /polls/{id}/vote:
+    post:
+      summary: Vote on poll option
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Vote recorded
+  /tags:
+    get:
+      summary: List tags
+      responses:
+        '200':
+          description: List of tags
+    post:
+      summary: Create tag
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Tag created
+  /badges:
+    get:
+      summary: List badges
+      responses:
+        '200':
+          description: Badges collection
+  /users/{userId}/badges:
+    get:
+      summary: List user badges
+      responses:
+        '200':
+          description: User awarded badges
+  /conversations:
+    get:
+      summary: List user conversations
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Conversations list
+    post:
+      summary: Create new conversation
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Conversation started
+  /builder/components:
+    get:
+      summary: List page builder components catalog
+      responses:
+        '200':
+          description: Builder components catalog
+  /theme/available:
+    get:
+      summary: List available themes
+      responses:
+        '200':
+          description: Themes list
   /graphql:
     post:
       summary: GraphQL API endpoint

@@ -8,7 +8,7 @@ export default defineConfig({
     manifest: true,
     rollupOptions: {
       input: {
-        main: path.resolve(__dirname, 'assets/js/main.js'),
+        main: path.resolve(__dirname, 'assets/js/core/app.js'),
         style: path.resolve(__dirname, 'assets/css/style.css'),
       },
     },
