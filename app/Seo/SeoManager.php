@@ -9,10 +9,10 @@ class SeoManager
     private string $baseUrl;
     private string $siteName;
 
-    public function __construct(string $baseUrl = 'https://forum.local', string $siteName = 'Enterprise Forum')
+    public function __construct(string $baseUrl = 'https://forum.local', ?string $siteName = null)
     {
         $this->baseUrl = rtrim($baseUrl, '/');
-        $this->siteName = $siteName;
+        $this->siteName = $siteName ?? (defined('APP_NAME') ? APP_NAME : 'Manux');
     }
 
     public function renderTags(string $title, string $description, string $path = '/', ?string $imageUrl = null): string

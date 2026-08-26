@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-class ConfigurationFilesTest
+
+use PHPUnit\Framework\TestCase;
+class ConfigurationFilesTest extends TestCase
 {
     public function testConfigFilesReturnValidArrays(): void
     {

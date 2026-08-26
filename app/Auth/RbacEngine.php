@@ -15,18 +15,32 @@ class RbacEngine
     private Translator $translator;
     private array $permissionCache = [];
 
-    // Role inheritance tree: Child role inherits permissions from parent roles
     private array $inheritanceMap = [
-        1 => [2, 3, 4], // SuperAdmin inherits Admin, Moderator, Member
-        2 => [3, 4],    // Admin inherits Moderator, Member
-        3 => [4],       // Moderator inherits Member
-        4 => [],        // Member inherits none
+        1 => [2, 3, 4, 5],
+        2 => [3, 4, 5],
+        3 => [5],
+        4 => [5],
+        5 => [],
+        6 => [],
+        7 => [],
     ];
 
     public function __construct(?EntityManager $em = null, ?Translator $translator = null)
     {
         $this->em = $em ?? new EntityManager();
         $this->translator = $translator ?? new Translator();
+    }
+
+    public function getGuestRoleId(): int
+    {
+        $schemaManager = new \App\Settings\SettingsSchemaManager();
+        return (int)$schemaManager->getSetting('default_guest_role_id', 7);
+    }
+
+    public function guestHasPermission(string $permissionSlug): bool
+    {
+        $guestRoleId = $this->getGuestRoleId();
+        return $this->userHasPermission($guestRoleId, $permissionSlug);
     }
 
     public function getInheritedRoleIds(int $roleId): array

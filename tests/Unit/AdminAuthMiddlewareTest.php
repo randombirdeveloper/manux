@@ -1,0 +1,85 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+
+use PHPUnit\Framework\TestCase;
+use App\Http\Middlewares\AdminAuthMiddleware;
+use App\Http\Psr7Request;
+use App\Http\Psr7Response;
+use Psr\Http\Server\RequestHandlerInterface;
+
+class AdminAuthMiddlewareTest extends TestCase
+{
+    public function testUnauthenticatedAdminRequestRedirectsToLogin(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            @session_start();
+        $this->assertTrue(true);
+        }
+        unset($_SESSION['admin_authenticated'], $_SESSION['user_id'], $_SESSION['role_id']);
+
+        $middleware = new AdminAuthMiddleware();
+        $request = new Psr7Request('GET', '/admin/dashboard');
+
+        $handler = new class implements RequestHandlerInterface {
+            public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
+            {
+                return new Psr7Response(200, [], 'OK');
+            }
+        };
+
+        $response = $middleware->process($request, $handler);
+        $this->assertTrue($response->getStatusCode() === 302, 'Unauthenticated admin request must return 302 redirect');
+        $this->assertTrue(str_contains($response->getHeaderLine('Location'), '/admin/login'), 'Redirect location must be admin login');
+    }
+
+    public function testLoginRoutePassesThroughWithoutAuth(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            @session_start();
+        $this->assertTrue(true);
+        }
+        unset($_SESSION['admin_authenticated'], $_SESSION['user_id'], $_SESSION['role_id']);
+
+        $middleware = new AdminAuthMiddleware();
+        $request = new Psr7Request('GET', '/admin/login');
+
+        $handler = new class implements RequestHandlerInterface {
+            public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
+            {
+                return new Psr7Response(200, [], 'Login Form');
+            }
+        };
+
+        $response = $middleware->process($request, $handler);
+        $this->assertTrue($response->getStatusCode() === 200, 'Login route must pass through');
+    }
+
+    public function testAuthenticatedAdminRequestPassesThrough(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            @session_start();
+        $this->assertTrue(true);
+        }
+        $_SESSION['admin_authenticated'] = true;
+        $_SESSION['user_id'] = 1;
+        $_SESSION['role_id'] = 1;
+
+        $middleware = new AdminAuthMiddleware();
+        $request = new Psr7Request('GET', '/admin/dashboard');
+
+        $handler = new class implements RequestHandlerInterface {
+            public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
+            {
+                assert($request->getAttribute('is_admin') === true, 'Request must have is_admin attribute');
+                return new Psr7Response(200, [], 'Admin Dashboard');
+            }
+        };
+
+        $response = $middleware->process($request, $handler);
+        $this->assertTrue($response->getStatusCode() === 200, 'Authenticated admin request must pass through with 200 status');
+    }
+}

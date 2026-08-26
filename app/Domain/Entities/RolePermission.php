@@ -19,5 +19,7 @@ class RolePermission
 
     #[Column(type: 'integer')]
     public int $permission_id = 0;
+
+    public string $permission = '';
 }
 

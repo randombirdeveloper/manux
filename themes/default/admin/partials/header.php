@@ -7,7 +7,7 @@
         </button>
 
         <!-- Full-Width 100% Search Input Container with AJAX Live Search Dropdown -->
-        <div class="w-full flex-1 flex items-center h-10 relative" id="global-search-container">
+        <div class="w-full flex-1 flex items-center h-10 relative" id="global-search-container" data-search-url="<?= function_exists('route') ? route('admin.search.live') : admin_url('search/live') ?>">
             <div class="relative w-full h-10 flex items-center">
                 <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none z-10">
                     <i class="fa-solid fa-magnifying-glass"></i>
@@ -23,11 +23,51 @@
     </div>
 
     <div class="flex items-center gap-2.5 md:gap-3 flex-shrink-0 h-10">
+        <!-- Language Switcher Dropdown (Flagcdn Icons) -->
+        <div class="relative" id="header-language-container">
+            <button type="button" id="header-language-toggle" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0 cursor-pointer" title="Language / Dil">
+                <img src="https://flagcdn.com/w40/<?= strtolower($_SESSION['locale'] ?? 'tr') === 'en' ? 'us' : (strtolower($_SESSION['locale'] ?? 'tr') === 'de' ? 'de' : 'tr') ?>.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="Flag" />
+            </button>
+            <div id="header-language-dropdown" class="hidden absolute right-0 top-12 w-44 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl p-1.5 space-y-1 backdrop-blur-md transition-all">
+                <a href="?lang=tr" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-white hover:bg-dark-hover transition-colors no-underline">
+                    <img src="https://flagcdn.com/w40/tr.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="TR" />
+                    <span>Türkçe (TR)</span>
+                </a>
+                <a href="?lang=en" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-white hover:bg-dark-hover transition-colors no-underline">
+                    <img src="https://flagcdn.com/w40/us.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="US" />
+                    <span>English (US)</span>
+                </a>
+                <a href="?lang=de" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-white hover:bg-dark-hover transition-colors no-underline">
+                    <img src="https://flagcdn.com/w40/de.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="DE" />
+                    <span>Deutsch (DE)</span>
+                </a>
+            </div>
+        </div>
+
+        <?php
+        $headerNotifications = [];
+        $headerConversations = [];
+        try {
+            $headerEm = function_exists('app') && app()->getContainer()->has(\App\Database\EntityManager::class)
+                ? app(\App\Database\EntityManager::class)
+                : new \App\Database\EntityManager();
+
+            $headerNotifications = $headerEm->findBy(\App\Domain\Entities\NotificationEntity::class, ['user_id' => 1]);
+            $headerConversations = $headerEm->findAll(\App\Domain\Entities\Conversation::class);
+        } catch (\Throwable) {
+            $headerNotifications = [];
+            $headerConversations = [];
+        }
+
+        $headerUnreadNotifCount = count(array_filter($headerNotifications, fn($n) => is_object($n) && property_exists($n, 'read_at') && $n->read_at === null));
+        $headerUnreadMsgCount = count($headerConversations);
+        ?>
+
         <!-- Private Messages Interactive Popover -->
-        <div class="relative" id="header-messages-container">
+        <div class="relative" id="header-messages-container" data-conversations-url="<?= function_exists('url') ? url('/api/v1/conversations') : '/api/v1/conversations' ?>">
             <button type="button" id="header-messages-toggle" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0" title="<?= __('admin.header.messages') ?>">
                 <i class="fa-solid fa-envelope text-base"></i>
-                <span id="header-messages-badge" class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1 shadow-md shadow-brand-600/40">3</span>
+                <span id="header-messages-badge" class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1 shadow-md shadow-brand-600/40 <?= $headerUnreadMsgCount === 0 ? 'hidden' : '' ?>"><?= $headerUnreadMsgCount ?></span>
             </button>
 
             <!-- Messages Popover Panel -->
@@ -36,7 +76,7 @@
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-envelope text-brand-600 text-xs"></i>
                         <h4 class="text-xs font-bold text-white uppercase tracking-wider m-0"><?= __('admin.popover.private_messages') ?></h4>
-                        <span id="header-messages-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30">3 <?= __('admin.popover.unread', ['count' => '']) ?></span>
+                        <span id="header-messages-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30"><?= $headerUnreadMsgCount ?> <?= __('admin.popover.unread', ['count' => '']) ?></span>
                     </div>
                     <button type="button" id="header-messages-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors"><?= __('admin.popover.mark_all_read') ?></button>
                 </div>
@@ -52,10 +92,10 @@
         </div>
 
         <!-- Notifications Interactive Popover -->
-        <div class="relative" id="header-notifications-container">
+        <div class="relative" id="header-notifications-container" data-notifications-url="<?= function_exists('url') ? url('/api/v1/notifications') : '/api/v1/notifications' ?>">
             <button type="button" id="header-notifications-toggle" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0" title="<?= __('admin.header.notifications') ?>">
                 <i class="fa-solid fa-bell text-base"></i>
-                <span id="header-notifications-badge" class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1 shadow-md shadow-brand-600/40">5</span>
+                <span id="header-notifications-badge" class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1 shadow-md shadow-brand-600/40 <?= $headerUnreadNotifCount === 0 ? 'hidden' : '' ?>"><?= $headerUnreadNotifCount ?></span>
             </button>
 
             <!-- Notifications Popover Panel -->
@@ -64,7 +104,7 @@
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-bell text-brand-600 text-xs"></i>
                         <h4 class="text-xs font-bold text-white uppercase tracking-wider m-0"><?= __('admin.popover.notifications') ?></h4>
-                        <span id="header-notifications-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30">5 <?= __('admin.popover.unread', ['count' => '']) ?></span>
+                        <span id="header-notifications-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30"><?= $headerUnreadNotifCount ?> <?= __('admin.popover.unread', ['count' => '']) ?></span>
                     </div>
                     <button type="button" id="header-notifications-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors"><?= __('admin.popover.mark_all_read') ?></button>
                 </div>
@@ -80,13 +120,18 @@
         </div>
 
         <!-- User Profile Dropdown Container -->
+        <?php
+        $currentUsername = htmlspecialchars($_SESSION['user']['username'] ?? $_SESSION['admin_username'] ?? 'Admin User');
+        $currentEmail = htmlspecialchars($_SESSION['user']['email'] ?? 'admin@enterprise.local');
+        $userInitials = mb_strtoupper(mb_substr($currentUsername, 0, 2, 'UTF-8'), 'UTF-8');
+        ?>
         <div class="relative pl-2 border-l border-dark-border h-10 flex items-center" id="header-user-container">
             <button type="button" id="header-user-toggle" class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover transition-all outline-none cursor-pointer h-10 flex-shrink-0">
                 <div class="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center text-[11px] font-bold text-white shadow-md flex-shrink-0">
-                    SA
+                    <?= $userInitials ?>
                 </div>
                 <div class="hidden sm:flex items-center gap-2 text-left">
-                    <span class="text-xs font-semibold text-white truncate max-w-[120px]">Admin User</span>
+                    <span class="text-xs font-semibold text-white truncate max-w-[120px]"><?= $currentUsername ?></span>
                     <i class="fa-solid fa-chevron-down text-[10px] text-dark-muted transition-transform duration-200" id="header-user-chevron"></i>
                 </div>
             </button>
@@ -96,11 +141,11 @@
                 <!-- User Info Header Box -->
                 <div class="p-3.5 border-b border-dark-border bg-black/20 flex items-center gap-3">
                     <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-xs font-bold text-white shadow-md flex-shrink-0">
-                        SA
+                        <?= $userInitials ?>
                     </div>
                     <div class="overflow-hidden">
-                        <h4 class="text-xs font-bold text-white m-0 truncate">Admin User</h4>
-                        <p class="text-[11px] text-dark-muted m-0 truncate">admin@enterprise.local</p>
+                        <h4 class="text-xs font-bold text-white m-0 truncate"><?= $currentUsername ?></h4>
+                        <p class="text-[11px] text-dark-muted m-0 truncate"><?= $currentEmail ?></p>
                         <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30 uppercase"><?= __('admin.modules.roles.super_admin') ?></span>
                     </div>
                 </div>

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Security\AuditLogger;
 use App\Security\CaptchaVerifier;
 use App\Security\HoneypotProtection;
 
-class HoneypotCaptchaAndAuditTest
+class HoneypotCaptchaAndAuditTest extends TestCase
 {
     public function testHoneypotProtection(): void
     {

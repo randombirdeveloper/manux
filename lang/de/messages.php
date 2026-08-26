@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'framework_active' => 'Enterprise Forum Framework Aktiv',
+    'framework_active' => (defined('APP_NAME') ? APP_NAME : 'Manux') . ' Aktiv',
     'welcome' => 'Willkommen bei {app_name}',
     'thread_created' => 'Thema erfolgreich erstellt.',
     'post_created' => 'Beitrag erfolgreich hinzugefügt.',
@@ -31,8 +31,16 @@ return [
     'server_error' => 'Ein interner Serverfehler ist aufgetreten.',
     'not_found' => 'Die angeforderte Seite oder Ressource wurde nicht gefunden.',
     'login' => 'Anmelden',
-    'submit' => 'Absenden',
+    'too_many_requests' => 'Zu viele Anfragen gesendet. Bitte versuchen Sie es später erneut.',
+    'no_messages' => 'Noch keine Nachrichten.',
+    'recently' => 'Kürzlich',
+    'just_now' => 'Gerade eben',
+    'notification_details' => 'Benachrichtigungsdetails',
+    'forum_platform' => 'FORUM-PLATTFORM',
+    'reputation' => 'Reputation:',
     'error' => [
+        'title' => 'Fehler',
+        'too_many_requests' => 'Zu viele Anfragen gesendet. Bitte versuchen Sie es später erneut.',
         'not_found' => 'Ressource nicht gefunden',
         'unauthorized' => 'Unbefugter Zugriff',
         'invalid_email' => 'Ungültige E-Mail-Adresse angegeben: "{email}"',

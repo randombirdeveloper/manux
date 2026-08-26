@@ -9,25 +9,49 @@ use App\Http\Psr7Response;
 use App\I18n\Translator;
 use App\Table\TableBuilder;
 use App\View\TemplateEngine;
+use App\View\ThemeManager;
 
 class AdminThemeController
 {
     private TemplateEngine $view;
     private Translator $translator;
+    private ThemeManager $themeManager;
 
-    public function __construct(?TemplateEngine $view = null, ?Translator $translator = null)
+    public function __construct(?TemplateEngine $view = null, ?Translator $translator = null, ?ThemeManager $themeManager = null)
     {
         $this->view = $view ?? new TemplateEngine();
         $this->translator = $translator ?? new Translator();
+        $this->themeManager = $themeManager ?? new ThemeManager();
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $themes = [
-            ['name' => 'Default Dark / Light', 'author' => 'Forum Team', 'version' => '2.5.0', 'active' => true],
-            ['name' => 'Cyberpunk Red Solid', 'author' => 'Theme Studio', 'version' => '1.0.0', 'active' => false],
-            ['name' => 'Nordic Frost Light', 'author' => 'UI Lab', 'version' => '1.1.2', 'active' => false],
-        ];
+        $rawThemes = $this->themeManager->getAvailableThemes();
+        $themes = [];
+        foreach ($rawThemes as $t) {
+            $themes[] = [
+                'id' => $t['name'] ?? 'Theme',
+                'name' => $t['name'] ?? 'Theme',
+                'author' => $t['author'] ?? 'Forum Team',
+                'version' => $t['version'] ?? '1.0.0',
+                'active' => !empty($t['is_active']),
+            ];
+        }
+
+        if (empty($themes)) {
+            $themes = [
+                ['id' => 'default_theme', 'name' => 'Default Dark / Light', 'author' => 'Forum Team', 'version' => '2.5.0', 'active' => true],
+            ];
+        }
+
+        $activeBadge = htmlspecialchars($this->translator->trans('admin.common.active'));
+        $inactiveBadge = htmlspecialchars($this->translator->trans('admin.common.inactive'));
+        $customizeLabel = htmlspecialchars($this->translator->trans('admin.common.customize'));
+        $activateLabel = htmlspecialchars($this->translator->trans('admin.common.activate'));
+
+        $queryParams = $request->getQueryParams();
+        $perPage = (int)($queryParams['per_page'] ?? 10);
+        $page = (int)($queryParams['page'] ?? 1);
 
         $tableBuilder = TableBuilder::create()
             ->addColumn('name', $this->translator->trans('admin.modules.themes.name'), function($val) {
@@ -42,23 +66,27 @@ class AdminThemeController
             ->addColumn('version', $this->translator->trans('admin.modules.themes.version'), function($val) {
                 return "<span class='font-mono text-xs text-dark-muted bg-dark-bg px-2 py-0.5 rounded border border-dark-border'>v" . htmlspecialchars((string)$val) . "</span>";
             })
-            ->addColumn('active', $this->translator->trans('admin.common.status'), function($val) {
+            ->addColumn('active', $this->translator->trans('admin.common.status'), function($val) use ($activeBadge, $inactiveBadge) {
                 return $val
-                    ? "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 uppercase'>Active</span>"
-                    : "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-500/15 text-slate-400 uppercase'>Inactive</span>";
+                    ? "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 uppercase'>{$activeBadge}</span>"
+                    : "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-500/15 text-slate-400 uppercase'>{$inactiveBadge}</span>";
             }, 'center')
-            ->addColumn('actions', 'Actions', function($val, $row) {
+            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($customizeLabel, $activateLabel) {
                 return "<div class='flex justify-end gap-2'>
-                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>Customize</button>
-                    " . (!$row['active'] ? "<button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition-all'>Activate</button>" : "") . "
+                    <a href='" . route('admin.themes.customize') . "' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all no-underline'>{$customizeLabel}</a>
+                    " . (!$row['active'] ? "<button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition-all'>{$activateLabel}</button>" : "") . "
                 </div>";
-            }, 'right');
+            }, 'right')
+            ->enableBulkActions(route('admin.themes'), [
+                'activate' => ['label' => $this->translator->trans('admin.common.activate'), 'confirm' => false],
+            ], 'id')
+            ->enablePagination($perPage, $page);
 
         foreach ($themes as $theme) {
             $tableBuilder->addRow($theme);
         }
 
-        $html = $this->view->render('admin/themes', [
+        $html = $this->view->render('admin/themes/index', [
             'pageTitle' => $this->translator->trans('admin.modules.themes.title'),
             'activeRoute' => 'themes',
             'tableHtml' => $tableBuilder->render(),

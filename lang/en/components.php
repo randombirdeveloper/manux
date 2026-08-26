@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     'hero' => [
         'name' => 'Hero Banner',
-        'title' => 'Welcome to Enterprise Forum Framework',
+        'title' => 'Welcome to ' . (defined('APP_NAME') ? APP_NAME : 'Manux'),
         'subtitle' => 'Modern, scalable, event-driven community platform',
         'cta_primary' => 'Explore Discussions',
         'cta_secondary' => 'Join Community',
@@ -17,7 +17,7 @@ return [
     ],
     'navbar' => [
         'name' => 'Navigation Bar',
-        'brand' => 'Forum Framework',
+        'brand' => (defined('APP_NAME') ? APP_NAME : 'Manux'),
         'home' => 'Home',
         'threads' => 'Discussions',
         'categories' => 'Categories',
@@ -37,7 +37,7 @@ return [
     ],
     'seo' => [
         'name' => 'SEO Meta Injector',
-        'meta_description' => 'Enterprise Forum Platform',
+        'meta_description' => (defined('APP_NAME') ? APP_NAME : 'Manux') . ' Platform',
     ],
     'form' => [
         'input_label' => 'Input Field',

@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;
 use App\Domain\Entities\User;
 use App\Validation\Validator;
 
-class ValidationRulesExpandedTest
+class ValidationRulesExpandedTest extends TestCase
 {
     private Validator $validator;
     private EntityManager $em;

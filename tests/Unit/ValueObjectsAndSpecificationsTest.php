@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Domain\Specifications\ActiveThreadSpecification;
@@ -14,7 +16,7 @@ use App\Domain\ValueObjects\ReputationPoints;
 use App\Domain\ValueObjects\Slug;
 use InvalidArgumentException;
 
-final class ValueObjectsAndSpecificationsTest
+final class ValueObjectsAndSpecificationsTest extends TestCase
 {
     public function testEmailValueObjectValidAndInvalid(): void
     {

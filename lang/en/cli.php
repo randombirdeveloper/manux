@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Enterprise Forum Framework CLI',
+    'title' => (defined('APP_NAME') ? APP_NAME : 'Manux') . ' CLI',
     'command_executed' => 'Command executed: :command',
     'export_success' => 'Page layout exported successfully to :file',
     'import_success' => 'Page layout imported successfully from :file',
@@ -24,7 +24,7 @@ return [
     'backup_created_success' => 'Successfully created backup archive: :file',
     'unknown_command' => 'Unknown command: :command',
     'command_failed' => 'Command execution failed: :error',
-    'help_palette_title' => 'ENTERPRISE FORUM FRAMEWORK CLI PALETTE',
+    'help_palette_title' => (defined('APP_NAME') ? strtoupper(APP_NAME) : 'MANUX') . ' CLI PALETTE',
     'help_palette_usage' => 'Usage: bin/console <command> [options]',
     'help_registered_commands' => 'Registered Commands:',
     'make_controller_desc' => 'Generate a new Web or API Controller class stub',

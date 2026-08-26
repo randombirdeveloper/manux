@@ -11,6 +11,49 @@ class MemoryPdo
     private array $tables = [];
     private int $lastInsertId = 0;
     private bool $inTransaction = false;
+    private string $storageFile;
+
+    public function __construct(?string $storageFile = null)
+    {
+        if ($storageFile === ':memory:') {
+            $this->storageFile = ':memory:';
+        } else {
+            $this->storageFile = $storageFile ?? __DIR__ . '/../../storage/memory_db.json';
+            $this->loadFromDisk();
+        }
+    }
+
+    private function loadFromDisk(): void
+    {
+        if ($this->storageFile === ':memory:') {
+            return;
+        }
+        if (file_exists($this->storageFile)) {
+            $json = @file_get_contents($this->storageFile);
+            if ($json) {
+                $data = @json_decode($json, true);
+                if (is_array($data)) {
+                    $this->tables = $data['tables'] ?? [];
+                    $this->lastInsertId = (int)($data['lastInsertId'] ?? 0);
+                }
+            }
+        }
+    }
+
+    private function saveToDisk(): void
+    {
+        if ($this->storageFile === ':memory:') {
+            return;
+        }
+        $dir = dirname($this->storageFile);
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+        @file_put_contents($this->storageFile, json_encode([
+            'tables' => $this->tables,
+            'lastInsertId' => $this->lastInsertId,
+        ], JSON_PRETTY_PRINT));
+    }
 
     public function getAttribute(int $attribute): mixed
     {
@@ -26,12 +69,14 @@ class MemoryPdo
             $tableName = $m[1];
             if (!isset($this->tables[$tableName])) {
                 $this->tables[$tableName] = [];
+                $this->saveToDisk();
             }
             return 0;
         }
 
         if (preg_match('/DROP TABLE IF EXISTS ([a-zA-Z0-9_]+)/i', $statement, $m)) {
             unset($this->tables[$m[1]]);
+            $this->saveToDisk();
             return 0;
         }
 
@@ -67,7 +112,7 @@ class MemoryPdo
                     $id = $this->pdo->incrementLastInsertId();
                     $row['id'] = $id;
 
-                    foreach ($this->cols as $idx => $col) {
+                    foreach ($this->cols as $col) {
                         $paramKey = $col;
                         $val = $params[$paramKey] ?? null;
                         $row[$col] = $val;
@@ -79,17 +124,19 @@ class MemoryPdo
             };
         }
 
-        if (preg_match('/SELECT (?:MAX\(batch\)|COUNT\(\*\)|migration|\*|[a-zA-Z0-9_,\s]+) FROM ([a-zA-Z0-9_]+)/i', $statement, $m)) {
-            $tableName = $m[1];
+        if (preg_match('/SELECT\s+(.+?)\s+FROM\s+([a-zA-Z0-9_]+)/i', $statement, $m)) {
+            $selectedColRaw = trim($m[1]);
+            $tableName = $m[2];
+            $selectedCol = preg_match('/^[a-zA-Z0-9_]+$/', $selectedColRaw) ? $selectedColRaw : null;
 
-            return new class($this, $tableName, $statement) extends MemoryPdoStatement {
+            return new class($this, $tableName, $statement, $selectedCol) extends MemoryPdoStatement {
                 private MemoryPdo $pdo;
                 private string $tableName;
                 private string $sql;
 
-                public function __construct(MemoryPdo $pdo, string $tableName, string $sql)
+                public function __construct(MemoryPdo $pdo, string $tableName, string $sql, ?string $selectedCol = null)
                 {
-                    parent::__construct([], 0);
+                    parent::__construct([], 0, $selectedCol);
                     $this->pdo = $pdo;
                     $this->tableName = $tableName;
                     $this->sql = $sql;
@@ -241,11 +288,18 @@ class MemoryPdo
     public function rollBack(): bool { $this->inTransaction = false; return true; }
     public function inTransaction(): bool { return $this->inTransaction; }
     public function lastInsertId(): string { return (string)$this->lastInsertId; }
-    public function incrementLastInsertId(): int { $this->lastInsertId++; return $this->lastInsertId; }
+
+    public function incrementLastInsertId(): int
+    {
+        $this->lastInsertId++;
+        $this->saveToDisk();
+        return $this->lastInsertId;
+    }
 
     public function addRow(string $table, array $row): void
     {
         $this->tables[$table][] = $row;
+        $this->saveToDisk();
     }
 
     public function getRows(string $table): array
@@ -256,5 +310,6 @@ class MemoryPdo
     public function setRows(string $table, array $rows): void
     {
         $this->tables[$table] = $rows;
+        $this->saveToDisk();
     }
 }

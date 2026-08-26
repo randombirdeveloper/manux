@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\MigrationRunner;
 use App\Http\Controllers\Api\V1\ThemeMarketplaceApiController;
@@ -13,7 +15,7 @@ use App\View\Theme\ThemeLicensingEngine;
 use App\View\Theme\ThemeMarketplaceClient;
 use App\View\ThemeCustomizer;
 
-class ThemeMarketplaceAndCompilerTest
+class ThemeMarketplaceAndCompilerTest extends TestCase
 {
     private Connection $connection;
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\View\Components\AlertComponent;
 use App\View\Components\CardComponent;
 use App\View\Components\ComponentRegistry;
@@ -12,7 +14,7 @@ use App\View\Components\Forum\PostComponent;
 use App\View\Components\Forum\ThreadListComponent;
 use App\View\Components\HeroComponent;
 
-class ComponentRegistryTest
+class ComponentRegistryTest extends TestCase
 {
     public function testComponentRegistrationAndRetrieval(): void
     {

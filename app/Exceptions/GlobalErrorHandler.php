@@ -40,6 +40,10 @@ class GlobalErrorHandler
 
     public static function handleException(Throwable $exception): void
     {
+        while (ob_get_level() > 0) {
+            @ob_end_clean();
+        }
+
         self::logException($exception);
         self::renderResponse($exception);
     }
@@ -48,6 +52,9 @@ class GlobalErrorHandler
     {
         $error = error_get_last();
         if ($error !== null && in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
+            while (ob_get_level() > 0) {
+                @ob_end_clean();
+            }
             $exception = new \ErrorException($error['message'], 0, $error['type'], $error['file'], $error['line']);
             self::handleException($exception);
         }
@@ -93,13 +100,23 @@ class GlobalErrorHandler
             return;
         }
 
-        if (headers_sent()) {
-            return;
+        while (ob_get_level() > 0) {
+            @ob_end_clean();
         }
 
         $handler = self::getExceptionHandler();
         $response = $handler->handle($exception);
-        $response->send();
+
+        if (!headers_sent()) {
+            http_response_code($response->getStatusCode());
+            foreach ($response->getHeaders() as $name => $values) {
+                foreach ($values as $val) {
+                    header("{$name}: {$val}", false);
+                }
+            }
+        }
+
+        echo (string)$response->getBody();
         exit;
     }
 

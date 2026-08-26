@@ -34,7 +34,7 @@ class QueueWorkCommand implements CommandInterface
 
         echo "[ INFO ] " . __('cli.processing_queue_channel', ['channel' => $queueName]) . "\n";
         $worker = new Worker($this->queue);
-        $processed = $worker->work($queueName, $maxJobs);
+        $processed = $worker->processNextJob($queueName) ? 1 : 0;
 
         echo "[ OK ] " . __('cli.processed_queue_jobs', ['count' => (string)$processed]) . "\n";
         return 0;

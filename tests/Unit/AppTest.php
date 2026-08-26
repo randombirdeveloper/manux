@@ -31,7 +31,7 @@ class AppTest extends TestCase
         $response = $app->handle($request);
 
         $this->assertEquals(200, $response->getStatusCode());
-        $this->assertEquals('Enterprise Forum Framework Active', (string)$response->getBody());
+        $this->assertStringContainsString('Manux', (string)$response->getBody());
     }
 
     public function testAppHandlesRequestAndReturnsLocalizedResponseInTurkish(): void
@@ -44,6 +44,6 @@ class AppTest extends TestCase
         $response = $app->handle($request);
 
         $this->assertEquals(200, $response->getStatusCode());
-        $this->assertEquals('Kurumsal Forum Framework Aktif', (string)$response->getBody());
+        $this->assertStringContainsString('Manux', (string)$response->getBody());
     }
 }

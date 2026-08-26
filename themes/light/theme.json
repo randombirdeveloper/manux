@@ -1,7 +1,7 @@
 {
-  "name": "Light Clean Theme",
+  "name": "Manux Light Theme",
   "version": "1.0.0",
-  "author": "Forum Framework Team",
+  "author": "Manux Core Team",
   "description": "Bright, clean light theme inheriting from default theme",
   "parent": "default",
   "supports": ["page-builder", "custom-colors"],

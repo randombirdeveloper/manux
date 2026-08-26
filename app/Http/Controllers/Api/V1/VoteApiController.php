@@ -34,7 +34,7 @@ class VoteApiController extends ApiController
     private function processVote(Psr7Request $request, string $type, int $targetId): Psr7Response
     {
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
-        $userId = (int)($body['user_id'] ?? 1);
+        $userId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? $body['user_id'] ?? 1);
         $value = (int)($body['value'] ?? 1);
         $value = $value >= 0 ? 1 : -1;
 

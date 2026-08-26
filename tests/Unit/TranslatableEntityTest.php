@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Core\Container;
 use App\Domain\Entities\Category;
 use App\I18n\Translator;
 
-class TranslatableEntityTest
+class TranslatableEntityTest extends TestCase
 {
     public function testCategoryMultilingualTranslations(): void
     {

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\MigrationRunner;
 use App\View\ThemeCustomizer;
 use App\View\ThemeManager;
 
-class ThemeEngineTest
+class ThemeEngineTest extends TestCase
 {
     private Connection $connection;
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Domain\Entities\Badge;
 use App\Domain\Entities\Conversation;
 use App\Domain\Entities\ConversationMessage;
@@ -12,7 +14,7 @@ use App\Domain\Entities\PollOption;
 use App\Domain\Entities\PostRevision;
 use App\Domain\Entities\Tag;
 
-final class ExtendedEntitiesTest
+final class ExtendedEntitiesTest extends TestCase
 {
     public function testTagEntityInitialization(): void
     {

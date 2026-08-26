@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 define('APP_START_TIME', microtime(true));
+if (!defined('APP_NAME')) {
+    define('APP_NAME', 'Manux');
+}
 
 require_once __DIR__ . '/../vendor/autoload.php';
 

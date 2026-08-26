@@ -2,11 +2,15 @@
 
 declare(strict_types=1);
 
+if (!defined('PHPUNIT_RUNNING')) {
+    define('PHPUNIT_RUNNING', true);
+}
+
 require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/../app/helpers.php';
 
 echo "\n==================================================\n";
-echo "   ENTERPRISE FRAMEWORK TEST RUNNER\n";
+echo "   MANUX TEST RUNNER\n";
 echo "==================================================\n\n";
 
 $testFiles = array_merge(

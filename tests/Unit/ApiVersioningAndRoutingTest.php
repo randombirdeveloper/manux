@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Http\Psr7Request;
 use App\Http\Router;
 
-class ApiVersioningAndRoutingTest
+class ApiVersioningAndRoutingTest extends TestCase
 {
     public function testApiV2VersioningRouteResolution(): void
     {

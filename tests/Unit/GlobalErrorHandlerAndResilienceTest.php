@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\ConnectionRetryHandler;
 use App\Exceptions\GlobalErrorHandler;
 use PDOException;
 
-class GlobalErrorHandlerAndResilienceTest
+class GlobalErrorHandlerAndResilienceTest extends TestCase
 {
     public function testGlobalErrorHandlerRegistration(): void
     {

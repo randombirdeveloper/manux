@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Queue\Jobs\DeliverWebhookJob;
 use App\Queue\Jobs\GenerateSitemapJob;
 use App\Queue\Jobs\IndexThreadInSearchJob;
@@ -11,7 +13,7 @@ use App\Queue\Jobs\ProcessMediaUploadJob;
 use App\Queue\Jobs\SendEmailNotificationJob;
 use App\Storage\LocalDriver;
 
-final class QueueJobsTest
+final class QueueJobsTest extends TestCase
 {
     public function testSendEmailNotificationJobExecution(): void
     {

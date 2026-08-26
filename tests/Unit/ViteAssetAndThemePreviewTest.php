@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\View\ThemeManager;
 
-class ViteAssetAndThemePreviewTest
+class ViteAssetAndThemePreviewTest extends TestCase
 {
     public function testThemePreviewMode(): void
     {

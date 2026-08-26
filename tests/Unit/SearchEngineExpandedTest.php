@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;
@@ -11,7 +13,7 @@ use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Search\SearchManager;
 
-class SearchEngineExpandedTest
+class SearchEngineExpandedTest extends TestCase
 {
     private EntityManager $em;
 

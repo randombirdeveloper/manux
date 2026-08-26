@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\MigrationRunner;
 use App\View\Components\ComponentRegistry;
@@ -11,7 +13,7 @@ use App\View\Components\HeroComponent;
 use App\View\PageBuilder\LayoutManager;
 use App\View\PageBuilder\PageBuilderEngine;
 
-class PageBuilderEngineTest
+class PageBuilderEngineTest extends TestCase
 {
     private Connection $connection;
 

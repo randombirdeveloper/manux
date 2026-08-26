@@ -45,5 +45,7 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 ---
 
 ## 📅 Son Güncelleme
-- **Tarih**: 2026-08-24
-- **Not**: Forum Yönetim Paneli, Özel UI Framework (`ui-framework.css`), `DataTableComponent` iskeleti, `SuperAdminGuard`, yerelleştirilmiş URL rotaları ve 11 modülün tamamı sıfır hardcoded metin/renk ilkesiyle geliştirildi. Tüm testler (%100) başarıyla geçiyor.
+- **Tarih**: 2026-08-26
+- **Not**: Proje genelindeki tüm katmanlar (Security, Middlewares, Validation, CQRS & Outbox, Storage & Queue, Realtime & Search, View Components & DataTable, Controllers) baştan sona taranmış; 7 yeni uç durum ve çift dikiş test süiti eklenerek toplam test sayısı **467** adede yükseltilmiştir (%100 başarı oranı).
+
+

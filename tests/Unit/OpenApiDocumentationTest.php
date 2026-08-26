@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-class OpenApiDocumentationTest
+
+use PHPUnit\Framework\TestCase;
+class OpenApiDocumentationTest extends TestCase
 {
     public function testOpenApiYamlFileExistsAndIsValidYaml(): void
     {

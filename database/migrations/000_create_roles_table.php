@@ -14,6 +14,8 @@ return new class extends Migration {
                 name VARCHAR(100) NOT NULL,
                 slug VARCHAR(100) NOT NULL UNIQUE,
                 description TEXT NULL,
+                is_system TINYINT(1) NOT NULL DEFAULT 0,
+                badge TEXT NULL,
                 created_at VARCHAR(19) NOT NULL,
                 updated_at VARCHAR(19) NOT NULL
             )");
@@ -23,6 +25,8 @@ return new class extends Migration {
                 name VARCHAR(100) NOT NULL,
                 slug VARCHAR(100) NOT NULL UNIQUE,
                 description TEXT NULL,
+                is_system TINYINT(1) NOT NULL DEFAULT 0,
+                badge TEXT NULL,
                 created_at VARCHAR(19) NOT NULL,
                 updated_at VARCHAR(19) NOT NULL
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");

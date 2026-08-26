@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\MigrationRunner;
 
-class MissingMigrationsTest
+class MissingMigrationsTest extends TestCase
 {
     public function testAllMigrationsRunUpAndRollbackCleanly(): void
     {

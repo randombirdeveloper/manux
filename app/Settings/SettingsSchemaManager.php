@@ -15,7 +15,7 @@ class SettingsSchemaManager
         'site_name' => [
             'type' => 'text',
             'label' => 'admin.modules.settings.site_name',
-            'default' => 'Enterprise Forum',
+            'default' => 'Manux',
         ],
         'site_url' => [
             'type' => 'text',
@@ -25,17 +25,17 @@ class SettingsSchemaManager
         'site_description' => [
             'type' => 'textarea',
             'label' => 'admin.modules.settings.site_description',
-            'default' => 'Enterprise Dockerized PHP Forum Framework with Clean Architecture.',
+            'default' => '',
         ],
         'site_keywords' => [
             'type' => 'text',
             'label' => 'admin.modules.settings.site_keywords',
-            'default' => 'forum, php, enterprise, clean-architecture, docker',
+            'default' => '',
         ],
         'site_author' => [
             'type' => 'text',
             'label' => 'admin.modules.settings.site_author',
-            'default' => 'Forum Administrator',
+            'default' => '',
         ],
         'assets_dir' => [
             'type' => 'text',
@@ -47,6 +47,11 @@ class SettingsSchemaManager
             'label' => 'admin.modules.settings.themes_dir',
             'default' => 'themes',
         ],
+        'admin_route_prefix' => [
+            'type' => 'text',
+            'label' => 'admin.modules.settings.admin_route_prefix',
+            'default' => 'admin',
+        ],
         'demo_mode' => [
             'type' => 'boolean',
             'label' => 'admin.modules.settings.demo_mode',
@@ -55,12 +60,12 @@ class SettingsSchemaManager
         'custom_404_title' => [
             'type' => 'text',
             'label' => 'admin.modules.settings.custom_404_title',
-            'default' => '404 - Sayfa Bulunamadı',
+            'default' => 'admin.login.not_found_title',
         ],
         'custom_404_content' => [
             'type' => 'textarea',
             'label' => 'admin.modules.settings.custom_404_content',
-            'default' => 'Aradığınız sayfa mevcut değil veya başka bir adrese taşınmış olabilir.',
+            'default' => 'admin.login.not_found_desc',
         ],
         'custom_404_css' => [
             'type' => 'textarea',
@@ -75,7 +80,7 @@ class SettingsSchemaManager
         'registration_closed_reason' => [
             'type' => 'text',
             'label' => 'admin.modules.settings.registration_reason',
-            'default' => 'User registration is temporarily closed for maintenance.',
+            'default' => 'admin.modules.settings.registration_reason',
         ],
         'maintenance_mode' => [
             'type' => 'boolean',
@@ -85,12 +90,22 @@ class SettingsSchemaManager
         'maintenance_mode_reason' => [
             'type' => 'text',
             'label' => 'admin.modules.settings.maintenance_reason',
-            'default' => 'The forum is currently undergoing scheduled system upgrades.',
+            'default' => 'admin.modules.settings.maintenance_reason',
         ],
         'threads_per_page' => [
             'type' => 'number',
             'label' => 'admin.modules.settings.threads_per_page',
             'default' => 20,
+        ],
+        'default_member_role_id' => [
+            'type' => 'role_select',
+            'label' => 'admin.modules.settings.default_member_role',
+            'default' => 5,
+        ],
+        'default_guest_role_id' => [
+            'type' => 'role_select',
+            'label' => 'admin.modules.settings.default_guest_role',
+            'default' => 7,
         ],
     ];
 
@@ -130,8 +145,14 @@ class SettingsSchemaManager
         }
 
         $metaDefault = self::$schema[$key]['default'] ?? $default;
+        if ($key === 'site_name' && defined('APP_NAME')) {
+            $metaDefault = APP_NAME;
+        }
+
         return Config::get("settings.{$key}", $metaDefault);
     }
+
+    public static ?array $dbCache = null;
 
     public function updateSetting(string $key, mixed $value): void
     {
@@ -139,6 +160,7 @@ class SettingsSchemaManager
             return;
         }
 
+        self::$dbCache = null;
         $stringValue = is_bool($value) ? ($value ? '1' : '0') : (string)$value;
         Config::set("settings.{$key}", $value);
 
@@ -162,6 +184,13 @@ class SettingsSchemaManager
         }
     }
 
+    public function updateSettings(array $data): void
+    {
+        foreach ($data as $key => $val) {
+            $this->updateSetting($key, $val);
+        }
+    }
+
     public function saveSettings(array $data): void
     {
         foreach (self::$schema as $key => $meta) {
@@ -176,26 +205,25 @@ class SettingsSchemaManager
 
     private function loadFromDb(): array
     {
-        static $cached = null;
-        if ($cached !== null) {
-            return $cached;
+        if (self::$dbCache !== null) {
+            return self::$dbCache;
         }
 
-        $cached = [];
+        self::$dbCache = [];
         try {
             $pdo = $this->getPdo();
             if ($pdo !== null) {
                 $stmt = $pdo->query("SELECT key_name, value_text FROM system_settings");
                 if ($stmt !== false) {
                     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                        $cached[$row['key_name']] = $row['value_text'];
+                        self::$dbCache[$row['key_name']] = $row['value_text'];
                     }
                 }
             }
         } catch (Throwable) {
             // Table might not exist in tests or unmigrated state
         }
-        return $cached;
+        return self::$dbCache;
     }
 
     private function getPdo(): ?PDO

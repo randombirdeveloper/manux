@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use PHPUnit\Framework\TestCase;
 use App\Core\Container;
 use App\Core\SingletonTrait;
 
@@ -14,7 +15,7 @@ class SampleSingletonService
     public string $state = 'initial';
 }
 
-class SingletonTest
+class SingletonTest extends TestCase
 {
     public function testSingletonTraitBehavior(): void
     {
@@ -25,13 +26,8 @@ class SingletonTest
 
         $instance2 = SampleSingletonService::getInstance();
 
-        if ($instance2->state !== 'modified') {
-            throw new \Exception('SingletonTrait failed to return identical singleton instance');
-        }
-
-        if ($instance1 !== $instance2) {
-            throw new \Exception('SingletonTrait instances are not reference-identical');
-        }
+        $this->assertEquals('modified', $instance2->state, 'SingletonTrait failed to return identical singleton instance');
+        $this->assertSame($instance1, $instance2, 'SingletonTrait instances are not reference-identical');
     }
 
     public function testContainerSingletonResolution(): void
@@ -44,8 +40,7 @@ class SingletonTest
 
         $obj2 = $container->get(SampleSingletonService::class);
 
-        if ($obj2->state !== 'container_modified' || $obj1 !== $obj2) {
-            throw new \Exception('Container singleton resolution failed');
-        }
+        $this->assertEquals('container_modified', $obj2->state, 'Container singleton resolution failed');
+        $this->assertSame($obj1, $obj2, 'Container singletons are not identical instance');
     }
 }

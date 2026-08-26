@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Auth\OAuth\OAuthProvider;
 use App\Database\Connection;
 use App\Database\EntityManager;
@@ -13,7 +15,7 @@ use App\Domain\Entities\Thread;
 use App\GraphQL\GraphQLController;
 use App\Http\Psr7Request;
 
-class GraphQLAndOAuthTest
+class GraphQLAndOAuthTest extends TestCase
 {
     private EntityManager $em;
 

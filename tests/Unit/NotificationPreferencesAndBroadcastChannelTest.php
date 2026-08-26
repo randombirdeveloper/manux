@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Domain\Entities\User;
 use App\Notifications\BroadcastChannel;
 use App\Notifications\Notification;
@@ -48,7 +50,7 @@ class DummyNotification extends Notification
     }
 }
 
-class NotificationPreferencesAndBroadcastChannelTest
+class NotificationPreferencesAndBroadcastChannelTest extends TestCase
 {
     public function testNotificationPreferenceDefaultsAndMutation(): void
     {

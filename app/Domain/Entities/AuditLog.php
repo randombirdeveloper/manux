@@ -35,6 +35,8 @@ class AuditLog
     #[Column(type: 'string')]
     public string $created_at = '';
 
+    public mixed $details = null;
+
     public function __construct()
     {
         $this->created_at = date('Y-m-d H:i:s');

@@ -39,7 +39,7 @@ class AuthApiController extends ApiController
 
         $existing = $this->em->findOneBy(User::class, ['email' => $email]);
         if ($existing) {
-            return $this->jsonError($this->translator->trans('messages.email_taken', [], 'en'), 400);
+            return $this->jsonError($this->translator->trans('messages.email_taken'), 400);
         }
 
         $user = new User();

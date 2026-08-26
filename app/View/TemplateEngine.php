@@ -23,7 +23,7 @@ class TemplateEngine
         if (file_exists($viewPath)) {
             require $viewPath;
         } else {
-            echo "<div class='error'>" . __('error.not_found') . "</div>";
+            echo "<div class='error'>" . __('errors.not_found') . "</div>";
         }
         $content = ob_get_clean();
 

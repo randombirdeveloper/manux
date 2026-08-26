@@ -43,7 +43,7 @@ class PostApiController extends ApiController
     {
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $content = trim($body['content'] ?? '');
-        $userId = (int)($request->getAttribute('user_id') ?? $body['user_id'] ?? 1);
+        $userId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? $body['user_id'] ?? 1);
 
         if (!$content) {
             return $this->jsonError($this->translator->trans('validation.required', ['field' => 'content']), 422);
@@ -70,13 +70,12 @@ class PostApiController extends ApiController
 
     public function update(Psr7Request $request, int $id): Psr7Response
     {
-
         $post = $this->em->find(Post::class, $id);
         if (!$post) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
         }
 
-        $currentUserId = (int)($request->getAttribute('user_id') ?? 1);
+        $currentUserId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? 1);
         $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
 
         if ($post->user_id !== $currentUserId && !$isAdmin) {
@@ -95,13 +94,12 @@ class PostApiController extends ApiController
 
     public function delete(Psr7Request $request, int $id): Psr7Response
     {
-
         $post = $this->em->find(Post::class, $id);
         if (!$post) {
             return $this->jsonError($this->translator->trans('error.not_found'), 404);
         }
 
-        $currentUserId = (int)($request->getAttribute('user_id') ?? 1);
+        $currentUserId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? 1);
         $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
 
         if ($post->user_id !== $currentUserId && !$isAdmin) {

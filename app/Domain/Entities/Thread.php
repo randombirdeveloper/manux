@@ -29,6 +29,8 @@ class Thread
     #[Column(type: 'string')]
     public string $slug = '';
 
+    public string $content = '';
+
     #[Column(type: 'boolean')]
     public bool $is_locked = false;
 

@@ -127,7 +127,19 @@ class MigrationRunner
     private function getExecutedMigrations(object $pdo): array
     {
         $stmt = $pdo->query("SELECT migration FROM migrations");
-        return $stmt ? $stmt->fetchAll(PDO::FETCH_COLUMN) : [];
+        if (!$stmt) {
+            return [];
+        }
+        $rows = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        $result = [];
+        foreach ($rows as $row) {
+            if (is_array($row)) {
+                $result[] = (string)($row['migration'] ?? array_values($row)[0] ?? '');
+            } elseif (is_string($row)) {
+                $result[] = $row;
+            }
+        }
+        return array_values(array_filter($result));
     }
 
     private function getNextBatchNumber(object $pdo): int

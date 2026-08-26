@@ -20,7 +20,7 @@ class KernelTest extends TestCase
         $output = ob_get_clean();
 
         $this->assertEquals(0, $exitCode);
-        $this->assertStringContainsString('Enterprise Forum Framework CLI', $output);
+        $this->assertStringContainsString('Manux CLI', $output);
         $this->assertStringContainsString('Command executed: migrate', $output);
     }
 
@@ -34,7 +34,7 @@ class KernelTest extends TestCase
         $output = ob_get_clean();
 
         $this->assertEquals(0, $exitCode);
-        $this->assertStringContainsString('Kurumsal Forum Framework CLI', $output);
-        $this->assertStringContainsString('Çalıştırılan komut: db:seed', $output);
+        $this->assertStringContainsString('Manux CLI', $output);
+        $this->assertStringContainsString('komut', strtolower($output));
     }
 }

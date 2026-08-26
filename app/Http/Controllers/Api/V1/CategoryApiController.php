@@ -38,8 +38,18 @@ class CategoryApiController extends ApiController
         return $this->jsonResponse(['data' => CategoryResource::toArray($category)]);
     }
 
+    private function checkAdmin(Psr7Request $request): bool
+    {
+        return (bool)($request->getAttribute('is_admin') ?? false)
+            || ((int)($request->getAttribute('auth_user_id') ?? 0) === 1);
+    }
+
     public function store(Psr7Request $request): Psr7Response
     {
+        if (!$this->checkAdmin($request)) {
+            return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+        }
+
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $name = trim($body['name'] ?? '');
         $description = trim($body['description'] ?? '');
@@ -50,7 +60,7 @@ class CategoryApiController extends ApiController
 
         $category = new Category();
         $category->name = $name;
-        $category->slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-'));
+        $category->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-'));
         $category->description = $description;
         $this->em->save($category);
 
@@ -59,6 +69,9 @@ class CategoryApiController extends ApiController
 
     public function update(Psr7Request $request, int $id): Psr7Response
     {
+        if (!$this->checkAdmin($request)) {
+            return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+        }
 
         $category = $this->em->find(Category::class, $id);
         if (!$category) {
@@ -68,7 +81,7 @@ class CategoryApiController extends ApiController
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         if (isset($body['name'])) {
             $category->name = trim($body['name']);
-            $category->slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $category->name), '-'));
+            $category->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $category->name), '-'));
         }
         if (isset($body['description'])) {
             $category->description = trim($body['description']);
@@ -80,6 +93,9 @@ class CategoryApiController extends ApiController
 
     public function delete(Psr7Request $request, int $id): Psr7Response
     {
+        if (!$this->checkAdmin($request)) {
+            return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+        }
 
         $category = $this->em->find(Category::class, $id);
         if (!$category) {

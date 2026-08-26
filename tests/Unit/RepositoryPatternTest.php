@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\EntityManager;
 use App\Database\MemoryPdo;
 use App\Domain\Entities\Category;
@@ -15,7 +17,7 @@ use App\Infrastructure\Persistence\EntityManagerPostRepository;
 use App\Infrastructure\Persistence\EntityManagerThreadRepository;
 use App\Infrastructure\Persistence\EntityManagerUserRepository;
 
-class RepositoryPatternTest
+class RepositoryPatternTest extends TestCase
 {
     private EntityManager $em;
 

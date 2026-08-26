@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\I18n\Translator;
 
-class I18nMultilingualExpandedTest
+class I18nMultilingualExpandedTest extends TestCase
 {
     private Translator $translator;
 

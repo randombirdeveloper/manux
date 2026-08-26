@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\SchemaGenerator;
 use App\Domain\Entities\User;
 
-class SchemaGeneratorTest
+class SchemaGeneratorTest extends TestCase
 {
     public function testGenerateSqlFromUserEntity(): void
     {

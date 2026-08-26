@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Domain\Entities\User;
 use App\Realtime\BroadcastManager;
 use App\Realtime\ChannelAuthorizer;
 use App\Realtime\PresenceTracker;
 
-class RealtimeChannelAndPresenceTest
+class RealtimeChannelAndPresenceTest extends TestCase
 {
     public function testChannelAuthorizer(): void
     {

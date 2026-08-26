@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Resilience\Redlock;
 
-final class ResilienceRedlockTest
+final class ResilienceRedlockTest extends TestCase
 {
     public function testRedlockAcquiresAndReleasesLock(): void
     {

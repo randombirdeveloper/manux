@@ -114,37 +114,57 @@ if (!function_exists('theme_asset')) {
     }
 }
 
+if (!function_exists('admin_prefix')) {
+    function admin_prefix(): string
+    {
+        static $settingsManager = null;
+        if ($settingsManager === null) {
+            $settingsManager = new \App\Settings\SettingsSchemaManager();
+        }
+        $prefix = (string)$settingsManager->getSetting('admin_route_prefix', 'admin');
+        $prefix = trim($prefix, '/');
+        return $prefix !== '' ? $prefix : 'admin';
+    }
+}
+
+if (!function_exists('admin_url')) {
+    function admin_url(string $path = ''): string
+    {
+        $prefix = admin_prefix();
+        $path = ltrim($path, '/');
+        $fullPath = $path !== '' ? "{$prefix}/{$path}" : $prefix;
+        return site_url($fullPath);
+    }
+}
+
 if (!function_exists('route')) {
     function route(string $name, array $params = [], ?string $locale = null): string
     {
-        static $flatRegistry = null;
-        if ($flatRegistry === null) {
-            $tree = require __DIR__ . '/../routes/route_registry.php';
-            $flatRegistry = [];
+        $tree = require __DIR__ . '/../routes/route_registry.php';
+        $flatRegistry = [];
 
-            if (isset($tree['public'])) {
-                foreach ($tree['public'] as $key => $def) {
+        if (isset($tree['public'])) {
+            foreach ($tree['public'] as $key => $def) {
+                $flatRegistry[$key] = $def;
+            }
+        }
+
+        if (isset($tree['admin'])) {
+            $adminPrefixHref = $tree['admin']['prefix_href'] ?? '';
+            $adminPrefixSlug = '/' . admin_prefix();
+            if (isset($tree['admin']['children'])) {
+                foreach ($tree['admin']['children'] as $key => $def) {
+                    $def['prefix_href'] = $adminPrefixHref;
+                    $def['prefix_slug'] = $adminPrefixSlug;
                     $flatRegistry[$key] = $def;
                 }
             }
+        }
 
-            if (isset($tree['admin'])) {
-                $adminPrefixHref = $tree['admin']['prefix_href'] ?? '';
-                $adminPrefixSlug = $tree['admin']['prefix_slug'] ?? '/admin';
-                if (isset($tree['admin']['children'])) {
-                    foreach ($tree['admin']['children'] as $key => $def) {
-                        $def['prefix_href'] = $adminPrefixHref;
-                        $def['prefix_slug'] = $adminPrefixSlug;
-                        $flatRegistry[$key] = $def;
-                    }
-                }
-            }
-
-            // Fallback for direct top-level keys
-            foreach ($tree as $key => $def) {
-                if (!isset($flatRegistry[$key]) && is_array($def) && isset($def['slug'])) {
-                    $flatRegistry[$key] = $def;
-                }
+        // Fallback for direct top-level keys
+        foreach ($tree as $key => $def) {
+            if (!isset($flatRegistry[$key]) && is_array($def) && isset($def['slug'])) {
+                $flatRegistry[$key] = $def;
             }
         }
 
@@ -159,12 +179,12 @@ if (!function_exists('route')) {
         $fallbackChildSlug = $routeDef['slug'] ?? '';
 
         $prefix = $prefixHref !== '' ? __($prefixHref, [], $locale) : '';
-        if ($prefix === $prefixHref) {
+        if ($prefix === $prefixHref || str_starts_with($prefix, 'routes.')) {
             $prefix = $fallbackPrefixSlug;
         }
 
         $child = $childHref !== '' ? __($childHref, [], $locale) : '';
-        if ($child === $childHref) {
+        if ($child === $childHref || str_starts_with($child, 'routes.')) {
             $child = $fallbackChildSlug;
         }
 
@@ -180,3 +200,67 @@ if (!function_exists('route')) {
         return site_url($pathTemplate);
     }
 }
+
+if (!function_exists('render_stat_card')) {
+    /**
+     * Reusable Helper Function for Admin Dashboard Stat Cards
+     *
+     * @param string $title Metric title label
+     * @param string|int $value Main metric value/number
+     * @param string $icon FontAwesome icon class
+     * @param string $trend Growth rate or status description (+/- pct or message)
+     * @param string $trendType 'up' | 'down' | 'warning' | 'neutral' | 'danger'
+     * @param string $valueColorClass CSS class for the main metric number
+     * @return string Rendered HTML card string
+     */
+    function render_stat_card(
+        string $title,
+        string|int $value,
+        string $icon,
+        string $trend,
+        string $trendType = 'up',
+        string $valueColorClass = 'text-white'
+    ): string {
+        $trendIcon = match ($trendType) {
+            'down' => 'fa-arrow-trend-down',
+            'warning' => 'fa-triangle-exclamation',
+            'neutral' => 'fa-circle-info',
+            'danger' => 'fa-circle-xmark',
+            default => 'fa-arrow-trend-up',
+        };
+
+        $trendColor = match ($trendType) {
+            'down', 'danger' => 'text-rose-400',
+            'warning' => 'text-amber-400',
+            'neutral' => 'text-slate-400',
+            default => 'text-emerald-400',
+        };
+
+        return "<div class='bg-dark-surface border border-dark-border rounded-xl p-5 flex items-center justify-between hover:border-brand-600/60 transition-all shadow-md'>
+            <div>
+                <p class='text-[11px] font-bold uppercase tracking-wider text-dark-muted m-0'>" . htmlspecialchars($title) . "</p>
+                <h2 class='text-3xl font-bold {$valueColorClass} m-0 mt-1'>" . htmlspecialchars((string)$value) . "</h2>
+                <p class='text-xs {$trendColor} font-medium m-0 mt-2 flex items-center gap-1'>
+                    <i class='fa-solid {$trendIcon}'></i> " . htmlspecialchars($trend) . "
+                </p>
+            </div>
+            <div class='w-12 h-12 rounded-xl bg-brand-600/15 text-brand-600 text-xl flex items-center justify-center'>
+                <i class='{$icon}'></i>
+            </div>
+        </div>";
+    }
+}
+
+if (!function_exists('renderStatCard')) {
+    function renderStatCard(
+        string $title,
+        string|int $value,
+        string $icon,
+        string $trend,
+        string $trendType = 'up',
+        string $valueColorClass = 'text-white'
+    ): string {
+        return render_stat_card($title, $value, $icon, $trend, $trendType, $valueColorClass);
+    }
+}
+

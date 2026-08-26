@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Auth\RbacEngine;
 use App\Http\Controllers\Admin\AdminRoleController;
 use App\Http\Psr7Request;
 
-class GranularPermissionsTest
+class GranularPermissionsTest extends TestCase
 {
     public function testRbacEngineGrantsSuperAdminAllPermissions(): void
     {

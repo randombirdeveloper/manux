@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Http\Psr7Request;
 use App\Http\Router;
 
-class ArrayMultilingualRouteTest
+class ArrayMultilingualRouteTest extends TestCase
 {
     public function testRouteRegistryStructureAndTypes(): void
     {

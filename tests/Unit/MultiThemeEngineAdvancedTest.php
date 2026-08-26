@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\MigrationRunner;
 use App\Http\Controllers\Api\V1\ThemeEngineApiController;
@@ -16,7 +18,7 @@ use App\View\Theme\ThemePresetManager;
 use App\View\ThemeCustomizer;
 use App\View\ThemeManager;
 
-class MultiThemeEngineAdvancedTest
+class MultiThemeEngineAdvancedTest extends TestCase
 {
     private Connection $connection;
 

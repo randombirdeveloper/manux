@@ -1,10 +1,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="<?= htmlspecialchars($siteDesc ?? 'Enterprise Forum Admin') ?>">
-<meta name="keywords" content="<?= htmlspecialchars($siteKeywords ?? 'forum, php, enterprise') ?>">
-<meta name="author" content="<?= htmlspecialchars($siteAuthor ?? 'Forum Admin') ?>">
+<meta name="description" content="<?= htmlspecialchars($siteDesc ?? '') ?>">
+<meta name="keywords" content="<?= htmlspecialchars($siteKeywords ?? '') ?>">
+<meta name="author" content="<?= htmlspecialchars($siteAuthor ?? '') ?>">
 <meta name="csrf-token" content="<?= \App\Http\Middlewares\CsrfMiddleware::getToken() ?>">
-<title><?= htmlspecialchars(($pageTitle ?? __('admin.title')) . ' | ' . ($siteName ?? 'Enterprise Forum')) ?></title>
+<title><?= htmlspecialchars(($pageTitle ?? __('admin.title')) . ' | ' . ($siteName ?? __('admin.common.default_site_name'))) ?></title>
 
 <!-- Inline Early Theme Resolver (Prevents Flash of Unstyled Content / Dark Flash on Reload) -->
 <script>
@@ -48,6 +48,26 @@
         root.style.setProperty('--brand-border', pal.border);
         root.style.setProperty('--brand-shadow', pal.shadow);
         root.style.setProperty('--brand-ring', pal.ring);
+
+        window.applyNavMode = function(targetMode) {
+            var mybbNav = document.getElementById('mybb-nav-wrapper');
+            var sidebarNav = document.getElementById('sidebar-nav-wrapper');
+            var sidebarHeader = document.getElementById('sidebar-header-wrapper');
+            if (targetMode === 'header') {
+                if (mybbNav) mybbNav.classList.remove('hidden');
+                if (sidebarNav) sidebarNav.classList.add('hidden');
+                if (sidebarHeader) sidebarHeader.classList.add('hidden');
+            } else {
+                if (mybbNav) mybbNav.classList.add('hidden');
+                if (sidebarNav) sidebarNav.classList.remove('hidden');
+                if (sidebarHeader) sidebarHeader.classList.remove('hidden');
+            }
+        };
+
+        var navMode = localStorage.getItem('admin_nav_mode') || 'sidebar';
+        document.addEventListener('DOMContentLoaded', function() {
+            window.applyNavMode(navMode);
+        });
     } catch(e) {}
 })();
 </script>
@@ -59,6 +79,10 @@
 
 <!-- FontAwesome 6 Icons -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+<!-- SweetAlert2 CDN -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <!-- External Admin Custom CSS -->
 <link rel="stylesheet" href="<?= url('/assets/css/admin.css') ?>">
@@ -86,11 +110,11 @@
             900: '#881337',
           },
           dark: {
-            bg: '#090a0f',
-            surface: '#12141d',
-            elevated: '#1a1d29',
-            border: '#232738',
-            hover: '#1e2130',
+            bg: '#040507',
+            surface: '#0a0b0e',
+            elevated: '#0f1116',
+            border: '#181a22',
+            hover: '#13151c',
             text: '#f8fafc',
             muted: '#94a3b8',
           }

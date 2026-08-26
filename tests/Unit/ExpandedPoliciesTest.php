@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Auth\Gate;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\User;
 
-class ExpandedPoliciesTest
+class ExpandedPoliciesTest extends TestCase
 {
     public function testPostPolicyRules(): void
     {

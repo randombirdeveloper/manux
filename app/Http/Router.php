@@ -133,18 +133,31 @@ class Router implements RequestHandlerInterface
             }
         }
 
-        $settingsMgr = new \App\Settings\SettingsSchemaManager();
-        $customTitle = (string)$settingsMgr->getSetting('custom_404_title', '404 - Sayfa Bulunamadı');
-        $customContent = (string)$settingsMgr->getSetting('custom_404_content', 'Aradığınız sayfa mevcut değil veya başka bir adrese taşınmış olabilir.');
-        $customCss = (string)$settingsMgr->getSetting('custom_404_css', '');
-
         $view = new \App\View\TemplateEngine();
-        $innerHtml = "<style>{$customCss}</style><div class='card text-center p-8 my-8'><h1 class='text-4xl text-primary mb-4'>" . htmlspecialchars($customTitle) . "</h1><p class='text-lg text-muted mb-6'>" . nl2br(htmlspecialchars($customContent)) . "</p><a href='" . url('/') . "' class='btn btn--primary'>Ana Sayfaya Dön</a></div>";
-        
+        $adminBasePath = '/' . (function_exists('admin_prefix') ? admin_prefix() : 'admin');
+        $isAdminRequest = str_starts_with($uri, $adminBasePath) || str_contains($uri, $adminBasePath);
+
         try {
-            $pageHtml = $view->renderLayout('layouts/main', ['content' => $innerHtml, 'title' => $customTitle]);
+            if ($isAdminRequest) {
+                $pageHtml = $view->render('admin/errors/404', [
+                    'pageTitle' => __('admin.login.not_found_title'),
+                ], null);
+            } else {
+                $pageHtml = $view->render('errors/404', [
+                    'pageTitle' => __('messages.not_found_404'),
+                ], null);
+            }
         } catch (\Throwable) {
-            $pageHtml = $innerHtml;
+            $settingsMgr = new \App\Settings\SettingsSchemaManager();
+            $customTitle = (string)$settingsMgr->getSetting('custom_404_title', '404 - Sayfa Bulunamadı');
+            $customContent = (string)$settingsMgr->getSetting('custom_404_content', 'Aradığınız sayfa mevcut değil veya başka bir adrese taşınmış olabilir.');
+            $customCss = (string)$settingsMgr->getSetting('custom_404_css', '');
+            $innerHtml = "<style>{$customCss}</style><div class='card text-center p-8 my-8'><h1 class='text-4xl text-primary mb-4'>" . htmlspecialchars($customTitle) . "</h1><p class='text-lg text-muted mb-6'>" . nl2br(htmlspecialchars($customContent)) . "</p><a href='" . url('/') . "' class='btn btn--primary'>Ana Sayfaya Dön</a></div>";
+            try {
+                $pageHtml = $view->renderLayout('layouts/main', ['content' => $innerHtml, 'title' => $customTitle]);
+            } catch (\Throwable) {
+                $pageHtml = $innerHtml;
+            }
         }
 
         $response = new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8']);

@@ -35,8 +35,20 @@ class Psr7Request implements ServerRequestInterface
 
     public static function fromGlobals(): self
     {
-        $instance = new self();
-        $instance->method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        $uri = $_SERVER['REQUEST_URI'] ?? '/';
+        $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+        $headers = [];
+        if (function_exists('getallheaders')) {
+            $headers = getallheaders() ?: [];
+        } else {
+            foreach ($_SERVER as $key => $value) {
+                if (str_starts_with($key, 'HTTP_')) {
+                    $name = str_replace(' ', '-', ucwords(strtolower(str_replace('_', ' ', substr($key, 5)))));
+                    $headers[$name] = $value;
+                }
+            }
+        }
+        $instance = new self($method, $uri, $headers);
         $instance->queryParams = $_GET;
         $instance->parsedBody = $_POST;
         $instance->serverParams = $_SERVER;

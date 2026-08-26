@@ -35,7 +35,7 @@ class Category
     public ?int $parent_id = null;
 
     #[Column(type: 'string', nullable: true)]
-    public ?string $icon = '📁';
+    public ?string $icon = 'fa-folder';
 
     #[Column(type: 'string')]
     public string $icon_type = 'emoji';

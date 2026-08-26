@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Projections;
 
-use App\Cache\CacheInterface;
+use Psr\SimpleCache\CacheInterface;
 use App\Database\EntityManager;
 use App\Domain\Entities\Thread;
 use App\Events\PostCreatedEvent;
@@ -25,7 +25,7 @@ class ThreadProjectionHandler
     {
 
         if (method_exists($this->cache, 'flushTags')) {
-            $this->cache->flushTags(['threads', 'category_' . $event->thread->category_id]);
+            $this->cache->flushTags(['threads', 'category_' . ($event->category_id ?? 0)]);
         }
     }
 

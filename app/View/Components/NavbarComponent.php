@@ -49,10 +49,10 @@ class NavbarComponent extends AbstractComponent
         $loginText = __('components.navbar.login');
         $registerText = __('components.navbar.register');
 
-        $urlHome = url('/');
-        $urlThreads = url('/threads');
-        $urlLogin = url('/login');
-        $urlRegister = url('/register');
+        $urlHome = function_exists('route') ? route('forum.index') : site_url('/');
+        $urlThreads = function_exists('route') ? route('topics') : site_url('/threads');
+        $urlLogin = function_exists('route') ? route('login') : site_url('/login');
+        $urlRegister = function_exists('route') ? route('register') : site_url('/register');
 
         return "<nav class='navbar flex justify--between items--center p-4 mb-6 card--glass'>
             <a href='{$homeUrl}' class='text-xl text-primary text-bold'>{$brand}</a>

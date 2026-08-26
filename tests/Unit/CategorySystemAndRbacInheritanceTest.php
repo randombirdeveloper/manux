@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Auth\RbacEngine;
 use App\Domain\Entities\Category;
 use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Psr7Request;
 use App\View\Components\Forum\CategoryListComponent;
 
-class CategorySystemAndRbacInheritanceTest
+class CategorySystemAndRbacInheritanceTest extends TestCase
 {
     public function testCategoryEntityStructureAndFields(): void
     {

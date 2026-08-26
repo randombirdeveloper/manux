@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Exceptions\ExceptionHandler;
 use App\Http\Middlewares\RequestLoggerMiddleware;
 use App\Http\Psr7Request;
@@ -12,7 +14,7 @@ use App\I18n\Translator;
 use App\Logging\Logger;
 use Exception;
 
-class ErrorHandlerAndRequestLoggerTest
+class ErrorHandlerAndRequestLoggerTest extends TestCase
 {
     public function testRequestLoggerMiddlewareAppendsCorrelationHeader(): void
     {

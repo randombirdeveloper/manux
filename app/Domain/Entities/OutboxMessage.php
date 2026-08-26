@@ -17,6 +17,8 @@ class OutboxMessage
     #[Column(type: 'string')]
     public string $event_name = '';
 
+    public string $event_type = '';
+
     #[Column(type: 'string')]
     public string $payload = '';
 

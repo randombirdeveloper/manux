@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     'hero' => [
         'name' => 'Ana Karşılama Afişi',
-        'title' => 'Kurumsal Forum Platformuna Hoş Geldiniz',
+        'title' => (defined('APP_NAME') ? APP_NAME : 'Manux') . ' Platformuna Hoş Geldiniz',
         'subtitle' => 'Modern, ölçeklenebilir ve olay odaklı topluluk platformu',
         'cta_primary' => 'Tartışmaları İncele',
         'cta_secondary' => 'Topluluğa Katıl',
@@ -17,7 +17,7 @@ return [
     ],
     'navbar' => [
         'name' => 'Navigasyon Çubuğu',
-        'brand' => 'Forum Platformu',
+        'brand' => (defined('APP_NAME') ? APP_NAME : 'Manux'),
         'home' => 'Ana Sayfa',
         'threads' => 'Tartışmalar',
         'categories' => 'Kategoriler',
@@ -37,7 +37,7 @@ return [
     ],
     'seo' => [
         'name' => 'SEO Meta Enjektörü',
-        'meta_description' => 'Kurumsal Forum Platformu',
+        'meta_description' => (defined('APP_NAME') ? APP_NAME : 'Manux') . ' Platformu',
     ],
     'form' => [
         'input_label' => 'Girdi Alanı',

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Core\Container;
 use App\Core\App;
 use App\Http\Pipeline;
@@ -14,7 +16,7 @@ use App\Http\Middlewares\RequestIdMiddleware;
 use App\Http\Middlewares\SecurityHeadersMiddleware;
 use App\Http\Middlewares\CorsMiddleware;
 
-class FullHttpLifecycleTest
+class FullHttpLifecycleTest extends TestCase
 {
     public function testFullRequestProcessingThroughPipelineAndRouter(): void
     {

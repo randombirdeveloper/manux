@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Console\Kernel;
 use App\Core\Container;
 use App\Http\Controllers\Api\V1\ApiController;
@@ -27,7 +29,7 @@ class DummyApiController extends ApiController
     }
 }
 
-class LocalizedApiAndCliTest
+class LocalizedApiAndCliTest extends TestCase
 {
     public function testLocalizedApiResponseHeadersAndMessage(): void
     {

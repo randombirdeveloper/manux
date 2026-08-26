@@ -14,7 +14,6 @@ use Database\Seeders\DatabaseSeeder;
 
 $container = new Container();
 
-// Register ServiceProviders
 $providers = require __DIR__ . '/../config/providers.php';
 foreach ($providers as $providerClass) {
     if (class_exists($providerClass)) {
@@ -26,20 +25,27 @@ foreach ($providers as $providerClass) {
 
 $command = $argv[1] ?? 'help';
 
-// Framework built-in direct migration/seed shortcuts
 switch ($command) {
     case 'db:migrate':
         $connection = $container->has(Connection::class) ? $container->get(Connection::class) : new Connection();
         $runner = new MigrationRunner($connection);
         $executed = $runner->runUp();
-        echo "[ OK ] Applied " . count($executed) . " migrations successfully.\n";
+        if (count($executed) > 0) {
+            echo "[ OK ] Applied " . count($executed) . " migrations successfully.\n";
+        } else {
+            echo "[ OK ] Nothing to migrate. Database is up to date.\n";
+        }
         exit(0);
 
     case 'db:rollback':
         $connection = $container->has(Connection::class) ? $container->get(Connection::class) : new Connection();
         $runner = new MigrationRunner($connection);
-        $rolledBack = $runner->runDown();
-        echo "[ OK ] Rolled back " . count($rolledBack) . " migrations successfully.\n";
+        $rolledBack = $runner->rollback();
+        if (count($rolledBack) > 0) {
+            echo "[ OK ] Rolled back " . count($rolledBack) . " migrations successfully.\n";
+        } else {
+            echo "[ OK ] Nothing to rollback.\n";
+        }
         exit(0);
 
     case 'db:seed':

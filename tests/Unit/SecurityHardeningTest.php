@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\EntityManager;
 use App\Http\Controllers\Api\V1\ConversationApiController;
 use App\Http\Controllers\Api\V1\PostApiController;
@@ -21,7 +23,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
-class SecurityHardeningTest
+class SecurityHardeningTest extends TestCase
 {
     public function testPathSanitizerStripsTraversalSequences(): void
     {

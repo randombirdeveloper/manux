@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Domain\Entities\User;
 use App\Gamification\ReputationEngine;
 use App\Moderation\MentionParser;
 
-final class ModerationAndGamificationTest
+final class ModerationAndGamificationTest extends TestCase
 {
     public function testMentionParserExtractsAndRendersLinks(): void
     {

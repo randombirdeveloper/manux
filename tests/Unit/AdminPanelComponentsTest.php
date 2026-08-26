@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Form\FormBuilder;
 use App\Http\Controllers\Admin\AdminRoleController;
 use App\Http\Psr7Request;
 use App\Table\TableBuilder;
 use App\View\ThemeManager;
 
-class AdminPanelComponentsTest
+class AdminPanelComponentsTest extends TestCase
 {
     public function testTableBuilderSortableColumnsHeader(): void
     {

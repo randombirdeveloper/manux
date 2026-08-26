@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Kurumsal Forum Framework CLI',
+    'title' => (defined('APP_NAME') ? APP_NAME : 'Manux') . ' CLI',
     'command_executed' => 'Çalıştırılan komut: :command',
     'export_success' => 'Sayfa düzeni başarıyla dışa aktarıldı: :file',
     'import_success' => 'Sayfa düzeni başarıyla içe aktarıldı: :file',
@@ -24,7 +24,7 @@ return [
     'backup_created_success' => 'Yedekleme arşivi başarıyla oluşturuldu: :file',
     'unknown_command' => 'Bilinmeyen komut: :command',
     'command_failed' => 'Komut çalıştırma başarısız: :error',
-    'help_palette_title' => 'KURUMSAL FORUM FRAMEWORK CLI PALETİ',
+    'help_palette_title' => (defined('APP_NAME') ? strtoupper(APP_NAME) : 'MANUX') . ' CLI PALETİ',
     'help_palette_usage' => 'Kullanım: bin/console <komut> [seçenekler]',
     'help_registered_commands' => 'Kayıtlı Komutlar:',
     'make_controller_desc' => 'Yeni bir Web veya API Denetleyici taslağı oluşturur',

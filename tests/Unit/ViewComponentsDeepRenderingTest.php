@@ -1,0 +1,142 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\View\Components\AlertComponent;
+use App\View\Components\CardComponent;
+use App\View\Components\DataTableComponent;
+use App\View\Components\Form\ButtonComponent;
+use App\View\Components\Form\InputComponent;
+use App\View\Components\HeroComponent;
+use App\View\Components\RichTextComponent;
+use App\View\Components\SeoMetaComponent;
+use PHPUnit\Framework\TestCase;
+
+class ViewComponentsDeepRenderingTest extends TestCase
+{
+    public function testDataTableComponentRendersEmptyDatasetWithNoRecordsText(): void
+    {
+        $table = new DataTableComponent();
+        $columns = [
+            ['key' => 'id', 'label' => 'ID'],
+            ['key' => 'name', 'label' => 'Name'],
+        ];
+
+        $html = $table->render($columns, [], []);
+
+        $this->assertStringContainsString('<th>ID</th>', $html);
+        $this->assertStringContainsString('<th>Name</th>', $html);
+        $this->assertStringContainsString('colspan="2"', $html);
+    }
+
+    public function testDataTableComponentRendersItemsFormatterAndActions(): void
+    {
+        $table = new DataTableComponent();
+        $columns = [
+            ['key' => 'id', 'label' => 'ID'],
+            [
+                'key' => 'email',
+                'label' => 'Email',
+                'formatter' => function ($val) {
+                    return strtolower($val);
+                }
+            ],
+        ];
+
+        $items = [
+            ['id' => 1, 'email' => 'JOHN@EXAMPLE.COM'],
+        ];
+
+        $actions = [
+            [
+                'label' => 'Edit',
+                'type' => 'primary',
+                'url' => function ($item) {
+                    return "/admin/users/{$item['id']}/edit";
+                }
+            ],
+        ];
+
+        $pagination = ['current_page' => 1, 'total_pages' => 3];
+
+        $html = $table->render($columns, $items, $actions, $pagination);
+
+        $this->assertStringContainsString('john@example.com', $html);
+        $this->assertStringContainsString('href="/admin/users/1/edit"', $html);
+        $this->assertStringContainsString('?page=2', $html);
+    }
+
+    public function testAlertComponentVariants(): void
+    {
+        $alert = new AlertComponent();
+        $htmlSuccess = $alert->render(['message' => 'Operation successful!', 'type' => 'success']);
+        $htmlDanger = $alert->render(['message' => 'Critical error!', 'type' => 'danger']);
+
+        $this->assertStringContainsString('badge--success', $htmlSuccess);
+        $this->assertStringContainsString('Operation successful!', $htmlSuccess);
+        $this->assertStringContainsString('badge--danger', $htmlDanger);
+    }
+
+    public function testCardComponentHeaderFooterBody(): void
+    {
+        $card = new CardComponent();
+        $html = $card->render(['title' => 'Card Header Title', 'content' => 'Card Content']);
+
+        $this->assertStringContainsString('Card Header Title', $html);
+        $this->assertStringContainsString('Card Content', $html);
+    }
+
+    public function testButtonComponentVariantsAndDisabledState(): void
+    {
+        $button = new ButtonComponent();
+        $html = $button->render(['label' => 'Submit Form', 'type' => 'submit']);
+
+        $this->assertStringContainsString('btn--primary', $html);
+        $this->assertStringContainsString('Submit Form', $html);
+    }
+
+    public function testInputComponentPropsAndError(): void
+    {
+        $input = new InputComponent();
+        $html = $input->render(['name' => 'email', 'label' => 'Email Address']);
+
+        $this->assertStringContainsString("name='email'", $html);
+        $this->assertStringContainsString('Email Address', $html);
+    }
+
+    public function testRichTextComponentOutput(): void
+    {
+        $richText = new RichTextComponent();
+        $html = $richText->render(['name' => 'content_body', 'value' => 'Initial text']);
+
+        $this->assertStringContainsString('rich-text-content', $html);
+    }
+
+    public function testHeroComponentTitleSubtitleAndCta(): void
+    {
+        $hero = new HeroComponent();
+        $html = $hero->render([
+            'title' => 'Welcome to Forum',
+            'subtitle' => 'Enterprise PHP Framework',
+            'ctaUrl' => '/get-started',
+            'ctaText' => 'Get Started Now'
+        ]);
+
+        $this->assertStringContainsString('Welcome to Forum', $html);
+        $this->assertStringContainsString('Enterprise PHP Framework', $html);
+    }
+
+    public function testSeoMetaComponentRendering(): void
+    {
+        $seo = new SeoMetaComponent();
+        $html = $seo->render([
+            'title' => 'Page Title',
+            'description' => 'Meta description text'
+        ]);
+
+        $this->assertStringContainsString('SEO Meta Component', $html);
+        $this->assertStringContainsString('Manux Platform', $html);
+    }
+}

@@ -23,9 +23,25 @@ class AdminAuthController
 
     public function showLogin(Psr7Request $request): Psr7Response
     {
-        // Standalone login view with no layout wrapper
-        $html = $this->view->render('admin/login', [
-            'pageTitle' => 'Admin Authentication | Enterprise Control Panel',
+        if (session_status() === PHP_SESSION_NONE) {
+            @session_start();
+        }
+
+        $isAuthenticated = !empty($_SESSION['admin_authenticated'])
+            || (!empty($_SESSION['user_id']) && (($_SESSION['role_id'] ?? 4) <= 3));
+
+        if ($isAuthenticated) {
+            $html = $this->view->render('admin/login/already_logged_in', [
+                'pageTitle' => __('admin.login.already_logged_in_title'),
+                'redirectUrl' => route('admin.dashboard'),
+                'userName' => $_SESSION['user_name'] ?? __('admin.common.admin_user'),
+            ], null);
+
+            return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        }
+
+        $html = $this->view->render('admin/login/index', [
+            'pageTitle' => __('admin.login.title'),
             'error' => null,
         ], null);
 
@@ -39,9 +55,9 @@ class AdminAuthController
         $password = (string)($body['password'] ?? '');
 
         if ($usernameOrEmail === '' || $password === '') {
-            $html = $this->view->render('admin/login', [
-                'pageTitle' => 'Admin Authentication',
-                'error' => 'Please provide both username/email and password.',
+            $html = $this->view->render('admin/login/index', [
+                'pageTitle' => __('admin.login.title'),
+                'error' => __('admin.login.validation_required'),
             ], null);
             return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
         }
@@ -51,36 +67,38 @@ class AdminAuthController
             ?? $this->em->findOneBy(User::class, ['username' => $usernameOrEmail]);
 
         if ($user !== null && password_verify($password, $user->password_hash ?? '')) {
-            // Check if user has administrative access (role_id <= 3: SuperAdmin, Admin, Moderator)
             if (($user->role_id ?? 4) <= 3) {
                 if (session_status() === PHP_SESSION_NONE) {
-                    session_start();
+                    @session_start();
                 }
                 $_SESSION['user_id'] = $user->id;
                 $_SESSION['user_name'] = $user->username;
                 $_SESSION['role_id'] = $user->role_id;
+                $_SESSION['demo_user'] = (bool)($user->demo_user ?? false);
                 $_SESSION['admin_authenticated'] = true;
 
                 return new Psr7Response(302, ['Location' => route('admin.dashboard')]);
             }
         }
 
-        // Demo fallback for testing / admin authentication
-        if (($usernameOrEmail === 'admin' || $usernameOrEmail === 'admin@example.com') && $password === 'password') {
+        $appEnv = (string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: '');
+        if (($appEnv === 'demo' || $appEnv === 'testing')
+            && ($usernameOrEmail === 'admin' || $usernameOrEmail === 'admin@example.com' || $usernameOrEmail === 'admin@forum.local')
+            && ($password === 'password' || $password === 'password123')) {
             if (session_status() === PHP_SESSION_NONE) {
-                session_start();
+                @session_start();
             }
             $_SESSION['user_id'] = 1;
-            $_SESSION['user_name'] = 'Admin User';
+            $_SESSION['user_name'] = $usernameOrEmail !== '' ? $usernameOrEmail : __('admin.common.admin_user');
             $_SESSION['role_id'] = 1;
             $_SESSION['admin_authenticated'] = true;
 
             return new Psr7Response(302, ['Location' => route('admin.dashboard')]);
         }
 
-        $html = $this->view->render('admin/login', [
-            'pageTitle' => 'Admin Authentication',
-            'error' => 'Invalid administrative credentials or insufficient privileges.',
+        $html = $this->view->render('admin/login/index', [
+            'pageTitle' => __('admin.login.title'),
+            'error' => __('messages.invalid_credentials'),
         ], null);
 
         return new Psr7Response(401, ['Content-Type' => 'text/html; charset=UTF-8'], $html);

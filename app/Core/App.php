@@ -53,6 +53,10 @@ class App
 
             return $response;
         } catch (\Throwable $e) {
+            while (ob_get_level() > 0) {
+                @ob_end_clean();
+            }
+
             $exceptionHandler = $this->container->has(ExceptionHandler::class)
                 ? $this->container->get(ExceptionHandler::class)
                 : new ExceptionHandler($this->translator);

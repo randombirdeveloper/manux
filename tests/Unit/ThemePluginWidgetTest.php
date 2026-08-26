@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Core\Container;
 use App\Events\Hook;
 use App\Plugins\PluginManager;
@@ -14,7 +16,7 @@ use App\View\WidgetRegion;
 require_once __DIR__ . '/../../plugins/sample_announcement/AnnouncementPlugin.php';
 use Plugins\SampleAnnouncement\AnnouncementPlugin;
 
-class ThemePluginWidgetTest
+class ThemePluginWidgetTest extends TestCase
 {
     public function setUp(): void
     {

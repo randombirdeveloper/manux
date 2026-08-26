@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
-  title: Enterprise Forum Framework REST & GraphQL API
-  description: Enterprise-grade PHP Forum API supporting CQRS, Hexagonal Architecture, Multi-tenancy, RFC 7807 Problem Details Error Handling, Visual Page Builder, Theme Engine, and Multilingual (i18n) responses.
+  title: Manux REST & GraphQL API
+  description: Manux PHP Forum API supporting CQRS, Hexagonal Architecture, Multi-tenancy, RFC 7807 Problem Details Error Handling, Visual Page Builder, Theme Engine, and Multilingual (i18n) responses.
   version: 2.0.0
 servers:
   - url: http://localhost:8000

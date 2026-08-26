@@ -16,6 +16,26 @@ document.addEventListener('DOMContentLoaded', () => {
     document.documentElement.setAttribute('data-theme', savedTheme);
   }
 
+  if (typeof Swal !== 'undefined') {
+    document.querySelectorAll('[data-swal-type]').forEach(el => {
+      const type = el.getAttribute('data-swal-type') || 'info';
+      const title = el.getAttribute('data-swal-title') || '';
+      const text = el.getAttribute('data-swal-text') || el.innerText || '';
+      const toast = el.hasAttribute('data-swal-toast');
+
+      Swal.fire({
+        icon: type,
+        title: title,
+        text: text,
+        toast: toast,
+        position: toast ? 'top-end' : 'center',
+        showConfirmButton: !toast,
+        timer: toast ? 3500 : undefined,
+        timerProgressBar: toast
+      });
+    });
+  }
+
   if (document.querySelector('#page-builder-root')) {
     window.builderApp = new PageBuilderApp();
   }

@@ -11,11 +11,13 @@ class MemoryPdoStatement
     private array $results = [];
     private int $affectedRows = 0;
     private int $cursor = 0;
+    private ?string $selectedColumn = null;
 
-    public function __construct(array $results = [], int $affectedRows = 0)
+    public function __construct(array $results = [], int $affectedRows = 0, ?string $selectedColumn = null)
     {
         $this->results = $results;
         $this->affectedRows = $affectedRows;
+        $this->selectedColumn = $selectedColumn;
     }
 
     public function execute(array $params = []): bool
@@ -25,6 +27,22 @@ class MemoryPdoStatement
 
     public function fetchAll(int $mode = PDO::FETCH_ASSOC): array
     {
+        if ($mode === PDO::FETCH_COLUMN) {
+            $cols = [];
+            foreach ($this->results as $row) {
+                if (is_array($row)) {
+                    if ($this->selectedColumn !== null && array_key_exists($this->selectedColumn, $row)) {
+                        $cols[] = $row[$this->selectedColumn];
+                    } else {
+                        $vals = array_values($row);
+                        $cols[] = $vals[0] ?? null;
+                    }
+                } else {
+                    $cols[] = $row;
+                }
+            }
+            return $cols;
+        }
         return $this->results;
     }
 
@@ -43,6 +61,9 @@ class MemoryPdoStatement
         $row = $this->fetch();
         if ($row === false) {
             return false;
+        }
+        if ($this->selectedColumn !== null && is_array($row) && array_key_exists($this->selectedColumn, $row)) {
+            return $row[$this->selectedColumn];
         }
         $values = array_values($row);
         return $values[$column] ?? false;

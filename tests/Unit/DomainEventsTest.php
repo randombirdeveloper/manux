@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Domain\Events\PostCreatedEvent;
 use App\Domain\Events\UserBannedEvent;
 
@@ -18,7 +20,7 @@ class DummyNotificationManager extends \App\Notifications\NotificationManager
     }
 }
 
-class DomainEventsTest
+class DomainEventsTest extends TestCase
 {
     public function testDomainEventDispatchingAndSubscribers(): void
     {

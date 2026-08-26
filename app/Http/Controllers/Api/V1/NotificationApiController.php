@@ -28,7 +28,7 @@ class NotificationApiController extends ApiController
 
         if (empty($notifications)) {
             $defaultNotifs = [
-                ['type' => 'system_update', 'data' => json_encode(['title' => 'System Update v2.5', 'message' => 'Enterprise Forum core updated to v2.5.', 'icon' => 'fa-rocket', 'color' => 'text-brand-400', 'bg' => 'bg-brand-500/15'])],
+                ['type' => 'system_update', 'data' => json_encode(['title' => 'System Update v2.5', 'message' => (defined('APP_NAME') ? APP_NAME : 'Manux') . ' core updated to v2.5.', 'icon' => 'fa-rocket', 'color' => 'text-brand-400', 'bg' => 'bg-brand-500/15'])],
                 ['type' => 'security_alert', 'data' => json_encode(['title' => 'Security Audit Passed', 'message' => 'CSRF & IDOR protection active.', 'icon' => 'fa-shield-halved', 'color' => 'text-emerald-400', 'bg' => 'bg-emerald-500/15'])],
                 ['type' => 'new_member', 'data' => json_encode(['title' => 'New Member Registration', 'message' => 'Sarah Jenkins joined the forum.', 'icon' => 'fa-user-plus', 'color' => 'text-sky-400', 'bg' => 'bg-sky-500/15'])],
             ];
@@ -49,14 +49,14 @@ class NotificationApiController extends ApiController
                 'user_id' => $n->user_id,
                 'type' => $n->type,
                 'title' => $data['title'] ?? ucfirst(str_replace('_', ' ', $n->type)),
-                'text' => $data['message'] ?? $data['text'] ?? 'Notification details',
+                'text' => $data['message'] ?? $data['text'] ?? $this->translator->trans('messages.notification_details'),
                 'icon' => $data['icon'] ?? 'fa-bell',
                 'color' => $data['color'] ?? 'text-brand-400',
                 'bg' => $data['bg'] ?? 'bg-brand-500/15',
                 'read_at' => $n->read_at,
                 'unread' => $n->read_at === null,
                 'created_at' => $n->created_at,
-                'time' => $n->created_at ? date('H:i', strtotime((string)$n->created_at)) : 'Just now',
+                'time' => $n->created_at ? date('H:i', strtotime((string)$n->created_at)) : $this->translator->trans('messages.just_now'),
             ];
         }, $notifications);
 

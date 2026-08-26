@@ -22,10 +22,15 @@ class DemoModeMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
+        if (session_status() === PHP_SESSION_NONE) {
+            @session_start();
+        }
+
         $demoModeSetting = $this->settingsManager->getSetting('demo_mode', false);
         $demoModeEnv = getenv('DEMO_MODE') === 'true' || getenv('DEMO_MODE') === '1';
+        $userDemo = !empty($_SESSION['demo_user']);
 
-        $isDemoActive = (bool)filter_var($demoModeSetting, FILTER_VALIDATE_BOOLEAN) || $demoModeEnv;
+        $isDemoActive = (bool)filter_var($demoModeSetting, FILTER_VALIDATE_BOOLEAN) || $demoModeEnv || $userDemo;
 
         if ($isDemoActive) {
             $method = strtoupper($request->getMethod());

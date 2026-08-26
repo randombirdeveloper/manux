@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Cqrs\CommandBus;
 use App\Cqrs\Commands\BanUserCommand;
 use App\Cqrs\Commands\BanUserHandler;
@@ -24,7 +26,7 @@ use App\Database\MigrationRunner;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\User;
 
-class CqrsExpandedTest
+class CqrsExpandedTest extends TestCase
 {
     private EntityManager $em;
     private CommandBus $commandBus;

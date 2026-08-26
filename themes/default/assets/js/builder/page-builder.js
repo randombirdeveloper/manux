@@ -5,12 +5,21 @@ import { SettingsPanel } from './settings-panel.js';
 
 export class PageBuilderApp {
   constructor(options = {}) {
-    this.slug = options.slug || 'home';
-    this.layoutData = { sections: [] };
-    this.catalog = [];
-
     this.container = document.querySelector('#page-builder-root');
     if (!this.container) return;
+
+    this.slug = options.slug || this.container.dataset.slug || 'home';
+    this.componentsUrl = options.componentsUrl || this.container.dataset.componentsUrl || '/api/v1/builder/components';
+    this.layoutsUrl = options.layoutsUrl || this.container.dataset.layoutsUrl || '/api/v1/builder/layouts';
+    this.previewUrl = options.previewUrl || this.container.dataset.previewUrl || '/api/v1/builder/preview';
+    this.saveLayoutUrl = options.saveLayoutUrl || this.container.dataset.saveLayoutUrl || '/api/v1/builder/layouts';
+
+    this.saveSuccessTitle = options.saveSuccessTitle || this.container.dataset.saveSuccessTitle || 'Başarılı';
+    this.saveSuccessText = options.saveSuccessText || this.container.dataset.saveSuccessText || 'Layout saved successfully!';
+    this.errorTitle = options.errorTitle || this.container.dataset.errorTitle || 'Hata';
+
+    this.layoutData = { sections: [] };
+    this.catalog = [];
 
     this.init();
   }
@@ -20,8 +29,8 @@ export class PageBuilderApp {
 
     try {
       const [compRes, layoutRes] = await Promise.all([
-        ApiClient.get('/api/v1/builder/components'),
-        ApiClient.get(`/api/v1/builder/layouts/${this.slug}`).catch(() => null),
+        ApiClient.get(this.componentsUrl),
+        ApiClient.get(`${this.layoutsUrl}/${this.slug}`).catch(() => null),
       ]);
 
       this.catalog = compRes.data || [];
@@ -84,7 +93,7 @@ export class PageBuilderApp {
     if (!canvasEl) return;
 
     try {
-      const res = await ApiClient.post('/api/v1/builder/preview', { layout_data: this.layoutData });
+      const res = await ApiClient.post(this.previewUrl, { layout_data: this.layoutData });
       canvasEl.innerHTML = res.data.html || '<p class="text-muted text-center">Empty layout. Drag components here.</p>';
 
       canvasEl.querySelectorAll('.builder-column, .builder-row, .builder-section').forEach(el => {
@@ -100,14 +109,36 @@ export class PageBuilderApp {
 
   async saveLayout() {
     try {
-      await ApiClient.post('/api/v1/builder/layouts', {
+      await ApiClient.post(this.saveLayoutUrl, {
         name: this.slug,
         slug: this.slug,
         layout_data: this.layoutData,
       });
-      alert('Layout saved successfully!');
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          icon: 'success',
+          title: this.saveSuccessTitle,
+          text: this.saveSuccessText,
+          background: '#0a0b0e',
+          color: '#fff',
+          confirmButtonColor: '#eb1536'
+        });
+      } else {
+        console.log(this.saveSuccessText);
+      }
     } catch (err) {
-      alert(err.message);
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          icon: 'error',
+          title: this.errorTitle,
+          text: err.message,
+          background: '#0a0b0e',
+          color: '#fff',
+          confirmButtonColor: '#eb1536'
+        });
+      } else {
+        console.error(err.message);
+      }
     }
   }
 

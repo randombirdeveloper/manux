@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Auth\EmailVerificationManager;
 use App\Auth\PasswordResetManager;
 use App\Database\Connection;
@@ -14,7 +16,7 @@ use App\Http\Controllers\Api\V1\AuthApiController;
 use App\Http\Psr7Request;
 use App\I18n\Translator;
 
-class AuthFlowTest
+class AuthFlowTest extends TestCase
 {
     private EntityManager $em;
     private Translator $translator;

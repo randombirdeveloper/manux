@@ -63,7 +63,7 @@ class ThreadListComponent extends AbstractComponent
                 $viewsText = __('components.forum.views');
                 $createdAt = $this->sanitize((string)($thread->created_at ?? ''));
 
-                $threadUrl = url('/t/' . $threadId);
+                $threadUrl = function_exists('route') ? route('thread_show', ['id' => $threadId]) : site_url('/thread/' . $threadId);
 
                 $html .= "<div class='card card--hoverable p-4 flex justify--between items--center'>
                     <div>

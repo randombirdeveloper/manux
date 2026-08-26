@@ -17,7 +17,9 @@ Enterprise Dockerized PHP Forum Framework, PHP 8.3+ ile geliştirilen, CQRS, Hex
 
 3. **Temiz mimari (Clean Architecture) korunacak.** Katmanlar arası bağımlılık kuralına kesinlikle uyulacak: iç katmanlar (domain/business logic) dış katmanları (UI, framework, veritabanı) bilmeyecek. Bağımlılıklar her zaman dışarıdan içeriye doğru akacak. Yeni kod eklenirken hangi katmana ait olduğu netleştirilecek, katmanlar birbirine sızdırılmayacak.
 
-4. **Bu üç kural birbiriyle çelişse bile (örn. "hızlıca test için hardcode edeyim") esneme yapılmayacak; doğru yol biraz uzun sürse bile izlenecek.**
+4. **Başarı, hata ve onay mesajlarında SweetAlert2 ve HTML5 Dataset kullanımı zorunludur.** Kullanıcıya gösterilen tüm bildirimler, uyarılar ve silme/işlem onayları SweetAlert2 ve HTML5 `dataset` (`data-swal-*`, `data-confirm`) öznitelikleri üzerinden dinamik olarak verilecektir. Tarayıcının varsayılan `alert()`, `confirm()` fonksiyonları veya statik HTML alert kutuları kesinlikle kullanılmayacaktır.
+
+5. **Bu kurallar birbiriyle çelişse bile (örn. "hızlıca test için hardcode edeyim") esneme yapılmayacak; doğru yol biraz uzun sürse bile izlenecek.**
 
 ---
 

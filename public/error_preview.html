@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang='tr' class='dark'>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>An internal server error occurred. - Enterprise Forum</title>
+    
+    <!-- Google Font: Outfit -->
+    <link rel='preconnect' href='https://fonts.googleapis.com'>
+    <link rel='preconnect' href='https://fonts.gstatic.com' crossorigin>
+    <link href='https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap' rel='stylesheet'>
+    
+    <!-- FontAwesome 6 Icons -->
+    <link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css' crossorigin='anonymous' referrerpolicy='no-referrer' />
+    
+    <!-- Tailwind CSS CDN -->
+    <script src='https://cdn.tailwindcss.com'></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { outfit: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            DEFAULT: 'var(--brand-primary, #eb1536)',
+                            hover: 'var(--brand-hover, #be123c)',
+                            600: 'var(--brand-primary, #eb1536)',
+                            700: 'var(--brand-hover, #be123c)',
+                        },
+                        dark: {
+                            bg: '#040507',
+                            surface: '#0a0b0e',
+                            elevated: '#0f1116',
+                            border: '#181a22',
+                            hover: '#13151c',
+                            text: '#f8fafc',
+                            muted: '#94a3b8'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Inline Early Theme Resolver -->
+    <script>
+    (function() {
+        try {
+            var mode = localStorage.getItem('theme_mode') || 'dark';
+            var accent = localStorage.getItem('theme_accent') || (mode === 'light' ? 'indigo' : 'crimson');
+            var root = document.documentElement;
+
+            if (mode === 'light') {
+                root.classList.remove('dark');
+                root.classList.add('light');
+            } else {
+                root.classList.remove('light');
+                root.classList.add('dark');
+            }
+
+            var accentColors = {
+                crimson: {
+                    dark: { primary: '#eb1536', hover: '#d0102d', mutedBg: 'rgba(235, 21, 54, 0.15)', border: 'rgba(235, 21, 54, 0.4)', shadow: 'rgba(235, 21, 54, 0.3)' },
+                    light: { primary: '#dc2626', hover: '#b91c1c', mutedBg: 'rgba(220, 38, 38, 0.12)', border: 'rgba(220, 38, 38, 0.35)', shadow: 'rgba(220, 38, 38, 0.25)' }
+                },
+                emerald: {
+                    dark: { primary: '#10b981', hover: '#059669', mutedBg: 'rgba(16, 185, 129, 0.15)', border: 'rgba(16, 185, 129, 0.4)', shadow: 'rgba(16, 185, 129, 0.3)' },
+                    light: { primary: '#059669', hover: '#047857', mutedBg: 'rgba(5, 150, 105, 0.12)', border: 'rgba(5, 150, 105, 0.35)', shadow: 'rgba(5, 150, 105, 0.25)' }
+                },
+                indigo: {
+                    dark: { primary: '#6366f1', hover: '#4f46e5', mutedBg: 'rgba(99, 102, 241, 0.15)', border: 'rgba(99, 102, 241, 0.4)', shadow: 'rgba(99, 102, 241, 0.3)' },
+                    light: { primary: '#2563eb', hover: '#1d4ed8', mutedBg: 'rgba(37, 99, 235, 0.12)', border: 'rgba(37, 99, 235, 0.35)', shadow: 'rgba(37, 99, 235, 0.25)' }
+                },
+                amber: {
+                    dark: { primary: '#f59e0b', hover: '#d97706', mutedBg: 'rgba(245, 158, 11, 0.15)', border: 'rgba(245, 158, 11, 0.4)', shadow: 'rgba(245, 158, 11, 0.3)' },
+                    light: { primary: '#d97706', hover: '#b45309', mutedBg: 'rgba(217, 119, 6, 0.12)', border: 'rgba(217, 119, 6, 0.35)', shadow: 'rgba(217, 119, 6, 0.25)' }
+                }
+            };
+
+            var pal = (accentColors[accent] || accentColors.crimson)[mode] || accentColors.crimson.dark;
+            root.style.setProperty('--brand-primary', pal.primary);
+            root.style.setProperty('--brand-hover', pal.hover);
+            root.style.setProperty('--brand-muted-bg', pal.mutedBg);
+            root.style.setProperty('--brand-border', pal.border);
+            root.style.setProperty('--brand-shadow', pal.shadow);
+        } catch(e) {}
+    })();
+    </script>
+    <style>
+        :root {
+            --brand-primary: #eb1536;
+            --brand-hover: #be123c;
+            --brand-muted-bg: rgba(235, 21, 54, 0.15);
+            --brand-border: rgba(235, 21, 54, 0.4);
+            --brand-shadow: rgba(235, 21, 54, 0.3);
+        }
+        .theme-brand-bg { background-color: var(--brand-primary, #eb1536) !important; }
+        .theme-brand-bg-hover:hover { background-color: var(--brand-hover, #be123c) !important; }
+        .theme-brand-text { color: var(--brand-primary, #eb1536) !important; }
+        .theme-brand-border { border-color: var(--brand-border, rgba(235, 21, 54, 0.4)) !important; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    </style>
+</head>
+<body class='bg-dark-bg text-white font-outfit min-h-screen flex items-center justify-center p-4 selection:bg-brand-600 selection:text-white relative overflow-x-hidden'>
+
+    <!-- Ambient Background Lighting -->
+    <div class='fixed inset-0 pointer-events-none overflow-hidden'>
+        <div class='absolute -top-40 -left-40 w-96 h-96 rounded-full blur-3xl transition-colors duration-500' style='background: var(--brand-muted-bg, rgba(235, 21, 54, 0.15));'></div>
+        <div class='absolute -bottom-40 -right-40 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl'></div>
+    </div>
+
+    <!-- Hidden Raw Error Payload for Copy Action -->
+    <div id='raw-error-payload' class='hidden'>Status: 500
+Title: An internal server error occurred.
+Message: An internal server error occurred.
+File: Command line code:1
+Class: RuntimeException
+Timestamp: 2026-08-25 14:07:34 UTC
+URI: /
+
+Stack Trace:
+#0 {main}</div>
+
+    <!-- Main Card Container (Based on already_logged_in.php structure) -->
+    <div class='w-full max-w-2xl bg-dark-surface/90 border border-dark-border rounded-2xl shadow-2xl p-6 sm:p-8 backdrop-blur-xl relative z-10 space-y-6 text-center sm:text-left'>
+        
+        <!-- MANUX Brand Header & HTTP Status Badge -->
+        <div class='flex flex-wrap items-center justify-between gap-3 border-b border-dark-border pb-4'>
+            <div class='flex items-center gap-2.5 mx-auto sm:mx-0'>
+                <div class='w-10 h-10 rounded-xl theme-brand-bg flex items-center justify-center text-white text-xl shadow-lg transition-all duration-300'>
+                    <i class='fa-solid fa-triangle-exclamation'></i>
+                </div>
+                <div class='text-left'>
+                    <span class='text-lg font-black tracking-wider uppercase block leading-tight text-white'>MANUX</span>
+                    <span class='text-[9px] font-bold tracking-widest uppercase block theme-brand-text'>GLOBAL EXCEPTION HANDLER</span>
+                </div>
+            </div>
+
+            <!-- Status Code Badge -->
+            <div class='px-3.5 py-1.5 rounded-full bg-dark-bg border border-dark-border flex items-center gap-2 mx-auto sm:mx-0 shadow-inner'>
+                <span class='w-2 h-2 rounded-full animate-pulse theme-brand-bg'></span>
+                <span class='text-xs font-bold font-mono tracking-wide text-white'>HTTP 500 SERVER STATUS</span>
+            </div>
+        </div>
+
+        <!-- Exception Title & Primary Message Box -->
+        <div class='space-y-3 text-left'>
+            <div class='flex items-center justify-between gap-3 flex-wrap'>
+                <h1 class='text-xl sm:text-2xl font-extrabold text-white tracking-tight leading-snug'>An internal server error occurred.</h1>
+                <span class='text-[10px] font-mono px-2.5 py-1 rounded-lg bg-dark-bg border border-dark-border text-dark-muted font-semibold shadow-inner'>ID: ERR-C099BA12</span>
+            </div>
+
+            <div class='relative group'>
+                <div class='p-4 sm:p-5 rounded-xl bg-dark-bg/90 border border-dark-border/90 text-sm font-mono text-slate-200 leading-relaxed break-all pr-24 relative shadow-inner'>
+                    An internal server error occurred.
+                </div>
+                
+                <!-- FUNCTIONAL COPY BUTTON -->
+                <button type='button' id='btn-copy-error' class='absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-dark-surface border border-dark-border text-xs font-semibold text-dark-muted hover:text-white transition-all flex items-center gap-1.5 shadow-md active:scale-95 cursor-pointer theme-brand-border'>
+                    <i class='fa-solid fa-copy text-[11px]' id='copy-icon'></i>
+                    <span id='copy-text'>Kopyala</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Technical Debug Trace Accordion (If debug enabled) -->
+        
+
+        <!-- Correlation Meta Grid -->
+        <div class='grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-3.5 rounded-xl bg-dark-bg/60 border border-dark-border/80 text-[11px] text-dark-muted text-left'>
+            <div>
+                <span class='block text-[9px] uppercase font-bold text-dark-muted/70'>Zaman Damgası</span>
+                <span class='font-mono text-slate-300'>2026-08-25 14:07:34 UTC</span>
+            </div>
+            <div>
+                <span class='block text-[9px] uppercase font-bold text-dark-muted/70'>Durum Kodu</span>
+                <span class='font-mono text-slate-300'>500</span>
+            </div>
+            <div class='col-span-2 sm:col-span-1'>
+                <span class='block text-[9px] uppercase font-bold text-dark-muted/70'>İstek Adresi</span>
+                <span class='font-mono text-slate-300 truncate block'>/</span>
+            </div>
+        </div>
+
+        <!-- Action Buttons (Sayfayı Yenile, Ana Sayfa, Geri Dön) -->
+        <div class='grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1'>
+            <button onclick='window.location.reload()' class='py-3 px-4 rounded-xl bg-dark-bg border border-dark-border hover:border-dark-muted text-white font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shadow-md'>
+                <i class='fa-solid fa-rotate-right text-dark-muted'></i>
+                <span>Sayfayı Yenile</span>
+            </button>
+            <a href='http://localhost:8080/admin' class='group py-3 px-4 rounded-xl theme-brand-bg theme-brand-bg-hover text-white font-semibold text-xs transition-all shadow-lg flex items-center justify-center gap-2 no-underline cursor-pointer active:scale-95'>
+                <i class='fa-solid fa-house'></i>
+                <span>Ana Sayfaya Dön</span>
+            </a>
+            <button onclick='window.history.back()' class='py-3 px-4 rounded-xl bg-dark-bg border border-dark-border hover:border-dark-muted text-white font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shadow-md'>
+                <i class='fa-solid fa-arrow-left text-dark-muted'></i>
+                <span>Önceki Sayfa</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Floating Theme Customizer Widget (Bottom-Right) -->
+    <button type='button' id='theme-customizer-toggle' title='Tema Özelleştirici' class='fixed bottom-6 right-6 z-50 w-12 h-12 rounded-2xl theme-brand-bg text-white flex items-center justify-center text-xl transition-all hover:scale-110 active:scale-95 shadow-2xl border border-white/20 cursor-pointer'>
+        <i class='fa-solid fa-palette'></i>
+    </button>
+
+    <!-- Theme Customizer Floating Panel -->
+    <div id='theme-customizer-panel' class='hidden fixed bottom-20 right-6 z-50 w-80 bg-dark-surface border border-dark-border rounded-2xl p-5 space-y-5 shadow-2xl backdrop-blur-xl text-left'>
+        <div class='flex items-center justify-between border-b border-dark-border pb-3'>
+            <h3 class='text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2 m-0'>
+                <i class='fa-solid fa-sliders theme-brand-text'></i>
+                <span>Tema Özelleştirici</span>
+            </h3>
+            <button type='button' id='theme-customizer-close' class='text-dark-muted hover:text-white text-sm p-1 transition-colors cursor-pointer'>
+                <i class='fa-solid fa-xmark'></i>
+            </button>
+        </div>
+
+        <!-- Appearance Mode -->
+        <div class='space-y-2'>
+            <label class='block text-xs font-bold uppercase tracking-wider text-dark-muted'>Görünüm Modu</label>
+            <div class='grid grid-cols-2 gap-2'>
+                <button type='button' data-theme-mode='dark' class='px-3 py-2 rounded-xl border border-dark-border bg-dark-bg text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer hover:border-brand-primary'>
+                    <i class='fa-solid fa-moon theme-brand-text'></i>
+                    <span>Koyu Mod</span>
+                </button>
+                <button type='button' data-theme-mode='light' class='px-3 py-2 rounded-xl border border-dark-border bg-dark-bg text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all cursor-pointer hover:border-brand-primary'>
+                    <i class='fa-solid fa-sun text-amber-500'></i>
+                    <span>Açık Mod</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Color Accent Palettes -->
+        <div class='space-y-2'>
+            <label class='block text-xs font-bold uppercase tracking-wider text-dark-muted'>Renk Paleti</label>
+            <div class='grid grid-cols-4 gap-2.5'>
+                <button type='button' data-theme-accent='crimson' title='Crimson Kırmızı' class='h-10 rounded-xl bg-rose-600 border-2 border-transparent hover:scale-105 transition-all flex items-center justify-center text-white text-xs font-bold cursor-pointer'>
+                    <i class='fa-solid fa-check opacity-0 check-icon'></i>
+                </button>
+                <button type='button' data-theme-accent='emerald' title='Emerald Yeşil' class='h-10 rounded-xl bg-emerald-600 border-2 border-transparent hover:scale-105 transition-all flex items-center justify-center text-white text-xs font-bold cursor-pointer'>
+                    <i class='fa-solid fa-check opacity-0 check-icon'></i>
+                </button>
+                <button type='button' data-theme-accent='indigo' title='Indigo Mavi' class='h-10 rounded-xl bg-indigo-600 border-2 border-transparent hover:scale-105 transition-all flex items-center justify-center text-white text-xs font-bold cursor-pointer'>
+                    <i class='fa-solid fa-check opacity-0 check-icon'></i>
+                </button>
+                <button type='button' data-theme-accent='amber' title='Amber Altın' class='h-10 rounded-xl bg-amber-500 border-2 border-transparent hover:scale-105 transition-all flex items-center justify-center text-white text-xs font-bold cursor-pointer'>
+                    <i class='fa-solid fa-check opacity-0 check-icon'></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Reset Button -->
+        <div class='pt-2 border-t border-dark-border flex justify-end'>
+            <button type='button' id='theme-reset-btn' class='text-xs text-dark-muted hover:text-white font-medium transition-colors flex items-center gap-1.5 cursor-pointer'>
+                <i class='fa-solid fa-rotate-left text-[10px]'></i>
+                <span>Sıfırla</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Standalone Interactive JavaScript -->
+    <script>
+    (function() {
+        // Copy Error to Clipboard
+        const copyBtn = document.getElementById('btn-copy-error');
+        const copyIcon = document.getElementById('copy-icon');
+        const copyText = document.getElementById('copy-text');
+
+        if (copyBtn) {
+            copyBtn.addEventListener('click', function() {
+                const rawText = document.getElementById('raw-error-payload')?.textContent || '';
+                navigator.clipboard.writeText(rawText.trim()).then(function() {
+                    if (copyIcon) copyIcon.className = 'fa-solid fa-check text-emerald-400';
+                    if (copyText) {
+                        copyText.textContent = 'Kopyalandı!';
+                        copyText.className = 'text-emerald-400 font-bold';
+                    }
+                    setTimeout(function() {
+                        if (copyIcon) copyIcon.className = 'fa-solid fa-copy text-[11px]';
+                        if (copyText) {
+                            copyText.textContent = 'Kopyala';
+                            copyText.className = '';
+                        }
+                    }, 2000);
+                }).catch(function(err) {
+                    alert('Kopyalanamadı: ' + err);
+                });
+            });
+        }
+
+        // Toggle Stack Trace Accordion
+        const toggleTraceBtn = document.getElementById('btn-toggle-trace');
+        const traceContainer = document.getElementById('trace-container');
+        const traceChevron = document.getElementById('trace-chevron');
+
+        if (toggleTraceBtn && traceContainer) {
+            toggleTraceBtn.addEventListener('click', function() {
+                traceContainer.classList.toggle('hidden');
+                if (traceChevron) {
+                    traceChevron.classList.toggle('rotate-180');
+                }
+            });
+        }
+
+        // Floating Theme Customizer Widget Logic
+        const accentColors = {
+            crimson: {
+                dark: { primary: '#eb1536', hover: '#d0102d', mutedBg: 'rgba(235, 21, 54, 0.15)', border: 'rgba(235, 21, 54, 0.4)', shadow: 'rgba(235, 21, 54, 0.3)' },
+                light: { primary: '#dc2626', hover: '#b91c1c', mutedBg: 'rgba(220, 38, 38, 0.12)', border: 'rgba(220, 38, 38, 0.35)', shadow: 'rgba(220, 38, 38, 0.25)' }
+            },
+            emerald: {
+                dark: { primary: '#10b981', hover: '#059669', mutedBg: 'rgba(16, 185, 129, 0.15)', border: 'rgba(16, 185, 129, 0.4)', shadow: 'rgba(16, 185, 129, 0.3)' },
+                light: { primary: '#059669', hover: '#047857', mutedBg: 'rgba(5, 150, 105, 0.12)', border: 'rgba(5, 150, 105, 0.35)', shadow: 'rgba(5, 150, 105, 0.25)' }
+            },
+            indigo: {
+                dark: { primary: '#6366f1', hover: '#4f46e5', mutedBg: 'rgba(99, 102, 241, 0.15)', border: 'rgba(99, 102, 241, 0.4)', shadow: 'rgba(99, 102, 241, 0.3)' },
+                light: { primary: '#2563eb', hover: '#1d4ed8', mutedBg: 'rgba(37, 99, 235, 0.12)', border: 'rgba(37, 99, 235, 0.35)', shadow: 'rgba(37, 99, 235, 0.25)' }
+            },
+            amber: {
+                dark: { primary: '#f59e0b', hover: '#d97706', mutedBg: 'rgba(245, 158, 11, 0.15)', border: 'rgba(245, 158, 11, 0.4)', shadow: 'rgba(245, 158, 11, 0.3)' },
+                light: { primary: '#d97706', hover: '#b45309', mutedBg: 'rgba(217, 119, 6, 0.12)', border: 'rgba(217, 119, 6, 0.35)', shadow: 'rgba(217, 119, 6, 0.25)' }
+            }
+        };
+
+        function applyAccent(accent, mode) {
+            const currentMode = mode || (document.documentElement.classList.contains('light') ? 'light' : 'dark');
+            const pal = (accentColors[accent] || accentColors.crimson)[currentMode] || accentColors.crimson.dark;
+            const root = document.documentElement;
+
+            root.style.setProperty('--brand-primary', pal.primary);
+            root.style.setProperty('--brand-hover', pal.hover);
+            root.style.setProperty('--brand-muted-bg', pal.mutedBg);
+            root.style.setProperty('--brand-border', pal.border);
+            root.style.setProperty('--brand-shadow', pal.shadow);
+
+            localStorage.setItem('theme_accent', accent);
+
+            document.querySelectorAll('[data-theme-accent]').forEach(btn => {
+                const check = btn.querySelector('.check-icon');
+                if (btn.dataset.themeAccent === accent) {
+                    btn.classList.add('ring-2', 'ring-white');
+                    if (check) check.classList.remove('opacity-0');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-white');
+                    if (check) check.classList.add('opacity-0');
+                }
+            });
+        }
+
+        function applyMode(mode) {
+            const root = document.documentElement;
+            if (mode === 'light') {
+                root.classList.remove('dark');
+                root.classList.add('light');
+            } else {
+                root.classList.remove('light');
+                root.classList.add('dark');
+            }
+            localStorage.setItem('theme_mode', mode);
+            const currentAccent = localStorage.getItem('theme_accent') || 'crimson';
+            applyAccent(currentAccent, mode);
+        }
+
+        const custToggle = document.getElementById('theme-customizer-toggle');
+        const custPanel = document.getElementById('theme-customizer-panel');
+        const custClose = document.getElementById('theme-customizer-close');
+        const resetBtn = document.getElementById('theme-reset-btn');
+
+        if (custToggle && custPanel) {
+            custToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                custPanel.classList.toggle('hidden');
+            });
+        }
+
+        if (custClose && custPanel) {
+            custClose.addEventListener('click', function(e) {
+                e.stopPropagation();
+                custPanel.classList.add('hidden');
+            });
+        }
+
+        document.querySelectorAll('[data-theme-mode]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                applyMode(this.dataset.themeMode);
+            });
+        });
+
+        document.querySelectorAll('[data-theme-accent]').forEach(btn => {
+            btn.addEventListener('click', function() {
+                applyAccent(this.dataset.themeAccent);
+            });
+        });
+
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function() {
+                applyMode('dark');
+                applyAccent('crimson', 'dark');
+            });
+        }
+
+        const savedAccent = localStorage.getItem('theme_accent') || 'crimson';
+        const savedMode = localStorage.getItem('theme_mode') || 'dark';
+        applyAccent(savedAccent, savedMode);
+    })();
+    </script>
+</body>
+</html>

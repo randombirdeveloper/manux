@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Web\AdminBuilderWebController;
 use App\Http\Psr7Request;
 use App\View\TemplateEngine;
 
-class AdminAuthAndLayoutTest
+class AdminAuthAndLayoutTest extends TestCase
 {
     public function testAdminAuthFormRendering(): void
     {

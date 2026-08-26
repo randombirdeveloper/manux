@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;
 use App\Domain\Entities\User;
 
-class DatabaseCrudIntegrationTest
+class DatabaseCrudIntegrationTest extends TestCase
 {
     public function testDatabaseCrudAndEntityManagerWithSQLiteMemory(): void
     {

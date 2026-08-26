@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Cqrs\CommandBus;
 use App\Cqrs\Commands\CreateThreadCommand;
 use App\Cqrs\Commands\CreateThreadHandler;
@@ -15,7 +17,7 @@ use App\Database\EntityManager;
 use App\Database\MigrationRunner;
 use App\Domain\Entities\OutboxMessage;
 
-class CqrsAndOutboxExpandedTest
+class CqrsAndOutboxExpandedTest extends TestCase
 {
     private EntityManager $em;
 

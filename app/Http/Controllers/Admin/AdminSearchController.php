@@ -71,7 +71,7 @@ class AdminSearchController extends ApiController
                         'type' => 'thread',
                         'type_label' => $this->translator->trans('admin.sidebar.topics') ?: 'Topic',
                         'title' => $t->title,
-                        'url' => function_exists('route') ? route('admin.topics') : '/admin/topics',
+                        'url' => function_exists('route') ? route('admin.topics') : (function_exists('admin_url') ? admin_url('topics') : '/admin/topics'),
                         'icon' => 'fa-comments',
                     ];
                 }
@@ -81,50 +81,53 @@ class AdminSearchController extends ApiController
         }
 
         // Search admin modules & settings preset targets
+        $moduleLabel = $this->translator->trans('admin.common.module');
+        $settingLabel = $this->translator->trans('admin.common.setting');
+
         $modules = [
             [
                 'type' => 'module',
-                'type_label' => 'Module',
+                'type_label' => $moduleLabel,
                 'title' => $this->translator->trans('admin.sidebar.categories') ?: 'Categories',
-                'url' => function_exists('route') ? route('admin.categories') : '/admin/categories',
+                'url' => function_exists('route') ? route('admin.categories') : (function_exists('admin_url') ? admin_url('categories') : '/admin/categories'),
                 'icon' => 'fa-folder-tree',
                 'keywords' => ['category', 'categories', 'kategori', 'kategoriler'],
             ],
             [
                 'type' => 'module',
-                'type_label' => 'Module',
+                'type_label' => $moduleLabel,
                 'title' => $this->translator->trans('admin.sidebar.members') ?: 'Members',
-                'url' => function_exists('route') ? route('admin.members') : '/admin/members',
+                'url' => function_exists('route') ? route('admin.members') : (function_exists('admin_url') ? admin_url('members') : '/admin/members'),
                 'icon' => 'fa-users',
                 'keywords' => ['member', 'members', 'user', 'users', 'üye', 'üyeler', 'kullanıcı'],
             ],
             [
                 'type' => 'module',
-                'type_label' => 'Module',
+                'type_label' => $moduleLabel,
                 'title' => $this->translator->trans('admin.sidebar.roles') ?: 'Roles & Permissions',
-                'url' => function_exists('route') ? route('admin.roles') : '/admin/roles',
+                'url' => function_exists('route') ? route('admin.roles') : (function_exists('admin_url') ? admin_url('roles') : '/admin/roles'),
                 'icon' => 'fa-shield-halved',
                 'keywords' => ['role', 'roles', 'permission', 'permissions', 'rol', 'roller', 'yetki'],
             ],
             [
                 'type' => 'module',
-                'type_label' => 'Module',
+                'type_label' => $moduleLabel,
                 'title' => $this->translator->trans('admin.sidebar.plugins') ?: 'Plugins',
-                'url' => function_exists('route') ? route('admin.plugins') : '/admin/plugins',
+                'url' => function_exists('route') ? route('admin.plugins') : (function_exists('admin_url') ? admin_url('plugins') : '/admin/plugins'),
                 'icon' => 'fa-plug',
                 'keywords' => ['plugin', 'plugins', 'eklenti', 'eklentiler'],
             ],
             [
                 'type' => 'module',
-                'type_label' => 'Module',
+                'type_label' => $moduleLabel,
                 'title' => $this->translator->trans('admin.sidebar.themes') ?: 'Themes',
-                'url' => function_exists('route') ? route('admin.themes') : '/admin/themes',
+                'url' => function_exists('route') ? route('admin.themes') : (function_exists('admin_url') ? admin_url('themes') : '/admin/themes'),
                 'icon' => 'fa-paint-roller',
                 'keywords' => ['theme', 'themes', 'tema', 'temalar'],
             ],
             [
                 'type' => 'setting',
-                'type_label' => 'Setting',
+                'type_label' => $settingLabel,
                 'title' => $this->translator->trans('admin.theme_widget.title') ?: 'Theme Customizer',
                 'url' => '#theme-customizer',
                 'icon' => 'fa-palette',
@@ -132,9 +135,9 @@ class AdminSearchController extends ApiController
             ],
             [
                 'type' => 'setting',
-                'type_label' => 'Setting',
+                'type_label' => $settingLabel,
                 'title' => $this->translator->trans('admin.sidebar.settings') ?: 'General Settings',
-                'url' => function_exists('route') ? route('admin.settings') : '/admin/settings',
+                'url' => function_exists('route') ? route('admin.settings') : (function_exists('admin_url') ? admin_url('settings') : '/admin/settings'),
                 'icon' => 'fa-gear',
                 'keywords' => ['setting', 'settings', 'ayarlar', 'genel', 'site'],
             ],

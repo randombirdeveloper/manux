@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Core\Container;
 use App\Http\Middlewares\LocaleMiddleware;
 use App\Http\Psr7Request;
@@ -23,7 +25,7 @@ class DummyHandler implements RequestHandlerInterface
     }
 }
 
-class LocaleMiddlewareTest
+class LocaleMiddlewareTest extends TestCase
 {
     public function testDetectsLocaleFromQueryParam(): void
     {

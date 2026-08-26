@@ -50,7 +50,7 @@ class ThreadApiController extends ApiController
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
 
         $categoryId = (int)($body['category_id'] ?? 1);
-        $userId = (int)($body['user_id'] ?? 1);
+        $userId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? $body['user_id'] ?? 1);
         $title = (string)($body['title'] ?? '');
         $content = (string)($body['content'] ?? '');
 
@@ -63,13 +63,19 @@ class ThreadApiController extends ApiController
 
     public function update(Psr7Request $request, int $id): Psr7Response
     {
-
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
             return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
 
-        $body = json_decode($request->getBody()->getContents(), true) ?? [];
+        $currentUserId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? 1);
+        $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
+
+        if ($thread->user_id !== $currentUserId && !$isAdmin) {
+            return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+        }
+
+        $body = json_decode((string)$request->getBody(), true) ?? [];
         if (isset($body['title'])) {
             $thread->title = (string)$body['title'];
         }
@@ -84,10 +90,16 @@ class ThreadApiController extends ApiController
 
     public function delete(Psr7Request $request, int $id): Psr7Response
     {
-
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
             return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
+        }
+
+        $currentUserId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? 1);
+        $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
+
+        if ($thread->user_id !== $currentUserId && !$isAdmin) {
+            return $this->jsonError($this->translator->trans('error.forbidden'), 403);
         }
 
         $this->em->delete($thread);
@@ -96,10 +108,16 @@ class ThreadApiController extends ApiController
 
     public function lock(Psr7Request $request, int $id): Psr7Response
     {
-
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
             return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
+        }
+
+        $currentUserId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? 1);
+        $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
+
+        if ($thread->user_id !== $currentUserId && !$isAdmin) {
+            return $this->jsonError($this->translator->trans('error.forbidden'), 403);
         }
 
         $thread->is_locked = true;
@@ -111,13 +129,19 @@ class ThreadApiController extends ApiController
 
     public function pin(Psr7Request $request, int $id): Psr7Response
     {
-
         $thread = $this->em->find(Thread::class, $id);
         if (!$thread) {
             return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
 
-        $thread->is_sticky = true;
+        $currentUserId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? 1);
+        $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
+
+        if ($thread->user_id !== $currentUserId && !$isAdmin) {
+            return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+        }
+
+        $thread->is_pinned = true;
         $thread->updated_at = date('Y-m-d H:i:s');
         $this->em->save($thread);
 

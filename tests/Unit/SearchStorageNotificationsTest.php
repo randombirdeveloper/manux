@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;
@@ -37,7 +39,7 @@ class SampleThreadNotification extends Notification
     }
 }
 
-class SearchStorageNotificationsTest
+class SearchStorageNotificationsTest extends TestCase
 {
     private Connection $connection;
     private EntityManager $em;

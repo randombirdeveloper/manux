@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Table\TableBuilder;
 
-class TableBuilderTest
+class TableBuilderTest extends TestCase
 {
     public function testTableBuilderRenderingAndResponsiveViews(): void
     {

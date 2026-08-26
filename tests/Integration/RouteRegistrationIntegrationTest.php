@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Http\Psr7Request;
 
-class RouteRegistrationIntegrationTest
+class RouteRegistrationIntegrationTest extends TestCase
 {
     public function testWebAndApiRoutesLoadedAndResolvable(): void
     {

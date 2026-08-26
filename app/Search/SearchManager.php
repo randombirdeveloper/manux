@@ -53,7 +53,7 @@ class SearchManager
             $response = curl_exec($ch);
             $errno = curl_errno($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
+            if (\PHP_VERSION_ID < 80000) { @curl_close($ch); }
 
             if ($errno !== 0) {
                 $this->logger->warning(__('errors.internal_error'), ['index' => $indexName, 'errno' => $errno]);
@@ -67,6 +67,11 @@ class SearchManager
         }
     }
 
+    public function indexThread(array $document): bool
+    {
+        return $this->index('threads', [$document]);
+    }
+
     public function search(string $indexName, string $query, int $limit = 20): array
     {
         try {
@@ -78,7 +83,7 @@ class SearchManager
             $response = curl_exec($ch);
             $errno = curl_errno($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
+            if (\PHP_VERSION_ID < 80000) { @curl_close($ch); }
 
             if ($errno === 0 && $httpCode === 200 && $response !== false) {
                 $data = json_decode((string)$response, true);

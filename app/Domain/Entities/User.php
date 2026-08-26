@@ -29,8 +29,13 @@ class User
     #[Column(type: 'integer')]
     public int $role_id = 2;
 
+    public int $reputation = 0;
+
     #[Column(type: 'boolean')]
     public bool $is_active = true;
+
+    #[Column(type: 'boolean')]
+    public bool $demo_user = false;
 
     #[Column(type: 'string', nullable: true)]
     public ?string $two_factor_secret = null;

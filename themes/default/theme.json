@@ -1,8 +1,8 @@
 {
-  "name": "Default Enterprise Theme",
+  "name": "Manux Dark Theme",
   "version": "1.0.0",
-  "author": "Forum Framework Team",
-  "description": "Modern, responsive enterprise forum theme with dark mode support",
+  "author": "Manux Core Team",
+  "description": "Modern, responsive forum theme with dark mode support",
   "parent": null,
   "supports": ["page-builder", "dark-mode", "rtl", "custom-colors"],
   "regions": ["header", "sidebar-left", "sidebar-right", "footer", "before-content", "after-content"],

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Auth\JwtManager;
 use App\Http\Middlewares\ApiAuthMiddleware;
 use App\Http\Psr7Request;
@@ -22,7 +24,7 @@ class DummyAuthHandler implements RequestHandlerInterface
     }
 }
 
-class JwtAndApiAuthTest
+class JwtAndApiAuthTest extends TestCase
 {
     public function testJwtTokenGenerationAndValidation(): void
     {

@@ -168,8 +168,8 @@ class DatabaseSeeder extends Seeder
         $thread = new Thread();
         $thread->category_id = $cat2->id;
         $thread->user_id = $admin->id;
-        $thread->title = 'Enterprise Architecture with DDD in PHP 8.3+';
-        $thread->slug = 'enterprise-architecture-with-ddd-in-php-83';
+        $thread->title = 'Manux Architecture with DDD in PHP 8.3+';
+        $thread->slug = 'manux-architecture-with-ddd-in-php-83';
         $thread->views = 42;
         $em->persist($thread);
 
@@ -179,7 +179,7 @@ class DatabaseSeeder extends Seeder
         $post = new Post();
         $post->thread_id = $thread->id;
         $post->user_id = $admin->id;
-        $post->content = 'Welcome to the enterprise forum framework! This post demonstrates domain entities and ORM persistence.';
+        $post->content = 'Welcome to Manux! This post demonstrates domain entities and ORM persistence.';
         $em->persist($post);
 
         // 8. Seed Tags & Badges

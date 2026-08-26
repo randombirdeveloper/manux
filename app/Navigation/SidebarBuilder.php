@@ -14,10 +14,14 @@ class SidebarBuilder
     {
         $this->activeRoute = $activeRoute;
         $this->config = $config ?? new SidebarConfig();
+
+        $sessionUser = $_SESSION['user']['username'] ?? $_SESSION['admin_username'] ?? __('admin.common.admin_user');
+        $initials = mb_strtoupper(mb_substr($sessionUser, 0, 2, 'UTF-8'), 'UTF-8');
+
         $this->userProfile = array_merge([
-            'initials' => 'SA',
-            'name' => 'Admin User',
-            'role' => 'Super Admin',
+            'initials' => $initials,
+            'name' => $sessionUser,
+            'role' => __('admin.modules.roles.super_admin'),
         ], $userProfile);
     }
 
@@ -32,8 +36,9 @@ class SidebarBuilder
         return $this;
     }
 
-    public function setUserProfile(string $name, string $role, string $initials = 'SA'): self
+    public function setUserProfile(string $name, string $role, ?string $initials = null): self
     {
+        $initials = $initials ?? mb_strtoupper(mb_substr($name, 0, 2, 'UTF-8'), 'UTF-8');
         $this->userProfile = [
             'initials' => $initials,
             'name' => $name,
@@ -44,14 +49,15 @@ class SidebarBuilder
 
     public function renderBrandHeader(): string
     {
-        $dashboardUrl = function_exists('route') ? route('admin.dashboard') : '/admin';
+        $dashboardUrl = function_exists('route') ? route('admin.dashboard') : (function_exists('admin_url') ? admin_url() : '/admin');
+        $siteName = htmlspecialchars((string)(new \App\Settings\SettingsSchemaManager())->getSetting('site_name', 'MANUX'));
         return "
     <div class='sidebar-brand-header px-5 py-4 flex items-center justify-center border-b border-dark-border bg-black/20'>
-        <a href='{$dashboardUrl}' class='flex items-center gap-3 text-brand-600 font-bold text-xl no-underline tracking-wide'>
-            <span class='w-9 h-9 rounded-full bg-brand-600/15 border border-brand-600/30 flex items-center justify-center flex-shrink-0 text-brand-600 text-lg'>
-                <i class='fa-solid fa-shield-halved'></i>
+        <a href='{$dashboardUrl}' class='flex items-center gap-3 font-bold text-xl no-underline tracking-wide'>
+            <span class='w-9 h-9 rounded-xl bg-brand-600 border border-brand-600 flex items-center justify-center flex-shrink-0 text-white text-lg shadow-md'>
+                <i class='fa-solid fa-fire'></i>
             </span>
-            <span class='brand-text'>DarkPan</span>
+            <span class='brand-text font-black tracking-wider uppercase text-white'>{$siteName}</span>
         </a>
     </div>";
     }

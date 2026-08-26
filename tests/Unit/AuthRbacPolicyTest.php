@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Auth\Gate;
 use App\Auth\PersonalAccessToken;
 use App\Auth\RbacEngine;
@@ -16,7 +18,7 @@ use App\Domain\Entities\User;
 require_once __DIR__ . '/../../database/seeders/DatabaseSeeder.php';
 use Database\Seeders\DatabaseSeeder;
 
-class AuthRbacPolicyTest
+class AuthRbacPolicyTest extends TestCase
 {
     private Connection $connection;
     private EntityManager $em;
@@ -64,11 +66,11 @@ class AuthRbacPolicyTest
 
         $owner = new User();
         $owner->id = 2;
-        $owner->role_id = 2;
+        $owner->role_id = \App\Domain\Entities\Role::ROLE_MEMBER;
 
         $stranger = new User();
         $stranger->id = 3;
-        $stranger->role_id = 2;
+        $stranger->role_id = \App\Domain\Entities\Role::ROLE_MEMBER;
 
         $thread = new Thread();
         $thread->id = 10;

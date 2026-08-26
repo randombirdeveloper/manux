@@ -46,23 +46,82 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // =========================================================
-    //  SIDEBAR DROPDOWN MENU TOGGLE (Event Delegation)
+    //  SIDEBAR & MYBB HEADER DROPDOWN TOGGLES (Event Delegation)
     // =========================================================
     document.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-sidebar-dropdown]');
-        if (!btn) return;
+        const langBtn = e.target.closest('#header-language-toggle');
+        if (langBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const langDropdown = document.getElementById('header-language-dropdown');
+            if (langDropdown) langDropdown.classList.toggle('hidden');
+            return;
+        }
 
-        e.preventDefault();
-        e.stopPropagation();
+        const sidebarBtn = e.target.closest('[data-sidebar-dropdown]');
+        if (sidebarBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const targetId = sidebarBtn.getAttribute('data-sidebar-dropdown');
+            if (targetId) {
+                const submenu = document.getElementById(targetId);
+                const chevron = sidebarBtn.querySelector('[data-sidebar-chevron]');
+                if (submenu) submenu.classList.toggle('hidden');
+                if (chevron) chevron.classList.toggle('rotate-180');
+            }
+            return;
+        }
 
-        const targetId = btn.getAttribute('data-sidebar-dropdown');
-        if (!targetId) return;
+        const toggleBtn = e.target.closest('[data-mybb-dropdown-toggle]');
+        if (toggleBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const menuId = toggleBtn.getAttribute('data-mybb-dropdown-toggle');
+            const menu = document.getElementById(menuId);
+            const chevron = toggleBtn.querySelector('.mybb-chevron');
+            
+            document.querySelectorAll('.mybb-dropdown-menu').forEach(m => {
+                if (m.id !== menuId) m.classList.add('hidden');
+            });
+            document.querySelectorAll('.mybb-chevron').forEach(c => {
+                if (c !== chevron) c.classList.remove('rotate-180');
+            });
 
-        const submenu = document.getElementById(targetId);
-        const chevron = btn.querySelector('[data-sidebar-chevron]');
+            if (menu) menu.classList.toggle('hidden');
+            if (chevron) chevron.classList.toggle('rotate-180');
+            return;
+        }
 
-        if (submenu) submenu.classList.toggle('hidden');
-        if (chevron) chevron.classList.toggle('rotate-180');
+        if (!e.target.closest('.mybb-tab-group')) {
+            document.querySelectorAll('.mybb-dropdown-menu').forEach(m => m.classList.add('hidden'));
+            document.querySelectorAll('.mybb-chevron').forEach(c => c.classList.remove('rotate-180'));
+        }
+    });
+
+    document.querySelectorAll('.mybb-tab-group').forEach(group => {
+        let hoverTimeout;
+        const toggleBtn = group.querySelector('[data-mybb-dropdown-toggle]');
+        const menuId = toggleBtn ? toggleBtn.getAttribute('data-mybb-dropdown-toggle') : null;
+        const menu = menuId ? document.getElementById(menuId) : null;
+        const chevron = toggleBtn ? toggleBtn.querySelector('.mybb-chevron') : null;
+
+        if (group && menu) {
+            group.addEventListener('mouseenter', () => {
+                clearTimeout(hoverTimeout);
+                document.querySelectorAll('.mybb-dropdown-menu').forEach(m => {
+                    if (m !== menu) m.classList.add('hidden');
+                });
+                menu.classList.remove('hidden');
+                if (chevron) chevron.classList.add('rotate-180');
+            });
+
+            group.addEventListener('mouseleave', () => {
+                hoverTimeout = setTimeout(() => {
+                    menu.classList.add('hidden');
+                    if (chevron) chevron.classList.remove('rotate-180');
+                }, 200);
+            });
+        }
     });
 
     // =========================================================
@@ -218,6 +277,13 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
+        // Nav Mode buttons (Sidebar / Header)
+        const navModeBtn = e.target.closest('[data-nav-mode]');
+        if (navModeBtn) {
+            applyNavMode(navModeBtn.dataset.navMode);
+            return;
+        }
+
         // Accent color buttons
         const accentBtn = e.target.closest('[data-theme-accent]');
         if (accentBtn) {
@@ -230,6 +296,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (resetBtn) {
             applyThemeMode('dark');
             applyThemeAccent('crimson');
+            applyNavMode('sidebar');
             return;
         }
 
@@ -295,6 +362,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const applyThemeMode = (mode) => {
         const root = document.documentElement;
+        root.classList.add('disable-transitions');
+
         if (mode === 'light') {
             root.classList.remove('dark');
             root.classList.add('light');
@@ -304,7 +373,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         localStorage.setItem('theme_mode', mode);
 
-        // Highlight active mode button
         document.querySelectorAll('[data-theme-mode]').forEach(btn => {
             if (btn.dataset.themeMode === mode) {
                 btn.classList.add('border-brand-600', 'bg-brand-600/10');
@@ -313,16 +381,39 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Re-apply current accent color for selected mode
         let currentAccent = localStorage.getItem('theme_accent') || (mode === 'light' ? 'indigo' : 'crimson');
         applyThemeAccent(currentAccent, mode);
+
+        window.getComputedStyle(root).opacity;
+        setTimeout(() => {
+            root.classList.remove('disable-transitions');
+        }, 15);
+    };
+
+    const applyNavMode = (mode) => {
+        localStorage.setItem('admin_nav_mode', mode);
+        if (typeof window.applyNavMode === 'function') {
+            window.applyNavMode(mode);
+        }
+
+        document.querySelectorAll('[data-nav-mode]').forEach(btn => {
+            if (btn.dataset.navMode === mode) {
+                btn.classList.add('border-brand-600', 'bg-brand-600/15', 'text-brand-400');
+                btn.classList.remove('border-dark-border', 'bg-dark-bg', 'text-white');
+            } else {
+                btn.classList.remove('border-brand-600', 'bg-brand-600/15', 'text-brand-400');
+                btn.classList.add('border-dark-border', 'bg-dark-bg', 'text-white');
+            }
+        });
     };
 
     // Restore stored theme settings on startup
     const savedMode = localStorage.getItem('theme_mode') || 'dark';
     const savedAccent = localStorage.getItem('theme_accent') || (savedMode === 'light' ? 'indigo' : 'crimson');
+    const savedNavMode = localStorage.getItem('admin_nav_mode') || 'sidebar';
     applyThemeMode(savedMode);
     applyThemeAccent(savedAccent, savedMode);
+    applyNavMode(savedNavMode);
 
     // =========================================================
     //  ACCORDION TOGGLE
@@ -690,8 +781,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                const searchUrl = searchContainer?.dataset?.searchUrl || searchInput?.dataset?.searchUrl || '/admin/search/live';
+                const separator = searchUrl.includes('?') ? '&' : '?';
 
-                fetch(`/admin/search/live?q=${encodeURIComponent(currentVal)}`, {
+                fetch(`${searchUrl}${separator}q=${encodeURIComponent(currentVal)}`, {
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest',
                         'Accept': 'application/json',
@@ -804,21 +897,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const notifUnreadText = document.getElementById('header-notifications-unread-count');
     const notifMarkAll = document.getElementById('header-notifications-mark-all');
 
-    let privateMessages = [
-        { id: 1, sender: 'Alice Vance', initials: 'AV', bg: 'bg-emerald-600', excerpt: 'Can you please review the new categories policy?', time: '5m ago', unread: true },
-        { id: 2, sender: 'Charlie Root', initials: 'CR', bg: 'bg-indigo-600', excerpt: 'Security audit logs are generated and ready.', time: '22m ago', unread: true },
-        { id: 3, sender: 'David Miller', initials: 'DM', bg: 'bg-amber-500', excerpt: 'Thanks for updating the dark & light mode colors!', time: '1h ago', unread: true },
-        { id: 4, sender: 'Elena Rostova', initials: 'ER', bg: 'bg-rose-600', excerpt: 'Theme marketplace API verification complete.', time: '3h ago', unread: false },
-        { id: 5, sender: 'Frank Castle', initials: 'FC', bg: 'bg-sky-600', excerpt: 'Database migration scripts tested on staging.', time: '1d ago', unread: false }
-    ];
-
-    let notifications = [
-        { id: 1, title: 'New Member Signup', icon: 'fa-user-plus', color: 'text-sky-400', bg: 'bg-sky-500/15', text: 'Sarah Jenkins registered a new account.', time: '10m ago', unread: true },
-        { id: 2, title: 'Security Alert', icon: 'fa-shield-cat', color: 'text-rose-400', bg: 'bg-rose-500/15', text: '3 failed admin login attempts detected.', time: '35m ago', unread: true },
-        { id: 3, title: 'New Thread Posted', icon: 'fa-comments', color: 'text-emerald-400', bg: 'bg-emerald-500/15', text: 'v2.5 Architecture Roadmap published in General.', time: '1h ago', unread: true },
-        { id: 4, title: 'Plugin Updated', icon: 'fa-puzzle-piece', color: 'text-amber-400', bg: 'bg-amber-500/15', text: 'Meilisearch Search Driver updated to v1.2.', time: '2h ago', unread: true },
-        { id: 5, title: 'System Backup Complete', icon: 'fa-database', color: 'text-indigo-400', bg: 'bg-indigo-500/15', text: 'Automated daily backup saved to cloud storage.', time: '4h ago', unread: true }
-    ];
+    let privateMessages = [];
+    let notifications = [];
 
     function renderMessages() {
         if (!msgList) return;
@@ -828,7 +908,12 @@ document.addEventListener('DOMContentLoaded', () => {
             msgBadge.classList.toggle('hidden', unreadCount === 0);
         }
         if (msgUnreadText) {
-            msgUnreadText.textContent = `${unreadCount} Unread`;
+            msgUnreadText.textContent = `${unreadCount} ${window.__i18nUnreadLabel || 'Okunmamış'}`;
+        }
+
+        if (!privateMessages || privateMessages.length === 0) {
+            msgList.innerHTML = '<div class="p-6 text-center text-xs text-dark-muted"><i class="fa-solid fa-envelope-open text-brand-600 block text-lg mb-2 opacity-80"></i> Okunmamış mesaj bulunmuyor.</div>';
+            return;
         }
 
         msgList.innerHTML = privateMessages.slice(0, 5).map(m => `
@@ -838,7 +923,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between gap-2">
-                        <h5 class="text-xs font-semibold text-white m-0 truncate item-title">${m.sender || 'System'}</h5>
+                        <h5 class="text-xs font-semibold text-white m-0 truncate item-title">${m.sender || 'Sistem'}</h5>
                         <span class="text-[10px] text-dark-muted flex-shrink-0">${m.time || ''}</span>
                     </div>
                     <p class="text-xs text-dark-muted m-0 mt-1 line-clamp-1 item-text">${m.excerpt || m.title || ''}</p>
@@ -867,7 +952,12 @@ document.addEventListener('DOMContentLoaded', () => {
             notifBadge.classList.toggle('hidden', unreadCount === 0);
         }
         if (notifUnreadText) {
-            notifUnreadText.textContent = `${unreadCount} Unread`;
+            notifUnreadText.textContent = `${unreadCount} ${window.__i18nUnreadLabel || 'Okunmamış'}`;
+        }
+
+        if (!notifications || notifications.length === 0) {
+            notifList.innerHTML = '<div class="p-6 text-center text-xs text-dark-muted"><i class="fa-solid fa-bell-slash text-brand-600 block text-lg mb-2 opacity-80"></i> Yeni bildirim bulunmuyor.</div>';
+            return;
         }
 
         notifList.innerHTML = notifications.slice(0, 5).map(n => `
@@ -900,31 +990,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadPrivateMessagesFromDb() {
         try {
-            const res = await fetch('/api/v1/conversations');
+            const container = document.getElementById('header-messages-container') || document.getElementById('header-messages-dropdown');
+            const url = container?.dataset?.conversationsUrl || '/api/v1/conversations';
+            const res = await fetch(url);
             if (res.ok) {
                 const json = await res.json();
-                if (json && Array.isArray(json.data) && json.data.length > 0) {
+                if (json && Array.isArray(json.data)) {
                     privateMessages = json.data;
                     renderMessages();
                 }
             }
         } catch (e) {
-            // Silently fallback to initial list
+            renderMessages();
         }
     }
 
     async function loadNotificationsFromDb() {
         try {
-            const res = await fetch('/api/v1/notifications');
+            const container = document.getElementById('header-notifications-container') || document.getElementById('header-notifications-dropdown');
+            const url = container?.dataset?.notificationsUrl || '/api/v1/notifications';
+            const res = await fetch(url);
             if (res.ok) {
                 const json = await res.json();
-                if (json && Array.isArray(json.data) && json.data.length > 0) {
+                if (json && Array.isArray(json.data)) {
                     notifications = json.data;
                     renderNotifications();
                 }
             }
         } catch (e) {
-            // Silently fallback to initial list
+            renderNotifications();
         }
     }
 
@@ -991,6 +1085,69 @@ document.addEventListener('DOMContentLoaded', () => {
         if (userDropdown && !e.target.closest('#header-user-container')) {
             userDropdown.classList.add('hidden');
             if (userChevron) userChevron.classList.remove('rotate-180');
+        }
+    });
+
+    // =========================================================
+    //  SWEETALERT2 DYNAMIC DATASET NOTIFICATION & CONFIRMATION
+    // =========================================================
+    const SwalDark = (typeof Swal !== 'undefined') ? Swal.mixin({
+        customClass: {
+            popup: 'bg-dark-surface border border-dark-border text-white rounded-2xl shadow-2xl backdrop-blur-xl',
+            title: 'text-white font-bold text-lg',
+            htmlContainer: 'text-dark-muted text-sm',
+            confirmButton: 'px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-lg transition-all mx-1',
+            cancelButton: 'px-5 py-2.5 rounded-xl bg-dark-bg hover:bg-dark-hover border border-dark-border text-dark-muted hover:text-white font-semibold text-xs transition-all mx-1'
+        },
+        buttonsStyling: false,
+        background: '#0a0b0e',
+        color: '#ffffff'
+    }) : null;
+
+    // Auto-detect flash messages rendered via dataset
+    document.querySelectorAll('[data-swal-type]').forEach(el => {
+        if (!SwalDark) return;
+        const type = el.getAttribute('data-swal-type') || 'info';
+        const title = el.getAttribute('data-swal-title') || '';
+        const text = el.getAttribute('data-swal-text') || el.innerText || '';
+        const toast = el.hasAttribute('data-swal-toast');
+
+        SwalDark.fire({
+            icon: type,
+            title: title,
+            text: text,
+            toast: toast,
+            position: toast ? 'top-end' : 'center',
+            showConfirmButton: !toast,
+            timer: toast ? 3500 : undefined,
+            timerProgressBar: toast
+        });
+    });
+
+    // Delegated event listener for form submissions with dataset confirmation
+    document.addEventListener('submit', (e) => {
+        const form = e.target;
+        const confirmMsg = form.getAttribute('data-confirm') || form.getAttribute('data-swal-confirm');
+        if (confirmMsg && SwalDark && !form.dataset.swalBypassed) {
+            e.preventDefault();
+            const confirmTitle = form.getAttribute('data-swal-title') || 'Emin misiniz?';
+            const confirmButtonText = form.getAttribute('data-swal-confirm-btn') || 'Evet, Devam Et';
+            const cancelButtonText = form.getAttribute('data-swal-cancel-btn') || 'İptal';
+            const iconType = form.getAttribute('data-swal-type') || 'warning';
+
+            SwalDark.fire({
+                title: confirmTitle,
+                text: confirmMsg,
+                icon: iconType,
+                showCancelButton: true,
+                confirmButtonText: confirmButtonText,
+                cancelButtonText: cancelButtonText
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.dataset.swalBypassed = 'true';
+                    form.submit();
+                }
+            });
         }
     });
 });

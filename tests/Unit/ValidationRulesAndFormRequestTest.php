@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Http\Psr7Request;
 use App\Validation\FormRequest;
 use App\Validation\Validator;
@@ -21,7 +23,7 @@ class SampleCreateUserRequest extends FormRequest
     }
 }
 
-class ValidationRulesAndFormRequestTest
+class ValidationRulesAndFormRequestTest extends TestCase
 {
     public function testValidationRuleEngine(): void
     {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Auth\Gate;
 use App\Auth\RbacEngine;
 use App\Core\Container;
@@ -18,7 +20,7 @@ use App\Queue\QueueInterface;
 use App\Realtime\BroadcastManager;
 use App\Search\SearchManager;
 
-final class ServiceProvidersTest
+final class ServiceProvidersTest extends TestCase
 {
     private Container $container;
 

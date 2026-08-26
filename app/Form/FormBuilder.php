@@ -49,7 +49,7 @@ class FormBuilder
         $this->fields[] = array_merge([
             'type' => $type,
             'name' => $name,
-            'label' => $options['label'] ?? ucfirst($name),
+            'label' => array_key_exists('label', $options) ? (string)$options['label'] : ucfirst(str_replace('_', ' ', $name)),
             'value' => $options['value'] ?? '',
             'placeholder' => $options['placeholder'] ?? '',
             'options' => $options['options'] ?? [],
@@ -153,8 +153,9 @@ class FormBuilder
         $basePadding = $icon !== null ? "pl-10 pr-4" : "px-4";
         $inputStyles = "w-full bg-dark-bg border border-white/10 hover:border-white/20 rounded-xl {$basePadding} py-2.5 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all " . htmlspecialchars((string)($field['class'] ?? ''));
 
-        $html = "<div class='space-y-1.5'>";
-        if ($type !== 'checkbox' && $type !== 'toggle') {
+        $hasLabel = $label !== '' && $type !== 'checkbox' && $type !== 'toggle';
+        $html = $hasLabel ? "<div class='space-y-1.5'>" : "";
+        if ($hasLabel) {
             $html .= "<label class='block text-xs font-bold uppercase tracking-wider text-dark-muted'>{$label}</label>";
         }
 
@@ -245,7 +246,10 @@ class FormBuilder
             $html .= "<p class='text-[11px] text-dark-muted m-0 mt-1'>{$help}</p>";
         }
 
-        $html .= "</div>";
+        if ($hasLabel) {
+            $html .= "</div>";
+        }
+        return $html;
         return $html;
     }
 
@@ -276,7 +280,7 @@ class FormBuilder
                 $displayParts[] = htmlspecialchars((string)$optLabel);
             }
         }
-        $displayText = !empty($displayParts) ? implode(', ', $displayParts) : ($placeholder ?: 'Select...');
+        $displayText = !empty($displayParts) ? implode(', ', $displayParts) : ($placeholder ?: __('admin.common.select'));
         $hasSelection = !empty($displayParts);
 
         $inputName = $isMultiple ? "{$name}[]" : $name;
@@ -322,10 +326,11 @@ class FormBuilder
 
         // Search Input inside dropdown
         if ($isSearchable) {
+            $searchPlaceholder = htmlspecialchars(__('admin.common.search'), ENT_QUOTES, 'UTF-8');
             $html .= "<div class='p-2.5 border-b border-dark-border'>";
             $html .= "<div class='relative'>";
             $html .= "<span class='absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none'><i class='fa-solid fa-magnifying-glass'></i></span>";
-            $html .= "<input type='text' class='w-full bg-dark-bg border border-dark-border rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all' placeholder='Search options...' data-select-search autocomplete='off'>";
+            $html .= "<input type='text' class='w-full bg-dark-bg border border-dark-border rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all' placeholder='{$searchPlaceholder}' data-select-search autocomplete='off'>";
             $html .= "</div>";
             $html .= "</div>";
         }
@@ -350,9 +355,11 @@ class FormBuilder
         // Selected count footer (multiple mode)
         if ($isMultiple) {
             $count = count($selectedValues);
+            $selectedCountText = htmlspecialchars(__('admin.common.selected', ['count' => $count]));
+            $clearAllText = htmlspecialchars(__('admin.common.deselect_all'));
             $html .= "<div class='custom-select-footer px-3.5 py-2 border-t border-dark-border flex items-center justify-between' data-select-footer>";
-            $html .= "<span class='text-[11px] text-dark-muted' data-select-count>{$count} selected</span>";
-            $html .= "<button type='button' class='text-[11px] text-brand-500 hover:text-brand-400 font-semibold transition-colors' data-select-clear>Clear All</button>";
+            $html .= "<span class='text-[11px] text-dark-muted' data-select-count>{$selectedCountText}</span>";
+            $html .= "<button type='button' class='text-[11px] text-brand-500 hover:text-brand-400 font-semibold transition-colors' data-select-clear>{$clearAllText}</button>";
             $html .= "</div>";
         }
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Console\Commands\CompileThemeCssCommand;
 use App\Database\Connection;
 use App\Database\EntityManager;
@@ -12,7 +14,7 @@ use App\Domain\Entities\Badge;
 use App\Domain\Entities\Tag;
 use Database\Seeders\DatabaseSeeder;
 
-class ExtendedSeederAndToolingTest
+class ExtendedSeederAndToolingTest extends TestCase
 {
     public function testDatabaseSeederRunsAndPopulatesTagsAndBadges(): void
     {

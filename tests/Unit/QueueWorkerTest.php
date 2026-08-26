@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\MigrationRunner;
 use App\Queue\drivers\FileQueueDriver;
@@ -31,7 +33,7 @@ class SampleFailingJob extends Job
     }
 }
 
-class QueueWorkerTest
+class QueueWorkerTest extends TestCase
 {
     public function setUp(): void
     {

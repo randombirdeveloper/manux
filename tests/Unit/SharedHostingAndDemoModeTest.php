@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Middlewares\DemoModeMiddleware;
 use App\Http\Psr7Request;
@@ -11,7 +13,7 @@ use App\Http\Psr7Response;
 use App\Http\Router;
 use App\Settings\SettingsSchemaManager;
 
-class SharedHostingAndDemoModeTest
+class SharedHostingAndDemoModeTest extends TestCase
 {
     public function testApacheHtaccessFilesExist(): void
     {

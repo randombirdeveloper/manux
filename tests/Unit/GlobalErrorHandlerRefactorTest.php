@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Core\App;
 use App\Core\Config;
 use App\Core\Container;
@@ -23,7 +25,7 @@ use App\I18n\Translator;
 use App\Logging\Logger;
 use Psr\Http\Server\RequestHandlerInterface;
 
-class GlobalErrorHandlerRefactorTest
+class GlobalErrorHandlerRefactorTest extends TestCase
 {
     public function testDomainExceptionHierarchy(): void
     {

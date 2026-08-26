@@ -67,7 +67,7 @@ class CategoryListComponent extends AbstractComponent
 
         $html = "<div class='card mb-6'>
             <h2 class='text-2xl mb-4 flex items--center gap--sm'>
-                <span>📂</span>
+                <i class='fa-solid fa-folder-tree text-brand-600'></i>
                 <span>{$title}</span>
             </h2>
             <div class='flex flex--column gap--md'>";
@@ -77,17 +77,21 @@ class CategoryListComponent extends AbstractComponent
             $catName = $this->sanitize($cat->name ?? '');
             $catSlug = $this->sanitize($cat->slug ?? '');
             $desc = $this->sanitize($cat->description ?? '');
-            $icon = $this->sanitize($cat->icon ?? '📁');
+            $rawIcon = $this->sanitize($cat->icon ?? 'fa-folder');
             $layoutType = $cat->layout_type ?? 'large';
 
-            $catUrl = url('/c/' . $catSlug);
+            $iconMarkup = (str_starts_with($rawIcon, 'fa-') || str_contains($rawIcon, 'fa-'))
+                ? "<i class='fa-solid " . htmlspecialchars($rawIcon) . " text-brand-600'></i>"
+                : "<span class='text-[18px]'>{$rawIcon}</span>";
+
+            $catUrl = function_exists('route') ? route('category_show', ['slug' => $catSlug]) : site_url('/category/' . $catSlug);
             $paddingClass = $layoutType === 'compact' ? 'p-3' : 'p-5';
             $titleSize = $layoutType === 'compact' ? 'text-md font-bold' : 'text-xl font-bold';
 
             $html .= "<div class='card card--hoverable card--glass {$paddingClass} flex flex--column gap--sm'>
                 <div class='flex items--center gap--md'>
                     <div class='category-icon text-3xl flex items--center justify--center rounded-circle p-2 bg-primary-soft'>
-                        {$icon}
+                        {$iconMarkup}
                     </div>
                     <div class='flex-grow'>
                         <h3 class='{$titleSize} mb-1'>
@@ -104,7 +108,7 @@ class CategoryListComponent extends AbstractComponent
                     $subName = $this->sanitize($subCat->name ?? '');
                     $subSlug = $this->sanitize($subCat->slug ?? '');
                     $subIcon = $this->sanitize($subCat->icon ?? '🏷️');
-                    $subUrl = url('/c/' . $subSlug);
+                    $subUrl = function_exists('route') ? route('category_show', ['slug' => $subSlug]) : site_url('/category/' . $subSlug);
 
                     $html .= "<a href='{$subUrl}' class='badge badge--ghost hover:badge--primary text-xs flex items--center gap--xs'>
                         <span>{$subIcon}</span>

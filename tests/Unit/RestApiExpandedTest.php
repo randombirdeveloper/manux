@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;
@@ -17,7 +19,7 @@ use App\Http\Controllers\Api\V1\ThreadApiController;
 use App\Http\Psr7Request;
 use App\I18n\Translator;
 
-class RestApiExpandedTest
+class RestApiExpandedTest extends TestCase
 {
     private EntityManager $em;
     private Translator $translator;

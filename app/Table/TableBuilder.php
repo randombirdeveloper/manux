@@ -16,6 +16,18 @@ class TableBuilder
     private bool $enableSortWidget = true;
     private bool $enableViewToggle = true;
 
+    private bool $enableBulk = false;
+    private string $bulkUrl = '#';
+    private array $bulkActions = [];
+    private string $bulkIdKey = 'id';
+
+    private bool $enablePagination = false;
+    private int $perPage = 10;
+    private int $currentPage = 1;
+    private ?int $totalItems = null;
+    private array $allowedPerPage = [5, 10, 20, 30, 40, 50];
+    private array $perPageOptions = [5, 10, 20, 30, 40, 50];
+
     public static function create(): self
     {
         return new self();
@@ -60,6 +72,51 @@ class TableBuilder
         return $this;
     }
 
+    public function enableBulkActions(string $bulkUrl, array $actions = [], string $idKey = 'id'): self
+    {
+        $this->enableBulk = true;
+        $this->bulkUrl = $bulkUrl;
+        $this->bulkIdKey = $idKey;
+
+        if (empty($actions)) {
+            $this->bulkActions = [
+                'activate' => ['label' => __('admin.common.activate'), 'icon' => 'fa-circle-check', 'color' => 'emerald', 'confirm' => false],
+                'deactivate' => ['label' => __('admin.common.deactivate'), 'icon' => 'fa-ban', 'color' => 'amber', 'confirm' => false],
+                'trash' => ['label' => __('admin.common.trash'), 'icon' => 'fa-box-archive', 'color' => 'purple', 'confirm' => false],
+                'delete' => ['label' => __('admin.common.delete'), 'icon' => 'fa-trash', 'color' => 'rose', 'confirm' => true],
+                'ban' => ['label' => __('admin.common.ban'), 'icon' => 'fa-user-slash', 'color' => 'red', 'confirm' => true],
+                'unban' => ['label' => __('admin.common.unban'), 'icon' => 'fa-user-check', 'color' => 'blue', 'confirm' => false],
+            ];
+        } else {
+            $this->bulkActions = $actions;
+        }
+
+        return $this;
+    }
+
+    public function enablePagination(int $perPage = 10, int $currentPage = 1, ?int $totalItems = null): self
+    {
+        $this->enablePagination = true;
+
+        if (!in_array($perPage, $this->allowedPerPage, true)) {
+            $perPage = 10;
+        }
+
+        $this->perPage = $perPage;
+        $this->currentPage = max(1, $currentPage);
+        $this->totalItems = $totalItems;
+        return $this;
+    }
+
+    public function setPerPageOptions(array $options): self
+    {
+        $validOptions = array_values(array_intersect($options, $this->allowedPerPage));
+        if (!empty($validOptions)) {
+            $this->perPageOptions = $validOptions;
+        }
+        return $this;
+    }
+
     public function renderToolbarWidgets(): string
     {
         if (!$this->showWidgets) {
@@ -68,14 +125,13 @@ class TableBuilder
 
         $html = "<div class='p-4 bg-dark-bg/40 border-b border-dark-border flex flex-col md:flex-row md:items-center justify-between gap-3 select-none'>";
 
-        // --- Left: Search Filter Widget via FormBuilder ---
         $html .= "<div class='flex-1 max-w-md'>";
         if ($this->enableSearchWidget) {
             $html .= FormBuilder::create('#', 'GET')
                 ->setWrapForm(false)
                 ->text('table_search', [
                     'label' => '',
-                    'placeholder' => 'Search records...',
+                    'placeholder' => __('admin.common.search'),
                     'icon' => 'fa-magnifying-glass',
                     'class' => 'py-2 rounded-xl text-sm data-table-search',
                 ])
@@ -83,16 +139,14 @@ class TableBuilder
         }
         $html .= "</div>";
 
-        // --- Right: Sort Dropdown & Layout View Toggle Widgets ---
         $html .= "<div class='flex items-center gap-3 flex-wrap md:flex-nowrap justify-end'>";
 
-        // Sort Dropdown Widget
         if ($this->enableSortWidget) {
-            $sortOptions = ['' => 'Sort by column...'];
+            $sortOptions = ['' => __('admin.common.sort_by')];
             foreach ($this->columns as $col) {
                 if ($col['sortable']) {
-                    $sortOptions[$col['key'] . '_asc'] = $col['label'] . ' (ASC)';
-                    $sortOptions[$col['key'] . '_desc'] = $col['label'] . ' (DESC)';
+                    $sortOptions[$col['key'] . '_asc'] = $col['label'] . ' ' . __('admin.common.asc');
+                    $sortOptions[$col['key'] . '_desc'] = $col['label'] . ' ' . __('admin.common.desc');
                 }
             }
 
@@ -108,14 +162,18 @@ class TableBuilder
             $html .= "</div>";
         }
 
-        // Layout View Toggle Widget (Table View vs Card Grid View)
         if ($this->enableViewToggle) {
+            $tableViewTitle = htmlspecialchars(__('admin.common.table_view'), ENT_QUOTES, 'UTF-8');
+            $cardViewTitle = htmlspecialchars(__('admin.common.card_view'), ENT_QUOTES, 'UTF-8');
+            $tableLabel = htmlspecialchars(__('admin.common.table'), ENT_QUOTES, 'UTF-8');
+            $cardsLabel = htmlspecialchars(__('admin.common.cards'), ENT_QUOTES, 'UTF-8');
+
             $html .= "<div class='flex items-center bg-dark-bg border border-dark-border rounded-xl p-1 gap-1'>";
-            $html .= "<button type='button' data-table-view-toggle='table' title='Table Layout View' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm flex items-center gap-1.5'>";
-            $html .= "<i class='fa-solid fa-table-cells-large text-xs'></i><span class='hidden sm:inline'>Table</span>";
+            $html .= "<button type='button' data-table-view-toggle='table' title='{$tableViewTitle}' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm flex items-center gap-1.5 cursor-pointer border-0'>";
+            $html .= "<i class='fa-solid fa-table-cells-large text-xs'></i><span class='hidden sm:inline'>{$tableLabel}</span>";
             $html .= "</button>";
-            $html .= "<button type='button' data-table-view-toggle='cards' title='Card Grid Layout View' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all text-dark-muted hover:text-white hover:bg-dark-hover flex items-center gap-1.5'>";
-            $html .= "<i class='fa-solid fa-border-all text-xs'></i><span class='hidden sm:inline'>Cards</span>";
+            $html .= "<button type='button' data-table-view-toggle='cards' title='{$cardViewTitle}' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all text-dark-muted hover:text-white hover:bg-dark-hover flex items-center gap-1.5 cursor-pointer border-0'>";
+            $html .= "<i class='fa-solid fa-border-all text-xs'></i><span class='hidden sm:inline'>{$cardsLabel}</span>";
             $html .= "</button>";
             $html .= "</div>";
         }
@@ -126,35 +184,194 @@ class TableBuilder
         return $html;
     }
 
+    public function renderBulkBar(): string
+    {
+        if (!$this->enableBulk || empty($this->bulkActions)) {
+            return '';
+        }
+
+        $bulkTitle = htmlspecialchars(__('admin.common.bulk_actions'));
+        $applyLabel = htmlspecialchars(__('admin.common.apply_bulk'));
+
+        $confirmActions = [];
+        $bulkOptions = ['' => __('admin.common.select')];
+        foreach ($this->bulkActions as $actKey => $act) {
+            $label = is_array($act) ? ($act['label'] ?? $actKey) : (string)$act;
+            $bulkOptions[$actKey] = $label;
+            if (is_array($act) && !empty($act['confirm'])) {
+                $confirmActions[] = (string)$actKey;
+            }
+        }
+
+        $confirmJson = htmlspecialchars(json_encode($confirmActions), ENT_QUOTES, 'UTF-8');
+
+        $customSelectHtml = FormBuilder::create('#', 'GET')
+            ->setWrapForm(false)
+            ->select('bulk_action', $bulkOptions, [
+                'custom' => true,
+                'label' => '',
+                'placeholder' => __('admin.common.select'),
+                'class' => 'w-52 data-bulk-select-field',
+            ])
+            ->renderFieldsOnly();
+
+        $html = "<div class='table-bulk-bar p-4 border-b border-dark-border hidden flex-col sm:flex-row items-center justify-between gap-3' data-bulk-bar data-confirm-actions='{$confirmJson}'>";
+        $html .= "<div class='flex items-center gap-3 text-xs font-bold text-white'>";
+        $html .= "<i class='fa-solid fa-layer-group text-brand-500 text-sm'></i>";
+        $html .= "<span>{$bulkTitle} (<span data-bulk-counter class='text-brand-400 font-extrabold'>0</span>)</span>";
+        $html .= "</div>";
+
+        $html .= "<div class='flex items-center gap-2 w-full sm:w-auto'>";
+        $html .= "<div class='w-52'>{$customSelectHtml}</div>";
+
+        $html .= "<button type='button' data-bulk-apply class='bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all shadow-md shadow-brand-600/30 cursor-pointer border-0 flex items-center gap-1.5 flex-shrink-0'>";
+        $html .= "<i class='fa-solid fa-play text-[10px]'></i><span>{$applyLabel}</span>";
+        $html .= "</button>";
+        $html .= "</div>";
+        $html .= "</div>";
+
+        return $html;
+    }
+
+    public function renderPaginationFooter(int $totalItems, int $page, int $perPage): string
+    {
+        if (!$this->enablePagination) {
+            return '';
+        }
+
+        $totalPages = (int)ceil($totalItems / $perPage);
+        if ($totalPages <= 0) {
+            $totalPages = 1;
+        }
+
+        $startIndex = ($page - 1) * $perPage + 1;
+        $endIndex = min($page * $perPage, $totalItems);
+        if ($totalItems === 0) {
+            $startIndex = 0;
+            $endIndex = 0;
+        }
+
+        $showingText = __('admin.common.showing_entries', [
+            'from' => "<span data-pagination-from>{$startIndex}</span>",
+            'to' => "<span data-pagination-to>{$endIndex}</span>",
+            'total' => "<span data-pagination-total>{$totalItems}</span>",
+        ]);
+
+        $html = "<div class='px-6 py-4 bg-dark-bg/40 border-t border-dark-border flex flex-col md:flex-row md:items-center justify-between gap-4 select-none' data-pagination-container>";
+
+        $html .= "<div class='flex items-center gap-4 text-xs text-dark-muted font-medium'>";
+        $html .= "<div>{$showingText}</div>";
+
+        $html .= "<div class='flex items-center gap-2'>";
+        $html .= "<span>" . htmlspecialchars(__('admin.common.per_page')) . ":</span>";
+        $html .= "<select data-per-page-select class='bg-dark-bg border border-dark-border text-white text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-brand-600 font-semibold cursor-pointer'>";
+        foreach ($this->perPageOptions as $opt) {
+            $selected = ($opt === $perPage) ? " selected" : "";
+            $html .= "<option value='{$opt}'{$selected}>{$opt}</option>";
+        }
+        $html .= "</select>";
+        $html .= "</div>";
+        $html .= "</div>";
+
+        $html .= "<div class='flex items-center gap-1.5 flex-wrap justify-end'>";
+
+        $firstLabel = htmlspecialchars(__('admin.common.first'));
+        $prevLabel = htmlspecialchars(__('admin.common.previous'));
+        $nextLabel = htmlspecialchars(__('admin.common.next'));
+        $lastLabel = htmlspecialchars(__('admin.common.last'));
+
+        $firstDisabled = ($page <= 1) ? ' opacity-40 cursor-not-allowed' : ' hover:bg-dark-hover hover:text-white';
+        $prevDisabled = ($page <= 1) ? ' opacity-40 cursor-not-allowed' : ' hover:bg-dark-hover hover:text-white';
+        $nextDisabled = ($page >= $totalPages) ? ' opacity-40 cursor-not-allowed' : ' hover:bg-dark-hover hover:text-white';
+        $lastDisabled = ($page >= $totalPages) ? ' opacity-40 cursor-not-allowed' : ' hover:bg-dark-hover hover:text-white';
+
+        $html .= "<button type='button' data-page-btn='1' class='px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg border border-dark-border text-dark-muted transition-all table-pagination-btn{$firstDisabled}'>{$firstLabel}</button>";
+        $prevPageNum = max(1, $page - 1);
+        $html .= "<button type='button' data-page-btn='{$prevPageNum}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg border border-dark-border text-dark-muted transition-all table-pagination-btn{$prevDisabled}'>{$prevLabel}</button>";
+
+        $startPage = max(1, $page - 2);
+        $endPage = min($totalPages, $page + 2);
+        for ($p = $startPage; $p <= $endPage; $p++) {
+            $activeClass = ($p === $page) ? ' active bg-brand-600 text-white border-brand-600 shadow-md shadow-brand-600/30' : ' bg-dark-bg text-dark-muted hover:text-white hover:bg-dark-hover';
+            $html .= "<button type='button' data-page-btn='{$p}' class='px-3 py-1.5 rounded-lg text-xs font-semibold border border-dark-border transition-all table-pagination-btn{$activeClass}'>{$p}</button>";
+        }
+
+        $nextPageNum = min($totalPages, $page + 1);
+        $html .= "<button type='button' data-page-btn='{$nextPageNum}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg border border-dark-border text-dark-muted transition-all table-pagination-btn{$nextDisabled}'>{$nextLabel}</button>";
+        $html .= "<button type='button' data-page-btn='{$totalPages}' class='px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg border border-dark-border text-dark-muted transition-all table-pagination-btn{$lastDisabled}'>{$lastLabel}</button>";
+
+        $html .= "</div>";
+        $html .= "</div>";
+
+        return $html;
+    }
+
     public function render(): string
     {
+        $assetLinks = "<link rel='stylesheet' href='/assets/css/table-bulk.css'>\n<script src='/assets/js/table-bulk.js' defer></script>\n";
+
         if (empty($this->rows)) {
-            return "<div class='bg-dark-surface border border-dark-border rounded-xl p-8 text-center text-dark-muted text-base shadow-md'>"
+            return $assetLinks . "<div class='bg-dark-surface border border-dark-border rounded-xl p-8 text-center text-dark-muted text-base shadow-md'>"
                 . htmlspecialchars($this->emptyMessage) .
                 "</div>";
         }
 
-        $html = "<div class='bg-dark-surface border border-dark-border rounded-xl overflow-hidden shadow-md data-table-container' data-table-view-mode='table'>";
-        
-        // Render Top Widgets Bar
-        $html .= $this->renderToolbarWidgets();
+        $allRows = $this->rows;
+        $totalItems = $this->totalItems ?? count($allRows);
+        $displayRows = $allRows;
 
-        // --- 1. Table View Mode Container ---
+        if ($this->enablePagination && $this->totalItems === null) {
+            $startIndex = ($this->currentPage - 1) * $this->perPage;
+            $displayRows = array_slice($allRows, $startIndex, $this->perPage);
+        }
+
+        $bulkUrlAttr = htmlspecialchars($this->bulkUrl);
+        $bulkTitleAttr = htmlspecialchars(__('admin.common.confirm_bulk_title'));
+        $bulkTextAttr = htmlspecialchars(__('admin.common.confirm_bulk_text'));
+
+        $html = $assetLinks;
+        $html .= "<div class='bg-dark-surface border border-dark-border rounded-xl overflow-hidden shadow-md data-table-container' data-table-container data-table-view-mode='table' data-bulk-url='{$bulkUrlAttr}' data-msg-bulk-title='{$bulkTitleAttr}' data-msg-bulk-text='{$bulkTextAttr}'>";
+
+        $html .= $this->renderToolbarWidgets();
+        $html .= $this->renderBulkBar();
+
         $html .= "<div class='overflow-x-auto transition-all' data-table-view='table'>";
         $html .= "<table class='w-full text-left text-sm'>";
         $html .= "<thead class='bg-dark-bg/80 text-dark-muted uppercase tracking-wider font-bold text-xs border-b border-dark-border'><tr>";
+
+        if ($this->enableBulk) {
+            $html .= "<th class='px-4 py-4 text-center select-none w-10'>";
+            $html .= "<input type='checkbox' class='table-checkbox' data-bulk-master>";
+            $html .= "</th>";
+        }
+
         foreach ($this->columns as $col) {
             $alignClass = $col['align'] === 'right' ? 'text-right' : ($col['align'] === 'center' ? 'text-center' : 'text-left');
             $sortAttr = $col['sortable'] ? " data-sort-key='" . htmlspecialchars($col['key']) . "' data-sort-dir='none' class='px-6 py-4 {$alignClass} select-none cursor-pointer hover:text-white transition-colors'" : " class='px-6 py-4 {$alignClass}'";
-            $sortIcon = $col['sortable'] ? " <i class='sort-icon fa-solid fa-sort text-dark-muted/40 ml-1 text.xs'></i>" : "";
+            $sortIcon = $col['sortable'] ? " <i class='sort-icon fa-solid fa-sort text-dark-muted/40 ml-1 text-xs'></i>" : "";
             $html .= "<th{$sortAttr}>" . htmlspecialchars($col['label']) . "{$sortIcon}</th>";
         }
         $html .= "</tr></thead>";
         $html .= "<tbody class='divide-y divide-dark-border' data-table-body='table'>";
-        
-        foreach ($this->rows as $row) {
-            $searchData = htmlspecialchars(strtolower(implode(' ', array_map('strip_tags', array_map('strval', $row)))));
+
+        foreach ($displayRows as $row) {
+            $strValues = array_map(function($v) {
+                if (is_array($v) || is_object($v)) {
+                    return json_encode($v);
+                }
+                return (string)$v;
+            }, $row);
+            $searchData = htmlspecialchars(strtolower(implode(' ', array_map('strip_tags', $strValues))));
+            $rowId = htmlspecialchars((string)($row[$this->bulkIdKey] ?? ($row['id'] ?? '')));
+
             $html .= "<tr class='hover:bg-dark-hover/50 transition-colors' data-table-row data-search-text='{$searchData}'>";
+
+            if ($this->enableBulk) {
+                $html .= "<td class='px-4 py-4 text-center select-none w-10'>";
+                $html .= "<input type='checkbox' class='table-checkbox' data-bulk-row value='{$rowId}'>";
+                $html .= "</td>";
+            }
+
             foreach ($this->columns as $key => $col) {
                 $alignClass = $col['align'] === 'right' ? 'text-right' : ($col['align'] === 'center' ? 'text-center' : 'text-left');
                 $val = $row[$key] ?? '';
@@ -169,12 +386,27 @@ class TableBuilder
         }
         $html .= "</tbody></table></div>";
 
-        // --- 2. Card Grid View Mode Container ---
         $html .= "<div class='hidden p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5' data-table-view='cards' data-table-body='cards'>";
-        foreach ($this->rows as $row) {
-            $searchData = htmlspecialchars(strtolower(implode(' ', array_map('strip_tags', array_map('strval', $row)))));
+        foreach ($displayRows as $row) {
+            $strValues = array_map(function($v) {
+                if (is_array($v) || is_object($v)) {
+                    return json_encode($v);
+                }
+                return (string)$v;
+            }, $row);
+            $searchData = htmlspecialchars(strtolower(implode(' ', array_map('strip_tags', $strValues))));
+            $rowId = htmlspecialchars((string)($row[$this->bulkIdKey] ?? ($row['id'] ?? '')));
+
             $html .= "<div class='bg-dark-bg border border-dark-border rounded-xl p-5 space-y-3.5 hover:border-brand-600/50 transition-all flex flex-col justify-between shadow-sm' data-table-card data-search-text='{$searchData}'>";
             $html .= "<div class='space-y-3'>";
+
+            if ($this->enableBulk) {
+                $html .= "<div class='flex items-center justify-between pb-2 border-b border-dark-border/60'>";
+                $html .= "<span class='text-xs font-bold text-dark-muted'>" . htmlspecialchars(__('admin.common.select')) . "</span>";
+                $html .= "<input type='checkbox' class='table-checkbox' data-bulk-row value='{$rowId}'>";
+                $html .= "</div>";
+            }
+
             foreach ($this->columns as $key => $col) {
                 if ($key === 'actions') continue;
                 $label = htmlspecialchars($col['label']);
@@ -191,7 +423,6 @@ class TableBuilder
             }
             $html .= "</div>";
 
-            // Card Actions Footer
             if (isset($this->columns['actions'])) {
                 $val = $row['actions'] ?? '';
                 $col = $this->columns['actions'];
@@ -201,6 +432,10 @@ class TableBuilder
             $html .= "</div>";
         }
         $html .= "</div>";
+
+        if ($this->enablePagination) {
+            $html .= $this->renderPaginationFooter($totalItems, $this->currentPage, $this->perPage);
+        }
 
         $html .= "</div>";
         return $html;

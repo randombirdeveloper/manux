@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\EntityManager;
 use App\Exceptions\ForbiddenException;
 use App\Http\Controllers\Api\V1\UploadApiController;
@@ -18,7 +20,7 @@ use InvalidArgumentException;
 use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Http\Message\ResponseInterface;
 
-class AdvancedSecurityHardeningTest
+class AdvancedSecurityHardeningTest extends TestCase
 {
     public function testSqlInjectionGuardBlocksCommentAndUnionEvasion(): void
     {

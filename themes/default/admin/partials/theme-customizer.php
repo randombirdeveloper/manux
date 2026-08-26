@@ -30,6 +30,21 @@
         </div>
     </div>
 
+    <!-- Navigation Layout Mode (Sidebar vs. MyBB Top Header) -->
+    <div class="space-y-2">
+        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted"><?= __('admin.theme_widget.navigation_mode') ?></label>
+        <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-nav-mode="sidebar" class="px-3 py-2 rounded-xl border border-dark-border bg-dark-bg text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all hover:border-brand-600/50">
+                <i class="fa-solid fa-table-columns text-brand-500"></i>
+                <span><?= __('admin.theme_widget.nav_sidebar') ?></span>
+            </button>
+            <button type="button" data-nav-mode="header" class="px-3 py-2 rounded-xl border border-dark-border bg-dark-bg text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all hover:border-brand-600/50">
+                <i class="fa-solid fa-window-maximize text-emerald-400"></i>
+                <span><?= __('admin.theme_widget.nav_header') ?></span>
+            </button>
+        </div>
+    </div>
+
     <!-- Color Palette Presets -->
     <div class="space-y-2">
         <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted"><?= __('admin.theme_widget.accent_palette') ?></label>

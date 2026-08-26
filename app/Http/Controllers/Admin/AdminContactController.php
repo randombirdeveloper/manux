@@ -7,29 +7,32 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Settings\SettingsSchemaManager;
 use App\View\TemplateEngine;
 
 class AdminContactController
 {
     private TemplateEngine $view;
     private Translator $translator;
+    private SettingsSchemaManager $settingsManager;
 
-    public function __construct(?TemplateEngine $view = null, ?Translator $translator = null)
+    public function __construct(?TemplateEngine $view = null, ?Translator $translator = null, ?SettingsSchemaManager $settingsManager = null)
     {
         $this->view = $view ?? new TemplateEngine();
         $this->translator = $translator ?? new Translator();
+        $this->settingsManager = $settingsManager ?? new SettingsSchemaManager();
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
         $contactData = [
-            'email' => 'support@forum-enterprise.local',
-            'phone' => '+90 (212) 555-0199',
-            'address' => 'Teknopark Istanbul, Block B No:402, Istanbul / Turkey',
-            'hours' => 'Mon-Fri: 09:00 - 18:00 (GMT+3)',
+            'email' => (string)$this->settingsManager->getSetting('contact_email', 'support@manux.local'),
+            'phone' => (string)$this->settingsManager->getSetting('contact_phone', '+90 (212) 555-0199'),
+            'address' => (string)$this->settingsManager->getSetting('contact_address', 'Teknopark Istanbul, Block B No:402, Istanbul / Turkey'),
+            'hours' => (string)$this->settingsManager->getSetting('contact_hours', 'Mon-Fri: 09:00 - 18:00 (GMT+3)'),
         ];
 
-        $html = $this->view->render('admin/contact', [
+        $html = $this->view->render('admin/contact/index', [
             'pageTitle' => $this->translator->trans('admin.modules.contact.title'),
             'activeRoute' => 'contact',
             'contact' => $contactData,

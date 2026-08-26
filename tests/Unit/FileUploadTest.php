@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Http\Controllers\Api\V1\UploadApiController;
 use App\Http\Psr7Request;
 use App\Queue\Jobs\ProcessMediaUploadJob;
@@ -11,7 +13,7 @@ use App\Storage\ImageProcessor;
 use App\Storage\LocalDriver;
 use App\I18n\Translator;
 
-class FileUploadTest
+class FileUploadTest extends TestCase
 {
     private LocalDriver $storage;
     private Translator $translator;

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Console\Commands\ExportLayoutCommand;
 use App\Console\Commands\ImportLayoutCommand;
 use App\Database\Connection;
@@ -14,7 +16,7 @@ use App\View\PageBuilder\LayoutManager;
 use App\View\PageBuilder\Templates\TemplateRegistry;
 use App\View\ThemeCustomizer;
 
-class ExtendedPageBuilderAndCliTest
+class ExtendedPageBuilderAndCliTest extends TestCase
 {
     private Connection $connection;
 

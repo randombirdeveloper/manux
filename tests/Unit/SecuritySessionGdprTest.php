@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Domain\Entities\User;
 use App\Security\GdprManager;
 use App\Security\SessionManager;
 
-final class SecuritySessionGdprTest
+final class SecuritySessionGdprTest extends TestCase
 {
     public function testSessionManagerLifecycleAndRevocation(): void
     {

@@ -17,6 +17,8 @@ class PersonalAccessTokenEntity
     #[Column(type: 'integer')]
     public int $tokenable_id = 0;
 
+    public int $user_id = 0;
+
     #[Column(type: 'string')]
     public string $name = '';
 

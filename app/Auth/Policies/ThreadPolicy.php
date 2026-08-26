@@ -12,17 +12,16 @@ class ThreadPolicy
 {
     public function update(User $user, Thread $thread): bool
     {
-        return $user->id === $thread->user_id || $user->role_id === Role::ROLE_ADMIN || $user->role_id === Role::ROLE_MODERATOR;
+        return $user->id === $thread->user_id || $user->role_id === Role::ROLE_SUPER_ADMIN || $user->role_id === Role::ROLE_ADMIN || $user->role_id === Role::ROLE_MODERATOR;
     }
 
     public function delete(User $user, Thread $thread): bool
     {
-        return $user->role_id === Role::ROLE_ADMIN || $user->role_id === Role::ROLE_MODERATOR;
+        return $user->role_id === Role::ROLE_SUPER_ADMIN || $user->role_id === Role::ROLE_ADMIN || $user->role_id === Role::ROLE_MODERATOR;
     }
 
     public function lock(User $user, Thread $thread): bool
     {
-        return $user->role_id === Role::ROLE_ADMIN || $user->role_id === Role::ROLE_MODERATOR;
+        return $user->role_id === Role::ROLE_SUPER_ADMIN || $user->role_id === Role::ROLE_ADMIN || $user->role_id === Role::ROLE_MODERATOR;
     }
 }
-

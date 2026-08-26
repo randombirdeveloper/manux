@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\MigrationRunner;
 use App\Http\Controllers\Api\V1\PageBuilderApiController;
@@ -15,7 +17,7 @@ use App\View\PageBuilder\LayoutManager;
 use App\View\ThemeCustomizer;
 use App\View\ThemeManager;
 
-class PageBuilderApiTest
+class PageBuilderApiTest extends TestCase
 {
     private Connection $connection;
 

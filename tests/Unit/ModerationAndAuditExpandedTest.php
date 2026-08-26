@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Moderation\ModerationEngine;
 use App\Moderation\ProfanityFilter;
 use App\Moderation\ReportManager;
@@ -14,7 +16,7 @@ use App\Database\EntityManager;
 use App\Database\MigrationRunner;
 use App\Domain\Entities\Report;
 
-class ModerationAndAuditExpandedTest
+class ModerationAndAuditExpandedTest extends TestCase
 {
     private EntityManager $em;
 

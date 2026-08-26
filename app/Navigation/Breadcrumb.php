@@ -37,12 +37,14 @@ class Breadcrumb
 
         $parentLabel = function_exists('__') ? __("admin.nav.{$meta['parent']}") : ucfirst($meta['parent']);
         $itemLabel = function_exists('__') ? __("admin.nav.{$meta['label_key']}") : ucfirst($meta['label_key']);
-        $dashboardUrl = function_exists('route') ? route('admin.dashboard') : '/admin';
+        $dashboardUrl = function_exists('route') ? route('admin.dashboard') : (function_exists('admin_url') ? admin_url() : '/admin');
+        $adminTitle = function_exists('__') ? __('admin.title') : 'Admin';
+        $breadcrumbAria = function_exists('__') ? __('admin.common.breadcrumb') : 'Breadcrumb';
 
-        $html = "<nav class='breadcrumb-container flex items-center gap-2 text-xs py-2 px-1 text-dark-muted mb-4 select-none' aria-label='Breadcrumb'>";
+        $html = "<nav class='breadcrumb-container flex items-center gap-2 text-xs py-2 px-1 text-dark-muted mb-4 select-none' aria-label='" . htmlspecialchars($breadcrumbAria) . "'>";
         $html .= "<a href='{$dashboardUrl}' class='flex items-center gap-1.5 text-dark-muted hover:text-brand-600 font-medium transition-colors no-underline'>";
         $html .= "<i class='fa-solid fa-house text-[11px]'></i>";
-        $html .= "<span>Admin</span>";
+        $html .= "<span>" . htmlspecialchars($adminTitle) . "</span>";
         $html .= "</a>";
         $html .= "<i class='fa-solid fa-chevron-right text-[9px] text-dark-muted/40'></i>";
 

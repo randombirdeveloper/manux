@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\MigrationRunner;
 use App\Http\Controllers\Web\AdminBuilderWebController;
@@ -12,7 +14,7 @@ use App\Http\Psr7Request;
 use App\View\Components\ComponentRegistry;
 use App\View\Components\HeroComponent;
 
-class WebControllersTest
+class WebControllersTest extends TestCase
 {
     private Connection $connection;
 

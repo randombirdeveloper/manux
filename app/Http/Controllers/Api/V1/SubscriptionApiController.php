@@ -24,7 +24,7 @@ class SubscriptionApiController extends ApiController
     public function toggle(Psr7Request $request, int $threadId): Psr7Response
     {
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
-        $userId = (int)($body['user_id'] ?? 1);
+        $userId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? $body['user_id'] ?? 1);
 
         $existing = $this->em->findOneBy(ThreadSubscription::class, [
             'user_id' => $userId,

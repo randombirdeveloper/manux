@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\View\Components\ComponentRegistry;
 use App\View\Components\Form\ButtonComponent;
 use App\View\Components\Form\InputComponent;
 use App\View\Components\SeoMetaComponent;
 
-class FormAndSeoComponentsTest
+class FormAndSeoComponentsTest extends TestCase
 {
     public function testSeoMetaComponentRendering(): void
     {

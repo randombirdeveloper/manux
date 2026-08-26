@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Navigation\SidebarBuilder;
 use App\Navigation\SidebarConfig;
 
-class SidebarBuilderTest
+class SidebarBuilderTest extends TestCase
 {
     public function testSidebarConfigDefaultSections(): void
     {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;
@@ -16,7 +18,7 @@ use App\View\TemplateEngine;
 require_once __DIR__ . '/../../database/seeders/DatabaseSeeder.php';
 use Database\Seeders\DatabaseSeeder;
 
-final class PageBuilderAndDataBindingTest
+final class PageBuilderAndDataBindingTest extends TestCase
 {
     private Connection $connection;
     private EntityManager $em;

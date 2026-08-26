@@ -38,6 +38,19 @@ class Translator
         $this->fallbackLocale = $fallbackLocale;
     }
 
+    public function has(string $key, ?string $locale = null): bool
+    {
+        $targetLocale = $locale ?? $this->locale;
+
+        $line = $this->getLine($targetLocale, $key);
+
+        if ($line === null && $targetLocale !== $this->fallbackLocale) {
+            $line = $this->getLine($this->fallbackLocale, $key);
+        }
+
+        return $line !== null;
+    }
+
     public function trans(string $key, array $replace = [], ?string $locale = null): string
     {
         $targetLocale = $locale ?? $this->locale;
@@ -118,6 +131,10 @@ class Translator
             } else {
                 return null;
             }
+        }
+
+        if (is_array($array) && isset($array['title']) && is_string($array['title'])) {
+            return $array['title'];
         }
 
         return is_string($array) ? $array : null;

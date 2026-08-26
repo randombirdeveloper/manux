@@ -52,7 +52,7 @@ class AdminCategoryController
             }
         }
 
-        $html = $this->view->render('admin/categories', [
+        $html = $this->view->render('admin/categories/index', [
             'pageTitle' => $this->translator->trans('admin.modules.categories.title'),
             'activeRoute' => 'categories',
             'categories' => $allCategories,
@@ -68,11 +68,11 @@ class AdminCategoryController
         $body = $request->getParsedBody() ?? [];
 
         $category = new Category();
-        $category->name = (string)($body['name'] ?? 'New Category');
+        $category->name = (string)($body['name'] ?? $this->translator->trans('admin.modules.categories.new_category'));
         $category->slug = (string)($body['slug'] ?? strtolower(str_replace(' ', '-', $category->name)));
         $category->description = !empty($body['description']) ? (string)$body['description'] : null;
         $category->parent_id = !empty($body['parent_id']) ? (int)$body['parent_id'] : null;
-        $category->icon = !empty($body['icon']) ? (string)$body['icon'] : '📁';
+        $category->icon = !empty($body['icon']) ? (string)$body['icon'] : 'fa-folder';
         $category->icon_type = !empty($body['icon_type']) ? (string)$body['icon_type'] : 'emoji';
         $category->layout_type = !empty($body['layout_type']) ? (string)$body['layout_type'] : 'large';
         $category->order_position = isset($body['order_position']) ? (int)$body['order_position'] : 0;

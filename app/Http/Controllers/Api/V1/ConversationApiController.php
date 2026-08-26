@@ -59,11 +59,11 @@ class ConversationApiController extends ApiController
             $result[] = [
                 'id' => $c->id,
                 'title' => $c->title,
-                'sender' => 'User #' . $senderId,
+                'sender' => $this->translator->trans('admin.common.user') . ' #' . $senderId,
                 'initials' => 'U' . $senderId,
                 'bg' => 'bg-brand-600',
-                'excerpt' => $latestMsg ? $latestMsg->message : 'No messages yet.',
-                'time' => 'Recently',
+                'excerpt' => $latestMsg ? $latestMsg->message : $this->translator->trans('messages.no_messages'),
+                'time' => $this->translator->trans('messages.recently'),
                 'unread' => true,
             ];
         }

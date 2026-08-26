@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Database\EntityManager;
 use App\Domain\Entities\ConversationMessage;
+use App\Domain\Entities\User;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
@@ -32,18 +33,21 @@ class AdminPrivateMessageController
         $messages = [];
         if (!empty($dbMessages)) {
             foreach ($dbMessages as $msg) {
+                $senderName = 'User #' . $msg->sender_id;
+                if (!empty($msg->sender_id)) {
+                    $senderUser = $this->em->find(User::class, (int)$msg->sender_id);
+                    if ($senderUser && !empty($senderUser->username)) {
+                        $senderName = $senderUser->username;
+                    }
+                }
+
                 $messages[] = [
-                    'sender' => 'User #' . $msg->sender_id,
+                    'sender' => $senderName,
                     'receiver' => 'Conversation #' . $msg->conversation_id,
                     'content' => $msg->message,
                     'sent_at' => $msg->created_at ?? date('Y-m-d H:i'),
                 ];
             }
-        } else {
-            $messages = [
-                ['sender' => 'alice', 'receiver' => 'bob', 'content' => 'Hello, can you check the forum rules?', 'sent_at' => '2026-08-24 14:30'],
-                ['sender' => 'charlie', 'receiver' => 'david', 'content' => 'Thanks for the moderation update!', 'sent_at' => '2026-08-24 15:10'],
-            ];
         }
 
         $tableBuilder = TableBuilder::create()
@@ -70,7 +74,7 @@ class AdminPrivateMessageController
             $tableBuilder->addRow($msg);
         }
 
-        $html = $this->view->render('admin/private-messages', [
+        $html = $this->view->render('admin/private-messages/index', [
             'pageTitle' => $this->translator->trans('admin.modules.private_messages.title'),
             'activeRoute' => 'private_messages',
             'tableHtml' => $tableBuilder->render(),

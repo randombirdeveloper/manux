@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+
+use PHPUnit\Framework\TestCase;
 use App\Cache\Cache;
 use App\Core\Container;
 use App\Events\EventDispatcher;
@@ -25,7 +27,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 
-class CorePipelineSecurityTest
+class CorePipelineSecurityTest extends TestCase
 {
     public function setUp(): void
     {

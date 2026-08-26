@@ -44,7 +44,7 @@ class MercureDriver
             $response = curl_exec($ch);
             $errno = curl_errno($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            curl_close($ch);
+            if (\PHP_VERSION_ID < 80000) { @curl_close($ch); }
 
             if ($errno !== 0) {
                 $this->logger->warning(__('errors.internal_error'), ['topic' => $topic, 'errno' => $errno]);
