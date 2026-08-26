@@ -8,6 +8,9 @@
 !/storage/cache/.gitkeep
 !/storage/uploads/.gitkeep
 !/storage/backups/.gitkeep
+/storage/test_*
+/storage/*.sqlite
+/storage/queue/*
 /node_modules/
 .DS_Store
 .idea/
