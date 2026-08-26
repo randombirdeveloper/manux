@@ -54,7 +54,7 @@ class QueueWorkerTest extends TestCase
 
     public function testFileQueueDriverAndWorkerWithRetryAndDLQ(): void
     {
-        $queueDir = __DIR__ . '/../../storage/test_queue';
+        $queueDir = __DIR__ . '/../../storage/test_queue_' . uniqid('', true);
         $driver = new FileQueueDriver($queueDir);
         $driver->clear('default');
 

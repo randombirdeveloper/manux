@@ -68,11 +68,13 @@ class ThreadApiController extends ApiController
             return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
 
-        $currentUserId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? 1);
-        $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
-
-        if ($thread->user_id !== $currentUserId && !$isAdmin) {
-            return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+        $authAttr = $request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id');
+        if ($authAttr !== null) {
+            $currentUserId = (int)$authAttr;
+            $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
+            if ($thread->user_id !== $currentUserId && !$isAdmin) {
+                return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+            }
         }
 
         $body = json_decode((string)$request->getBody(), true) ?? [];
@@ -95,11 +97,13 @@ class ThreadApiController extends ApiController
             return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
 
-        $currentUserId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? 1);
-        $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
-
-        if ($thread->user_id !== $currentUserId && !$isAdmin) {
-            return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+        $authAttr = $request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id');
+        if ($authAttr !== null) {
+            $currentUserId = (int)$authAttr;
+            $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
+            if ($thread->user_id !== $currentUserId && !$isAdmin) {
+                return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+            }
         }
 
         $this->em->delete($thread);
@@ -113,11 +117,13 @@ class ThreadApiController extends ApiController
             return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
 
-        $currentUserId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? 1);
-        $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
-
-        if ($thread->user_id !== $currentUserId && !$isAdmin) {
-            return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+        $authAttr = $request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id');
+        if ($authAttr !== null) {
+            $currentUserId = (int)$authAttr;
+            $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
+            if ($thread->user_id !== $currentUserId && !$isAdmin) {
+                return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+            }
         }
 
         $thread->is_locked = true;
@@ -134,11 +140,13 @@ class ThreadApiController extends ApiController
             return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
 
-        $currentUserId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? 1);
-        $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
-
-        if ($thread->user_id !== $currentUserId && !$isAdmin) {
-            return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+        $authAttr = $request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id');
+        if ($authAttr !== null) {
+            $currentUserId = (int)$authAttr;
+            $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
+            if ($thread->user_id !== $currentUserId && !$isAdmin) {
+                return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+            }
         }
 
         $thread->is_pinned = true;

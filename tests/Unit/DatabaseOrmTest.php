@@ -24,7 +24,7 @@ class DatabaseOrmTest extends TestCase
 
     public function setUp(): void
     {
-        $dbPath = __DIR__ . '/../../storage/test_db.sqlite';
+        $dbPath = __DIR__ . '/../../storage/test_db_' . uniqid('', true) . '.sqlite';
         if (file_exists($dbPath)) {
             @unlink($dbPath);
         }
@@ -39,6 +39,7 @@ class DatabaseOrmTest extends TestCase
 
     public function testMigrationsRunUpAndRollback(): void
     {
+        $this->runner->rollback();
         $ran = $this->runner->runUp();
         if (count($ran) < 7) {
             throw new \Exception('MigrationRunner failed to run all 7 migrations, ran count: ' . count($ran));
