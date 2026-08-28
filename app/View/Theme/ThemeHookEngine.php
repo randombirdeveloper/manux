@@ -22,7 +22,7 @@ class ThemeHookEngine
         $this->hooks[$hookName][$priority][] = $callback;
     }
 
-    public function renderHook(string $hookName, array $args = []): string
+    public function renderHook(string $hookName, mixed $args = []): string
     {
         if (!isset($this->hooks[$hookName])) {
             return '';
@@ -30,10 +30,11 @@ class ThemeHookEngine
 
         ksort($this->hooks[$hookName]);
         $output = '';
+        $positionalArgs = is_array($args) ? array_values($args) : ($args !== null ? [$args] : []);
 
         foreach ($this->hooks[$hookName] as $callbacks) {
             foreach ($callbacks as $callback) {
-                $output .= (string)call_user_func_array($callback, $args);
+                $output .= (string)call_user_func_array($callback, $positionalArgs);
             }
         }
 
@@ -45,4 +46,3 @@ class ThemeHookEngine
         $this->hooks = [];
     }
 }
-

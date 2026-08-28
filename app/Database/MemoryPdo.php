@@ -251,20 +251,33 @@ class MemoryPdo
                 public function execute(array $params = []): bool
                 {
                     $id = $params['_id'] ?? $params['id'] ?? $params[':id'] ?? null;
-                    if ($id !== null) {
-                        $rows = $this->pdo->getRows($this->tableName);
-                        foreach ($rows as $idx => $r) {
-                            if (isset($r['id']) && (string)$r['id'] === (string)$id) {
-                                foreach ($params as $k => $v) {
-                                    $cleanK = ltrim((string)$k, ':');
-                                    if (!str_starts_with($cleanK, '_')) {
-                                        $rows[$idx][$cleanK] = $v;
-                                    }
+                    $userId = $params['user_id'] ?? $params[':user_id'] ?? null;
+                    $threadId = $params['thread_id'] ?? $params[':thread_id'] ?? null;
+                    $page = $params['page_identifier'] ?? $params[':page_identifier'] ?? $params['page'] ?? $params[':page'] ?? null;
+
+                    $rows = $this->pdo->getRows($this->tableName);
+                    foreach ($rows as $idx => $r) {
+                        $match = false;
+                        if ($id !== null && isset($r['id']) && (string)$r['id'] === (string)$id) {
+                            $match = true;
+                        } elseif ($userId !== null && isset($r['user_id']) && (string)$r['user_id'] === (string)$userId) {
+                            $match = true;
+                        } elseif ($threadId !== null && isset($r['thread_id']) && (string)$r['thread_id'] === (string)$threadId) {
+                            $match = true;
+                        } elseif ($page !== null && isset($r['page_identifier']) && (string)$r['page_identifier'] === (string)$page) {
+                            $match = true;
+                        }
+
+                        if ($match) {
+                            foreach ($params as $k => $v) {
+                                $cleanK = ltrim((string)$k, ':');
+                                if (!str_starts_with($cleanK, '_')) {
+                                    $rows[$idx][$cleanK] = $v;
                                 }
                             }
                         }
-                        $this->pdo->setRows($this->tableName, $rows);
                     }
+                    $this->pdo->setRows($this->tableName, $rows);
                     return true;
                 }
             };

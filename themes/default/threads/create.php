@@ -27,6 +27,7 @@ declare(strict_types=1);
             <label class="extracted-style-988ac3223afb"><?= htmlspecialchars(__('messages.content'), ENT_QUOTES, 'UTF-8') ?></label>
             <textarea name="content" rows="8" required class="extracted-style-9a40adacf846"></textarea>
         </div>
+        <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('thread_form_seo') ?>
         <button type="submit" class="btn extracted-style-ed041c798b6a"><?= htmlspecialchars(__('messages.submit'), ENT_QUOTES, 'UTF-8') ?></button>
     </form>
 </div>

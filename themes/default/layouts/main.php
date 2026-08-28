@@ -16,6 +16,8 @@ $siteAuthor = (string)$settingsMgr->getSetting('site_author', '');
     <meta name="keywords" content="<?= htmlspecialchars($siteKeywords) ?>">
     <meta name="author" content="<?= htmlspecialchars($siteAuthor) ?>">
     <title><?= htmlspecialchars(($title ?? __('components.hero.title')) . ' | ' . $siteName) ?></title>
+    <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('site_head_meta') ?>
+    <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('thread_head_seo', isset($thread) ? [$thread] : []) ?>
     <?php if (\App\Core\Config::get('app.debug', true) === true): ?>
     <script src="https://cdn.tailwindcss.com"></script>
     <?php endif; ?>

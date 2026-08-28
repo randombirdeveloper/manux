@@ -7,6 +7,7 @@ namespace App\Plugins\SocialMediaPlugin;
 use App\Core\Container;
 use App\Events\Hook;
 use App\Http\Controllers\Admin\AdminSocialController;
+use App\Http\Router;
 use App\Plugins\PluginInterface;
 use App\View\ShortcodeEngine;
 use App\View\Theme\ThemeHookEngine;
@@ -76,6 +77,26 @@ class SocialMediaPlugin implements PluginInterface
             $variant = (string)($params['variant'] ?? 'default');
             return self::render($variant);
         });
+
+        if ($container->has(Router::class)) {
+            $router = $container->get(Router::class);
+            $this->registerRoutes($router);
+        }
+    }
+
+    public function registerRoutes(Router $router): void
+    {
+        if (!self::$attached) {
+            return;
+        }
+
+        $router->get('/admin/social', [AdminSocialController::class, 'index']);
+        $router->get('/admin/social/add', [AdminSocialController::class, 'add']);
+        $router->post('/admin/social', [AdminSocialController::class, 'store']);
+        $router->get('/admin/social/edit/{id}', [AdminSocialController::class, 'edit']);
+        $router->post('/admin/social/update/{id}', [AdminSocialController::class, 'update']);
+        $router->post('/admin/social/delete/{id}', [AdminSocialController::class, 'destroy']);
+        $router->post('/admin/social/reorder', [AdminSocialController::class, 'reorder']);
     }
 
     public function detach(): void

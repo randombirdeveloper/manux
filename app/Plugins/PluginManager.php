@@ -7,8 +7,12 @@ namespace App\Plugins;
 use App\Core\Container;
 use App\Database\Connection;
 use App\Database\Migration;
+use App\Http\Router;
 use App\Plugins\HoneypotAuthPlugin\HoneypotAuthPlugin;
+use App\Plugins\SiteSeoPlugin\SiteSeoPlugin;
 use App\Plugins\SocialMediaPlugin\SocialMediaPlugin;
+use App\Plugins\ThreadSeoPlugin\ThreadSeoPlugin;
+use App\Plugins\TwoFactorAuthPlugin\TwoFactorAuthPlugin;
 
 class PluginManager
 {
@@ -36,6 +40,15 @@ class PluginManager
         foreach ($this->loadedPlugins as $plugin) {
             $plugin->boot($this->container);
             $this->runPluginMigrations($plugin);
+        }
+    }
+
+    public function registerPluginRoutes(Router $router): void
+    {
+        foreach ($this->loadedPlugins as $plugin) {
+            if (is_object($plugin) && method_exists($plugin, 'registerRoutes')) {
+                $plugin->registerRoutes($router);
+            }
         }
     }
 
@@ -70,9 +83,15 @@ class PluginManager
         if (empty($this->loadedPlugins)) {
             $honeypot = new HoneypotAuthPlugin();
             $social = new SocialMediaPlugin();
+            $twoFactor = new TwoFactorAuthPlugin();
+            $threadSeo = new ThreadSeoPlugin();
+            $siteSeo = new SiteSeoPlugin();
 
             $this->registerPlugin($honeypot);
             $this->registerPlugin($social);
+            $this->registerPlugin($twoFactor);
+            $this->registerPlugin($threadSeo);
+            $this->registerPlugin($siteSeo);
         }
     }
 

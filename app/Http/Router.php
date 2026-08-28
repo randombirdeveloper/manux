@@ -57,6 +57,11 @@ class Router implements RequestHandlerInterface
         return $this->routes;
     }
 
+    public function getRoutes(): array
+    {
+        return $this->routes;
+    }
+
     public function group(string $prefix, callable $callback, array $middlewares = []): void
     {
         $previousPrefix = $this->groupPrefix;
