@@ -21,7 +21,7 @@ class HoneypotAuthPlugin implements PluginInterface
 
     public function getName(): string
     {
-        return 'Honeypot Fake Admin Login Plugin';
+        return __('plugins.honeypot.name');
     }
 
     public function getVersion(): string
@@ -31,7 +31,7 @@ class HoneypotAuthPlugin implements PluginInterface
 
     public function getAuthor(): string
     {
-        return 'Manux Security Lab';
+        return __('plugins.honeypot.author');
     }
 
     public function getRoutePath(): string
@@ -46,16 +46,16 @@ class HoneypotAuthPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(FakeAdminLoginController::class, function () use ($container) {
+        $container->singleton(FakeAdminLoginController::class, function () {
             return new FakeAdminLoginController();
         });
     }
 
     public function boot(Container $container): void
     {
-        // Only register routes when booted / active
+        
         if ($container->has(Router::class)) {
-            /** @var Router $router */
+            
             $router = $container->get(Router::class);
             $this->registerRoutes($router);
         }

@@ -5,9 +5,20 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Psr7Response;
+use Psr\Http\Message\ServerRequestInterface;
 
 class AssetController
 {
+    public function theme(ServerRequestInterface $request, string $path = ''): Psr7Response
+    {
+        return $this->serveThemeAsset($path);
+    }
+
+    public function public(ServerRequestInterface $request, string $path = ''): Psr7Response
+    {
+        return $this->servePublicAsset($path);
+    }
+
     public function serveThemeAsset(string $path = ''): Psr7Response
     {
         $baseDir = dirname(__DIR__, 2) . '/themes';

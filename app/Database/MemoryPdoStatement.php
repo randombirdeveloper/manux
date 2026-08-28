@@ -43,6 +43,9 @@ class MemoryPdoStatement
             }
             return $cols;
         }
+        if ($mode === PDO::FETCH_OBJ) {
+            return array_map(static fn (array|object $row): object => is_object($row) ? $row : (object)$row, $this->results);
+        }
         return $this->results;
     }
 

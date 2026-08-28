@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Api\resources\PostResource;
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Http\Psr7Request;
@@ -14,13 +15,15 @@ use App\I18n\Translator;
 
 class PostApiController extends ApiController
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private Translator $translator;
+    private PrincipalAuthorizationInterface $authorization;
 
-    public function __construct(?EntityManager $em = null, ?Translator $translator = null)
+    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null, ?PrincipalAuthorizationInterface $authorization = null)
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->translator = $translator ?? new Translator();
+        $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
     }
 
     public function index(Psr7Request $request, int $threadId): Psr7Response
@@ -31,19 +34,22 @@ class PostApiController extends ApiController
 
     public function show(Psr7Request $request, int $id): Psr7Response
     {
-
         $post = $this->em->find(Post::class, $id);
-        if (!$post) {
-            return $this->jsonError($this->translator->trans('error.not_found'), 404);
+        if (!$post instanceof Post) {
+            return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
         return $this->jsonResponse(['data' => PostResource::toArray($post)]);
     }
 
     public function store(Psr7Request $request, int $threadId): Psr7Response
     {
-        $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
-        $content = trim($body['content'] ?? '');
-        $userId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? $body['user_id'] ?? 1);
+        $body = json_decode((string)$request->getBody(), true);
+        if (!is_array($body)) {
+            $parsed = $request->getParsedBody();
+            $body = is_array($parsed) ? $parsed : [];
+        }
+        $content = trim((string)($body['content'] ?? ''));
+        $userId = $this->authenticatedUserId($request);
 
         if (!$content) {
             return $this->jsonError($this->translator->trans('validation.required', ['field' => 'content']), 422);
@@ -51,7 +57,7 @@ class PostApiController extends ApiController
 
         $thread = $this->em->find(Thread::class, $threadId);
         if (!$thread) {
-            return $this->jsonError($this->translator->trans('error.not_found'), 404);
+            return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
 
         $post = new Post();
@@ -71,15 +77,13 @@ class PostApiController extends ApiController
     public function update(Psr7Request $request, int $id): Psr7Response
     {
         $post = $this->em->find(Post::class, $id);
-        if (!$post) {
-            return $this->jsonError($this->translator->trans('error.not_found'), 404);
+        if (!$post instanceof Post) {
+            return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
 
-        $currentUserId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? 1);
-        $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
-
-        if ($post->user_id !== $currentUserId && !$isAdmin) {
-            return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+        $currentUserId = $this->authenticatedUserId($request);
+        if ($post->user_id !== $currentUserId && !$this->authorization->allows($currentUserId, 'post.edit_any')) {
+            return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
 
         $body = json_decode((string)$request->getBody(), true) ?? [];
@@ -95,19 +99,16 @@ class PostApiController extends ApiController
     public function delete(Psr7Request $request, int $id): Psr7Response
     {
         $post = $this->em->find(Post::class, $id);
-        if (!$post) {
-            return $this->jsonError($this->translator->trans('error.not_found'), 404);
+        if (!$post instanceof Post) {
+            return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
 
-        $currentUserId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? 1);
-        $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
-
-        if ($post->user_id !== $currentUserId && !$isAdmin) {
-            return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+        $currentUserId = $this->authenticatedUserId($request);
+        if ($post->user_id !== $currentUserId && !$this->authorization->allows($currentUserId, 'post.delete_any')) {
+            return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
 
         $this->em->delete($post);
         return $this->jsonResponse(['message' => $this->translator->trans('messages.deleted_successfully')]);
     }
 }
-

@@ -15,9 +15,11 @@ class Config
         }
 
         $files = glob($configDir . '/*.php');
-        foreach ($files as $file) {
-            $key = pathinfo($file, PATHINFO_FILENAME);
-            self::$items[$key] = require $file;
+        if (is_array($files)) {
+            foreach ($files as $file) {
+                $key = pathinfo($file, PATHINFO_FILENAME);
+                self::$items[$key] = require $file;
+            }
         }
     }
 
@@ -50,13 +52,6 @@ class Config
         }
 
         $array[array_shift($parts)] = $value;
-    }
-}
-
-if (!function_exists('config')) {
-    function config(string $key, mixed $default = null): mixed
-    {
-        return \App\Core\Config::get($key, $default);
     }
 }
 

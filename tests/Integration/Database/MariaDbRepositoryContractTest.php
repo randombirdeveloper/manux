@@ -1,0 +1,151 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration\Database;
+
+use App\Database\Connection;
+use App\Database\EntityManager;
+use App\Database\MigrationRunner;
+use App\Domain\Entities\User;
+use App\Infrastructure\Persistence\EntityManagerUserRepository;
+use PDO;
+use PHPUnit\Framework\TestCase;
+use App\Infrastructure\Persistence\Metadata\EntityMetadataRegistry;
+use App\Infrastructure\Persistence\SchemaDriftInspector;
+use Database\Seeders\DatabaseSeeder;
+
+final class MariaDbRepositoryContractTest extends TestCase
+{
+    public function testUserRepositoryPersistsAndFindsCanonicalUser(): void
+    {
+        $dsn = (string)($_ENV['TEST_MARIADB_DSN'] ?? getenv('TEST_MARIADB_DSN') ?: '');
+        if ($dsn === '') {
+            self::markTestSkipped('tests.mariadb.dsn_missing');
+        }
+
+        $pdo = new PDO(
+            $dsn,
+            (string)($_ENV['TEST_MARIADB_USERNAME'] ?? getenv('TEST_MARIADB_USERNAME') ?: ''),
+            (string)($_ENV['TEST_MARIADB_PASSWORD'] ?? getenv('TEST_MARIADB_PASSWORD') ?: ''),
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+        );
+        $connection = new Connection($pdo);
+        (new MigrationRunner($connection))->runUp();
+        $repository = new EntityManagerUserRepository(new EntityManager($connection));
+        $user = new User();
+        $suffix = bin2hex(random_bytes(6));
+        $user->username = 'mariadb-contract-' . $suffix;
+        $user->email = 'mariadb-contract-' . $suffix . '@example.test';
+        $user->password_hash = password_hash('mariadb-contract-password', PASSWORD_ARGON2ID);
+        $repository->save($user);
+
+        self::assertNotNull($user->id);
+        self::assertSame($user->id, $repository->findByEmail($user->email)?->id);
+    }
+
+    public function testLegacySnapshotUpgradePreservesConversationAndTokenData(): void
+    {
+        $connection = $this->connection();
+        $pdo = $connection->getPdo();
+        $this->purge($pdo);
+        $legacyDirectory = sys_get_temp_dir() . '/forumm-mariadb-legacy-' . bin2hex(random_bytes(6));
+        mkdir($legacyDirectory, 0775, true);
+        foreach (glob(dirname(__DIR__, 3) . '/database/migrations/*.php') ?: [] as $migration) {
+            $name = basename($migration);
+            if (preg_match('/^(?:000|000b|000c|00[1-9]|0[12][0-9]|030|031)_/', $name) === 1) {
+                copy($migration, $legacyDirectory . '/' . $name);
+            }
+        }
+
+        try {
+            (new MigrationRunner($connection, $legacyDirectory))->runUp();
+            $pdo->exec("INSERT INTO conversation_messages (conversation_id, user_id, content, created_at) VALUES (1, 7, 'legacy-mariadb-message', '2026-08-28 00:00:00')");
+            $hash = hash('sha256', 'legacy-personal-token');
+            $statement = $pdo->prepare("INSERT INTO personal_access_tokens (tokenable_id, name, token, abilities, created_at) VALUES (7, 'legacy', :token, '[\"thread.view\"]', '2026-08-28 00:00:00')");
+            $statement->execute(['token' => $hash]);
+
+            (new MigrationRunner($connection))->runUp();
+            $message = $pdo->query('SELECT sender_id, message FROM conversation_messages LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+            $token = $pdo->query('SELECT user_id, token_hash, abilities_json FROM personal_access_tokens LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+
+            self::assertSame('7', (string)$message['sender_id']);
+            self::assertSame('legacy-mariadb-message', $message['message']);
+            self::assertSame('7', (string)$token['user_id']);
+            self::assertSame($hash, $token['token_hash']);
+            self::assertSame('["thread.view"]', $token['abilities_json']);
+        } finally {
+            foreach (glob($legacyDirectory . '/*.php') ?: [] as $file) {
+                unlink($file);
+            }
+            rmdir($legacyDirectory);
+        }
+    }
+
+    public function testFreshMigrationSeedRollbackAndReapplyContracts(): void
+    {
+        $connection = $this->connection();
+        $pdo = $connection->getPdo();
+        $this->purge($pdo);
+        $runner = new MigrationRunner($connection);
+
+        $first = $runner->runUp();
+        self::assertNotEmpty($first);
+        self::assertSame([], $runner->runUp());
+        self::assertSame([], (new SchemaDriftInspector($connection, new EntityMetadataRegistry()))->inspect());
+
+        $_ENV['ADMIN_INITIAL_USERNAME'] = 'mariadb-admin';
+        $_ENV['ADMIN_INITIAL_EMAIL'] = 'mariadb-admin@example.test';
+        $_ENV['ADMIN_INITIAL_PASSWORD'] = 'mariadb-test-admin-password';
+        $seeder = new DatabaseSeeder();
+        $entityManager = new EntityManager($connection);
+        $seeder->run($entityManager);
+        $firstCounts = [
+            'roles' => (int)$pdo->query('SELECT COUNT(*) FROM roles')->fetchColumn(),
+            'permissions' => (int)$pdo->query('SELECT COUNT(*) FROM permissions')->fetchColumn(),
+            'role_permissions' => (int)$pdo->query('SELECT COUNT(*) FROM role_permissions')->fetchColumn(),
+            'users' => (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn(),
+        ];
+        $seeder->run($entityManager);
+        $secondCounts = [
+            'roles' => (int)$pdo->query('SELECT COUNT(*) FROM roles')->fetchColumn(),
+            'permissions' => (int)$pdo->query('SELECT COUNT(*) FROM permissions')->fetchColumn(),
+            'role_permissions' => (int)$pdo->query('SELECT COUNT(*) FROM role_permissions')->fetchColumn(),
+            'users' => (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn(),
+        ];
+
+        self::assertSame($firstCounts, $secondCounts);
+        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM role_permissions rp LEFT JOIN roles r ON r.id = rp.role_id WHERE r.id IS NULL')->fetchColumn());
+        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM role_permissions rp LEFT JOIN permissions p ON p.id = rp.permission_id WHERE p.id IS NULL')->fetchColumn());
+
+        $rolledBack = $runner->rollback();
+        self::assertSame(array_reverse($first), $rolledBack);
+        self::assertSame($first, $runner->runUp());
+    }
+
+    private function connection(): Connection
+    {
+        $dsn = (string)($_ENV['TEST_MARIADB_DSN'] ?? getenv('TEST_MARIADB_DSN') ?: '');
+        if ($dsn === '') {
+            self::markTestSkipped('tests.mariadb.dsn_missing');
+        }
+
+        return new Connection(new PDO(
+            $dsn,
+            (string)($_ENV['TEST_MARIADB_USERNAME'] ?? getenv('TEST_MARIADB_USERNAME') ?: ''),
+            (string)($_ENV['TEST_MARIADB_PASSWORD'] ?? getenv('TEST_MARIADB_PASSWORD') ?: ''),
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+        ));
+    }
+
+    private function purge(PDO $pdo): void
+    {
+        $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+        foreach ($pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) as $table) {
+            if (preg_match('/^[A-Za-z0-9_]+$/', (string)$table) === 1) {
+                $pdo->exec('DROP TABLE `' . $table . '`');
+            }
+        }
+        $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+    }
+}

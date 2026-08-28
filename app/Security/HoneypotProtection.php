@@ -21,7 +21,7 @@ class HoneypotProtection
     {
         $time = time();
         return sprintf(
-            '<div style="display:none;"><input type="text" name="%s" value="" tabindex="-1" autocomplete="off"><input type="hidden" name="%s" value="%d"></div>',
+            '<div class="honeypot-field" aria-hidden="true"><input type="text" name="%s" value="" tabindex="-1" autocomplete="off"><input type="hidden" name="%s" value="%d"></div>',
             htmlspecialchars($this->honeyFieldName),
             htmlspecialchars($this->timeFieldName),
             $time
@@ -45,4 +45,3 @@ class HoneypotProtection
         return false;
     }
 }
-

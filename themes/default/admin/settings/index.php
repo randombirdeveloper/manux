@@ -1,57 +1,40 @@
 <?php
+
+declare(strict_types=1);
 use App\Form\FormBuilder;
 
-$settingsForm = FormBuilder::create(route('admin.settings.store'), 'POST')
-    ->setSubmitLabel(__('admin.common.save'));
-
-foreach ($schema as $key => $meta) {
-    $fieldName = "settings[{$key}]";
-    $label = __($meta['label']);
-    $type = $meta['type'];
-    $val = $meta['value'];
-
-    switch ($type) {
-        case 'boolean':
-            $settingsForm->toggle($fieldName, [
-                'label' => $label,
-                'checked' => (bool)$val,
-            ]);
-            break;
-
-        case 'number':
-            $settingsForm->number($fieldName, [
-                'label' => $label,
-                'value' => $val,
-                'icon' => 'fa-hashtag',
-            ]);
-            break;
-
-        case 'role_select':
-            $settingsForm->select($fieldName, $rolesOptions ?? [], [
-                'label' => $label,
-                'value' => (int)$val,
-                'custom' => true,
-                'icon' => 'fa-user-shield',
-            ]);
-            break;
-
-        case 'textarea':
-            $settingsForm->textarea($fieldName, [
-                'label' => $label,
-                'value' => (string)$val,
-                'rows' => 3,
-            ]);
-            break;
-
-        default:
-            $settingsForm->text($fieldName, [
-                'label' => $label,
-                'value' => (string)$val,
-                'icon' => 'fa-gear',
-            ]);
-            break;
-    }
-}
+$tabs = [
+    'general' => [
+        'title' => __('admin.modules.settings.tab_general'),
+        'icon' => 'fa-solid fa-globe',
+        'keys' => ['site_name', 'site_url', 'site_description', 'site_keywords', 'site_author'],
+    ],
+    'system_paths' => [
+        'title' => __('admin.modules.settings.tab_paths'),
+        'icon' => 'fa-solid fa-folder-tree',
+        'keys' => ['assets_dir', 'themes_dir', 'admin_route_prefix'],
+    ],
+    'security' => [
+        'title' => __('admin.modules.settings.tab_security'),
+        'icon' => 'fa-solid fa-shield-halved',
+        'keys' => ['two_factor_required', 'demo_mode'],
+    ],
+    'registration_maintenance' => [
+        'title' => __('admin.modules.settings.tab_registration'),
+        'icon' => 'fa-solid fa-user-lock',
+        'keys' => ['registration_open', 'registration_closed_reason', 'maintenance_mode', 'maintenance_mode_reason'],
+    ],
+    'roles_content' => [
+        'title' => __('admin.modules.settings.tab_roles'),
+        'icon' => 'fa-solid fa-sliders',
+        'keys' => ['threads_per_page', 'default_member_role_id', 'default_guest_role_id'],
+    ],
+    'custom_404' => [
+        'title' => __('admin.modules.settings.tab_custom_404'),
+        'icon' => 'fa-solid fa-file-circle-exclamation',
+        'keys' => ['custom_404_title', 'custom_404_content', 'custom_404_css'],
+    ],
+];
 ?>
 
 <div class="space-y-6">
@@ -59,22 +42,131 @@ foreach ($schema as $key => $meta) {
         <div>
             <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
                 <i class="fa-solid fa-sliders text-brand-600"></i>
-                <span><?= __('admin.modules.settings.title') ?></span>
+                <span><?= htmlspecialchars(__('admin.modules.settings.title'), ENT_QUOTES, 'UTF-8') ?></span>
             </h1>
-            <p class="text-xs text-dark-muted m-0 mt-1"><?= __('admin.modules.settings.subtitle') ?></p>
+            <p class="text-xs text-dark-muted m-0 mt-1"><?= htmlspecialchars(__('admin.modules.settings.subtitle'), ENT_QUOTES, 'UTF-8') ?></p>
         </div>
     </div>
 
     <?php if (!empty($successMessage)): ?>
-        <div data-swal-type="success" data-swal-toast="true" data-swal-title="<?= htmlspecialchars(__('admin.modules.settings.saved_success') ?? 'Başarılı') ?>" data-swal-text="<?= htmlspecialchars($successMessage) ?>" class="hidden"></div>
+        <div data-swal-type="success" data-swal-toast="true" data-swal-title="<?= htmlspecialchars(__('admin.modules.settings.saved_success')) ?>" data-swal-text="<?= htmlspecialchars($successMessage) ?>" class="hidden"></div>
     <?php endif; ?>
 
     <?php if (!empty($errorMessage)): ?>
-        <div data-swal-type="error" data-swal-title="<?= htmlspecialchars(__('messages.error') ?? 'Hata') ?>" data-swal-text="<?= htmlspecialchars($errorMessage) ?>" class="hidden"></div>
+        <div data-swal-type="error" data-swal-title="<?= htmlspecialchars(__('messages.error.title')) ?>" data-swal-text="<?= htmlspecialchars($errorMessage) ?>" class="hidden"></div>
     <?php endif; ?>
 
-    <!-- Settings Form Card via FormBuilder -->
-    <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md">
-        <?= $settingsForm->render() ?>
-    </div>
+    
+    <form action="<?= route('admin.settings.store') ?>" method="POST" class="flex flex-col md:flex-row gap-6">
+        
+        <aside class="w-full md:w-64 flex-shrink-0">
+            <div class="bg-dark-surface border border-dark-border rounded-xl p-3 shadow-md space-y-1 sticky top-6">
+                <div class="px-3 py-2 text-xs font-semibold text-dark-muted uppercase tracking-wider">
+                    <?= htmlspecialchars(__('admin.modules.settings.title'), ENT_QUOTES, 'UTF-8') ?>
+                </div>
+                <nav class="space-y-1" aria-label="Settings Tabs">
+                    <?php $isFirst = true; foreach ($tabs as $tabId => $tab): ?>
+                        <button type="button"
+                                data-tab-target="<?= $tabId ?>"
+                                class="settings-tab-btn flex items-center gap-3 w-full px-3.5 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-left cursor-pointer <?= $isFirst ? 'bg-brand-600 text-white font-semibold shadow-md shadow-brand-600/20 active-tab' : 'text-dark-muted hover:text-white hover:bg-dark-bg/60' ?>">
+                            <i class="<?= $tab['icon'] ?> text-base w-5 text-center transition-colors"></i>
+                            <span class="truncate"><?= $tab['title'] ?></span>
+                        </button>
+                    <?php $isFirst = false; endforeach; ?>
+                </nav>
+            </div>
+        </aside>
+
+        
+        <main class="flex-1 bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md min-w-0">
+            <?php $isFirst = true; foreach ($tabs as $tabId => $tab): ?>
+                <div id="tab-panel-<?= $tabId ?>" class="tab-panel space-y-6 <?= $isFirst ? '' : 'hidden' ?>">
+                    <div class="border-b border-dark-border pb-4 flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-lg bg-brand-600/10 flex items-center justify-center text-brand-600">
+                            <i class="<?= $tab['icon'] ?> text-lg"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold text-white m-0"><?= $tab['title'] ?></h2>
+                            <p class="text-xs text-dark-muted m-0 mt-0.5"><?= htmlspecialchars(__('admin.modules.settings.subtitle'), ENT_QUOTES, 'UTF-8') ?></p>
+                        </div>
+                    </div>
+
+                    <div class="space-y-5">
+                        <?php
+                        foreach ($tab['keys'] as $key) {
+                            if (!isset($schema[$key])) {
+                                continue;
+                            }
+                            $meta = $schema[$key];
+                            $fieldName = "settings[{$key}]";
+                            $label = __($meta['label']);
+                            $type = $meta['type'];
+                            $val = $meta['value'];
+                            if (is_string($val) && (str_starts_with($val, 'admin.') || str_starts_with($val, 'messages.')) && function_exists('__')) {
+                                $translated = __($val);
+                                if ($translated !== $val) {
+                                    $val = $translated;
+                                }
+                            }
+
+                            $subForm = FormBuilder::create('', 'POST');
+                            switch ($type) {
+                                case 'boolean':
+                                    $subForm->toggle($fieldName, [
+                                        'label' => $label,
+                                        'checked' => (bool)$val,
+                                    ]);
+                                    break;
+
+                                case 'number':
+                                    $subForm->number($fieldName, [
+                                        'label' => $label,
+                                        'value' => $val,
+                                        'icon' => 'fa-hashtag',
+                                    ]);
+                                    break;
+
+                                case 'role_select':
+                                    $subForm->select($fieldName, $rolesOptions ?? [], [
+                                        'label' => $label,
+                                        'value' => (int)$val,
+                                        'custom' => true,
+                                        'icon' => 'fa-user-shield',
+                                    ]);
+                                    break;
+
+                                case 'textarea':
+                                    $subForm->textarea($fieldName, [
+                                        'label' => $label,
+                                        'value' => (string)$val,
+                                        'rows' => 4,
+                                    ]);
+                                    break;
+
+                                default:
+                                    $subForm->text($fieldName, [
+                                        'label' => $label,
+                                        'value' => (string)$val,
+                                        'icon' => 'fa-gear',
+                                    ]);
+                                    break;
+                            }
+                            echo $subForm->renderFieldsOnly();
+                        }
+                        ?>
+                    </div>
+                </div>
+            <?php $isFirst = false; endforeach; ?>
+
+            
+            <div class="mt-8 pt-5 border-t border-dark-border flex items-center justify-end">
+                <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm rounded-lg shadow-md shadow-brand-600/20 transition-all flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span><?= htmlspecialchars(__('admin.common.save'), ENT_QUOTES, 'UTF-8') ?></span>
+                </button>
+            </div>
+        </main>
+    </form>
 </div>
+
+

@@ -1,0 +1,69 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+
+use PHPUnit\Framework\TestCase;
+use App\Database\Connection;
+use App\Database\EntityManager;
+use App\Database\MigrationRunner;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Api\V1\ThreadApiController;
+use App\Http\Psr7Request;
+require_once __DIR__ . '/../../database/seeders/DatabaseSeeder.php';
+use Database\Seeders\DatabaseSeeder;
+
+class RestApiAdminTest extends TestCase
+{
+    private Connection $connection;
+    private EntityManager $em;
+
+    public function setUp(): void
+    {
+        $this->connection = new Connection(['driver' => 'memory']);
+        $this->em = new EntityManager($this->connection);
+        $runner = new MigrationRunner($this->connection);
+        $runner->runUp();
+
+        $seeder = new DatabaseSeeder();
+        $seeder->run($this->em);
+    }
+
+    public function testThreadApiControllerIndexAndStore(): void
+    {
+        $controller = new ThreadApiController($this->em);
+
+        
+        $request = new Psr7Request('GET', '/api/v1/threads');
+        $response = $controller->index($request);
+
+        self::assertSame(200, $response->getStatusCode());
+
+        
+        $postBody = json_encode([
+            'category_id' => 1,
+            'user_id' => 1,
+            'title' => 'REST API Integration Thread',
+            'content' => 'Content created via REST API v1 endpoint.',
+        ]);
+
+        $createRequest = (new Psr7Request('POST', '/api/v1/threads', [], $postBody))->withAttribute('auth_user_id', 1);
+        $createResponse = $controller->store($createRequest);
+
+        self::assertSame(201, $createResponse->getStatusCode());
+    }
+
+    public function testAdminDashboardControllerStats(): void
+    {
+        $controller = new AdminDashboardController($this->em);
+        $request = new Psr7Request('GET', '/admin/stats');
+        $response = $controller->stats($request);
+
+        self::assertSame(200, $response->getStatusCode());
+
+        $body = (string)$response->getBody();
+        self::assertStringContainsString('metrics', $body);
+    }
+}

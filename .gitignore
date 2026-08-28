@@ -11,8 +11,11 @@
 /storage/test_*
 /storage/*.sqlite
 /storage/queue/*
+/storage/phpstan/
+/storage/implementation-snapshots/
 /node_modules/
 .DS_Store
 .idea/
 .vscode/
 .git_old/
+.tools/

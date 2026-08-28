@@ -27,6 +27,13 @@ class Psr7Request implements ServerRequestInterface
         }
         $this->rawBody = $rawBody;
 
+        if ($rawBody !== '') {
+            $decodedBody = json_decode($rawBody, true);
+            if (is_array($decodedBody)) {
+                $this->parsedBody = $decodedBody;
+            }
+        }
+
         if (($pos = strpos($uri, '?')) !== false) {
             $queryString = substr($uri, $pos + 1);
             parse_str($queryString, $this->queryParams);
@@ -109,4 +116,3 @@ class Psr7Request implements ServerRequestInterface
     public function withAttribute(string $name, $value): self { $new = clone $this; $new->attributes[$name] = $value; return $new; }
     public function withoutAttribute(string $name): self { $new = clone $this; unset($new->attributes[$name]); return $new; }
 }
-

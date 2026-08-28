@@ -15,7 +15,7 @@ class TenantResolver
 
         $header = $request->getHeaderLine('X-Tenant-ID') ?: $request->getHeaderLine('x-tenant-id');
         if (!empty($header)) {
-            return preg_replace('/[^a-z0-9_-]/i', '', $header);
+            return $this->normalize($header);
         }
 
         $host = $request->getHeaderLine('Host');
@@ -27,16 +27,22 @@ class TenantResolver
         }
 
         if ($host) {
-            $parts = explode('.', parse_url("http://{$host}", PHP_URL_HOST) ?? '');
+            $parsedUrlHost = parse_url("http://{$host}", PHP_URL_HOST);
+            $parts = explode('.', is_string($parsedUrlHost) ? $parsedUrlHost : '');
             if (count($parts) > 2) {
                 $subdomain = strtolower($parts[0]);
                 if ($subdomain !== 'www' && $subdomain !== 'api') {
-                    return preg_replace('/[^a-z0-9_-]/i', '', $subdomain);
+                    return $this->normalize($subdomain);
                 }
             }
         }
 
         return $this->defaultTenant;
     }
-}
 
+    private function normalize(string $tenant): string
+    {
+        $normalized = strtolower((string)preg_replace('/[^a-z0-9_-]/i', '', $tenant));
+        return $normalized !== '' ? $normalized : $this->defaultTenant;
+    }
+}

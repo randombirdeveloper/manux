@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
+use App\Domain\Entities\Category;
 use App\Domain\Entities\Thread;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
@@ -14,13 +15,13 @@ use App\View\TemplateEngine;
 
 class AdminTopicController
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private TemplateEngine $view;
     private Translator $translator;
 
-    public function __construct(?EntityManager $em = null, ?TemplateEngine $view = null, ?Translator $translator = null)
+    public function __construct(?EntityStoreInterface $em = null, ?TemplateEngine $view = null, ?Translator $translator = null)
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->view = $view ?? new TemplateEngine();
         $this->translator = $translator ?? new Translator();
     }
@@ -32,7 +33,9 @@ class AdminTopicController
         $lockLabel = htmlspecialchars($this->translator->trans('admin.modules.topics.lock'));
         $unlockLabel = htmlspecialchars($this->translator->trans('admin.modules.topics.unlock'));
         $deleteLabel = htmlspecialchars($this->translator->trans('admin.common.delete'));
+        $editLabel = htmlspecialchars($this->translator->trans('admin.common.edit'));
         $openLabel = htmlspecialchars($this->translator->trans('admin.common.open'));
+        $confirmDelete = htmlspecialchars($this->translator->trans('admin.modules.topics.confirm_delete'));
 
         $queryParams = $request->getQueryParams();
         $perPage = (int)($queryParams['per_page'] ?? 10);
@@ -49,13 +52,26 @@ class AdminTopicController
                     ? "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 uppercase'>{$lockLabel}</span>"
                     : "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 uppercase'>{$openLabel}</span>";
             }, 'center')
-            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($lockLabel, $deleteLabel) {
-                return "<div class='flex justify-end gap-2'>
-                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>{$lockLabel}</button>
-                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$deleteLabel}</button>
+            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($lockLabel, $unlockLabel, $deleteLabel, $editLabel, $confirmDelete) {
+                $isLocked = !empty($row['is_locked']);
+                $toggleRoute = $isLocked
+                    ? route('admin.topics.unlock', ['id' => $row['id']])
+                    : route('admin.topics.lock', ['id' => $row['id']]);
+                $toggleText = $isLocked ? $unlockLabel : $lockLabel;
+                $editRoute = route('admin.topics.edit', ['id' => $row['id']]);
+                $delRoute = route('admin.topics.delete', ['id' => $row['id']]);
+
+                return "<div class='flex justify-end items-center gap-2'>
+                    <a href='{$editRoute}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all'>{$editLabel}</a>
+                    <form action='{$toggleRoute}' method='POST' class='inline'>
+                        <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>{$toggleText}</button>
+                    </form>
+                    <form action='{$delRoute}' method='POST' class='inline' data-confirm='{$confirmDelete}'>
+                        <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$deleteLabel}</button>
+                    </form>
                 </div>";
             }, 'right')
-            ->enableBulkActions(route('admin.topics'), [
+            ->enableBulkActions(route('admin.topics.bulk'), [
                 'lock' => ['label' => $this->translator->trans('admin.modules.topics.lock'), 'confirm' => false],
                 'unlock' => ['label' => $this->translator->trans('admin.modules.topics.unlock'), 'confirm' => false],
                 'trash' => ['label' => $this->translator->trans('admin.common.trash'), 'confirm' => false],
@@ -83,12 +99,98 @@ class AdminTopicController
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }
 
-    public function lock(Psr7Request $request): Psr7Response
+    public function add(Psr7Request $request): Psr7Response
     {
-        $body = $request->getParsedBody() ?? [];
-        $id = (int)($body['id'] ?? $request->getQueryParams()['id'] ?? 0);
+        $categories = $this->em->findAll(Category::class);
+
+        $html = $this->view->render('admin/topics/add', [
+            'pageTitle' => $this->translator->trans('admin.modules.topics.create_topic'),
+            'activeRoute' => 'topics',
+            'categories' => $categories,
+        ], 'layouts/admin');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function store(Psr7Request $request): Psr7Response
+    {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $title = trim((string)($body['title'] ?? ''));
+        $categoryId = (int)($body['category_id'] ?? 1);
+        $content = (string)($body['content'] ?? '');
+
+        if ($title !== '') {
+            $thread = new Thread();
+            $thread->title = $title;
+            $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $title), '-'));
+            $thread->category_id = $categoryId;
+            $thread->user_id = (int)($_SESSION['user_id'] ?? 1);
+            $thread->content = $content;
+            $thread->views = 0;
+            $thread->is_locked = !empty($body['is_locked']);
+            $thread->is_pinned = !empty($body['is_pinned']);
+
+            $this->em->persist($thread);
+            $this->em->flush();
+        }
+
+        return new Psr7Response(302, ['Location' => route('admin.topics')]);
+    }
+
+    public function edit(Psr7Request $request, int $id): Psr7Response
+    {
         $thread = $this->em->find(Thread::class, $id);
-        if ($thread !== null && !empty($thread->id)) {
+        if (!$thread instanceof Thread) {
+            return new Psr7Response(302, ['Location' => route('admin.topics')]);
+        }
+
+        $categories = $this->em->findAll(Category::class);
+
+        $html = $this->view->render('admin/topics/edit', [
+            'pageTitle' => $this->translator->trans('admin.modules.topics.edit_topic'),
+            'activeRoute' => 'topics',
+            'thread' => $thread,
+            'categories' => $categories,
+        ], 'layouts/admin');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function update(Psr7Request $request, int $id): Psr7Response
+    {
+        $thread = $this->em->find(Thread::class, $id);
+        if (!$thread instanceof Thread) {
+            return new Psr7Response(302, ['Location' => route('admin.topics')]);
+        }
+
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+
+        if (!empty($body['title'])) {
+            $thread->title = (string)$body['title'];
+            $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $thread->title), '-'));
+        }
+        if (!empty($body['category_id'])) {
+            $thread->category_id = (int)$body['category_id'];
+        }
+        if (isset($body['content'])) {
+            $thread->content = (string)$body['content'];
+        }
+        $thread->is_locked = !empty($body['is_locked']);
+        $thread->is_pinned = !empty($body['is_pinned']);
+        $thread->updated_at = date('Y-m-d H:i:s');
+
+        $this->em->persist($thread);
+        $this->em->flush();
+
+        return new Psr7Response(302, ['Location' => route('admin.topics')]);
+    }
+
+    public function lock(Psr7Request $request, ?int $id = null): Psr7Response
+    {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $targetId = $id ?? (int)($body['id'] ?? $request->getQueryParams()['id'] ?? 0);
+        $thread = $this->em->find(Thread::class, $targetId);
+        if ($thread instanceof Thread && !empty($thread->id)) {
             $thread->is_locked = true;
             $thread->updated_at = date('Y-m-d H:i:s');
             $this->em->save($thread);
@@ -96,12 +198,12 @@ class AdminTopicController
         return new Psr7Response(302, ['Location' => route('admin.topics')]);
     }
 
-    public function unlock(Psr7Request $request): Psr7Response
+    public function unlock(Psr7Request $request, ?int $id = null): Psr7Response
     {
-        $body = $request->getParsedBody() ?? [];
-        $id = (int)($body['id'] ?? $request->getQueryParams()['id'] ?? 0);
-        $thread = $this->em->find(Thread::class, $id);
-        if ($thread !== null && !empty($thread->id)) {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $targetId = $id ?? (int)($body['id'] ?? $request->getQueryParams()['id'] ?? 0);
+        $thread = $this->em->find(Thread::class, $targetId);
+        if ($thread instanceof Thread && !empty($thread->id)) {
             $thread->is_locked = false;
             $thread->updated_at = date('Y-m-d H:i:s');
             $this->em->save($thread);
@@ -109,12 +211,12 @@ class AdminTopicController
         return new Psr7Response(302, ['Location' => route('admin.topics')]);
     }
 
-    public function delete(Psr7Request $request): Psr7Response
+    public function delete(Psr7Request $request, ?int $id = null): Psr7Response
     {
-        $body = $request->getParsedBody() ?? [];
-        $id = (int)($body['id'] ?? $request->getQueryParams()['id'] ?? 0);
-        $thread = $this->em->find(Thread::class, $id);
-        if ($thread !== null && !empty($thread->id)) {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $targetId = $id ?? (int)($body['id'] ?? $request->getQueryParams()['id'] ?? 0);
+        $thread = $this->em->find(Thread::class, $targetId);
+        if ($thread instanceof Thread && !empty($thread->id)) {
             $this->em->delete($thread);
         }
         return new Psr7Response(302, ['Location' => route('admin.topics')]);
@@ -122,13 +224,13 @@ class AdminTopicController
 
     public function bulkAction(Psr7Request $request): Psr7Response
     {
-        $body = $request->getParsedBody() ?? [];
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
         $action = (string)($body['bulk_action'] ?? '');
         $ids = (array)($body['selected_ids'] ?? []);
 
         foreach ($ids as $rawId) {
             $thread = $this->em->find(Thread::class, (int)$rawId);
-            if ($thread === null) {
+            if (!$thread instanceof Thread) {
                 continue;
             }
             if ($action === 'lock') {

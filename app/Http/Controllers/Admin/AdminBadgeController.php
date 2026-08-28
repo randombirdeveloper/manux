@@ -1,0 +1,154 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Admin;
+
+use App\Application\Contracts\EntityStoreInterface;
+use App\Domain\Entities\Badge;
+use App\Http\Psr7Request;
+use App\Http\Psr7Response;
+use App\I18n\Translator;
+use App\Table\TableBuilder;
+use App\View\TemplateEngine;
+
+class AdminBadgeController
+{
+    private EntityStoreInterface $em;
+    private TemplateEngine $view;
+    private Translator $translator;
+
+    public function __construct(?EntityStoreInterface $em = null, ?TemplateEngine $view = null, ?Translator $translator = null)
+    {
+        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->view = $view ?? new TemplateEngine();
+        $this->translator = $translator ?? new Translator();
+    }
+
+    public function index(Psr7Request $request): Psr7Response
+    {
+        $badges = $this->em->findBy(Badge::class, [], ['min_reputation' => 'ASC']);
+
+        $editLabel = htmlspecialchars($this->translator->trans('admin.common.edit'));
+        $deleteLabel = htmlspecialchars($this->translator->trans('admin.common.delete'));
+        $confirmDel = htmlspecialchars($this->translator->trans('admin.modules.badges.confirm_delete'));
+
+        $tableBuilder = TableBuilder::create()
+            ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
+            ->addColumn('name', $this->translator->trans('admin.modules.badges.name'), function($val) {
+                return "<span class='text-white font-bold flex items-center gap-2'><i class='fa-solid fa-award text-amber-400'></i>" . htmlspecialchars((string)$val) . "</span>";
+            })
+            ->addColumn('description', $this->translator->trans('admin.modules.badges.description'), function($val) {
+                return "<span class='text-dark-muted text-xs'>" . htmlspecialchars((string)($val ?: '-')) . "</span>";
+            })
+            ->addColumn('min_reputation', $this->translator->trans('admin.modules.badges.min_reputation'), function($val) {
+                return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2.5 py-1 rounded border border-brand-600/30 font-bold'>" . htmlspecialchars((string)$val) . " RP</span>";
+            }, 'center')
+            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
+                $editUrl = route('admin.badges.edit', ['id' => $row['id']]);
+                $delUrl = route('admin.badges.delete', ['id' => $row['id']]);
+
+                return "<div class='flex items-center justify-end gap-2'>
+                    <a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all no-underline'>{$editLabel}</a>
+                    <form action='{$delUrl}' method='POST' class='inline' data-confirm='{$confirmDel}'>
+                        <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$deleteLabel}</button>
+                    </form>
+                </div>";
+            }, 'right');
+
+        foreach ($badges as $b) {
+            $tableBuilder->addRow([
+                'id' => $b->id,
+                'name' => $b->name,
+                'description' => $b->description,
+                'min_reputation' => $b->min_reputation ?? 0,
+            ]);
+        }
+
+        $html = $this->view->render('admin/badges/index', [
+            'pageTitle' => $this->translator->trans('admin.modules.badges.title'),
+            'activeRoute' => 'badges',
+            'tableHtml' => $tableBuilder->render(),
+        ], 'layouts/admin');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function add(Psr7Request $request): Psr7Response
+    {
+        $html = $this->view->render('admin/badges/add', [
+            'pageTitle' => $this->translator->trans('admin.modules.badges.create_badge'),
+            'activeRoute' => 'badges',
+        ], 'layouts/admin');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function store(Psr7Request $request): Psr7Response
+    {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $name = trim((string)($body['name'] ?? ''));
+
+        if ($name !== '') {
+            $badge = new Badge();
+            $badge->name = $name;
+            $badge->description = (string)($body['description'] ?? '');
+            $badge->min_reputation = (int)($body['min_reputation'] ?? 0);
+            $badge->icon = (string)($body['icon'] ?? 'fa-award');
+
+            $this->em->persist($badge);
+            $this->em->flush();
+        }
+
+        return new Psr7Response(302, ['Location' => route('admin.badges')]);
+    }
+
+    public function edit(Psr7Request $request, int $id): Psr7Response
+    {
+        $badge = $this->em->find(Badge::class, $id);
+        if (!$badge instanceof Badge) {
+            return new Psr7Response(302, ['Location' => route('admin.badges')]);
+        }
+
+        $html = $this->view->render('admin/badges/edit', [
+            'pageTitle' => $this->translator->trans('admin.modules.badges.edit_badge') . ': ' . htmlspecialchars($badge->name),
+            'activeRoute' => 'badges',
+            'badge' => $badge,
+        ], 'layouts/admin');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function update(Psr7Request $request, int $id): Psr7Response
+    {
+        $badge = $this->em->find(Badge::class, $id);
+        if (!$badge instanceof Badge) {
+            return new Psr7Response(302, ['Location' => route('admin.badges')]);
+        }
+
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        if (!empty($body['name'])) {
+            $badge->name = (string)$body['name'];
+        }
+        $badge->description = (string)($body['description'] ?? '');
+        if (isset($body['min_reputation'])) {
+            $badge->min_reputation = (int)$body['min_reputation'];
+        }
+
+        $this->em->persist($badge);
+        $this->em->flush();
+
+        return new Psr7Response(302, ['Location' => route('admin.badges')]);
+    }
+
+    public function delete(Psr7Request $request, int $id): Psr7Response
+    {
+        $badge = $this->em->find(Badge::class, $id);
+        if ($badge instanceof Badge) {
+            $this->em->remove($badge);
+            $this->em->flush();
+        }
+
+        return new Psr7Response(302, ['Location' => route('admin.badges')]);
+    }
+}

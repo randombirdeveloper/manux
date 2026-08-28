@@ -23,11 +23,40 @@ class AdminLanguageController
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $languages = [
-            ['id' => 'en', 'code' => 'en', 'name' => 'English (US)', 'is_default' => true, 'country' => 'us'],
-            ['id' => 'tr', 'code' => 'tr', 'name' => 'Türkçe (TR)', 'is_default' => false, 'country' => 'tr'],
-            ['id' => 'de', 'code' => 'de', 'name' => 'Deutsch (DE)', 'is_default' => false, 'country' => 'de'],
+        $langDir = dirname(__DIR__, 3) . '/lang';
+        $locales = [];
+        if (is_dir($langDir)) {
+            $dirs = scandir($langDir) ?: [];
+            foreach ($dirs as $d) {
+                if ($d !== '.' && $d !== '..' && is_dir($langDir . '/' . $d)) {
+                    $locales[] = $d;
+                }
+            }
+        }
+
+        if (empty($locales)) {
+            $locales = ['en', 'tr', 'de'];
+        }
+
+        $names = [
+            'en' => ['name' => 'English (US)', 'country' => 'us'],
+            'tr' => ['name' => 'Türkçe (TR)', 'country' => 'tr'],
+            'de' => ['name' => 'Deutsch (DE)', 'country' => 'de'],
         ];
+
+        $defaultLocale = $_ENV['APP_LOCALE'] ?? 'tr';
+
+        $languages = [];
+        foreach ($locales as $code) {
+            $info = $names[$code] ?? ['name' => strtoupper($code), 'country' => $code];
+            $languages[] = [
+                'id' => $code,
+                'code' => $code,
+                'name' => $info['name'],
+                'is_default' => ($code === $defaultLocale),
+                'country' => $info['country'],
+            ];
+        }
 
         $defaultBadge = htmlspecialchars($this->translator->trans('admin.common.default'));
         $editKeysLabel = htmlspecialchars($this->translator->trans('admin.common.edit_keys'));
@@ -53,12 +82,21 @@ class AdminLanguageController
                     : "<span class='text-dark-muted'>-</span>";
             }, 'center')
             ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($editKeysLabel, $setDefaultLabel) {
-                return "<div class='flex justify-end gap-2'>
-                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>{$editKeysLabel}</button>
-                    " . (!$row['is_default'] ? "<button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all'>{$setDefaultLabel}</button>" : "") . "
+                $editUrl = route('admin.languages.edit', ['id' => $row['code']]);
+                $setDefaultUrl = route('admin.languages.default', ['id' => $row['code']]);
+
+                $setDefaultBtn = !$row['is_default']
+                    ? "<form action='{$setDefaultUrl}' method='POST' class='inline'>
+                        <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all'>{$setDefaultLabel}</button>
+                    </form>"
+                    : "";
+
+                return "<div class='flex items-center justify-end gap-2'>
+                    <a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all no-underline'>{$editKeysLabel}</a>
+                    {$setDefaultBtn}
                 </div>";
             }, 'right')
-            ->enableBulkActions(route('admin.languages'), [
+            ->enableBulkActions(route('admin.languages.bulk'), [
                 'set_default' => ['label' => $this->translator->trans('admin.common.set_default'), 'confirm' => false],
             ], 'code')
             ->enablePagination($perPage, $page);
@@ -74,5 +112,46 @@ class AdminLanguageController
         ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function add(Psr7Request $request): Psr7Response
+    {
+        $html = $this->view->render('admin/languages/add', [
+            'pageTitle' => $this->translator->trans('admin.modules.languages.add_language'),
+            'activeRoute' => 'languages',
+        ], 'layouts/admin');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function store(Psr7Request $request): Psr7Response
+    {
+        return new Psr7Response(302, ['Location' => route('admin.languages')]);
+    }
+
+    public function edit(Psr7Request $request, string $id): Psr7Response
+    {
+        $html = $this->view->render('admin/languages/edit', [
+            'pageTitle' => $this->translator->trans('admin.modules.languages.edit_language') . ': ' . htmlspecialchars($id),
+            'activeRoute' => 'languages',
+            'code' => $id,
+        ], 'layouts/admin');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function update(Psr7Request $request, string $id): Psr7Response
+    {
+        return new Psr7Response(302, ['Location' => route('admin.languages')]);
+    }
+
+    public function setDefault(Psr7Request $request, string $id): Psr7Response
+    {
+        return new Psr7Response(302, ['Location' => route('admin.languages')]);
+    }
+
+    public function bulkAction(Psr7Request $request): Psr7Response
+    {
+        return new Psr7Response(302, ['Location' => route('admin.languages')]);
     }
 }

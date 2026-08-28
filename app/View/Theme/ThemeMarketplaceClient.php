@@ -10,7 +10,12 @@ class ThemeMarketplaceClient
 
     public function __construct(string $repositoryUrl = 'https://marketplace.forumframework.com/api/v1/themes')
     {
-        $this->repositoryUrl = $repositoryUrl;
+        $this->repositoryUrl = rtrim($repositoryUrl, '/');
+    }
+
+    public function getRepositoryUrl(): string
+    {
+        return $this->repositoryUrl;
     }
 
     public function getFeaturedThemes(): array

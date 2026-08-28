@@ -34,13 +34,17 @@ class QueueRetryCommand implements CommandInterface
 
         if ($id === 'all') {
             $stmt = $pdo->prepare("SELECT * FROM failed_jobs");
-            $stmt->execute();
+            if ($stmt !== false) {
+                $stmt->execute();
+            }
         } else {
             $stmt = $pdo->prepare("SELECT * FROM failed_jobs WHERE id = :id");
-            $stmt->execute(['id' => (int)$id]);
+            if ($stmt !== false) {
+                $stmt->execute(['id' => (int)$id]);
+            }
         }
 
-        $jobs = $stmt->fetchAll();
+        $jobs = ($stmt !== false) ? (array)$stmt->fetchAll() : [];
         if (empty($jobs)) {
             echo "[ INFO ] " . __('cli.no_failed_jobs') . "\n";
             return 0;
@@ -55,7 +59,9 @@ class QueueRetryCommand implements CommandInterface
                 $count++;
 
                 $delStmt = $pdo->prepare("DELETE FROM failed_jobs WHERE id = :id");
-                $delStmt->execute(['id' => $row['id']]);
+                if ($delStmt !== false) {
+                    $delStmt->execute(['id' => $row['id']]);
+                }
             }
         }
 

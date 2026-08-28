@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
-use App\Core\Config;
-use App\Exceptions\UnauthorizedException;
+use App\Exceptions\SecurityConfigurationException;
 
 class JwtManager
 {
@@ -14,9 +13,9 @@ class JwtManager
 
     public function __construct(?string $secret = null, int $ttl = 86400)
     {
-        $resolvedSecret = $secret ?? Config::get('app.jwt_secret', $_ENV['JWT_SECRET'] ?? 'default_jwt_secret_key_change_in_prod');
-        if (empty($resolvedSecret)) {
-            throw new UnauthorizedException(__('errors.unauthorized'));
+        $resolvedSecret = $secret ?? (string)($_ENV['JWT_SECRET'] ?? '');
+        if (strlen($resolvedSecret) < 32) {
+            throw new SecurityConfigurationException(__('errors.security_secret_missing'));
         }
 
         $this->secret = $resolvedSecret;
@@ -32,8 +31,8 @@ class JwtManager
             'exp' => time() + $this->ttl,
         ], $claims));
 
-        $base64UrlHeader = $this->base64UrlEncode($header);
-        $base64UrlPayload = $this->base64UrlEncode($payload);
+        $base64UrlHeader = $this->base64UrlEncode((string)$header);
+        $base64UrlPayload = $this->base64UrlEncode((string)$payload);
 
         $signature = hash_hmac('sha256', $base64UrlHeader . "." . $base64UrlPayload, $this->secret, true);
         $base64UrlSignature = $this->base64UrlEncode($signature);
@@ -75,4 +74,3 @@ class JwtManager
         return base64_decode(strtr($data, '-_', '+/') . str_repeat('=', (4 - strlen($data) % 4) % 4));
     }
 }
-

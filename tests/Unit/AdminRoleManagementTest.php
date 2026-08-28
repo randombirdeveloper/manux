@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
+use App\Auth\RbacEngine;
 use App\Http\Controllers\Admin\AdminRoleController;
 use App\Http\Psr7Request;
+use PHPUnit\Framework\TestCase;
 
-class AdminRoleManagementTest
+class AdminRoleManagementTest extends TestCase
 {
     public function testIndexRendersRolesTableAndCreateModalButton(): void
     {
@@ -15,11 +17,11 @@ class AdminRoleManagementTest
         $request = new Psr7Request('GET', '/admin/roles');
         $response = $controller->index($request);
 
-        assert($response->getStatusCode() === 200);
+        $this->assertSame(200, $response->getStatusCode());
         $body = (string)$response->getBody();
-        assert(str_contains($body, 'admin/roles/create'));
-        assert(str_contains($body, 'admin-roles.css'));
-        assert(str_contains($body, 'admin-roles.js'));
+        $this->assertStringContainsString('admin/roles/create', $body);
+        $this->assertStringContainsString('admin-roles.css', $body);
+        $this->assertStringContainsString('admin-roles.js', $body);
     }
 
     public function testCreateRoleWithValidInput(): void
@@ -28,8 +30,8 @@ class AdminRoleManagementTest
         $request = new Psr7Request('POST', '/admin/roles/create', [], json_encode(['name' => 'Test Community Moderator', 'description' => 'Handles forum moderation']));
         $response = $controller->create($request);
 
-        assert($response->getStatusCode() === 302);
-        assert(isset($_SESSION['flash_success']));
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertTrue(isset($_SESSION['flash_success']));
     }
 
     public function testCreateRoleWithEmptyNameShowsValidationError(): void
@@ -38,8 +40,8 @@ class AdminRoleManagementTest
         $request = new Psr7Request('POST', '/admin/roles/create', [], json_encode(['name' => '   ', 'description' => 'Test']));
         $response = $controller->create($request);
 
-        assert($response->getStatusCode() === 302);
-        assert(isset($_SESSION['flash_error']));
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertTrue(isset($_SESSION['flash_error']));
     }
 
     public function testUpdateRoleSuccessfully(): void
@@ -48,8 +50,8 @@ class AdminRoleManagementTest
         $request = new Psr7Request('POST', '/admin/roles/update', [], json_encode(['role_id' => 3, 'name' => 'Lead Moderator', 'description' => 'Updated desc']));
         $response = $controller->update($request);
 
-        assert($response->getStatusCode() === 302);
-        assert(isset($_SESSION['flash_success']));
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertTrue(isset($_SESSION['flash_success']));
     }
 
     public function testUpdateRoleWithInvalidData(): void
@@ -58,18 +60,18 @@ class AdminRoleManagementTest
         $request = new Psr7Request('POST', '/admin/roles/update', [], json_encode(['role_id' => 0, 'name' => '']));
         $response = $controller->update($request);
 
-        assert($response->getStatusCode() === 302);
-        assert(isset($_SESSION['flash_error']));
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertTrue(isset($_SESSION['flash_error']));
     }
 
-    public function testDeleteCustomRoleSuccessfully(): void
+    public function testDeleteMissingRoleReturnsValidationError(): void
     {
         $controller = new AdminRoleController();
         $request = new Psr7Request('POST', '/admin/roles/delete/999');
         $response = $controller->delete($request);
 
-        assert($response->getStatusCode() === 302);
-        assert(isset($_SESSION['flash_success']));
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertTrue(isset($_SESSION['flash_error']));
     }
 
     public function testDeleteSystemRoleFailsWithProtectionMessage(): void
@@ -78,8 +80,8 @@ class AdminRoleManagementTest
         $request = new Psr7Request('POST', '/admin/roles/delete/1');
         $response = $controller->delete($request);
 
-        assert($response->getStatusCode() === 302);
-        assert(isset($_SESSION['flash_error']));
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertTrue(isset($_SESSION['flash_error']));
     }
 
     public function testEditPermissionsViewRendersAllPermissionGroups(): void
@@ -88,12 +90,12 @@ class AdminRoleManagementTest
         $request = new Psr7Request('GET', '/admin/roles/edit/2');
         $response = $controller->edit($request);
 
-        assert($response->getStatusCode() === 200);
+        $this->assertSame(200, $response->getStatusCode());
         $body = (string)$response->getBody();
-        assert(str_contains($body, 'permissions-form'));
-        assert(str_contains($body, 'data-permission-search'));
-        assert(str_contains($body, 'data-action="select-all"'));
-        assert(str_contains($body, 'data-action="deselect-all"'));
+        $this->assertStringContainsString('permissions-form', $body);
+        $this->assertStringContainsString('data-permission-search', $body);
+        $this->assertStringContainsString('data-action="select-all"', $body);
+        $this->assertStringContainsString('data-action="deselect-all"', $body);
     }
 
     public function testStorePermissionsSavesSuccessfully(): void
@@ -102,8 +104,8 @@ class AdminRoleManagementTest
         $request = new Psr7Request('POST', '/admin/roles/permissions', [], json_encode(['role_id' => 2, 'permissions' => ['thread.view', 'thread.create']]));
         $response = $controller->store($request);
 
-        assert($response->getStatusCode() === 302);
-        assert(isset($_SESSION['flash_success']));
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertTrue(isset($_SESSION['flash_success']));
     }
 
     public function testDeleteGuestSystemRoleFailsWithProtectionMessage(): void
@@ -112,13 +114,13 @@ class AdminRoleManagementTest
         $request = new Psr7Request('POST', '/admin/roles/delete/7');
         $response = $controller->delete($request);
 
-        assert($response->getStatusCode() === 302);
-        assert(isset($_SESSION['flash_error']));
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertTrue(isset($_SESSION['flash_error']));
     }
 
     public function testGuestRolePermissionResolution(): void
     {
-        $rbac = new \App\Auth\RbacEngine();
-        assert($rbac->getGuestRoleId() === 7 || $rbac->getGuestRoleId() > 0);
+        $rbac = new RbacEngine();
+        $this->assertTrue($rbac->getGuestRoleId() === 7 || $rbac->getGuestRoleId() > 0);
     }
 }

@@ -28,7 +28,7 @@ class ProfanityFilter
 
         foreach ($dictionary as $badWord) {
             $pattern = '/' . preg_quote($badWord, '/') . '/i';
-            $text = preg_replace($pattern, $mask, $text);
+            $text = (string)preg_replace($pattern, $mask, $text);
         }
 
         return $text;

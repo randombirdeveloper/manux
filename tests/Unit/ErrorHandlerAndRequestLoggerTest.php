@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Exceptions\ExceptionHandler;
 use App\Http\Middlewares\RequestLoggerMiddleware;
@@ -26,8 +25,8 @@ class ErrorHandlerAndRequestLoggerTest extends TestCase
 
         $res = $middleware->process($req, $next);
 
-        assert($res->getStatusCode() === 200, 'Middleware should return response with status 200');
-        assert(!empty($res->getHeaderLine('X-Correlation-ID')), 'Response must include X-Correlation-ID header');
+        $this->assertTrue($res->getStatusCode() === 200, 'Middleware should return response with status 200');
+        $this->assertTrue(!empty($res->getHeaderLine('X-Correlation-ID')), 'Response must include X-Correlation-ID header');
     }
 
     public function testExceptionHandlerRfc7807ProblemDetails(): void
@@ -38,11 +37,11 @@ class ErrorHandlerAndRequestLoggerTest extends TestCase
         $ex = new Exception('Resource not found', 404);
         $res = $handler->handle($ex);
 
-        assert($res->getStatusCode() === 404, 'Status code should be 404');
-        assert($res->getHeaderLine('Content-Type') === 'application/problem+json', 'Content-Type should be application/problem+json');
+        $this->assertTrue($res->getStatusCode() === 404, 'Status code should be 404');
+        $this->assertTrue($res->getHeaderLine('Content-Type') === 'application/problem+json', 'Content-Type should be application/problem+json');
 
         $body = json_decode((string)$res->getBody(), true);
-        assert($body['status'] === 404, 'Body status should match 404');
-        assert($body['detail'] === 'Resource not found', 'Body detail should match exception message');
+        $this->assertTrue($body['status'] === 404, 'Body status should match 404');
+        $this->assertTrue($body['detail'] === 'Resource not found', 'Body detail should match exception message');
     }
 }

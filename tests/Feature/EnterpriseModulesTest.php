@@ -17,6 +17,8 @@ use App\Resilience\CircuitBreaker;
 use App\Security\GdprManager;
 use App\Storage\S3CompatibleDriver;
 use App\Tenancy\TenantResolver;
+use App\Application\Data\HttpResponse;
+use Tests\Fixtures\HttpClientFake;
 
 class EnterpriseModulesTest extends TestCase
 {
@@ -105,10 +107,21 @@ class EnterpriseModulesTest extends TestCase
 
     public function testS3CompatibleDriverMockStorage(): void
     {
-        $s3 = new S3CompatibleDriver();
+        $client = new HttpClientFake([
+            new HttpResponse(200, ''),
+            new HttpResponse(200, 'binary_data'),
+            new HttpResponse(204, ''),
+        ]);
+        $s3 = new S3CompatibleDriver([
+            'bucket' => 'test-bucket',
+            'endpoint' => 'https://storage.example.test',
+            'key' => 'test-access-key',
+            'secret' => 'test-secret-key-value-with-32-bytes',
+        ], $client);
         $ok = $s3->put('/avatars/test.png', 'binary_data');
         $this->assertTrue($ok);
         $this->assertEquals('binary_data', $s3->get('/avatars/test.png'));
         $this->assertTrue($s3->delete('/avatars/test.png'));
+        $this->assertStringStartsWith('Authorization: AWS4-HMAC-SHA256', $client->requests[0]['headers'][0]);
     }
 }

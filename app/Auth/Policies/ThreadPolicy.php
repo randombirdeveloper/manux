@@ -4,24 +4,34 @@ declare(strict_types=1);
 
 namespace App\Auth\Policies;
 
-use App\Domain\Entities\Role;
+use App\Auth\Contracts\PermissionCheckerInterface;
+use App\Auth\RbacEngine;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
 
 class ThreadPolicy
 {
+    private PermissionCheckerInterface $rbac;
+
+    public function __construct(?PermissionCheckerInterface $rbac = null)
+    {
+        $this->rbac = $rbac ?? new RbacEngine();
+    }
+
     public function update(User $user, Thread $thread): bool
     {
-        return $user->id === $thread->user_id || $user->role_id === Role::ROLE_SUPER_ADMIN || $user->role_id === Role::ROLE_ADMIN || $user->role_id === Role::ROLE_MODERATOR;
+        $permission = $user->id === $thread->user_id ? 'thread.edit' : 'thread.edit_any';
+        return $this->rbac->roleHasPermission($user->role_id, $permission);
     }
 
     public function delete(User $user, Thread $thread): bool
     {
-        return $user->role_id === Role::ROLE_SUPER_ADMIN || $user->role_id === Role::ROLE_ADMIN || $user->role_id === Role::ROLE_MODERATOR;
+        $permission = $user->id === $thread->user_id ? 'thread.delete' : 'thread.delete_any';
+        return $this->rbac->roleHasPermission($user->role_id, $permission);
     }
 
     public function lock(User $user, Thread $thread): bool
     {
-        return $user->role_id === Role::ROLE_SUPER_ADMIN || $user->role_id === Role::ROLE_ADMIN || $user->role_id === Role::ROLE_MODERATOR;
+        return $this->rbac->roleHasPermission($user->role_id, 'thread.lock');
     }
 }

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Cache;
 
-require_once __DIR__ . '/CacheInterface.php';
-
 use Psr\SimpleCache\CacheInterface;
 
 class Cache implements CacheInterface
@@ -91,8 +89,10 @@ class Cache implements CacheInterface
     public function clear(): bool
     {
         $files = glob($this->storageDir . '/*.cache');
-        foreach ($files as $file) {
-            @unlink($file);
+        if (is_array($files)) {
+            foreach ($files as $file) {
+                @unlink($file);
+            }
         }
         return true;
     }
@@ -123,7 +123,7 @@ class Cache implements CacheInterface
 
         $lockFile = $this->storageDir . '/lock_' . md5($key) . '.lock';
         $fp = fopen($lockFile, 'w+');
-        if (flock($fp, LOCK_EX)) {
+        if ($fp !== false && flock($fp, LOCK_EX)) {
             try {
                 $value = $this->get($key);
                 if ($value !== null) {
@@ -191,4 +191,3 @@ class Cache implements CacheInterface
         }
     }
 }
-

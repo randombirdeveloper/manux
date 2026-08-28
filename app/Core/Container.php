@@ -83,6 +83,10 @@ class Container implements ContainerInterface
 
     private function build(string $concrete): object
     {
+        if (!class_exists($concrete)) {
+            throw new Exception("Class {$concrete} does not exist.");
+        }
+
         $reflector = new \ReflectionClass($concrete);
 
         if (!$reflector->isInstantiable()) {
@@ -101,7 +105,16 @@ class Container implements ContainerInterface
         foreach ($parameters as $parameter) {
             $type = $parameter->getType();
             if ($type instanceof \ReflectionNamedType && !$type->isBuiltin()) {
-                $dependencies[] = $this->get($type->getName());
+                $typeName = $type->getName();
+                if (!class_exists($typeName) && !interface_exists($typeName)) {
+                    throw new Exception("Target {$typeName} does not exist.");
+                }
+                $reflection = new \ReflectionClass($typeName);
+                if ($parameter->isDefaultValueAvailable() && !$this->has($typeName) && !$reflection->isInstantiable()) {
+                    $dependencies[] = $parameter->getDefaultValue();
+                } else {
+                    $dependencies[] = $this->get($typeName);
+                }
             } else {
                 if ($parameter->isDefaultValueAvailable()) {
                     $dependencies[] = $parameter->getDefaultValue();
@@ -114,4 +127,3 @@ class Container implements ContainerInterface
         return $reflector->newInstanceArgs($dependencies);
     }
 }
-

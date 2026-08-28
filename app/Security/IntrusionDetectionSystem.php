@@ -15,7 +15,7 @@ class IntrusionDetectionSystem
         $detectedThreats = [];
 
         $queryParams = $request->getQueryParams();
-        if (empty($queryParams) && $request->getUri()) {
+        if (empty($queryParams)) {
             parse_str($request->getUri()->getQuery(), $queryParams);
         }
         $body = $request->getParsedBody() ?? [];
@@ -30,7 +30,8 @@ class IntrusionDetectionSystem
         $allData = array_merge($queryParams, is_array($body) ? $body : [], ['_uri' => (string)$request->getUri()]);
 
         foreach ($allData as $key => $val) {
-            $valStr = is_string($val) ? $val : json_encode($val);
+            $encoded = json_encode($val);
+            $valStr = is_string($val) ? $val : (is_string($encoded) ? $encoded : '');
 
             if (preg_match('/<script|onerror\s*=|onload\s*=|javascript\s*:/i', $valStr)) {
                 $detectedThreats[] = 'XSS_ATTEMPT';

@@ -1,11 +1,18 @@
-/* =========================================================
- *  MANUX GLOBAL ERROR HANDLER INTERACTIVE JAVASCRIPT
- * ========================================================= */
+
 
 document.addEventListener('DOMContentLoaded', () => {
-    // ---------------------------------------------------------
-    // 1. Stack Trace Accordion Toggle
-    // ---------------------------------------------------------
+    document.querySelectorAll('[data-error-action]').forEach(button => {
+        button.addEventListener('click', () => {
+            if (button.dataset.errorAction === 'reload') {
+                window.location.reload()
+            }
+
+            if (button.dataset.errorAction === 'back') {
+                window.history.back()
+            }
+        })
+    })
+
     const toggleTraceBtn = document.getElementById('btn-toggle-trace');
     const traceContainer = document.getElementById('trace-container');
     const traceChevron = document.getElementById('trace-chevron');
@@ -24,9 +31,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ---------------------------------------------------------
-    // 2. Functional Copy Button
-    // ---------------------------------------------------------
     const copyBtn = document.getElementById('btn-copy-error');
     const copyIcon = document.getElementById('copy-icon');
     const copyText = document.getElementById('copy-text');
@@ -40,12 +44,12 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 await navigator.clipboard.writeText(payload);
                 if (copyIcon) copyIcon.className = 'fa-solid fa-check text-emerald-500 text-[11px]';
-                if (copyText) copyText.textContent = copyBtn.dataset.copiedText || 'Kopyalandı!';
+                if (copyText) copyText.textContent = copyBtn.dataset.copiedText || '';
                 copyBtn.classList.add('border-emerald-500/50', 'bg-emerald-500/10');
 
                 setTimeout(() => {
                     if (copyIcon) copyIcon.className = 'fa-solid fa-copy text-[11px]';
-                    if (copyText) copyText.textContent = copyBtn.dataset.originalText || 'Kopyala';
+                    if (copyText) copyText.textContent = copyBtn.dataset.originalText || '';
                     copyBtn.classList.remove('border-emerald-500/50', 'bg-emerald-500/10');
                 }, 2500);
             } catch (err) {
@@ -55,14 +59,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 textArea.select();
                 document.execCommand('copy');
                 document.body.removeChild(textArea);
-                if (copyText) copyText.textContent = copyBtn.dataset.copiedText || 'Kopyalandı!';
+                if (copyText) copyText.textContent = copyBtn.dataset.copiedText || '';
             }
         });
     }
 
-    // ---------------------------------------------------------
-    // 2b. Functional Copy Trace Button (Technical Details Only)
-    // ---------------------------------------------------------
     const copyTraceBtn = document.getElementById('btn-copy-trace');
     const copyTraceIcon = document.getElementById('copy-trace-icon');
     const copyTraceText = document.getElementById('copy-trace-text');
@@ -76,12 +77,12 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 await navigator.clipboard.writeText(payload);
                 if (copyTraceIcon) copyTraceIcon.className = 'fa-solid fa-check text-emerald-500 text-[10px]';
-                if (copyTraceText) copyTraceText.textContent = copyTraceBtn.dataset.copiedText || 'Kopyalandı!';
+                if (copyTraceText) copyTraceText.textContent = copyTraceBtn.dataset.copiedText || '';
                 copyTraceBtn.classList.add('border-emerald-500/50', 'bg-emerald-500/10');
 
                 setTimeout(() => {
                     if (copyTraceIcon) copyTraceIcon.className = 'fa-solid fa-copy text-[10px]';
-                    if (copyTraceText) copyTraceText.textContent = copyTraceBtn.dataset.originalText || 'Kopyala';
+                    if (copyTraceText) copyTraceText.textContent = copyTraceBtn.dataset.originalText || '';
                     copyTraceBtn.classList.remove('border-emerald-500/50', 'bg-emerald-500/10');
                 }, 2500);
             } catch (err) {
@@ -91,14 +92,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 textArea.select();
                 document.execCommand('copy');
                 document.body.removeChild(textArea);
-                if (copyTraceText) copyTraceText.textContent = copyTraceBtn.dataset.copiedText || 'Kopyalandı!';
+                if (copyTraceText) copyTraceText.textContent = copyTraceBtn.dataset.copiedText || '';
             }
         });
     }
 
-    // ---------------------------------------------------------
-    // 3. Custom Language Selector Dropdown with Flags
-    // ---------------------------------------------------------
     const langToggleBtn = document.getElementById('error-lang-toggle');
     const langDropdown = document.getElementById('error-lang-dropdown');
 
@@ -116,9 +114,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // ---------------------------------------------------------
-    // 4. Customizer Panel & Theme Mode / Accent Controls
-    // ---------------------------------------------------------
     const customizerToggle = document.getElementById('theme-customizer-toggle');
     const customizerPanel = document.getElementById('theme-customizer-panel');
     const customizerClose = document.getElementById('theme-customizer-close');
@@ -144,7 +139,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Dark / Light Mode Switchers
     document.querySelectorAll('[data-theme-mode]').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -163,7 +157,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Color Accent Palette Switchers
     document.querySelectorAll('[data-theme-accent]').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -212,9 +205,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     updateAccentColors();
 
-    // ---------------------------------------------------------
-    // 5. Interactive Canvas Particles Background
-    // ---------------------------------------------------------
     const canvas = document.getElementById('particles-canvas');
     if (canvas) {
         const ctx = canvas.getContext('2d');

@@ -27,6 +27,11 @@ class ThemeEngineApiController extends ApiController
         $this->themeManager = $themeManager ?? new ThemeManager();
     }
 
+    public function getInstaller(): ThemePackageInstaller
+    {
+        return $this->installer;
+    }
+
     public function presets(Psr7Request $request): Psr7Response
     {
         return $this->jsonResponse($this->presetManager->getAvailablePresets());

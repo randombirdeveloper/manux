@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Realtime\BroadcastManager;
 
 class NotificationManager
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private BroadcastManager $broadcaster;
 
-    public function __construct(?EntityManager $em = null, ?BroadcastManager $broadcaster = null)
+    public function __construct(?EntityStoreInterface $em = null, ?BroadcastManager $broadcaster = null)
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->broadcaster = $broadcaster ?? new BroadcastManager();
     }
 
@@ -24,7 +24,7 @@ class NotificationManager
         $userId = property_exists($notifiable, 'id') ? $notifiable->id : 0;
 
         if (in_array('database', $channels, true) && NotificationPreference::isChannelEnabled($userId, 'database')) {
-            $dbChannel = new DatabaseChannel();
+            $dbChannel = new DatabaseChannel($this->em);
             $dbChannel->send($userId, $notification);
         }
 
@@ -39,5 +39,10 @@ class NotificationManager
         }
     }
 
+    public function notifyUser(int $userId, string $type, array $data = []): bool
+    {
+        $dbChannel = new DatabaseChannel($this->em);
+        $dbChannel->send($userId, $type, $data);
+        return true;
+    }
 }
-

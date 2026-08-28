@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Api\resources\ThreadResource;
 use App\Domain\Entities\Thread;
@@ -19,10 +18,10 @@ class PaginatorAndResourceTest extends TestCase
 
         $array = $paginator->toArray();
 
-        assert($array['meta']['current_page'] === 2, 'Current page should be 2');
-        assert($array['meta']['last_page'] === 5, 'Last page should be 5 for total 45 with 10 per page');
-        assert($array['links']['next'] === '?page=3&per_page=10', 'Next link should point to page 3');
-        assert($array['links']['prev'] === '?page=1&per_page=10', 'Prev link should point to page 1');
+        $this->assertTrue($array['meta']['current_page'] === 2, 'Current page should be 2');
+        $this->assertTrue($array['meta']['last_page'] === 5, 'Last page should be 5 for total 45 with 10 per page');
+        $this->assertTrue($array['links']['next'] === '?page=3&per_page=10', 'Next link should point to page 3');
+        $this->assertTrue($array['links']['prev'] === '?page=1&per_page=10', 'Prev link should point to page 1');
     }
 
     public function testThreadResourceTransformation(): void
@@ -38,9 +37,9 @@ class PaginatorAndResourceTest extends TestCase
 
         $res = ThreadResource::toArray($thread);
 
-        assert($res['id'] === 1, 'Thread id should be 1');
-        assert($res['title'] === 'Test Title', 'Thread title should match');
-        assert($res['category_id'] === 5, 'Category id should match');
-        assert($res['is_locked'] === false, 'is_locked should be false boolean');
+        $this->assertTrue($res['id'] === 1, 'Thread id should be 1');
+        $this->assertTrue($res['title'] === 'Test Title', 'Thread title should match');
+        $this->assertTrue($res['category_id'] === 5, 'Category id should match');
+        $this->assertTrue($res['is_locked'] === false, 'is_locked should be false boolean');
     }
 }

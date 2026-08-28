@@ -1,14 +1,19 @@
-<div class="card" style="max-width: 400px; margin: 4rem auto;">
-    <h2><?= __('admin.login.title') ?></h2>
+<?php
+
+declare(strict_types=1);
+
+?>
+<div class="card extracted-style-a3f511e7cf26">
+    <h2><?= htmlspecialchars(__('admin.login.title'), ENT_QUOTES, 'UTF-8') ?></h2>
     <form action="<?= function_exists('route') ? route('login') : site_url('/login') ?>" method="POST">
-        <div style="margin-bottom: 1rem;">
-            <label style="display: block; margin-bottom: 0.5rem;"><?= __('admin.modules.members.email') ?></label>
-            <input type="email" name="email" required style="width: 100%; padding: 0.5rem; border-radius: 0.25rem; border: 1px solid #334155; background: #0f172a; color: white;">
+        <div class="extracted-style-726cf47beb6f">
+            <label class="extracted-style-d7beffc9a323"><?= htmlspecialchars(__('admin.modules.members.email'), ENT_QUOTES, 'UTF-8') ?></label>
+            <input type="email" name="email" required class="extracted-style-9a40adacf846">
         </div>
-        <div style="margin-bottom: 1rem;">
-            <label style="display: block; margin-bottom: 0.5rem;"><?= __('admin.login.password') ?></label>
-            <input type="password" name="password" required style="width: 100%; padding: 0.5rem; border-radius: 0.25rem; border: 1px solid #334155; background: #0f172a; color: white;">
+        <div class="extracted-style-726cf47beb6f">
+            <label class="extracted-style-d7beffc9a323"><?= htmlspecialchars(__('admin.login.password'), ENT_QUOTES, 'UTF-8') ?></label>
+            <input type="password" name="password" required class="extracted-style-9a40adacf846">
         </div>
-        <button type="submit" class="btn" style="width: 100%;"><?= __('admin.login.submit') ?></button>
+        <button type="submit" class="btn extracted-style-37ab52c9d67a"><?= htmlspecialchars(__('admin.login.submit'), ENT_QUOTES, 'UTF-8') ?></button>
     </form>
 </div>

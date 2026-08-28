@@ -55,7 +55,7 @@ class PathSanitizer
         $filename = str_replace("\0", '', $filename);
         $filename = basename($filename);
 
-        $clean = preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', $filename);
+        $clean = (string)preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', $filename);
         return ltrim($clean, '.');
     }
 }

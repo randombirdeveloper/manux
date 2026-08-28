@@ -4,17 +4,26 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
+use App\Application\Contracts\EntityStoreInterface;
+use App\Domain\Entities\PersonalAccessTokenEntity;
+
 class PersonalAccessToken
 {
+    private readonly EntityStoreInterface $em;
+
+    public function __construct(?EntityStoreInterface $em = null)
+    {
+        $this->em = $em ?? app(EntityStoreInterface::class);
+    }
+
     public static function createToken(int $userId, string $name = 'default', array $scopes = ['*']): array
     {
         $plainText = bin2hex(random_bytes(32));
-        $hash = hash('sha256', $plainText);
 
         return [
             'user_id' => $userId,
             'name' => $name,
-            'token_hash' => $hash,
+            'token_hash' => hash('sha256', $plainText),
             'plain_text_token' => $plainText,
             'scopes' => $scopes,
             'created_at' => date('Y-m-d H:i:s'),
@@ -23,13 +32,73 @@ class PersonalAccessToken
 
     public static function generate(int $userId, array $scopes = ['*']): string
     {
-        $tokenData = self::createToken($userId, 'default', $scopes);
+        return self::createToken($userId, 'default', $scopes)['plain_text_token'];
+    }
+
+    public function issueToken(int $userId, string $name, array $scopes = ['*'], ?int $ttlSeconds = 2592000): string
+    {
+        $tokenData = self::createToken($userId, $name, $scopes);
+        $token = new PersonalAccessTokenEntity();
+        $token->user_id = $userId;
+        $token->name = $name;
+        $token->token_hash = $tokenData['token_hash'];
+        $token->abilities_json = json_encode(array_values($scopes), JSON_THROW_ON_ERROR);
+        $token->expires_at = $ttlSeconds === null ? null : date('Y-m-d H:i:s', time() + max(1, $ttlSeconds));
+        $this->em->save($token);
+
         return $tokenData['plain_text_token'];
+    }
+
+    public function revokeToken(string $plainTextToken, int $userId): bool
+    {
+        $token = $this->findByPlainTextToken($plainTextToken);
+        if (!$token instanceof PersonalAccessTokenEntity || $token->user_id !== $userId || $token->revoked_at !== null) {
+            return false;
+        }
+
+        $token->revoked_at = date('Y-m-d H:i:s');
+        $this->em->save($token);
+        return true;
     }
 
     public static function verify(string $plainTextToken, string $hash): bool
     {
         return hash_equals(hash('sha256', $plainTextToken), $hash);
     }
-}
 
+    public function verifyToken(string $token): ?array
+    {
+        if (trim($token) === '') {
+            return null;
+        }
+
+        $pat = $this->findByPlainTextToken($token);
+        if (!$pat instanceof PersonalAccessTokenEntity || $pat->revoked_at !== null) {
+            return null;
+        }
+
+        if ($pat->expires_at !== null && strtotime($pat->expires_at) <= time()) {
+            return null;
+        }
+
+        $decoded = json_decode($pat->abilities_json, true, 32, JSON_THROW_ON_ERROR);
+        $abilities = is_array($decoded) ? array_values($decoded) : [];
+        $pat->last_used_at = date('Y-m-d H:i:s');
+        $this->em->save($pat);
+
+        return [
+            'token_id' => $pat->id,
+            'user_id' => $pat->user_id,
+            'scopes' => $abilities,
+        ];
+    }
+
+    private function findByPlainTextToken(string $plainTextToken): ?PersonalAccessTokenEntity
+    {
+        $token = $this->em->findOneBy(PersonalAccessTokenEntity::class, [
+            'token_hash' => hash('sha256', $plainTextToken),
+        ]);
+
+        return $token instanceof PersonalAccessTokenEntity ? $token : null;
+    }
+}

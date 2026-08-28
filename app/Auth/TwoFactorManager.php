@@ -55,8 +55,8 @@ class TwoFactorManager
         $offset = ord(substr($hmac, -1)) & 0x0F;
         $hashpart = substr($hmac, $offset, 4);
 
-        $value = unpack('N', $hashpart);
-        $value = $value[1];
+        $unpacked = unpack('N', $hashpart);
+        $value = is_array($unpacked) ? (int)$unpacked[1] : 0;
         $value = $value & 0x7FFFFFFF;
 
         $modulo = 10 ** 6;

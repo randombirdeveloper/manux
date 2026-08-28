@@ -6,60 +6,66 @@ export class CustomWysiwygEditor {
   }
 
   init() {
+    const labels = this.options.labels || {};
     this.container.classList.add('custom-wysiwyg-wrapper');
     this.container.innerHTML = `
       <div class="wysiwyg-toolbar card flex flex--wrap gap--xs p-2 mb-2">
-        <button type="button" class="btn btn--ghost btn--sm" data-cmd="bold" title="Bold"><b>B</b></button>
-        <button type="button" class="btn btn--ghost btn--sm" data-cmd="italic" title="Italic"><i>I</i></button>
-        <button type="button" class="btn btn--ghost btn--sm" data-cmd="underline" title="Underline"><u>U</u></button>
-        <button type="button" class="btn btn--ghost btn--sm" data-cmd="strikeThrough" title="Strike"><s>S</s></button>
+        <button type="button" class="btn btn--ghost btn--sm" data-cmd="bold" title="${labels.bold || ''}"><b>B</b></button>
+        <button type="button" class="btn btn--ghost btn--sm" data-cmd="italic" title="${labels.italic || ''}"><i>I</i></button>
+        <button type="button" class="btn btn--ghost btn--sm" data-cmd="underline" title="${labels.underline || ''}"><u>U</u></button>
+        <button type="button" class="btn btn--ghost btn--sm" data-cmd="strikeThrough" title="${labels.strike || ''}"><s>S</s></button>
         <span class="border-right mx-1"></span>
-        <button type="button" class="btn btn--ghost btn--sm" data-cmd="formatBlock" data-val="h2" title="H2">H2</button>
-        <button type="button" class="btn btn--ghost btn--sm" data-cmd="formatBlock" data-val="h3" title="H3">H3</button>
-        <button type="button" class="btn btn--ghost btn--sm" data-cmd="formatBlock" data-val="p" title="Paragraph">P</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-cmd="formatBlock" data-val="h2" title="${labels.headingTwo || ''}">H2</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-cmd="formatBlock" data-val="h3" title="${labels.headingThree || ''}">H3</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-cmd="formatBlock" data-val="p" title="${labels.paragraph || ''}">P</button>
         <span class="border-right mx-1"></span>
-        <button type="button" class="btn btn--ghost btn--sm" data-cmd="insertUnorderedList" title="UL">• List</button>
-        <button type="button" class="btn btn--ghost btn--sm" data-cmd="insertOrderedList" title="OL">1. List</button>
-        <button type="button" class="btn btn--ghost btn--sm" data-cmd="formatBlock" data-val="blockquote" title="Quote">“ Quote</button>
-        <button type="button" class="btn btn--ghost btn--sm" data-cmd="formatBlock" data-val="pre" title="Code">&lt;/&gt;</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-cmd="insertUnorderedList" title="${labels.unorderedList || ''}">${labels.unorderedList || ''}</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-cmd="insertOrderedList" title="${labels.orderedList || ''}">${labels.orderedList || ''}</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-cmd="formatBlock" data-val="blockquote" title="${labels.quote || ''}">${labels.quote || ''}</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-cmd="formatBlock" data-val="pre" title="${labels.code || ''}">${labels.code || ''}</button>
         <span class="border-right mx-1"></span>
-        <button type="button" class="btn btn--ghost btn--sm" data-cmd="createLink" title="Link">🔗 Link</button>
-        <button type="button" class="btn btn--ghost btn--sm" data-cmd="removeFormat" title="Clear">🧹 Clear</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-cmd="createLink" title="${labels.link || ''}">${labels.link || ''}</button>
+        <button type="button" class="btn btn--ghost btn--sm" data-cmd="removeFormat" title="${labels.clear || ''}">${labels.clear || ''}</button>
       </div>
-      <div class="wysiwyg-content card p-4 input" contenteditable="true" style="min-height: 150px; outline: none;">
+      <div class="wysiwyg-content wysiwyg-content--editable card p-4 input" contenteditable="true">
         ${this.options.initialValue || '<p></p>'}
       </div>
     `;
 
-    this.editorEl = this.container.querySelector('.wysiwyg-content');
-    this.toolbarEl = this.container.querySelector('.wysiwyg-toolbar');
-
+    this.editorElement = this.container.querySelector('.wysiwyg-content');
+    this.toolbarElement = this.container.querySelector('.wysiwyg-toolbar');
     this.bindEvents();
   }
 
   bindEvents() {
-    this.toolbarEl.addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
+    this.toolbarElement.addEventListener('click', async event => {
+      const button = event.target.closest('button');
+      if (!button) return;
 
-      e.preventDefault();
-      const cmd = btn.dataset.cmd;
-      const val = btn.dataset.val || null;
+      event.preventDefault();
+      const command = button.dataset.cmd;
+      const value = button.dataset.val || null;
 
-      if (cmd === 'createLink') {
-        const url = prompt('Enter URL:');
-        if (url) document.execCommand(cmd, false, url);
-      } else if (val) {
-        document.execCommand(cmd, false, val);
+      if (command === 'createLink') {
+        if (typeof Swal === 'undefined') return;
+        const swal = window.getSwalDark ? window.getSwalDark() : Swal;
+        const result = await swal.fire({
+          title: this.options.labels?.enterUrl || '',
+          input: 'url',
+          showCancelButton: true
+        });
+        if (result.isConfirmed && result.value) document.execCommand(command, false, result.value);
+      } else if (value) {
+        document.execCommand(command, false, value);
       } else {
-        document.execCommand(cmd, false, null);
+        document.execCommand(command, false, null);
       }
 
-      this.editorEl.focus();
+      this.editorElement.focus();
       this.onChange();
     });
 
-    this.editorEl.addEventListener('input', () => this.onChange());
+    this.editorElement.addEventListener('input', () => this.onChange());
   }
 
   onChange() {
@@ -69,10 +75,10 @@ export class CustomWysiwygEditor {
   }
 
   getContent() {
-    return this.editorEl.innerHTML;
+    return this.editorElement.innerHTML;
   }
 
   setContent(html) {
-    this.editorEl.innerHTML = html;
+    this.editorElement.innerHTML = html;
   }
 }

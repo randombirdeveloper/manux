@@ -50,7 +50,7 @@ class SidebarBuilder
     public function renderBrandHeader(): string
     {
         $dashboardUrl = function_exists('route') ? route('admin.dashboard') : (function_exists('admin_url') ? admin_url() : '/admin');
-        $siteName = htmlspecialchars((string)(new \App\Settings\SettingsSchemaManager())->getSetting('site_name', 'MANUX'));
+        $siteName = htmlspecialchars((string)(new \App\Settings\SettingsSchemaManager())->getSetting('site_name', __('admin.common.default_site_name')));
         return "
     <div class='sidebar-brand-header px-5 py-4 flex items-center justify-center border-b border-dark-border bg-black/20'>
         <a href='{$dashboardUrl}' class='flex items-center gap-3 font-bold text-xl no-underline tracking-wide'>

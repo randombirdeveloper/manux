@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Http\Psr7Request;
 use App\Validation\FormRequest;
@@ -42,10 +41,10 @@ class ValidationRulesAndFormRequestTest extends TestCase
             'role' => 'in:admin,moderator,member',
         ]);
 
-        assert(isset($errors['email']), 'Email error should be set');
-        assert(isset($errors['password']), 'Password confirmation error should be set');
-        assert(isset($errors['age']), 'Age numeric error should be set');
-        assert(isset($errors['role']), 'Role in error should be set');
+        $this->assertTrue(isset($errors['email']), 'Email error should be set');
+        $this->assertTrue(isset($errors['password']), 'Password confirmation error should be set');
+        $this->assertTrue(isset($errors['age']), 'Age numeric error should be set');
+        $this->assertTrue(isset($errors['role']), 'Role in error should be set');
     }
 
     public function testFormRequestValidationFlow(): void
@@ -68,7 +67,7 @@ class ValidationRulesAndFormRequestTest extends TestCase
         ]);
 
         $passed = $formRequest->validateRequest($request);
-        assert($passed === true, 'FormRequest validation should pass with valid data');
-        assert(count($formRequest->getValidated()) === 4, 'Validated array should contain 4 fields');
+        $this->assertTrue($passed === true, 'FormRequest validation should pass with valid data');
+        $this->assertTrue(count($formRequest->getValidated()) === 4, 'Validated array should contain 4 fields');
     }
 }

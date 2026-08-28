@@ -56,6 +56,12 @@ class SidebarConfig
                 'label' => 'admin.nav.topics',
                 'icon' => 'fa-comments',
             ],
+            [
+                'key' => 'polls',
+                'route' => 'admin.polls',
+                'label' => 'admin.modules.polls.title',
+                'icon' => 'fa-square-poll-vertical',
+            ],
         ]);
 
         $this->addSection('members', 'admin.nav.members', [
@@ -70,6 +76,12 @@ class SidebarConfig
                 'route' => 'admin.roles',
                 'label' => 'admin.nav.roles',
                 'icon' => 'fa-user-shield',
+            ],
+            [
+                'key' => 'tokens',
+                'route' => 'admin.tokens',
+                'label' => 'admin.modules.tokens.title',
+                'icon' => 'fa-key',
             ],
         ]);
 
@@ -106,6 +118,30 @@ class SidebarConfig
                 'route' => 'admin.social',
                 'label' => 'admin.nav.social',
                 'icon' => 'fa-share-nodes',
+            ],
+            [
+                'key' => 'webhooks',
+                'route' => 'admin.webhooks',
+                'label' => 'admin.modules.webhooks.title',
+                'icon' => 'fa-satellite-dish',
+            ],
+            [
+                'key' => 'notification_templates',
+                'route' => 'admin.notification_templates',
+                'label' => 'admin.modules.notification_templates.title',
+                'icon' => 'fa-envelope-open-text',
+            ],
+            [
+                'key' => 'outbox',
+                'route' => 'admin.outbox',
+                'label' => 'admin.modules.outbox.title',
+                'icon' => 'fa-arrows-split-up-and-left',
+            ],
+            [
+                'key' => 'honeypot',
+                'route' => 'admin.honeypot',
+                'label' => 'admin.modules.honeypot.title',
+                'icon' => 'fa-shield-virus',
             ],
             [
                 'key' => 'private_messages',

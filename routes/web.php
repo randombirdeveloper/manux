@@ -3,16 +3,26 @@
 declare(strict_types=1);
 
 use App\Http\Router;
+use App\Http\Middlewares\RoutePermissionMiddleware;
+use App\Application\Contracts\PrincipalAuthorizationInterface;
+use App\Core\Container;
 
-/** @var Router $router */
-
+$routeContainer = Container::getInstance();
 $routeRegistry = require __DIR__ . '/route_registry.php';
 $supportedLocales = ['en', 'tr', 'de'];
 
 foreach ($routeRegistry as $routeDef) {
+    if (($routeDef['scope'] ?? 'web') !== 'web') {
+        continue;
+    }
+
     $methods = $routeDef['methods'] ?? ['GET'];
     $callback = $routeDef['callback'];
     $middlewares = $routeDef['middlewares'] ?? [];
+    $permission = $routeDef['permission'] ?? null;
+    if (is_string($permission) && $permission !== '') {
+        array_unshift($middlewares, new RoutePermissionMiddleware($permission));
+    }
 
     $prefixHref = $routeDef['prefix_href'] ?? '';
     $childHref = $routeDef['href'] ?? '';

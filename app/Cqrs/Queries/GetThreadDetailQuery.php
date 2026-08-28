@@ -7,7 +7,6 @@ namespace App\Cqrs\Queries;
 class GetThreadDetailQuery
 {
     public function __construct(
-        public int $thread_id
+        public int $threadId
     ) {}
 }
-

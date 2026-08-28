@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Validation\Rules;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 
 class UniqueRule implements RuleInterface
 {
     public function __construct(
-        private ?EntityManager $em = null
+        private ?EntityStoreInterface $em = null
     ) {}
 
     public function validate(string $field, mixed $value, array $params = [], array $data = []): bool

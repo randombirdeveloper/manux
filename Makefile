@@ -10,7 +10,7 @@ help:
 	@echo "  make theme-compile  - Compile active theme production CSS"
 
 test:
-	php tests/runner.php
+	php -d zend.assertions=1 vendor/bin/phpunit
 
 migrate:
 	php bin/console db:migrate

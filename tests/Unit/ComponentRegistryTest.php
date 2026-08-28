@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\View\Components\AlertComponent;
 use App\View\Components\CardComponent;
@@ -29,10 +28,10 @@ class ComponentRegistryTest extends TestCase
         $registry->register($card);
         $registry->register($threadList);
 
-        assert($registry->get('hero') !== null);
-        assert($registry->get('card') !== null);
-        assert($registry->get('thread-list') !== null);
-        assert($registry->get('non-existent') === null);
+        $this->assertTrue($registry->get('hero') !== null);
+        $this->assertTrue($registry->get('card') !== null);
+        $this->assertTrue($registry->get('thread-list') !== null);
+        $this->assertTrue($registry->get('non-existent') === null);
     }
 
     public function testCategoryFiltering(): void
@@ -48,8 +47,8 @@ class ComponentRegistryTest extends TestCase
         $contentComponents = $registry->getByCategory('content');
         $forumComponents = $registry->getByCategory('forum');
 
-        assert(count($contentComponents) === 2);
-        assert(count($forumComponents) === 2);
+        $this->assertTrue(count($contentComponents) === 2);
+        $this->assertTrue(count($forumComponents) === 2);
     }
 
     public function testCatalogGeneration(): void
@@ -61,10 +60,10 @@ class ComponentRegistryTest extends TestCase
         $registry->register(new AlertComponent());
 
         $catalog = $registry->getCatalog();
-        assert(count($catalog) === 2);
-        assert($catalog[0]['name'] === 'hero');
-        assert(isset($catalog[0]['default_props']));
-        assert(isset($catalog[0]['editable_props']));
+        $this->assertTrue(count($catalog) === 2);
+        $this->assertTrue($catalog[0]['name'] === 'hero');
+        $this->assertTrue(isset($catalog[0]['default_props']));
+        $this->assertTrue(isset($catalog[0]['editable_props']));
     }
 
     public function testComponentRendering(): void
@@ -72,12 +71,12 @@ class ComponentRegistryTest extends TestCase
         $hero = new HeroComponent();
         $html = $hero->render(['title' => 'Custom Hero Title']);
 
-        assert(str_contains($html, 'Custom Hero Title'));
-        assert(str_contains($html, 'btn btn--primary'));
+        $this->assertTrue(str_contains($html, 'Custom Hero Title'));
+        $this->assertTrue(str_contains($html, 'btn btn--primary'));
 
         $post = new PostComponent();
         $postHtml = $post->render(['author' => 'Alice', 'content' => '<p>Hello World</p>']);
-        assert(str_contains($postHtml, 'Alice'));
-        assert(str_contains($postHtml, 'Hello World'));
+        $this->assertTrue(str_contains($postHtml, 'Alice'));
+        $this->assertTrue(str_contains($postHtml, 'Hello World'));
     }
 }

@@ -15,14 +15,14 @@ class Psr7Uri implements UriInterface
         $this->uri = $uri;
     }
 
-    public function getScheme(): string { return parse_url($this->uri, PHP_URL_SCHEME) ?? ''; }
-    public function getAuthority(): string { return parse_url($this->uri, PHP_URL_HOST) ?? ''; }
+    public function getScheme(): string { $val = parse_url($this->uri, PHP_URL_SCHEME); return is_string($val) ? $val : ''; }
+    public function getAuthority(): string { $val = parse_url($this->uri, PHP_URL_HOST); return is_string($val) ? $val : ''; }
     public function getUserInfo(): string { return ''; }
-    public function getHost(): string { return parse_url($this->uri, PHP_URL_HOST) ?? ''; }
-    public function getPort(): ?int { return parse_url($this->uri, PHP_URL_PORT); }
-    public function getPath(): string { return parse_url($this->uri, PHP_URL_PATH) ?? '/'; }
-    public function getQuery(): string { return parse_url($this->uri, PHP_URL_QUERY) ?? ''; }
-    public function getFragment(): string { return parse_url($this->uri, PHP_URL_FRAGMENT) ?? ''; }
+    public function getHost(): string { $val = parse_url($this->uri, PHP_URL_HOST); return is_string($val) ? $val : ''; }
+    public function getPort(): ?int { $val = parse_url($this->uri, PHP_URL_PORT); return is_int($val) ? $val : null; }
+    public function getPath(): string { $val = parse_url($this->uri, PHP_URL_PATH); return is_string($val) ? $val : '/'; }
+    public function getQuery(): string { $val = parse_url($this->uri, PHP_URL_QUERY); return is_string($val) ? $val : ''; }
+    public function getFragment(): string { $val = parse_url($this->uri, PHP_URL_FRAGMENT); return is_string($val) ? $val : ''; }
     public function withScheme(string $scheme): self { return $this; }
     public function withUserInfo(string $user, ?string $password = null): self { return $this; }
     public function withHost(string $host): self { return $this; }

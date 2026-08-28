@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Console\Kernel;
 use App\Core\Container;
@@ -39,11 +38,11 @@ class LocalizedApiAndCliTest extends TestCase
 
         $controller = new DummyApiController();
 
-        assert($controller->renderSuccess() === 'tr', 'API Response should carry Content-Language header tr');
+        $this->assertTrue($controller->renderSuccess() === 'tr', 'API Response should carry Content-Language header tr');
 
         $errorResult = $controller->renderError();
-        assert($errorResult['lang'] === 'tr', 'API Error response header should be tr');
-        assert(str_contains($errorResult['body'], 'Kaynak bulunamadı'), 'API Error response body should be localized in Turkish');
+        $this->assertTrue($errorResult['lang'] === 'tr', 'API Error response header should be tr');
+        $this->assertTrue(str_contains($errorResult['body'], 'Kaynak bulunamadı'), 'API Error response body should be localized in Turkish');
     }
 
     public function testCliKernelHandlesLangFlagInGerman(): void
@@ -55,6 +54,6 @@ class LocalizedApiAndCliTest extends TestCase
         $kernel->handle(['bin/console', '--lang=de', 'help']);
         $output = ob_get_clean();
 
-        assert(str_contains($output, 'Befehl ausgeführt'), "Expected German CLI output 'Befehl ausgeführt', got: $output");
+        $this->assertTrue(str_contains($output, 'Befehl ausgeführt'), "Expected German CLI output 'Befehl ausgeführt', got: $output");
     }
 }

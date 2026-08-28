@@ -513,3 +513,85 @@ input:checked + .slider::before {
   max-width: 32rem;
   overflow: hidden;
 }
+
+
+.swal2-backdrop-show {
+    backdrop-filter: blur(10px) brightness(0.65) !important;
+    -webkit-backdrop-filter: blur(10px) brightness(0.65) !important;
+    background: rgba(4, 5, 7, 0.75) !important;
+}
+
+.swal2-popup {
+    border-radius: 1.5rem !important;
+    padding: 2.25rem 2rem !important;
+    box-shadow: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+[data-theme="dark"] .swal2-popup {
+    background: #0B0D10 !important;
+    color: #F2F3F5 !important;
+}
+
+[data-theme="light"] .swal2-popup {
+    background: #FFFFFF !important;
+    color: #14171C !important;
+    border: 1px solid #E5E7EB !important;
+}
+
+.swal2-title {
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+    margin-bottom: 0.5rem !important;
+}
+
+.swal2-html-container {
+    font-size: 1.05rem !important;
+    line-height: 1.6 !important;
+    margin: 0.75rem 0 1.5rem 0 !important;
+}
+
+.swal2-styled,
+.swal2-confirm,
+.swal2-cancel,
+.swal2-deny {
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+.swal2-styled:focus,
+.swal2-styled:focus-visible,
+.swal2-styled:active,
+.swal2-confirm:focus,
+.swal2-confirm:focus-visible,
+.swal2-cancel:focus,
+.swal2-cancel:focus-visible,
+.swal2-actions button:focus,
+.swal2-actions button:focus-visible {
+    outline: none !important;
+    outline-width: 0 !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+.swal2-styled.swal2-confirm {
+    background: linear-gradient(135deg, #E0233F 0%, #C81D37 100%) !important;
+    color: #FFFFFF !important;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    padding: 0.75rem 1.6rem !important;
+    border-radius: 0.85rem !important;
+    box-shadow: none !important;
+}
+
+.swal2-styled.swal2-cancel {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #9CA3AF !important;
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    padding: 0.75rem 1.6rem !important;
+    border-radius: 0.85rem !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}

@@ -1,4 +1,6 @@
 <?php
+
+declare(strict_types=1);
 use App\Form\FormBuilder;
 
 $groupIcons = [
@@ -18,16 +20,16 @@ $groupIcons = [
 
 <div class="space-y-6">
     <?php if (!empty($success)): ?>
-        <div data-swal-type="success" data-swal-toast="true" data-swal-title="<?= htmlspecialchars(__('admin.common.success') ?? 'Başarılı') ?>" data-swal-text="<?= htmlspecialchars($success) ?>" class="hidden"></div>
+        <div data-swal-type="success" data-swal-toast="true" data-swal-title="<?= htmlspecialchars(__('admin.common.success')) ?>" data-swal-text="<?= htmlspecialchars($success) ?>" class="hidden"></div>
     <?php endif; ?>
     <?php if (!empty($error)): ?>
-        <div data-swal-type="error" data-swal-title="<?= htmlspecialchars(__('messages.error') ?? 'Hata') ?>" data-swal-text="<?= htmlspecialchars($error) ?>" class="hidden"></div>
+        <div data-swal-type="error" data-swal-title="<?= htmlspecialchars(__('messages.error.title')) ?>" data-swal-text="<?= htmlspecialchars($error) ?>" class="hidden"></div>
     <?php endif; ?>
 
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-3">
-                <a href="<?= route('admin.roles') ?>" class="text-dark-muted hover:text-white transition-colors" title="<?= __('admin.common.back') ?>">
+                <a href="<?= route('admin.roles') ?>" class="text-dark-muted hover:text-white transition-colors" title="<?= htmlspecialchars(__('admin.common.back'), ENT_QUOTES, 'UTF-8') ?>">
                     <i class="fa-solid fa-arrow-left text-lg"></i>
                 </a>
                 <h1 class="text-2xl font-bold text-white m-0 flex items-center gap-2">
@@ -35,20 +37,20 @@ $groupIcons = [
                     <span><?= htmlspecialchars($pageTitle) ?></span>
                 </h1>
             </div>
-            <p class="text-xs text-dark-muted m-0 mt-1"><?= __('admin.modules.roles.configure_for', ['role' => htmlspecialchars($roleName)]) ?></p>
+            <p class="text-xs text-dark-muted m-0 mt-1"><?= htmlspecialchars(__('admin.modules.roles.configure_for', ['role' => htmlspecialchars($roleName)]), ENT_QUOTES, 'UTF-8') ?></p>
         </div>
         <div class="flex items-center gap-2">
             <button type="button" data-action="select-all" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-dark-surface border border-dark-border text-dark-muted hover:text-white transition-all cursor-pointer inline-flex items-center gap-1.5">
                 <i class="fa-solid fa-check-double text-[11px] text-emerald-400"></i>
-                <span><?= __('admin.common.select_all') ?></span>
+                <span><?= htmlspecialchars(__('admin.common.select_all'), ENT_QUOTES, 'UTF-8') ?></span>
             </button>
             <button type="button" data-action="deselect-all" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-dark-surface border border-dark-border text-dark-muted hover:text-white transition-all cursor-pointer inline-flex items-center gap-1.5">
                 <i class="fa-solid fa-xmark text-[11px] text-rose-400"></i>
-                <span><?= __('admin.common.deselect_all') ?></span>
+                <span><?= htmlspecialchars(__('admin.common.deselect_all'), ENT_QUOTES, 'UTF-8') ?></span>
             </button>
             <button type="submit" form="permissions-form" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-5 py-2.5 rounded-full flex items-center gap-2 transition-all cursor-pointer border-0 shadow-md shadow-brand-600/30">
                 <i class="fa-solid fa-floppy-disk"></i>
-                <span><?= __('admin.modules.roles.save_permissions') ?></span>
+                <span><?= htmlspecialchars(__('admin.modules.roles.save_permissions'), ENT_QUOTES, 'UTF-8') ?></span>
             </button>
         </div>
     </div>
@@ -86,7 +88,7 @@ $groupIcons = [
         <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md space-y-4">
             <h3 class="text-sm font-bold text-white m-0 flex items-center gap-2 border-b border-dark-border/60 pb-3">
                 <i class="fa-solid fa-sliders text-brand-600"></i>
-                <span><?= __('admin.modules.roles.role_name') ?> & Rozet Ayarları</span>
+                <span><?= htmlspecialchars(__('admin.modules.roles.role_name'), ENT_QUOTES, 'UTF-8') ?> &amp; <?= htmlspecialchars(__('admin.modules.roles.badge_settings'), ENT_QUOTES, 'UTF-8') ?></span>
             </h3>
             <?= $roleDetailsForm->renderFieldsOnly() ?>
         </div>
@@ -97,9 +99,9 @@ $groupIcons = [
                     <div>
                         <h3 class="text-sm font-bold text-white m-0 flex items-center gap-2">
                             <i class="fa-solid fa-shield-halved text-brand-600"></i>
-                            <span>İzin Grupları & Yetkiler</span>
+                            <span><?= htmlspecialchars(__('admin.modules.roles.permission_groups'), ENT_QUOTES, 'UTF-8') ?></span>
                         </h3>
-                        <p class="text-xs text-dark-muted m-0 mt-0.5">Sekmelere tek tıklayarak grubu görüntüleyebilir, çift tıklayarak grubun tüm izinlerini seçip kaldırabilirsiniz.</p>
+                        <p class="text-xs text-dark-muted m-0 mt-0.5"><?= htmlspecialchars(__('admin.modules.roles.permission_help_toggle'), ENT_QUOTES, 'UTF-8') ?></p>
                     </div>
                     <div class="w-full md:w-72">
                         <?php
@@ -117,14 +119,14 @@ $groupIcons = [
                 </div>
 
                 <div class="flex items-center gap-2 flex-wrap pb-1">
-                    <button type="button" data-perm-tab="all" title="Tek tık: Filtrele / Çift tık: Tüm grubu seç/kaldır" class="perm-tab-btn active px-4 py-2.5 rounded-xl text-xs font-semibold bg-dark-bg border border-dark-border text-dark-muted cursor-pointer whitespace-nowrap flex items-center gap-2 select-none">
+                    <button type="button" data-perm-tab="all" title="Tek tÄ±k: Filtrele / Ã‡ift tÄ±k: TÃ¼m grubu seÃ§/kaldÄ±r" class="perm-tab-btn active px-4 py-2.5 rounded-xl text-xs font-semibold bg-dark-bg border border-dark-border text-dark-muted cursor-pointer whitespace-nowrap flex items-center gap-2 select-none">
                         <i class="fa-solid fa-list-check text-brand-600 dark:text-brand-400 perm-tab-icon"></i>
-                        <span>Tüm Gruplar</span>
+                        <span>TÃ¼m Gruplar</span>
                         <span data-tab-count class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-dark-surface border border-dark-border text-dark-muted perm-tab-count">0/0</span>
                     </button>
                     <?php foreach ($permissionGroups as $groupKey => $group): ?>
                         <?php $iconClass = $groupIcons[$groupKey] ?? 'fa-lock text-brand-600 dark:text-brand-400'; ?>
-                        <button type="button" data-perm-tab="<?= htmlspecialchars($groupKey) ?>" title="Tek tık: Filtrele / Çift tık: Tüm grubu seç/kaldır" class="perm-tab-btn px-4 py-2.5 rounded-xl text-xs font-semibold bg-dark-bg border border-dark-border text-dark-muted cursor-pointer whitespace-nowrap flex items-center gap-2 select-none">
+                        <button type="button" data-perm-tab="<?= htmlspecialchars($groupKey) ?>" title="Tek tÄ±k: Filtrele / Ã‡ift tÄ±k: TÃ¼m grubu seÃ§/kaldÄ±r" class="perm-tab-btn px-4 py-2.5 rounded-xl text-xs font-semibold bg-dark-bg border border-dark-border text-dark-muted cursor-pointer whitespace-nowrap flex items-center gap-2 select-none">
                             <i class="fa-solid <?= $iconClass ?> perm-tab-icon"></i>
                             <span><?= htmlspecialchars($group['title']) ?></span>
                             <span data-tab-count class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-dark-surface border border-dark-border text-dark-muted perm-tab-count">0/0</span>
@@ -148,7 +150,7 @@ $groupIcons = [
                             <div class="flex items-center gap-3">
                                 <button type="button" data-group-toggle class="px-2.5 py-1 rounded bg-dark-bg border border-dark-border text-[11px] font-semibold text-dark-muted hover:text-white transition-all cursor-pointer flex items-center gap-1.5">
                                     <i class="fa-solid fa-check text-[10px]"></i>
-                                    <span><?= __('admin.common.toggle_group') ?></span>
+                                    <span><?= htmlspecialchars(__('admin.common.toggle_group'), ENT_QUOTES, 'UTF-8') ?></span>
                                 </button>
                                 <i class="fa-solid fa-chevron-down text-xs text-dark-muted roles-accordion-chevron" data-chevron></i>
                             </div>

@@ -27,9 +27,6 @@ class ErrorHandlingMiddleware implements MiddlewareInterface
         try {
             return $handler->handle($request);
         } catch (Throwable $e) {
-            while (ob_get_level() > 0) {
-                @ob_end_clean();
-            }
             $this->logException($request, $e);
             return $this->getExceptionHandler()->handle($e, $request);
         }
@@ -38,9 +35,7 @@ class ErrorHandlingMiddleware implements MiddlewareInterface
     private function logException(ServerRequestInterface $request, Throwable $e): void
     {
         try {
-            $logger = $this->container->has(Logger::class)
-                ? $this->container->get(Logger::class)
-                : new Logger();
+            $logger = $this->container->get(Logger::class);
 
             $requestId = $request->getHeaderLine('X-Request-ID');
             if ($requestId !== '') {
@@ -52,20 +47,15 @@ class ErrorHandlingMiddleware implements MiddlewareInterface
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
                 'method' => $request->getMethod(),
-                'path' => $request->getUri()?->getPath(),
+                'path' => $request->getUri()->getPath(),
             ]);
-        } catch (Throwable) {
-
+        } catch (Throwable $loggingFailure) {
+            error_log($loggingFailure->getMessage());
         }
     }
 
     private function getExceptionHandler(): ExceptionHandler
     {
-        if ($this->container->has(ExceptionHandler::class)) {
-            return $this->container->get(ExceptionHandler::class);
-        }
-
-        return new ExceptionHandler();
+        return $this->container->get(ExceptionHandler::class);
     }
 }
-

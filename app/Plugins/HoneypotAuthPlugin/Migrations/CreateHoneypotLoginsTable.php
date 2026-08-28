@@ -11,7 +11,7 @@ class CreateHoneypotLoginsTable extends Migration
 {
     public function up(object $pdo): void
     {
-        /** @var PDO $pdo */
+        assert($pdo instanceof PDO || $pdo instanceof \App\Database\MemoryPdo || $pdo instanceof \App\Database\MigrationDatabase);
         $driver = method_exists($pdo, 'getAttribute') ? $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
 
         if ($driver === 'sqlite') {
@@ -37,7 +37,7 @@ class CreateHoneypotLoginsTable extends Migration
 
     public function down(object $pdo): void
     {
-        /** @var PDO $pdo */
+        assert($pdo instanceof PDO || $pdo instanceof \App\Database\MemoryPdo || $pdo instanceof \App\Database\MigrationDatabase);
         $pdo->exec("DROP TABLE IF EXISTS honeypot_login_attempts");
     }
 }

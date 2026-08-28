@@ -1,74 +1,79 @@
-<!-- Floating Theme Customizer Button (Bottom-Right, Flat without Shadow) -->
-<button type="button" id="theme-customizer-toggle" data-theme-customizer-toggle title="<?= __('admin.theme_widget.title') ?>" class="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center text-xl transition-all hover:scale-110 active:scale-95 border border-brand-600/50">
+<?php
+
+declare(strict_types=1);
+
+?>
+
+<button type="button" id="theme-customizer-toggle" data-theme-customizer-toggle title="<?= htmlspecialchars(__('admin.theme_widget.title'), ENT_QUOTES, 'UTF-8') ?>" class="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center text-xl transition-all hover:scale-110 active:scale-95 border border-brand-600/50">
     <i class="fa-solid fa-palette"></i>
 </button>
 
-<!-- Floating Theme Customizer Panel (Flat without Shadow) -->
+
 <div id="theme-customizer-panel" data-theme-customizer-panel class="hidden fixed bottom-20 right-6 z-50 w-80 bg-dark-surface border border-dark-border rounded-2xl p-5 space-y-5">
     <div class="flex items-center justify-between border-b border-dark-border pb-3">
         <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2 m-0">
             <i class="fa-solid fa-sliders text-brand-600"></i>
-            <span><?= __('admin.theme_widget.title') ?></span>
+            <span><?= htmlspecialchars(__('admin.theme_widget.title'), ENT_QUOTES, 'UTF-8') ?></span>
         </h3>
         <button type="button" data-theme-customizer-close class="text-dark-muted hover:text-white text-sm p-1 transition-colors">
             <i class="fa-solid fa-xmark"></i>
         </button>
     </div>
 
-    <!-- Appearance Mode (Dark / Light) -->
+    
     <div class="space-y-2">
-        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted"><?= __('admin.theme_widget.appearance_mode') ?></label>
+        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted"><?= htmlspecialchars(__('admin.theme_widget.appearance_mode'), ENT_QUOTES, 'UTF-8') ?></label>
         <div class="grid grid-cols-2 gap-2">
             <button type="button" data-theme-mode="dark" class="px-3 py-2 rounded-xl border border-dark-border bg-dark-bg text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all hover:border-brand-600/50">
                 <i class="fa-solid fa-moon text-brand-500"></i>
-                <span><?= __('admin.theme_widget.dark_mode') ?></span>
+                <span><?= htmlspecialchars(__('admin.theme_widget.dark_mode'), ENT_QUOTES, 'UTF-8') ?></span>
             </button>
             <button type="button" data-theme-mode="light" class="px-3 py-2 rounded-xl border border-dark-border bg-dark-bg text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all hover:border-brand-600/50">
                 <i class="fa-solid fa-sun text-amber-500"></i>
-                <span><?= __('admin.theme_widget.light_mode') ?></span>
+                <span><?= htmlspecialchars(__('admin.theme_widget.light_mode'), ENT_QUOTES, 'UTF-8') ?></span>
             </button>
         </div>
     </div>
 
-    <!-- Navigation Layout Mode (Sidebar vs. MyBB Top Header) -->
+    
     <div class="space-y-2">
-        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted"><?= __('admin.theme_widget.navigation_mode') ?></label>
+        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted"><?= htmlspecialchars(__('admin.theme_widget.navigation_mode'), ENT_QUOTES, 'UTF-8') ?></label>
         <div class="grid grid-cols-2 gap-2">
             <button type="button" data-nav-mode="sidebar" class="px-3 py-2 rounded-xl border border-dark-border bg-dark-bg text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all hover:border-brand-600/50">
                 <i class="fa-solid fa-table-columns text-brand-500"></i>
-                <span><?= __('admin.theme_widget.nav_sidebar') ?></span>
+                <span><?= htmlspecialchars(__('admin.theme_widget.nav_sidebar'), ENT_QUOTES, 'UTF-8') ?></span>
             </button>
             <button type="button" data-nav-mode="header" class="px-3 py-2 rounded-xl border border-dark-border bg-dark-bg text-white text-xs font-semibold flex items-center justify-center gap-2 transition-all hover:border-brand-600/50">
                 <i class="fa-solid fa-window-maximize text-emerald-400"></i>
-                <span><?= __('admin.theme_widget.nav_header') ?></span>
+                <span><?= htmlspecialchars(__('admin.theme_widget.nav_header'), ENT_QUOTES, 'UTF-8') ?></span>
             </button>
         </div>
     </div>
 
-    <!-- Color Palette Presets -->
+    
     <div class="space-y-2">
-        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted"><?= __('admin.theme_widget.accent_palette') ?></label>
+        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted"><?= htmlspecialchars(__('admin.theme_widget.accent_palette'), ENT_QUOTES, 'UTF-8') ?></label>
         <div class="grid grid-cols-4 gap-2.5">
-            <button type="button" data-theme-accent="crimson" title="<?= __('admin.theme_widget.crimson_red') ?>" class="h-10 rounded-xl bg-rose-600 border-2 border-transparent hover:scale-105 transition-all flex items-center justify-center text-white text-xs font-bold">
+            <button type="button" data-theme-accent="crimson" title="<?= htmlspecialchars(__('admin.theme_widget.crimson_red'), ENT_QUOTES, 'UTF-8') ?>" class="h-10 rounded-xl bg-rose-600 border-2 border-transparent hover:scale-105 transition-all flex items-center justify-center text-white text-xs font-bold">
                 <i class="fa-solid fa-check opacity-0 check-icon"></i>
             </button>
-            <button type="button" data-theme-accent="emerald" title="<?= __('admin.theme_widget.emerald_green') ?>" class="h-10 rounded-xl bg-emerald-600 border-2 border-transparent hover:scale-105 transition-all flex items-center justify-center text-white text-xs font-bold">
+            <button type="button" data-theme-accent="emerald" title="<?= htmlspecialchars(__('admin.theme_widget.emerald_green'), ENT_QUOTES, 'UTF-8') ?>" class="h-10 rounded-xl bg-emerald-600 border-2 border-transparent hover:scale-105 transition-all flex items-center justify-center text-white text-xs font-bold">
                 <i class="fa-solid fa-check opacity-0 check-icon"></i>
             </button>
-            <button type="button" data-theme-accent="indigo" title="<?= __('admin.theme_widget.indigo_blue') ?>" class="h-10 rounded-xl bg-indigo-600 border-2 border-transparent hover:scale-105 transition-all flex items-center justify-center text-white text-xs font-bold">
+            <button type="button" data-theme-accent="indigo" title="<?= htmlspecialchars(__('admin.theme_widget.indigo_blue'), ENT_QUOTES, 'UTF-8') ?>" class="h-10 rounded-xl bg-indigo-600 border-2 border-transparent hover:scale-105 transition-all flex items-center justify-center text-white text-xs font-bold">
                 <i class="fa-solid fa-check opacity-0 check-icon"></i>
             </button>
-            <button type="button" data-theme-accent="amber" title="<?= __('admin.theme_widget.amber_gold') ?>" class="h-10 rounded-xl bg-amber-500 border-2 border-transparent hover:scale-105 transition-all flex items-center justify-center text-white text-xs font-bold">
+            <button type="button" data-theme-accent="amber" title="<?= htmlspecialchars(__('admin.theme_widget.amber_gold'), ENT_QUOTES, 'UTF-8') ?>" class="h-10 rounded-xl bg-amber-500 border-2 border-transparent hover:scale-105 transition-all flex items-center justify-center text-white text-xs font-bold">
                 <i class="fa-solid fa-check opacity-0 check-icon"></i>
             </button>
         </div>
     </div>
 
-    <!-- Layout Spacing Reset -->
+    
     <div class="pt-2 border-t border-dark-border flex justify-end">
         <button type="button" data-theme-reset class="text-xs text-dark-muted hover:text-white font-medium transition-colors flex items-center gap-1.5">
             <i class="fa-solid fa-rotate-left text-[10px]"></i>
-            <span><?= __('admin.theme_widget.reset_default') ?></span>
+            <span><?= htmlspecialchars(__('admin.theme_widget.reset_default'), ENT_QUOTES, 'UTF-8') ?></span>
         </button>
     </div>
 </div>

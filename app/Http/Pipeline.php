@@ -14,7 +14,6 @@ class Pipeline implements RequestHandlerInterface
 
     private array $middlewares = [];
     private ?RequestHandlerInterface $fallbackHandler = null;
-    private int $index = 0;
 
     public function pipe(MiddlewareInterface $middleware): self
     {

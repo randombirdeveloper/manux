@@ -1,10 +1,11 @@
 import { CustomWysiwygEditor } from '../editor/custom-wysiwyg.js';
 
 export class SettingsPanel {
-  constructor(panelContainer, onUpdateCallback) {
+  constructor(panelContainer, onUpdateCallback, labels = {}) {
     this.container = panelContainer;
     this.onUpdate = onUpdateCallback;
     this.selectedWidget = null;
+    this.labels = labels;
   }
 
   inspect(widget, catalogItem) {
@@ -16,7 +17,7 @@ export class SettingsPanel {
 
     let html = `
       <div class="settings-header card p-3 mb-4 flex justify--between items--center">
-        <h4 class="text-md m-0">${widget.component} Settings</h4>
+        <h4 class="text-md m-0">${widget.component} ${this.labels.settingsSuffix || ''}</h4>
       </div>
       <form id="settings-form" class="flex flex--col gap--md">
     `;
@@ -56,6 +57,7 @@ export class SettingsPanel {
         if (fieldEl) {
           new CustomWysiwygEditor(fieldEl, {
             initialValue: currentProps[key] || '',
+            labels: this.labels,
             onChange: (htmlVal) => {
               this.selectedWidget.props[key] = htmlVal;
               if (this.onUpdate) this.onUpdate(this.selectedWidget);

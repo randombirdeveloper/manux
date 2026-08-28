@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Report;
 use App\Domain\Entities\Thread;
@@ -20,18 +20,18 @@ class AdminBuilderWebController
     private TemplateEngine $templateEngine;
     private ThemeManager $themeManager;
     private ThemeCustomizer $themeCustomizer;
-    private EntityManager $em;
+    private EntityStoreInterface $em;
 
     public function __construct(
         ?TemplateEngine $templateEngine = null,
         ?ThemeManager $themeManager = null,
         ?ThemeCustomizer $themeCustomizer = null,
-        ?EntityManager $em = null
+        ?EntityStoreInterface $em = null
     ) {
         $this->templateEngine = $templateEngine ?? new TemplateEngine();
         $this->themeManager = $themeManager ?? new ThemeManager();
         $this->themeCustomizer = $themeCustomizer ?? new ThemeCustomizer();
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
     }
 
     public function dashboard(Psr7Request $request): Psr7Response
@@ -48,11 +48,17 @@ class AdminBuilderWebController
         $pendingReports = array_filter($reports, fn($r) => ($r->status ?? 'pending') === 'pending');
         $reportsCount = count($pendingReports);
 
-        $sevenDaysAgo = date('Y-m-d H:i:s', strtotime('-7 days'));
+        $sevenDaysAgoTs = strtotime('-7 days');
+        $parseTimestamp = function (mixed $val): int {
+            if (empty($val)) return 0;
+            if (is_numeric($val)) return (int)$val;
+            $ts = strtotime((string)$val);
+            return $ts !== false ? $ts : 0;
+        };
 
-        $usersThisWeek = count(array_filter($users, fn($u) => isset($u->created_at) && $u->created_at >= $sevenDaysAgo));
-        $threadsThisWeek = count(array_filter($threads, fn($t) => isset($t->created_at) && $t->created_at >= $sevenDaysAgo));
-        $postsThisWeek = count(array_filter($posts, fn($p) => isset($p->created_at) && $p->created_at >= $sevenDaysAgo));
+        $usersThisWeek = count(array_filter($users, fn($u) => !empty($u->created_at) && $parseTimestamp($u->created_at) >= $sevenDaysAgoTs));
+        $threadsThisWeek = count(array_filter($threads, fn($t) => !empty($t->created_at) && $parseTimestamp($t->created_at) >= $sevenDaysAgoTs));
+        $postsThisWeek = count(array_filter($posts, fn($p) => !empty($p->created_at) && $parseTimestamp($p->created_at) >= $sevenDaysAgoTs));
 
         $calcGrowthPct = function (int $total, int $weekly): string {
             if ($total <= 0 || $weekly <= 0) {
@@ -66,21 +72,28 @@ class AdminBuilderWebController
             return ($pct >= 0 ? "+" : "") . $pct . "%";
         };
 
-        // Sort descending by ID for recent items
+        
         usort($users, fn($a, $b) => ($b->id ?? 0) <=> ($a->id ?? 0));
         usort($threads, fn($a, $b) => ($b->id ?? 0) <=> ($a->id ?? 0));
 
         $stats = [
             'users_count' => $userCount,
+            'total_users' => $userCount,
             'users_weekly_count' => $usersThisWeek,
+            'users_this_week' => $usersThisWeek,
             'users_growth_pct' => $calcGrowthPct($userCount, $usersThisWeek),
             'threads_count' => $threadCount,
+            'total_threads' => $threadCount,
             'threads_weekly_count' => $threadsThisWeek,
+            'threads_this_week' => $threadsThisWeek,
             'threads_growth_pct' => $calcGrowthPct($threadCount, $threadsThisWeek),
             'posts_count' => $postCount,
+            'total_posts' => $postCount,
             'posts_weekly_count' => $postsThisWeek,
+            'posts_this_week' => $postsThisWeek,
             'posts_growth_pct' => $calcGrowthPct($postCount, $postsThisWeek),
             'reports_count' => $reportsCount,
+            'pending_reports' => $reportsCount,
             'recent_users' => array_slice($users, 0, 5),
             'recent_threads' => array_slice($threads, 0, 5),
         ];
@@ -91,29 +104,17 @@ class AdminBuilderWebController
 
     public function builder(Psr7Request $request): Psr7Response
     {
-        $slug = $request->getAttribute('slug') ?? 'home';
+        $slug = (string)($request->getAttribute('slug') ?? 'home');
+        $html = $this->templateEngine->render('admin/builder/index', [
+            'pageTitle' => __('builder.title'),
+            'activeRoute' => 'builder',
+            'slug' => $slug,
+            'componentsUrl' => url('/api/v1/builder/components'),
+            'layoutsUrl' => url('/api/v1/builder/layouts'),
+            'previewUrl' => url('/api/v1/builder/preview'),
+            'saveLayoutUrl' => url('/api/v1/builder/layouts'),
+        ], 'layouts/admin');
 
-        $componentsUrl = htmlspecialchars(function_exists('url') ? url('/api/v1/builder/components') : '/api/v1/builder/components');
-        $layoutsUrl = htmlspecialchars(function_exists('url') ? url('/api/v1/builder/layouts') : '/api/v1/builder/layouts');
-        $previewUrl = htmlspecialchars(function_exists('url') ? url('/api/v1/builder/preview') : '/api/v1/builder/preview');
-        $saveLayoutUrl = htmlspecialchars(function_exists('url') ? url('/api/v1/builder/layouts') : '/api/v1/builder/layouts');
-
-        $saveSuccessTitle = htmlspecialchars(__('admin.common.success') ?? 'Başarılı');
-        $saveSuccessText = htmlspecialchars(__('admin.modules.settings.saved_success') ?? 'Layout saved successfully!');
-        $errorTitle = htmlspecialchars(__('messages.error') ?? 'Hata');
-
-        $builderHtml = "<div class='container--fluid p-4'>
-            <div class='flex justify--between items--center mb-4 card p-4 card--glass'>
-                <h1 class='text-2xl m-0'>" . __('builder.title') . " ({$slug})</h1>
-                <div class='flex gap--sm'>
-                    <a href='" . site_url('/') . "' class='btn btn--ghost btn--sm' target='_blank'>" . __('builder.preview') . "</a>
-                </div>
-            </div>
-            <div id='page-builder-root' data-slug='{$slug}' data-components-url='{$componentsUrl}' data-layouts-url='{$layoutsUrl}' data-preview-url='{$previewUrl}' data-save-layout-url='{$saveLayoutUrl}' data-save-success-title='{$saveSuccessTitle}' data-save-success-text='{$saveSuccessText}' data-error-title='{$errorTitle}'></div>
-        </div>
-        <script type='module' src='" . asset('js/core/app.js') . "'></script>";
-
-        $html = $this->templateEngine->render('threads/index', ['content' => $builderHtml, 'threads' => [], 'activeRoute' => 'builder'], 'admin');
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }
 

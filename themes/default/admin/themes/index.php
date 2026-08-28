@@ -1,13 +1,23 @@
-<div class="flex flex-col gap-4">
-    <div class="flex justify-between items-center">
-        <h3 class="text-xl font-bold m-0 text-white flex items-center gap-2">
-            <i class="fa-solid fa-palette text-brand-600"></i>
-            <span><?= __('admin.modules.themes.title') ?></span>
-        </h3>
-        <button type="button" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-4 py-2 rounded-full shadow-lg shadow-brand-600/30 flex items-center gap-2 transition-all">
+<?php
+
+declare(strict_types=1);
+?>
+
+<div class="space-y-6">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
+                <i class="fa-solid fa-palette text-brand-600"></i>
+                <span><?= htmlspecialchars(__('admin.modules.themes.title'), ENT_QUOTES, 'UTF-8') ?></span>
+            </h1>
+        </div>
+        <a href="<?= route('admin.themes.add') ?>" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-4 py-2 rounded-full flex items-center gap-2 transition-all">
             <i class="fa-solid fa-plus"></i>
-            <span><?= __('admin.common.create') ?></span>
-        </button>
+            <span><?= htmlspecialchars(__('admin.modules.themes.install_theme'), ENT_QUOTES, 'UTF-8') ?></span>
+        </a>
     </div>
-    <?= $tableHtml ?>
+
+    <div>
+        <?= $tableHtml ?>
+    </div>
 </div>

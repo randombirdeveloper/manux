@@ -29,7 +29,7 @@ class MybbHeaderBuilderTest extends TestCase
         $html = $builder->render();
 
         $this->assertTrue(str_contains($html, 'id="mybb-header-nav"'), 'MybbHeaderBuilder must render mybb-header-nav container');
-        $this->assertTrue(str_contains($html, 'MANUX'), 'MybbHeaderBuilder must render MANUX brand title');
+        $this->assertTrue(str_contains($html, __('admin.common.default_site_name')), 'MybbHeaderBuilder must render the translated brand title');
         $this->assertTrue(str_contains($html, 'bg-brand-600/15'), 'Active tab must render active brand background styling');
     }
 

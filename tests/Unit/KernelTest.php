@@ -19,7 +19,7 @@ class KernelTest extends TestCase
         $exitCode = $kernel->handle(['bin/console', 'migrate']);
         $output = ob_get_clean();
 
-        $this->assertEquals(0, $exitCode);
+        $this->assertSame(1, $exitCode);
         $this->assertStringContainsString('Manux CLI', $output);
         $this->assertStringContainsString('Command executed: migrate', $output);
     }

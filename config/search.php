@@ -7,7 +7,7 @@ return [
     'drivers' => [
         'meilisearch' => [
             'host' => $_ENV['MEILISEARCH_HOST'] ?? 'http://meilisearch:7700',
-            'key' => $_ENV['MEILISEARCH_KEY'] ?? 'masterKey123',
+            'key' => $_ENV['MEILISEARCH_KEY'] ?? '',
         ]
     ]
 ];

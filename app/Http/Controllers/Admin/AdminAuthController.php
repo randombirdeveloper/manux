@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\PrincipalAuthorizationInterface;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\User;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
@@ -12,23 +13,25 @@ use App\View\TemplateEngine;
 
 class AdminAuthController
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private TemplateEngine $view;
+    private PrincipalAuthorizationInterface $authorization;
 
-    public function __construct(?EntityManager $em = null, ?TemplateEngine $view = null)
+    public function __construct(?EntityStoreInterface $em = null, ?TemplateEngine $view = null, ?PrincipalAuthorizationInterface $authorization = null)
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->view = $view ?? new TemplateEngine();
+        $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
     }
 
     public function showLogin(Psr7Request $request): Psr7Response
     {
         if (session_status() === PHP_SESSION_NONE) {
-            @session_start();
+            session_start();
         }
 
-        $isAuthenticated = !empty($_SESSION['admin_authenticated'])
-            || (!empty($_SESSION['user_id']) && (($_SESSION['role_id'] ?? 4) <= 3));
+        $userId = (int)($_SESSION['user_id'] ?? 0);
+        $isAuthenticated = $this->authorization->allows($userId, 'system.admin_access');
 
         if ($isAuthenticated) {
             $html = $this->view->render('admin/login/already_logged_in', [
@@ -50,7 +53,7 @@ class AdminAuthController
 
     public function login(Psr7Request $request): Psr7Response
     {
-        $body = $request->getParsedBody() ?? [];
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
         $usernameOrEmail = trim((string)($body['username'] ?? ''));
         $password = (string)($body['password'] ?? '');
 
@@ -62,38 +65,24 @@ class AdminAuthController
             return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
         }
 
-        /** @var User|null $user */
         $user = $this->em->findOneBy(User::class, ['email' => $usernameOrEmail])
             ?? $this->em->findOneBy(User::class, ['username' => $usernameOrEmail]);
 
-        if ($user !== null && password_verify($password, $user->password_hash ?? '')) {
-            if (($user->role_id ?? 4) <= 3) {
+        if ($user instanceof User && password_verify($password, (string)$user->password_hash)) {
+            $hasAdminAccess = $this->authorization->allows((int)$user->id, 'system.admin_access');
+
+            if ($hasAdminAccess) {
                 if (session_status() === PHP_SESSION_NONE) {
-                    @session_start();
+                    session_start();
                 }
+                session_regenerate_id(true);
                 $_SESSION['user_id'] = $user->id;
                 $_SESSION['user_name'] = $user->username;
                 $_SESSION['role_id'] = $user->role_id;
                 $_SESSION['demo_user'] = (bool)($user->demo_user ?? false);
-                $_SESSION['admin_authenticated'] = true;
 
                 return new Psr7Response(302, ['Location' => route('admin.dashboard')]);
             }
-        }
-
-        $appEnv = (string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: '');
-        if (($appEnv === 'demo' || $appEnv === 'testing')
-            && ($usernameOrEmail === 'admin' || $usernameOrEmail === 'admin@example.com' || $usernameOrEmail === 'admin@forum.local')
-            && ($password === 'password' || $password === 'password123')) {
-            if (session_status() === PHP_SESSION_NONE) {
-                @session_start();
-            }
-            $_SESSION['user_id'] = 1;
-            $_SESSION['user_name'] = $usernameOrEmail !== '' ? $usernameOrEmail : __('admin.common.admin_user');
-            $_SESSION['role_id'] = 1;
-            $_SESSION['admin_authenticated'] = true;
-
-            return new Psr7Response(302, ['Location' => route('admin.dashboard')]);
         }
 
         $html = $this->view->render('admin/login/index', [
@@ -109,7 +98,8 @@ class AdminAuthController
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
-        unset($_SESSION['admin_authenticated']);
+        unset($_SESSION['user_id'], $_SESSION['user_name'], $_SESSION['role_id'], $_SESSION['demo_user']);
+        session_regenerate_id(true);
         return new Psr7Response(302, ['Location' => route('admin.login')]);
     }
 }

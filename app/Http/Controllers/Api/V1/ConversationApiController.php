@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\PrincipalAuthorizationInterface;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Conversation;
 use App\Domain\Entities\ConversationMessage;
 use App\Http\Psr7Request;
@@ -13,44 +14,21 @@ use App\I18n\Translator;
 
 class ConversationApiController extends ApiController
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private Translator $translator;
+    private PrincipalAuthorizationInterface $authorization;
 
-    public function __construct(?EntityManager $em = null, ?Translator $translator = null)
+    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null, ?PrincipalAuthorizationInterface $authorization = null)
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->translator = $translator ?? new Translator();
+        $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $conversations = $this->em->findAll(Conversation::class);
-
-        if (empty($conversations)) {
-            $c1 = new Conversation();
-            $c1->title = 'Architecture Review';
-            $c1->creator_id = 1;
-            $this->em->save($c1);
-
-            $m1 = new ConversationMessage();
-            $m1->conversation_id = $c1->id;
-            $m1->sender_id = 2;
-            $m1->message = 'Can you please review the new categories policy?';
-            $this->em->save($m1);
-
-            $c2 = new Conversation();
-            $c2->title = 'Security Audit Logs';
-            $c2->creator_id = 1;
-            $this->em->save($c2);
-
-            $m2 = new ConversationMessage();
-            $m2->conversation_id = $c2->id;
-            $m2->sender_id = 3;
-            $m2->message = 'Security audit logs are generated and ready.';
-            $this->em->save($m2);
-
-            $conversations = $this->em->findAll(Conversation::class);
-        }
+        $currentUserId = $this->authenticatedUserId($request);
+        $conversations = $this->em->findBy(Conversation::class, ['creator_id' => $currentUserId], ['id' => 'DESC']);
 
         $result = [];
         foreach ($conversations as $c) {
@@ -75,7 +53,7 @@ class ConversationApiController extends ApiController
     {
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $title = trim($body['title'] ?? '');
-        $creatorId = (int)($request->getAttribute('user_id') ?? $body['creator_id'] ?? 1);
+        $creatorId = $this->authenticatedUserId($request);
         $messageText = trim($body['message'] ?? '');
 
         if ($title === '' || $messageText === '') {
@@ -88,7 +66,7 @@ class ConversationApiController extends ApiController
         $this->em->save($conversation);
 
         $msg = new ConversationMessage();
-        $msg->conversation_id = $conversation->id;
+        $msg->conversation_id = (int)$conversation->id;
         $msg->sender_id = $creatorId;
         $msg->message = \App\Security\XssFilter::cleanHtml($messageText);
         $this->em->save($msg);
@@ -102,15 +80,13 @@ class ConversationApiController extends ApiController
     public function messages(Psr7Request $request, int $conversationId): Psr7Response
     {
         $conversation = $this->em->find(Conversation::class, $conversationId);
-        if (!$conversation) {
-            return $this->jsonError($this->translator->trans('error.not_found'), 404);
+        if (!$conversation instanceof Conversation) {
+            return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
 
-        $currentUserId = (int)($request->getAttribute('user_id') ?? 1);
-        $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
-
-        if ($conversation->creator_id !== $currentUserId && !$isAdmin) {
-            return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+        $currentUserId = $this->authenticatedUserId($request);
+        if ($conversation->creator_id !== $currentUserId && !$this->authorization->allows($currentUserId, 'pm.view_all')) {
+            return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
 
         $messages = $this->em->findBy(ConversationMessage::class, ['conversation_id' => $conversationId]);
@@ -120,15 +96,13 @@ class ConversationApiController extends ApiController
     public function sendMessage(Psr7Request $request, int $conversationId): Psr7Response
     {
         $conversation = $this->em->find(Conversation::class, $conversationId);
-        if (!$conversation) {
-            return $this->jsonError($this->translator->trans('error.not_found'), 404);
+        if (!$conversation instanceof Conversation) {
+            return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
 
-        $currentUserId = (int)($request->getAttribute('user_id') ?? 1);
-        $isAdmin = (bool)($request->getAttribute('is_admin') ?? false);
-
-        if ($conversation->creator_id !== $currentUserId && !$isAdmin) {
-            return $this->jsonError($this->translator->trans('error.forbidden'), 403);
+        $currentUserId = $this->authenticatedUserId($request);
+        if ($conversation->creator_id !== $currentUserId && !$this->authorization->allows($currentUserId, 'pm.view_all')) {
+            return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
 
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];

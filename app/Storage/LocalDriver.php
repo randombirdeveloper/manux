@@ -78,18 +78,26 @@ class LocalDriver implements FilesystemInterface
         return rtrim($this->baseUrl, '/') . '/' . ltrim($cleanPath, '/');
     }
 
+    public function temporaryUrl(string $path, int $expiresInSeconds = 3600): string
+    {
+        $cleanPath = \App\Security\PathSanitizer::sanitizePath($path);
+        $expires = time() + $expiresInSeconds;
+        $signature = hash_hmac('sha256', "{$cleanPath}:{$expires}", 'local-secret-forum-storage');
+        return $this->url($path) . "?expires={$expires}&signature={$signature}";
+    }
+
     private function sanitizeImageContent(string $path, string $content): string
     {
         $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
 
         if ($ext === 'svg') {
-            $content = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $content);
-            $content = preg_replace('/on[a-z]+\s*=\s*"[^"]*"/i', '', $content);
+            $content = (string)preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $content);
+            $content = (string)preg_replace('/on[a-z]+\s*=\s*"[^"]*"/i', '', $content);
         }
 
         if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
-            $content = preg_replace('/<\?php/i', '', $content);
-            $content = preg_replace('/<\?=/i', '', $content);
+            $content = (string)preg_replace('/<\?php/i', '', $content);
+            $content = (string)preg_replace('/<\?=/i', '', $content);
         }
 
         return $content;

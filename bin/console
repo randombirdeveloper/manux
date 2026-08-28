@@ -8,12 +8,8 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 use App\Console\Kernel;
 use App\Core\Container;
-use App\Database\Connection;
-use App\Database\MigrationRunner;
-use Database\Seeders\DatabaseSeeder;
 
 $container = new Container();
-
 $providers = require __DIR__ . '/../config/providers.php';
 foreach ($providers as $providerClass) {
     if (class_exists($providerClass)) {
@@ -23,50 +19,4 @@ foreach ($providers as $providerClass) {
     }
 }
 
-$command = $argv[1] ?? 'help';
-
-switch ($command) {
-    case 'db:migrate':
-        $connection = $container->has(Connection::class) ? $container->get(Connection::class) : new Connection();
-        $runner = new MigrationRunner($connection);
-        $executed = $runner->runUp();
-        if (count($executed) > 0) {
-            echo "[ OK ] Applied " . count($executed) . " migrations successfully.\n";
-        } else {
-            echo "[ OK ] Nothing to migrate. Database is up to date.\n";
-        }
-        exit(0);
-
-    case 'db:rollback':
-        $connection = $container->has(Connection::class) ? $container->get(Connection::class) : new Connection();
-        $runner = new MigrationRunner($connection);
-        $rolledBack = $runner->rollback();
-        if (count($rolledBack) > 0) {
-            echo "[ OK ] Rolled back " . count($rolledBack) . " migrations successfully.\n";
-        } else {
-            echo "[ OK ] Nothing to rollback.\n";
-        }
-        exit(0);
-
-    case 'db:seed':
-        if (file_exists(__DIR__ . '/../database/seeders/DatabaseSeeder.php')) {
-            require_once __DIR__ . '/../database/seeders/DatabaseSeeder.php';
-        }
-        $connection = $container->has(Connection::class) ? $container->get(Connection::class) : new Connection();
-        $em = new \App\Database\EntityManager($connection);
-        $seeder = new DatabaseSeeder();
-        $seeder->run($em);
-        echo "[ OK ] Database seeded successfully.\n";
-        exit(0);
-
-    case 'cache:clear':
-        $cache = new \App\Cache\Cache();
-        $cache->clear();
-        echo "[ OK ] Cache storage flushed successfully.\n";
-        exit(0);
-
-    default:
-        $kernel = new Kernel($container);
-        $status = $kernel->handle($argv);
-        exit($status);
-}
+exit((new Kernel($container))->handle($argv));

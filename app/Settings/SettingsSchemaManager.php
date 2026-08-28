@@ -6,6 +6,7 @@ namespace App\Settings;
 
 use App\Core\Config;
 use App\Database\Connection;
+use App\Database\MemoryPdo;
 use PDO;
 use Throwable;
 
@@ -80,7 +81,7 @@ class SettingsSchemaManager
         'registration_closed_reason' => [
             'type' => 'text',
             'label' => 'admin.modules.settings.registration_reason',
-            'default' => 'admin.modules.settings.registration_reason',
+            'default' => 'admin.modules.settings.registration_default_reason',
         ],
         'maintenance_mode' => [
             'type' => 'boolean',
@@ -90,7 +91,7 @@ class SettingsSchemaManager
         'maintenance_mode_reason' => [
             'type' => 'text',
             'label' => 'admin.modules.settings.maintenance_reason',
-            'default' => 'admin.modules.settings.maintenance_reason',
+            'default' => 'admin.modules.settings.maintenance_default_reason',
         ],
         'threads_per_page' => [
             'type' => 'number',
@@ -106,6 +107,36 @@ class SettingsSchemaManager
             'type' => 'role_select',
             'label' => 'admin.modules.settings.default_guest_role',
             'default' => 7,
+        ],
+        'default_banned_role_id' => [
+            'type' => 'role_select',
+            'label' => 'admin.modules.settings.default_banned_role',
+            'default' => 6,
+        ],
+        'two_factor_required' => [
+            'type' => 'boolean',
+            'label' => 'admin.modules.settings.two_factor_required',
+            'default' => false,
+        ],
+        'social_links_data' => [
+            'type' => 'textarea',
+            'label' => 'admin.modules.social.title',
+            'default' => '',
+        ],
+        'social_github' => [
+            'type' => 'text',
+            'label' => 'GitHub',
+            'default' => '',
+        ],
+        'social_twitter' => [
+            'type' => 'text',
+            'label' => 'Twitter / X',
+            'default' => '',
+        ],
+        'social_linkedin' => [
+            'type' => 'text',
+            'label' => 'LinkedIn',
+            'default' => '',
         ],
     ];
 
@@ -127,6 +158,11 @@ class SettingsSchemaManager
                 $val = (bool) filter_var($val, FILTER_VALIDATE_BOOLEAN);
             } elseif ($meta['type'] === 'number') {
                 $val = (int) $val;
+            } elseif (is_string($val) && (str_starts_with($val, 'admin.') || str_starts_with($val, 'messages.')) && function_exists('__')) {
+                $translated = __($val);
+                if ($translated !== $val) {
+                    $val = $translated;
+                }
             }
 
             $result[$key] = array_merge($meta, [
@@ -140,47 +176,49 @@ class SettingsSchemaManager
     public function getSetting(string $key, mixed $default = null): mixed
     {
         $dbSettings = $this->loadFromDb();
-        if (isset($dbSettings[$key])) {
-            return $dbSettings[$key];
+        $val = $dbSettings[$key] ?? null;
+
+        if ($val === null) {
+            $metaDefault = self::$schema[$key]['default'] ?? $default;
+            if ($key === 'site_name' && defined('APP_NAME')) {
+                $metaDefault = APP_NAME;
+            }
+            $val = Config::get("settings.{$key}", $metaDefault);
         }
 
-        $metaDefault = self::$schema[$key]['default'] ?? $default;
-        if ($key === 'site_name' && defined('APP_NAME')) {
-            $metaDefault = APP_NAME;
+        if (is_string($val) && str_starts_with($val, 'admin.') && function_exists('__')) {
+            $translated = __($val);
+            if ($translated !== $val) {
+                return $translated;
+            }
         }
 
-        return Config::get("settings.{$key}", $metaDefault);
+        return $val;
     }
 
     public static ?array $dbCache = null;
 
     public function updateSetting(string $key, mixed $value): void
     {
-        if (!isset(self::$schema[$key])) {
-            return;
-        }
-
         self::$dbCache = null;
         $stringValue = is_bool($value) ? ($value ? '1' : '0') : (string)$value;
         Config::set("settings.{$key}", $value);
 
-        try {
-            $pdo = $this->getPdo();
-            if ($pdo !== null) {
-                $driver = method_exists($pdo, 'getAttribute') ? $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
-                if ($driver === 'sqlite') {
-                    $stmt = $pdo->prepare("INSERT OR REPLACE INTO system_settings (key_name, value_text, updated_at) VALUES (:key, :val, :updated)");
-                } else {
-                    $stmt = $pdo->prepare("INSERT INTO system_settings (key_name, value_text, updated_at) VALUES (:key, :val, :updated) ON DUPLICATE KEY UPDATE value_text = VALUES(value_text), updated_at = VALUES(updated_at)");
-                }
+        $pdo = $this->getPdo();
+        if ($pdo !== null) {
+            $driver = method_exists($pdo, 'getAttribute') ? $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
+            if ($driver === 'sqlite') {
+                $stmt = $pdo->prepare("INSERT OR REPLACE INTO system_settings (key_name, value_text, updated_at) VALUES (:key, :val, :updated)");
+            } else {
+                $stmt = $pdo->prepare("INSERT INTO system_settings (key_name, value_text, updated_at) VALUES (:key, :val, :updated) ON DUPLICATE KEY UPDATE value_text = VALUES(value_text), updated_at = VALUES(updated_at)");
+            }
+            if ($stmt !== false) {
                 $stmt->execute([
                     'key' => $key,
                     'val' => $stringValue,
                     'updated' => date('Y-m-d H:i:s'),
                 ]);
             }
-        } catch (Throwable) {
-            // Memory / test fallback
         }
     }
 
@@ -210,23 +248,19 @@ class SettingsSchemaManager
         }
 
         self::$dbCache = [];
-        try {
-            $pdo = $this->getPdo();
-            if ($pdo !== null) {
-                $stmt = $pdo->query("SELECT key_name, value_text FROM system_settings");
-                if ($stmt !== false) {
-                    while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-                        self::$dbCache[$row['key_name']] = $row['value_text'];
-                    }
+        $pdo = $this->getPdo();
+        if ($pdo !== null) {
+            $stmt = $pdo->query("SELECT key_name, value_text FROM system_settings");
+            if ($stmt !== false) {
+                while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                    self::$dbCache[$row['key_name']] = $row['value_text'];
                 }
             }
-        } catch (Throwable) {
-            // Table might not exist in tests or unmigrated state
         }
         return self::$dbCache;
     }
 
-    private function getPdo(): ?PDO
+    private function getPdo(): PDO|MemoryPdo|null
     {
         if ($this->connection !== null) {
             return $this->connection->getPdo();

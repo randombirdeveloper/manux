@@ -4,21 +4,21 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Persistence;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Post;
 use App\Domain\Repositories\PostRepositoryInterface;
 
 class EntityManagerPostRepository implements PostRepositoryInterface
 {
     public function __construct(
-        private EntityManager $em
+        private EntityStoreInterface $em
     ) {}
 
     public function find(int $id): ?Post
     {
 
         $result = $this->em->find(Post::class, $id);
-        return $result;
+        return ($result instanceof Post) ? $result : null;
     }
 
     public function findAll(): array

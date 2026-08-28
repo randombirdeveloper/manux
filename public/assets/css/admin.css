@@ -1,6 +1,4 @@
-/* ========================================
-   Root Theme Accent Color Variables (Dark Default)
-   ======================================== */
+
 :root {
     --brand-primary: #eb1536;
     --brand-hover: #d0102d;
@@ -10,10 +8,7 @@
     --brand-ring: rgba(235, 21, 54, 0.2);
 }
 
-/* ========================================
-   Light Theme Complete Component Adaptations
-   Default Light Primary Color: Rich Blue (#2563eb)
-   ======================================== */
+
 html.light {
     --bg-dark-bg: #f8fafc;
     --bg-dark-surface: #ffffff;
@@ -34,7 +29,7 @@ html.light body {
     color: #0f172a !important;
 }
 
-/* Structural Layout Surface Overrides */
+
 html.light .bg-dark-bg { background-color: #f8fafc !important; }
 html.light .bg-dark-surface { background-color: #ffffff !important; }
 html.light .bg-dark-elevated { background-color: #ffffff !important; }
@@ -42,7 +37,7 @@ html.light .bg-dark-hover { background-color: #f1f5f9 !important; }
 html.light .border-dark-border { border-color: #e2e8f0 !important; }
 html.light .text-dark-muted { color: #64748b !important; }
 
-/* General Light Mode Text Override for dark surface elements */
+
 html.light p.text-white,
 html.light h1.text-white,
 html.light h2.text-white,
@@ -74,7 +69,7 @@ html.light .hover\:bg-brand-700:hover {
     color: #ffffff !important;
 }
 
-/* Sleek Ultra-Thin Online Status Indicator Ring */
+
 .border-dark-surface {
     border-color: #0a0b0e !important;
     border-width: 1px !important;
@@ -87,7 +82,7 @@ html.light .border-dark-surface {
     box-shadow: none !important;
 }
 
-/* Translucent Slash Background Utilities in Light Mode -> Crisp Solid Light Surfaces & High Contrast Icons */
+
 html.light [class*="bg-dark-bg/"],
 html.light [class*="bg-dark-surface/"],
 html.light [class*="bg-white/"]:not([class*="bg-gradient-"]):not([class*="from-brand-"]) {
@@ -106,7 +101,7 @@ html.light [class*="bg-dark-surface/"] svg {
     color: #0f172a !important;
 }
 
-/* Translucent Background & Border Utility Overrides */
+
 html.light .bg-white\/\[0\.02\],
 html.light .bg-white\/5,
 html.light .bg-white\/10 {
@@ -126,23 +121,21 @@ html.light .divide-dark-border > :not([hidden]) ~ :not([hidden]) {
     border-color: #e2e8f0 !important;
 }
 
-/* Light Mode Text Legibility Overrides */
+
 html.light .text-slate-300,
 html.light .text-slate-200,
 html.light .text-slate-100,
 html.light .text-gray-300,
 html.light .text-gray-200 {
-    color: #334155 !important; /* Crisp slate-700 readable text */
+    color: #334155 !important; 
 }
 
 html.light .text-slate-400,
 html.light .text-gray-400 {
-    color: #475569 !important; /* Crisp slate-600 text */
+    color: #475569 !important; 
 }
 
-/* ========================================
-   Enforce Brilliant White Text & Icons on Solid & Gradient Color Backgrounds in Light Mode
-   ======================================== */
+
 html.light .bg-brand-600,
 html.light button.bg-brand-600,
 html.light a.bg-brand-600,
@@ -175,13 +168,11 @@ html.light [class*="to-brand-"] * {
     color: #ffffff !important;
 }
 
-/* ========================================
-   Light Mode Status Badges (Solid High-Contrast Pastels)
-   ======================================== */
+
 html.light .bg-emerald-500\/15,
 html.light [class*="bg-emerald-500/"] {
-    background-color: #d1fae5 !important; /* emerald 100 solid pastel */
-    color: #047857 !important; /* emerald 700 dark text */
+    background-color: #d1fae5 !important; 
+    color: #047857 !important; 
     border: 1px solid #a7f3d0 !important;
 }
 
@@ -191,8 +182,8 @@ html.light .text-emerald-400 {
 
 html.light .bg-rose-500\/15,
 html.light [class*="bg-rose-500/"] {
-    background-color: #ffe4e6 !important; /* rose 100 solid pastel */
-    color: #be123c !important; /* rose 700 dark text */
+    background-color: #ffe4e6 !important; 
+    color: #be123c !important; 
     border: 1px solid #fecdd3 !important;
 }
 
@@ -202,8 +193,8 @@ html.light .text-rose-400 {
 
 html.light .bg-amber-500\/15,
 html.light [class*="bg-amber-500/"] {
-    background-color: #fef3c7 !important; /* amber 100 solid pastel */
-    color: #b45309 !important; /* amber 700 dark text */
+    background-color: #fef3c7 !important; 
+    color: #b45309 !important; 
     border: 1px solid #fde68a !important;
 }
 
@@ -215,8 +206,8 @@ html.light .bg-sky-500\/15,
 html.light [class*="bg-sky-500/"],
 html.light .bg-blue-500\/15,
 html.light [class*="bg-blue-500/"] {
-    background-color: #e0f2fe !important; /* sky 100 solid pastel */
-    color: #0369a1 !important; /* sky 700 dark text */
+    background-color: #e0f2fe !important; 
+    color: #0369a1 !important; 
     border: 1px solid #bae6fd !important;
 }
 
@@ -227,8 +218,8 @@ html.light .text-blue-400 {
 
 html.light .bg-indigo-500\/15,
 html.light [class*="bg-indigo-500/"] {
-    background-color: #e0e7ff !important; /* indigo 100 solid pastel */
-    color: #4338ca !important; /* indigo 700 dark text */
+    background-color: #e0e7ff !important; 
+    color: #4338ca !important; 
     border: 1px solid #c7d2fe !important;
 }
 
@@ -243,9 +234,7 @@ html.light [class*="bg-brand-600/"] {
     border: 1px solid var(--brand-border) !important;
 }
 
-/* ========================================
-   Light Mode Data Tables & Cards Integration
-   ======================================== */
+
 html.light .data-table-container {
     background-color: #ffffff !important;
     border-color: #e2e8f0 !important;
@@ -291,9 +280,7 @@ html.light [data-table-card]:hover {
     box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.12) !important;
 }
 
-/* ========================================
-   Light Mode Secondary & Action Buttons Legibility
-   ======================================== */
+
 html.light button.bg-dark-bg,
 html.light a.bg-dark-bg,
 html.light button[class*="bg-dark-bg"],
@@ -328,9 +315,7 @@ html.light a[class*="bg-dark-bg"]:hover * {
     color: var(--brand-primary) !important;
 }
 
-/* ========================================
-   Light Mode Form Controls & Search & Custom Select
-   ======================================== */
+
 html.light input[type="text"],
 html.light input[type="email"],
 html.light input[type="password"],
@@ -417,9 +402,7 @@ html.light .custom-select-tag * {
     color: #0f172a !important;
 }
 
-/* ========================================
-   Light Mode Theme Customizer Panel
-   ======================================== */
+
 html.light #theme-customizer-panel {
     background-color: #ffffff !important;
     border-color: #e2e8f0 !important;
@@ -463,9 +446,7 @@ html.light #theme-customizer-panel [data-theme-reset]:hover {
     color: #0f172a !important;
 }
 
-/* ========================================
-   Breadcrumb Component Styling
-   ======================================== */
+
 .breadcrumb-container a:hover {
     color: var(--brand-primary) !important;
 }
@@ -486,9 +467,7 @@ html.light .breadcrumb-container span.text-white {
     color: #0f172a !important;
 }
 
-/* ========================================
-   Light Mode High-Contrast Ultra-Sleek Sidebar & Header
-   ======================================== */
+
 html.light #sidebar {
     background-color: #ffffff !important;
     border-color: #e2e8f0 !important;
@@ -522,7 +501,7 @@ html.light #sidebar nav button:hover {
     background-color: #f1f5f9 !important;
 }
 
-/* Ultra-Sleek Active Sidebar Link (No Heavy Box Border) */
+
 html.light #sidebar nav a.bg-brand-600\/15,
 html.light #sidebar nav button.bg-brand-600\/15,
 html.light #sidebar nav a[class*="bg-brand-600"],
@@ -533,7 +512,7 @@ html.light #sidebar nav button[class*="bg-brand-600"] {
     border: none !important;
 }
 
-/* Active & Open Parent Dropdown Button in Light Mode */
+
 html.light #sidebar button[data-sidebar-dropdown].bg-dark-hover\/60,
 html.light #sidebar button[data-sidebar-dropdown].bg-brand-600 {
     background-color: var(--brand-muted-bg) !important;
@@ -567,7 +546,7 @@ html.light #sidebar button[data-sidebar-dropdown].bg-brand-600 [class*="bg-white
     color: #ffffff !important;
 }
 
-/* Brilliant White Icon inside Active Sidebar Circle */
+
 html.light #sidebar nav a.bg-brand-600\/15 .bg-brand-600,
 html.light #sidebar nav button.bg-brand-600\/15 .bg-brand-600,
 html.light #sidebar nav a[class*="bg-brand-600"] .bg-brand-600,
@@ -585,7 +564,7 @@ html.light #sidebar .bg-brand-600 * {
     color: #ffffff !important;
 }
 
-/* Active Sub-item Icon Circle Overrides in Light Mode */
+
 html.light #sidebar nav a.bg-brand-600\/15 [class*="bg-white/"],
 html.light #sidebar nav a[class*="bg-brand-600"] [class*="bg-white/"] {
     background-color: var(--brand-primary) !important;
@@ -629,7 +608,7 @@ html.light header {
     border-color: #e2e8f0 !important;
 }
 
-/* Header Popover Dropdown Light Mode Rules */
+
 html.light #header-messages-dropdown,
 html.light #header-notifications-dropdown {
     background-color: #ffffff !important;
@@ -684,9 +663,7 @@ html.light #header-notifications-dropdown a:hover {
     color: var(--brand-primary) !important;
 }
 
-/* ========================================
-   System-Wide Dynamic Theme Accent Overrides
-   ======================================== */
+
 .bg-brand-600,
 button.bg-brand-600,
 a.bg-brand-600 {
@@ -731,13 +708,11 @@ a.bg-brand-600:hover {
     border-color: var(--brand-primary) !important;
 }
 
-/* Gradient from/to overrides for user avatar */
+
 .from-brand-700 { --tw-gradient-from: var(--brand-hover) !important; }
 .to-brand-500 { --tw-gradient-to: var(--brand-primary) !important; }
 
-/* ========================================
-   Custom Checkbox
-   ======================================== */
+
 .custom-checkbox {
     appearance: none;
     -webkit-appearance: none;
@@ -778,14 +753,12 @@ a.bg-brand-600:hover {
     box-shadow: 0 0 0 3px var(--brand-ring);
 }
 
-/* Checkbox wrapper active state */
+
 .checkbox-wrapper {
     transition: all 0.2s ease;
 }
 
-/* ========================================
-   Sortable Table Header
-   ======================================== */
+
 [data-sort-key] {
     cursor: pointer;
     user-select: none;
@@ -795,9 +768,7 @@ a.bg-brand-600:hover {
     color: #f8fafc;
 }
 
-/* ========================================
-   Sidebar 3-State Transition
-   ======================================== */
+
 #sidebar {
     transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
                 transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
@@ -805,26 +776,26 @@ a.bg-brand-600:hover {
     overflow: hidden;
 }
 
-/* Sidebar mobile overlay */
+
 #sidebar-overlay {
     transition: opacity 0.3s ease;
 }
 
-/* --- EXPANDED STATE (default) --- */
+
 #sidebar[data-sidebar-state="expanded"] {
-    width: 16rem !important; /* 256px / w-64 */
+    width: 16rem !important; 
     min-width: 16rem !important;
     transform: translateX(0) !important;
 }
 
-/* --- COMPACT STATE (Icons Only) --- */
+
 #sidebar[data-sidebar-state="compact"] {
-    width: 5rem !important; /* 80px */
+    width: 5rem !important; 
     min-width: 5rem !important;
     transform: translateX(0) !important;
 }
 
-/* Brand header: center icon, hide text */
+
 #sidebar[data-sidebar-state="compact"] .sidebar-brand-header {
     padding-left: 0 !important;
     padding-right: 0 !important;
@@ -840,7 +811,7 @@ a.bg-brand-600:hover {
     display: none !important;
 }
 
-/* User profile: center avatar, hide text */
+
 #sidebar[data-sidebar-state="compact"] .user-profile-container {
     padding-left: 0 !important;
     padding-right: 0 !important;
@@ -852,7 +823,7 @@ a.bg-brand-600:hover {
     display: none !important;
 }
 
-/* Navigation: hide all text, section titles, chevrons, dropdowns */
+
 #sidebar[data-sidebar-state="compact"] .sidebar-section-title {
     display: none !important;
 }
@@ -865,13 +836,13 @@ a.bg-brand-600:hover {
     display: none !important;
 }
 
-/* Hide ALL span text inside nav links/buttons (but keep icon circles) */
+
 #sidebar[data-sidebar-state="compact"] nav a > span.truncate,
 #sidebar[data-sidebar-state="compact"] nav button > div > span.truncate {
     display: none !important;
 }
 
-/* Center nav links and buttons horizontally */
+
 #sidebar[data-sidebar-state="compact"] nav a,
 #sidebar[data-sidebar-state="compact"] nav button[data-sidebar-dropdown] {
     justify-content: center !important;
@@ -887,20 +858,20 @@ a.bg-brand-600:hover {
     flex: unset !important;
 }
 
-/* Compact nav container */
+
 #sidebar[data-sidebar-state="compact"] nav {
     padding-left: 0.625rem !important;
     padding-right: 0.625rem !important;
     align-items: center !important;
 }
 
-/* Tooltip on hover for compact mode (CSS-only) */
+
 #sidebar[data-sidebar-state="compact"] nav a,
 #sidebar[data-sidebar-state="compact"] nav button[data-sidebar-dropdown] {
     position: relative;
 }
 
-/* --- HIDDEN STATE (Offscreen) --- */
+
 #sidebar[data-sidebar-state="hidden"] {
     width: 0px !important;
     min-width: 0px !important;
@@ -908,9 +879,7 @@ a.bg-brand-600:hover {
     transform: translateX(-100%) !important;
 }
 
-/* ========================================
-   Custom Select Component
-   ======================================== */
+
 
 .custom-select-container {
     position: relative;
@@ -1012,14 +981,12 @@ a.bg-brand-600:hover {
     display: none;
 }
 
-/* ========================================
-   Global AJAX Live Search Dropdown Styles
-   ======================================== */
+
 #global-search-container,
 #global-search-container > .relative {
     width: 100% !important;
     max-width: 100% !important;
-    height: 2.5rem !important; /* 40px */
+    height: 2.5rem !important; 
     display: flex !important;
     align-items: center !important;
     margin: 0 !important;
@@ -1027,7 +994,7 @@ a.bg-brand-600:hover {
 }
 
 #global-search-input {
-    height: 2.5rem !important; /* 40px */
+    height: 2.5rem !important; 
     line-height: 2.5rem !important;
     margin: 0 !important;
     box-sizing: border-box !important;
@@ -1062,15 +1029,13 @@ a.bg-brand-600:hover {
     background-color: var(--brand-muted-bg);
 }
 
-/* ========================================
-   Smooth Accordion
-   ======================================== */
+
 .accordion-content-animated {
     transition: max-height 0.3s ease;
     overflow: hidden;
 }
 
-/* Header Popover Notification/Message Badges in Light Mode & Dark Mode */
+
 #header-messages-badge,
 #header-notifications-badge,
 html.light #header-messages-badge,
@@ -1083,7 +1048,7 @@ html.light #header-notifications-badge {
     box-shadow: 0 2px 4px rgba(37, 99, 235, 0.4) !important;
 }
 
-/* User Profile Dropdown Styling in Light Mode */
+
 html.light #header-user-toggle {
     background-color: #ffffff !important;
     border-color: #cbd5e1 !important;
@@ -1129,9 +1094,7 @@ html.light #header-user-dropdown a:hover {
     color: #0f172a !important;
 }
 
-/* ========================================
-   Redesigned Premium .btn-primary Utility Rules
-   ======================================== */
+
 .btn {
     display: inline-flex !important;
     align-items: center !important;
@@ -1171,7 +1134,7 @@ html.light .btn-primary * {
     color: #ffffff !important;
 }
 
-/* Custom Checkbox & Label Wrapper Light Mode Contrast */
+
 html.light .custom-checkbox {
     background-color: #ffffff !important;
     border: 2px solid #cbd5e1 !important;
@@ -1212,7 +1175,7 @@ html.light .checkbox-wrapper p:last-child {
     color: #64748b !important;
 }
 
-/* User Avatar Box Text Readability (Normal, Hover & Light Mode) */
+
 #header-user-toggle .bg-brand-600,
 html.light #header-user-toggle .bg-brand-600,
 #header-user-toggle:hover .bg-brand-600,
@@ -1233,9 +1196,7 @@ html.light #header-user-toggle:hover .bg-brand-600 * {
     font-weight: 800 !important;
 }
 
-/* ========================================
-   MyBB Header Nav Light Mode Adaptations
-   ======================================== */
+
 html.light #mybb-header-nav {
     background-color: #ffffff !important;
     border-color: #e2e8f0 !important;
@@ -1309,3 +1270,210 @@ html.light #mybb-global-search-input::placeholder {
 
 
 
+
+.swal2-backdrop-show {
+    backdrop-filter: blur(10px) brightness(0.65) !important;
+    -webkit-backdrop-filter: blur(10px) brightness(0.65) !important;
+    background: rgba(4, 5, 7, 0.75) !important;
+}
+
+
+.swal2-popup {
+    border-radius: 1.5rem !important;
+    padding: 2.25rem 2rem !important;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    box-shadow: none !important;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark .swal2-popup,
+[data-theme="dark"] .swal2-popup {
+    background: #0a0b0e !important;
+    color: #f8fafc !important;
+}
+
+html.light .swal2-popup,
+[data-theme="light"] .swal2-popup {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid rgba(226, 232, 240, 0.9) !important;
+    box-shadow: none !important;
+}
+
+
+.swal2-title {
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+    margin-bottom: 0.5rem !important;
+    padding: 0 !important;
+}
+
+html.dark .swal2-title,
+[data-theme="dark"] .swal2-title {
+    color: #ffffff !important;
+}
+
+html.light .swal2-title,
+[data-theme="light"] .swal2-title {
+    color: #0f172a !important;
+}
+
+
+.swal2-html-container {
+    font-size: 1.05rem !important;
+    line-height: 1.6 !important;
+    font-weight: 400 !important;
+    margin: 0.75rem 0 1.5rem 0 !important;
+}
+
+html.dark .swal2-html-container,
+[data-theme="dark"] .swal2-html-container {
+    color: #94a3b8 !important;
+}
+
+html.light .swal2-html-container,
+[data-theme="light"] .swal2-html-container {
+    color: #475569 !important;
+}
+
+
+.swal2-icon {
+    border-width: 3px !important;
+    margin: 0.5rem auto 1.25rem auto !important;
+    transform: scale(1.1) !important;
+}
+
+.swal2-icon.swal2-success {
+    border-color: #10b981 !important;
+    color: #10b981 !important;
+    box-shadow: none !important;
+}
+
+.swal2-icon.swal2-error {
+    border-color: #eb1536 !important;
+    color: #eb1536 !important;
+    box-shadow: none !important;
+}
+
+.swal2-icon.swal2-warning {
+    border-color: #f59e0b !important;
+    color: #f59e0b !important;
+    box-shadow: none !important;
+}
+
+.swal2-icon.swal2-info {
+    border-color: #3b82f6 !important;
+    color: #3b82f6 !important;
+    box-shadow: none !important;
+}
+
+
+.swal2-actions {
+    margin-top: 1.5rem !important;
+    gap: 0.75rem !important;
+}
+
+
+.swal2-styled,
+.swal2-confirm,
+.swal2-cancel,
+.swal2-deny {
+    font-size: 0.95rem !important;
+    font-weight: 600 !important;
+    padding: 0.75rem 1.6rem !important;
+    border-radius: 0.85rem !important;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    cursor: pointer !important;
+    outline: none !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+.swal2-styled:focus,
+.swal2-styled:focus-visible,
+.swal2-styled:active,
+.swal2-confirm:focus,
+.swal2-confirm:focus-visible,
+.swal2-cancel:focus,
+.swal2-cancel:focus-visible,
+.swal2-actions button:focus,
+.swal2-actions button:focus-visible {
+    outline: none !important;
+    outline-width: 0 !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+}
+
+.swal2-styled.swal2-confirm {
+    background: linear-gradient(135deg, #eb1536 0%, #c0102a 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.swal2-styled.swal2-confirm:hover {
+    transform: translateY(-1px) scale(1.02) !important;
+    box-shadow: none !important;
+}
+
+.swal2-styled.swal2-confirm:focus,
+.swal2-styled.swal2-confirm:focus-visible {
+    box-shadow: none !important;
+}
+
+.swal2-styled.swal2-cancel {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #94a3b8 !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+html.light .swal2-styled.swal2-cancel,
+[data-theme="light"] .swal2-styled.swal2-cancel {
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+.swal2-styled.swal2-cancel:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.1) !important;
+}
+
+
+.swal2-popup.swal2-toast {
+    border-radius: 1.1rem !important;
+    padding: 0.9rem 1.35rem !important;
+    box-shadow: none !important;
+}
+
+.swal2-timer-progress-bar {
+    background: #eb1536 !important;
+    height: 3px !important;
+}
+
+
+
+.honeypot-field {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.tag-color-preview {
+    color: var(--color-brand-400);
+    background-color: color-mix(in srgb, var(--color-brand-600) 20%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-brand-600) 40%, transparent);
+}
+.builder-layout--viewport {
+    height: calc(100vh - 120px);
+}
+
+.wysiwyg-content--editable {
+    min-height: 150px;
+    outline: none;
+}

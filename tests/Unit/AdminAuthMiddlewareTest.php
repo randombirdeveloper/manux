@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Http\Middlewares\AdminAuthMiddleware;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use Psr\Http\Server\RequestHandlerInterface;
+use Tests\Fixtures\PrincipalAuthorizationFake;
 
 class AdminAuthMiddlewareTest extends TestCase
 {
@@ -17,11 +17,10 @@ class AdminAuthMiddlewareTest extends TestCase
     {
         if (session_status() === PHP_SESSION_NONE) {
             @session_start();
-        $this->assertTrue(true);
         }
-        unset($_SESSION['admin_authenticated'], $_SESSION['user_id'], $_SESSION['role_id']);
+        unset($_SESSION['user_id'], $_SESSION['role_id']);
 
-        $middleware = new AdminAuthMiddleware();
+        $middleware = new AdminAuthMiddleware(new PrincipalAuthorizationFake());
         $request = new Psr7Request('GET', '/admin/dashboard');
 
         $handler = new class implements RequestHandlerInterface {
@@ -40,11 +39,10 @@ class AdminAuthMiddlewareTest extends TestCase
     {
         if (session_status() === PHP_SESSION_NONE) {
             @session_start();
-        $this->assertTrue(true);
         }
-        unset($_SESSION['admin_authenticated'], $_SESSION['user_id'], $_SESSION['role_id']);
+        unset($_SESSION['user_id'], $_SESSION['role_id']);
 
-        $middleware = new AdminAuthMiddleware();
+        $middleware = new AdminAuthMiddleware(new PrincipalAuthorizationFake());
         $request = new Psr7Request('GET', '/admin/login');
 
         $handler = new class implements RequestHandlerInterface {
@@ -62,24 +60,28 @@ class AdminAuthMiddlewareTest extends TestCase
     {
         if (session_status() === PHP_SESSION_NONE) {
             @session_start();
-        $this->assertTrue(true);
         }
-        $_SESSION['admin_authenticated'] = true;
         $_SESSION['user_id'] = 1;
         $_SESSION['role_id'] = 1;
 
-        $middleware = new AdminAuthMiddleware();
+        $middleware = new AdminAuthMiddleware(new PrincipalAuthorizationFake(
+            [1 => 1],
+            [1 => ['system.admin_access']]
+        ));
         $request = new Psr7Request('GET', '/admin/dashboard');
 
         $handler = new class implements RequestHandlerInterface {
+            public bool $receivedAdminAttribute = false;
+
             public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
             {
-                assert($request->getAttribute('is_admin') === true, 'Request must have is_admin attribute');
+                $this->receivedAdminAttribute = $request->getAttribute('granted_admin_access') === true;
                 return new Psr7Response(200, [], 'Admin Dashboard');
             }
         };
 
         $response = $middleware->process($request, $handler);
+        $this->assertTrue($handler->receivedAdminAttribute, 'Request must have granted admin access attribute');
         $this->assertTrue($response->getStatusCode() === 200, 'Authenticated admin request must pass through with 200 status');
     }
 }

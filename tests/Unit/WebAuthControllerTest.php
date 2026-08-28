@@ -16,10 +16,10 @@ class WebAuthControllerTest extends TestCase
         $request = new Psr7Request('GET', '/login');
         $response = $controller->loginForm($request);
 
-        assert($response->getStatusCode() === 200);
+        $this->assertTrue($response->getStatusCode() === 200);
         $body = (string)$response->getBody();
-        assert(str_contains($body, '<form'));
-        assert(str_contains($body, 'name=\'email\''));
-        assert(str_contains($body, 'name=\'password\''));
+        $this->assertTrue(str_contains($body, '<form'));
+        $this->assertStringContainsString('name="email"', $body);
+        $this->assertStringContainsString('name="password"', $body);
     }
 }

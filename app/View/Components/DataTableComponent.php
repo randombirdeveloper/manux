@@ -17,7 +17,7 @@ class DataTableComponent
 
     public function render(array $columns, array $items, array $actions = [], array $pagination = []): string
     {
-        $html = '<div class="card"><div class="card-body p-0"><div style="overflow-x: auto;"><table class="table">';
+        $html = '<div class="card"><div class="card-body p-0"><div class="overflow-x-auto"><table class="table">';
         $html .= '<thead><tr>';
 
         foreach ($columns as $col) {
@@ -71,7 +71,7 @@ class DataTableComponent
 
         if (!empty($pagination) && ($pagination['total_pages'] ?? 1) > 1) {
             $currentPage = (int)($pagination['current_page'] ?? 1);
-            $totalPages = (int)($pagination['total_pages'] ?? 1);
+            $totalPages = (int)$pagination['total_pages'];
             $html .= '<div class="card-footer flex justify-between items-center"><span class="text-sm text-secondary">';
             $pageText = $this->translator->trans('admin.common.page_of', ['current' => (string)$currentPage, 'total' => (string)$totalPages]);
             $html .= htmlspecialchars($pageText) . '</span><div class="flex gap-1">';

@@ -10,7 +10,6 @@ class Connection
 {
     private mixed $pdo = null;
     private array $config;
-    private bool $autoMigrated = false;
 
     public function __construct(array|MemoryPdo|PDO $config = [])
     {
@@ -18,108 +17,107 @@ class Connection
             $this->pdo = $config;
             $this->config = ['driver' => 'memory'];
         } else {
-            $this->config = $config ?: [
-                'driver' => 'sqlite',
-                'database' => __DIR__ . '/../../storage/database.sqlite',
-            ];
+            if (empty($config)) {
+                $driver = $_ENV['DB_CONNECTION'] ?? 'mariadb';
+                if ($driver === 'sqlite') {
+                    $this->config = [
+                        'driver'   => 'sqlite',
+                        'database' => $_ENV['DB_DATABASE'] ?? __DIR__ . '/../../storage/database.sqlite',
+                    ];
+                } else {
+                    $this->config = [
+                        'driver'   => $driver,
+                        'host'     => $_ENV['DB_HOST'] ?? '127.0.0.1',
+                        'port'     => (int)($_ENV['DB_PORT'] ?? 3306),
+                        'database' => $_ENV['DB_DATABASE'] ?? 'forum_db',
+                        'username' => $_ENV['DB_USERNAME'] ?? 'forum_user',
+                        'password' => $_ENV['DB_PASSWORD'] ?? '',
+                    ];
+                }
+            } else {
+                $this->config = $config;
+            }
         }
     }
 
     public function getPdo(): PDO|MemoryPdo
     {
         if ($this->pdo === null) {
-            $driver = $this->config['driver'] ?? 'sqlite';
+            $driver = $this->config['driver'] ?? ($_ENV['DB_CONNECTION'] ?? 'mariadb');
             $availableDrivers = class_exists(\PDO::class) ? PDO::getAvailableDrivers() : [];
 
             if (empty($availableDrivers) || $driver === 'memory') {
                 $this->pdo = new MemoryPdo($driver === 'memory' ? ':memory:' : null);
             } elseif ($driver === 'sqlite') {
-                $path = $this->config['database'] ?? __DIR__ . '/../../storage/database.sqlite';
-                if ($path === ':memory:' || $path === '') {
-                    $path = __DIR__ . '/../../storage/database.sqlite';
+                $path = $this->config['database'] ?? ':memory:';
+                $dsn = ($path === ':memory:' || $path === '') ? 'sqlite::memory:' : "sqlite:{$path}";
+                if ($path !== ':memory:' && $path !== '') {
+                    $dir = dirname($path);
+                    if (!is_dir($dir)) {
+                        @mkdir($dir, 0755, true);
+                    }
                 }
-                $dir = dirname($path);
-                if (!is_dir($dir)) {
-                    @mkdir($dir, 0755, true);
-                }
-                $this->pdo = new PDO("sqlite:{$path}", null, null, [
+                $this->pdo = new PDO($dsn, null, null, [
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 ]);
             } else {
-                try {
-                    $host = $this->config['host'] ?? '127.0.0.1';
-                    $port = (int)($this->config['port'] ?? 3306);
-                    $database = $this->config['database'] ?? 'forum_db';
-                    $dsn = "mysql:host={$host};port={$port};dbname={$database};charset=utf8mb4";
-                    $this->pdo = new PDO($dsn, $this->config['username'] ?? 'root', $this->config['password'] ?? '', [
-                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                    ]);
-                } catch (\Throwable) {
-                    $sqlitePath = __DIR__ . '/../../storage/database.sqlite';
-                    $dir = dirname($sqlitePath);
-                    if (!is_dir($dir)) {
-                        @mkdir($dir, 0755, true);
-                    }
-                    if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
-                        $this->pdo = new PDO("sqlite:{$sqlitePath}", null, null, [
+                $primaryHost = $this->config['host'] ?? $_ENV['DB_HOST'] ?? 'mariadb';
+                $port = (int)($this->config['port'] ?? $_ENV['DB_PORT'] ?? 3306);
+                $database = $this->config['database'] ?? $_ENV['DB_DATABASE'] ?? 'forum_db';
+                $username = $this->config['username'] ?? $_ENV['DB_USERNAME'] ?? 'forum_user';
+                $password = $this->config['password'] ?? $_ENV['DB_PASSWORD'] ?? '';
+
+                $hostsToTry = array_values(array_unique(array_filter([
+                    $primaryHost,
+                    'mariadb',
+                    '127.0.0.1',
+                    'localhost',
+                ])));
+
+                $connected = false;
+                $lastException = null;
+
+                foreach ($hostsToTry as $h) {
+                    try {
+                        $dsn = "mysql:host={$h};port={$port};dbname={$database};charset=utf8mb4";
+                        $this->pdo = new PDO($dsn, $username, $password, [
                             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                         ]);
+                        $connected = true;
+                        break;
+                    } catch (\Throwable $ex) {
+                        $lastException = $ex;
+                    }
+                }
+
+                if (!$connected) {
+                    $allowFallback = defined('PHPUNIT_RUNNING')
+                        || (isset($_ENV['DB_FALLBACK_SQLITE']) && $_ENV['DB_FALLBACK_SQLITE'] === 'true');
+
+                    if ($allowFallback) {
+                        $sqlitePath = $this->config['database'] ?? ':memory:';
+                        $dsn = ($sqlitePath === ':memory:' || $sqlitePath === '') ? 'sqlite::memory:' : "sqlite:{$sqlitePath}";
+                        if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
+                            $this->pdo = new PDO($dsn, null, null, [
+                                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                            ]);
+                        } else {
+                            $this->pdo = new MemoryPdo();
+                        }
                     } else {
-                        $this->pdo = new MemoryPdo();
+                        $errMsg = $lastException ? $lastException->getMessage() : 'Unknown error';
+                        throw new \RuntimeException(
+                            "MariaDB Connection Failed! Unable to connect to MariaDB database '{$database}' on host '{$primaryHost}:{$port}'. Error: [{$errMsg}]."
+                        );
                     }
                 }
             }
-
-            $this->ensureTablesExist();
         }
 
         return $this->pdo;
-    }
-
-    private function ensureTablesExist(): void
-    {
-        if ($this->autoMigrated || $this->pdo === null) {
-            return;
-        }
-        $this->autoMigrated = true;
-
-        if (defined('PHPUNIT_RUNNING') || (isset($_SERVER['SCRIPT_NAME']) && str_contains($_SERVER['SCRIPT_NAME'], 'runner.php'))) {
-            return;
-        }
-
-        try {
-            $hasRoles = false;
-            if ($this->pdo instanceof MemoryPdo) {
-                $rows = $this->pdo->getRows('roles');
-                $hasRoles = !empty($rows);
-            } else {
-                $driver = method_exists($this->pdo, 'getAttribute') ? $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : '';
-                if ($driver === 'sqlite') {
-                    $stmt = $this->pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name='roles'");
-                    $hasRoles = (bool)($stmt ? $stmt->fetchColumn() : false);
-                } else {
-                    $stmt = $this->pdo->query("SHOW TABLES LIKE 'roles'");
-                    $hasRoles = (bool)($stmt ? $stmt->fetchColumn() : false);
-                }
-            }
-
-            if (!$hasRoles) {
-                $runner = new MigrationRunner($this);
-                $runner->runUp();
-
-                if (file_exists(__DIR__ . '/../../database/seeders/DatabaseSeeder.php')) {
-                    require_once __DIR__ . '/../../database/seeders/DatabaseSeeder.php';
-                    $em = new EntityManager($this);
-                    $seeder = new \Database\Seeders\DatabaseSeeder();
-                    $seeder->run($em);
-                }
-            }
-        } catch (\Throwable) {
-
-        }
     }
 
     public function beginTransaction(): bool
@@ -150,9 +148,12 @@ class Connection
 
         try {
             $stmt = $this->getPdo()->prepare("SELECT GET_LOCK(:name, :timeout) AS acquired");
-            $stmt->execute(['name' => $name, 'timeout' => $timeout]);
-            $row = $stmt->fetch();
-            return !empty($row['acquired']);
+            if ($stmt !== false) {
+                $stmt->execute(['name' => $name, 'timeout' => $timeout]);
+                $row = $stmt->fetch();
+                return is_array($row) && !empty($row['acquired']);
+            }
+            return true;
         } catch (\Throwable) {
             return true;
         }
@@ -166,9 +167,12 @@ class Connection
 
         try {
             $stmt = $this->getPdo()->prepare("SELECT RELEASE_LOCK(:name) AS released");
-            $stmt->execute(['name' => $name]);
-            $row = $stmt->fetch();
-            return !empty($row['released']);
+            if ($stmt !== false) {
+                $stmt->execute(['name' => $name]);
+                $row = $stmt->fetch();
+                return is_array($row) && !empty($row['released']);
+            }
+            return true;
         } catch (\Throwable) {
             return true;
         }

@@ -25,9 +25,16 @@ class UploadApiController extends ApiController
     public function upload(Psr7Request $request): Psr7Response
     {
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
-        $rawFilename = trim($body['filename'] ?? 'upload_' . time() . '.png');
-        $content = $body['content'] ?? 'fake_binary_image_content';
-        $contentString = is_string($content) ? $content : json_encode($content);
+        $rawFilename = trim((string)($body['filename'] ?? ''));
+        $encodedContent = $body['content_base64'] ?? null;
+        if ($rawFilename === '' || !is_string($encodedContent)) {
+            return $this->jsonError($this->translator->trans('validation.file'), 422);
+        }
+
+        $contentString = base64_decode($encodedContent, true);
+        if ($contentString === false || $contentString === '') {
+            return $this->jsonError($this->translator->trans('validation.file'), 422);
+        }
 
         $sanitizedFilename = \App\Security\PathSanitizer::sanitizeFilename($rawFilename);
 
@@ -44,7 +51,7 @@ class UploadApiController extends ApiController
         }
 
         if (strlen($contentString) > 10 * 1024 * 1024) {
-            return $this->jsonError($this->translator->trans('validation.max'), 422);
+            return $this->jsonError($this->translator->trans('validation.max', ['max' => '10 MB']), 422);
         }
 
         try {
@@ -65,4 +72,3 @@ class UploadApiController extends ApiController
         ], 201);
     }
 }
-

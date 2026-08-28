@@ -28,14 +28,10 @@ class ThemePluginWidgetTest extends TestCase
     public function testThemeManagerResolutionAndPreview(): void
     {
         $manager = new ThemeManager('modern', __DIR__ . '/../../themes');
-        if ($manager->getActiveTheme() !== 'modern') {
-            throw new \Exception('ThemeManager failed to return active theme');
-        }
+        self::assertSame('modern', $manager->getActiveTheme());
 
         $manager->setPreviewTheme('dark_preview');
-        if ($manager->getActiveTheme() !== 'dark_preview') {
-            throw new \Exception('ThemeManager failed to apply preview theme override');
-        }
+        self::assertSame('dark_preview', $manager->getActiveTheme());
     }
 
     public function testShortcodeEngineParsing(): void
@@ -47,9 +43,7 @@ class ThemePluginWidgetTest extends TestCase
 
         $html = ShortcodeEngine::parse('Welcome [[widget:banner text="Special Offer"]]');
 
-        if (!str_contains($html, 'Banner: Special Offer')) {
-            throw new \Exception('ShortcodeEngine failed to parse shortcode attributes');
-        }
+        self::assertStringContainsString('Banner: Special Offer', $html);
     }
 
     public function testWidgetRegionRendering(): void
@@ -59,9 +53,7 @@ class ThemePluginWidgetTest extends TestCase
         });
 
         $rendered = WidgetRegion::renderRegion('sidebar');
-        if (!str_contains($rendered, 'Top Users')) {
-            throw new \Exception('WidgetRegion failed to render registered widget');
-        }
+        self::assertStringContainsString('Top Users', $rendered);
     }
 
     public function testPluginManagerBootAndHooks(): void
@@ -73,13 +65,9 @@ class ThemePluginWidgetTest extends TestCase
         $pm->registerPlugin($plugin);
         $pm->bootPlugins();
 
-        if (!isset($pm->getLoadedPlugins()['sample_announcement'])) {
-            throw new \Exception('PluginManager failed to register and load plugin');
-        }
+        self::assertArrayHasKey('sample_announcement', $pm->getLoadedPlugins());
 
         $parsed = ShortcodeEngine::parse('[[announcement message="Hello Plugin"]]');
-        if (!str_contains($parsed, 'Hello Plugin')) {
-            throw new \Exception('Plugin failed to register shortcode in boot()');
-        }
+        self::assertStringContainsString('Hello Plugin', $parsed);
     }
 }

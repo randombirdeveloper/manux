@@ -1,0 +1,150 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Admin;
+
+use App\Application\Contracts\EntityStoreInterface;
+use App\Domain\Entities\Tag;
+use App\Http\Psr7Request;
+use App\Http\Psr7Response;
+use App\I18n\Translator;
+use App\Table\TableBuilder;
+use App\View\TemplateEngine;
+
+class AdminTagController
+{
+    private EntityStoreInterface $em;
+    private TemplateEngine $view;
+    private Translator $translator;
+
+    public function __construct(?EntityStoreInterface $em = null, ?TemplateEngine $view = null, ?Translator $translator = null)
+    {
+        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->view = $view ?? new TemplateEngine();
+        $this->translator = $translator ?? new Translator();
+    }
+
+    public function index(Psr7Request $request): Psr7Response
+    {
+        $tags = $this->em->findBy(Tag::class, [], ['name' => 'ASC']);
+
+        $editLabel = htmlspecialchars($this->translator->trans('admin.common.edit'));
+        $deleteLabel = htmlspecialchars($this->translator->trans('admin.common.delete'));
+        $confirmDel = htmlspecialchars($this->translator->trans('admin.modules.tags.confirm_delete'));
+
+        $tableBuilder = TableBuilder::create()
+            ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
+            ->addColumn('name', $this->translator->trans('admin.modules.tags.name'), function($val, $row) {
+                $color = htmlspecialchars((string)($row['color'] ?? '#3b82f6'));
+                return "<span class='tag-color-preview inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold' data-tag-color='{$color}'><i class='fa-solid fa-tag text-[10px]'></i>" . htmlspecialchars((string)$val) . "</span>";
+            })
+            ->addColumn('slug', $this->translator->trans('admin.modules.tags.slug'), function($val) {
+                return "<span class='font-mono text-xs text-dark-muted'>" . htmlspecialchars((string)$val) . "</span>";
+            })
+            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
+                $editUrl = route('admin.tags.edit', ['id' => $row['id']]);
+                $delUrl = route('admin.tags.delete', ['id' => $row['id']]);
+
+                return "<div class='flex items-center justify-end gap-2'>
+                    <a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all no-underline'>{$editLabel}</a>
+                    <form action='{$delUrl}' method='POST' class='inline' data-confirm='{$confirmDel}'>
+                        <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$deleteLabel}</button>
+                    </form>
+                </div>";
+            }, 'right');
+
+        foreach ($tags as $t) {
+            $tableBuilder->addRow([
+                'id' => $t->id,
+                'name' => $t->name,
+                'slug' => $t->slug,
+                'color' => $t->color ?? '#3b82f6',
+            ]);
+        }
+
+        $html = $this->view->render('admin/tags/index', [
+            'pageTitle' => $this->translator->trans('admin.modules.tags.title'),
+            'activeRoute' => 'tags',
+            'tableHtml' => $tableBuilder->render(),
+        ], 'layouts/admin');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function add(Psr7Request $request): Psr7Response
+    {
+        $html = $this->view->render('admin/tags/add', [
+            'pageTitle' => $this->translator->trans('admin.modules.tags.create_tag'),
+            'activeRoute' => 'tags',
+        ], 'layouts/admin');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function store(Psr7Request $request): Psr7Response
+    {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $name = trim((string)($body['name'] ?? ''));
+
+        if ($name !== '') {
+            $tag = new Tag();
+            $tag->name = $name;
+            $tag->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-'));
+            $tag->color = (string)($body['color'] ?? '#3b82f6');
+
+            $this->em->persist($tag);
+            $this->em->flush();
+        }
+
+        return new Psr7Response(302, ['Location' => route('admin.tags')]);
+    }
+
+    public function edit(Psr7Request $request, int $id): Psr7Response
+    {
+        $tag = $this->em->find(Tag::class, $id);
+        if (!$tag instanceof Tag) {
+            return new Psr7Response(302, ['Location' => route('admin.tags')]);
+        }
+
+        $html = $this->view->render('admin/tags/edit', [
+            'pageTitle' => $this->translator->trans('admin.modules.tags.edit_tag') . ': ' . htmlspecialchars($tag->name),
+            'activeRoute' => 'tags',
+            'tag' => $tag,
+        ], 'layouts/admin');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function update(Psr7Request $request, int $id): Psr7Response
+    {
+        $tag = $this->em->find(Tag::class, $id);
+        if (!$tag instanceof Tag) {
+            return new Psr7Response(302, ['Location' => route('admin.tags')]);
+        }
+
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        if (!empty($body['name'])) {
+            $tag->name = (string)$body['name'];
+            $tag->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $tag->name), '-'));
+        }
+        if (!empty($body['color'])) {
+            $tag->color = (string)$body['color'];
+        }
+
+        $this->em->persist($tag);
+        $this->em->flush();
+
+        return new Psr7Response(302, ['Location' => route('admin.tags')]);
+    }
+
+    public function delete(Psr7Request $request, int $id): Psr7Response
+    {
+        $tag = $this->em->find(Tag::class, $id);
+        if ($tag instanceof Tag) {
+            $this->em->delete($tag);
+        }
+
+        return new Psr7Response(302, ['Location' => route('admin.tags')]);
+    }
+}

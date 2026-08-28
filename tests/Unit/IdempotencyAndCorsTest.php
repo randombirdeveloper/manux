@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Http\Middlewares\CorsMiddleware;
 use App\Http\Middlewares\IdempotencyMiddleware;
@@ -41,8 +40,8 @@ class IdempotencyAndCorsTest extends TestCase
         $request2 = (new Psr7Request('POST', '/api/v1/payments'))->withHeader('Idempotency-Key', $key);
         $response2 = $middleware->process($request2, $handler);
 
-        assert((string)$response1->getBody() === (string)$response2->getBody(), 'Idempotency responses should be identical');
-        assert($response2->getHeaderLine('X-Cache-Hit') === 'Idempotency', 'Second request should carry X-Cache-Hit header');
+        $this->assertTrue((string)$response1->getBody() === (string)$response2->getBody(), 'Idempotency responses should be identical');
+        $this->assertTrue($response2->getHeaderLine('X-Cache-Hit') === 'Idempotency', 'Second request should carry X-Cache-Hit header');
     }
 
     public function testCorsMiddlewareHeaders(): void
@@ -58,7 +57,7 @@ class IdempotencyAndCorsTest extends TestCase
 
         $response = $cors->process($request, $dummyHandler);
 
-        assert($response->getStatusCode() === 204, 'Preflight OPTIONS request should return 204');
-        assert(str_contains($response->getHeaderLine('Access-Control-Allow-Headers'), 'Idempotency-Key'), 'Cors headers should include Idempotency-Key');
+        $this->assertTrue($response->getStatusCode() === 204, 'Preflight OPTIONS request should return 204');
+        $this->assertTrue(str_contains($response->getHeaderLine('Access-Control-Allow-Headers'), 'Idempotency-Key'), 'Cors headers should include Idempotency-Key');
     }
 }

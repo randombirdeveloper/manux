@@ -1,0 +1,136 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Database\Connection;
+use App\Database\EntityManager;
+use App\Database\MigrationRunner;
+use App\Http\Controllers\Admin\AdminSocialController;
+use App\Http\Psr7Request;
+use App\Settings\SettingsSchemaManager;
+use PHPUnit\Framework\TestCase;
+
+final class AdminSocialControllerTest extends TestCase
+{
+    private Connection $connection;
+    private SettingsSchemaManager $settingsManager;
+    private AdminSocialController $controller;
+
+    public function setUp(): void
+    {
+        $this->connection = new Connection(['driver' => 'memory']);
+        $em = new EntityManager($this->connection);
+        $runner = new MigrationRunner($this->connection);
+        $runner->runUp();
+
+        $this->settingsManager = new SettingsSchemaManager($this->connection);
+        $this->controller = new AdminSocialController(null, null, $this->settingsManager);
+    }
+
+    public function testAdminSocialControllerIndexAndAdd(): void
+    {
+        $indexResp = $this->controller->index(new Psr7Request('GET', '/admin/social'));
+        $this->assertSame(200, $indexResp->getStatusCode());
+
+        $addResp = $this->controller->add(new Psr7Request('GET', '/admin/social/add'));
+        $this->assertSame(200, $addResp->getStatusCode());
+    }
+
+    public function testAdminSocialControllerStoreAndValidation(): void
+    {
+        $invalidReq = (new Psr7Request('POST', '/admin/social'))->withParsedBody([
+            'platform' => 'unsupported_platform',
+            'url' => 'https://example.com',
+        ]);
+        $invalidResp = $this->controller->store($invalidReq);
+        $this->assertSame(302, $invalidResp->getStatusCode());
+        $this->assertNotEmpty($_SESSION['flash_error'] ?? '');
+
+        $invalidUrlReq = (new Psr7Request('POST', '/admin/social'))->withParsedBody([
+            'platform' => 'instagram',
+            'url' => 'not-a-valid-url',
+        ]);
+        $invalidUrlResp = $this->controller->store($invalidUrlReq);
+        $this->assertSame(302, $invalidUrlResp->getStatusCode());
+
+        $validReq = (new Psr7Request('POST', '/admin/social'))->withParsedBody([
+            'platform' => 'instagram',
+            'url' => 'https://instagram.com/forum_official',
+            'sort_order' => 1,
+        ]);
+        $validResp = $this->controller->store($validReq);
+        $this->assertSame(302, $validResp->getStatusCode());
+
+        $links = $this->controller->getLinks();
+        $this->assertNotEmpty($links);
+        $first = $links[0];
+        $this->assertSame('instagram', $first['platform']);
+        $this->assertSame('Instagram', $first['label']);
+        $this->assertSame('fa-brands fa-instagram', $first['icon']);
+        $this->assertSame('https://instagram.com/forum_official', $first['url']);
+    }
+
+    public function testAdminSocialControllerEditAndUpdate(): void
+    {
+        $this->controller->saveLinks([
+            ['id' => 'soc_test1', 'platform' => 'discord', 'url' => 'https://discord.gg/forum', 'sort_order' => 1],
+        ]);
+
+        $editResp = $this->controller->edit(new Psr7Request('GET', '/admin/social/edit/soc_test1'), 'soc_test1');
+        $this->assertSame(200, $editResp->getStatusCode());
+
+        $updateReq = (new Psr7Request('POST', '/admin/social/update/soc_test1'))->withParsedBody([
+            'platform' => 'threads',
+            'url' => 'https://threads.net/@forum',
+            'sort_order' => 1,
+        ]);
+        $updateResp = $this->controller->update($updateReq, 'soc_test1');
+        $this->assertSame(302, $updateResp->getStatusCode());
+
+        $links = $this->controller->getLinks();
+        $this->assertSame('threads', $links[0]['platform']);
+        $this->assertSame('Threads', $links[0]['label']);
+        $this->assertSame('https://threads.net/@forum', $links[0]['url']);
+    }
+
+    public function testAdminSocialControllerDestroyAndReorder(): void
+    {
+        $this->controller->saveLinks([
+            ['id' => 'soc_item1', 'platform' => 'github', 'url' => 'https://github.com/test', 'sort_order' => 1],
+            ['id' => 'soc_item2', 'platform' => 'youtube', 'url' => 'https://youtube.com/test', 'sort_order' => 2],
+        ]);
+
+        $reorderReq = (new Psr7Request('POST', '/admin/social/reorder'))->withParsedBody([
+            'id' => 'soc_item2',
+            'direction' => 'up',
+        ]);
+        $reorderResp = $this->controller->reorder($reorderReq);
+        $this->assertSame(302, $reorderResp->getStatusCode());
+
+        $reordered = $this->controller->getLinks();
+        $this->assertSame('youtube', $reordered[0]['platform']);
+        $this->assertSame('github', $reordered[1]['platform']);
+
+        $delResp = $this->controller->destroy(new Psr7Request('POST', '/admin/social/delete/soc_item1'), 'soc_item1');
+        $this->assertSame(302, $delResp->getStatusCode());
+
+        $afterDel = $this->controller->getLinks();
+        $this->assertCount(1, $afterDel);
+        $this->assertSame('youtube', $afterDel[0]['platform']);
+    }
+
+    public function testSocialLinksGlobalHelper(): void
+    {
+        $this->controller->saveLinks([
+            ['id' => 'soc_help1', 'platform' => 'tiktok', 'url' => 'https://tiktok.com/@forum', 'sort_order' => 1],
+        ]);
+
+        $links = social_links();
+        $this->assertIsArray($links);
+        $this->assertNotEmpty($links);
+        $this->assertSame('tiktok', $links[0]['platform']);
+        $this->assertSame('fa-brands fa-tiktok', $links[0]['icon']);
+    }
+}

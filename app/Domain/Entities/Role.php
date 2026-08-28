@@ -3,12 +3,6 @@
 declare(strict_types=1);
 
 namespace App\Domain\Entities;
-
-use App\Database\Attributes\Column;
-use App\Database\Attributes\Entity;
-use App\Database\Attributes\PrimaryKey;
-
-#[Entity(table: 'roles')]
 class Role
 {
     public const ROLE_SUPER_ADMIN = 1;
@@ -18,29 +12,15 @@ class Role
     public const ROLE_MEMBER = 5;
     public const ROLE_BANNED = 6;
     public const ROLE_GUEST = 7;
-
-    #[PrimaryKey(strategy: 'auto')]
     public ?int $id = null;
-
-    #[Column(type: 'string')]
     public string $name = '';
-
-    #[Column(type: 'string')]
     public string $slug = '';
-
-    #[Column(type: 'string', nullable: true)]
+    public ?string $code = null;
     public ?string $description = null;
-
-    #[Column(type: 'boolean')]
     public bool $is_system = false;
-
-    #[Column(type: 'string', nullable: true)]
+    public bool $is_default = false;
     public ?string $badge = null;
-
-    #[Column(type: 'string')]
     public string $created_at = '';
-
-    #[Column(type: 'string')]
     public string $updated_at = '';
 
     public function __construct()

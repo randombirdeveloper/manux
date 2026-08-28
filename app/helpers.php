@@ -2,19 +2,13 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/Core/PsrInterfaces.php';
-
 use App\Core\Container;
 use App\I18n\Translator;
 
 if (!function_exists('app')) {
     function app(?string $abstract = null): mixed
     {
-        static $container = null;
-
-        if ($container === null) {
-            $container = Container::getInstance();
-        }
+        $container = Container::getInstance();
 
         if ($abstract === null) {
             return $container;
@@ -140,37 +134,18 @@ if (!function_exists('admin_url')) {
 if (!function_exists('route')) {
     function route(string $name, array $params = [], ?string $locale = null): string
     {
-        $tree = require __DIR__ . '/../routes/route_registry.php';
-        $flatRegistry = [];
-
-        if (isset($tree['public'])) {
-            foreach ($tree['public'] as $key => $def) {
-                $flatRegistry[$key] = $def;
-            }
-        }
-
-        if (isset($tree['admin'])) {
-            $adminPrefixHref = $tree['admin']['prefix_href'] ?? '';
-            $adminPrefixSlug = '/' . admin_prefix();
-            if (isset($tree['admin']['children'])) {
-                foreach ($tree['admin']['children'] as $key => $def) {
-                    $def['prefix_href'] = $adminPrefixHref;
-                    $def['prefix_slug'] = $adminPrefixSlug;
-                    $flatRegistry[$key] = $def;
-                }
-            }
-        }
-
-        // Fallback for direct top-level keys
-        foreach ($tree as $key => $def) {
-            if (!isset($flatRegistry[$key]) && is_array($def) && isset($def['slug'])) {
-                $flatRegistry[$key] = $def;
-            }
-        }
-
-        $routeDef = $flatRegistry[$name] ?? null;
+        $registry = require __DIR__ . '/../routes/route_registry.php';
+        $routeDef = $registry[$name] ?? null;
         if ($routeDef === null) {
-            return site_url($name);
+            throw new \InvalidArgumentException(__('errors.route_not_found', ['name' => $name]));
+        }
+
+        if (($routeDef['scope'] ?? 'web') === 'api') {
+            $pathTemplate = (string)$routeDef['path'];
+            foreach ($params as $key => $val) {
+                $pathTemplate = (string)preg_replace('/\{' . preg_quote((string)$key, '/') . '(?::[^}]+)?\}/', rawurlencode((string)$val), $pathTemplate);
+            }
+            return site_url($pathTemplate);
         }
 
         $prefixHref = $routeDef['prefix_href'] ?? '';
@@ -194,7 +169,7 @@ if (!function_exists('route')) {
         }
 
         foreach ($params as $key => $val) {
-            $pathTemplate = str_replace("{{$key}}", (string)$val, $pathTemplate);
+            $pathTemplate = (string)preg_replace('/\{' . preg_quote((string)$key, '/') . '(?::[^}]+)?\}/', rawurlencode((string)$val), $pathTemplate);
         }
 
         return site_url($pathTemplate);
@@ -202,17 +177,7 @@ if (!function_exists('route')) {
 }
 
 if (!function_exists('render_stat_card')) {
-    /**
-     * Reusable Helper Function for Admin Dashboard Stat Cards
-     *
-     * @param string $title Metric title label
-     * @param string|int $value Main metric value/number
-     * @param string $icon FontAwesome icon class
-     * @param string $trend Growth rate or status description (+/- pct or message)
-     * @param string $trendType 'up' | 'down' | 'warning' | 'neutral' | 'danger'
-     * @param string $valueColorClass CSS class for the main metric number
-     * @return string Rendered HTML card string
-     */
+    
     function render_stat_card(
         string $title,
         string|int $value,
@@ -264,3 +229,57 @@ if (!function_exists('renderStatCard')) {
     }
 }
 
+if (!function_exists('config')) {
+    function config(?string $key = null, mixed $default = null): mixed
+    {
+        if ($key === null) {
+            return \App\Core\Config::get('');
+        }
+        return \App\Core\Config::get($key, $default);
+    }
+}
+
+if (!function_exists('social_links')) {
+    function social_links(): array
+    {
+        static $settingsManager = null;
+        if ($settingsManager === null) {
+            $settingsManager = new \App\Settings\SettingsSchemaManager();
+        }
+        $raw = $settingsManager->getSetting('social_links_data', '');
+        $links = [];
+        if (is_string($raw) && trim($raw) !== '') {
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded)) {
+                $links = $decoded;
+            }
+        }
+        if (empty($links)) {
+            $githubUrl = (string)$settingsManager->getSetting('social_github', '');
+            $twitterUrl = (string)$settingsManager->getSetting('social_twitter', '');
+            $linkedinUrl = (string)$settingsManager->getSetting('social_linkedin', '');
+            if ($githubUrl !== '') { $links[] = ['id' => 'soc_github', 'platform' => 'github', 'url' => $githubUrl, 'sort_order' => 1]; }
+            if ($twitterUrl !== '') { $links[] = ['id' => 'soc_twitter', 'platform' => 'x', 'url' => $twitterUrl, 'sort_order' => 2]; }
+            if ($linkedinUrl !== '') { $links[] = ['id' => 'soc_linkedin', 'platform' => 'linkedin', 'url' => $linkedinUrl, 'sort_order' => 3]; }
+        }
+        usort($links, static fn(array $a, array $b): int => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
+        $result = [];
+        foreach ($links as $item) {
+            $platformKey = strtolower((string)($item['platform'] ?? 'website'));
+            $platformEnum = \App\Domain\Enums\SocialPlatform::tryFrom($platformKey) ?? \App\Domain\Enums\SocialPlatform::Website;
+            $url = trim((string)($item['url'] ?? ''));
+            if ($url !== '') {
+                $result[] = [
+                    'id' => (string)($item['id'] ?? ''),
+                    'platform' => $platformEnum->value,
+                    'label' => $platformEnum->label(),
+                    'icon' => $platformEnum->iconClass(),
+                    'color' => $platformEnum->color(),
+                    'url' => $url,
+                    'sort_order' => (int)($item['sort_order'] ?? 0),
+                ];
+            }
+        }
+        return $result;
+    }
+}

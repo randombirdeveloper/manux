@@ -53,7 +53,7 @@ class CoreHelpersAndPsr7Test extends TestCase
         $adminUrl = admin_url('settings');
         $this->assertStringContainsString('settings', $adminUrl);
 
-        $routeUrl = route('dashboard');
+        $routeUrl = route('admin.dashboard');
         $this->assertNotEmpty($routeUrl);
     }
 
@@ -72,7 +72,7 @@ class CoreHelpersAndPsr7Test extends TestCase
         $this->assertEquals('', $uri->getUserInfo());
         $this->assertEquals($urlStr, (string)$uri);
 
-        // Immutable mutators test return self
+        
         $this->assertSame($uri, $uri->withScheme('http'));
         $this->assertSame($uri, $uri->withHost('other.com'));
         $this->assertSame($uri, $uri->withPort(80));

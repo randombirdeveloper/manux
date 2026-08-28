@@ -40,7 +40,7 @@ class AdminThemeController
 
         if (empty($themes)) {
             $themes = [
-                ['id' => 'default_theme', 'name' => 'Default Dark / Light', 'author' => 'Forum Team', 'version' => '2.5.0', 'active' => true],
+                ['id' => 'default', 'name' => 'Default Theme', 'author' => 'Forum Team', 'version' => '1.0.0', 'active' => true],
             ];
         }
 
@@ -72,12 +72,22 @@ class AdminThemeController
                     : "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-500/15 text-slate-400 uppercase'>{$inactiveBadge}</span>";
             }, 'center')
             ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($customizeLabel, $activateLabel) {
-                return "<div class='flex justify-end gap-2'>
-                    <a href='" . route('admin.themes.customize') . "' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all no-underline'>{$customizeLabel}</a>
-                    " . (!$row['active'] ? "<button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition-all'>{$activateLabel}</button>" : "") . "
+                $themeId = urlencode($row['id']);
+                $editUrl = route('admin.themes.edit', ['id' => $themeId]);
+                $activateUrl = route('admin.themes.activate', ['id' => $themeId]);
+
+                $activateBtn = !$row['active']
+                    ? "<form action='{$activateUrl}' method='POST' class='inline'>
+                        <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition-all'>{$activateLabel}</button>
+                    </form>"
+                    : "";
+
+                return "<div class='flex items-center justify-end gap-2'>
+                    <a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all no-underline'>{$customizeLabel}</a>
+                    {$activateBtn}
                 </div>";
             }, 'right')
-            ->enableBulkActions(route('admin.themes'), [
+            ->enableBulkActions(route('admin.themes.bulk'), [
                 'activate' => ['label' => $this->translator->trans('admin.common.activate'), 'confirm' => false],
             ], 'id')
             ->enablePagination($perPage, $page);
@@ -93,5 +103,46 @@ class AdminThemeController
         ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function add(Psr7Request $request): Psr7Response
+    {
+        $html = $this->view->render('admin/themes/add', [
+            'pageTitle' => $this->translator->trans('admin.modules.themes.install_theme'),
+            'activeRoute' => 'themes',
+        ], 'layouts/admin');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function store(Psr7Request $request): Psr7Response
+    {
+        return new Psr7Response(302, ['Location' => route('admin.themes')]);
+    }
+
+    public function edit(Psr7Request $request, string $id = 'default'): Psr7Response
+    {
+        $html = $this->view->render('admin/themes/edit', [
+            'pageTitle' => $this->translator->trans('admin.modules.themes.customize_theme') . ': ' . htmlspecialchars(urldecode($id)),
+            'activeRoute' => 'themes',
+            'themeId' => urldecode($id),
+        ], 'layouts/admin');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function update(Psr7Request $request, string $id = 'default'): Psr7Response
+    {
+        return new Psr7Response(302, ['Location' => route('admin.themes')]);
+    }
+
+    public function activate(Psr7Request $request, string $id = 'default'): Psr7Response
+    {
+        return new Psr7Response(302, ['Location' => route('admin.themes')]);
+    }
+
+    public function bulkAction(Psr7Request $request): Psr7Response
+    {
+        return new Psr7Response(302, ['Location' => route('admin.themes')]);
     }
 }

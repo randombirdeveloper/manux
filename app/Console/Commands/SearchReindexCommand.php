@@ -35,11 +35,14 @@ class SearchReindexCommand implements CommandInterface
         $count = 0;
         $this->em->chunk(Thread::class, 100, function (array $threads) use (&$count) {
             foreach ($threads as $thread) {
-                $id = method_exists($thread, 'getId') ? $thread->getId() : ($thread->id ?? 0);
-                $title = method_exists($thread, 'getTitle') ? $thread->getTitle() : ($thread->title ?? '');
-                $content = method_exists($thread, 'getContent') ? $thread->getContent() : ($thread->content ?? $title);
-                $userId = method_exists($thread, 'getUserId') ? $thread->getUserId() : ($thread->user_id ?? 0);
-                $categoryId = method_exists($thread, 'getCategoryId') ? $thread->getCategoryId() : ($thread->category_id ?? 0);
+                if (!$thread instanceof Thread) {
+                    continue;
+                }
+                $id = $thread->id ?? 0;
+                $title = (string)$thread->title;
+                $content = !empty($thread->content) ? (string)$thread->content : $title;
+                $userId = (int)($thread->user_id ?? 0);
+                $categoryId = (int)($thread->category_id ?? 0);
 
                 $this->search->index('threads', [
                     'id' => $id,

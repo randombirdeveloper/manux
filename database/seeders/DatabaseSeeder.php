@@ -6,194 +6,266 @@ namespace Database\Seeders;
 
 use App\Database\EntityManager;
 use App\Database\Seeder;
+use App\Domain\Entities\Badge;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\Permission;
-use App\Domain\Entities\Post;
 use App\Domain\Entities\Role;
 use App\Domain\Entities\RolePermission;
-use App\Domain\Entities\Thread;
+use App\Domain\Entities\Tag;
 use App\Domain\Entities\User;
+use App\Exceptions\SeedConfigurationException;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(EntityManager $em): void
     {
-        // 1. Seed Roles
-        $roleAdmin = new Role();
-        $roleAdmin->name = 'Administrator';
-        $roleAdmin->slug = 'admin';
-        $roleAdmin->description = 'Full system control and moderation power';
-        $em->persist($roleAdmin);
+        $roles = $this->seedRoles($em);
+        $permissions = $this->seedPermissions($em);
+        $this->seedRolePermissions($em, $roles, $permissions);
+        $this->seedAdminUser($em, $roles);
+        $this->seedDefaultCategories($em);
+        $this->seedDefaultTagsAndBadges($em);
+    }
 
-        $roleMember = new Role();
-        $roleMember->name = 'Member';
-        $roleMember->slug = 'member';
-        $roleMember->description = 'Standard forum member';
-        $em->persist($roleMember);
-
-        $roleMod = new Role();
-        $roleMod->name = 'Moderator';
-        $roleMod->slug = 'moderator';
-        $roleMod->description = 'Content moderation and category management';
-        $em->persist($roleMod);
-
-        $em->flush();
-
-        // 2. Seed Permissions
-        $permissions = [
-            // Threads
-            ['name' => 'View Threads', 'slug' => 'thread.view'],
-            ['name' => 'Create Thread', 'slug' => 'thread.create'],
-            ['name' => 'Edit Own Thread', 'slug' => 'thread.edit'],
-            ['name' => 'Edit Any Thread', 'slug' => 'thread.edit_any'],
-            ['name' => 'Delete Own Thread', 'slug' => 'thread.delete'],
-            ['name' => 'Delete Any Thread', 'slug' => 'thread.delete_any'],
-            ['name' => 'Lock Thread', 'slug' => 'thread.lock'],
-            ['name' => 'Pin Sticky Thread', 'slug' => 'thread.pin'],
-
-            // Posts
-            ['name' => 'View Posts', 'slug' => 'post.view'],
-            ['name' => 'Create Post', 'slug' => 'post.create'],
-            ['name' => 'Edit Own Post', 'slug' => 'post.edit'],
-            ['name' => 'Edit Any Post', 'slug' => 'post.edit_any'],
-            ['name' => 'Delete Own Post', 'slug' => 'post.delete'],
-            ['name' => 'Delete Any Post', 'slug' => 'post.delete_any'],
-
-            // Categories
-            ['name' => 'View Categories', 'slug' => 'category.view'],
-            ['name' => 'Create Category', 'slug' => 'category.create'],
-            ['name' => 'Edit Category', 'slug' => 'category.edit'],
-            ['name' => 'Delete Category', 'slug' => 'category.delete'],
-
-            // Members
-            ['name' => 'View Members', 'slug' => 'member.view'],
-            ['name' => 'Create Member', 'slug' => 'member.create'],
-            ['name' => 'Edit Member', 'slug' => 'member.edit'],
-            ['name' => 'Delete/Ban Member', 'slug' => 'member.delete'],
-            ['name' => 'Change Member Role', 'slug' => 'member.edit_role'],
-
-            // Roles
-            ['name' => 'View Roles', 'slug' => 'role.view'],
-            ['name' => 'Create Role', 'slug' => 'role.create'],
-            ['name' => 'Edit Role', 'slug' => 'role.edit'],
-            ['name' => 'Delete Role', 'slug' => 'role.delete'],
-
-            // Themes & Plugins
-            ['name' => 'View Themes', 'slug' => 'theme.view'],
-            ['name' => 'Customize Theme', 'slug' => 'theme.customize'],
-            ['name' => 'Install Theme', 'slug' => 'theme.install'],
-            ['name' => 'View Plugins', 'slug' => 'plugin.view'],
-            ['name' => 'Manage Plugins', 'slug' => 'plugin.manage'],
-
-            // Languages
-            ['name' => 'View Languages', 'slug' => 'language.view'],
-            ['name' => 'Edit Languages', 'slug' => 'language.edit'],
-
-            // PM & Moderation
-            ['name' => 'Send Private Message', 'slug' => 'pm.send'],
-            ['name' => 'Audit Private Messages', 'slug' => 'pm.view_all'],
-            ['name' => 'View Moderation Queue', 'slug' => 'moderation.view'],
-            ['name' => 'Resolve Moderation Reports', 'slug' => 'moderation.act'],
-
-            // Settings & System
-            ['name' => 'View System Settings', 'slug' => 'settings.view'],
-            ['name' => 'Edit System Settings', 'slug' => 'settings.edit'],
-            ['name' => 'View Audit Logs', 'slug' => 'system.logs'],
-            ['name' => 'Manage System Backups', 'slug' => 'system.backups'],
-            ['name' => 'Admin Panel Access', 'slug' => 'admin.access'],
+    private function seedRoles(EntityManager $em): array
+    {
+        $roleDefs = [
+            'super_admin' => [
+                'name' => 'seed.roles.super_admin.name',
+                'slug' => 'super_admin',
+                'code' => 'super_admin',
+                'description' => 'seed.roles.super_admin.description',
+                'is_system' => true,
+                'is_default' => false,
+            ],
+            'administrator' => [
+                'name' => 'seed.roles.administrator.name',
+                'slug' => 'admin',
+                'code' => 'administrator',
+                'description' => 'seed.roles.administrator.description',
+                'is_system' => true,
+                'is_default' => false,
+            ],
+            'moderator' => [
+                'name' => 'seed.roles.moderator.name',
+                'slug' => 'moderator',
+                'code' => 'moderator',
+                'description' => 'seed.roles.moderator.description',
+                'is_system' => true,
+                'is_default' => false,
+            ],
+            'member' => [
+                'name' => 'seed.roles.member.name',
+                'slug' => 'member',
+                'code' => 'member',
+                'description' => 'seed.roles.member.description',
+                'is_system' => false,
+                'is_default' => true,
+            ],
+            'banned' => [
+                'name' => 'seed.roles.banned.name',
+                'slug' => 'banned',
+                'code' => 'banned',
+                'description' => 'seed.roles.banned.description',
+                'is_system' => true,
+                'is_default' => false,
+            ],
+            'guest' => [
+                'name' => 'seed.roles.guest.name',
+                'slug' => 'guest',
+                'code' => 'guest',
+                'description' => 'seed.roles.guest.description',
+                'is_system' => true,
+                'is_default' => false,
+            ],
         ];
 
-        $permEntities = [];
-        foreach ($permissions as $p) {
-            $perm = new Permission();
-            $perm->name = $p['name'];
-            $perm->slug = $p['slug'];
-            $em->persist($perm);
-            $permEntities[$p['slug']] = $perm;
+        $roleEntities = [];
+        foreach ($roleDefs as $code => $def) {
+            
+            $role = $em->findOneBy(Role::class, ['code' => $code])
+                ?? $em->findOneBy(Role::class, ['slug' => $def['slug']]);
+
+            if ($role === null) {
+                $role = new Role();
+                $role->name = $def['name'];
+                $role->slug = $def['slug'];
+                $role->code = $def['code'];
+                $role->description = $def['description'];
+                $role->is_system = $def['is_system'];
+                $role->is_default = $def['is_default'];
+                $em->persist($role);
+            } else {
+                $role->name = $def['name'];
+                $role->description = $def['description'];
+                $role->code = $def['code'];
+                $role->is_system = $def['is_system'];
+                $role->is_default = $def['is_default'];
+                $em->persist($role);
+            }
+
+            $roleEntities[$code] = $role;
         }
 
         $em->flush();
+        return $roleEntities;
+    }
 
-        // 3. Associate Permissions with Roles in role_permissions table
-        foreach ($permEntities as $slug => $perm) {
-            // Admin gets all permissions
-            $rpAdmin = new RolePermission();
-            $rpAdmin->role_id = $roleAdmin->id;
-            $rpAdmin->permission_id = $perm->id;
-            $em->persist($rpAdmin);
+    private function seedPermissions(EntityManager $em): array
+    {
+        $permissionSlugs = [
+            'thread.view', 'thread.create', 'thread.edit', 'thread.edit_any', 'thread.delete',
+            'thread.delete_any', 'thread.lock', 'thread.pin', 'post.view', 'post.create',
+            'post.edit', 'post.edit_any', 'post.delete', 'post.delete_any', 'category.view',
+            'category.create', 'category.edit', 'category.delete', 'member.view', 'member.create',
+            'member.edit', 'member.delete', 'member.edit_role', 'role.view', 'role.create',
+            'role.edit', 'role.delete', 'theme.view', 'theme.customize', 'theme.install',
+            'plugin.view', 'plugin.manage', 'language.view', 'language.edit', 'pm.send',
+            'pm.view_all', 'moderation.view', 'moderation.act', 'settings.view', 'settings.edit',
+            'system.logs', 'system.backups', 'system.admin_access', 'admin.builder', 'admin.themes',
+            'admin.plugins', 'admin.languages', 'admin.categories', 'admin.topics', 'admin.members',
+            'admin.roles', 'admin.contact', 'admin.social', 'admin.private_messages', 'admin.settings',
+        ];
 
-            // Member permissions
-            if (in_array($slug, ['thread.view', 'thread.create', 'thread.edit', 'thread.delete', 'post.view', 'post.create', 'post.edit', 'post.delete', 'category.view', 'member.view', 'pm.send'], true)) {
-                $rpMember = new RolePermission();
-                $rpMember->role_id = $roleMember->id;
-                $rpMember->permission_id = $perm->id;
-                $em->persist($rpMember);
+        $entities = [];
+        foreach ($permissionSlugs as $slug) {
+            $perm = $em->findOneBy(Permission::class, ['slug' => $slug]);
+            if ($perm === null) {
+                $perm = new Permission();
+                $perm->name = 'seed.permissions.' . str_replace('.', '_', $slug);
+                $perm->slug = $slug;
+                $em->persist($perm);
+            } else {
+                $perm->name = 'seed.permissions.' . str_replace('.', '_', $slug);
+                $em->persist($perm);
+            }
+            $entities[$slug] = $perm;
+        }
+
+        $em->flush();
+        return $entities;
+    }
+
+    private function seedRolePermissions(EntityManager $em, array $roles, array $permissions): void
+    {
+        $memberSlugs = ['thread.view', 'thread.create', 'thread.edit', 'thread.delete', 'post.view', 'post.create', 'post.edit', 'post.delete', 'category.view', 'member.view', 'pm.send'];
+        $moderatorSlugs = array_merge($memberSlugs, ['thread.edit_any', 'thread.delete_any', 'thread.lock', 'thread.pin', 'post.edit_any', 'post.delete_any', 'moderation.view', 'moderation.act']);
+
+        foreach ($roles as $code => $role) {
+            if ($role->id === null) {
+                continue;
             }
 
-            // Moderator permissions
-            if (in_array($slug, ['thread.view', 'thread.create', 'thread.edit', 'thread.edit_any', 'thread.delete', 'thread.delete_any', 'thread.lock', 'thread.pin', 'post.view', 'post.create', 'post.edit', 'post.edit_any', 'post.delete', 'post.delete_any', 'category.view', 'member.view', 'moderation.view', 'moderation.act', 'pm.send'], true)) {
-                $rpMod = new RolePermission();
-                $rpMod->role_id = $roleMod->id;
-                $rpMod->permission_id = $perm->id;
-                $em->persist($rpMod);
+            foreach ($permissions as $slug => $perm) {
+                if ($perm->id === null) {
+                    continue;
+                }
+
+                $shouldHave = false;
+                if ($code === 'super_admin' || $code === 'administrator') {
+                    $shouldHave = true;
+                } elseif ($code === 'moderator' && in_array($slug, $moderatorSlugs, true)) {
+                    $shouldHave = true;
+                } elseif ($code === 'member' && in_array($slug, $memberSlugs, true)) {
+                    $shouldHave = true;
+                }
+
+                if ($shouldHave) {
+                    $existing = $em->findOneBy(RolePermission::class, [
+                        'role_id' => $role->id,
+                        'permission_id' => $perm->id,
+                    ]);
+
+                    if ($existing === null) {
+                        $rp = new RolePermission();
+                        $rp->role_id = $role->id;
+                        $rp->permission_id = $perm->id;
+                        $em->persist($rp);
+                    }
+                }
             }
         }
 
         $em->flush();
+    }
 
-        // 4. Seed Admin User
-        $admin = new User();
-        $admin->username = 'admin';
-        $admin->email = 'admin@forum.local';
-        $admin->password_hash = password_hash('password123', PASSWORD_ARGON2ID);
-        $admin->role_id = $roleAdmin->id;
-        $em->persist($admin);
+    private function seedAdminUser(EntityManager $em, array $roles): void
+    {
+        $adminUsername = (string)($_ENV['ADMIN_INITIAL_USERNAME'] ?? 'admin');
+        $adminEmail = (string)($_ENV['ADMIN_INITIAL_EMAIL'] ?? 'admin@forum.local');
+        $admin = $em->findOneBy(User::class, ['username' => $adminUsername])
+            ?? $em->findOneBy(User::class, ['email' => $adminEmail]);
 
-        // 5. Seed Sample Categories
-        $cat1 = new Category();
-        $cat1->name = 'General Discussion';
-        $cat1->slug = 'general-discussion';
-        $cat1->description = 'Talk about anything related to software engineering and technology.';
-        $em->persist($cat1);
+        $adminRole = $roles['super_admin'] ?? ($roles['administrator'] ?? null);
+        if ($adminRole === null || $adminRole->id === null) {
+            throw new SeedConfigurationException('seed.errors.admin_role_missing');
+        }
 
-        $cat2 = new Category();
-        $cat2->name = 'PHP Architecture';
-        $cat2->slug = 'php-architecture';
-        $cat2->description = 'DDD, CQRS, and enterprise design patterns in PHP.';
-        $em->persist($cat2);
+        $roleId = (int)$adminRole->id;
 
-        $em->flush();
+        if ($admin === null) {
+            $initialPassword = (string)($_ENV['ADMIN_INITIAL_PASSWORD'] ?? getenv('ADMIN_INITIAL_PASSWORD') ?: '');
+            if (trim($initialPassword) === '') {
+                throw new SeedConfigurationException('seed.errors.admin_password_required');
+            }
+            $admin = new User();
+            $admin->username = $adminUsername;
+            $admin->email = $adminEmail;
+            $admin->password_hash = password_hash($initialPassword, PASSWORD_ARGON2ID);
+            $admin->role_id = $roleId;
+            $admin->reputation = 100;
+            $em->persist($admin);
+            $em->flush();
+        } elseif (($admin->role_id ?? 0) !== $roleId) {
+            $admin->role_id = $roleId;
+            $em->persist($admin);
+            $em->flush();
+        }
+    }
 
-        // 6. Seed Sample Thread
-        $thread = new Thread();
-        $thread->category_id = $cat2->id;
-        $thread->user_id = $admin->id;
-        $thread->title = 'Manux Architecture with DDD in PHP 8.3+';
-        $thread->slug = 'manux-architecture-with-ddd-in-php-83';
-        $thread->views = 42;
-        $em->persist($thread);
+    private function seedDefaultCategories(EntityManager $em): void
+    {
+        $existing = $em->findOneBy(Category::class, ['slug' => 'general-discussion']);
+        if ($existing === null) {
+            $cat = new Category();
+            $cat->name = 'seed.categories.general.name';
+            $cat->slug = 'general-discussion';
+            $cat->description = 'seed.categories.general.description';
+            $em->persist($cat);
+            $em->flush();
+        } else {
+            $existing->name = 'seed.categories.general.name';
+            $existing->description = 'seed.categories.general.description';
+            $em->persist($existing);
+            $em->flush();
+        }
+    }
 
-        $em->flush();
+    private function seedDefaultTagsAndBadges(EntityManager $em): void
+    {
+        $existingTag = $em->findOneBy(Tag::class, ['slug' => 'general']);
+        if ($existingTag === null) {
+            $tag = new Tag();
+            $tag->name = 'seed.tags.general.name';
+            $tag->slug = 'general';
+            $tag->color = '#3b82f6';
+            $em->persist($tag);
+        } else {
+            $existingTag->name = 'seed.tags.general.name';
+            $em->persist($existingTag);
+        }
 
-        // 7. Seed Sample Post
-        $post = new Post();
-        $post->thread_id = $thread->id;
-        $post->user_id = $admin->id;
-        $post->content = 'Welcome to Manux! This post demonstrates domain entities and ORM persistence.';
-        $em->persist($post);
-
-        // 8. Seed Tags & Badges
-        $tag = new \App\Domain\Entities\Tag();
-        $tag->name = 'DDD';
-        $tag->slug = 'ddd';
-        $tag->color = '#3b82f6';
-        $em->persist($tag);
-
-        $badge = new \App\Domain\Entities\Badge();
-        $badge->name = 'Pioneer';
-        $badge->description = 'Awarded to early platform contributors';
-        $badge->min_reputation = 100;
-        $em->persist($badge);
+        $existingBadge = $em->findOneBy(Badge::class, ['name' => 'seed.badges.pioneer.name']);
+        if ($existingBadge === null) {
+            $badge = new Badge();
+            $badge->name = 'seed.badges.pioneer.name';
+            $badge->description = 'seed.badges.pioneer.description';
+            $badge->min_reputation = 100;
+            $em->persist($badge);
+        } else {
+            $existingBadge->description = 'seed.badges.pioneer.description';
+            $em->persist($existingBadge);
+        }
 
         $em->flush();
     }

@@ -28,8 +28,9 @@ class ThemeCustomizerApiController extends ApiController
     public function getCustomizations(Psr7Request $request): Psr7Response
     {
         $theme = $request->getAttribute('theme') ?? $this->manager->getActiveTheme();
-        $data = $this->customizer->getCustomizations($theme);
-        $css = $this->customizer->generateCustomCss($theme);
+        $tenant = $this->tenantId($request);
+        $data = $this->customizer->getCustomizations($theme, $tenant);
+        $css = $this->customizer->generateCustomCss($theme, $tenant);
 
         return $this->jsonResponse([
             'theme' => $theme,
@@ -44,8 +45,9 @@ class ThemeCustomizerApiController extends ApiController
         $theme = $data['theme'] ?? $this->manager->getActiveTheme();
         $custom = $data['customizations'] ?? [];
 
-        $this->customizer->saveBatch($theme, $custom);
-        $css = $this->customizer->generateCustomCss($theme);
+        $tenant = $this->tenantId($request);
+        $this->customizer->saveBatch($theme, $custom, $tenant);
+        $css = $this->customizer->generateCustomCss($theme, $tenant);
 
         return $this->jsonResponse([
             'theme' => $theme,
@@ -59,8 +61,12 @@ class ThemeCustomizerApiController extends ApiController
         $data = json_decode((string)$request->getBody(), true) ?? [];
         $theme = $data['theme'] ?? $this->manager->getActiveTheme();
 
-        $this->customizer->resetCustomizations($theme);
+        $this->customizer->resetCustomizations($theme, $this->tenantId($request));
         return $this->jsonResponse(['theme' => $theme, 'status' => 'reset']);
     }
-}
 
+    private function tenantId(Psr7Request $request): string
+    {
+        return (string)$request->getAttribute('tenant_id', 'default');
+    }
+}

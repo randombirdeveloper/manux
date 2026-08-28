@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Application\Contracts\EntityStoreInterface;
 use App\Core\ServiceProvider;
 use App\Database\Connection;
 use App\Database\EntityManager;
@@ -24,6 +25,10 @@ class DatabaseServiceProvider extends ServiceProvider
             $connection = $this->container->get(Connection::class);
             return new EntityManager($connection);
         });
+
+        $this->container->singleton(EntityStoreInterface::class, function () {
+            return $this->container->get(EntityManager::class);
+        });
     }
 
     public function boot(): void
@@ -31,4 +36,3 @@ class DatabaseServiceProvider extends ServiceProvider
 
     }
 }
-

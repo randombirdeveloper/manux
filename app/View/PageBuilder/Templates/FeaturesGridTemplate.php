@@ -19,36 +19,40 @@ class FeaturesGridTemplate
     public function getLayout(): array
     {
         return [
-            'id' => 'sec-features-preset',
-            'settings' => ['background' => 'transparent', 'full_width' => false],
-            'rows' => [
+            'sections' => [
                 [
-                    'id' => 'row-features-preset',
-                    'columns' => [
+                    'id' => 'sec-features-preset',
+                    'settings' => ['background' => 'transparent', 'full_width' => false],
+                    'rows' => [
                         [
-                            'id' => 'col-feat-1',
-                            'widgets' => [
+                            'id' => 'row-features-preset',
+                            'columns' => [
                                 [
-                                    'id' => 'w-card-1',
-                                    'component' => 'card',
-                                    'props' => [
-                                        'title' => __('components.card.title'),
-                                        'content' => __('components.card.content'),
-                                        'variant' => 'glass',
+                                    'id' => 'col-feat-1',
+                                    'widgets' => [
+                                        [
+                                            'id' => 'w-card-1',
+                                            'component' => 'card',
+                                            'props' => [
+                                                'title' => __('components.card.title'),
+                                                'content' => __('components.card.content'),
+                                                'variant' => 'glass',
+                                            ],
+                                        ],
                                     ],
                                 ],
-                            ],
-                        ],
-                        [
-                            'id' => 'col-feat-2',
-                            'widgets' => [
                                 [
-                                    'id' => 'w-card-2',
-                                    'component' => 'card',
-                                    'props' => [
-                                        'title' => __('components.card.title'),
-                                        'content' => __('components.card.content'),
-                                        'variant' => 'glass',
+                                    'id' => 'col-feat-2',
+                                    'widgets' => [
+                                        [
+                                            'id' => 'w-card-2',
+                                            'component' => 'card',
+                                            'props' => [
+                                                'title' => __('components.card.title'),
+                                                'content' => __('components.card.content'),
+                                                'variant' => 'glass',
+                                            ],
+                                        ],
                                     ],
                                 ],
                             ],
@@ -59,4 +63,3 @@ class FeaturesGridTemplate
         ];
     }
 }
-

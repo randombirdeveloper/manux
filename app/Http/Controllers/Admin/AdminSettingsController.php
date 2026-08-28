@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Role;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
@@ -17,37 +17,24 @@ class AdminSettingsController
     private TemplateEngine $view;
     private Translator $translator;
     private SettingsSchemaManager $settingsSchemaManager;
-    private EntityManager $em;
+    private EntityStoreInterface $em;
 
-    public function __construct(?TemplateEngine $view = null, ?Translator $translator = null, ?SettingsSchemaManager $settingsSchemaManager = null, ?EntityManager $em = null)
+    public function __construct(?TemplateEngine $view = null, ?Translator $translator = null, ?SettingsSchemaManager $settingsSchemaManager = null, ?EntityStoreInterface $em = null)
     {
         $this->view = $view ?? new TemplateEngine();
         $this->translator = $translator ?? new Translator();
         $this->settingsSchemaManager = $settingsSchemaManager ?? new SettingsSchemaManager();
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
     }
 
     private function getRolesOptions(): array
     {
         $options = [];
-        try {
-            $roles = $this->em->findAll(Role::class, [], ['id' => 'ASC']);
-            foreach ($roles as $role) {
-                $transKey = 'admin.modules.roles.' . $role->slug;
-                $name = $this->translator->has($transKey) ? $this->translator->trans($transKey) : $role->name;
-                $options[$role->id] = $name;
-            }
-        } catch (\Throwable) {
-        }
-
-        if (empty($options)) {
-            $options = [
-                1 => $this->translator->trans('admin.modules.roles.super_admin'),
-                2 => $this->translator->trans('admin.modules.roles.admin'),
-                3 => $this->translator->trans('admin.modules.roles.moderator'),
-                5 => $this->translator->trans('admin.modules.roles.member'),
-                7 => $this->translator->trans('admin.modules.roles.guest'),
-            ];
+        $roles = $this->em->findAll(Role::class, [], ['id' => 'ASC']);
+        foreach ($roles as $role) {
+            $transKey = 'admin.modules.roles.' . $role->slug;
+            $name = $this->translator->has($transKey) ? $this->translator->trans($transKey) : $role->name;
+            $options[$role->id] = $name;
         }
 
         return $options;
@@ -70,9 +57,9 @@ class AdminSettingsController
 
     public function store(Psr7Request $request): Psr7Response
     {
-        $body = $request->getParsedBody() ?? [];
-        $settingsData = $body['settings'] ?? $body;
-        $userId = $request->getAttribute('user_id') ?? $body['user_id'] ?? 1;
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $settingsData = (isset($body['settings']) && is_array($body['settings'])) ? $body['settings'] : $body;
+        $userId = (int)($request->getAttribute('user_id') ?? $body['user_id'] ?? 1);
 
         if (!\App\Security\SuperAdminGuard::isSuperAdmin($userId)) {
             $schema = $this->settingsSchemaManager->getSchema();
@@ -88,19 +75,22 @@ class AdminSettingsController
 
         $this->settingsSchemaManager->saveSettings($settingsData);
 
-        if (isset($settingsData['default_member_role_id'])) {
-            $defRoleId = (int)$settingsData['default_member_role_id'];
-            try {
-                $roles = $this->em->findAll(Role::class);
-                foreach ($roles as $role) {
-                    $isMatch = ($role->id === $defRoleId);
-                    if ($role->is_default !== $isMatch) {
-                        $role->is_default = $isMatch;
-                        $this->em->persist($role);
-                    }
+        $defMemberRoleId = isset($settingsData['default_member_role_id']) ? (int)$settingsData['default_member_role_id'] : null;
+        $defGuestRoleId = isset($settingsData['default_guest_role_id']) ? (int)$settingsData['default_guest_role_id'] : null;
+        $defBannedRoleId = isset($settingsData['default_banned_role_id']) ? (int)$settingsData['default_banned_role_id'] : null;
+
+        $defaultRoleIds = array_filter([$defMemberRoleId, $defGuestRoleId, $defBannedRoleId]);
+
+        if (!empty($defaultRoleIds)) {
+            $roles = $this->em->findAll(Role::class);
+            foreach ($roles as $role) {
+                $isMatch = in_array((int)$role->id, $defaultRoleIds, true);
+                if ((bool)$role->is_default !== $isMatch) {
+                    $role->is_default = $isMatch;
+                    $this->em->persist($role);
                 }
-            } catch (\Throwable) {
             }
+            $this->em->flush();
         }
 
         $schema = $this->settingsSchemaManager->getSchema();

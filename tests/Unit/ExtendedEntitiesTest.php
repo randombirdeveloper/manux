@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Domain\Entities\Badge;
 use App\Domain\Entities\Conversation;
@@ -23,9 +22,9 @@ final class ExtendedEntitiesTest extends TestCase
         $tag->slug = 'ddd-architecture';
         $tag->color = '#10b981';
 
-        assert($tag->name === 'DDD Architecture');
-        assert($tag->color === '#10b981');
-        assert(!empty($tag->created_at));
+        $this->assertTrue($tag->name === 'DDD Architecture');
+        $this->assertTrue($tag->color === '#10b981');
+        $this->assertTrue(!empty($tag->created_at));
     }
 
     public function testBadgeAndPollEntities(): void
@@ -33,7 +32,7 @@ final class ExtendedEntitiesTest extends TestCase
         $badge = new Badge();
         $badge->name = 'Top Contributor';
         $badge->min_reputation = 500;
-        assert($badge->min_reputation === 500);
+        $this->assertTrue($badge->min_reputation === 500);
 
         $poll = new Poll();
         $poll->thread_id = 42;
@@ -43,10 +42,10 @@ final class ExtendedEntitiesTest extends TestCase
         $option = new PollOption();
         $option->poll_id = 1;
         $option->option_text = 'PHP 8.3';
-        $option->vote_count = 120;
+        $option->votes_count = 120;
 
-        assert($poll->thread_id === 42);
-        assert($option->vote_count === 120);
+        $this->assertTrue($poll->thread_id === 42);
+        $this->assertTrue($option->votes_count === 120);
     }
 
     public function testPostRevisionAndConversationEntities(): void
@@ -55,7 +54,7 @@ final class ExtendedEntitiesTest extends TestCase
         $rev->post_id = 10;
         $rev->old_content = 'Old content';
         $rev->new_content = 'New content';
-        assert($rev->old_content === 'Old content');
+        $this->assertTrue($rev->old_content === 'Old content');
 
         $conv = new Conversation();
         $conv->title = 'Project Setup Discussion';
@@ -67,7 +66,7 @@ final class ExtendedEntitiesTest extends TestCase
         $msg->message = 'Looks great!';
         $msg->is_read = true;
 
-        assert($conv->title === 'Project Setup Discussion');
-        assert($msg->is_read === true);
+        $this->assertTrue($conv->title === 'Project Setup Discussion');
+        $this->assertTrue($msg->is_read === true);
     }
 }

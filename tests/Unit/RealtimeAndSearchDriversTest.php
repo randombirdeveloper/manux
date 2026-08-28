@@ -4,21 +4,26 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Realtime\MercureDriver;
 use App\Search\MeilisearchDriver;
+use App\Application\Data\HttpResponse;
+use Tests\Fixtures\HttpClientFake;
 
 final class RealtimeAndSearchDriversTest extends TestCase
 {
     public function testMercureDriverConfigurationAndPublish(): void
     {
-        $driver = new MercureDriver('http://mercure.test:80/.well-known/mercure', 'jwt_secret_token');
-        
-        // MercureDriver publish will attempt cURL call to unreachable host or non-existent endpoint and return false gracefully
+        $client = new HttpClientFake(new HttpResponse(503, ''));
+        $driver = new MercureDriver([
+            'enabled' => true,
+            'url' => 'https://mercure.example.test/.well-known/mercure',
+            'secret' => 'test-secret-key-value-with-32-bytes',
+        ], $client);
         $result = $driver->publish('https://forum.local/topics/thread-1', ['message' => 'New reply posted']);
-        assert(is_bool($result), 'Mercure publish should return boolean');
-        assert($result === false, 'Publish to offline hub should return false');
+        $this->assertTrue(is_bool($result), 'Mercure publish should return boolean');
+        $this->assertTrue($result === false, 'Publish to offline hub should return false');
+        $this->assertStringContainsString('Authorization: Bearer', implode(' ', $client->requests[0]['headers']));
     }
 
     public function testMeilisearchDriverConfigurationAndMethods(): void
@@ -28,15 +33,15 @@ final class RealtimeAndSearchDriversTest extends TestCase
             'key' => 'customKey123',
         ]);
 
-        assert($driver->getHost() === 'http://meilisearch.test:7700', 'Host should trim trailing slash');
-        assert($driver->getKey() === 'customKey123', 'Key should match configuration');
+        $this->assertTrue($driver->getHost() === 'http://meilisearch.test:7700', 'Host should trim trailing slash');
+        $this->assertTrue($driver->getKey() === 'customKey123', 'Key should match configuration');
 
         $indexResult = $driver->index('threads', '1', ['title' => 'Test']);
-        assert(is_bool($indexResult), 'Index method should return boolean');
-        assert($indexResult === false, 'Indexing against offline meilisearch host should return false');
+        $this->assertTrue(is_bool($indexResult), 'Index method should return boolean');
+        $this->assertTrue($indexResult === false, 'Indexing against offline meilisearch host should return false');
 
         $searchResults = $driver->search('threads', 'test query');
-        assert(is_array($searchResults), 'Search method should return array');
-        assert(empty($searchResults), 'Search against offline host should return empty array');
+        $this->assertTrue(is_array($searchResults), 'Search method should return array');
+        $this->assertTrue(empty($searchResults), 'Search against offline host should return empty array');
     }
 }

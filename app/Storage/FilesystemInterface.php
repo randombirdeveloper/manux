@@ -11,5 +11,6 @@ interface FilesystemInterface
     public function delete(string $path): bool;
     public function exists(string $path): bool;
     public function url(string $path): string;
+    public function temporaryUrl(string $path, int $expiresInSeconds = 3600): string;
 }
 

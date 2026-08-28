@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Outbox;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\OutboxMessage;
 
 class OutboxDispatcher
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
 
-    public function __construct(?EntityManager $em = null)
+    public function __construct(?EntityStoreInterface $em = null)
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
     }
 
     public function dispatch(object $event): OutboxMessage
     {
         $message = new OutboxMessage();
         $message->event_name = get_class($event);
-        $message->payload = json_encode($event, JSON_UNESCAPED_UNICODE);
+        $message->payload = (string)json_encode($event, JSON_UNESCAPED_UNICODE);
         $message->status = 'pending';
 
         $this->em->persist($message);

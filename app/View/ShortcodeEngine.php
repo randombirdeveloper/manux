@@ -21,7 +21,7 @@ class ShortcodeEngine
             return $content;
         }
 
-        return preg_replace_callback('/\[\[([a-zA-Z0-9_:.-]+)(?:\s+([^\]]+))?\]\]/', function ($matches) {
+        return (string)preg_replace_callback('/\[\[([a-zA-Z0-9_:.-]+)(?:\s+([^\]]+))?\]\]/', function ($matches) {
             $name = $matches[1];
             $attrStr = $matches[2] ?? '';
 

@@ -37,25 +37,25 @@ class DemoModeMiddleware implements MiddlewareInterface
             if (in_array($method, ['POST', 'PUT', 'DELETE', 'PATCH'], true)) {
                 $uri = $request->getUri()->getPath();
 
-                // Allow login endpoint so users can test logging in
+                
                 if (!str_contains($uri, '/login') && !str_contains($uri, '/auth/login')) {
                     $accept = $request->getHeaderLine('Accept');
 
                     if (str_contains($accept, 'application/json')) {
                         $response = new Psr7Response(403, ['Content-Type' => 'application/json']);
-                        $response->getBody()->write(json_encode([
-                            'error' => 'Demo Modu Aktif',
-                            'message' => 'Demo modunda veri ekleme, güncelleme veya silme işlemleri yapılamaz. Yalnızca okuma yapabilirsiniz.',
+                        $response->getBody()->write((string)json_encode([
+                            'error' => __('admin.modules.settings.demo_mode'),
+                            'message' => __('errors.forbidden'),
                         ], JSON_UNESCAPED_UNICODE));
                         return $response;
                     }
 
-                    $msg = 'Demo modunda veri ekleme, güncelleme veya silme işlemleri yapılamaz. Yalnızca okuma (SELECT) yapabilirsiniz.';
+                    $msg = __('errors.forbidden');
                     $view = new \App\View\TemplateEngine();
-                    $innerHtml = "<div class='card text-center p-8 my-8'><h1 class='text-4xl text-warning mb-4'>⚠️ Demo Modu Aktif</h1><p class='text-lg text-muted mb-6'>" . htmlspecialchars($msg) . "</p><a href='" . url('/') . "' class='btn btn--primary'>Geri Dön</a></div>";
+                    $innerHtml = "<div class='card text-center p-8 my-8'><h1 class='text-4xl text-warning mb-4'>⚠️ " . htmlspecialchars(__('admin.modules.settings.demo_mode')) . "</h1><p class='text-lg text-muted mb-6'>" . htmlspecialchars($msg) . "</p><a href='" . htmlspecialchars(url('/')) . "' class='btn btn--primary'>" . htmlspecialchars(__('admin.error_page.back_to_home')) . "</a></div>";
                     
                     try {
-                        $html = $view->renderLayout('layouts/main', ['content' => $innerHtml, 'title' => 'Demo Modu Uyarısı']);
+                        $html = $view->render('errors/404', ['message' => $msg], 'layouts/main');
                     } catch (\Throwable) {
                         $html = $innerHtml;
                     }

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
@@ -27,7 +27,7 @@ class ReportApiController extends ApiController
         $targetType = trim((string)($body['target_type'] ?? $body['reportable_type'] ?? ''));
         $targetId = (int)($body['target_id'] ?? $body['reportable_id'] ?? 0);
         $reason = trim((string)($body['reason'] ?? ''));
-        $reporterId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? $body['reporter_id'] ?? 1);
+        $reporterId = $this->authenticatedUserId($request);
 
         if (!$targetType || $targetId <= 0 || !$reason) {
             return $this->jsonError($this->translator->trans('validation.required', ['field' => 'target_type, target_id, reason']), 422);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middlewares;
 
+use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Exceptions\ExceptionHandler;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\UnauthorizedException;
@@ -15,9 +16,13 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 class AdminAuthMiddleware implements MiddlewareInterface
 {
+    public function __construct(private readonly PrincipalAuthorizationInterface $authorization)
+    {
+    }
+
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $path = $request->getUri()?->getPath() ?? '';
+        $path = $request->getUri()->getPath();
         if ($path === '' || $path === '/') {
             $rawUri = $request->getServerParams()['REQUEST_URI'] ?? '/';
             $pos = strpos($rawUri, '?');
@@ -28,28 +33,27 @@ class AdminAuthMiddleware implements MiddlewareInterface
         $adminPrefix = function_exists('admin_prefix') ? admin_prefix() : 'admin';
         $adminBasePath = '/' . trim($adminPrefix, '/');
 
-        // Enforce authentication for all admin routes
         $isAdminPath = ($path === $adminBasePath || str_starts_with($path, $adminBasePath . '/') || str_contains($path, $adminBasePath));
         if (!$isAdminPath) {
             return $handler->handle($request);
         }
 
-        // Whitelisted admin routes (Login, Login Post, Logout)
         if ($path === $adminBasePath . '/login' || $path === $adminBasePath . '/logout' || str_contains($path, $adminBasePath . '/login')) {
             return $handler->handle($request);
         }
 
         if (session_status() === PHP_SESSION_NONE) {
-            @session_start();
+            session_start();
         }
 
-        $isAuthenticated = !empty($_SESSION['admin_authenticated'])
-            || (!empty($_SESSION['user_id']) && (($_SESSION['role_id'] ?? 4) <= 3));
+        $userId = (int)($_SESSION['user_id'] ?? 0);
+        $roleId = $this->authorization->roleId($userId);
+        $isAuthenticated = $roleId !== null;
 
         if (!$isAuthenticated) {
             $accept = $request->getHeaderLine('Accept');
             if (str_contains($accept, 'application/json') || str_contains($path, '/search/live')) {
-                $exception = new UnauthorizedException(__('error.unauthorized'));
+                $exception = new UnauthorizedException(__('errors.unauthorized'));
                 $exceptionHandler = function_exists('app') && app()->has(ExceptionHandler::class)
                     ? app(ExceptionHandler::class)
                     : new ExceptionHandler();
@@ -60,9 +64,17 @@ class AdminAuthMiddleware implements MiddlewareInterface
             return new Psr7Response(302, ['Location' => $loginUrl]);
         }
 
-        $roleId = (int)($_SESSION['role_id'] ?? 1);
-        if ($roleId > 3) {
-            $exception = new ForbiddenException(__('error.unauthorized'));
+        if (!$this->authorization->allows($userId, 'system.admin_access')) {
+            $exception = new ForbiddenException(__('errors.forbidden'));
+            $exceptionHandler = function_exists('app') && app()->has(ExceptionHandler::class)
+                ? app(ExceptionHandler::class)
+                : new ExceptionHandler();
+            return $exceptionHandler->handle($exception, $request);
+        }
+
+        $routePermission = (string)($request->getAttribute('permission') ?? '');
+        if ($routePermission !== '' && !$this->authorization->allows($userId, $routePermission)) {
+            $exception = new ForbiddenException(__('errors.forbidden'));
             $exceptionHandler = function_exists('app') && app()->has(ExceptionHandler::class)
                 ? app(ExceptionHandler::class)
                 : new ExceptionHandler();
@@ -70,9 +82,9 @@ class AdminAuthMiddleware implements MiddlewareInterface
         }
 
         $request = $request
-            ->withAttribute('user_id', $_SESSION['user_id'] ?? 1)
+            ->withAttribute('user_id', $userId)
             ->withAttribute('role_id', $roleId)
-            ->withAttribute('is_admin', true);
+            ->withAttribute('granted_admin_access', true);
 
         return $handler->handle($request);
     }

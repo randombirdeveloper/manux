@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'required' => ':field alanı gereklidir.',
+    'required' => ':field alanı zorunludur.',
     'email' => ':field geçerli bir e-posta adresi olmalıdır.',
     'min' => ':field en az :min olmalıdır.',
     'max' => ':field en fazla :max olabilir.',

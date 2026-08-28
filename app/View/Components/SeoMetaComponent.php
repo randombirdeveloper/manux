@@ -54,7 +54,7 @@ class SeoMetaComponent extends AbstractComponent
             'description' => $p['meta_description'],
         ], JSON_UNESCAPED_UNICODE);
 
-        return "<!-- SEO Meta Component -->
+        return "
         <meta name='description' content='{$desc}'>
         <meta property='og:title' content='{$title}'>
         <meta property='og:description' content='{$desc}'>

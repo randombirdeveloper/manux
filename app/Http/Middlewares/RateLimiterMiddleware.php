@@ -29,7 +29,7 @@ class RateLimiterMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $path = $request->getUri()?->getPath() ?? '';
+        $path = $request->getUri()->getPath();
         if (str_starts_with($path, '/assets/') || str_starts_with($path, '/themes/') || preg_match('/\.(css|js|png|jpg|jpeg|gif|svg|ico|woff|woff2|ttf|eot)$/i', $path)) {
             return $handler->handle($request);
         }

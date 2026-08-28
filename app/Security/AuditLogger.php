@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Security;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\AuditLog;
 
 class AuditLogger
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
 
-    public function __construct(?EntityManager $em = null)
+    public function __construct(?EntityStoreInterface $em = null)
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
     }
 
     public function log(string $action, int|string|null $userId, array $details = [], ?string $ipAddress = null): AuditLog
@@ -21,7 +21,7 @@ class AuditLogger
         $log = new AuditLog();
         $log->action = $action;
         $log->user_id = $userId ? (int)$userId : null;
-        $log->details = json_encode($details, JSON_UNESCAPED_UNICODE);
+        $log->changes_json = (string)json_encode($details, JSON_UNESCAPED_UNICODE);
         $log->ip_address = $ipAddress ?? ($_SERVER['REMOTE_ADDR'] ?? '127.0.0.1');
         $log->created_at = date('Y-m-d H:i:s');
 
@@ -29,4 +29,3 @@ class AuditLogger
         return $log;
     }
 }
-

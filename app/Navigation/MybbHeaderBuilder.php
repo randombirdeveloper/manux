@@ -47,9 +47,9 @@ class MybbHeaderBuilder
 
         return <<<HTML
 <div id="mybb-header-nav" class="bg-dark-surface border-b border-dark-border shadow-lg z-40 sticky top-0">
-    <!-- Top Utility Bar (Brand MANUX, Search, Popovers, User Profile) -->
+    
     <div class="px-4 md:px-6 h-16 flex items-center justify-between border-b border-dark-border/60 gap-4">
-        <!-- Brand / MANUX Logo -->
+        
         <div class="flex items-center gap-3 flex-shrink-0">
             <a href="{$dashboardRoute}" class="flex items-center gap-2.5 no-underline">
                 <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white text-lg shadow-md shadow-brand-600/30">
@@ -62,7 +62,7 @@ class MybbHeaderBuilder
             </a>
         </div>
 
-        <!-- Global Search -->
+        
         <div class="flex-1 max-w-md relative" id="mybb-global-search-container">
             <div class="relative w-full h-9 flex items-center">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none z-10">
@@ -73,9 +73,9 @@ class MybbHeaderBuilder
             <div id="mybb-global-search-results" class="hidden absolute top-11 left-0 right-0 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl overflow-hidden max-h-96 backdrop-blur-md"></div>
         </div>
 
-        <!-- Right Side Icons & Profile -->
+        
         <div class="flex items-center gap-3 flex-shrink-0">
-            <!-- Language Switcher Dropdown (Flagcdn Icons) -->
+            
             <div class="relative" id="mybb-language-container">
                 <button type="button" id="mybb-language-toggle" data-mybb-dropdown-toggle="mybb-language-dropdown" class="w-9 h-9 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative no-underline cursor-pointer" title="Language / Dil">
                     <img src="https://flagcdn.com/w40/tr.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="Flag" />
@@ -96,13 +96,13 @@ class MybbHeaderBuilder
                 </div>
             </div>
 
-            <!-- Messages -->
+            
             <a href="{$messagesRoute}" class="w-9 h-9 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative no-underline" title="{$messagesTitle}">
                 <i class="fa-solid fa-envelope text-xs"></i>
                 <span class="w-4 h-4 bg-brand-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1 shadow-md">3</span>
             </a>
 
-            <!-- User Profile Avatar -->
+            
             <div class="flex items-center gap-2 pl-2 border-l border-dark-border">
                 <div class="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center text-xs font-bold text-white shadow-md">
                     {$userInitials}
@@ -112,7 +112,7 @@ class MybbHeaderBuilder
         </div>
     </div>
 
-    <!-- MyBB Primary Horizontal Tab Navigation Bar (No overflow clipping for dropdowns) -->
+    
     <div class="px-4 md:px-6 bg-dark-bg/60 relative z-30">
         <nav class="flex flex-wrap items-center gap-1 py-1">
             {$tabsHtml}

@@ -5,9 +5,15 @@ declare(strict_types=1);
 namespace App\Http;
 
 use App\Core\Container;
+use App\Exceptions\RouteBindingException;
+use BackedEnum;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
+use ReflectionFunction;
+use ReflectionFunctionAbstract;
+use ReflectionMethod;
+use ReflectionNamedType;
 
 class Router implements RequestHandlerInterface
 {
@@ -46,12 +52,20 @@ class Router implements RequestHandlerInterface
         $this->addRoute('PATCH', $path, $handler, $middlewares);
     }
 
+    public function registeredRoutes(): array
+    {
+        return $this->routes;
+    }
+
     public function group(string $prefix, callable $callback, array $middlewares = []): void
     {
         $previousPrefix = $this->groupPrefix;
         $previousMiddlewares = $this->groupMiddlewares;
 
-        $this->groupPrefix = $previousPrefix . '/' . trim($prefix, '/');
+        $normalizedPrefix = trim($prefix, '/');
+        $this->groupPrefix = $normalizedPrefix === ''
+            ? $previousPrefix
+            : rtrim($previousPrefix, '/') . '/' . $normalizedPrefix;
         $this->groupMiddlewares = array_merge($previousMiddlewares, $middlewares);
 
         $callback($this);
@@ -93,12 +107,9 @@ class Router implements RequestHandlerInterface
         }
 
         $method = strtoupper($request->getMethod());
+        $matchedMethods = [];
 
         foreach ($this->routes as $route) {
-            if ($route['method'] !== $method) {
-                continue;
-            }
-
             $pattern = preg_replace_callback('/\{([a-zA-Z0-9_]+)(?::([^}]+))?\}/', function ($matches) {
                 $param = $matches[1];
                 $regex = $matches[2] ?? '[^/]+';
@@ -108,56 +119,65 @@ class Router implements RequestHandlerInterface
             $pattern = '#^' . $pattern . '$#';
 
             if (preg_match($pattern, $uri, $matches)) {
-                foreach ($matches as $key => $value) {
-                    if (is_string($key)) {
-                        $request = $request->withAttribute($key, $value);
-                    }
-                }
-
-                if (!empty($route['middlewares'])) {
-                    $pipeline = new Pipeline();
-                    foreach ($route['middlewares'] as $mw) {
-                        $instance = is_string($mw) ? $this->container->get($mw) : $mw;
-                        $pipeline->pipe($instance);
-                    }
-                    $pipeline->setFallbackHandler(new class($this, $route['handler']) implements RequestHandlerInterface {
-                        public function __construct(private Router $router, private mixed $handler) {}
-                        public function handle(ServerRequestInterface $request): ResponseInterface {
-                            return $this->router->dispatchHandler($this->handler, $request);
+                if ($route['method'] === $method) {
+                    foreach ($matches as $key => $value) {
+                        if (is_string($key)) {
+                            $request = $request->withAttribute($key, $value);
                         }
-                    });
-                    return $pipeline->handle($request);
-                }
+                    }
 
-                return $this->dispatchHandler($route['handler'], $request);
+                    try {
+                        if (!empty($route['middlewares'])) {
+                            $pipeline = new Pipeline();
+                            foreach ($route['middlewares'] as $mw) {
+                                $instance = is_string($mw) ? $this->container->get($mw) : $mw;
+                                $pipeline->pipe($instance);
+                            }
+                            $pipeline->setFallbackHandler(new class($this, $route['handler']) implements RequestHandlerInterface {
+                                public function __construct(private Router $router, private mixed $handler) {}
+                                public function handle(ServerRequestInterface $request): ResponseInterface {
+                                    return $this->router->dispatchHandler($this->handler, $request);
+                                }
+                            });
+                            return $pipeline->handle($request);
+                        }
+
+                        return $this->dispatchHandler($route['handler'], $request);
+                    } catch (RouteBindingException $exception) {
+                        return $this->problemResponse(400, __('errors.route_binding_failed'), $exception->getMessage(), $uri);
+                    }
+                }
+                $matchedMethods[] = $route['method'];
             }
+        }
+
+        if (!empty($matchedMethods)) {
+            $allowed = implode(', ', array_unique($matchedMethods));
+            return $this->problemResponse(405, __('errors.method_not_allowed'), __('errors.method_not_allowed'), $uri, [
+                'Allow' => $allowed,
+            ]);
         }
 
         $view = new \App\View\TemplateEngine();
         $adminBasePath = '/' . (function_exists('admin_prefix') ? admin_prefix() : 'admin');
-        $isAdminRequest = str_starts_with($uri, $adminBasePath) || str_contains($uri, $adminBasePath);
+        $isAdminRequest = $uri === $adminBasePath || str_starts_with($uri, $adminBasePath . '/');
+        $acceptsJson = str_starts_with($uri, '/api/') || str_contains($request->getHeaderLine('Accept'), 'application/json');
+        if ($acceptsJson) {
+            return $this->problemResponse(404, __('errors.not_found'), __('errors.not_found'), $uri);
+        }
 
-        try {
-            if ($isAdminRequest) {
-                $pageHtml = $view->render('admin/errors/404', [
-                    'pageTitle' => __('admin.login.not_found_title'),
-                ], null);
-            } else {
-                $pageHtml = $view->render('errors/404', [
-                    'pageTitle' => __('messages.not_found_404'),
-                ], null);
-            }
-        } catch (\Throwable) {
-            $settingsMgr = new \App\Settings\SettingsSchemaManager();
-            $customTitle = (string)$settingsMgr->getSetting('custom_404_title', '404 - Sayfa Bulunamadı');
-            $customContent = (string)$settingsMgr->getSetting('custom_404_content', 'Aradığınız sayfa mevcut değil veya başka bir adrese taşınmış olabilir.');
-            $customCss = (string)$settingsMgr->getSetting('custom_404_css', '');
-            $innerHtml = "<style>{$customCss}</style><div class='card text-center p-8 my-8'><h1 class='text-4xl text-primary mb-4'>" . htmlspecialchars($customTitle) . "</h1><p class='text-lg text-muted mb-6'>" . nl2br(htmlspecialchars($customContent)) . "</p><a href='" . url('/') . "' class='btn btn--primary'>Ana Sayfaya Dön</a></div>";
-            try {
-                $pageHtml = $view->renderLayout('layouts/main', ['content' => $innerHtml, 'title' => $customTitle]);
-            } catch (\Throwable) {
-                $pageHtml = $innerHtml;
-            }
+        if ($isAdminRequest) {
+            $pageHtml = $view->render('admin/errors/404', [
+                'pageTitle' => __('admin.login.not_found_title'),
+            ], null);
+        } else {
+            $settingsManager = new \App\Settings\SettingsSchemaManager();
+            $customTitle = (string)$settingsManager->getSetting('custom_404_title', __('messages.not_found_404'));
+            $customContent = (string)$settingsManager->getSetting('custom_404_content', __('messages.not_found'));
+            $pageHtml = $view->render('errors/404', [
+                'pageTitle' => $customTitle,
+                'pageContent' => $customContent,
+            ], null);
         }
 
         $response = new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8']);
@@ -167,19 +187,37 @@ class Router implements RequestHandlerInterface
 
     public function dispatchHandler(callable|string|array $handler, ServerRequestInterface $request): ResponseInterface
     {
+        $callable = null;
+        $reflection = null;
+
         if (is_callable($handler)) {
-            $result = call_user_func($handler, $request);
+            $callable = $handler;
+            if (is_array($handler)) {
+                $reflection = new ReflectionMethod($handler[0], $handler[1]);
+            } elseif ($handler instanceof \Closure || is_string($handler)) {
+                $reflection = new ReflectionFunction($handler);
+            } elseif (is_object($handler)) {
+                $reflection = new ReflectionMethod($handler, '__invoke');
+            } else {
+                throw new \InvalidArgumentException(__('errors.invalid_route_handler'));
+            }
         } elseif (is_array($handler)) {
             [$class, $method] = $handler;
             $controller = $this->container->get($class);
-            $result = call_user_func([$controller, $method], $request);
+            $callable = [$controller, $method];
+            $reflection = new ReflectionMethod($controller, $method);
         } elseif (is_string($handler) && str_contains($handler, '@')) {
             [$class, $method] = explode('@', $handler, 2);
             $controller = $this->container->get($class);
-            $result = call_user_func([$controller, $method], $request);
+            $callable = [$controller, $method];
+            $reflection = new ReflectionMethod($controller, $method);
         } else {
-            throw new \InvalidArgumentException("Invalid route handler provided");
+            throw new \InvalidArgumentException(__('errors.invalid_route_handler'));
         }
+
+        assert(is_callable($callable));
+        $arguments = $this->resolveArguments($reflection, $request);
+        $result = call_user_func_array($callable, $arguments);
 
         if ($result instanceof ResponseInterface) {
             return $result;
@@ -188,12 +226,122 @@ class Router implements RequestHandlerInterface
         $response = new Psr7Response();
         if (is_array($result)) {
             $response = $response->withHeader('Content-Type', 'application/json');
-            $response->getBody()->write(json_encode($result, JSON_UNESCAPED_UNICODE));
+            $response->getBody()->write((string)json_encode($result, JSON_UNESCAPED_UNICODE));
         } else {
             $response->getBody()->write((string)$result);
         }
 
         return $response;
     }
-}
 
+    private function resolveArguments(ReflectionFunctionAbstract $reflection, ServerRequestInterface $request): array
+    {
+        $arguments = [];
+        $attributes = $request->getAttributes();
+
+        foreach ($reflection->getParameters() as $param) {
+            $type = $param->getType();
+            $typeName = '';
+            $allowsNull = $param->allowsNull();
+
+            if ($type instanceof ReflectionNamedType) {
+                $typeName = $type->getName();
+            }
+
+            if ($typeName !== '' && (is_a($typeName, ServerRequestInterface::class, true) || is_a($typeName, Psr7Request::class, true) || $typeName === Psr7Request::class || $typeName === ServerRequestInterface::class)) {
+                $arguments[] = $request;
+                continue;
+            }
+
+            $paramName = $param->getName();
+            if ($typeName === '' && ($paramName === 'request' || $paramName === 'req')) {
+                $arguments[] = $request;
+                continue;
+            }
+            $val = $attributes[$paramName] ?? null;
+
+            if ($val === null) {
+                if ($paramName === 'id' && isset($attributes['threadId'])) {
+                    $val = $attributes['threadId'];
+                } elseif ($paramName === 'threadId' && isset($attributes['id'])) {
+                    $val = $attributes['id'];
+                } elseif ($paramName === 'conversationId' && isset($attributes['id'])) {
+                    $val = $attributes['id'];
+                } elseif ($paramName === 'id' && isset($attributes['conversationId'])) {
+                    $val = $attributes['conversationId'];
+                }
+            }
+
+            if ($val !== null) {
+                $arguments[] = $this->convertArgument($val, $typeName, $paramName);
+            } elseif ($param->isDefaultValueAvailable()) {
+                $arguments[] = $param->getDefaultValue();
+            } elseif ($allowsNull) {
+                $arguments[] = null;
+            } elseif ($typeName !== '' && !($type instanceof \ReflectionNamedType && $type->isBuiltin())) {
+                $arguments[] = $this->container->get($typeName);
+            } else {
+                throw new RouteBindingException(__('errors.route_parameter_missing', ['parameter' => $paramName]));
+            }
+        }
+
+        return $arguments;
+    }
+
+    private function convertArgument(mixed $value, string $typeName, string $parameter): mixed
+    {
+        if ($typeName === '' || $typeName === 'mixed') {
+            return $value;
+        }
+
+        if ($typeName === 'string') {
+            return (string)$value;
+        }
+
+        if ($typeName === 'int' && preg_match('/^-?\d+$/', (string)$value) === 1) {
+            return (int)$value;
+        }
+
+        if ($typeName === 'float' && is_numeric($value)) {
+            return (float)$value;
+        }
+
+        if ($typeName === 'bool' && in_array(strtolower((string)$value), ['1', '0', 'true', 'false'], true)) {
+            return in_array(strtolower((string)$value), ['1', 'true'], true);
+        }
+
+        if (enum_exists($typeName) && is_subclass_of($typeName, BackedEnum::class)) {
+            $cases = $typeName::cases();
+            $integerBacked = isset($cases[0]) && is_int($cases[0]->value);
+            $backingValue = $integerBacked && preg_match('/^-?\d+$/', (string)$value) === 1 ? (int)$value : (string)$value;
+            $resolved = $typeName::tryFrom($backingValue);
+            if ($resolved !== null) {
+                return $resolved;
+            }
+        }
+
+        if ($typeName !== '' && !$this->isBuiltinType($typeName)) {
+            return $this->container->get($typeName);
+        }
+
+        throw new RouteBindingException(__('errors.route_parameter_invalid', ['parameter' => $parameter]));
+    }
+
+    private function isBuiltinType(string $typeName): bool
+    {
+        return in_array($typeName, ['array', 'bool', 'callable', 'float', 'int', 'iterable', 'mixed', 'null', 'object', 'resource', 'string'], true);
+    }
+
+    private function problemResponse(int $status, string $title, string $detail, string $instance, array $headers = []): Psr7Response
+    {
+        $payload = json_encode([
+            'type' => 'https://www.rfc-editor.org/rfc/rfc9110.html#status.' . $status,
+            'title' => $title,
+            'status' => $status,
+            'detail' => $detail,
+            'instance' => $instance,
+        ], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $headers['Content-Type'] = 'application/problem+json; charset=UTF-8';
+        return new Psr7Response($status, $headers, $payload);
+    }
+}

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Middlewares;
 
+use App\Auth\JwtManager;
+use App\Auth\PersonalAccessToken;
 use App\Exceptions\ExceptionHandler;
 use App\Exceptions\ForbiddenException;
 use Psr\Http\Message\ResponseInterface;
@@ -14,6 +16,16 @@ use Psr\Http\Server\RequestHandlerInterface;
 class CsrfMiddleware implements MiddlewareInterface
 {
     private string $sessionKey = '_csrf_token';
+    private JwtManager $jwtManager;
+    private PersonalAccessToken $personalAccessToken;
+
+    public function __construct(
+        ?JwtManager $jwtManager = null,
+        ?PersonalAccessToken $personalAccessToken = null
+    ) {
+        $this->jwtManager = $jwtManager ?? new JwtManager();
+        $this->personalAccessToken = $personalAccessToken ?? new PersonalAccessToken();
+    }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
@@ -26,11 +38,17 @@ class CsrfMiddleware implements MiddlewareInterface
         $method = strtoupper($request->getMethod());
 
         $authHeader = $request->getHeaderLine('Authorization');
-        $isBearerApi = str_starts_with($authHeader, 'Bearer ');
+        $isBearerApi = false;
+        if (!empty($authHeader) && str_starts_with($authHeader, 'Bearer ')) {
+            $token = trim(substr($authHeader, 7));
+            if ($this->jwtManager->validateToken($token) !== null || $this->personalAccessToken->verifyToken($token) !== null) {
+                $isBearerApi = true;
+            }
+        }
 
         if (!$isBearerApi && in_array($method, ['POST', 'PUT', 'DELETE', 'PATCH'], true)) {
             if (!$this->validateOrigin($request)) {
-                $exception = new ForbiddenException(__('error.csrf_token_mismatch'));
+                $exception = new ForbiddenException(__('errors.csrf_token_mismatch'));
                 $handlerObj = function_exists('app') && app()->has(ExceptionHandler::class)
                     ? app(ExceptionHandler::class)
                     : new ExceptionHandler();
@@ -39,9 +57,9 @@ class CsrfMiddleware implements MiddlewareInterface
             }
 
             $parsedBody = $request->getParsedBody();
-            $token = $parsedBody['_token'] ?? $request->getHeaderLine('X-CSRF-Token');
+            $bodyToken = is_array($parsedBody) ? ($parsedBody['_token'] ?? null) : null;
+            $token = $bodyToken ?? $request->getHeaderLine('X-CSRF-Token');
 
-            // Fallback check for headers sent via varying casing
             if (empty($token) && method_exists($request, 'getHeaders')) {
                 $headers = array_change_key_case($request->getHeaders(), CASE_LOWER);
                 if (isset($headers['x-csrf-token'][0])) {
@@ -50,7 +68,7 @@ class CsrfMiddleware implements MiddlewareInterface
             }
 
             if (empty($token) || !hash_equals($_SESSION[$this->sessionKey], (string)$token)) {
-                $exception = new ForbiddenException(__('error.csrf_token_mismatch'));
+                $exception = new ForbiddenException(__('errors.csrf_token_mismatch'));
                 $handlerObj = function_exists('app') && app()->has(ExceptionHandler::class)
                     ? app(ExceptionHandler::class)
                     : new ExceptionHandler();

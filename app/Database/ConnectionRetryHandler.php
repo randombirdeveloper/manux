@@ -9,7 +9,7 @@ use PDOException;
 
 class ConnectionRetryHandler
 {
-    public static function executeWithRetry(callable $operation, int $maxRetries = 3, int $usleepMs = 50000)
+    public static function executeWithRetry(callable $operation, int $maxRetries = 3, int $usleepMs = 50000): mixed
     {
         $attempts = 0;
         while (true) {

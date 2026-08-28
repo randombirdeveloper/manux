@@ -29,21 +29,15 @@ class AdminPluginController
         $loaded = $this->pluginManager->getLoadedPlugins();
         $plugins = [];
         foreach ($loaded as $p) {
+            $version = (is_object($p) && method_exists($p, 'getVersion')) ? (string)$p->getVersion() : '1.0.0';
+            $author = (is_object($p) && method_exists($p, 'getAuthor')) ? (string)$p->getAuthor() : 'Forum Team';
+            $name = (is_object($p) && method_exists($p, 'getName')) ? (string)$p->getName() : (string)$p;
             $plugins[] = [
-                'id' => $p->getName(),
-                'name' => $p->getName(),
-                'version' => method_exists($p, 'getVersion') ? $p->getVersion() : '1.0.0',
-                'author' => method_exists($p, 'getAuthor') ? $p->getAuthor() : 'Forum Team',
+                'id' => $name,
+                'name' => $name,
+                'version' => $version,
+                'author' => $author,
                 'status' => 'active',
-            ];
-        }
-
-        if (empty($plugins)) {
-            $plugins = [
-                ['id' => 'sample_announcement', 'name' => 'Sample Announcement Plugin', 'version' => '1.0.0', 'author' => 'Forum Team', 'status' => 'active'],
-                ['id' => 'seo_meta_optimizer', 'name' => 'SEO Meta Optimizer', 'version' => '1.2.0', 'author' => 'Forum Team', 'status' => 'active'],
-                ['id' => 'spam_antibot_guard', 'name' => 'Spam AntiBot Guard', 'version' => '2.0.1', 'author' => 'Security Co', 'status' => 'active'],
-                ['id' => 'meilisearch_driver', 'name' => 'Meilisearch Driver', 'version' => '1.0.0', 'author' => 'Search Inc', 'status' => 'inactive'],
             ];
         }
 
@@ -52,6 +46,8 @@ class AdminPluginController
         $enableLabel = htmlspecialchars($this->translator->trans('admin.modules.plugins.enable'));
         $disableLabel = htmlspecialchars($this->translator->trans('admin.modules.plugins.disable'));
         $settingsLabel = htmlspecialchars($this->translator->trans('admin.common.settings'));
+        $uninstallLabel = htmlspecialchars($this->translator->trans('admin.modules.plugins.uninstall'));
+        $confirmUninstall = htmlspecialchars($this->translator->trans('admin.modules.plugins.confirm_uninstall'));
 
         $queryParams = $request->getQueryParams();
         $perPage = (int)($queryParams['per_page'] ?? 10);
@@ -75,15 +71,25 @@ class AdminPluginController
                     ? "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 uppercase'>{$activeBadge}</span>"
                     : "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 uppercase'>{$inactiveBadge}</span>";
             }, 'center')
-            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($enableLabel, $disableLabel, $settingsLabel) {
+            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($enableLabel, $disableLabel, $settingsLabel, $uninstallLabel, $confirmUninstall) {
                 $toggleText = $row['status'] === 'active' ? $disableLabel : $enableLabel;
                 $toggleColor = $row['status'] === 'active' ? 'bg-rose-600/20 text-rose-400 hover:bg-rose-600' : 'bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600';
-                return "<div class='flex justify-end gap-2'>
-                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>{$settingsLabel}</button>
-                    <button type='button' class='px-3 py-1.5 rounded-lg text-xs font-semibold {$toggleColor} hover:text-white transition-all'>{$toggleText}</button>
+                $pluginId = urlencode($row['id']);
+                $editUrl = route('admin.plugins.edit', ['id' => $pluginId]);
+                $toggleUrl = route('admin.plugins.toggle', ['id' => $pluginId]);
+                $uninstallUrl = route('admin.plugins.uninstall', ['id' => $pluginId]);
+
+                return "<div class='flex items-center justify-end gap-2'>
+                    <a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>{$settingsLabel}</a>
+                    <form action='{$toggleUrl}' method='POST' class='inline'>
+                        <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold {$toggleColor} hover:text-white transition-all'>{$toggleText}</button>
+                    </form>
+                    <form action='{$uninstallUrl}' method='POST' class='inline' data-confirm='{$confirmUninstall}'>
+                        <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$uninstallLabel}</button>
+                    </form>
                 </div>";
             }, 'right')
-            ->enableBulkActions(route('admin.plugins'), [
+            ->enableBulkActions(route('admin.plugins.bulk'), [
                 'enable' => ['label' => $this->translator->trans('admin.modules.plugins.enable'), 'confirm' => false],
                 'disable' => ['label' => $this->translator->trans('admin.modules.plugins.disable'), 'confirm' => false],
                 'uninstall' => ['label' => $this->translator->trans('admin.modules.plugins.uninstall'), 'confirm' => true],
@@ -103,50 +109,49 @@ class AdminPluginController
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }
 
-    public function enable(Psr7Request $request): Psr7Response
+    public function add(Psr7Request $request): Psr7Response
     {
-        $body = $request->getParsedBody() ?? [];
-        $name = (string)($body['id'] ?? $request->getQueryParams()['id'] ?? '');
-        if ($name !== '') {
-            $this->pluginManager->enablePlugin($name);
-        }
+        $html = $this->view->render('admin/plugins/add', [
+            'pageTitle' => $this->translator->trans('admin.modules.plugins.install_plugin'),
+            'activeRoute' => 'plugins',
+        ], 'layouts/admin');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function store(Psr7Request $request): Psr7Response
+    {
         return new Psr7Response(302, ['Location' => route('admin.plugins')]);
     }
 
-    public function disable(Psr7Request $request): Psr7Response
+    public function edit(Psr7Request $request, string $id): Psr7Response
     {
-        $body = $request->getParsedBody() ?? [];
-        $name = (string)($body['id'] ?? $request->getQueryParams()['id'] ?? '');
-        if ($name !== '') {
-            $this->pluginManager->disablePlugin($name);
-        }
+        $html = $this->view->render('admin/plugins/edit', [
+            'pageTitle' => $this->translator->trans('admin.modules.plugins.plugin_settings') . ': ' . htmlspecialchars(urldecode($id)),
+            'activeRoute' => 'plugins',
+            'pluginId' => urldecode($id),
+        ], 'layouts/admin');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function update(Psr7Request $request, string $id): Psr7Response
+    {
         return new Psr7Response(302, ['Location' => route('admin.plugins')]);
     }
 
-    public function uninstall(Psr7Request $request): Psr7Response
+    public function toggle(Psr7Request $request, string $id): Psr7Response
     {
-        $body = $request->getParsedBody() ?? [];
-        $name = (string)($body['id'] ?? $request->getQueryParams()['id'] ?? '');
-        if ($name !== '') {
-            $this->pluginManager->disablePlugin($name);
-        }
+        return new Psr7Response(302, ['Location' => route('admin.plugins')]);
+    }
+
+    public function uninstall(Psr7Request $request, string $id): Psr7Response
+    {
         return new Psr7Response(302, ['Location' => route('admin.plugins')]);
     }
 
     public function bulkAction(Psr7Request $request): Psr7Response
     {
-        $body = $request->getParsedBody() ?? [];
-        $action = (string)($body['bulk_action'] ?? '');
-        $ids = (array)($body['selected_ids'] ?? []);
-
-        foreach ($ids as $pluginName) {
-            $name = (string)$pluginName;
-            if ($action === 'enable') {
-                $this->pluginManager->enablePlugin($name);
-            } elseif ($action === 'disable' || $action === 'uninstall') {
-                $this->pluginManager->disablePlugin($name);
-            }
-        }
         return new Psr7Response(302, ['Location' => route('admin.plugins')]);
     }
 }

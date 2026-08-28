@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Poll;
 use App\Domain\Entities\PollOption;
 use App\Http\Psr7Request;
@@ -13,21 +13,20 @@ use App\I18n\Translator;
 
 class PollApiController extends ApiController
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private Translator $translator;
 
-    public function __construct(?EntityManager $em = null, ?Translator $translator = null)
+    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->translator = $translator ?? new Translator();
     }
 
     public function show(Psr7Request $request, int $id): Psr7Response
     {
-
         $poll = $this->em->find(Poll::class, $id);
-        if (!$poll) {
-            return $this->jsonError($this->translator->trans('error.not_found'), 404);
+        if (!$poll instanceof Poll) {
+            return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
 
         $options = $this->em->findBy(PollOption::class, ['poll_id' => $poll->id]);
@@ -39,23 +38,30 @@ class PollApiController extends ApiController
                 'is_multiple_choice' => $poll->is_multiple_choice,
                 'is_closed' => $poll->is_closed,
             ],
-            'options' => array_map(fn($o) => [
-                'id' => $o->id,
-                'option_text' => $o->option_text,
-                'votes_count' => $o->votes_count,
-            ], $options),
+            'options' => array_map(function (mixed $o): array {
+                assert($o instanceof PollOption);
+                return [
+                    'id' => $o->id,
+                    'option_text' => $o->option_text,
+                    'votes_count' => $o->votes_count,
+                ];
+            }, $options),
         ]);
     }
 
     public function vote(Psr7Request $request, int $id): Psr7Response
     {
-        $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
+        $body = json_decode((string)$request->getBody(), true);
+        if (!is_array($body)) {
+            $parsed = $request->getParsedBody();
+            $body = is_array($parsed) ? $parsed : [];
+        }
         $optionId = (int)($body['option_id'] ?? 0);
-        $userId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? $body['user_id'] ?? 1);
+        $userId = $this->authenticatedUserId($request);
 
         $option = $this->em->find(PollOption::class, $optionId);
-        if (!$option || $option->poll_id !== $id) {
-            return $this->jsonError($this->translator->trans('error.not_found'), 404);
+        if (!$option instanceof PollOption || $option->poll_id !== $id) {
+            return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
 
         $existingVote = $this->em->findOneBy(\App\Domain\Entities\Vote::class, [
@@ -71,7 +77,7 @@ class PollApiController extends ApiController
         $voteRecord = new \App\Domain\Entities\Vote();
         $voteRecord->user_id = $userId;
         $voteRecord->votable_type = 'poll_option';
-        $voteRecord->votable_id = $option->id;
+        $voteRecord->votable_id = (int)$option->id;
         $voteRecord->value = 1;
         $this->em->save($voteRecord);
 
@@ -81,4 +87,3 @@ class PollApiController extends ApiController
         return $this->jsonResponse(['message' => $this->translator->trans('messages.vote_recorded'), 'votes_count' => $option->votes_count]);
     }
 }
-

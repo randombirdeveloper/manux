@@ -19,23 +19,27 @@ class HeroSectionTemplate
     public function getLayout(): array
     {
         return [
-            'id' => 'sec-hero-preset',
-            'settings' => ['background' => 'glass', 'full_width' => false],
-            'rows' => [
+            'sections' => [
                 [
-                    'id' => 'row-hero-preset',
-                    'columns' => [
+                    'id' => 'sec-hero-preset',
+                    'settings' => ['background' => 'glass', 'full_width' => false],
+                    'rows' => [
                         [
-                            'id' => 'col-hero-preset',
-                            'widgets' => [
+                            'id' => 'row-hero-preset',
+                            'columns' => [
                                 [
-                                    'id' => 'w-hero-preset',
-                                    'component' => 'hero',
-                                    'props' => [
-                                        'title' => __('components.hero.title'),
-                                        'subtitle' => __('components.hero.subtitle'),
-                                        'align' => 'center',
-                                        'background' => 'glass',
+                                    'id' => 'col-hero-preset',
+                                    'widgets' => [
+                                        [
+                                            'id' => 'w-hero-preset',
+                                            'component' => 'hero',
+                                            'props' => [
+                                                'title' => __('components.hero.title'),
+                                                'subtitle' => __('components.hero.subtitle'),
+                                                'align' => 'center',
+                                                'background' => 'glass',
+                                            ],
+                                        ],
                                     ],
                                 ],
                             ],
@@ -46,4 +50,3 @@ class HeroSectionTemplate
         ];
     }
 }
-

@@ -159,17 +159,42 @@ class MemoryPdo
                                 continue;
                             }
 
-                            $cleanVal = trim((string)$val, '%');
+                            $col = ltrim($paramKey, ':');
+                            if (str_starts_with($col, 'p_')) {
+                                $candidate = substr($col, 2);
+                                if (array_key_exists($candidate, $row)) {
+                                    $col = $candidate;
+                                }
+                            }
 
-                            if (array_key_exists($paramKey, $row)) {
-                                if ((string)$row[$paramKey] !== (string)$val && !str_contains((string)$row[$paramKey], $cleanVal)) {
-                                    $match = false;
-                                    break;
+                            if (array_key_exists($col, $row)) {
+                                $rowVal = (string)$row[$col];
+                                if (is_array($val) && isset($val['operator'], $val['value'])) {
+                                    $target = (string)$val['value'];
+                                    $matchedOp = match ($val['operator']) {
+                                        '>=' => $rowVal >= $target,
+                                        '<=' => $rowVal <= $target,
+                                        '>' => $rowVal > $target,
+                                        '<' => $rowVal < $target,
+                                        '!=' => $rowVal !== $target,
+                                        default => $rowVal === $target,
+                                    };
+                                    if (!$matchedOp) {
+                                        $match = false;
+                                        break;
+                                    }
+                                } else {
+                                    $cleanVal = trim((string)$val, '%');
+                                    if ($rowVal !== (string)$val && ($cleanVal === '' || !str_contains($rowVal, $cleanVal))) {
+                                        $match = false;
+                                        break;
+                                    }
                                 }
                             } else {
+                                $cleanVal = is_string($val) ? trim($val, '%') : '';
                                 $foundInAnyField = false;
                                 foreach ($row as $colVal) {
-                                    if (is_string($colVal) && str_contains(strtolower($colVal), strtolower($cleanVal))) {
+                                    if (is_string($colVal) && $cleanVal !== '' && str_contains(strtolower($colVal), strtolower($cleanVal))) {
                                         $foundInAnyField = true;
                                         break;
                                     }
@@ -212,29 +237,28 @@ class MemoryPdo
         if (preg_match('/UPDATE ([a-zA-Z0-9_]+) SET/i', $statement, $m)) {
             $tableName = $m[1];
 
-            return new class($this, $tableName, $statement) extends MemoryPdoStatement {
+            return new class($this, $tableName) extends MemoryPdoStatement {
                 private MemoryPdo $pdo;
                 private string $tableName;
-                private string $sql;
 
-                public function __construct(MemoryPdo $pdo, string $tableName, string $sql)
+                public function __construct(MemoryPdo $pdo, string $tableName)
                 {
                     parent::__construct([], 1);
                     $this->pdo = $pdo;
                     $this->tableName = $tableName;
-                    $this->sql = $sql;
                 }
 
                 public function execute(array $params = []): bool
                 {
-                    $id = $params['_id'] ?? $params['id'] ?? null;
+                    $id = $params['_id'] ?? $params['id'] ?? $params[':id'] ?? null;
                     if ($id !== null) {
                         $rows = $this->pdo->getRows($this->tableName);
                         foreach ($rows as $idx => $r) {
                             if (isset($r['id']) && (string)$r['id'] === (string)$id) {
                                 foreach ($params as $k => $v) {
-                                    if (!str_starts_with($k, '_')) {
-                                        $rows[$idx][$k] = $v;
+                                    $cleanK = ltrim((string)$k, ':');
+                                    if (!str_starts_with($cleanK, '_')) {
+                                        $rows[$idx][$cleanK] = $v;
                                     }
                                 }
                             }
@@ -262,12 +286,24 @@ class MemoryPdo
 
                 public function execute(array $params = []): bool
                 {
-                    $mig = $params['migration'] ?? null;
-                    if ($mig !== null) {
-                        $rows = $this->pdo->getRows($this->tableName);
-                        $filtered = array_values(array_filter($rows, fn($r) => ($r['migration'] ?? '') !== $mig));
-                        $this->pdo->setRows($this->tableName, $filtered);
+                    $rows = $this->pdo->getRows($this->tableName);
+                    if (empty($params)) {
+                        $this->pdo->setRows($this->tableName, []);
+                        return true;
                     }
+                    $filtered = array_values(array_filter($rows, function ($r) use ($params) {
+                        foreach ($params as $k => $v) {
+                            $field = ltrim((string)$k, ':');
+                            if (str_starts_with($field, 'p_')) {
+                                $field = substr($field, 2);
+                            }
+                            if (isset($r[$field]) && (string)$r[$field] === (string)$v) {
+                                return false;
+                            }
+                        }
+                        return true;
+                    }));
+                    $this->pdo->setRows($this->tableName, $filtered);
                     return true;
                 }
             };

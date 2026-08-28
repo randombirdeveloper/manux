@@ -136,7 +136,8 @@ class ViewComponentsDeepRenderingTest extends TestCase
             'description' => 'Meta description text'
         ]);
 
-        $this->assertStringContainsString('SEO Meta Component', $html);
+        $this->assertStringContainsString("<meta name='description'", $html);
+        $this->assertStringContainsString("<meta property='og:title'", $html);
         $this->assertStringContainsString('Manux Platform', $html);
     }
 }

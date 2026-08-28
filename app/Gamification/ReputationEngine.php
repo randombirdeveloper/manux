@@ -31,7 +31,7 @@ final class ReputationEngine
         if ($pointsChange >= 0) {
             $newRep = $currentRep->add($pointsChange);
         } else {
-            $newRep = $currentRep->subtract(abs($pointsChange));
+            $newRep = $currentRep->subtract((int)abs($pointsChange));
         }
 
         $user->reputation = $newRep->getValue();

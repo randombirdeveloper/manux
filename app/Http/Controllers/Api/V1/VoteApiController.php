@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Vote;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
@@ -12,12 +12,12 @@ use App\I18n\Translator;
 
 class VoteApiController extends ApiController
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private Translator $translator;
 
-    public function __construct(?EntityManager $em = null, ?Translator $translator = null)
+    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->translator = $translator ?? new Translator();
     }
 
@@ -34,7 +34,7 @@ class VoteApiController extends ApiController
     private function processVote(Psr7Request $request, string $type, int $targetId): Psr7Response
     {
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
-        $userId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? $body['user_id'] ?? 1);
+        $userId = $this->authenticatedUserId($request);
         $value = (int)($body['value'] ?? 1);
         $value = $value >= 0 ? 1 : -1;
 
@@ -44,7 +44,7 @@ class VoteApiController extends ApiController
             'votable_id' => $targetId,
         ]);
 
-        if ($existing) {
+        if ($existing instanceof Vote) {
             $existing->value = $value;
             $this->em->save($existing);
         } else {
@@ -64,4 +64,3 @@ class VoteApiController extends ApiController
         ]);
     }
 }
-

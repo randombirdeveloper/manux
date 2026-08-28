@@ -4,25 +4,24 @@ declare(strict_types=1);
 
 namespace App\Security;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
 
 class GdprManager
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
 
-    public function __construct(EntityManager $em)
+    public function __construct(EntityStoreInterface $em)
     {
         $this->em = $em;
     }
 
     public function exportUserData(int $userId): array
     {
-
         $user = $this->em->find(User::class, $userId);
-        if (!$user) {
+        if (!$user instanceof User) {
             return [];
         }
 
@@ -53,9 +52,8 @@ class GdprManager
 
     public function anonymizeUser(int $userId): bool
     {
-
         $user = $this->em->find(User::class, $userId);
-        if (!$user) {
+        if (!$user instanceof User) {
             return false;
         }
 

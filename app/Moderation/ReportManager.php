@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Moderation;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Report;
 
 class ReportManager
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
 
-    public function __construct(?EntityManager $em = null)
+    public function __construct(?EntityStoreInterface $em = null)
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
     }
 
     public function submitReport(int $reporterId, string $targetType, int $targetId, string $reason): Report
@@ -34,8 +34,8 @@ class ReportManager
     {
 
         $report = $this->em->find(Report::class, $reportId);
-        if (!$report) {
-            throw new \InvalidArgumentException('Report not found');
+        if (!$report instanceof Report) {
+            throw new \InvalidArgumentException(__('messages.not_found'));
         }
 
         $report->status = $status;

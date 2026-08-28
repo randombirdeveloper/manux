@@ -4,30 +4,28 @@ declare(strict_types=1);
 
 namespace App\Database;
 
-require_once __DIR__ . '/Attributes/Attributes.php';
-
-use App\Database\Attributes\Column;
-use App\Database\Attributes\Entity;
-use App\Database\Attributes\PrimaryKey;
-use App\Database\Attributes\SoftDeletable;
-use App\Database\Attributes\Version;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Exceptions\PersistenceException;
+use App\Infrastructure\Persistence\Metadata\EntityMetadata;
+use App\Infrastructure\Persistence\Metadata\EntityMetadataRegistry;
 use App\Security\SqlInjectionGuard;
 use PDO;
 use ReflectionClass;
 use ReflectionProperty;
 
-class EntityManager
+class EntityManager implements EntityStoreInterface
 {
     private static array $reflectionCache = [];
     private Connection $connection;
+    private EntityMetadataRegistry $metadataRegistry;
     private array $pendingInserts = [];
     private array $pendingUpdates = [];
     private array $pendingDeletes = [];
 
-    public function __construct(?Connection $connection = null)
+    public function __construct(?Connection $connection = null, ?EntityMetadataRegistry $metadataRegistry = null)
     {
         $this->connection = $connection ?? new Connection();
+        $this->metadataRegistry = $metadataRegistry ?? new EntityMetadataRegistry();
     }
 
     public function getConnection(): Connection
@@ -38,13 +36,18 @@ class EntityManager
     public function persist(object $entity): void
     {
         $ref = $this->getReflection($entity);
-        $primaryKey = $this->getPrimaryKeyProperty($ref);
+        $primaryKey = $this->getPrimaryKeyProperty($ref, $this->metadataFor($entity::class));
         $id = $primaryKey ? $primaryKey->getValue($entity) : null;
 
-        if ($id === null) {
+        if ($id === null || $id === 0 || $id === '') {
             $this->pendingInserts[] = $entity;
         } else {
-            $this->pendingUpdates[] = $entity;
+            $existing = $this->find($entity::class, $id);
+            if ($existing === null) {
+                $this->pendingInserts[] = $entity;
+            } else {
+                $this->pendingUpdates[] = $entity;
+            }
         }
     }
 
@@ -104,7 +107,9 @@ class EntityManager
 
     public function find(string $entityClass, mixed $id): ?object
     {
-        return $this->findOneBy($entityClass, ['id' => $id]);
+        $metadata = $this->metadataFor($entityClass);
+        $pk = $metadata->primaryKey ?? 'id';
+        return $this->findOneBy($entityClass, [$pk => $id]);
     }
 
     public function findOneBy(string $entityClass, array $criteria = []): ?object
@@ -113,9 +118,69 @@ class EntityManager
         return $results[0] ?? null;
     }
 
-    public function findAll(string $entityClass): array
+    public function findAll(string $entityClass, array $criteria = [], array $orderBy = []): array
     {
-        return $this->findBy($entityClass, []);
+        return $this->findBy($entityClass, $criteria, $orderBy);
+    }
+
+    public function count(string $entityClass, array $criteria = []): int
+    {
+        SqlInjectionGuard::inspect($criteria);
+        $metadata = $this->metadataFor($entityClass);
+        $table = SqlInjectionGuard::escapeIdentifier($metadata->table);
+        $softDeleteCol = $metadata->softDeleteColumn;
+
+        $sql = "SELECT COUNT(*) FROM {$table} WHERE 1=1";
+        $params = [];
+
+        if ($softDeleteCol !== null) {
+            $sql .= " AND ({$softDeleteCol} IS NULL OR {$softDeleteCol} = '' OR {$softDeleteCol} = '0')";
+        }
+
+        foreach ($criteria as $field => $value) {
+            if (is_array($value) && isset($value['operator'], $value['value'])) {
+                $op = in_array($value['operator'], ['>=', '<=', '>', '<', '!=', '='], true) ? $value['operator'] : '=';
+                $safeField = SqlInjectionGuard::escapeIdentifier((string)$field);
+                $paramName = 'p_' . preg_replace('/[^a-zA-Z0-9_]/', '', (string)$field);
+                $sql .= " AND {$safeField} {$op} :{$paramName}";
+                $params[$paramName] = $value['value'];
+            } else {
+                $safeField = SqlInjectionGuard::escapeIdentifier((string)$field);
+                $paramName = 'p_' . preg_replace('/[^a-zA-Z0-9_]/', '', (string)$field);
+                $sql .= " AND {$safeField} = :{$paramName}";
+                $params[$paramName] = $value;
+            }
+        }
+
+        $stmt = $this->connection->getPdo()->prepare($sql);
+        if ($stmt !== false) {
+            $stmt->execute($params);
+            return (int)$stmt->fetchColumn();
+        }
+
+        return 0;
+    }
+
+    public function transactional(callable $operation): mixed
+    {
+        $alreadyInTransaction = $this->connection->inTransaction();
+        if (!$alreadyInTransaction) {
+            $this->connection->beginTransaction();
+        }
+
+        try {
+            $result = $operation($this);
+            $this->flush();
+            if (!$alreadyInTransaction) {
+                $this->connection->commit();
+            }
+            return $result;
+        } catch (\Throwable $exception) {
+            if (!$alreadyInTransaction && $this->connection->inTransaction()) {
+                $this->connection->rollBack();
+            }
+            throw $exception;
+        }
     }
 
     public function chunk(string $entityClass, int $chunkSize, callable $callback, array $criteria = []): void
@@ -140,14 +205,15 @@ class EntityManager
         SqlInjectionGuard::inspect($orderBy);
 
         $ref = $this->getReflectionByClass($entityClass);
-        $table = SqlInjectionGuard::escapeIdentifier($this->getTableName($ref));
-        $softDeleteCol = $this->getSoftDeleteColumn($ref);
+        $metadata = $this->metadataFor($entityClass);
+        $table = SqlInjectionGuard::escapeIdentifier($metadata->table);
+        $softDeleteCol = $metadata->softDeleteColumn;
 
         $sql = "SELECT * FROM {$table} WHERE 1=1";
         $params = [];
 
         if ($softDeleteCol !== null) {
-            $sql .= " AND {$softDeleteCol} IS NULL";
+            $sql .= " AND ({$softDeleteCol} IS NULL OR {$softDeleteCol} = '' OR {$softDeleteCol} = '0')";
         }
 
         foreach ($criteria as $field => $value) {
@@ -175,33 +241,40 @@ class EntityManager
         }
 
         $stmt = $this->connection->getPdo()->prepare($sql);
-        $stmt->execute($params);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        if ($stmt !== false) {
+            $stmt->execute($params);
+            $rows = (array)$stmt->fetchAll(PDO::FETCH_ASSOC);
+        } else {
+            $rows = [];
+        }
 
         $entities = [];
         foreach ($rows as $row) {
-            $entities[] = $this->hydrate($entityClass, $row);
+            $entities[] = $this->hydrate($entityClass, (array)$row);
         }
 
         return $entities;
     }
 
-    private function executeInsert(object $pdo, object $entity): void
+    private function executeInsert(PDO|MemoryPdo $pdo, object $entity): void
     {
         $ref = $this->getReflection($entity);
-        $table = $this->getTableName($ref);
+        $metadata = $this->metadataFor($entity::class);
+        $table = $metadata->table;
         $cols = [];
         $params = [];
         $values = [];
 
-        $pkProp = $this->getPrimaryKeyProperty($ref);
+        $pkProp = $this->getPrimaryKeyProperty($ref, $metadata);
 
-        foreach ($ref->getProperties() as $prop) {
-            if ($pkProp && $prop->getName() === $pkProp->getName()) {
+        foreach (array_keys($metadata->columns) as $propertyName) {
+            $prop = $ref->getProperty($propertyName);
+
+            if ($pkProp && $prop->getName() === $pkProp->getName() && $pkProp->getValue($entity) === null) {
                 continue;
             }
 
-            $colName = $prop->getName();
+            $colName = $metadata->columnForProperty($propertyName);
             $val = $prop->getValue($entity);
 
             if (is_bool($val)) {
@@ -215,9 +288,11 @@ class EntityManager
 
         $sql = "INSERT INTO {$table} (" . implode(', ', $cols) . ") VALUES (" . implode(', ', $params) . ")";
         $stmt = $pdo->prepare($sql);
-        $stmt->execute($values);
+        if ($stmt !== false) {
+            $stmt->execute($values);
+        }
 
-        if ($pkProp) {
+        if ($pkProp && $pkProp->getValue($entity) === null) {
             $lastId = (int)$pdo->lastInsertId();
             if ($lastId > 0) {
                 $pkProp->setValue($entity, $lastId);
@@ -225,12 +300,13 @@ class EntityManager
         }
     }
 
-    private function executeUpdate(object $pdo, object $entity): void
+    private function executeUpdate(PDO|MemoryPdo $pdo, object $entity): void
     {
         $ref = $this->getReflection($entity);
-        $table = $this->getTableName($ref);
-        $pkProp = $this->getPrimaryKeyProperty($ref);
-        $versionProp = $this->getVersionProperty($ref);
+        $metadata = $this->metadataFor($entity::class);
+        $table = $metadata->table;
+        $pkProp = $this->getPrimaryKeyProperty($ref, $metadata);
+        $versionProp = $this->getVersionProperty($ref, $metadata);
 
         if (!$pkProp) {
             throw new PersistenceException(__('errors.missing_primary_key'));
@@ -240,20 +316,23 @@ class EntityManager
         $sets = [];
         $values = ['_id' => $id];
 
+        $currentVersion = 0;
         if ($versionProp) {
             $currentVersion = (int)$versionProp->getValue($entity);
             $values['_version'] = $currentVersion;
         }
 
-        foreach ($ref->getProperties() as $prop) {
+        foreach (array_keys($metadata->columns) as $propertyName) {
+            $prop = $ref->getProperty($propertyName);
+
             if ($prop->getName() === $pkProp->getName()) {
                 continue;
             }
 
-            $colName = $prop->getName();
+            $colName = $metadata->columnForProperty($propertyName);
             $val = $prop->getValue($entity);
 
-            if ($versionProp && $prop->getName() === $versionProp->getName()) {
+            if ($versionProp && $propertyName === $versionProp->getName()) {
                 $val = $currentVersion + 1;
                 $versionProp->setValue($entity, $val);
             }
@@ -266,13 +345,18 @@ class EntityManager
             $values[$colName] = $val;
         }
 
-        $sql = "UPDATE {$table} SET " . implode(', ', $sets) . " WHERE id = :_id";
+        $primaryKeyColumn = $metadata->columnForProperty($pkProp->getName());
+        $sql = "UPDATE {$table} SET " . implode(', ', $sets) . " WHERE {$primaryKeyColumn} = :_id";
 
         if ($versionProp) {
-            $sql .= " AND version = :_version";
+            $versionColumn = $metadata->columnForProperty($versionProp->getName());
+            $sql .= " AND {$versionColumn} = :_version";
         }
 
         $stmt = $pdo->prepare($sql);
+        if ($stmt === false) {
+            return;
+        }
         $stmt->execute($values);
 
         if ($versionProp && $stmt->rowCount() === 0) {
@@ -280,42 +364,69 @@ class EntityManager
         }
     }
 
-    private function executeDelete(object $pdo, object $entity): void
+    private function executeDelete(PDO|MemoryPdo $pdo, object $entity): void
     {
         $ref = $this->getReflection($entity);
-        $table = $this->getTableName($ref);
-        $pkProp = $this->getPrimaryKeyProperty($ref);
-        $softCol = $this->getSoftDeleteColumn($ref);
+        $metadata = $this->metadataFor($entity::class);
+        $table = $metadata->table;
+        $pkProp = $this->getPrimaryKeyProperty($ref, $metadata);
+        $softCol = $metadata->softDeleteColumn;
 
-        if (!$pkProp) {
+        if ($pkProp) {
+            $id = $pkProp->getValue($entity);
+            $primaryKeyColumn = $metadata->columnForProperty($pkProp->getName());
+
+            if ($softCol !== null) {
+                $now = date('Y-m-d H:i:s');
+                $stmt = $pdo->prepare("UPDATE {$table} SET {$softCol} = :{$softCol} WHERE {$primaryKeyColumn} = :{$primaryKeyColumn}");
+                if ($stmt !== false) {
+                    $stmt->execute([$softCol => $now, $primaryKeyColumn => $id]);
+                }
+            } else {
+                $stmt = $pdo->prepare("DELETE FROM {$table} WHERE {$primaryKeyColumn} = :{$primaryKeyColumn}");
+                if ($stmt !== false) {
+                    $stmt->execute([$primaryKeyColumn => $id]);
+                }
+            }
             return;
         }
 
-        $id = $pkProp->getValue($entity);
+        $where = [];
+        $values = [];
+        foreach (array_keys($metadata->columns) as $propertyName) {
+            $prop = $ref->getProperty($propertyName);
+            $colName = $metadata->columnForProperty($propertyName);
+            $val = $prop->getValue($entity);
+            if ($val !== null && $val !== '') {
+                $where[] = "{$colName} = :{$colName}";
+                $values[$colName] = is_bool($val) ? ($val ? 1 : 0) : $val;
+            }
+        }
 
-        if ($softCol !== null) {
-            $now = date('Y-m-d H:i:s');
-            $stmt = $pdo->prepare("UPDATE {$table} SET {$softCol} = :{$softCol} WHERE id = :id");
-            $stmt->execute([$softCol => $now, 'id' => $id]);
-        } else {
-            $stmt = $pdo->prepare("DELETE FROM {$table} WHERE id = :id");
-            $stmt->execute(['id' => $id]);
+        if (!empty($where)) {
+            $sql = "DELETE FROM {$table} WHERE " . implode(' AND ', $where);
+            $stmt = $pdo->prepare($sql);
+            if ($stmt !== false) {
+                $stmt->execute($values);
+            }
         }
     }
 
     private function hydrate(string $entityClass, array $row): object
     {
         $ref = $this->getReflectionByClass($entityClass);
+        $metadata = $this->metadataFor($entityClass);
         $instance = $ref->newInstanceWithoutConstructor();
 
-        foreach ($ref->getProperties() as $prop) {
-            $name = $prop->getName();
-            if (array_key_exists($name, $row)) {
-                $val = $row[$name];
+        foreach ($metadata->columns as $propertyName => $definition) {
+            $prop = $ref->getProperty((string)$propertyName);
+            $columnName = (string)($definition['name'] ?? $propertyName);
+            if (array_key_exists($columnName, $row)) {
+                $val = $row[$columnName];
                 $type = $prop->getType();
-                if ($type && $type->getName() === 'bool') {
+                if ($type instanceof \ReflectionNamedType && $type->getName() === 'bool') {
                     $val = (bool)$val;
-                } elseif ($type && $type->getName() === 'int' && $val !== null) {
+                } elseif ($type instanceof \ReflectionNamedType && $type->getName() === 'int' && $val !== null) {
                     $val = (int)$val;
                 }
                 $prop->setValue($instance, $val);
@@ -332,6 +443,7 @@ class EntityManager
 
     private function getReflectionByClass(string $className): ReflectionClass
     {
+        assert(class_exists($className));
         if (!isset(self::$reflectionCache[$className])) {
             self::$reflectionCache[$className] = new ReflectionClass($className);
         }
@@ -339,47 +451,26 @@ class EntityManager
         return self::$reflectionCache[$className];
     }
 
-    private function getTableName(ReflectionClass $ref): string
+    private function metadataFor(string $entityClass): EntityMetadata
     {
-        $attrs = $ref->getAttributes(Entity::class);
-        if (!empty($attrs)) {
-            $entityAttr = $attrs[0]->newInstance();
-            if (!empty($entityAttr->table)) {
-                return $entityAttr->table;
-            }
-        }
-
-        return strtolower($ref->getShortName()) . 's';
+        return $this->metadataRegistry->get($entityClass);
     }
 
-    private function getPrimaryKeyProperty(ReflectionClass $ref): ?ReflectionProperty
+    private function getPrimaryKeyProperty(ReflectionClass $ref, EntityMetadata $metadata): ?ReflectionProperty
     {
-        foreach ($ref->getProperties() as $prop) {
-            if (!empty($prop->getAttributes(PrimaryKey::class)) || $prop->getName() === 'id') {
-                return $prop;
-            }
+        if ($metadata->primaryKey !== null && $ref->hasProperty($metadata->primaryKey)) {
+            return $ref->getProperty($metadata->primaryKey);
         }
+
         return null;
     }
 
-    private function getVersionProperty(ReflectionClass $ref): ?ReflectionProperty
+    private function getVersionProperty(ReflectionClass $ref, EntityMetadata $metadata): ?ReflectionProperty
     {
-        foreach ($ref->getProperties() as $prop) {
-            if (!empty($prop->getAttributes(Version::class))) {
-                return $prop;
-            }
+        if ($metadata->versionProperty !== null && $ref->hasProperty($metadata->versionProperty)) {
+            return $ref->getProperty($metadata->versionProperty);
         }
-        return null;
-    }
 
-    private function getSoftDeleteColumn(ReflectionClass $ref): ?string
-    {
-        $attrs = $ref->getAttributes(SoftDeletable::class);
-        if (!empty($attrs)) {
-            $softAttr = $attrs[0]->newInstance();
-            return $softAttr->column;
-        }
         return null;
     }
 }
-

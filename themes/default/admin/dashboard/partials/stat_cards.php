@@ -1,4 +1,9 @@
-<!-- 4 Primary Stat Cards Grid Rendered via Global Helper Function -->
+<?php
+
+declare(strict_types=1);
+
+?>
+
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
     <?= render_stat_card(
         title: __('admin.dashboard.total_users'),

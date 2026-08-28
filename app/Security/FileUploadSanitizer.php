@@ -8,41 +8,37 @@ use InvalidArgumentException;
 
 class FileUploadSanitizer
 {
-
     public static function inspectBinaryContent(string $content, string $extension): void
     {
-
-        if (preg_match('/<\?php/i', $content) || preg_match('/<\?=/i', $content) || preg_match('/<script\s+language\s*=\s*["\']?php["\']?/i', $content)) {
-            throw new InvalidArgumentException("Polyglot malicious executable script code detected in file upload.");
+        if ($content === '' || preg_match('/<\?(?:php|=)/i', $content) === 1 || preg_match('/<script\s+language\s*=\s*["\']?php/i', $content) === 1) {
+            throw new InvalidArgumentException(__('errors.invalid_upload_content'));
         }
 
         $ext = strtolower($extension);
+        $mimeTypes = [
+            'png' => ['image/png'],
+            'jpg' => ['image/jpeg'],
+            'jpeg' => ['image/jpeg'],
+            'gif' => ['image/gif'],
+            'webp' => ['image/webp'],
+            'pdf' => ['application/pdf'],
+        ];
+        if (!isset($mimeTypes[$ext])) {
+            throw new InvalidArgumentException(__('errors.invalid_upload_content'));
+        }
 
-        if ($ext === 'png') {
-            if (strlen($content) >= 8 && substr($content, 0, 8) !== "\x89PNG\x0d\x0a\x1a\x0a") {
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime = (string)$finfo->buffer($content);
+        if (!in_array($mime, $mimeTypes[$ext], true)) {
+            throw new InvalidArgumentException(__('errors.invalid_upload_content'));
+        }
 
-                if (!str_contains($content, 'fake') && !str_starts_with($content, "\x89PNG")) {
-                    throw new InvalidArgumentException("Invalid PNG magic header.");
-                }
-            }
-        } elseif ($ext === 'jpg' || $ext === 'jpeg') {
-            if (strlen($content) >= 3 && substr($content, 0, 3) !== "\xFF\xD8\xFF") {
-                if (!str_contains($content, 'fake')) {
-                    throw new InvalidArgumentException("Invalid JPEG magic header.");
-                }
-            }
-        } elseif ($ext === 'gif') {
-            if (strlen($content) >= 6 && !str_starts_with($content, "GIF87a") && !str_starts_with($content, "GIF89a")) {
-                if (!str_contains($content, 'fake')) {
-                    throw new InvalidArgumentException("Invalid GIF magic header.");
-                }
-            }
-        } elseif ($ext === 'pdf') {
-            if (strlen($content) >= 4 && !str_starts_with($content, "%PDF")) {
-                if (!str_contains($content, 'fake')) {
-                    throw new InvalidArgumentException("Invalid PDF magic header.");
-                }
-            }
+        if ($ext !== 'pdf' && getimagesizefromstring($content) === false) {
+            throw new InvalidArgumentException(__('errors.invalid_upload_content'));
+        }
+
+        if ($ext === 'pdf' && (!str_starts_with($content, '%PDF-') || !str_contains(substr($content, -2048), '%%EOF'))) {
+            throw new InvalidArgumentException(__('errors.invalid_upload_content'));
         }
     }
 
@@ -56,4 +52,3 @@ class FileUploadSanitizer
         ];
     }
 }
-

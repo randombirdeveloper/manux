@@ -9,7 +9,6 @@ use App\Queue\drivers\FileQueueDriver;
 use App\Queue\drivers\RedisQueueDriver;
 use App\Queue\drivers\SyncQueueDriver;
 use App\Queue\QueueInterface;
-use Throwable;
 
 class QueueServiceProvider extends ServiceProvider
 {
@@ -20,11 +19,7 @@ class QueueServiceProvider extends ServiceProvider
             $driver = $config['default'] ?? 'sync';
 
             if ($driver === 'redis' && extension_loaded('redis')) {
-                try {
-                    return new RedisQueueDriver($config['connections']['redis'] ?? []);
-                } catch (Throwable) {
-                    // Fallback for shared hosting / offline redis
-                }
+                return new RedisQueueDriver($config['connections']['redis'] ?? []);
             }
 
             if ($driver === 'file') {

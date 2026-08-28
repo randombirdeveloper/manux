@@ -44,18 +44,14 @@ class CorePipelineSecurityTest extends TestCase
         });
         Hook::doAction('test_action');
 
-        if (!$flag) {
-            throw new \Exception('Hook action failed to execute');
-        }
+        self::assertTrue($flag);
 
         Hook::addFilter('test_filter', function ($val) {
             return $val . ' world';
         });
         $result = Hook::applyFilters('test_filter', 'hello');
 
-        if ($result !== 'hello world') {
-            throw new \Exception("Hook filter failed, got '{$result}'");
-        }
+        self::assertSame('hello world', $result);
     }
 
     public function testEventDispatcher(): void
@@ -71,9 +67,7 @@ class CorePipelineSecurityTest extends TestCase
 
         $dispatcher->dispatch($event);
 
-        if (!$called) {
-            throw new \Exception('Event dispatcher failed');
-        }
+        self::assertTrue($called);
     }
 
     public function testCacheTagAndStampedeRemember(): void
@@ -81,22 +75,16 @@ class CorePipelineSecurityTest extends TestCase
         $cache = new Cache(__DIR__ . '/../../storage/test_cache');
         $cache->tags(['threads'])->set('thread_1', 'Thread Data 1', 3600);
 
-        if ($cache->get('thread_1') !== 'Thread Data 1') {
-            throw new \Exception('Cache set/get failed');
-        }
+        self::assertSame('Thread Data 1', $cache->get('thread_1'));
 
         $cache->flushTags(['threads']);
-        if ($cache->get('thread_1') !== null) {
-            throw new \Exception('Cache tag flush failed');
-        }
+        self::assertNull($cache->get('thread_1'));
 
         $val = $cache->remember('stampede_key', 3600, function () {
             return 'computed_val';
         });
 
-        if ($val !== 'computed_val') {
-            throw new \Exception('Cache remember failed');
-        }
+        self::assertSame('computed_val', $val);
     }
 
     public function testPipelineAndMiddlewares(): void
@@ -118,13 +106,8 @@ class CorePipelineSecurityTest extends TestCase
 
         $response = $pipeline->handle($request);
 
-        if (!$response->hasHeader('X-Request-ID')) {
-            throw new \Exception('RequestIdMiddleware missing X-Request-ID header');
-        }
-
-        if (!$response->hasHeader('X-Frame-Options')) {
-            throw new \Exception('SecurityHeadersMiddleware missing X-Frame-Options header');
-        }
+        self::assertTrue($response->hasHeader('X-Request-ID'));
+        self::assertTrue($response->hasHeader('X-Frame-Options'));
     }
 
     public function testRateLimiterWithI18nResponse(): void
@@ -142,27 +125,18 @@ class CorePipelineSecurityTest extends TestCase
 
         $request = new Psr7Request();
 
-        // 1st request -> PASS
+        
         $resp1 = $limiter->process($request, $handler);
-        if ($resp1->getStatusCode() !== 200) {
-            throw new \Exception('RateLimiter failed on first attempt');
-        }
+        self::assertSame(200, $resp1->getStatusCode());
 
-        // 2nd request -> PASS
+        
         $resp2 = $limiter->process($request, $handler);
-        if ($resp2->getStatusCode() !== 200) {
-            throw new \Exception('RateLimiter failed on second attempt');
-        }
+        self::assertSame(200, $resp2->getStatusCode());
 
-        // 3rd request -> 429 TOO MANY REQUESTS
+        
         $resp3 = $limiter->process($request, $handler);
-        if ($resp3->getStatusCode() !== 429) {
-            throw new \Exception('RateLimiter failed to block 3rd attempt');
-        }
-
-        if (!$resp3->hasHeader('X-RateLimit-Limit')) {
-            throw new \Exception('RateLimiter missing RFC 6585 headers');
-        }
+        self::assertSame(429, $resp3->getStatusCode());
+        self::assertTrue($resp3->hasHeader('X-RateLimit-Limit'));
     }
 
     public function testXssSanitizer(): void
@@ -170,8 +144,6 @@ class CorePipelineSecurityTest extends TestCase
         $input = '<script>alert("xss")</script><b>Hello</b>';
         $sanitized = XssFilter::sanitize($input);
 
-        if (str_contains($sanitized, '<script>')) {
-            throw new \Exception('XSS sanitizer failed to remove script tag');
-        }
+        self::assertStringNotContainsString('<script>', $sanitized);
     }
 }

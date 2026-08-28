@@ -12,10 +12,16 @@ use App\Gamification\ReputationEngine;
 
 class ReputationSubscriber
 {
-    public function __construct(
-        private ?ReputationEngine $engine = null
-    ) {
+    private ReputationEngine $engine;
+
+    public function __construct(?ReputationEngine $engine = null)
+    {
         $this->engine = $engine ?? new ReputationEngine();
+    }
+
+    public function getEngine(): ReputationEngine
+    {
+        return $this->engine;
     }
 
     public function subscribe(EventDispatcher $dispatcher): void

@@ -4,24 +4,28 @@ declare(strict_types=1);
 
 namespace App\Realtime;
 
+use App\Application\Contracts\BroadcastPublisherInterface;
+use App\Domain\Entities\User;
 use App\Events\Hook;
 
 class BroadcastManager
 {
-    private MercureDriver $mercure;
-
-    public function __construct(?MercureDriver $mercure = null)
+    public function __construct(private readonly BroadcastPublisherInterface $publisher = new DisabledBroadcastPublisher())
     {
-        $this->mercure = $mercure ?? new MercureDriver();
     }
 
     public function publish(string $topic, array $data): bool
     {
         Hook::doAction('broadcast.before_publish', $topic, $data);
-        return $this->mercure->publish($topic, $data);
+        return $this->publisher->publish($topic, $data);
     }
 
-    public function authorizeChannel(object|int $user, string $channel): bool
+    public function isEnabled(): bool
+    {
+        return $this->publisher->isEnabled();
+    }
+
+    public function authorizeChannel(User|int $user, string $channel): bool
     {
         return ChannelAuthorizer::authorize($user, $channel);
     }
@@ -51,4 +55,3 @@ class BroadcastManager
         return PresenceTracker::getMembers($channel);
     }
 }
-

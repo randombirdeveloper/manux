@@ -44,10 +44,12 @@ class TemplateRegistry
     {
         $catalog = [];
         foreach ($this->templates as $name => $template) {
+            $category = (is_object($template) && method_exists($template, 'getCategory')) ? $template->getCategory() : 'general';
+            $layout = (is_object($template) && method_exists($template, 'getLayout')) ? $template->getLayout() : [];
             $catalog[] = [
                 'name' => $name,
-                'category' => method_exists($template, 'getCategory') ? $template->getCategory() : 'general',
-                'layout' => method_exists($template, 'getLayout') ? $template->getLayout() : [],
+                'category' => $category,
+                'layout' => $layout,
             ];
         }
         return $catalog;

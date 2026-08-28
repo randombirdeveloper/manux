@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Tag;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
@@ -12,12 +12,12 @@ use App\I18n\Translator;
 
 class TagApiController extends ApiController
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private Translator $translator;
 
-    public function __construct(?EntityManager $em = null, ?Translator $translator = null)
+    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->translator = $translator ?? new Translator();
     }
 
@@ -47,7 +47,7 @@ class TagApiController extends ApiController
 
         $tag = new Tag();
         $tag->name = $name;
-        $tag->slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-'));
+        $tag->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-'));
         $tag->color = $color;
         $tag->icon = $icon;
         $this->em->save($tag);

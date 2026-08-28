@@ -10,7 +10,7 @@ class TableBuilder
 {
     private array $columns = [];
     private array $rows = [];
-    private string $emptyMessage = 'No records found.';
+    private string $emptyMessage = '';
     private bool $showWidgets = true;
     private bool $enableSearchWidget = true;
     private bool $enableSortWidget = true;
@@ -195,15 +195,19 @@ class TableBuilder
 
         $confirmActions = [];
         $bulkOptions = ['' => __('admin.common.select')];
+        $bulkOptionAttributes = ['' => ['data-confirm' => 'false']];
         foreach ($this->bulkActions as $actKey => $act) {
             $label = is_array($act) ? ($act['label'] ?? $actKey) : (string)$act;
             $bulkOptions[$actKey] = $label;
-            if (is_array($act) && !empty($act['confirm'])) {
+            $requiresActionConfirmation = is_array($act) && !empty($act['confirm']);
+            $bulkOptionAttributes[$actKey] = ['data-confirm' => $requiresActionConfirmation ? 'true' : 'false'];
+            if ($requiresActionConfirmation) {
                 $confirmActions[] = (string)$actKey;
             }
         }
 
-        $confirmJson = htmlspecialchars(json_encode($confirmActions), ENT_QUOTES, 'UTF-8');
+        $encodedConfirms = json_encode($confirmActions);
+        $confirmJson = htmlspecialchars(is_string($encodedConfirms) ? $encodedConfirms : '[]', ENT_QUOTES, 'UTF-8');
 
         $customSelectHtml = FormBuilder::create('#', 'GET')
             ->setWrapForm(false)
@@ -212,10 +216,12 @@ class TableBuilder
                 'label' => '',
                 'placeholder' => __('admin.common.select'),
                 'class' => 'w-52 data-bulk-select-field',
+                'option_attributes' => $bulkOptionAttributes,
             ])
             ->renderFieldsOnly();
 
-        $html = "<div class='table-bulk-bar p-4 border-b border-dark-border hidden flex-col sm:flex-row items-center justify-between gap-3' data-bulk-bar data-confirm-actions='{$confirmJson}'>";
+        $requiresConfirmation = $confirmActions !== [] ? 'true' : 'false';
+        $html = "<div class='table-bulk-bar p-4 border-b border-dark-border hidden flex-col sm:flex-row items-center justify-between gap-3' data-bulk-bar data-confirm='{$requiresConfirmation}' data-confirm-actions='{$confirmJson}'>";
         $html .= "<div class='flex items-center gap-3 text-xs font-bold text-white'>";
         $html .= "<i class='fa-solid fa-layer-group text-brand-500 text-sm'></i>";
         $html .= "<span>{$bulkTitle} (<span data-bulk-counter class='text-brand-400 font-extrabold'>0</span>)</span>";
@@ -311,8 +317,9 @@ class TableBuilder
         $assetLinks = "<link rel='stylesheet' href='/assets/css/table-bulk.css'>\n<script src='/assets/js/table-bulk.js' defer></script>\n";
 
         if (empty($this->rows)) {
+            $msg = $this->emptyMessage !== '' ? $this->emptyMessage : (string)__('admin.common.no_records');
             return $assetLinks . "<div class='bg-dark-surface border border-dark-border rounded-xl p-8 text-center text-dark-muted text-base shadow-md'>"
-                . htmlspecialchars($this->emptyMessage) .
+                . htmlspecialchars($msg) .
                 "</div>";
         }
 
@@ -357,7 +364,8 @@ class TableBuilder
         foreach ($displayRows as $row) {
             $strValues = array_map(function($v) {
                 if (is_array($v) || is_object($v)) {
-                    return json_encode($v);
+                    $enc = json_encode($v);
+                    return is_string($enc) ? $enc : '';
                 }
                 return (string)$v;
             }, $row);
@@ -390,7 +398,8 @@ class TableBuilder
         foreach ($displayRows as $row) {
             $strValues = array_map(function($v) {
                 if (is_array($v) || is_object($v)) {
-                    return json_encode($v);
+                    $enc = json_encode($v);
+                    return is_string($enc) ? $enc : '';
                 }
                 return (string)$v;
             }, $row);

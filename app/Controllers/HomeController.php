@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\Thread;
 use App\Http\Psr7Request;
@@ -14,16 +14,16 @@ use App\View\TemplateEngine;
 
 class HomeController
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private TemplateEngine $templateEngine;
     private Translator $translator;
 
     public function __construct(
-        ?EntityManager $em = null,
+        ?EntityStoreInterface $em = null,
         ?TemplateEngine $templateEngine = null,
         ?Translator $translator = null
     ) {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->templateEngine = $templateEngine ?? new TemplateEngine();
         $this->translator = $translator ?? new Translator();
     }

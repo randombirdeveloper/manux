@@ -1,4 +1,6 @@
 <?php
+
+declare(strict_types=1);
 use App\Form\FormBuilder;
 ?>
 <link rel="stylesheet" href="/assets/css/admin-roles.css?v=<?= time() ?>">
@@ -6,24 +8,24 @@ use App\Form\FormBuilder;
 
 <div class="space-y-6">
     <?php if (!empty($success)): ?>
-        <div data-swal-type="success" data-swal-toast="true" data-swal-title="<?= htmlspecialchars(__('admin.common.success') ?? 'Başarılı') ?>" data-swal-text="<?= htmlspecialchars($success) ?>" class="hidden"></div>
+        <div data-swal-type="success" data-swal-toast="true" data-swal-title="<?= htmlspecialchars(__('admin.common.success')) ?>" data-swal-text="<?= htmlspecialchars($success) ?>" class="hidden"></div>
     <?php endif; ?>
     <?php if (!empty($error)): ?>
-        <div data-swal-type="error" data-swal-title="<?= htmlspecialchars(__('messages.error') ?? 'Hata') ?>" data-swal-text="<?= htmlspecialchars($error) ?>" class="hidden"></div>
+        <div data-swal-type="error" data-swal-title="<?= htmlspecialchars(__('messages.error.title')) ?>" data-swal-text="<?= htmlspecialchars($error) ?>" class="hidden"></div>
     <?php endif; ?>
 
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
                 <i class="fa-solid fa-user-shield text-brand-600"></i>
-                <span><?= __('admin.modules.roles.title') ?></span>
+                <span><?= htmlspecialchars(__('admin.modules.roles.title'), ENT_QUOTES, 'UTF-8') ?></span>
             </h1>
-            <p class="text-xs text-dark-muted m-0 mt-1"><?= __('admin.modules.roles.subtitle') ?></p>
+            <p class="text-xs text-dark-muted m-0 mt-1"><?= htmlspecialchars(__('admin.modules.roles.subtitle'), ENT_QUOTES, 'UTF-8') ?></p>
         </div>
         <div>
             <a href="<?= route('admin.roles.create') ?>" class="bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-brand-600/30 transition-all flex items-center gap-2 no-underline">
                 <i class="fa-solid fa-plus text-sm"></i>
-                <span><?= __('admin.modules.roles.create_role') ?></span>
+                <span><?= htmlspecialchars(__('admin.modules.roles.create_role'), ENT_QUOTES, 'UTF-8') ?></span>
             </a>
         </div>
     </div>
@@ -35,7 +37,7 @@ use App\Form\FormBuilder;
             </div>
             <div>
                 <span class="block text-2xl font-extrabold text-white leading-tight"><?= (int)($rolesCount ?? 0) ?></span>
-                <span class="text-xs text-dark-muted font-medium"><?= __('admin.modules.roles.title') ?></span>
+                <span class="text-xs text-dark-muted font-medium"><?= htmlspecialchars(__('admin.modules.roles.title'), ENT_QUOTES, 'UTF-8') ?></span>
             </div>
         </div>
         <div class="p-4 rounded-xl bg-dark-surface border border-dark-border flex items-center gap-4">
@@ -44,7 +46,7 @@ use App\Form\FormBuilder;
             </div>
             <div>
                 <span class="block text-2xl font-extrabold text-white leading-tight"><?= (int)($customRolesCount ?? 0) ?></span>
-                <span class="text-xs text-dark-muted font-medium"><?= __('admin.modules.roles.custom_role') ?></span>
+                <span class="text-xs text-dark-muted font-medium"><?= htmlspecialchars(__('admin.modules.roles.custom_role'), ENT_QUOTES, 'UTF-8') ?></span>
             </div>
         </div>
         <div class="p-4 rounded-xl bg-dark-surface border border-dark-border flex items-center gap-4">
@@ -53,7 +55,7 @@ use App\Form\FormBuilder;
             </div>
             <div>
                 <span class="block text-2xl font-extrabold text-white leading-tight"><?= (int)($rolesCount ?? 0) - (int)($customRolesCount ?? 0) ?></span>
-                <span class="text-xs text-dark-muted font-medium"><?= __('admin.common.default') ?></span>
+                <span class="text-xs text-dark-muted font-medium"><?= htmlspecialchars(__('admin.common.default'), ENT_QUOTES, 'UTF-8') ?></span>
             </div>
         </div>
     </div>

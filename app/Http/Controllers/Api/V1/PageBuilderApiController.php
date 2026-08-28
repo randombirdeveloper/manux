@@ -35,13 +35,13 @@ class PageBuilderApiController extends ApiController
 
     public function layouts(Psr7Request $request): Psr7Response
     {
-        return $this->jsonResponse($this->layoutManager->getAllLayouts());
+        return $this->jsonResponse($this->layoutManager->getAllLayouts($this->tenantId($request)));
     }
 
     public function showLayout(Psr7Request $request): Psr7Response
     {
         $slug = (string)$request->getAttribute('slug');
-        $layout = $this->layoutManager->getLayoutBySlug($slug);
+        $layout = $this->layoutManager->getLayoutBySlug($slug, $this->tenantId($request));
 
         if (!$layout) {
             throw new NotFoundException(__('messages.not_found'));
@@ -63,7 +63,7 @@ class PageBuilderApiController extends ApiController
             throw new ValidationException(['field' => [__('validation.required', ['field' => 'name/slug'])]]);
         }
 
-        $id = $this->layoutManager->saveLayout($name, $slug, $layoutData, $route);
+        $id = $this->layoutManager->saveLayout($name, $slug, $layoutData, $route, $this->tenantId($request), $this->authenticatedUserId($request));
 
         return $this->jsonResponse([
             'id' => $id,
@@ -74,7 +74,7 @@ class PageBuilderApiController extends ApiController
     public function deleteLayout(Psr7Request $request): Psr7Response
     {
         $slug = (string)$request->getAttribute('slug');
-        $this->layoutManager->deleteLayout($slug);
+        $this->layoutManager->deleteLayout($slug, $this->tenantId($request));
         return $this->jsonResponse(['status' => 'deleted']);
     }
 
@@ -86,5 +86,9 @@ class PageBuilderApiController extends ApiController
 
         return $this->jsonResponse(['html' => $html]);
     }
-}
 
+    private function tenantId(Psr7Request $request): string
+    {
+        return (string)$request->getAttribute('tenant_id', 'default');
+    }
+}

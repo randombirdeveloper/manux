@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace App\View\PageBuilder;
 
 use App\View\Components\ComponentRegistry;
+use App\View\Components\Forum\CategoryListComponent;
+use App\View\Components\Forum\PollWidgetComponent;
+use App\View\Components\Forum\SearchBoxComponent;
+use App\View\Components\Forum\ThreadListComponent;
+use App\View\Components\HeroComponent;
 
 class PageBuilderEngine
 {
@@ -12,7 +17,7 @@ class PageBuilderEngine
 
     public function __construct(?ComponentRegistry $registry = null)
     {
-        $this->registry = $registry ?? ComponentRegistry::getInstance();
+        $this->registry = $registry ?? $this->createDefaultRegistry();
     }
 
     public function renderPage(array $layoutData, array $contextData = []): string
@@ -87,5 +92,16 @@ class PageBuilderEngine
 
         return $component->render($props, $contextData);
     }
-}
 
+    private function createDefaultRegistry(): ComponentRegistry
+    {
+        $registry = new ComponentRegistry();
+        $registry->register(new HeroComponent());
+        $registry->register(new CategoryListComponent());
+        $registry->register(new ThreadListComponent());
+        $registry->register(new SearchBoxComponent());
+        $registry->register(new PollWidgetComponent());
+
+        return $registry;
+    }
+}

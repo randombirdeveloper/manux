@@ -7,6 +7,8 @@ namespace App\Providers;
 use App\Core\ServiceProvider;
 use App\Realtime\BroadcastManager;
 use App\Realtime\MercureDriver;
+use App\Realtime\DisabledBroadcastPublisher;
+use App\Infrastructure\Http\CurlHttpClient;
 
 class BroadcastServiceProvider extends ServiceProvider
 {
@@ -17,12 +19,10 @@ class BroadcastServiceProvider extends ServiceProvider
             $driverName = $config['default'] ?? 'mercure';
             $driverConfig = $config['connections'][$driverName] ?? [];
 
-            $driver = new MercureDriver(
-                $driverConfig['url'] ?? 'http://mercure/.well-known/mercure',
-                $driverConfig['secret'] ?? ''
-            );
+            $driver = ($driverConfig['enabled'] ?? false) === true
+                ? new MercureDriver($driverConfig, new CurlHttpClient())
+                : new DisabledBroadcastPublisher();
             return new BroadcastManager($driver);
         });
     }
 }
-

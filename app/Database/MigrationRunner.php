@@ -23,10 +23,12 @@ class MigrationRunner
 
         try {
             $pdo = $this->connection->getPdo();
+            $migrationDatabase = new MigrationDatabase($pdo);
             $this->ensureMigrationsTable($pdo);
 
             $executed = $this->getExecutedMigrations($pdo);
-            $files = glob($this->migrationsDir . '/*.php');
+            $glob = glob($this->migrationsDir . '/*.php');
+            $files = is_array($glob) ? $glob : [];
             sort($files);
 
             $batch = $this->getNextBatchNumber($pdo);
@@ -43,14 +45,16 @@ class MigrationRunner
                     continue;
                 }
 
-                $migration->up($pdo);
+                $migration->up($migrationDatabase);
 
                 $stmt = $pdo->prepare("INSERT INTO migrations (migration, batch, executed_at) VALUES (:migration, :batch, :executed_at)");
-                $stmt->execute([
-                    'migration' => $name,
-                    'batch' => $batch,
-                    'executed_at' => date('Y-m-d H:i:s'),
-                ]);
+                if ($stmt !== false) {
+                    $stmt->execute([
+                        'migration' => $name,
+                        'batch' => $batch,
+                        'executed_at' => date('Y-m-d H:i:s'),
+                    ]);
+                }
 
                 $ran[] = $name;
             }
@@ -67,6 +71,7 @@ class MigrationRunner
 
         try {
             $pdo = $this->connection->getPdo();
+            $migrationDatabase = new MigrationDatabase($pdo);
             $this->ensureMigrationsTable($pdo);
 
             $lastBatch = $this->getLastBatchNumber($pdo);
@@ -75,8 +80,12 @@ class MigrationRunner
             }
 
             $stmt = $pdo->prepare("SELECT migration FROM migrations WHERE batch = :batch ORDER BY id DESC");
-            $stmt->execute(['batch' => $lastBatch]);
-            $migrations = $stmt->fetchAll(PDO::FETCH_COLUMN);
+            if ($stmt !== false) {
+                $stmt->execute(['batch' => $lastBatch]);
+                $migrations = (array)$stmt->fetchAll(PDO::FETCH_COLUMN);
+            } else {
+                $migrations = [];
+            }
 
             $rolledBack = [];
 
@@ -86,12 +95,14 @@ class MigrationRunner
                 if (file_exists($file)) {
                     $migration = require $file;
                     if ($migration instanceof Migration) {
-                        $migration->down($pdo);
+                        $migration->down($migrationDatabase);
                     }
                 }
 
                 $delStmt = $pdo->prepare("DELETE FROM migrations WHERE migration = :migration");
-                $delStmt->execute(['migration' => $migrationName]);
+                if ($delStmt !== false) {
+                    $delStmt->execute(['migration' => $migrationName]);
+                }
 
                 $rolledBack[] = $migrationName;
             }
@@ -102,17 +113,18 @@ class MigrationRunner
         }
     }
 
-    private function ensureMigrationsTable(object $pdo): void
+    private function ensureMigrationsTable(PDO|MemoryPdo $pdo): void
     {
-        $sql = "CREATE TABLE IF NOT EXISTS migrations (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            migration VARCHAR(255) NOT NULL,
-            batch INT NOT NULL,
-            executed_at VARCHAR(19) NOT NULL
-        )";
-
         $driver = method_exists($pdo, 'getAttribute') ? $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
-        if ($driver === 'mysql') {
+
+        if ($driver === 'sqlite') {
+            $sql = "CREATE TABLE IF NOT EXISTS migrations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                migration VARCHAR(255) NOT NULL,
+                batch INT NOT NULL,
+                executed_at VARCHAR(19) NOT NULL
+            )";
+        } else {
             $sql = "CREATE TABLE IF NOT EXISTS migrations (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 migration VARCHAR(255) NOT NULL,
@@ -124,7 +136,7 @@ class MigrationRunner
         $pdo->exec($sql);
     }
 
-    private function getExecutedMigrations(object $pdo): array
+    private function getExecutedMigrations(PDO|MemoryPdo $pdo): array
     {
         $stmt = $pdo->query("SELECT migration FROM migrations");
         if (!$stmt) {
@@ -142,15 +154,14 @@ class MigrationRunner
         return array_values(array_filter($result));
     }
 
-    private function getNextBatchNumber(object $pdo): int
+    private function getNextBatchNumber(PDO|MemoryPdo $pdo): int
     {
         return $this->getLastBatchNumber($pdo) + 1;
     }
 
-    private function getLastBatchNumber(object $pdo): int
+    private function getLastBatchNumber(PDO|MemoryPdo $pdo): int
     {
         $stmt = $pdo->query("SELECT MAX(batch) FROM migrations");
         return $stmt ? (int)$stmt->fetchColumn() : 0;
     }
 }
-

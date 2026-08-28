@@ -10,6 +10,7 @@ use App\Http\Middlewares\AdminAuthMiddleware;
 use App\Http\Psr7Request;
 use App\Http\Router;
 use App\Settings\SettingsSchemaManager;
+use Tests\Fixtures\PrincipalAuthorizationFake;
 
 class DynamicAdminPrefixTest extends TestCase
 {
@@ -57,7 +58,7 @@ class DynamicAdminPrefixTest extends TestCase
         $settings = new SettingsSchemaManager();
         $settings->updateSettings(['admin_route_prefix' => 'panel']);
 
-        $middleware = new AdminAuthMiddleware();
+        $middleware = new AdminAuthMiddleware(new PrincipalAuthorizationFake());
         $request = new Psr7Request('GET', '/panel/dashboard');
 
         $response = $middleware->process($request, new class implements \Psr\Http\Server\RequestHandlerInterface {

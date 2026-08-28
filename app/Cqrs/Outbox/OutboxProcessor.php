@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Outbox;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\OutboxMessage;
 use App\Events\EventDispatcher;
 
 class OutboxProcessor
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private EventDispatcher $eventDispatcher;
 
-    public function __construct(?EntityManager $em = null, ?EventDispatcher $eventDispatcher = null)
+    public function __construct(?EntityStoreInterface $em = null, ?EventDispatcher $eventDispatcher = null)
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->eventDispatcher = $eventDispatcher ?? new EventDispatcher();
     }
 

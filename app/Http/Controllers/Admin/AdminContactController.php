@@ -40,4 +40,20 @@ class AdminContactController
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }
+
+    public function store(Psr7Request $request): Psr7Response
+    {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+
+        $settings = [
+            'contact_email' => (string)($body['email'] ?? ''),
+            'contact_phone' => (string)($body['phone'] ?? ''),
+            'contact_address' => (string)($body['address'] ?? ''),
+            'contact_hours' => (string)($body['hours'] ?? ''),
+        ];
+
+        $this->settingsManager->saveSettings($settings);
+
+        return new Psr7Response(302, ['Location' => route('admin.contact')]);
+    }
 }

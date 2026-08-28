@@ -11,9 +11,10 @@ use App\Notifications\NotificationManager;
 
 class NotificationSubscriber
 {
-    public function __construct(
-        private ?NotificationManager $notifications = null
-    ) {
+    private NotificationManager $notifications;
+
+    public function __construct(?NotificationManager $notifications = null)
+    {
         $this->notifications = $notifications ?? new NotificationManager();
     }
 

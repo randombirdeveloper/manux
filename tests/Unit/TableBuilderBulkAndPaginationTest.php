@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Table\TableBuilder;
+use PHPUnit\Framework\TestCase;
 
-class TableBuilderBulkAndPaginationTest
+class TableBuilderBulkAndPaginationTest extends TestCase
 {
     public function testEnableBulkActionsInjectsMasterAndRowCheckboxes(): void
     {
@@ -21,13 +22,13 @@ class TableBuilderBulkAndPaginationTest
 
         $html = $table->render();
 
-        assert(str_contains($html, 'data-bulk-master'));
-        assert(str_contains($html, 'data-bulk-row'));
-        assert(str_contains($html, 'value=\'1\''));
-        assert(str_contains($html, 'value=\'2\''));
-        assert(str_contains($html, 'data-bulk-bar'));
-        assert(str_contains($html, 'table-bulk.css'));
-        assert(str_contains($html, 'table-bulk.js'));
+        $this->assertStringContainsString('data-bulk-master', $html);
+        $this->assertStringContainsString('data-bulk-row', $html);
+        $this->assertStringContainsString("value='1'", $html);
+        $this->assertStringContainsString("value='2'", $html);
+        $this->assertStringContainsString('data-bulk-bar', $html);
+        $this->assertStringContainsString('table-bulk.css', $html);
+        $this->assertStringContainsString('table-bulk.js', $html);
     }
 
     public function testCustomBulkActionOptionsRenderInSelectDropdown(): void
@@ -39,16 +40,16 @@ class TableBuilderBulkAndPaginationTest
                 ['id' => 10, 'username' => 'john_doe'],
             ])
             ->enableBulkActions('/admin/users/bulk', [
-                'ban' => ['label' => 'Yasakla', 'confirm' => true],
-                'unban' => ['label' => 'Yasağı Kaldır', 'confirm' => false],
+                'ban' => ['label' => 'Ban', 'confirm' => true],
+                'unban' => ['label' => 'Unban', 'confirm' => false],
             ]);
 
         $html = $table->render();
 
-        assert(str_contains($html, 'value=\'ban\''));
-        assert(str_contains($html, 'data-confirm=\'true\''));
-        assert(str_contains($html, 'value=\'unban\''));
-        assert(str_contains($html, 'data-confirm=\'false\''));
+        $this->assertStringContainsString("value='ban'", $html);
+        $this->assertStringContainsString("data-confirm='true'", $html);
+        $this->assertStringContainsString("value='unban'", $html);
+        $this->assertStringContainsString("data-confirm='false'", $html);
     }
 
     public function testEnablePaginationSlicesRowsAndRendersPaginationControls(): void
@@ -66,13 +67,13 @@ class TableBuilderBulkAndPaginationTest
 
         $html = $table->render();
 
-        assert(str_contains($html, 'Item #1'));
-        assert(str_contains($html, 'Item #10'));
-        assert(!str_contains($html, 'Item #11'));
-        assert(str_contains($html, 'data-pagination-container'));
-        assert(str_contains($html, 'data-page-btn=\'1\''));
-        assert(str_contains($html, 'data-page-btn=\'2\''));
-        assert(str_contains($html, 'data-page-btn=\'3\''));
+        $this->assertStringContainsString('Item #1', $html);
+        $this->assertStringContainsString('Item #10', $html);
+        $this->assertStringNotContainsString('Item #11', $html);
+        $this->assertStringContainsString('data-pagination-container', $html);
+        $this->assertStringContainsString("data-page-btn='1'", $html);
+        $this->assertStringContainsString("data-page-btn='2'", $html);
+        $this->assertStringContainsString("data-page-btn='3'", $html);
     }
 
     public function testPaginationFooterContainsShowingEntriesText(): void
@@ -89,10 +90,10 @@ class TableBuilderBulkAndPaginationTest
 
         $html = $table->render();
 
-        assert(str_contains($html, 'data-pagination-from'));
-        assert(str_contains($html, 'data-pagination-to'));
-        assert(str_contains($html, 'data-pagination-total'));
-        assert(str_contains($html, 'data-per-page-select'));
+        $this->assertStringContainsString('data-pagination-from', $html);
+        $this->assertStringContainsString('data-pagination-to', $html);
+        $this->assertStringContainsString('data-pagination-total', $html);
+        $this->assertStringContainsString('data-per-page-select', $html);
     }
 
     public function testPerPageSelectorOptionsRender(): void
@@ -105,9 +106,9 @@ class TableBuilderBulkAndPaginationTest
 
         $html = $table->render();
 
-        assert(str_contains($html, '<option value=\'5\'>5</option>'));
-        assert(str_contains($html, '<option value=\'20\' selected>20</option>'));
-        assert(str_contains($html, '<option value=\'50\'>50</option>'));
+        $this->assertStringContainsString("<option value='5'>5</option>", $html);
+        $this->assertStringContainsString("<option value='20' selected>20</option>", $html);
+        $this->assertStringContainsString("<option value='50'>50</option>", $html);
     }
 
     public function testUnallowedPerPageValueRejectsExploitAndDefaultsToTen(): void
@@ -119,7 +120,7 @@ class TableBuilderBulkAndPaginationTest
 
         $html = $table->render();
 
-        assert(str_contains($html, '<option value=\'10\' selected>10</option>'));
-        assert(!str_contains($html, 'value=\'99999\''));
+        $this->assertStringContainsString("<option value='10' selected>10</option>", $html);
+        $this->assertStringNotContainsString("value='99999'", $html);
     }
 }

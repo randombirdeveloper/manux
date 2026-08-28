@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Http\Psr7Request;
 use App\Http\Router;
@@ -19,8 +18,8 @@ class ApiVersioningAndRoutingTest extends TestCase
         $req = new Psr7Request('GET', '/api/v2/version');
         $res = $router->handle($req);
 
-        assert($res->getStatusCode() === 200, 'API v2 version endpoint should return 200 OK');
+        $this->assertTrue($res->getStatusCode() === 200, 'API v2 version endpoint should return 200 OK');
         $body = json_decode((string)$res->getBody(), true);
-        assert($body['version'] === 'v2.0.0-beta', 'API v2 version match');
+        $this->assertTrue($body['version'] === 'v2.0.0-beta', 'API v2 version match');
     }
 }

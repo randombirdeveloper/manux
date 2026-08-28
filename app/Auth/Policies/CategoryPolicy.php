@@ -4,24 +4,32 @@ declare(strict_types=1);
 
 namespace App\Auth\Policies;
 
+use App\Auth\Contracts\PermissionCheckerInterface;
+use App\Auth\RbacEngine;
 use App\Domain\Entities\Category;
-use App\Domain\Entities\Role;
 use App\Domain\Entities\User;
 
 class CategoryPolicy
 {
+    private PermissionCheckerInterface $rbac;
+
+    public function __construct(?PermissionCheckerInterface $rbac = null)
+    {
+        $this->rbac = $rbac ?? new RbacEngine();
+    }
+
     public function create(User $user, Category $category): bool
     {
-        return $user->role_id === Role::ROLE_SUPER_ADMIN || $user->role_id === Role::ROLE_ADMIN;
+        return $this->rbac->roleHasPermission($user->role_id, 'category.create');
     }
 
     public function update(User $user, Category $category): bool
     {
-        return $user->role_id === Role::ROLE_SUPER_ADMIN || $user->role_id === Role::ROLE_ADMIN;
+        return $this->rbac->roleHasPermission($user->role_id, 'category.edit');
     }
 
     public function delete(User $user, Category $category): bool
     {
-        return $user->role_id === Role::ROLE_SUPER_ADMIN || $user->role_id === Role::ROLE_ADMIN;
+        return $this->rbac->roleHasPermission($user->role_id, 'category.delete');
     }
 }

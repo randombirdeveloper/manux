@@ -4,19 +4,29 @@ declare(strict_types=1);
 
 namespace App\Auth\Policies;
 
-use App\Domain\Entities\Role;
+use App\Auth\Contracts\PermissionCheckerInterface;
+use App\Auth\RbacEngine;
 use App\Domain\Entities\User;
 
 class UserPolicy
 {
+    private PermissionCheckerInterface $rbac;
+
+    public function __construct(?PermissionCheckerInterface $rbac = null)
+    {
+        $this->rbac = $rbac ?? new RbacEngine();
+    }
+
     public function ban(User $admin, User $targetUser): bool
     {
-        return ($admin->role_id === Role::ROLE_SUPER_ADMIN || $admin->role_id === Role::ROLE_ADMIN) && $admin->id !== $targetUser->id && $targetUser->role_id !== Role::ROLE_SUPER_ADMIN;
+        return $this->rbac->roleHasPermission($admin->role_id, 'member.delete')
+            && $admin->id !== $targetUser->id
+            && !$this->rbac->roleHasPermission($targetUser->role_id, 'system.admin_access');
     }
 
     public function editProfile(User $actor, User $targetUser): bool
     {
-        return $actor->id === $targetUser->id || $actor->role_id === Role::ROLE_SUPER_ADMIN || $actor->role_id === Role::ROLE_ADMIN;
+        return $actor->id === $targetUser->id || $this->rbac->roleHasPermission($actor->role_id, 'member.edit');
     }
 
     public function viewProfile(User $actor, User $targetUser): bool

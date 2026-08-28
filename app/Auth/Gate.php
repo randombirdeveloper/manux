@@ -35,7 +35,7 @@ class Gate
         }
 
         if (method_exists($policy, $ability)) {
-            return (bool)call_user_func([$policy, $ability], $user, $target);
+            return (bool)$policy->{$ability}($user, $target);
         }
 
         return false;
@@ -44,7 +44,7 @@ class Gate
     public static function authorize(User $user, string $ability, object $target): void
     {
         if (!self::allows($user, $ability, $target)) {
-            throw new ForbiddenException(__('error.forbidden'));
+            throw new ForbiddenException(__('errors.forbidden'));
         }
     }
 }

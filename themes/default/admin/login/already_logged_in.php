@@ -1,9 +1,13 @@
 <?php
+
+declare(strict_types=1);
 use App\View\ThemeManager;
 
 $themeManager = new ThemeManager();
 $headPartial = $themeManager->resolveTemplate('admin/partials/head');
 $customizerPartial = $themeManager->resolveTemplate('admin/partials/theme-customizer');
+$settingsManager = new \App\Settings\SettingsSchemaManager();
+$siteName = (string)$settingsManager->getSetting('site_name', __('admin.common.default_site_name'));
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($_SESSION['locale'] ?? 'tr') ?>" class="dark">
@@ -12,7 +16,10 @@ $customizerPartial = $themeManager->resolveTemplate('admin/partials/theme-custom
     <meta http-equiv="refresh" content="5;url=<?= htmlspecialchars($redirectUrl ?? admin_url()) ?>">
     <title><?= htmlspecialchars($pageTitle ?? __('admin.login.already_logged_in_title')) ?></title>
 </head>
-<body class="bg-dark-bg text-white font-outfit min-h-screen flex items-center justify-center p-4 selection:bg-brand-600 selection:text-white">
+<body class="bg-dark-bg text-white font-outfit min-h-screen flex items-center justify-center p-4 selection:bg-brand-600 selection:text-white"
+      data-countdown-url="<?= htmlspecialchars($redirectUrl ?? admin_url()) ?>"
+      data-countdown-template="<?= htmlspecialchars(__('admin.login.redirecting_in')) ?>"
+      data-countdown-seconds="5">
 
     <div class="fixed inset-0 pointer-events-none overflow-hidden">
         <div class="absolute -top-40 -left-40 w-96 h-96 bg-brand-600/10 rounded-full blur-3xl"></div>
@@ -26,8 +33,8 @@ $customizerPartial = $themeManager->resolveTemplate('admin/partials/theme-custom
                 <i class="fa-solid fa-fire"></i>
             </div>
             <div class="text-left">
-                <span class="text-lg font-black tracking-wider uppercase block leading-tight text-white">MANUX</span>
-                <span class="text-[9px] text-brand-400 font-bold tracking-widest uppercase block"><?= __('admin.common.admin_panel') ?></span>
+                <span class="text-lg font-black tracking-wider uppercase block leading-tight text-white"><?= htmlspecialchars($siteName) ?></span>
+                <span class="text-[9px] text-brand-400 font-bold tracking-widest uppercase block"><?= htmlspecialchars(__('admin.common.admin_panel'), ENT_QUOTES, 'UTF-8') ?></span>
             </div>
         </div>
 
@@ -43,7 +50,7 @@ $customizerPartial = $themeManager->resolveTemplate('admin/partials/theme-custom
         <div class="space-y-2">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dark-bg border border-dark-border text-xs text-dark-muted font-medium">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span><?= htmlspecialchars($userName ?? 'Admin User') ?></span>
+                <span><?= htmlspecialchars($userName ?? __('admin.common.admin_user')) ?></span>
             </div>
             <h1 class="text-xl font-bold text-white tracking-tight">
                 <?= htmlspecialchars(__('admin.login.already_logged_in_title')) ?>
@@ -73,25 +80,6 @@ $customizerPartial = $themeManager->resolveTemplate('admin/partials/theme-custom
     <?php if (file_exists($customizerPartial)) include $customizerPartial; ?>
 
     <script src="<?= url('/assets/js/admin.js') ?>" defer></script>
-
-    <script>
-        (function() {
-            let seconds = 5;
-            const redirectUrl = "<?= htmlspecialchars($redirectUrl ?? admin_url()) ?>";
-            const template = "<?= htmlspecialchars(__('admin.login.redirecting_in')) ?>";
-            const countdownEl = document.getElementById('countdown-text');
-
-            const timer = setInterval(() => {
-                seconds--;
-                if (countdownEl) {
-                    countdownEl.textContent = template.replace(':seconds', seconds.toString());
-                }
-                if (seconds <= 0) {
-                    clearInterval(timer);
-                    window.location.href = redirectUrl;
-                }
-            }, 1000);
-        })();
-    </script>
+    <script src="<?= url('/assets/js/admin-login.js') ?>" defer></script>
 </body>
 </html>

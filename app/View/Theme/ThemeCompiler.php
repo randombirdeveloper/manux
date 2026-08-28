@@ -20,6 +20,10 @@ class ThemeCompiler
     public function compileThemeCss(string $themeSlug): string
     {
         $dynamicCss = $this->customizer->generateCustomCss($themeSlug);
+        if (trim($dynamicCss) === '') {
+            $dynamicCss = ":root { --color-primary: #6366f1; --color-background: #09090b; --color-surface: #18181b; --color-border: #27272a; --color-text: #f4f4f5; }";
+        }
+
         $minifiedCss = preg_replace('/\s+/', ' ', $dynamicCss);
         $minifiedCss = str_replace(['; ', ': ', ' {', '{ '], [';', ':', '{', '{'], (string)$minifiedCss);
 

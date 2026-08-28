@@ -27,9 +27,9 @@ final class Slug
             ['c', 'g', 'i', 'o', 's', 'u', 'c', 'g', 'i', 'o', 's', 'u'],
             $text
         );
-        $text = preg_replace('/[^a-z0-9\s-]/', '', $text);
-        $text = preg_replace('/[\s-]+/', '-', $text);
-        return trim((string) $text, '-');
+        $text = (string)preg_replace('/[^a-z0-9\s-]/', '', $text);
+        $text = (string)preg_replace('/[\s-]+/', '-', $text);
+        return trim($text, '-');
     }
 
     public function getValue(): string

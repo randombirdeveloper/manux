@@ -93,9 +93,107 @@ class MeilisearchDriver
 
         if ($errno === 0 && $code === 200 && is_string($response)) {
             $data = json_decode($response, true);
-            return $data['hits'] ?? [];
+            return is_array($data) && isset($data['hits']) && is_array($data['hits']) ? $data['hits'] : [];
         }
 
         return [];
+    }
+
+    public function bulkIndex(string $indexName, array $documents): bool
+    {
+        if (empty($documents)) {
+            return true;
+        }
+
+        $url = "{$this->host}/indexes/{$indexName}/documents";
+        $ch = curl_init($url);
+        if ($ch === false) {
+            return false;
+        }
+
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode($documents, JSON_UNESCAPED_UNICODE),
+            CURLOPT_HTTPHEADER => [
+                'Content-Type: application/json',
+                "Authorization: Bearer {$this->key}",
+            ],
+            CURLOPT_TIMEOUT => 5,
+        ]);
+
+        curl_exec($ch);
+        $errno = curl_errno($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        return $errno === 0 && $code >= 200 && $code < 300;
+    }
+
+    public function delete(string $indexName, string $id): bool
+    {
+        $url = "{$this->host}/indexes/{$indexName}/documents/{$id}";
+        $ch = curl_init($url);
+        if ($ch === false) {
+            return false;
+        }
+
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CUSTOMREQUEST => 'DELETE',
+            CURLOPT_HTTPHEADER => [
+                "Authorization: Bearer {$this->key}",
+            ],
+            CURLOPT_TIMEOUT => 3,
+        ]);
+
+        curl_exec($ch);
+        $errno = curl_errno($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        return $errno === 0 && $code >= 200 && $code < 300;
+    }
+
+    public function deleteAll(string $indexName): bool
+    {
+        $url = "{$this->host}/indexes/{$indexName}/documents";
+        $ch = curl_init($url);
+        if ($ch === false) {
+            return false;
+        }
+
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CUSTOMREQUEST => 'DELETE',
+            CURLOPT_HTTPHEADER => [
+                "Authorization: Bearer {$this->key}",
+            ],
+            CURLOPT_TIMEOUT => 3,
+        ]);
+
+        curl_exec($ch);
+        $errno = curl_errno($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        return $errno === 0 && $code >= 200 && $code < 300;
+    }
+
+    public function healthCheck(): bool
+    {
+        $url = "{$this->host}/health";
+        $ch = curl_init($url);
+        if ($ch === false) {
+            return false;
+        }
+
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 2,
+        ]);
+
+        $response = curl_exec($ch);
+        $errno = curl_errno($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
+        return $errno === 0 && $code === 200;
     }
 }

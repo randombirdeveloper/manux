@@ -101,7 +101,7 @@ class RedisQueueDriver implements QueueInterface
             return 0;
         }
         $files = glob("{$dir}/{$queue}_*.job");
-        return count($files);
+        return is_array($files) ? count($files) : 0;
     }
 
     public function clear(string $queue = 'default'): bool
@@ -115,10 +115,17 @@ class RedisQueueDriver implements QueueInterface
             return true;
         }
         $files = glob("{$dir}/{$queue}_*.job");
-        foreach ($files as $f) {
-            @unlink($f);
+        if (is_array($files)) {
+            foreach ($files as $f) {
+                @unlink($f);
+            }
         }
         return true;
+    }
+
+    public function getConfig(): array
+    {
+        return $this->config;
     }
 }
 

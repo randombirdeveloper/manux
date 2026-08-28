@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Validation;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 
 use App\Validation\Rules\RuleInterface;
 use App\Validation\Rules\ConfirmedRule;
@@ -27,12 +27,12 @@ use App\Validation\Rules\IpRule;
 
 class Validator
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private array $customRules = [];
 
-    public function __construct(?EntityManager $em = null)
+    public function __construct(?EntityStoreInterface $em = null)
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->registerDefaultRules();
     }
 

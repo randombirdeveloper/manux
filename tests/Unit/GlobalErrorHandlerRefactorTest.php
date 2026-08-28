@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Core\App;
 use App\Core\Config;
@@ -30,18 +29,18 @@ class GlobalErrorHandlerRefactorTest extends TestCase
     public function testDomainExceptionHierarchy(): void
     {
         $notFound = new NotFoundException('User not found');
-        assert($notFound->getStatusCode() === 404);
-        assert($notFound->getMessage() === 'User not found');
+        $this->assertTrue($notFound->getStatusCode() === 404);
+        $this->assertTrue($notFound->getMessage() === 'User not found');
 
         $validation = new ValidationException(['email' => ['Invalid format']], 'Validation failed');
-        assert($validation->getStatusCode() === 422);
-        assert(isset($validation->getErrors()['email']));
+        $this->assertTrue($validation->getStatusCode() === 422);
+        $this->assertTrue(isset($validation->getErrors()['email']));
 
         $unauth = new UnauthorizedException();
-        assert($unauth->getStatusCode() === 401);
+        $this->assertTrue($unauth->getStatusCode() === 401);
 
         $forbidden = new ForbiddenException();
-        assert($forbidden->getStatusCode() === 403);
+        $this->assertTrue($forbidden->getStatusCode() === 403);
     }
 
     public function testExceptionHandlerJsonResponseForApiRequest(): void
@@ -51,12 +50,12 @@ class GlobalErrorHandlerRefactorTest extends TestCase
 
         $res = $handler->handle(new NotFoundException('Post not found'), $req);
 
-        assert($res->getStatusCode() === 404);
-        assert(str_contains($res->getHeaderLine('Content-Type'), 'application/problem+json'));
+        $this->assertTrue($res->getStatusCode() === 404);
+        $this->assertTrue(str_contains($res->getHeaderLine('Content-Type'), 'application/problem+json'));
 
         $body = json_decode((string) $res->getBody(), true);
-        assert($body['status'] === 404);
-        assert($body['detail'] === 'Post not found');
+        $this->assertTrue($body['status'] === 404);
+        $this->assertTrue($body['detail'] === 'Post not found');
     }
 
     public function testExceptionHandlerValidationExceptionPayload(): void
@@ -67,9 +66,9 @@ class GlobalErrorHandlerRefactorTest extends TestCase
         $ex = new ValidationException(['title' => ['Title is required']], 'Validation Error');
         $res = $handler->handle($ex, $req);
 
-        assert($res->getStatusCode() === 422);
+        $this->assertTrue($res->getStatusCode() === 422);
         $body = json_decode((string) $res->getBody(), true);
-        assert(isset($body['invalid_params']['title']));
+        $this->assertTrue(isset($body['invalid_params']['title']));
     }
 
     public function testExceptionHandlerHtmlResponseForWebRequest(): void
@@ -79,9 +78,9 @@ class GlobalErrorHandlerRefactorTest extends TestCase
 
         $res = $handler->handle(new ForbiddenException('Access Denied'), $req);
 
-        assert($res->getStatusCode() === 403);
-        assert(str_contains($res->getHeaderLine('Content-Type'), 'text/html'));
-        assert(str_contains((string) $res->getBody(), '<!DOCTYPE html>'));
+        $this->assertTrue($res->getStatusCode() === 403);
+        $this->assertTrue(str_contains($res->getHeaderLine('Content-Type'), 'text/html'));
+        $this->assertTrue(str_contains((string) $res->getBody(), '<!DOCTYPE html>'));
     }
 
     public function testErrorHandlingMiddlewareCatchesExceptions(): void
@@ -98,8 +97,8 @@ class GlobalErrorHandlerRefactorTest extends TestCase
 
         $res = $middleware->process($req, $failingHandler);
 
-        assert($res->getStatusCode() === 500);
-        assert(str_contains($res->getHeaderLine('Content-Type'), 'application/problem+json'));
+        $this->assertTrue($res->getStatusCode() === 500);
+        $this->assertTrue(str_contains($res->getHeaderLine('Content-Type'), 'application/problem+json'));
     }
 
     public function testAppHandleDelegatesToExceptionHandler(): void
@@ -107,7 +106,7 @@ class GlobalErrorHandlerRefactorTest extends TestCase
         $container = new Container();
         $pipeline = new Pipeline();
 
-        // Middleware that throws exception
+        
         $pipeline->pipe(new class implements \Psr\Http\Server\MiddlewareInterface {
             public function process(\Psr\Http\Message\ServerRequestInterface $request, RequestHandlerInterface $handler): \Psr\Http\Message\ResponseInterface {
                 throw new NotFoundException('Thread does not exist');
@@ -119,8 +118,8 @@ class GlobalErrorHandlerRefactorTest extends TestCase
 
         $res = $app->handle($req);
 
-        assert($res->getStatusCode() === 404);
-        assert(str_contains($res->getHeaderLine('Content-Type'), 'application/problem+json'));
+        $this->assertTrue($res->getStatusCode() === 404);
+        $this->assertTrue(str_contains($res->getHeaderLine('Content-Type'), 'application/problem+json'));
     }
 
     public function testGlobalErrorHandlerLogging(): void
@@ -131,6 +130,6 @@ class GlobalErrorHandlerRefactorTest extends TestCase
         $ex = new \RuntimeException('Test global error');
         GlobalErrorHandler::logException($ex);
 
-        assert(true);
+        $this->assertTrue(true);
     }
 }

@@ -37,3 +37,46 @@
 .hidden { display: none !important; }
 .block { display: block; }
 .inline-block { display: inline-block; }
+.extracted-style-a3f511e7cf26 { max-width: 400px !important; margin: 4rem auto !important; }
+.extracted-style-726cf47beb6f { margin-bottom: 1rem !important; }
+.extracted-style-d7beffc9a323 { display: block !important; margin-bottom: 0.5rem !important; }
+.extracted-style-9a40adacf846 { width: 100% !important; padding: 0.5rem !important; border-radius: 0.25rem !important; border: 1px solid #334155 !important; background: #0f172a !important; color: white !important; }
+.extracted-style-37ab52c9d67a { width: 100% !important; }
+.extracted-style-d0666d703fcc { max-width: 450px !important; margin: 4rem auto !important; }
+.extracted-style-a75c96facf57 { background: rgba(224, 35, 63, 0.2) !important; color: #ff6b6b !important; padding: 0.75rem !important; border-radius: 0.375rem !important; margin-bottom: 1rem !important; }
+.extracted-style-c827d7e9f26c { width: 100% !important; background: #E0233F !important; color: white !important; padding: 0.75rem !important; border: none !important; border-radius: 0.375rem !important; font-weight: bold !important; cursor: pointer !important; }
+.extracted-style-c274ba87bccd { color: #94a3b8 !important; margin-bottom: 1.5rem !important; }
+.extracted-style-ecec27930918 { border-bottom: 1px solid #334155 !important; padding: 1rem 0 !important; }
+.extracted-style-f248f18e07be { margin: 0 0 0.5rem 0 !important; }
+.extracted-style-18c30798c218 { color: #38bdf8 !important; text-decoration: none !important; }
+.extracted-style-b578c1182f5d { background: #1e293b !important; padding: 0.25rem 0.5rem !important; border-radius: 0.25rem !important; font-size: 0.75rem !important; }
+.extracted-style-058e06396358 { max-width: 700px !important; margin: 2rem auto !important; }
+.extracted-style-988ac3223afb { display: block !important; margin-bottom: 0.5rem !important; font-weight: bold !important; }
+.extracted-style-ed041c798b6a { background: #E0233F !important; color: white !important; padding: 0.75rem 1.5rem !important; border: none !important; border-radius: 0.375rem !important; font-weight: bold !important; cursor: pointer !important; }
+.extracted-style-002dc26c478b { margin-bottom: 1.5rem !important; }
+.extracted-style-1e348ef34618 { margin-bottom: 1rem !important; font-size: 0.875rem !important; color: #94a3b8 !important; }
+.extracted-style-df45b62f7859 { background: #1e293b !important; padding: 0.25rem 0.5rem !important; border-radius: 0.25rem !important; margin-right: 0.5rem !important; }
+.extracted-style-1972862e937e { background: #1e293b !important; padding: 0.25rem 0.5rem !important; border-radius: 0.25rem !important; }
+.extracted-style-61b5c0746693 { line-height: 1.6 !important; padding: 1rem 0 !important; border-top: 1px solid #334155 !important; }
+.extracted-style-ec53afb161ad { color: #94a3b8 !important; padding: 1rem 0 !important; }
+.extracted-style-6918d2be19e5 { margin: 0 0 0.5rem 0 !important; line-height: 1.5 !important; }
+.extracted-style-3321ecde3a46 { color: #94a3b8 !important; }
+.extracted-style-c6e9826022de { width: 100% !important; padding: 0.75rem !important; border-radius: 0.375rem !important; border: 1px solid #334155 !important; background: #0f172a !important; color: white !important; }
+.extracted-style-4cb915c34601 { background: #E0233F !important; color: white !important; padding: 0.5rem 1.25rem !important; border: none !important; border-radius: 0.375rem !important; font-weight: bold !important; cursor: pointer !important; }
+.extracted-style-145dd3f06d6e { max-width: 650px !important; margin: 2rem auto !important; }
+.extracted-style-af483040a60a { display: flex !important; align-items: center !important; gap: 1.5rem !important; border-bottom: 1px solid #334155 !important; padding-bottom: 1.5rem !important; }
+.extracted-style-7ae09e82568d { width: 72px !important; height: 72px !important; border-radius: 50% !important; background: #E0233F !important; color: white !important; display: flex !important; align-items: center !important; justify-content: center !important; font-size: 2rem !important; font-weight: bold !important; }
+.extracted-style-ddc71f1e2e33 { margin: 0 0 0.25rem 0 !important; }
+.extracted-style-735b93538639 { margin: 0 !important; color: #94a3b8 !important; font-size: 0.875rem !important; }
+.extracted-style-7ff0105f823e { background: #1e293b !important; padding: 0.25rem 0.5rem !important; border-radius: 0.25rem !important; font-size: 0.75rem !important; margin-top: 0.5rem !important; display: inline-block !important; }
+.extracted-style-8b6b19cac26c { margin-top: 1.5rem !important; }
+.extracted-style-f7698bc1b6d7 { border-bottom: 1px solid #334155 !important; padding: 0.75rem 0 !important; }
+.extracted-style-4a14da4abd14 { color: #38bdf8 !important; text-decoration: none !important; font-weight: 500 !important; }
+.builder-layout--viewport {
+  height: calc(100vh - 120px);
+}
+
+.wysiwyg-content--editable {
+  min-height: 150px;
+  outline: none;
+}

@@ -38,7 +38,7 @@ class TemplateEngine
             if (file_exists($layoutPath)) {
                 ob_start();
                 require $layoutPath;
-                return ob_get_clean();
+                return (string)ob_get_clean();
             }
         }
 

@@ -10,10 +10,12 @@ use Throwable;
 class WebhookDispatcher
 {
     private Logger $logger;
+    private WebhookTargetValidator $targetValidator;
 
-    public function __construct(?Logger $logger = null)
+    public function __construct(?Logger $logger = null, ?WebhookTargetValidator $targetValidator = null)
     {
         $this->logger = $logger ?? new Logger();
+        $this->targetValidator = $targetValidator ?? new WebhookTargetValidator();
     }
 
     public static function generateSignature(string $payload, string $secret): string
@@ -29,36 +31,91 @@ class WebhookDispatcher
 
     public function dispatch(string $targetUrl, array $eventData, string $secret): bool
     {
-        $payload = json_encode($eventData, JSON_UNESCAPED_UNICODE);
-        $signature = self::generateSignature($payload, $secret);
-
+        $startTime = microtime(true);
         try {
-            $ch = curl_init($targetUrl);
-            curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-            curl_setopt($ch, CURLOPT_POST, true);
-            curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
-            curl_setopt($ch, CURLOPT_HTTPHEADER, [
-                'Content-Type: application/json',
-                'X-Forum-Signature: ' . $signature,
-                'X-Forum-Event: ' . ($eventData['event'] ?? 'general'),
+            $target = $this->targetValidator->validate($targetUrl);
+            $payload = json_encode($eventData, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+            $timestamp = (string)time();
+            $deliveryId = bin2hex(random_bytes(16));
+            $signature = self::generateSignature($payload, $secret);
+            $ch = curl_init($target['url']);
+            $responseBytes = 0;
+            $responseBody = '';
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_POST => true,
+                CURLOPT_POSTFIELDS => $payload,
+                CURLOPT_HTTPHEADER => [
+                    'Content-Type: application/json',
+                    'X-Forum-Signature: ' . $signature,
+                    'X-Forum-Event: ' . ($eventData['event'] ?? 'general'),
+                    'X-Forum-Timestamp: ' . $timestamp,
+                    'X-Forum-Delivery: ' . $deliveryId,
+                ],
+                CURLOPT_CONNECTTIMEOUT => 3,
+                CURLOPT_TIMEOUT => 5,
+                CURLOPT_FOLLOWLOCATION => false,
+                CURLOPT_PROTOCOLS => CURLPROTO_HTTPS,
+                CURLOPT_RESOLVE => [$target['host'] . ':443:' . $this->curlAddress($target['ip'])],
+                CURLOPT_WRITEFUNCTION => static function (mixed $handle, string $chunk) use (&$responseBytes, &$responseBody): int {
+                    $responseBytes += strlen($chunk);
+                    if ($responseBytes <= 65536) {
+                        $responseBody .= $chunk;
+                        return strlen($chunk);
+                    }
+                    return 0;
+                },
             ]);
-            curl_setopt($ch, CURLOPT_TIMEOUT, 3);
 
-            $response = curl_exec($ch);
+            curl_exec($ch);
             $errno = curl_errno($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            if (\PHP_VERSION_ID < 80000) { @curl_close($ch); }
+            $durationMs = (int)round((microtime(true) - $startTime) * 1000);
+            curl_close($ch);
+
+            $this->recordDelivery($targetUrl, (string)($eventData['event'] ?? 'general'), $httpCode, $durationMs, $payload, $responseBody);
 
             if ($errno !== 0) {
-                $this->logger->warning(__('errors.internal_error'), ['url' => $targetUrl, 'errno' => $errno]);
+                $this->logger->warning(__('errors.webhook_delivery_failed'), ['target' => hash('sha256', $targetUrl), 'errno' => $errno]);
                 return false;
             }
 
             return $httpCode >= 200 && $httpCode < 300;
-        } catch (Throwable $e) {
-            $this->logger->warning($e->getMessage(), ['url' => $targetUrl]);
+        } catch (Throwable) {
+            $durationMs = (int)round((microtime(true) - $startTime) * 1000);
+            $this->recordDelivery($targetUrl, (string)($eventData['event'] ?? 'general'), 0, $durationMs, (string)json_encode($eventData), '');
+            $this->logger->warning(__('errors.webhook_delivery_failed'), ['target' => hash('sha256', $targetUrl)]);
             return false;
         }
     }
-}
 
+    private function recordDelivery(string $targetUrl, string $event, int $statusCode, int $durationMs, string $payload, string $responseBody): void
+    {
+        try {
+            if (function_exists('app') && app()->has(\App\Application\Contracts\EntityStoreInterface::class)) {
+                $em = app(\App\Application\Contracts\EntityStoreInterface::class);
+                $setting = new \App\Domain\Entities\SystemSetting();
+                $setting->key_name = 'wh_deliv_' . microtime(true) . '_' . bin2hex(random_bytes(4));
+                $setting->value_text = (string)json_encode([
+                    'target_url' => $targetUrl,
+                    'event' => $event,
+                    'status_code' => $statusCode,
+                    'duration_ms' => $durationMs,
+                    'request_payload' => substr($payload, 0, 500),
+                    'response_body' => substr($responseBody, 0, 500),
+                    'delivered_at' => date('Y-m-d H:i:s'),
+                ], JSON_UNESCAPED_UNICODE);
+                $setting->updated_at = date('Y-m-d H:i:s');
+                $em->persist($setting);
+                $em->flush();
+            }
+        } catch (Throwable $e) {
+            $this->logger->warning(__('errors.webhook_delivery_failed'), ['exception' => $e->getMessage()]);
+        }
+    }
+
+    private function curlAddress(string $address): string
+    {
+        return str_contains($address, ':') ? '[' . $address . ']' : $address;
+    }
+}

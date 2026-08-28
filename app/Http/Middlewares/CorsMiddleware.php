@@ -39,7 +39,7 @@ class CorsMiddleware implements MiddlewareInterface
         }
 
         $allowedMethods = implode(', ', Config::get('cors.allowed_methods', ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS']));
-        $allowedHeaders = implode(', ', Config::get('cors.allowed_headers', ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Correlation-ID']));
+        $allowedHeaders = implode(', ', Config::get('cors.allowed_headers', ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Correlation-ID', 'Idempotency-Key']));
         $exposedHeaders = implode(', ', Config::get('cors.exposed_headers', ['X-Correlation-ID', 'X-Total-Count']));
         $maxAge = (string)Config::get('cors.max_age', 86400);
 
@@ -51,4 +51,3 @@ class CorsMiddleware implements MiddlewareInterface
             ->withHeader('Access-Control-Max-Age', $maxAge);
     }
 }
-

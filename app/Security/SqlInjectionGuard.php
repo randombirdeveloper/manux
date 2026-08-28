@@ -47,7 +47,7 @@ class SqlInjectionGuard
 
     public static function escapeIdentifier(string $identifier): string
     {
-        return preg_replace('/[^a-zA-Z0-9_]/', '', $identifier);
+        return (string)preg_replace('/[^a-zA-Z0-9_]/', '', $identifier);
     }
 }
 

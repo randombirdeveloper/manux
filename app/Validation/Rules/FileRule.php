@@ -11,7 +11,7 @@ class FileRule implements RuleInterface
         if ($value === null || $value === '') {
             return true;
         }
-        return is_string($value) && strlen($value) > 0;
+        return is_string($value);
     }
 
     public function message(string $field, array $params = []): string

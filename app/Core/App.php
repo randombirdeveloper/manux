@@ -45,7 +45,8 @@ class App
             $this->pipeline->setFallbackHandler($this->router);
             $response = $this->pipeline->handle($request);
 
-            if ($response->getStatusCode() === 404 && ($request->getUri()?->getPath() === '/' || empty($request->getUri()?->getPath()))) {
+            $path = $request->getUri()->getPath();
+            if ($response->getStatusCode() === 404 && ($path === '/' || empty($path))) {
                 $defaultResponse = new Psr7Response();
                 $defaultResponse->getBody()->write($this->translator->trans('messages.framework_active'));
                 return $defaultResponse;
@@ -53,10 +54,6 @@ class App
 
             return $response;
         } catch (\Throwable $e) {
-            while (ob_get_level() > 0) {
-                @ob_end_clean();
-            }
-
             $exceptionHandler = $this->container->has(ExceptionHandler::class)
                 ? $this->container->get(ExceptionHandler::class)
                 : new ExceptionHandler($this->translator);
@@ -85,4 +82,3 @@ class App
         return $this->router;
     }
 }
-

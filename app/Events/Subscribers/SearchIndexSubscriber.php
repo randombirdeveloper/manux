@@ -10,9 +10,10 @@ use App\Search\SearchManager;
 
 class SearchIndexSubscriber
 {
-    public function __construct(
-        private ?SearchManager $search = null
-    ) {
+    private SearchManager $search;
+
+    public function __construct(?SearchManager $search = null)
+    {
         $this->search = $search ?? new SearchManager();
     }
 

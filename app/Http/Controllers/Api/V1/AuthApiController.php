@@ -6,24 +6,41 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Api\resources\UserResource;
 use App\Auth\PersonalAccessToken;
+use App\Auth\PasswordResetManager;
 use App\Auth\TwoFactorManager;
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\User;
+use App\Domain\Entities\Role;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Notifications\Drivers\LogMailer;
+use App\Notifications\MailerInterface;
 
 class AuthApiController extends ApiController
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private Translator $translator;
     private TwoFactorManager $totp;
+    private PersonalAccessToken $personalAccessToken;
+    private PasswordResetManager $passwordResetManager;
+    private MailerInterface $mailer;
 
-    public function __construct(?EntityManager $em = null, ?Translator $translator = null, ?TwoFactorManager $totp = null)
+    public function __construct(
+        ?EntityStoreInterface $em = null,
+        ?Translator $translator = null,
+        ?TwoFactorManager $totp = null,
+        ?PersonalAccessToken $personalAccessToken = null,
+        ?PasswordResetManager $passwordResetManager = null,
+        ?MailerInterface $mailer = null
+    )
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->translator = $translator ?? new Translator();
         $this->totp = $totp ?? new TwoFactorManager();
+        $this->personalAccessToken = $personalAccessToken ?? new PersonalAccessToken($this->em);
+        $this->passwordResetManager = $passwordResetManager ?? new PasswordResetManager($this->em);
+        $this->mailer = $mailer ?? new LogMailer();
     }
 
     public function register(Psr7Request $request): Psr7Response
@@ -46,10 +63,16 @@ class AuthApiController extends ApiController
         $user->username = $username;
         $user->email = $email;
         $user->password_hash = password_hash($password, PASSWORD_ARGON2ID);
+        $memberRole = $this->em->findOneBy(Role::class, ['code' => 'member'])
+            ?? $this->em->findOneBy(Role::class, ['slug' => 'member']);
+        if (!$memberRole instanceof Role || $memberRole->id === null) {
+            return $this->jsonError($this->translator->trans('errors.internal_error'), 500);
+        }
+        $user->role_id = $memberRole->id;
         $user->created_at = date('Y-m-d H:i:s');
         $this->em->save($user);
 
-        $token = PersonalAccessToken::generate($user->id, ['*']);
+        $token = $this->personalAccessToken->issueToken((int)$user->id, 'api');
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.logged_in'),
@@ -60,31 +83,38 @@ class AuthApiController extends ApiController
 
     public function login(Psr7Request $request): Psr7Response
     {
-        $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
-        $email = trim($body['email'] ?? '');
-        $password = $body['password'] ?? '';
+        $body = json_decode((string)$request->getBody(), true);
+        if (!is_array($body)) {
+            $parsed = $request->getParsedBody();
+            $body = is_array($parsed) ? $parsed : [];
+        }
+        $email = trim((string)($body['email'] ?? ''));
+        $password = (string)($body['password'] ?? '');
 
         $user = $this->em->findOneBy(User::class, ['email' => $email]);
-        if (!$user || !password_verify($password, $user->password_hash ?? '')) {
+        if (!$user instanceof User || !password_verify($password, (string)$user->password_hash)) {
             return $this->jsonError($this->translator->trans('messages.invalid_credentials'), 401);
         }
 
-        $token = PersonalAccessToken::generate($user->id, ['*']);
+        $token = $this->personalAccessToken->issueToken((int)$user->id, 'api');
+        $settingsManager = new \App\Settings\SettingsSchemaManager();
+        $is2FaRequired = (bool)$settingsManager->getSetting('two_factor_required', false);
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.logged_in'),
             'user' => UserResource::toArray($user),
             'token' => $token,
+            'requires_2fa' => $is2FaRequired || !empty($user->two_factor_secret),
         ]);
     }
 
     public function me(Psr7Request $request): Psr7Response
     {
-        $userId = (int)($request->getQueryParams()['user_id'] ?? 1);
+        $userId = $this->authenticatedUserId($request);
 
         $user = $this->em->find(User::class, $userId);
-        if (!$user) {
-            return $this->jsonError($this->translator->trans('error.not_found'), 404);
+        if (!$user instanceof User) {
+            return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
         return $this->jsonResponse(['data' => UserResource::toArray($user)]);
     }
@@ -92,8 +122,9 @@ class AuthApiController extends ApiController
     public function verify2Fa(Psr7Request $request): Psr7Response
     {
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
-        $secret = $body['secret'] ?? '';
         $code = $body['code'] ?? '';
+        $user = $this->em->find(User::class, $this->authenticatedUserId($request));
+        $secret = $user?->two_factor_secret ?? '';
 
         if (!$secret || !$code) {
             return $this->jsonError($this->translator->trans('validation.required', ['field' => 'secret, code']), 422);
@@ -109,8 +140,8 @@ class AuthApiController extends ApiController
 
     public function refreshToken(Psr7Request $request): Psr7Response
     {
-        $userId = (int)($request->getQueryParams()['user_id'] ?? 1);
-        $newToken = PersonalAccessToken::generate($userId, ['*']);
+        $userId = $this->authenticatedUserId($request);
+        $newToken = $this->personalAccessToken->issueToken($userId, 'api-refresh');
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.token_refreshed'),
@@ -126,12 +157,19 @@ class AuthApiController extends ApiController
             return $this->jsonError($this->translator->trans('validation.required', ['field' => 'email']), 422);
         }
 
-        $resetMgr = new \App\Auth\PasswordResetManager($this->em);
-        $token = $resetMgr->createResetToken($email);
+        $token = $this->passwordResetManager->createResetToken($email);
+        if ($token !== null) {
+            $baseUrl = rtrim((string)($_ENV['APP_URL'] ?? ''), '/');
+            $resetUrl = $baseUrl . '/reset-password?token=' . rawurlencode($token);
+            $this->mailer->send(
+                $email,
+                $this->translator->trans('messages.password_reset_subject'),
+                $this->translator->trans('messages.password_reset_body', ['url' => $resetUrl])
+            );
+        }
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.password_reset_sent'),
-            'reset_token' => $token,
         ]);
     }
 
@@ -145,8 +183,7 @@ class AuthApiController extends ApiController
             return $this->jsonError($this->translator->trans('validation.required', ['field' => 'token, password']), 422);
         }
 
-        $resetMgr = new \App\Auth\PasswordResetManager($this->em);
-        $success = $resetMgr->resetPassword($token, $password);
+        $success = $this->passwordResetManager->resetPassword($token, $password);
 
         if (!$success) {
             return $this->jsonError($this->translator->trans('messages.invalid_reset_token'), 400);
@@ -157,7 +194,13 @@ class AuthApiController extends ApiController
 
     public function revokeToken(Psr7Request $request): Psr7Response
     {
+        $userId = $this->authenticatedUserId($request);
+        $authorization = $request->getHeaderLine('Authorization');
+        $token = str_starts_with($authorization, 'Bearer ') ? trim(substr($authorization, 7)) : '';
+        if ($token === '' || !$this->personalAccessToken->revokeToken($token, $userId)) {
+            return $this->jsonError($this->translator->trans('messages.invalid_token'), 400);
+        }
+
         return $this->jsonResponse(['message' => $this->translator->trans('messages.token_revoked')]);
     }
 }
-

@@ -1,4 +1,6 @@
 <?php
+
+declare(strict_types=1);
 use App\Form\FormBuilder;
 
 $contactForm = FormBuilder::create(route('admin.contact'), 'POST')
@@ -29,11 +31,11 @@ $contactForm = FormBuilder::create(route('admin.contact'), 'POST')
     <div class="flex items-center justify-between">
         <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
             <i class="fa-solid fa-headset text-brand-600"></i>
-            <span><?= __('admin.modules.contact.title') ?></span>
+            <span><?= htmlspecialchars(__('admin.modules.contact.title'), ENT_QUOTES, 'UTF-8') ?></span>
         </h1>
     </div>
 
-    <!-- Contact Form Card via FormBuilder -->
+    
     <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md">
         <?= $contactForm->render() ?>
     </div>

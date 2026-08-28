@@ -1,9 +1,4 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // =========================================================
-    //  3-STATE SIDEBAR TOGGLE
-    //  Cycle: expanded → compact → hidden → expanded
-    //  Only ONE toggle button in header: #sidebar-toggle-header
-    // =========================================================
     const sidebar = document.getElementById('sidebar');
     const sidebarToggleHeader = document.getElementById('sidebar-toggle-header');
     const sidebarOverlay = document.getElementById('sidebar-overlay');
@@ -15,7 +10,6 @@ document.addEventListener('DOMContentLoaded', () => {
         sidebar.setAttribute('data-sidebar-state', state);
         localStorage.setItem('sidebar_state', state);
 
-        // Toggle overlay visibility
         if (sidebarOverlay) {
             sidebarOverlay.classList.add('hidden');
         }
@@ -39,15 +33,11 @@ document.addEventListener('DOMContentLoaded', () => {
         sidebarOverlay.addEventListener('click', () => applySidebarState('hidden'));
     }
 
-    // Restore sidebar state from localStorage
     const savedSidebarState = localStorage.getItem('sidebar_state');
     if (sidebar) {
         applySidebarState(savedSidebarState || 'expanded');
     }
 
-    // =========================================================
-    //  SIDEBAR & MYBB HEADER DROPDOWN TOGGLES (Event Delegation)
-    // =========================================================
     document.addEventListener('click', (e) => {
         const langBtn = e.target.closest('#header-language-toggle');
         if (langBtn) {
@@ -124,9 +114,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // =========================================================
-    //  TABLE SORTING (Header Clicks)
-    // =========================================================
     document.querySelectorAll('[data-sort-key]').forEach(th => {
         th.addEventListener('click', () => {
             const table = th.closest('table');
@@ -168,9 +155,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // =========================================================
-    //  TABLE TOOLBAR: Live Filter Search
-    // =========================================================
     document.addEventListener('input', (e) => {
         const searchInput = e.target.closest('.data-table-search');
         if (!searchInput) return;
@@ -184,9 +168,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // =========================================================
-    //  TABLE TOOLBAR: Column Sort Dropdown Widget
-    // =========================================================
     document.addEventListener('change', (e) => {
         const target = e.target;
         const container = target.closest('[data-custom-select]') || target.closest('.data-table-sort-select')?.closest('.data-table-container');
@@ -215,9 +196,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // =========================================================
-    //  TABLE TOOLBAR: Layout View Mode Switcher
-    // =========================================================
     document.addEventListener('click', (e) => {
         const toggleBtn = e.target.closest('[data-table-view-toggle]');
         if (!toggleBtn) return;
@@ -246,11 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // =========================================================
-    //  THEME CUSTOMIZER PANEL
-    // =========================================================
     document.addEventListener('click', (e) => {
-        // Toggle button
         const custToggle = e.target.closest('[data-theme-customizer-toggle]');
         if (custToggle) {
             e.preventDefault();
@@ -260,7 +234,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Close button
         const custClose = e.target.closest('[data-theme-customizer-close]');
         if (custClose) {
             e.preventDefault();
@@ -270,28 +243,24 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Mode buttons (Dark / Light)
         const modeBtn = e.target.closest('[data-theme-mode]');
         if (modeBtn) {
             applyThemeMode(modeBtn.dataset.themeMode);
             return;
         }
 
-        // Nav Mode buttons (Sidebar / Header)
         const navModeBtn = e.target.closest('[data-nav-mode]');
         if (navModeBtn) {
             applyNavMode(navModeBtn.dataset.navMode);
             return;
         }
 
-        // Accent color buttons
         const accentBtn = e.target.closest('[data-theme-accent]');
         if (accentBtn) {
             applyThemeAccent(accentBtn.dataset.themeAccent);
             return;
         }
 
-        // Reset button
         const resetBtn = e.target.closest('[data-theme-reset]');
         if (resetBtn) {
             applyThemeMode('dark');
@@ -300,7 +269,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        // Click outside panel → close
         if (!e.target.closest('[data-theme-customizer-panel]') && !e.target.closest('[data-theme-customizer-toggle]')) {
             const panel = document.querySelector('[data-theme-customizer-panel]');
             if (panel && !panel.classList.contains('hidden')) {
@@ -309,10 +277,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // =========================================================
-    //  ACCENT COLOR PALETTE MAP (Dark & Light Variants)
-    //  Light Mode Defaults to Modern Royal Blue (#2563eb)
-    // =========================================================
     const accentColors = {
         crimson: {
             dark: { primary: '#eb1536', hover: '#d0102d', mutedBg: 'rgba(235, 21, 54, 0.15)', border: 'rgba(235, 21, 54, 0.4)', shadow: 'rgba(235, 21, 54, 0.3)', ring: 'rgba(235, 21, 54, 0.2)' },
@@ -347,7 +311,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         localStorage.setItem('theme_accent', accent);
 
-        // Highlight active accent button with ring + checkmark
         document.querySelectorAll('[data-theme-accent]').forEach(btn => {
             const check = btn.querySelector('.check-icon');
             if (btn.dataset.themeAccent === accent) {
@@ -407,7 +370,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    // Restore stored theme settings on startup
     const savedMode = localStorage.getItem('theme_mode') || 'dark';
     const savedAccent = localStorage.getItem('theme_accent') || (savedMode === 'light' ? 'indigo' : 'crimson');
     const savedNavMode = localStorage.getItem('admin_nav_mode') || 'sidebar';
@@ -415,9 +377,6 @@ document.addEventListener('DOMContentLoaded', () => {
     applyThemeAccent(savedAccent, savedMode);
     applyNavMode(savedNavMode);
 
-    // =========================================================
-    //  ACCORDION TOGGLE
-    // =========================================================
     document.querySelectorAll('[data-accordion-toggle]').forEach(header => {
         header.addEventListener('click', (e) => {
             if (e.target.closest('[data-group-toggle]')) return;
@@ -429,9 +388,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // =========================================================
-    //  PERMISSION GROUP TOGGLE
-    // =========================================================
     document.querySelectorAll('[data-group-toggle]').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -446,9 +402,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // =========================================================
-    //  SELECT ALL / DESELECT ALL PERMISSIONS
-    // =========================================================
     const selectAll = document.querySelector('[data-action="select-all"]');
     const deselectAll = document.querySelector('[data-action="deselect-all"]');
     if (selectAll) {
@@ -468,9 +421,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // =========================================================
-    //  PERMISSION SEARCH
-    // =========================================================
     const permSearch = document.querySelector('[data-permission-search]');
     if (permSearch) {
         permSearch.addEventListener('input', (e) => {
@@ -482,9 +432,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // =========================================================
-    //  CUSTOM CHECKBOX WRAPPER STYLING
-    // =========================================================
     document.querySelectorAll('.custom-checkbox').forEach(cb => {
         cb.addEventListener('change', () => {
             const wrapper = cb.closest('.checkbox-wrapper');
@@ -499,9 +446,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // =========================================================
-    //  CUSTOM SELECT COMPONENT — Full Interactive Logic
-    // =========================================================
 
     function closeAllCustomSelects(except) {
         document.querySelectorAll('[data-custom-select]').forEach(container => {
@@ -683,7 +627,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Custom select search filter
     document.addEventListener('input', (e) => {
         const searchInput = e.target.closest('[data-select-search]');
         if (!searchInput) return;
@@ -717,17 +660,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // Escape key closes custom selects
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
             closeAllCustomSelects(null);
         }
     });
 
-    // =========================================================
-    //  GLOBAL AJAX LIVE SEARCH autocompletion logic
-    //  (Strict Rule: NEVER open when query length < 2 or empty)
-    // =========================================================
     const searchContainer = document.getElementById('global-search-container');
     const searchInput = document.getElementById('global-search-input') || (searchContainer ? searchContainer.querySelector('input[name="q"]') : null);
     const searchResults = document.getElementById('global-search-results');
@@ -736,7 +674,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let selectedIndex = -1;
 
     if (searchInput && searchResults) {
-        // Force hide dropdown on initial load
         searchResults.classList.add('hidden');
         searchResults.innerHTML = '';
 
@@ -763,7 +700,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            // Show animated loading indicator only when user typed >= 2 chars
             searchResults.classList.remove('hidden');
             searchResults.innerHTML = `
                 <div class="p-4 text-center text-xs text-dark-muted flex items-center justify-center gap-2">
@@ -793,7 +729,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 })
                 .then(res => res.json())
                 .then(data => {
-                    // Double check value hasn't been cleared while fetching
                     if (searchInput.value.trim().length < 2) {
                         searchResults.classList.add('hidden');
                         searchResults.innerHTML = '';
@@ -839,7 +774,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 250);
         });
 
-        // Keyboard navigation (Arrow keys, Enter, Escape)
         searchInput.addEventListener('keydown', (e) => {
             const items = searchResults.querySelectorAll('.search-result-item');
             if (searchResults.classList.contains('hidden') || items.length === 0) return;
@@ -872,7 +806,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        // Close search results on click outside
         document.addEventListener('click', (e) => {
             if (!e.target.closest('#global-search-container')) {
                 searchResults.classList.add('hidden');
@@ -880,9 +813,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // =========================================================
-    //  HEADER INTERACTIVE POPOVERS: Messages & Notifications
-    // =========================================================
     const msgToggle = document.getElementById('header-messages-toggle');
     const msgDropdown = document.getElementById('header-messages-dropdown');
     const msgBadge = document.getElementById('header-messages-badge');
@@ -908,11 +838,11 @@ document.addEventListener('DOMContentLoaded', () => {
             msgBadge.classList.toggle('hidden', unreadCount === 0);
         }
         if (msgUnreadText) {
-            msgUnreadText.textContent = `${unreadCount} ${window.__i18nUnreadLabel || 'Okunmamış'}`;
+            msgUnreadText.textContent = `${unreadCount} ${window.__i18nUnreadLabel || 'OkunmamÄ±ÅŸ'}`;
         }
 
         if (!privateMessages || privateMessages.length === 0) {
-            msgList.innerHTML = '<div class="p-6 text-center text-xs text-dark-muted"><i class="fa-solid fa-envelope-open text-brand-600 block text-lg mb-2 opacity-80"></i> Okunmamış mesaj bulunmuyor.</div>';
+            msgList.innerHTML = '<div class="p-6 text-center text-xs text-dark-muted"><i class="fa-solid fa-envelope-open text-brand-600 block text-lg mb-2 opacity-80"></i> OkunmamÄ±ÅŸ mesaj bulunmuyor.</div>';
             return;
         }
 
@@ -952,7 +882,7 @@ document.addEventListener('DOMContentLoaded', () => {
             notifBadge.classList.toggle('hidden', unreadCount === 0);
         }
         if (notifUnreadText) {
-            notifUnreadText.textContent = `${unreadCount} ${window.__i18nUnreadLabel || 'Okunmamış'}`;
+            notifUnreadText.textContent = `${unreadCount} ${window.__i18nUnreadLabel || 'OkunmamÄ±ÅŸ'}`;
         }
 
         if (!notifications || notifications.length === 0) {
@@ -1088,31 +1018,80 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // =========================================================
-    //  SWEETALERT2 DYNAMIC DATASET NOTIFICATION & CONFIRMATION
-    // =========================================================
-    const SwalDark = (typeof Swal !== 'undefined') ? Swal.mixin({
-        customClass: {
-            popup: 'bg-dark-surface border border-dark-border text-white rounded-2xl shadow-2xl backdrop-blur-xl',
-            title: 'text-white font-bold text-lg',
-            htmlContainer: 'text-dark-muted text-sm',
-            confirmButton: 'px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-lg transition-all mx-1',
-            cancelButton: 'px-5 py-2.5 rounded-xl bg-dark-bg hover:bg-dark-hover border border-dark-border text-dark-muted hover:text-white font-semibold text-xs transition-all mx-1'
-        },
-        buttonsStyling: false,
-        background: '#0a0b0e',
-        color: '#ffffff'
-    }) : null;
+    window.getSwalDark = function() {
+        if (typeof Swal === 'undefined') return null;
+        const lang = document.querySelector('[data-swal-config]')?.dataset || {};
+        return Swal.mixin({
+            confirmButtonText: lang.swalOk || '',
+            cancelButtonText: lang.swalCancel || '',
+            customClass: {
+                popup: 'bg-dark-surface border border-dark-border text-white rounded-2xl shadow-2xl backdrop-blur-xl',
+                title: 'text-white font-bold text-lg',
+                htmlContainer: 'text-dark-muted text-sm mt-1',
+                confirmButton: 'px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-lg shadow-brand-600/30 transition-all mx-1 cursor-pointer border-0 outline-none focus:outline-none focus:ring-0',
+                cancelButton: 'px-5 py-2.5 rounded-xl bg-dark-bg hover:bg-dark-hover border border-dark-border text-dark-muted hover:text-white font-semibold text-xs transition-all mx-1 cursor-pointer outline-none focus:outline-none focus:ring-0'
+            },
+            buttonsStyling: false,
+            background: '#0a0b0e',
+            color: '#ffffff'
+        });
+    };
 
-    // Auto-detect flash messages rendered via dataset
+    window.SwalDark = window.getSwalDark();
+
+    window.showToast = function(text, icon = 'success', title = '') {
+        const swal = window.getSwalDark() || (typeof Swal !== 'undefined' ? Swal : null);
+        if (!swal) return;
+        const lang = document.querySelector('[data-swal-config]')?.dataset || {};
+        const defaultTitle = icon === 'success' ? (lang.swalSuccess || '') : (icon === 'error' ? (lang.swalError || '') : (lang.swalInfo || ''));
+        return swal.fire({
+            icon: icon,
+            title: title || defaultTitle,
+            text: text,
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3500,
+            timerProgressBar: true
+        });
+    };
+
+    window.showAlert = function(text, icon = 'info', title = '') {
+        const swal = window.getSwalDark() || (typeof Swal !== 'undefined' ? Swal : null);
+        if (!swal) return null;
+        const lang = document.querySelector('[data-swal-config]')?.dataset || {};
+        const defaultTitle = icon === 'error' ? (lang.swalError || '') : (icon === 'warning' ? (lang.swalWarning || '') : (lang.swalInfo || ''));
+        return swal.fire({
+            icon: icon,
+            title: title || defaultTitle,
+            text: text,
+            confirmButtonText: lang.swalOk || ''
+        });
+    };
+
+    window.showConfirm = function(text, title = '', confirmBtn = '', cancelBtn = '', icon = 'warning') {
+        const swal = window.getSwalDark() || (typeof Swal !== 'undefined' ? Swal : null);
+        if (!swal) return Promise.resolve({ isConfirmed: false });
+        const lang = document.querySelector('[data-swal-config]')?.dataset || {};
+        return swal.fire({
+            icon: icon,
+            title: title || (lang.swalWarning || ''),
+            text: text,
+            showCancelButton: true,
+            confirmButtonText: confirmBtn || (lang.swalConfirmYes || ''),
+            cancelButtonText: cancelBtn || (lang.swalConfirmNo || '')
+        });
+    };
+
     document.querySelectorAll('[data-swal-type]').forEach(el => {
-        if (!SwalDark) return;
+        const swal = window.getSwalDark();
+        if (!swal) return;
         const type = el.getAttribute('data-swal-type') || 'info';
         const title = el.getAttribute('data-swal-title') || '';
         const text = el.getAttribute('data-swal-text') || el.innerText || '';
         const toast = el.hasAttribute('data-swal-toast');
 
-        SwalDark.fire({
+        swal.fire({
             icon: type,
             title: title,
             text: text,
@@ -1124,18 +1103,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Delegated event listener for form submissions with dataset confirmation
     document.addEventListener('submit', (e) => {
         const form = e.target;
         const confirmMsg = form.getAttribute('data-confirm') || form.getAttribute('data-swal-confirm');
-        if (confirmMsg && SwalDark && !form.dataset.swalBypassed) {
+        const swal = window.getSwalDark();
+        if (confirmMsg && swal && !form.dataset.swalBypassed) {
             e.preventDefault();
-            const confirmTitle = form.getAttribute('data-swal-title') || 'Emin misiniz?';
-            const confirmButtonText = form.getAttribute('data-swal-confirm-btn') || 'Evet, Devam Et';
-            const cancelButtonText = form.getAttribute('data-swal-cancel-btn') || 'İptal';
+            const confirmTitle = form.getAttribute('data-swal-title') || lang.swalWarning || '';
+            const confirmButtonText = form.getAttribute('data-swal-confirm-btn') || lang.swalConfirmYes || '';
+            const cancelButtonText = form.getAttribute('data-swal-cancel-btn') || lang.swalConfirmNo || '';
             const iconType = form.getAttribute('data-swal-type') || 'warning';
 
-            SwalDark.fire({
+            swal.fire({
                 title: confirmTitle,
                 text: confirmMsg,
                 icon: iconType,
@@ -1149,6 +1128,133 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-tab-target]');
+        if (!btn) return;
+        const targetId = btn.getAttribute('data-tab-target');
+        const container = btn.closest('.space-y-6') || document;
+        const tabButtons = container.querySelectorAll('[data-tab-target]');
+        const tabPanels = container.querySelectorAll('[id^="tab-panel-"]');
+
+        tabButtons.forEach(b => {
+            if (b.getAttribute('data-tab-target') === targetId) {
+                b.classList.add('bg-brand-600', 'text-white', 'font-semibold', 'shadow-md', 'shadow-brand-600/20', 'active-tab');
+                b.classList.remove('text-dark-muted', 'hover:text-white', 'hover:bg-dark-bg/60');
+            } else {
+                b.classList.remove('bg-brand-600', 'text-white', 'font-semibold', 'shadow-md', 'shadow-brand-600/20', 'active-tab');
+                b.classList.add('text-dark-muted', 'hover:text-white', 'hover:bg-dark-bg/60');
+            }
+        });
+
+        tabPanels.forEach(panel => {
+            if (panel.id === 'tab-panel-' + targetId) {
+                panel.classList.remove('hidden');
+            } else {
+                panel.classList.add('hidden');
+            }
+        });
+
+        if (history.pushState) {
+            history.pushState(null, null, '#' + targetId);
+        }
     });
+
+    const initialHash = window.location.hash.replace('#', '');
+    if (initialHash) {
+        const initialBtn = document.querySelector(`[data-tab-target="${initialHash}"]`);
+        if (initialBtn) initialBtn.click();
+    }
+
+    const initSocialDropdown = () => {
+        const dropdownBtn = document.getElementById('platform-dropdown-btn');
+        const dropdownMenu = document.getElementById('platform-dropdown-menu');
+        const dropdownArrow = document.getElementById('dropdown-arrow');
+        const selectedInput = document.getElementById('selected-platform');
+        const selectedDisplay = document.getElementById('platform-selected-display');
+        const searchInput = document.getElementById('platform-search-input');
+        const items = document.querySelectorAll('.platform-option-item');
+        const urlInput = document.getElementById('social-url-input');
+
+        const previewIconWrapper = document.getElementById('preview-icon-wrapper');
+        const previewIcon = document.getElementById('preview-icon');
+        const previewLabel = document.getElementById('preview-label');
+        const previewUrl = document.getElementById('preview-url');
+
+        if (!dropdownBtn || !dropdownMenu) return;
+
+        const toggleDropdown = (show) => {
+            const isHidden = dropdownMenu.classList.contains('hidden');
+            const shouldShow = show !== undefined ? show : isHidden;
+            if (shouldShow) {
+                dropdownMenu.classList.remove('hidden');
+                if (dropdownArrow) dropdownArrow.classList.add('rotate-180');
+                if (searchInput) searchInput.focus();
+            } else {
+                dropdownMenu.classList.add('hidden');
+                if (dropdownArrow) dropdownArrow.classList.remove('rotate-180');
+            }
+        };
+
+        dropdownBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleDropdown();
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!dropdownMenu.contains(e.target) && !dropdownBtn.contains(e.target)) {
+                toggleDropdown(false);
+            }
+        });
+
+        items.forEach((item) => {
+            const color = item.getAttribute('data-color') || '#24292e';
+            const iconBadge = item.querySelector('.platform-icon-badge');
+            if (iconBadge) {
+                iconBadge.style.backgroundColor = color;
+            }
+
+            item.addEventListener('click', () => {
+                const val = item.getAttribute('data-value') || '';
+                const label = item.getAttribute('data-label') || '';
+                const icon = item.getAttribute('data-icon') || '';
+                const itemColor = item.getAttribute('data-color') || '#24292e';
+
+                if (selectedInput) selectedInput.value = val;
+                if (selectedDisplay) {
+                    selectedDisplay.innerHTML = `<span class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm shadow-sm flex-shrink-0" style="background-color: ${itemColor};"><i class="${icon}"></i></span><span class="font-bold text-sm text-white">${label}</span>`;
+                }
+
+                if (previewIconWrapper) previewIconWrapper.style.backgroundColor = itemColor;
+                if (previewIcon) previewIcon.className = icon;
+                if (previewLabel) previewLabel.textContent = label;
+
+                toggleDropdown(false);
+            });
+        });
+
+        if (searchInput) {
+            searchInput.addEventListener('input', () => {
+                const query = searchInput.value.toLowerCase().trim();
+                items.forEach((item) => {
+                    const label = (item.getAttribute('data-label') || '').toLowerCase();
+                    const val = (item.getAttribute('data-value') || '').toLowerCase();
+                    if (label.includes(query) || val.includes(query)) {
+                        item.classList.remove('hidden');
+                    } else {
+                        item.classList.add('hidden');
+                    }
+                });
+            });
+        }
+
+        if (urlInput && previewUrl) {
+            urlInput.addEventListener('input', () => {
+                previewUrl.textContent = urlInput.value.trim() || 'https://...';
+            });
+        }
+    };
+
+    initSocialDropdown();
 });
 

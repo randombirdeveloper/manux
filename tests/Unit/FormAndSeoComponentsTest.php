@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\View\Components\ComponentRegistry;
 use App\View\Components\Form\ButtonComponent;
@@ -21,8 +20,8 @@ class FormAndSeoComponentsTest extends TestCase
             'meta_description' => 'SEO Description Test',
         ]);
 
-        assert(str_contains($html, 'SEO Test Page'));
-        assert(str_contains($html, 'application/ld+json'));
+        $this->assertTrue(str_contains($html, 'SEO Test Page'));
+        $this->assertTrue(str_contains($html, 'application/ld+json'));
     }
 
     public function testFormComponentsRegistrationAndRendering(): void
@@ -34,8 +33,8 @@ class FormAndSeoComponentsTest extends TestCase
         $registry->register($input);
         $registry->register($btn);
 
-        assert($registry->get('form-input') !== null);
-        assert($registry->get('form-button') !== null);
+        $this->assertTrue($registry->get('form-input') !== null);
+        $this->assertTrue($registry->get('form-button') !== null);
 
         $inputHtml = $input->render([
             'name' => 'email',
@@ -43,15 +42,15 @@ class FormAndSeoComponentsTest extends TestCase
             'type' => 'email',
         ]);
 
-        assert(str_contains($inputHtml, 'Email Address'));
-        assert(str_contains($inputHtml, 'type=\'email\''));
+        $this->assertTrue(str_contains($inputHtml, 'Email Address'));
+        $this->assertTrue(str_contains($inputHtml, 'type=\'email\''));
 
         $btnHtml = $btn->render([
             'label' => 'Send Message',
             'variant' => 'primary',
         ]);
 
-        assert(str_contains($btnHtml, 'Send Message'));
-        assert(str_contains($btnHtml, 'btn--primary'));
+        $this->assertTrue(str_contains($btnHtml, 'Send Message'));
+        $this->assertTrue(str_contains($btnHtml, 'btn--primary'));
     }
 }

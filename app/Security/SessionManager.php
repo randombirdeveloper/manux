@@ -13,6 +13,11 @@ final class SessionManager
 
     public function __construct(private ?Translator $translator = null) {}
 
+    public function getTranslator(): ?Translator
+    {
+        return $this->translator;
+    }
+
     public function createSession(int $userId, string $ip, string $userAgent): string
     {
         $sessionId = bin2hex(random_bytes(32));

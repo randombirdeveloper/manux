@@ -46,21 +46,20 @@
                 const isSystem = btn.getAttribute('data-is-system') === 'true';
                 const deleteUrl = btn.getAttribute('data-delete-url');
 
-                const sysTitle = btn.getAttribute('data-msg-system-title') || 'Sistem Rolü';
-                const sysText = btn.getAttribute('data-msg-system-text') || 'Sistem rolleri güvenlik nedeniyle silinemez.';
-                const confirmTitle = btn.getAttribute('data-msg-confirm-title') || 'Rolü Sil';
-                const confirmText = btn.getAttribute('data-msg-confirm-text') || 'Bu işlemi onaylıyor musunuz?';
+                const sysTitle = btn.getAttribute('data-msg-system-title') || '';
+                const sysText = btn.getAttribute('data-msg-system-text') || '';
+                const confirmTitle = btn.getAttribute('data-msg-confirm-title') || '';
+                const confirmText = btn.getAttribute('data-msg-confirm-text') || '';
 
                 if (isSystem) {
-                    if (typeof Swal !== 'undefined') {
+                    if (window.showAlert) {
+                        window.showAlert(sysText, 'warning', sysTitle);
+                    } else if (typeof Swal !== 'undefined') {
                         Swal.fire({
                             icon: 'warning',
                             title: sysTitle,
-                            text: sysText,
-                            confirmButtonColor: '#e11d48'
+                            text: sysText
                         });
-                    } else {
-                        alert(sysText);
                     }
                     return;
                 }
@@ -83,25 +82,20 @@
                     form.submit();
                 };
 
-                if (typeof Swal !== 'undefined') {
-                    Swal.fire({
+                const swal = window.getSwalDark ? window.getSwalDark() : (typeof Swal !== 'undefined' ? Swal : null);
+                if (swal) {
+                    swal.fire({
                         icon: 'warning',
                         title: confirmTitle,
                         text: confirmText,
                         showCancelButton: true,
-                        confirmButtonColor: '#e11d48',
-                        cancelButtonColor: '#64748b',
-                        confirmButtonText: btn.getAttribute('data-msg-confirm-yes') || 'Evet, Sil',
-                        cancelButtonText: btn.getAttribute('data-msg-confirm-no') || 'İptal'
+                        confirmButtonText: btn.getAttribute('data-msg-confirm-yes') || '',
+                        cancelButtonText: btn.getAttribute('data-msg-confirm-no') || ''
                     }).then(function (result) {
                         if (result.isConfirmed) {
                             doSubmit();
                         }
                     });
-                } else {
-                    if (window.confirm(confirmTitle + '\n\n' + confirmText)) {
-                        doSubmit();
-                    }
                 }
             });
         });

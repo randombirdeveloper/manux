@@ -1,178 +1,963 @@
 openapi: 3.0.3
 info:
-  title: Manux REST & GraphQL API
-  description: Manux PHP Forum API supporting CQRS, Hexagonal Architecture, Multi-tenancy, RFC 7807 Problem Details Error Handling, Visual Page Builder, Theme Engine, and Multilingual (i18n) responses.
+  title: Forum API
   version: 2.0.0
-servers:
-  - url: http://localhost:8000
-    description: Local Development Server
 paths:
-  /api/v1/auth/register:
+  /api/v1/auth/2fa/verify:
     post:
-      summary: Register a new user account
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [username, email, password]
-              properties:
-                username: { type: string, example: "john_doe" }
-                email: { type: string, example: "john@example.com" }
-                password: { type: string, example: "Secret123!" }
-      responses:
-        '201':
-          description: User registered successfully
-        '422':
-          $ref: '#/components/responses/ValidationError'
-  /api/v1/auth/login:
-    post:
-      summary: Authenticate user and return JWT bearer token
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [email, password]
-              properties:
-                email: { type: string, example: "john@example.com" }
-                password: { type: string, example: "Secret123!" }
-      responses:
-        '200':
-          description: JWT Access Token
-        '401':
-          $ref: '#/components/responses/UnauthorizedError'
-  /api/v1/threads:
-    get:
-      summary: List forum discussion threads with pagination
-      parameters:
-        - name: page
-          in: query
-          schema: { type: integer, default: 1 }
-        - name: per_page
-          in: query
-          schema: { type: integer, default: 15 }
-      responses:
-        '200':
-          description: List of threads
-    post:
-      summary: Create a new discussion thread
+      operationId: api.v1.post.auth.2fa.verify
       security:
         - BearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [category_id, user_id, title, content]
-              properties:
-                category_id: { type: integer, example: 1 }
-                user_id: { type: integer, example: 1 }
-                title: { type: string, example: "Welcome to our forum" }
-                content: { type: string, example: "This is the initial discussion content." }
-      responses:
-        '201':
-          description: Thread created
-        '422':
-          $ref: '#/components/responses/ValidationError'
-  /api/v1/categories:
-    get:
-      summary: List all categories
       responses:
         '200':
-          description: List of categories
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/auth/forgot-password:
     post:
-      summary: Create a category
+      operationId: api.v1.post.auth.forgot.password
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/auth/login:
+    post:
+      operationId: api.v1.post.auth.login
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/auth/me:
+    get:
+      operationId: api.v1.get.auth.me
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/auth/register:
+    post:
+      operationId: api.v1.post.auth.register
+      security:
+        []
       responses:
         '201':
-          description: Category created
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/auth/reset-password:
+    post:
+      operationId: api.v1.post.auth.reset.password
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/auth/revoke-token:
+    post:
+      operationId: api.v1.post.auth.revoke.token
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/badges:
+    get:
+      operationId: api.v1.get.badges
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/builder/components:
+    get:
+      operationId: api.v1.get.builder.components
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
   /api/v1/builder/layouts:
     get:
-      summary: Get all saved Visual Page Builder layouts
+      operationId: api.v1.get.builder.layouts
+      security:
+        []
       responses:
         '200':
-          description: List of page layouts
-    post:
-      summary: Save or update a Page Builder layout
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [name, slug, layout_data]
-              properties:
-                name: { type: string, example: "Landing Page" }
-                slug: { type: string, example: "landing-page" }
-                layout_data: { type: object }
-      responses:
-        '200':
-          description: Layout saved
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
         '422':
-          $ref: '#/components/responses/ValidationError'
-  /api/v1/theme/marketplace:
-    get:
-      summary: Get available third-party themes from marketplace
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: api.v1.post.builder.layouts
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.customize
       responses:
         '200':
-          description: List of featured themes
-  /api/v1/upload:
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/builder/layouts/{slug}:
+    delete:
+      operationId: api.v1.delete.builder.layouts.slug
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.customize
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+    get:
+      operationId: api.v1.get.builder.layouts.slug
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/builder/preview:
     post:
-      summary: Upload media file or avatar image
+      operationId: api.v1.post.builder.preview
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.customize
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/categories:
+    get:
+      operationId: api.v1.get.categories
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: api.v1.post.categories
+      security:
+        - BearerAuth: []
+      x-required-permission: category.create
       responses:
         '201':
-          description: File uploaded successfully
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
         '422':
-          $ref: '#/components/responses/ValidationError'
-  /api/v2/version:
-    get:
-      summary: Get API v2 version details
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/categories/{id}:
+    delete:
+      operationId: api.v1.delete.categories.id
+      security:
+        - BearerAuth: []
+      x-required-permission: category.delete
       responses:
         '200':
-          description: Version information
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+    get:
+      operationId: api.v1.get.categories.id
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: api.v1.put.categories.id
+      security:
+        - BearerAuth: []
+      x-required-permission: category.edit
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/conversations:
+    get:
+      operationId: api.v1.get.conversations
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: api.v1.post.conversations
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/conversations/{id}/messages:
+    get:
+      operationId: api.v1.get.conversations.id.messages
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: api.v1.post.conversations.id.messages
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/notifications:
+    get:
+      operationId: api.v1.get.notifications
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/polls/{id}:
+    get:
+      operationId: api.v1.get.polls.id
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/polls/{id}/vote:
+    post:
+      operationId: api.v1.post.polls.id.vote
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/posts/{id}:
+    delete:
+      operationId: api.v1.delete.posts.id
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+    get:
+      operationId: api.v1.get.posts.id
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: api.v1.put.posts.id
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/posts/{postId}/vote:
+    post:
+      operationId: api.v1.post.posts.post_id.vote
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/reports:
+    post:
+      operationId: api.v1.post.reports
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/tags:
+    get:
+      operationId: api.v1.get.tags
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: api.v1.post.tags
+      security:
+        - BearerAuth: []
+      x-required-permission: category.create
+      responses:
+        '201':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/theme/available:
+    get:
+      operationId: api.v1.get.theme.available
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/theme/compile:
+    post:
+      operationId: api.v1.post.theme.compile
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.install
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/theme/customize:
+    get:
+      operationId: api.v1.get.theme.customize
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.customize
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: api.v1.post.theme.customize
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.customize
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/theme/license/verify:
+    post:
+      operationId: api.v1.post.theme.license.verify
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.install
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/theme/live-sync:
+    get:
+      operationId: api.v1.get.theme.live.sync
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.customize
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/theme/marketplace:
+    get:
+      operationId: api.v1.get.theme.marketplace
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/theme/presets:
+    get:
+      operationId: api.v1.get.theme.presets
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/theme/presets/apply:
+    post:
+      operationId: api.v1.post.theme.presets.apply
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.customize
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/theme/reset:
+    post:
+      operationId: api.v1.post.theme.reset
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.customize
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/theme/switch:
+    post:
+      operationId: api.v1.post.theme.switch
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.customize
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/threads:
+    get:
+      operationId: api.v1.get.threads
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: api.v1.post.threads
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/threads/{id}:
+    delete:
+      operationId: api.v1.delete.threads.id
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+    get:
+      operationId: api.v1.get.threads.id
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: api.v1.put.threads.id
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/threads/{id}/lock:
+    post:
+      operationId: api.v1.post.threads.id.lock
+      security:
+        - BearerAuth: []
+      x-required-permission: thread.lock
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/threads/{id}/pin:
+    post:
+      operationId: api.v1.post.threads.id.pin
+      security:
+        - BearerAuth: []
+      x-required-permission: thread.pin
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/threads/{threadId}/bookmark:
+    post:
+      operationId: api.v1.post.threads.thread_id.bookmark
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '201':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/threads/{threadId}/posts:
+    get:
+      operationId: api.v1.get.threads.thread_id.posts
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: api.v1.post.threads.thread_id.posts
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/threads/{threadId}/subscribe:
+    post:
+      operationId: api.v1.post.threads.thread_id.subscribe
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '201':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/threads/{threadId}/vote:
+    post:
+      operationId: api.v1.post.threads.thread_id.vote
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/upload:
+    post:
+      operationId: api.v1.post.upload
+      security:
+        - BearerAuth: []
+      responses:
+        '201':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/users/{userId}/badges:
+    get:
+      operationId: api.v1.get.users.user_id.badges
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v2/version:
+    get:
+      operationId: api.v2.get.version
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
 components:
   securitySchemes:
     BearerAuth:
       type: http
       scheme: bearer
-      bearerFormat: JWT
   schemas:
     ProblemDetails:
       type: object
-      description: RFC 7807 Problem Details Object
-      required: [type, title, status, detail]
-      properties:
-        type: { type: string, example: "https://tools.ietf.org/html/rfc7807" }
-        title: { type: string, example: "Not Found" }
-        status: { type: integer, example: 404 }
-        detail: { type: string, example: "Resource not found" }
-        timestamp: { type: string, format: date-time }
-        invalid_params: { type: object }
+      required: [type, title, status, detail, instance]
   responses:
-    NotFoundError:
-      description: Resource not found
+    Problem:
+      description: Problem details response
       content:
         application/problem+json:
           schema:
-            $ref: '#/components/schemas/ProblemDetails'
-    ValidationError:
-      description: Validation failed for submitted payload
-      content:
-        application/problem+json:
-          schema:
-            $ref: '#/components/schemas/ProblemDetails'
-    UnauthorizedError:
-      description: Authentication required or invalid token
-      content:
-        application/problem+json:
-          schema:
-            $ref: '#/components/schemas/ProblemDetails'
-    ForbiddenError:
-      description: Permission denied
-      content:
-        application/problem+json:
-          schema:
-            $ref: '#/components/schemas/ProblemDetails'
+            $ref: "#/components/schemas/ProblemDetails"

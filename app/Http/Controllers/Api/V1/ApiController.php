@@ -11,9 +11,20 @@ use App\Exceptions\NotFoundException;
 use App\Exceptions\UnauthorizedException;
 use App\Exceptions\ValidationException;
 use App\Http\Psr7Response;
+use Psr\Http\Message\ServerRequestInterface;
 
 abstract class ApiController
 {
+    protected function authenticatedUserId(ServerRequestInterface $request): int
+    {
+        $userId = (int)$request->getAttribute('auth_user_id', 0);
+        if ($userId <= 0) {
+            throw new UnauthorizedException(__('errors.unauthorized'));
+        }
+
+        return $userId;
+    }
+
     protected function jsonResponse(array $data = [], int $statusCode = 200, array $headers = []): Psr7Response
     {
         $payload = json_encode([
@@ -26,11 +37,14 @@ abstract class ApiController
             $headers['Content-Language'] = app(\App\I18n\Translator::class)->getLocale();
         }
 
-        return new Psr7Response($statusCode, $headers, $payload);
+        return new Psr7Response($statusCode, $headers, is_string($payload) ? $payload : '{}');
     }
 
     protected function jsonError(string $messageKey, int $statusCode = 400, array $replace = [], array $errors = [], array $headers = []): Psr7Response
     {
+        if (function_exists('app') && app()->has(\App\I18n\Translator::class)) {
+            $headers['Content-Language'] = app(\App\I18n\Translator::class)->getLocale();
+        }
         $message = __($messageKey, $replace);
 
         $exception = match ($statusCode) {
@@ -48,4 +62,3 @@ abstract class ApiController
         return $handler->handle($exception);
     }
 }
-

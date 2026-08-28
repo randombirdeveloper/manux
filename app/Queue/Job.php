@@ -13,9 +13,13 @@ abstract class Job
 
     abstract public function handle(): void;
 
+    public function attempts(): int
+    {
+        return $this->attempts;
+    }
+
     public function failed(\Throwable $exception): void
     {
 
     }
 }
-

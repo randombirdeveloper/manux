@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace App\Console;
 
 use App\Console\Commands\BackupCommand;
+use App\Console\Commands\CacheClearCommand;
+use App\Console\Commands\SeedCommand;
 use App\Console\Commands\CompileThemeCssCommand;
-use App\Console\Commands\DbSchemaSyncCommand;
+use App\Console\Commands\DbSchemaInspectCommand;
+use App\Console\Commands\DbMigrateCommand;
+use App\Console\Commands\DbRollbackCommand;
 use App\Console\Commands\ExportLayoutCommand;
 use App\Console\Commands\GenerateApiDocsCommand;
 use App\Console\Commands\ImportLayoutCommand;
@@ -18,10 +22,14 @@ use App\Console\Commands\QueueRetryCommand;
 use App\Console\Commands\QueueWorkCommand;
 use App\Console\Commands\SearchReindexCommand;
 use App\Core\Config;
+use App\Cache\Cache;
 use App\Core\Container;
 use App\Database\Connection;
 use App\Database\EntityManager;
+use App\Database\MigrationRunner;
 use App\I18n\Translator;
+use App\Infrastructure\Persistence\Metadata\EntityMetadataRegistry;
+use App\Infrastructure\Persistence\SchemaDriftInspector;
 use App\Queue\QueueInterface;
 use App\Search\SearchManager;
 use Throwable;
@@ -51,12 +59,20 @@ class Kernel
         $this->commands['make:migration'] = new MakeMigrationCommand();
         $this->commands['make:entity'] = new MakeEntityCommand();
         $this->commands['plugin:manage'] = new PluginCommand();
-        $this->commands['db:schema-sync'] = new DbSchemaSyncCommand();
+        $schemaInspector = new SchemaDriftInspector(new Connection(), new EntityMetadataRegistry());
+        $this->commands['db:schema-inspect'] = new DbSchemaInspectCommand($schemaInspector);
         $this->commands['backup:run'] = new BackupCommand();
         $this->commands['layout:export'] = new ExportLayoutCommand();
         $this->commands['layout:import'] = new ImportLayoutCommand();
         $this->commands['theme:compile'] = new CompileThemeCssCommand();
-        $this->commands['docs:generate'] = new GenerateApiDocsCommand();
+        $this->commands['generate:apidocs'] = new GenerateApiDocsCommand();
+
+        $databaseConnection = $this->container->has(Connection::class)
+            ? $this->container->get(Connection::class)
+            : new Connection();
+        $this->commands['db:migrate'] = new DbMigrateCommand(new MigrationRunner($databaseConnection), $this->translator);
+        $this->commands['db:rollback'] = new DbRollbackCommand(new MigrationRunner($databaseConnection), $this->translator);
+        $this->commands['cache:clear'] = new CacheClearCommand(new Cache(), $this->translator);
 
         if ($this->container->has(QueueInterface::class)) {
             $queue = $this->container->get(QueueInterface::class);
@@ -66,6 +82,18 @@ class Kernel
         if ($this->container->has(Connection::class)) {
             $conn = $this->container->get(Connection::class);
             $this->commands['queue:retry'] = new QueueRetryCommand($conn);
+            $this->commands['db:seed'] = new SeedCommand($conn, $this->translator);
+        } else {
+            
+            $dbConfig = [];
+            $configPath = __DIR__ . '/../../config/database.php';
+            if (file_exists($configPath)) {
+                $allDbConfig = require $configPath;
+                $default = $allDbConfig['default'] ?? 'mariadb';
+                $dbConfig = $allDbConfig['connections'][$default] ?? $allDbConfig['connections']['mariadb'] ?? [];
+            }
+            $conn = new Connection($dbConfig);
+            $this->commands['db:seed'] = new SeedCommand($conn, $this->translator);
         }
 
         if ($this->container->has(SearchManager::class) && $this->container->has(EntityManager::class)) {
@@ -101,20 +129,24 @@ class Kernel
             echo "{$executedMessage}\n\n";
 
             if (!isset($this->commands[$commandName])) {
-                if ($commandName !== 'help' && !in_array($commandName, ['db:migrate', 'db:rollback', 'db:seed', 'cache:clear'])) {
-                    echo "[ ERROR ] " . $this->translator->trans('cli.unknown_command', ['command' => $commandName]) . "\n\n";
+                if ($commandName !== 'help') {
+                    echo $this->translator->trans('cli.error_line', [
+                        'message' => $this->translator->trans('cli.unknown_command', ['command' => $commandName]),
+                    ]) . "\n\n";
                 }
                 $this->renderHelp();
-                return 0;
+                return $commandName === 'help' ? 0 : 1;
             }
 
             $cmd = $this->commands[$commandName];
             return $cmd->execute($parsedArgs);
         } catch (Throwable $e) {
-            echo "\n[ ERROR ] " . $this->translator->trans('cli.command_failed', ['error' => $e->getMessage()]) . "\n";
+            echo "\n" . $this->translator->trans('cli.error_line', [
+                'message' => $this->translator->trans('cli.command_failed', ['error' => $e->getMessage()]),
+            ]) . "\n";
             if (Config::get('app.debug', false)) {
-                echo "File: " . $e->getFile() . ":" . $e->getLine() . "\n";
-                echo "Stack trace:\n" . $e->getTraceAsString() . "\n";
+                echo $this->translator->trans('cli.debug_file', ['file' => $e->getFile(), 'line' => $e->getLine()]) . "\n";
+                echo $this->translator->trans('cli.debug_stack', ['stack' => $e->getTraceAsString()]) . "\n";
             }
             return 1;
         }

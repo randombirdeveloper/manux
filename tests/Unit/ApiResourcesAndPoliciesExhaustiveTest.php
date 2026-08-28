@@ -13,6 +13,7 @@ use App\Auth\Policies\CategoryPolicy;
 use App\Auth\Policies\PostPolicy;
 use App\Auth\Policies\ThreadPolicy;
 use App\Auth\Policies\UserPolicy;
+use App\Auth\Contracts\PermissionCheckerInterface;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
@@ -21,6 +22,28 @@ use App\Domain\Entities\Role;
 
 class ApiResourcesAndPoliciesExhaustiveTest extends TestCase
 {
+    private function permissionChecker(): PermissionCheckerInterface
+    {
+        return new class implements PermissionCheckerInterface {
+            public function roleHasPermission(int $roleId, string $permissionSlug): bool
+            {
+                if (in_array($roleId, [Role::ROLE_SUPER_ADMIN, Role::ROLE_ADMIN], true)) {
+                    return true;
+                }
+
+                if ($roleId === Role::ROLE_MODERATOR) {
+                    return in_array($permissionSlug, ['thread.edit_any', 'thread.delete_any', 'thread.lock'], true);
+                }
+
+                if ($roleId === Role::ROLE_MEMBER) {
+                    return in_array($permissionSlug, ['thread.edit', 'thread.delete', 'post.edit', 'post.delete'], true);
+                }
+
+                return false;
+            }
+        };
+    }
+
     public function testCategoryResourceFormatting(): void
     {
         $cat = new Category();
@@ -94,7 +117,7 @@ class ApiResourcesAndPoliciesExhaustiveTest extends TestCase
 
     public function testCategoryPolicyPermissions(): void
     {
-        $policy = new CategoryPolicy();
+        $policy = new CategoryPolicy($this->permissionChecker());
         $cat = new Category();
 
         $admin = new User();
@@ -114,7 +137,7 @@ class ApiResourcesAndPoliciesExhaustiveTest extends TestCase
 
     public function testThreadPolicyPermissions(): void
     {
-        $policy = new ThreadPolicy();
+        $policy = new ThreadPolicy($this->permissionChecker());
         $thread = new Thread();
         $thread->user_id = 10;
 
@@ -134,13 +157,13 @@ class ApiResourcesAndPoliciesExhaustiveTest extends TestCase
         $admin->id = 40;
         $admin->role_id = Role::ROLE_ADMIN;
 
-        // Update
+        
         $this->assertTrue($policy->update($author, $thread));
         $this->assertTrue($policy->update($mod, $thread));
         $this->assertTrue($policy->update($admin, $thread));
         $this->assertFalse($policy->update($stranger, $thread));
 
-        // Delete & Lock
+        
         $this->assertTrue($policy->delete($mod, $thread));
         $this->assertTrue($policy->delete($admin, $thread));
         $this->assertFalse($policy->delete($stranger, $thread));
@@ -152,7 +175,7 @@ class ApiResourcesAndPoliciesExhaustiveTest extends TestCase
 
     public function testUserPolicyPermissions(): void
     {
-        $policy = new UserPolicy();
+        $policy = new UserPolicy($this->permissionChecker());
 
         $admin = new User();
         $admin->id = 1;
@@ -170,19 +193,19 @@ class ApiResourcesAndPoliciesExhaustiveTest extends TestCase
         $member2->id = 11;
         $member2->role_id = 3;
 
-        // Ban
+        
         $this->assertTrue($policy->ban($admin, $member1));
         $this->assertTrue($policy->ban($staff, $member1));
         $this->assertFalse($policy->ban($admin, $admin));
         $this->assertFalse($policy->ban($staff, $admin));
         $this->assertFalse($policy->ban($member1, $member2));
 
-        // Edit Profile
+        
         $this->assertTrue($policy->editProfile($member1, $member1));
         $this->assertTrue($policy->editProfile($admin, $member1));
         $this->assertFalse($policy->editProfile($member2, $member1));
 
-        // View Profile
+        
         $this->assertTrue($policy->viewProfile($member1, $member2));
     }
 }

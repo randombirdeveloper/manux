@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Cqrs;
 
 use App\Core\Container;
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\AuditLog;
 use App\Logging\Logger;
 use InvalidArgumentException;
@@ -14,14 +14,14 @@ use Throwable;
 class CommandBus
 {
     private Container $container;
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private Logger $logger;
     private array $handlers = [];
 
-    public function __construct(?Container $container = null, ?EntityManager $em = null, ?Logger $logger = null)
+    public function __construct(?Container $container = null, ?EntityStoreInterface $em = null, ?Logger $logger = null)
     {
         $this->container = $container ?? Container::getInstance();
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->logger = $logger ?? new Logger();
     }
 
@@ -46,14 +46,7 @@ class CommandBus
 
         $this->recordAuditLog($command);
 
-        $connection = $this->em->getConnection();
-        $inTx = $connection->inTransaction();
-
-        if (!$inTx) {
-            $connection->beginTransaction();
-        }
-
-        try {
+        return $this->em->transactional(function () use ($handler, $command): mixed {
             if (is_callable($handler)) {
                 $result = call_user_func($handler, $command);
             } elseif ($handler instanceof CommandHandlerInterface) {
@@ -63,19 +56,8 @@ class CommandBus
                 $result = $handlerInstance->handle($command);
             }
 
-            $this->em->flush();
-
-            if (!$inTx) {
-                $connection->commit();
-            }
-
             return $result;
-        } catch (Throwable $e) {
-            if (!$inTx && $connection->inTransaction()) {
-                $connection->rollBack();
-            }
-            throw $e;
-        }
+        });
     }
 
     private function recordAuditLog(object $command): void
@@ -86,7 +68,7 @@ class CommandBus
             $audit->action = str_replace(['App\\Cqrs\\Commands\\', 'Command'], '', get_class($command));
             $audit->entity_type = 'Command';
             $audit->entity_id = '0';
-            $audit->changes_json = json_encode(get_object_vars($command), JSON_UNESCAPED_UNICODE);
+            $audit->changes_json = (string)json_encode(get_object_vars($command), JSON_UNESCAPED_UNICODE);
             $audit->ip_address = property_exists($command, 'ip_address') && is_string($command->ip_address) ? $command->ip_address : '127.0.0.1';
 
             $this->em->persist($audit);
@@ -95,4 +77,3 @@ class CommandBus
         }
     }
 }
-

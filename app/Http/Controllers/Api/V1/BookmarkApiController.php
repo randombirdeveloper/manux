@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Bookmark;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
@@ -12,19 +12,18 @@ use App\I18n\Translator;
 
 class BookmarkApiController extends ApiController
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private Translator $translator;
 
-    public function __construct(?EntityManager $em = null, ?Translator $translator = null)
+    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->translator = $translator ?? new Translator();
     }
 
     public function toggle(Psr7Request $request, int $threadId): Psr7Response
     {
-        $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
-        $userId = (int)($request->getAttribute('auth_user_id') ?? $request->getAttribute('user_id') ?? $body['user_id'] ?? 1);
+        $userId = $this->authenticatedUserId($request);
 
         $existing = $this->em->findOneBy(Bookmark::class, [
             'user_id' => $userId,
@@ -44,4 +43,3 @@ class BookmarkApiController extends ApiController
         return $this->jsonResponse(['message' => $this->translator->trans('messages.bookmark_added'), 'bookmarked' => true], 201);
     }
 }
-

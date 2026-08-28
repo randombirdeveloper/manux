@@ -43,7 +43,7 @@ class ModerationEngine
     {
         $text = $this->profanityFilter->filter($text, 'en', $replacement);
         foreach ($this->bannedKeywords as $word) {
-            $text = preg_replace('/\b' . preg_quote($word, '/') . '\b/i', $replacement, $text);
+            $text = (string)preg_replace('/\b' . preg_quote($word, '/') . '\b/i', $replacement, $text);
         }
         return $text;
     }

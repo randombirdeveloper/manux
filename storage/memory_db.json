@@ -2,2595 +2,211 @@
     "tables": {
         "migrations": [
             {
-                "id": 119,
+                "id": 16707,
                 "migration": "000_create_roles_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 120,
+                "id": 16708,
                 "migration": "000b_create_permissions_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 121,
+                "id": 16709,
                 "migration": "000c_create_role_permissions_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 122,
+                "id": 16710,
                 "migration": "001_create_users_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 123,
+                "id": 16711,
                 "migration": "002_create_categories_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 124,
+                "id": 16712,
                 "migration": "003_create_threads_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 125,
+                "id": 16713,
                 "migration": "004_create_posts_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 126,
+                "id": 16714,
                 "migration": "005_create_outbox_messages_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 127,
+                "id": 16715,
                 "migration": "006_create_audit_logs_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 128,
+                "id": 16716,
                 "migration": "007_create_failed_jobs_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 129,
+                "id": 16717,
                 "migration": "008_create_notifications_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 130,
+                "id": 16718,
                 "migration": "009_create_reports_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 131,
+                "id": 16719,
                 "migration": "010_create_personal_access_tokens_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 132,
+                "id": 16720,
                 "migration": "011_create_webhooks_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 133,
+                "id": 16721,
                 "migration": "012_create_polls_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 134,
+                "id": 16722,
                 "migration": "013_create_poll_options_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 135,
+                "id": 16723,
                 "migration": "014_create_tags_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 136,
+                "id": 16724,
                 "migration": "015_create_thread_tags_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 137,
+                "id": 16725,
                 "migration": "016_create_conversations_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 138,
+                "id": 16726,
                 "migration": "017_create_conversation_messages_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 139,
+                "id": 16727,
                 "migration": "018_create_badges_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 140,
+                "id": 16728,
                 "migration": "019_create_user_badges_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 141,
+                "id": 16729,
                 "migration": "020_create_notification_preferences_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 142,
+                "id": 16730,
                 "migration": "021_create_votes_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 143,
+                "id": 16731,
                 "migration": "022_create_bookmarks_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 144,
+                "id": 16732,
                 "migration": "023_create_thread_subscriptions_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 145,
+                "id": 16733,
                 "migration": "024_create_theme_customizations_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 146,
+                "id": 16734,
                 "migration": "025_create_page_layouts_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 147,
+                "id": 16735,
                 "migration": "026_create_layout_revisions_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 148,
+                "id": 16736,
                 "migration": "027_create_password_resets_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 149,
+                "id": 16737,
                 "migration": "028_add_performance_indexes",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 150,
+                "id": 16738,
                 "migration": "029_create_system_settings_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 151,
+                "id": 16739,
                 "migration": "030_add_icon_layout_order_to_categories_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             },
             {
-                "id": 152,
+                "id": 16740,
                 "migration": "031_add_demo_user_to_users_table",
                 "batch": 1,
-                "executed_at": "2026-08-26 16:13:07"
+                "executed_at": "2026-08-27 09:02:16"
             }
         ],
         "post_revisions": [],
-        "roles": [
-            {
-                "id": 155,
-                "name": "Administrator",
-                "slug": "admin",
-                "description": "Full system control and moderation power",
-                "is_system": 0,
-                "badge": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 156,
-                "name": "Member",
-                "slug": "member",
-                "description": "Standard forum member",
-                "is_system": 0,
-                "badge": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 157,
-                "name": "Moderator",
-                "slug": "moderator",
-                "description": "Content moderation and category management",
-                "is_system": 0,
-                "badge": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 289,
-                "name": "Administrator",
-                "slug": "admin",
-                "description": "Full system control and moderation power",
-                "is_system": 0,
-                "badge": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 290,
-                "name": "Member",
-                "slug": "member",
-                "description": "Standard forum member",
-                "is_system": 0,
-                "badge": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 291,
-                "name": "Moderator",
-                "slug": "moderator",
-                "description": "Content moderation and category management",
-                "is_system": 0,
-                "badge": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            }
-        ],
-        "permissions": [
-            {
-                "id": 158,
-                "name": "View Threads",
-                "slug": "thread.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 159,
-                "name": "Create Thread",
-                "slug": "thread.create",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 160,
-                "name": "Edit Own Thread",
-                "slug": "thread.edit",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 161,
-                "name": "Edit Any Thread",
-                "slug": "thread.edit_any",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 162,
-                "name": "Delete Own Thread",
-                "slug": "thread.delete",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 163,
-                "name": "Delete Any Thread",
-                "slug": "thread.delete_any",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 164,
-                "name": "Lock Thread",
-                "slug": "thread.lock",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 165,
-                "name": "Pin Sticky Thread",
-                "slug": "thread.pin",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 166,
-                "name": "View Posts",
-                "slug": "post.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 167,
-                "name": "Create Post",
-                "slug": "post.create",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 168,
-                "name": "Edit Own Post",
-                "slug": "post.edit",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 169,
-                "name": "Edit Any Post",
-                "slug": "post.edit_any",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 170,
-                "name": "Delete Own Post",
-                "slug": "post.delete",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 171,
-                "name": "Delete Any Post",
-                "slug": "post.delete_any",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 172,
-                "name": "View Categories",
-                "slug": "category.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 173,
-                "name": "Create Category",
-                "slug": "category.create",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 174,
-                "name": "Edit Category",
-                "slug": "category.edit",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 175,
-                "name": "Delete Category",
-                "slug": "category.delete",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 176,
-                "name": "View Members",
-                "slug": "member.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 177,
-                "name": "Create Member",
-                "slug": "member.create",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 178,
-                "name": "Edit Member",
-                "slug": "member.edit",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 179,
-                "name": "Delete\/Ban Member",
-                "slug": "member.delete",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 180,
-                "name": "Change Member Role",
-                "slug": "member.edit_role",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 181,
-                "name": "View Roles",
-                "slug": "role.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 182,
-                "name": "Create Role",
-                "slug": "role.create",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 183,
-                "name": "Edit Role",
-                "slug": "role.edit",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 184,
-                "name": "Delete Role",
-                "slug": "role.delete",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 185,
-                "name": "View Themes",
-                "slug": "theme.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 186,
-                "name": "Customize Theme",
-                "slug": "theme.customize",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 187,
-                "name": "Install Theme",
-                "slug": "theme.install",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 188,
-                "name": "View Plugins",
-                "slug": "plugin.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 189,
-                "name": "Manage Plugins",
-                "slug": "plugin.manage",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 190,
-                "name": "View Languages",
-                "slug": "language.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 191,
-                "name": "Edit Languages",
-                "slug": "language.edit",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 192,
-                "name": "Send Private Message",
-                "slug": "pm.send",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 193,
-                "name": "Audit Private Messages",
-                "slug": "pm.view_all",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 194,
-                "name": "View Moderation Queue",
-                "slug": "moderation.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 195,
-                "name": "Resolve Moderation Reports",
-                "slug": "moderation.act",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 196,
-                "name": "View System Settings",
-                "slug": "settings.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 197,
-                "name": "Edit System Settings",
-                "slug": "settings.edit",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 198,
-                "name": "View Audit Logs",
-                "slug": "system.logs",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 199,
-                "name": "Manage System Backups",
-                "slug": "system.backups",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 200,
-                "name": "Admin Panel Access",
-                "slug": "admin.access",
-                "description": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 292,
-                "name": "View Threads",
-                "slug": "thread.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 293,
-                "name": "Create Thread",
-                "slug": "thread.create",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 294,
-                "name": "Edit Own Thread",
-                "slug": "thread.edit",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 295,
-                "name": "Edit Any Thread",
-                "slug": "thread.edit_any",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 296,
-                "name": "Delete Own Thread",
-                "slug": "thread.delete",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 297,
-                "name": "Delete Any Thread",
-                "slug": "thread.delete_any",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 298,
-                "name": "Lock Thread",
-                "slug": "thread.lock",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 299,
-                "name": "Pin Sticky Thread",
-                "slug": "thread.pin",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 300,
-                "name": "View Posts",
-                "slug": "post.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 301,
-                "name": "Create Post",
-                "slug": "post.create",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 302,
-                "name": "Edit Own Post",
-                "slug": "post.edit",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 303,
-                "name": "Edit Any Post",
-                "slug": "post.edit_any",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 304,
-                "name": "Delete Own Post",
-                "slug": "post.delete",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 305,
-                "name": "Delete Any Post",
-                "slug": "post.delete_any",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 306,
-                "name": "View Categories",
-                "slug": "category.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 307,
-                "name": "Create Category",
-                "slug": "category.create",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 308,
-                "name": "Edit Category",
-                "slug": "category.edit",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 309,
-                "name": "Delete Category",
-                "slug": "category.delete",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 310,
-                "name": "View Members",
-                "slug": "member.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 311,
-                "name": "Create Member",
-                "slug": "member.create",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 312,
-                "name": "Edit Member",
-                "slug": "member.edit",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 313,
-                "name": "Delete\/Ban Member",
-                "slug": "member.delete",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 314,
-                "name": "Change Member Role",
-                "slug": "member.edit_role",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 315,
-                "name": "View Roles",
-                "slug": "role.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 316,
-                "name": "Create Role",
-                "slug": "role.create",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 317,
-                "name": "Edit Role",
-                "slug": "role.edit",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 318,
-                "name": "Delete Role",
-                "slug": "role.delete",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 319,
-                "name": "View Themes",
-                "slug": "theme.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 320,
-                "name": "Customize Theme",
-                "slug": "theme.customize",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 321,
-                "name": "Install Theme",
-                "slug": "theme.install",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 322,
-                "name": "View Plugins",
-                "slug": "plugin.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 323,
-                "name": "Manage Plugins",
-                "slug": "plugin.manage",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 324,
-                "name": "View Languages",
-                "slug": "language.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 325,
-                "name": "Edit Languages",
-                "slug": "language.edit",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 326,
-                "name": "Send Private Message",
-                "slug": "pm.send",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 327,
-                "name": "Audit Private Messages",
-                "slug": "pm.view_all",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 328,
-                "name": "View Moderation Queue",
-                "slug": "moderation.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 329,
-                "name": "Resolve Moderation Reports",
-                "slug": "moderation.act",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 330,
-                "name": "View System Settings",
-                "slug": "settings.view",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 331,
-                "name": "Edit System Settings",
-                "slug": "settings.edit",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 332,
-                "name": "View Audit Logs",
-                "slug": "system.logs",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 333,
-                "name": "Manage System Backups",
-                "slug": "system.backups",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 334,
-                "name": "Admin Panel Access",
-                "slug": "admin.access",
-                "description": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11"
-            }
-        ],
-        "role_permissions": [
-            {
-                "id": 201,
-                "role_id": 155,
-                "permission_id": 158,
-                "permission": ""
-            },
-            {
-                "id": 202,
-                "role_id": 156,
-                "permission_id": 158,
-                "permission": ""
-            },
-            {
-                "id": 203,
-                "role_id": 157,
-                "permission_id": 158,
-                "permission": ""
-            },
-            {
-                "id": 204,
-                "role_id": 155,
-                "permission_id": 159,
-                "permission": ""
-            },
-            {
-                "id": 205,
-                "role_id": 156,
-                "permission_id": 159,
-                "permission": ""
-            },
-            {
-                "id": 206,
-                "role_id": 157,
-                "permission_id": 159,
-                "permission": ""
-            },
-            {
-                "id": 207,
-                "role_id": 155,
-                "permission_id": 160,
-                "permission": ""
-            },
-            {
-                "id": 208,
-                "role_id": 156,
-                "permission_id": 160,
-                "permission": ""
-            },
-            {
-                "id": 209,
-                "role_id": 157,
-                "permission_id": 160,
-                "permission": ""
-            },
-            {
-                "id": 210,
-                "role_id": 155,
-                "permission_id": 161,
-                "permission": ""
-            },
-            {
-                "id": 211,
-                "role_id": 157,
-                "permission_id": 161,
-                "permission": ""
-            },
-            {
-                "id": 212,
-                "role_id": 155,
-                "permission_id": 162,
-                "permission": ""
-            },
-            {
-                "id": 213,
-                "role_id": 156,
-                "permission_id": 162,
-                "permission": ""
-            },
-            {
-                "id": 214,
-                "role_id": 157,
-                "permission_id": 162,
-                "permission": ""
-            },
-            {
-                "id": 215,
-                "role_id": 155,
-                "permission_id": 163,
-                "permission": ""
-            },
-            {
-                "id": 216,
-                "role_id": 157,
-                "permission_id": 163,
-                "permission": ""
-            },
-            {
-                "id": 217,
-                "role_id": 155,
-                "permission_id": 164,
-                "permission": ""
-            },
-            {
-                "id": 218,
-                "role_id": 157,
-                "permission_id": 164,
-                "permission": ""
-            },
-            {
-                "id": 219,
-                "role_id": 155,
-                "permission_id": 165,
-                "permission": ""
-            },
-            {
-                "id": 220,
-                "role_id": 157,
-                "permission_id": 165,
-                "permission": ""
-            },
-            {
-                "id": 221,
-                "role_id": 155,
-                "permission_id": 166,
-                "permission": ""
-            },
-            {
-                "id": 222,
-                "role_id": 156,
-                "permission_id": 166,
-                "permission": ""
-            },
-            {
-                "id": 223,
-                "role_id": 157,
-                "permission_id": 166,
-                "permission": ""
-            },
-            {
-                "id": 224,
-                "role_id": 155,
-                "permission_id": 167,
-                "permission": ""
-            },
-            {
-                "id": 225,
-                "role_id": 156,
-                "permission_id": 167,
-                "permission": ""
-            },
-            {
-                "id": 226,
-                "role_id": 157,
-                "permission_id": 167,
-                "permission": ""
-            },
-            {
-                "id": 227,
-                "role_id": 155,
-                "permission_id": 168,
-                "permission": ""
-            },
-            {
-                "id": 228,
-                "role_id": 156,
-                "permission_id": 168,
-                "permission": ""
-            },
-            {
-                "id": 229,
-                "role_id": 157,
-                "permission_id": 168,
-                "permission": ""
-            },
-            {
-                "id": 230,
-                "role_id": 155,
-                "permission_id": 169,
-                "permission": ""
-            },
-            {
-                "id": 231,
-                "role_id": 157,
-                "permission_id": 169,
-                "permission": ""
-            },
-            {
-                "id": 232,
-                "role_id": 155,
-                "permission_id": 170,
-                "permission": ""
-            },
-            {
-                "id": 233,
-                "role_id": 156,
-                "permission_id": 170,
-                "permission": ""
-            },
-            {
-                "id": 234,
-                "role_id": 157,
-                "permission_id": 170,
-                "permission": ""
-            },
-            {
-                "id": 235,
-                "role_id": 155,
-                "permission_id": 171,
-                "permission": ""
-            },
-            {
-                "id": 236,
-                "role_id": 157,
-                "permission_id": 171,
-                "permission": ""
-            },
-            {
-                "id": 237,
-                "role_id": 155,
-                "permission_id": 172,
-                "permission": ""
-            },
-            {
-                "id": 238,
-                "role_id": 156,
-                "permission_id": 172,
-                "permission": ""
-            },
-            {
-                "id": 239,
-                "role_id": 157,
-                "permission_id": 172,
-                "permission": ""
-            },
-            {
-                "id": 240,
-                "role_id": 155,
-                "permission_id": 173,
-                "permission": ""
-            },
-            {
-                "id": 241,
-                "role_id": 155,
-                "permission_id": 174,
-                "permission": ""
-            },
-            {
-                "id": 242,
-                "role_id": 155,
-                "permission_id": 175,
-                "permission": ""
-            },
-            {
-                "id": 243,
-                "role_id": 155,
-                "permission_id": 176,
-                "permission": ""
-            },
-            {
-                "id": 244,
-                "role_id": 156,
-                "permission_id": 176,
-                "permission": ""
-            },
-            {
-                "id": 245,
-                "role_id": 157,
-                "permission_id": 176,
-                "permission": ""
-            },
-            {
-                "id": 246,
-                "role_id": 155,
-                "permission_id": 177,
-                "permission": ""
-            },
-            {
-                "id": 247,
-                "role_id": 155,
-                "permission_id": 178,
-                "permission": ""
-            },
-            {
-                "id": 248,
-                "role_id": 155,
-                "permission_id": 179,
-                "permission": ""
-            },
-            {
-                "id": 249,
-                "role_id": 155,
-                "permission_id": 180,
-                "permission": ""
-            },
-            {
-                "id": 250,
-                "role_id": 155,
-                "permission_id": 181,
-                "permission": ""
-            },
-            {
-                "id": 251,
-                "role_id": 155,
-                "permission_id": 182,
-                "permission": ""
-            },
-            {
-                "id": 252,
-                "role_id": 155,
-                "permission_id": 183,
-                "permission": ""
-            },
-            {
-                "id": 253,
-                "role_id": 155,
-                "permission_id": 184,
-                "permission": ""
-            },
-            {
-                "id": 254,
-                "role_id": 155,
-                "permission_id": 185,
-                "permission": ""
-            },
-            {
-                "id": 255,
-                "role_id": 155,
-                "permission_id": 186,
-                "permission": ""
-            },
-            {
-                "id": 256,
-                "role_id": 155,
-                "permission_id": 187,
-                "permission": ""
-            },
-            {
-                "id": 257,
-                "role_id": 155,
-                "permission_id": 188,
-                "permission": ""
-            },
-            {
-                "id": 258,
-                "role_id": 155,
-                "permission_id": 189,
-                "permission": ""
-            },
-            {
-                "id": 259,
-                "role_id": 155,
-                "permission_id": 190,
-                "permission": ""
-            },
-            {
-                "id": 260,
-                "role_id": 155,
-                "permission_id": 191,
-                "permission": ""
-            },
-            {
-                "id": 261,
-                "role_id": 155,
-                "permission_id": 192,
-                "permission": ""
-            },
-            {
-                "id": 262,
-                "role_id": 156,
-                "permission_id": 192,
-                "permission": ""
-            },
-            {
-                "id": 263,
-                "role_id": 157,
-                "permission_id": 192,
-                "permission": ""
-            },
-            {
-                "id": 264,
-                "role_id": 155,
-                "permission_id": 193,
-                "permission": ""
-            },
-            {
-                "id": 265,
-                "role_id": 155,
-                "permission_id": 194,
-                "permission": ""
-            },
-            {
-                "id": 266,
-                "role_id": 157,
-                "permission_id": 194,
-                "permission": ""
-            },
-            {
-                "id": 267,
-                "role_id": 155,
-                "permission_id": 195,
-                "permission": ""
-            },
-            {
-                "id": 268,
-                "role_id": 157,
-                "permission_id": 195,
-                "permission": ""
-            },
-            {
-                "id": 269,
-                "role_id": 155,
-                "permission_id": 196,
-                "permission": ""
-            },
-            {
-                "id": 270,
-                "role_id": 155,
-                "permission_id": 197,
-                "permission": ""
-            },
-            {
-                "id": 271,
-                "role_id": 155,
-                "permission_id": 198,
-                "permission": ""
-            },
-            {
-                "id": 272,
-                "role_id": 155,
-                "permission_id": 199,
-                "permission": ""
-            },
-            {
-                "id": 273,
-                "role_id": 155,
-                "permission_id": 200,
-                "permission": ""
-            },
-            {
-                "id": 335,
-                "role_id": 289,
-                "permission_id": 292,
-                "permission": ""
-            },
-            {
-                "id": 336,
-                "role_id": 290,
-                "permission_id": 292,
-                "permission": ""
-            },
-            {
-                "id": 337,
-                "role_id": 291,
-                "permission_id": 292,
-                "permission": ""
-            },
-            {
-                "id": 338,
-                "role_id": 289,
-                "permission_id": 293,
-                "permission": ""
-            },
-            {
-                "id": 339,
-                "role_id": 290,
-                "permission_id": 293,
-                "permission": ""
-            },
-            {
-                "id": 340,
-                "role_id": 291,
-                "permission_id": 293,
-                "permission": ""
-            },
-            {
-                "id": 341,
-                "role_id": 289,
-                "permission_id": 294,
-                "permission": ""
-            },
-            {
-                "id": 342,
-                "role_id": 290,
-                "permission_id": 294,
-                "permission": ""
-            },
-            {
-                "id": 343,
-                "role_id": 291,
-                "permission_id": 294,
-                "permission": ""
-            },
-            {
-                "id": 344,
-                "role_id": 289,
-                "permission_id": 295,
-                "permission": ""
-            },
-            {
-                "id": 345,
-                "role_id": 291,
-                "permission_id": 295,
-                "permission": ""
-            },
-            {
-                "id": 346,
-                "role_id": 289,
-                "permission_id": 296,
-                "permission": ""
-            },
-            {
-                "id": 347,
-                "role_id": 290,
-                "permission_id": 296,
-                "permission": ""
-            },
-            {
-                "id": 348,
-                "role_id": 291,
-                "permission_id": 296,
-                "permission": ""
-            },
-            {
-                "id": 349,
-                "role_id": 289,
-                "permission_id": 297,
-                "permission": ""
-            },
-            {
-                "id": 350,
-                "role_id": 291,
-                "permission_id": 297,
-                "permission": ""
-            },
-            {
-                "id": 351,
-                "role_id": 289,
-                "permission_id": 298,
-                "permission": ""
-            },
-            {
-                "id": 352,
-                "role_id": 291,
-                "permission_id": 298,
-                "permission": ""
-            },
-            {
-                "id": 353,
-                "role_id": 289,
-                "permission_id": 299,
-                "permission": ""
-            },
-            {
-                "id": 354,
-                "role_id": 291,
-                "permission_id": 299,
-                "permission": ""
-            },
-            {
-                "id": 355,
-                "role_id": 289,
-                "permission_id": 300,
-                "permission": ""
-            },
-            {
-                "id": 356,
-                "role_id": 290,
-                "permission_id": 300,
-                "permission": ""
-            },
-            {
-                "id": 357,
-                "role_id": 291,
-                "permission_id": 300,
-                "permission": ""
-            },
-            {
-                "id": 358,
-                "role_id": 289,
-                "permission_id": 301,
-                "permission": ""
-            },
-            {
-                "id": 359,
-                "role_id": 290,
-                "permission_id": 301,
-                "permission": ""
-            },
-            {
-                "id": 360,
-                "role_id": 291,
-                "permission_id": 301,
-                "permission": ""
-            },
-            {
-                "id": 361,
-                "role_id": 289,
-                "permission_id": 302,
-                "permission": ""
-            },
-            {
-                "id": 362,
-                "role_id": 290,
-                "permission_id": 302,
-                "permission": ""
-            },
-            {
-                "id": 363,
-                "role_id": 291,
-                "permission_id": 302,
-                "permission": ""
-            },
-            {
-                "id": 364,
-                "role_id": 289,
-                "permission_id": 303,
-                "permission": ""
-            },
-            {
-                "id": 365,
-                "role_id": 291,
-                "permission_id": 303,
-                "permission": ""
-            },
-            {
-                "id": 366,
-                "role_id": 289,
-                "permission_id": 304,
-                "permission": ""
-            },
-            {
-                "id": 367,
-                "role_id": 290,
-                "permission_id": 304,
-                "permission": ""
-            },
-            {
-                "id": 368,
-                "role_id": 291,
-                "permission_id": 304,
-                "permission": ""
-            },
-            {
-                "id": 369,
-                "role_id": 289,
-                "permission_id": 305,
-                "permission": ""
-            },
-            {
-                "id": 370,
-                "role_id": 291,
-                "permission_id": 305,
-                "permission": ""
-            },
-            {
-                "id": 371,
-                "role_id": 289,
-                "permission_id": 306,
-                "permission": ""
-            },
-            {
-                "id": 372,
-                "role_id": 290,
-                "permission_id": 306,
-                "permission": ""
-            },
-            {
-                "id": 373,
-                "role_id": 291,
-                "permission_id": 306,
-                "permission": ""
-            },
-            {
-                "id": 374,
-                "role_id": 289,
-                "permission_id": 307,
-                "permission": ""
-            },
-            {
-                "id": 375,
-                "role_id": 289,
-                "permission_id": 308,
-                "permission": ""
-            },
-            {
-                "id": 376,
-                "role_id": 289,
-                "permission_id": 309,
-                "permission": ""
-            },
-            {
-                "id": 377,
-                "role_id": 289,
-                "permission_id": 310,
-                "permission": ""
-            },
-            {
-                "id": 378,
-                "role_id": 290,
-                "permission_id": 310,
-                "permission": ""
-            },
-            {
-                "id": 379,
-                "role_id": 291,
-                "permission_id": 310,
-                "permission": ""
-            },
-            {
-                "id": 380,
-                "role_id": 289,
-                "permission_id": 311,
-                "permission": ""
-            },
-            {
-                "id": 381,
-                "role_id": 289,
-                "permission_id": 312,
-                "permission": ""
-            },
-            {
-                "id": 382,
-                "role_id": 289,
-                "permission_id": 313,
-                "permission": ""
-            },
-            {
-                "id": 383,
-                "role_id": 289,
-                "permission_id": 314,
-                "permission": ""
-            },
-            {
-                "id": 384,
-                "role_id": 289,
-                "permission_id": 315,
-                "permission": ""
-            },
-            {
-                "id": 385,
-                "role_id": 289,
-                "permission_id": 316,
-                "permission": ""
-            },
-            {
-                "id": 386,
-                "role_id": 289,
-                "permission_id": 317,
-                "permission": ""
-            },
-            {
-                "id": 387,
-                "role_id": 289,
-                "permission_id": 318,
-                "permission": ""
-            },
-            {
-                "id": 388,
-                "role_id": 289,
-                "permission_id": 319,
-                "permission": ""
-            },
-            {
-                "id": 389,
-                "role_id": 289,
-                "permission_id": 320,
-                "permission": ""
-            },
-            {
-                "id": 390,
-                "role_id": 289,
-                "permission_id": 321,
-                "permission": ""
-            },
-            {
-                "id": 391,
-                "role_id": 289,
-                "permission_id": 322,
-                "permission": ""
-            },
-            {
-                "id": 392,
-                "role_id": 289,
-                "permission_id": 323,
-                "permission": ""
-            },
-            {
-                "id": 393,
-                "role_id": 289,
-                "permission_id": 324,
-                "permission": ""
-            },
-            {
-                "id": 394,
-                "role_id": 289,
-                "permission_id": 325,
-                "permission": ""
-            },
-            {
-                "id": 395,
-                "role_id": 289,
-                "permission_id": 326,
-                "permission": ""
-            },
-            {
-                "id": 396,
-                "role_id": 290,
-                "permission_id": 326,
-                "permission": ""
-            },
-            {
-                "id": 397,
-                "role_id": 291,
-                "permission_id": 326,
-                "permission": ""
-            },
-            {
-                "id": 398,
-                "role_id": 289,
-                "permission_id": 327,
-                "permission": ""
-            },
-            {
-                "id": 399,
-                "role_id": 289,
-                "permission_id": 328,
-                "permission": ""
-            },
-            {
-                "id": 400,
-                "role_id": 291,
-                "permission_id": 328,
-                "permission": ""
-            },
-            {
-                "id": 401,
-                "role_id": 289,
-                "permission_id": 329,
-                "permission": ""
-            },
-            {
-                "id": 402,
-                "role_id": 291,
-                "permission_id": 329,
-                "permission": ""
-            },
-            {
-                "id": 403,
-                "role_id": 289,
-                "permission_id": 330,
-                "permission": ""
-            },
-            {
-                "id": 404,
-                "role_id": 289,
-                "permission_id": 331,
-                "permission": ""
-            },
-            {
-                "id": 405,
-                "role_id": 289,
-                "permission_id": 332,
-                "permission": ""
-            },
-            {
-                "id": 406,
-                "role_id": 289,
-                "permission_id": 333,
-                "permission": ""
-            },
-            {
-                "id": 407,
-                "role_id": 289,
-                "permission_id": 334,
-                "permission": ""
-            }
-        ],
-        "users": [
-            {
-                "id": 153,
-                "username": "john_updated",
-                "email": "john@example.com",
-                "password_hash": "secret_hash",
-                "role_id": 2,
-                "reputation": 0,
-                "is_active": 1,
-                "demo_user": 0,
-                "two_factor_secret": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07",
-                "deleted_at": null,
-                "version": 2
-            },
-            {
-                "id": 274,
-                "username": "admin",
-                "email": "admin@forum.local",
-                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$VjE3aVpWMWh3c3JvY1A5SQ$eUxUGyv0yX\/\/k0lGPFYb\/yftMuEWB9baO\/6of8Tphpk",
-                "role_id": 155,
-                "reputation": 0,
-                "is_active": 1,
-                "demo_user": 0,
-                "two_factor_secret": null,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07",
-                "deleted_at": null,
-                "version": 1
-            },
-            {
-                "id": 283,
-                "username": "repo_user",
-                "email": "repo_user@example.com",
-                "password_hash": "hash123",
-                "role_id": 2,
-                "reputation": 0,
-                "is_active": 1,
-                "demo_user": 0,
-                "two_factor_secret": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null,
-                "version": 1
-            },
-            {
-                "id": 408,
-                "username": "admin",
-                "email": "admin@forum.local",
-                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$aXUxYVJaZWpXNzlOaWFrSQ$EYIZgucOnn+NEwHPSIStuof4z1M7hGYMJzsitNaG6a4",
-                "role_id": 289,
-                "reputation": 0,
-                "is_active": 1,
-                "demo_user": 0,
-                "two_factor_secret": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null,
-                "version": 1
-            },
-            {
-                "id": 432,
-                "username": "apiuser_6a8f1097724fd",
-                "email": "api_6a8f1097724fe@forum.local",
-                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$N1p0c0RsNjYxWFZ0b2R0Lw$sumiBR9JZ1mXS0ub\/Nc92IRAL350lVKLuYqFpYpcGyc",
-                "role_id": 2,
-                "reputation": 0,
-                "is_active": 1,
-                "demo_user": 0,
-                "two_factor_secret": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null,
-                "version": 1
-            },
-            {
-                "id": 434,
-                "username": "apiuser_6a8f1097961d8",
-                "email": "api_6a8f1097961d9@forum.local",
-                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$T3dKclNWVEUyenVVcnk3Wg$LO\/I6NRhCwM7d2KDelb44oaGyV\/nwGKCB\/HATgbb0y4",
-                "role_id": 2,
-                "reputation": 0,
-                "is_active": 1,
-                "demo_user": 0,
-                "two_factor_secret": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null,
-                "version": 1
-            },
-            {
-                "id": 437,
-                "username": "apiuser_6a8f1097b9a2a",
-                "email": "api_6a8f1097b9a2b@forum.local",
-                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$UkNMOHI3SktvZXBzdU1jaA$FBst30AZPIjyIVN2a8RPDIlGgJYo7t6TMJvA92YkJsQ",
-                "role_id": 2,
-                "reputation": 0,
-                "is_active": 1,
-                "demo_user": 0,
-                "two_factor_secret": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null,
-                "version": 1
-            },
-            {
-                "id": 439,
-                "username": "apiuser_6a8f1097dbe9f",
-                "email": "api_6a8f1097dbea0@forum.local",
-                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$elpKYWNzeWRNbks0ZWVaUg$kLbVUbs0z5yGb8xTquRsDLcK7KQoCCtxSsBmGWS\/iak",
-                "role_id": 2,
-                "reputation": 0,
-                "is_active": 1,
-                "demo_user": 0,
-                "two_factor_secret": null,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null,
-                "version": 1
-            },
-            {
-                "id": 446,
-                "username": "apiuser_6a8f10980d19a",
-                "email": "api_6a8f10980d19b@forum.local",
-                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$TkFEQldvNEg4d21qdmNncA$sIg5XpcuAcHeudoumm8h41msYOX4z3ZkXoZZr1ajsqM",
-                "role_id": 2,
-                "reputation": 0,
-                "is_active": 1,
-                "demo_user": 0,
-                "two_factor_secret": null,
-                "created_at": "2026-08-26 16:13:12",
-                "updated_at": "2026-08-26 16:13:12",
-                "deleted_at": null,
-                "version": 1
-            },
-            {
-                "id": 448,
-                "username": "apiuser_6a8f10983976b",
-                "email": "api_6a8f10983976d@forum.local",
-                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$R3EwR25mZGUxRUsvVDNtdw$stWkMmvmQomKmenwsl5E5Btk\/+ljWIzmaIMyd0HlQSE",
-                "role_id": 2,
-                "reputation": 0,
-                "is_active": 1,
-                "demo_user": 0,
-                "two_factor_secret": null,
-                "created_at": "2026-08-26 16:13:12",
-                "updated_at": "2026-08-26 16:13:12",
-                "deleted_at": null,
-                "version": 1
-            }
-        ],
-        "categories": [
-            {
-                "id": 275,
-                "name": "General Discussion",
-                "slug": "general-discussion",
-                "description": "Talk about anything related to software engineering and technology.",
-                "parent_id": null,
-                "icon": "fa-folder",
-                "icon_type": "emoji",
-                "layout_type": "large",
-                "order_position": 0,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07",
-                "deleted_at": null
-            },
-            {
-                "id": 276,
-                "name": "PHP Architecture",
-                "slug": "php-architecture",
-                "description": "DDD, CQRS, and enterprise design patterns in PHP.",
-                "parent_id": null,
-                "icon": "fa-folder",
-                "icon_type": "emoji",
-                "layout_type": "large",
-                "order_position": 0,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07",
-                "deleted_at": null
-            },
-            {
-                "id": 409,
-                "name": "General Discussion",
-                "slug": "general-discussion",
-                "description": "Talk about anything related to software engineering and technology.",
-                "parent_id": null,
-                "icon": "fa-folder",
-                "icon_type": "emoji",
-                "layout_type": "large",
-                "order_position": 0,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null
-            },
-            {
-                "id": 410,
-                "name": "PHP Architecture",
-                "slug": "php-architecture",
-                "description": "DDD, CQRS, and enterprise design patterns in PHP.",
-                "parent_id": null,
-                "icon": "fa-folder",
-                "icon_type": "emoji",
-                "layout_type": "large",
-                "order_position": 0,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null
-            },
-            {
-                "id": 433,
-                "name": "General Tech 6a8f109795e97",
-                "slug": "general-tech-6a8f109795e99",
-                "description": null,
-                "parent_id": null,
-                "icon": "fa-folder",
-                "icon_type": "emoji",
-                "layout_type": "large",
-                "order_position": 0,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null
-            },
-            {
-                "id": 435,
-                "name": "General Tech 6a8f1097b94d0",
-                "slug": "general-tech-6a8f1097b94d3",
-                "description": null,
-                "parent_id": null,
-                "icon": "fa-folder",
-                "icon_type": "emoji",
-                "layout_type": "large",
-                "order_position": 0,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null
-            },
-            {
-                "id": 436,
-                "name": "PHP Development 6a8f1097b96ee",
-                "slug": "php-development-6a8f1097b96ee",
-                "description": "PHP framework talks",
-                "parent_id": null,
-                "icon": "fa-folder",
-                "icon_type": "emoji",
-                "layout_type": "large",
-                "order_position": 0,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null
-            },
-            {
-                "id": 438,
-                "name": "General Tech 6a8f1097dbbc5",
-                "slug": "general-tech-6a8f1097dbbc8",
-                "description": null,
-                "parent_id": null,
-                "icon": "fa-folder",
-                "icon_type": "emoji",
-                "layout_type": "large",
-                "order_position": 0,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null
-            },
-            {
-                "id": 440,
-                "name": "General Tech 6a8f10980c00d",
-                "slug": "general-tech-6a8f10980c010",
-                "description": null,
-                "parent_id": null,
-                "icon": "fa-folder",
-                "icon_type": "emoji",
-                "layout_type": "large",
-                "order_position": 0,
-                "created_at": "2026-08-26 16:13:12",
-                "updated_at": "2026-08-26 16:13:12",
-                "deleted_at": null
-            },
-            {
-                "id": 447,
-                "name": "General Tech 6a8f1098393dc",
-                "slug": "general-tech-6a8f1098393de",
-                "description": null,
-                "parent_id": null,
-                "icon": "fa-folder",
-                "icon_type": "emoji",
-                "layout_type": "large",
-                "order_position": 0,
-                "created_at": "2026-08-26 16:13:12",
-                "updated_at": "2026-08-26 16:13:12",
-                "deleted_at": null
-            },
-            {
-                "id": 449,
-                "name": "General Tech 6a8f109862e2e",
-                "slug": "general-tech-6a8f109862e31",
-                "description": null,
-                "parent_id": null,
-                "icon": "fa-folder",
-                "icon_type": "emoji",
-                "layout_type": "large",
-                "order_position": 0,
-                "created_at": "2026-08-26 16:13:12",
-                "updated_at": "2026-08-26 16:13:12",
-                "deleted_at": null
-            }
-        ],
-        "threads": [
-            {
-                "id": 154,
-                "category_id": 1,
-                "user_id": 1,
-                "title": "Test Soft Delete",
-                "slug": "test-soft-delete",
-                "content": "",
-                "is_locked": 0,
-                "is_pinned": 0,
-                "views": 0,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07",
-                "deleted_at": "2026-08-26 16:13:07",
-                "version": 1
-            },
-            {
-                "id": 277,
-                "category_id": 276,
-                "user_id": 274,
-                "title": "Manux Architecture with DDD in PHP 8.3+",
-                "slug": "manux-architecture-with-ddd-in-php-83",
-                "content": "",
-                "is_locked": 0,
-                "is_pinned": 0,
-                "views": 42,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07",
-                "deleted_at": null,
-                "version": 1
-            },
-            {
-                "id": 282,
-                "category_id": 1,
-                "user_id": 1,
-                "title": "Repository Pattern Thread",
-                "slug": "repository-pattern-thread",
-                "content": "",
-                "is_locked": 0,
-                "is_pinned": 0,
-                "views": 1,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null,
-                "version": 2
-            },
-            {
-                "id": 411,
-                "category_id": 410,
-                "user_id": 408,
-                "title": "Manux Architecture with DDD in PHP 8.3+",
-                "slug": "manux-architecture-with-ddd-in-php-83",
-                "content": "",
-                "is_locked": 0,
-                "is_pinned": 0,
-                "views": 42,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null,
-                "version": 1
-            },
-            {
-                "id": 415,
-                "category_id": 1,
-                "user_id": 1,
-                "title": "GraphQL Thread",
-                "slug": "graphql-thread",
-                "content": "",
-                "is_locked": 0,
-                "is_pinned": 0,
-                "views": 0,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null,
-                "version": 1
-            },
-            {
-                "id": 442,
-                "category_id": 440,
-                "user_id": 439,
-                "title": "API Thread Title",
-                "slug": "api-thread-title-1787760792",
-                "content": "",
-                "is_locked": 1,
-                "is_pinned": 0,
-                "views": 0,
-                "created_at": "2026-08-26 16:13:12",
-                "updated_at": "2026-08-26 16:13:12",
-                "deleted_at": null,
-                "version": 2
-            },
-            {
-                "id": 453,
-                "category_id": 1,
-                "user_id": 1,
-                "title": "High Performance PHP Multithreading",
-                "slug": "high-performance-php-multithreading",
-                "content": "",
-                "is_locked": 0,
-                "is_pinned": 0,
-                "views": 0,
-                "created_at": "2026-08-26 16:13:12",
-                "updated_at": "2026-08-26 16:13:12",
-                "deleted_at": null,
-                "version": 1
-            }
-        ],
-        "posts": [
-            {
-                "id": 278,
-                "thread_id": 277,
-                "user_id": 274,
-                "content": "Welcome to Manux! This post demonstrates domain entities and ORM persistence.",
-                "is_solution": 0,
-                "created_at": "2026-08-26 16:13:07",
-                "updated_at": "2026-08-26 16:13:07",
-                "deleted_at": null
-            },
-            {
-                "id": 412,
-                "thread_id": 411,
-                "user_id": 408,
-                "content": "Welcome to Manux! This post demonstrates domain entities and ORM persistence.",
-                "is_solution": 0,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null
-            },
-            {
-                "id": 416,
-                "thread_id": 415,
-                "user_id": 1,
-                "content": "GraphQL Post Content",
-                "is_solution": 0,
-                "created_at": "2026-08-26 16:13:11",
-                "updated_at": "2026-08-26 16:13:11",
-                "deleted_at": null
-            },
-            {
-                "id": 443,
-                "thread_id": 442,
-                "user_id": 439,
-                "content": "API Thread Content long enough",
-                "is_solution": 0,
-                "created_at": "2026-08-26 16:13:12",
-                "updated_at": "2026-08-26 16:13:12",
-                "deleted_at": null
-            },
-            {
-                "id": 445,
-                "thread_id": 442,
-                "user_id": 439,
-                "content": "First reply to thread",
-                "is_solution": 0,
-                "created_at": "2026-08-26 16:13:12",
-                "updated_at": "2026-08-26 16:13:12",
-                "deleted_at": null
-            },
-            {
-                "id": 454,
-                "thread_id": 453,
-                "user_id": 1,
-                "content": "Multithreading and parallel execution using fibers in PHP 8.3.",
-                "is_solution": 0,
-                "created_at": "2026-08-26 16:13:12",
-                "updated_at": "2026-08-26 16:13:12",
-                "deleted_at": null
-            }
-        ],
-        "outbox_messages": [
-            {
-                "id": 444,
-                "event_name": "App\\Events\\ThreadCreatedEvent",
-                "event_type": "",
-                "payload": "{\"thread_id\":442,\"user_id\":439,\"title\":\"API Thread Title\",\"slug\":\"api-thread-title-1787760792\"}",
-                "status": "pending",
-                "created_at": "2026-08-26 16:13:12",
-                "processed_at": null
-            }
-        ],
-        "audit_logs": [
-            {
-                "id": 418,
-                "user_id": 1,
-                "action": "USER_ROLE_CHANGED",
-                "entity_type": "",
-                "entity_id": "",
-                "changes_json": "{}",
-                "ip_address": "192.168.1.100",
-                "created_at": "2026-08-26 16:13:11",
-                "details": "{\"target_user\":10,\"new_role\":\"admin\"}"
-            },
-            {
-                "id": 420,
-                "user_id": 99,
-                "action": "user.banned",
-                "entity_type": "",
-                "entity_id": "",
-                "changes_json": "{}",
-                "ip_address": "127.0.0.1",
-                "created_at": "2026-08-26 16:13:11",
-                "details": "{\"reason\":\"Repeated spam\"}"
-            },
-            {
-                "id": 441,
-                "user_id": 439,
-                "action": "CreateThread",
-                "entity_type": "Command",
-                "entity_id": "0",
-                "changes_json": "{\"category_id\":440,\"user_id\":439,\"title\":\"API Thread Title\",\"content\":\"API Thread Content long enough\"}",
-                "ip_address": "127.0.0.1",
-                "created_at": "2026-08-26 16:13:12",
-                "details": null
-            }
-        ],
-        "failed_jobs": [],
-        "notifications": [
-            {
-                "id": 450,
-                "user_id": 448,
-                "type": "system_update",
-                "data": "{\"title\":\"System Update v2.5\",\"message\":\"Manux core updated to v2.5.\",\"icon\":\"fa-rocket\",\"color\":\"text-brand-400\",\"bg\":\"bg-brand-500\\\/15\"}",
-                "read_at": null,
-                "created_at": "2026-08-26 16:13:12"
-            },
-            {
-                "id": 451,
-                "user_id": 448,
-                "type": "security_alert",
-                "data": "{\"title\":\"Security Audit Passed\",\"message\":\"CSRF & IDOR protection active.\",\"icon\":\"fa-shield-halved\",\"color\":\"text-emerald-400\",\"bg\":\"bg-emerald-500\\\/15\"}",
-                "read_at": null,
-                "created_at": "2026-08-26 16:13:12"
-            },
-            {
-                "id": 452,
-                "user_id": 448,
-                "type": "new_member",
-                "data": "{\"title\":\"New Member Registration\",\"message\":\"Sarah Jenkins joined the forum.\",\"icon\":\"fa-user-plus\",\"color\":\"text-sky-400\",\"bg\":\"bg-sky-500\\\/15\"}",
-                "read_at": null,
-                "created_at": "2026-08-26 16:13:12"
-            },
-            {
-                "id": 455,
-                "user_id": 55,
-                "type": "Tests\\Unit\\DummyNotification",
-                "data": "{\"title\":\"System Alert\",\"message\":\"Your post was liked\"}",
-                "read_at": null,
-                "created_at": "2026-08-26 16:13:14"
-            }
-        ],
-        "reports": [
-            {
-                "id": 419,
-                "reporter_id": 1,
-                "target_type": "post",
-                "target_id": 42,
-                "reason": "Inappropriate language",
-                "status": "dismissed",
-                "created_at": "2026-08-26 16:13:11"
-            },
-            {
-                "id": 421,
-                "reporter_id": 1,
-                "target_type": "post",
-                "target_id": 10,
-                "reason": "Inappropriate content",
-                "status": "resolved",
-                "created_at": "2026-08-26 16:13:11"
-            }
-        ],
-        "personal_access_tokens": [],
-        "webhooks": [],
-        "polls": [],
-        "poll_options": [],
-        "tags": [
-            {
-                "id": 279,
-                "name": "DDD",
-                "slug": "ddd",
-                "color": "#3b82f6",
-                "icon": "tag",
-                "thread_count": 0,
-                "created_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 413,
-                "name": "DDD",
-                "slug": "ddd",
-                "color": "#3b82f6",
-                "icon": "tag",
-                "thread_count": 0,
-                "created_at": "2026-08-26 16:13:11"
-            }
-        ],
-        "thread_tags": [],
-        "conversations": [],
-        "conversation_messages": [],
-        "badges": [
-            {
-                "id": 280,
-                "name": "Pioneer",
-                "description": "Awarded to early platform contributors",
-                "icon": "award",
-                "min_reputation": 100,
-                "created_at": "2026-08-26 16:13:07"
-            },
-            {
-                "id": 414,
-                "name": "Pioneer",
-                "description": "Awarded to early platform contributors",
-                "icon": "award",
-                "min_reputation": 100,
-                "created_at": "2026-08-26 16:13:11"
-            }
-        ],
-        "user_badges": [],
-        "notification_preferences": [],
-        "votes": [],
-        "bookmarks": [],
-        "thread_subscriptions": [],
-        "theme_customizations": [
-            {
-                "id": 288,
-                "theme_name": null,
-                "section": "colors",
-                "key_name": null,
-                "value_text": null,
-                "tenant_id": null
-            },
-            {
-                "id": 422,
-                "theme_name": null,
-                "section": "colors",
-                "key_name": null,
-                "value_text": null,
-                "tenant_id": null
-            },
-            {
-                "id": 423,
-                "theme_name": null,
-                "section": "colors",
-                "key_name": null,
-                "value_text": null,
-                "tenant_id": null
-            },
-            {
-                "id": 424,
-                "theme_name": null,
-                "section": "colors",
-                "key_name": null,
-                "value_text": null,
-                "tenant_id": null
-            },
-            {
-                "id": 425,
-                "theme_name": null,
-                "section": "colors",
-                "key_name": null,
-                "value_text": null,
-                "tenant_id": null
-            },
-            {
-                "id": 426,
-                "theme_name": null,
-                "section": "colors",
-                "key_name": null,
-                "value_text": null,
-                "tenant_id": null
-            },
-            {
-                "id": 427,
-                "theme_name": null,
-                "section": "colors",
-                "key_name": null,
-                "value_text": null,
-                "tenant_id": null
-            },
-            {
-                "id": 428,
-                "theme_name": null,
-                "section": "colors",
-                "key_name": null,
-                "value_text": null,
-                "tenant_id": null
-            },
-            {
-                "id": 429,
-                "theme_name": null,
-                "section": "colors",
-                "key_name": null,
-                "value_text": null,
-                "tenant_id": null
-            },
-            {
-                "id": 430,
-                "theme_name": null,
-                "section": "colors",
-                "key_name": null,
-                "value_text": null,
-                "tenant_id": null
-            },
-            {
-                "id": 431,
-                "theme_name": null,
-                "section": "colors",
-                "key_name": null,
-                "value_text": null,
-                "tenant_id": null
-            }
-        ],
-        "page_layouts": [
-            {
-                "id": 284,
-                "name": "Test Layout",
-                "slug": "test-layout",
-                "route_pattern": null,
-                "layout_data": null,
-                "tenant_id": "default"
-            },
-            {
-                "id": 286,
-                "name": "GraphQL Test",
-                "slug": "gql-test",
-                "route_pattern": null,
-                "layout_data": null,
-                "tenant_id": "default"
-            }
-        ],
-        "layout_revisions": [
-            {
-                "id": 285,
-                "layout_id": null,
-                "version": null,
-                "data_json": null,
-                "author_id": null
-            },
-            {
-                "id": 287,
-                "layout_id": null,
-                "version": null,
-                "data_json": null,
-                "author_id": null
-            }
-        ],
-        "password_resets": [],
-        "system_settings": [],
         "honeypot_login_attempts": [
             {
                 "id": 417,
@@ -2599,8 +215,2855 @@
                 "ip_address": null,
                 "user_agent": null,
                 "created_at": null
+            },
+            {
+                "id": 981,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 1406,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 1821,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 2254,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 2683,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 3112,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 3538,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 3961,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 4373,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 4812,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 5243,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 5674,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 6105,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 6533,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 6964,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 7518,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 7949,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 8380,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 9060,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 9271,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 9909,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 10271,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 10637,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 11110,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 11538,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 11966,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 12394,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 12822,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 13250,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 13678,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 14106,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 14534,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 14962,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 15390,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 15752,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 16109,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 16575,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
+            },
+            {
+                "id": 17003,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": null,
+                "created_at": null
             }
-        ]
+        ],
+        "roles": [
+            {
+                "id": 16743,
+                "name": "Administrator",
+                "slug": "admin",
+                "description": "Full system control and moderation power",
+                "is_system": 0,
+                "is_default": 0,
+                "badge": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16744,
+                "name": "Member",
+                "slug": "member",
+                "description": "Standard forum member",
+                "is_system": 0,
+                "is_default": 0,
+                "badge": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16745,
+                "name": "Moderator",
+                "slug": "moderator",
+                "description": "Content moderation and category management",
+                "is_system": 0,
+                "is_default": 0,
+                "badge": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16875,
+                "name": "Administrator",
+                "slug": "admin",
+                "description": "Full system control and moderation power",
+                "is_system": 0,
+                "is_default": 0,
+                "badge": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16876,
+                "name": "Member",
+                "slug": "member",
+                "description": "Standard forum member",
+                "is_system": 0,
+                "is_default": 0,
+                "badge": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16877,
+                "name": "Moderator",
+                "slug": "moderator",
+                "description": "Content moderation and category management",
+                "is_system": 0,
+                "is_default": 0,
+                "badge": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            }
+        ],
+        "permissions": [
+            {
+                "id": 16746,
+                "name": "View Threads",
+                "slug": "thread.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16747,
+                "name": "Create Thread",
+                "slug": "thread.create",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16748,
+                "name": "Edit Own Thread",
+                "slug": "thread.edit",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16749,
+                "name": "Edit Any Thread",
+                "slug": "thread.edit_any",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16750,
+                "name": "Delete Own Thread",
+                "slug": "thread.delete",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16751,
+                "name": "Delete Any Thread",
+                "slug": "thread.delete_any",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16752,
+                "name": "Lock Thread",
+                "slug": "thread.lock",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16753,
+                "name": "Pin Sticky Thread",
+                "slug": "thread.pin",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16754,
+                "name": "View Posts",
+                "slug": "post.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16755,
+                "name": "Create Post",
+                "slug": "post.create",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16756,
+                "name": "Edit Own Post",
+                "slug": "post.edit",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16757,
+                "name": "Edit Any Post",
+                "slug": "post.edit_any",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16758,
+                "name": "Delete Own Post",
+                "slug": "post.delete",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16759,
+                "name": "Delete Any Post",
+                "slug": "post.delete_any",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16760,
+                "name": "View Categories",
+                "slug": "category.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16761,
+                "name": "Create Category",
+                "slug": "category.create",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16762,
+                "name": "Edit Category",
+                "slug": "category.edit",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16763,
+                "name": "Delete Category",
+                "slug": "category.delete",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16764,
+                "name": "View Members",
+                "slug": "member.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16765,
+                "name": "Create Member",
+                "slug": "member.create",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16766,
+                "name": "Edit Member",
+                "slug": "member.edit",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16767,
+                "name": "Delete\/Ban Member",
+                "slug": "member.delete",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16768,
+                "name": "Change Member Role",
+                "slug": "member.edit_role",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16769,
+                "name": "View Roles",
+                "slug": "role.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16770,
+                "name": "Create Role",
+                "slug": "role.create",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16771,
+                "name": "Edit Role",
+                "slug": "role.edit",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16772,
+                "name": "Delete Role",
+                "slug": "role.delete",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16773,
+                "name": "View Themes",
+                "slug": "theme.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16774,
+                "name": "Customize Theme",
+                "slug": "theme.customize",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16775,
+                "name": "Install Theme",
+                "slug": "theme.install",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16776,
+                "name": "View Plugins",
+                "slug": "plugin.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16777,
+                "name": "Manage Plugins",
+                "slug": "plugin.manage",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16778,
+                "name": "View Languages",
+                "slug": "language.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16779,
+                "name": "Edit Languages",
+                "slug": "language.edit",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16780,
+                "name": "Send Private Message",
+                "slug": "pm.send",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16781,
+                "name": "Audit Private Messages",
+                "slug": "pm.view_all",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16782,
+                "name": "View Moderation Queue",
+                "slug": "moderation.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16783,
+                "name": "Resolve Moderation Reports",
+                "slug": "moderation.act",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16784,
+                "name": "View System Settings",
+                "slug": "settings.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16785,
+                "name": "Edit System Settings",
+                "slug": "settings.edit",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16786,
+                "name": "View Audit Logs",
+                "slug": "system.logs",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16787,
+                "name": "Manage System Backups",
+                "slug": "system.backups",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16788,
+                "name": "Admin Panel Access",
+                "slug": "admin.access",
+                "description": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 16878,
+                "name": "View Threads",
+                "slug": "thread.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16879,
+                "name": "Create Thread",
+                "slug": "thread.create",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16880,
+                "name": "Edit Own Thread",
+                "slug": "thread.edit",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16881,
+                "name": "Edit Any Thread",
+                "slug": "thread.edit_any",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16882,
+                "name": "Delete Own Thread",
+                "slug": "thread.delete",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16883,
+                "name": "Delete Any Thread",
+                "slug": "thread.delete_any",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16884,
+                "name": "Lock Thread",
+                "slug": "thread.lock",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16885,
+                "name": "Pin Sticky Thread",
+                "slug": "thread.pin",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16886,
+                "name": "View Posts",
+                "slug": "post.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16887,
+                "name": "Create Post",
+                "slug": "post.create",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16888,
+                "name": "Edit Own Post",
+                "slug": "post.edit",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16889,
+                "name": "Edit Any Post",
+                "slug": "post.edit_any",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16890,
+                "name": "Delete Own Post",
+                "slug": "post.delete",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16891,
+                "name": "Delete Any Post",
+                "slug": "post.delete_any",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16892,
+                "name": "View Categories",
+                "slug": "category.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16893,
+                "name": "Create Category",
+                "slug": "category.create",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16894,
+                "name": "Edit Category",
+                "slug": "category.edit",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16895,
+                "name": "Delete Category",
+                "slug": "category.delete",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16896,
+                "name": "View Members",
+                "slug": "member.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16897,
+                "name": "Create Member",
+                "slug": "member.create",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16898,
+                "name": "Edit Member",
+                "slug": "member.edit",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16899,
+                "name": "Delete\/Ban Member",
+                "slug": "member.delete",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16900,
+                "name": "Change Member Role",
+                "slug": "member.edit_role",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16901,
+                "name": "View Roles",
+                "slug": "role.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16902,
+                "name": "Create Role",
+                "slug": "role.create",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16903,
+                "name": "Edit Role",
+                "slug": "role.edit",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16904,
+                "name": "Delete Role",
+                "slug": "role.delete",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16905,
+                "name": "View Themes",
+                "slug": "theme.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16906,
+                "name": "Customize Theme",
+                "slug": "theme.customize",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16907,
+                "name": "Install Theme",
+                "slug": "theme.install",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16908,
+                "name": "View Plugins",
+                "slug": "plugin.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16909,
+                "name": "Manage Plugins",
+                "slug": "plugin.manage",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16910,
+                "name": "View Languages",
+                "slug": "language.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16911,
+                "name": "Edit Languages",
+                "slug": "language.edit",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16912,
+                "name": "Send Private Message",
+                "slug": "pm.send",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16913,
+                "name": "Audit Private Messages",
+                "slug": "pm.view_all",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16914,
+                "name": "View Moderation Queue",
+                "slug": "moderation.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16915,
+                "name": "Resolve Moderation Reports",
+                "slug": "moderation.act",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16916,
+                "name": "View System Settings",
+                "slug": "settings.view",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16917,
+                "name": "Edit System Settings",
+                "slug": "settings.edit",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16918,
+                "name": "View Audit Logs",
+                "slug": "system.logs",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16919,
+                "name": "Manage System Backups",
+                "slug": "system.backups",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16920,
+                "name": "Admin Panel Access",
+                "slug": "admin.access",
+                "description": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17"
+            }
+        ],
+        "role_permissions": [
+            {
+                "id": 16789,
+                "role_id": 16743,
+                "permission_id": 16746
+            },
+            {
+                "id": 16790,
+                "role_id": 16744,
+                "permission_id": 16746
+            },
+            {
+                "id": 16791,
+                "role_id": 16745,
+                "permission_id": 16746
+            },
+            {
+                "id": 16792,
+                "role_id": 16743,
+                "permission_id": 16747
+            },
+            {
+                "id": 16793,
+                "role_id": 16744,
+                "permission_id": 16747
+            },
+            {
+                "id": 16794,
+                "role_id": 16745,
+                "permission_id": 16747
+            },
+            {
+                "id": 16795,
+                "role_id": 16743,
+                "permission_id": 16748
+            },
+            {
+                "id": 16796,
+                "role_id": 16744,
+                "permission_id": 16748
+            },
+            {
+                "id": 16797,
+                "role_id": 16745,
+                "permission_id": 16748
+            },
+            {
+                "id": 16798,
+                "role_id": 16743,
+                "permission_id": 16749
+            },
+            {
+                "id": 16799,
+                "role_id": 16745,
+                "permission_id": 16749
+            },
+            {
+                "id": 16800,
+                "role_id": 16743,
+                "permission_id": 16750
+            },
+            {
+                "id": 16801,
+                "role_id": 16744,
+                "permission_id": 16750
+            },
+            {
+                "id": 16802,
+                "role_id": 16745,
+                "permission_id": 16750
+            },
+            {
+                "id": 16803,
+                "role_id": 16743,
+                "permission_id": 16751
+            },
+            {
+                "id": 16804,
+                "role_id": 16745,
+                "permission_id": 16751
+            },
+            {
+                "id": 16805,
+                "role_id": 16743,
+                "permission_id": 16752
+            },
+            {
+                "id": 16806,
+                "role_id": 16745,
+                "permission_id": 16752
+            },
+            {
+                "id": 16807,
+                "role_id": 16743,
+                "permission_id": 16753
+            },
+            {
+                "id": 16808,
+                "role_id": 16745,
+                "permission_id": 16753
+            },
+            {
+                "id": 16809,
+                "role_id": 16743,
+                "permission_id": 16754
+            },
+            {
+                "id": 16810,
+                "role_id": 16744,
+                "permission_id": 16754
+            },
+            {
+                "id": 16811,
+                "role_id": 16745,
+                "permission_id": 16754
+            },
+            {
+                "id": 16812,
+                "role_id": 16743,
+                "permission_id": 16755
+            },
+            {
+                "id": 16813,
+                "role_id": 16744,
+                "permission_id": 16755
+            },
+            {
+                "id": 16814,
+                "role_id": 16745,
+                "permission_id": 16755
+            },
+            {
+                "id": 16815,
+                "role_id": 16743,
+                "permission_id": 16756
+            },
+            {
+                "id": 16816,
+                "role_id": 16744,
+                "permission_id": 16756
+            },
+            {
+                "id": 16817,
+                "role_id": 16745,
+                "permission_id": 16756
+            },
+            {
+                "id": 16818,
+                "role_id": 16743,
+                "permission_id": 16757
+            },
+            {
+                "id": 16819,
+                "role_id": 16745,
+                "permission_id": 16757
+            },
+            {
+                "id": 16820,
+                "role_id": 16743,
+                "permission_id": 16758
+            },
+            {
+                "id": 16821,
+                "role_id": 16744,
+                "permission_id": 16758
+            },
+            {
+                "id": 16822,
+                "role_id": 16745,
+                "permission_id": 16758
+            },
+            {
+                "id": 16823,
+                "role_id": 16743,
+                "permission_id": 16759
+            },
+            {
+                "id": 16824,
+                "role_id": 16745,
+                "permission_id": 16759
+            },
+            {
+                "id": 16825,
+                "role_id": 16743,
+                "permission_id": 16760
+            },
+            {
+                "id": 16826,
+                "role_id": 16744,
+                "permission_id": 16760
+            },
+            {
+                "id": 16827,
+                "role_id": 16745,
+                "permission_id": 16760
+            },
+            {
+                "id": 16828,
+                "role_id": 16743,
+                "permission_id": 16761
+            },
+            {
+                "id": 16829,
+                "role_id": 16743,
+                "permission_id": 16762
+            },
+            {
+                "id": 16830,
+                "role_id": 16743,
+                "permission_id": 16763
+            },
+            {
+                "id": 16831,
+                "role_id": 16743,
+                "permission_id": 16764
+            },
+            {
+                "id": 16832,
+                "role_id": 16744,
+                "permission_id": 16764
+            },
+            {
+                "id": 16833,
+                "role_id": 16745,
+                "permission_id": 16764
+            },
+            {
+                "id": 16834,
+                "role_id": 16743,
+                "permission_id": 16765
+            },
+            {
+                "id": 16835,
+                "role_id": 16743,
+                "permission_id": 16766
+            },
+            {
+                "id": 16836,
+                "role_id": 16743,
+                "permission_id": 16767
+            },
+            {
+                "id": 16837,
+                "role_id": 16743,
+                "permission_id": 16768
+            },
+            {
+                "id": 16838,
+                "role_id": 16743,
+                "permission_id": 16769
+            },
+            {
+                "id": 16839,
+                "role_id": 16743,
+                "permission_id": 16770
+            },
+            {
+                "id": 16840,
+                "role_id": 16743,
+                "permission_id": 16771
+            },
+            {
+                "id": 16841,
+                "role_id": 16743,
+                "permission_id": 16772
+            },
+            {
+                "id": 16842,
+                "role_id": 16743,
+                "permission_id": 16773
+            },
+            {
+                "id": 16843,
+                "role_id": 16743,
+                "permission_id": 16774
+            },
+            {
+                "id": 16844,
+                "role_id": 16743,
+                "permission_id": 16775
+            },
+            {
+                "id": 16845,
+                "role_id": 16743,
+                "permission_id": 16776
+            },
+            {
+                "id": 16846,
+                "role_id": 16743,
+                "permission_id": 16777
+            },
+            {
+                "id": 16847,
+                "role_id": 16743,
+                "permission_id": 16778
+            },
+            {
+                "id": 16848,
+                "role_id": 16743,
+                "permission_id": 16779
+            },
+            {
+                "id": 16849,
+                "role_id": 16743,
+                "permission_id": 16780
+            },
+            {
+                "id": 16850,
+                "role_id": 16744,
+                "permission_id": 16780
+            },
+            {
+                "id": 16851,
+                "role_id": 16745,
+                "permission_id": 16780
+            },
+            {
+                "id": 16852,
+                "role_id": 16743,
+                "permission_id": 16781
+            },
+            {
+                "id": 16853,
+                "role_id": 16743,
+                "permission_id": 16782
+            },
+            {
+                "id": 16854,
+                "role_id": 16745,
+                "permission_id": 16782
+            },
+            {
+                "id": 16855,
+                "role_id": 16743,
+                "permission_id": 16783
+            },
+            {
+                "id": 16856,
+                "role_id": 16745,
+                "permission_id": 16783
+            },
+            {
+                "id": 16857,
+                "role_id": 16743,
+                "permission_id": 16784
+            },
+            {
+                "id": 16858,
+                "role_id": 16743,
+                "permission_id": 16785
+            },
+            {
+                "id": 16859,
+                "role_id": 16743,
+                "permission_id": 16786
+            },
+            {
+                "id": 16860,
+                "role_id": 16743,
+                "permission_id": 16787
+            },
+            {
+                "id": 16861,
+                "role_id": 16743,
+                "permission_id": 16788
+            },
+            {
+                "id": 16921,
+                "role_id": 16875,
+                "permission_id": 16878
+            },
+            {
+                "id": 16922,
+                "role_id": 16876,
+                "permission_id": 16878
+            },
+            {
+                "id": 16923,
+                "role_id": 16877,
+                "permission_id": 16878
+            },
+            {
+                "id": 16924,
+                "role_id": 16875,
+                "permission_id": 16879
+            },
+            {
+                "id": 16925,
+                "role_id": 16876,
+                "permission_id": 16879
+            },
+            {
+                "id": 16926,
+                "role_id": 16877,
+                "permission_id": 16879
+            },
+            {
+                "id": 16927,
+                "role_id": 16875,
+                "permission_id": 16880
+            },
+            {
+                "id": 16928,
+                "role_id": 16876,
+                "permission_id": 16880
+            },
+            {
+                "id": 16929,
+                "role_id": 16877,
+                "permission_id": 16880
+            },
+            {
+                "id": 16930,
+                "role_id": 16875,
+                "permission_id": 16881
+            },
+            {
+                "id": 16931,
+                "role_id": 16877,
+                "permission_id": 16881
+            },
+            {
+                "id": 16932,
+                "role_id": 16875,
+                "permission_id": 16882
+            },
+            {
+                "id": 16933,
+                "role_id": 16876,
+                "permission_id": 16882
+            },
+            {
+                "id": 16934,
+                "role_id": 16877,
+                "permission_id": 16882
+            },
+            {
+                "id": 16935,
+                "role_id": 16875,
+                "permission_id": 16883
+            },
+            {
+                "id": 16936,
+                "role_id": 16877,
+                "permission_id": 16883
+            },
+            {
+                "id": 16937,
+                "role_id": 16875,
+                "permission_id": 16884
+            },
+            {
+                "id": 16938,
+                "role_id": 16877,
+                "permission_id": 16884
+            },
+            {
+                "id": 16939,
+                "role_id": 16875,
+                "permission_id": 16885
+            },
+            {
+                "id": 16940,
+                "role_id": 16877,
+                "permission_id": 16885
+            },
+            {
+                "id": 16941,
+                "role_id": 16875,
+                "permission_id": 16886
+            },
+            {
+                "id": 16942,
+                "role_id": 16876,
+                "permission_id": 16886
+            },
+            {
+                "id": 16943,
+                "role_id": 16877,
+                "permission_id": 16886
+            },
+            {
+                "id": 16944,
+                "role_id": 16875,
+                "permission_id": 16887
+            },
+            {
+                "id": 16945,
+                "role_id": 16876,
+                "permission_id": 16887
+            },
+            {
+                "id": 16946,
+                "role_id": 16877,
+                "permission_id": 16887
+            },
+            {
+                "id": 16947,
+                "role_id": 16875,
+                "permission_id": 16888
+            },
+            {
+                "id": 16948,
+                "role_id": 16876,
+                "permission_id": 16888
+            },
+            {
+                "id": 16949,
+                "role_id": 16877,
+                "permission_id": 16888
+            },
+            {
+                "id": 16950,
+                "role_id": 16875,
+                "permission_id": 16889
+            },
+            {
+                "id": 16951,
+                "role_id": 16877,
+                "permission_id": 16889
+            },
+            {
+                "id": 16952,
+                "role_id": 16875,
+                "permission_id": 16890
+            },
+            {
+                "id": 16953,
+                "role_id": 16876,
+                "permission_id": 16890
+            },
+            {
+                "id": 16954,
+                "role_id": 16877,
+                "permission_id": 16890
+            },
+            {
+                "id": 16955,
+                "role_id": 16875,
+                "permission_id": 16891
+            },
+            {
+                "id": 16956,
+                "role_id": 16877,
+                "permission_id": 16891
+            },
+            {
+                "id": 16957,
+                "role_id": 16875,
+                "permission_id": 16892
+            },
+            {
+                "id": 16958,
+                "role_id": 16876,
+                "permission_id": 16892
+            },
+            {
+                "id": 16959,
+                "role_id": 16877,
+                "permission_id": 16892
+            },
+            {
+                "id": 16960,
+                "role_id": 16875,
+                "permission_id": 16893
+            },
+            {
+                "id": 16961,
+                "role_id": 16875,
+                "permission_id": 16894
+            },
+            {
+                "id": 16962,
+                "role_id": 16875,
+                "permission_id": 16895
+            },
+            {
+                "id": 16963,
+                "role_id": 16875,
+                "permission_id": 16896
+            },
+            {
+                "id": 16964,
+                "role_id": 16876,
+                "permission_id": 16896
+            },
+            {
+                "id": 16965,
+                "role_id": 16877,
+                "permission_id": 16896
+            },
+            {
+                "id": 16966,
+                "role_id": 16875,
+                "permission_id": 16897
+            },
+            {
+                "id": 16967,
+                "role_id": 16875,
+                "permission_id": 16898
+            },
+            {
+                "id": 16968,
+                "role_id": 16875,
+                "permission_id": 16899
+            },
+            {
+                "id": 16969,
+                "role_id": 16875,
+                "permission_id": 16900
+            },
+            {
+                "id": 16970,
+                "role_id": 16875,
+                "permission_id": 16901
+            },
+            {
+                "id": 16971,
+                "role_id": 16875,
+                "permission_id": 16902
+            },
+            {
+                "id": 16972,
+                "role_id": 16875,
+                "permission_id": 16903
+            },
+            {
+                "id": 16973,
+                "role_id": 16875,
+                "permission_id": 16904
+            },
+            {
+                "id": 16974,
+                "role_id": 16875,
+                "permission_id": 16905
+            },
+            {
+                "id": 16975,
+                "role_id": 16875,
+                "permission_id": 16906
+            },
+            {
+                "id": 16976,
+                "role_id": 16875,
+                "permission_id": 16907
+            },
+            {
+                "id": 16977,
+                "role_id": 16875,
+                "permission_id": 16908
+            },
+            {
+                "id": 16978,
+                "role_id": 16875,
+                "permission_id": 16909
+            },
+            {
+                "id": 16979,
+                "role_id": 16875,
+                "permission_id": 16910
+            },
+            {
+                "id": 16980,
+                "role_id": 16875,
+                "permission_id": 16911
+            },
+            {
+                "id": 16981,
+                "role_id": 16875,
+                "permission_id": 16912
+            },
+            {
+                "id": 16982,
+                "role_id": 16876,
+                "permission_id": 16912
+            },
+            {
+                "id": 16983,
+                "role_id": 16877,
+                "permission_id": 16912
+            },
+            {
+                "id": 16984,
+                "role_id": 16875,
+                "permission_id": 16913
+            },
+            {
+                "id": 16985,
+                "role_id": 16875,
+                "permission_id": 16914
+            },
+            {
+                "id": 16986,
+                "role_id": 16877,
+                "permission_id": 16914
+            },
+            {
+                "id": 16987,
+                "role_id": 16875,
+                "permission_id": 16915
+            },
+            {
+                "id": 16988,
+                "role_id": 16877,
+                "permission_id": 16915
+            },
+            {
+                "id": 16989,
+                "role_id": 16875,
+                "permission_id": 16916
+            },
+            {
+                "id": 16990,
+                "role_id": 16875,
+                "permission_id": 16917
+            },
+            {
+                "id": 16991,
+                "role_id": 16875,
+                "permission_id": 16918
+            },
+            {
+                "id": 16992,
+                "role_id": 16875,
+                "permission_id": 16919
+            },
+            {
+                "id": 16993,
+                "role_id": 16875,
+                "permission_id": 16920
+            }
+        ],
+        "users": [
+            {
+                "id": 16741,
+                "username": "john_updated",
+                "email": "john@example.com",
+                "password_hash": "secret_hash",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16",
+                "deleted_at": null,
+                "version": 2
+            },
+            {
+                "id": 16862,
+                "username": "admin",
+                "email": "admin@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$b2FGUGMxQlAyRThiWURweA$vwAu105qI0yRaB1YZr6zOGybyCngv7HGQhwLWB1REwo",
+                "role_id": 16743,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16",
+                "deleted_at": null,
+                "version": 2
+            },
+            {
+                "id": 16994,
+                "username": "admin",
+                "email": "admin@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$TlNVQkg5dGM0N3ZqTy5rLw$NYsyaX\/u0MTSikq0IwU3187XWn8PCmeDqvM4NUhb5Vc",
+                "role_id": 16875,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17028,
+                "username": "badgeuser",
+                "email": "badge@example.com",
+                "password_hash": "123",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17037,
+                "username": "repo_user",
+                "email": "repo_user@example.com",
+                "password_hash": "hash123",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17038,
+                "username": "apiuser_6a8ffd1a5b3b9",
+                "email": "api_6a8ffd1a5b3ba@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$ckEvWkxLZk5EcTlMQm1pbw$+C59YtfrJExBHId1x2Gsm9L4gpPAJnc\/MDCL125vyV4",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17040,
+                "username": "apiuser_6a8ffd1a7d33c",
+                "email": "api_6a8ffd1a7d33d@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$RG8zWVhFRVJzQlBtcE5ETg$PjYioTbuXslnSZN4WmgjDk8b9U0pVVBgYikb5PQjIMI",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17043,
+                "username": "apiuser_6a8ffd1aa0529",
+                "email": "api_6a8ffd1aa052a@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$Uk5RSGJKOGROLlFkekV4Mg$hpfcE9SyZUb481zE0JKJT\/NuZaUHrzDD1Q+L9rLrSzY",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17045,
+                "username": "apiuser_6a8ffd1ac9be1",
+                "email": "api_6a8ffd1ac9be3@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$WFFRQUh4czNTd2FJM0Fiag$jKixl\/yGJIpVV851xRHXRV+FBTK9gfFIMO0FB6mKxP8",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17052,
+                "username": "apiuser_6a8ffd1aec4cb",
+                "email": "api_6a8ffd1aec4cc@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$eFI4Zy80dTRTZmlINi9zcw$XLbrs8zPE\/uFd3SBtGKTEDItCF3wA3\/H6Lusa7+T8lc",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17054,
+                "username": "apiuser_6a8ffd1b1d652",
+                "email": "api_6a8ffd1b1d653@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$eUpOLndZY0xoajg4cUhsSg$DX5zk1Wl7ECoC35ydKiAr3c9Tl0\/HVpyYpa3k7a\/dIw",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-27 09:02:19",
+                "updated_at": "2026-08-27 09:02:19",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17064,
+                "username": "existinguser",
+                "email": "existing@local.com",
+                "password_hash": "123",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-27 09:02:19",
+                "updated_at": "2026-08-27 09:02:19",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17065,
+                "username": "existinguser",
+                "email": "existing@local.com",
+                "password_hash": "123",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-27 09:02:19",
+                "updated_at": "2026-08-27 09:02:19",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17072,
+                "username": "webuser_6a8ffd1b9876a",
+                "email": "web_test_6a8ffd1b98769@example.com",
+                "password_hash": "$2y$12$ynyEHkc9ltM4GauN7Rq6D.Nhke6.IWX.op5mk5smYMoz5BHKoC0sW",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-27 09:02:19",
+                "updated_at": "2026-08-27 09:02:19",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17074,
+                "username": "updated_user",
+                "email": "integration@forum.local",
+                "password_hash": "hash123",
+                "role_id": 1,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-27 09:02:20",
+                "updated_at": "2026-08-27 09:02:20",
+                "deleted_at": null,
+                "version": 2
+            }
+        ],
+        "categories": [
+            {
+                "id": 16863,
+                "name": "General Discussion",
+                "slug": "general-discussion",
+                "description": "Talk about anything related to software engineering and technology.",
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17",
+                "deleted_at": null
+            },
+            {
+                "id": 16864,
+                "name": "PHP Architecture",
+                "slug": "php-architecture",
+                "description": "DDD, CQRS, and enterprise design patterns in PHP.",
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17",
+                "deleted_at": null
+            },
+            {
+                "id": 16995,
+                "name": "General Discussion",
+                "slug": "general-discussion",
+                "description": "Talk about anything related to software engineering and technology.",
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17",
+                "deleted_at": null
+            },
+            {
+                "id": 16996,
+                "name": "PHP Architecture",
+                "slug": "php-architecture",
+                "description": "DDD, CQRS, and enterprise design patterns in PHP.",
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17",
+                "deleted_at": null
+            },
+            {
+                "id": 17039,
+                "name": "General Tech 6a8ffd1a7cfb9",
+                "slug": "general-tech-6a8ffd1a7cfbc",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null
+            },
+            {
+                "id": 17041,
+                "name": "General Tech 6a8ffd1a9fe0a",
+                "slug": "general-tech-6a8ffd1a9fe0c",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null
+            },
+            {
+                "id": 17042,
+                "name": "PHP Development 6a8ffd1aa00ce",
+                "slug": "php-development-6a8ffd1aa00ce",
+                "description": "PHP framework talks",
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null
+            },
+            {
+                "id": 17044,
+                "name": "General Tech 6a8ffd1ac982b",
+                "slug": "general-tech-6a8ffd1ac982d",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null
+            },
+            {
+                "id": 17046,
+                "name": "General Tech 6a8ffd1aeb219",
+                "slug": "general-tech-6a8ffd1aeb21b",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null
+            },
+            {
+                "id": 17053,
+                "name": "General Tech 6a8ffd1b1d276",
+                "slug": "general-tech-6a8ffd1b1d279",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-27 09:02:19",
+                "updated_at": "2026-08-27 09:02:19",
+                "deleted_at": null
+            },
+            {
+                "id": 17055,
+                "name": "General Tech 6a8ffd1b3eee9",
+                "slug": "general-tech-6a8ffd1b3eeec",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-27 09:02:19",
+                "updated_at": "2026-08-27 09:02:19",
+                "deleted_at": null
+            }
+        ],
+        "threads": [
+            {
+                "id": 16742,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "Test Soft Delete",
+                "slug": "test-soft-delete",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-27 09:02:16",
+                "updated_at": "2026-08-27 09:02:16",
+                "deleted_at": "2026-08-27 09:02:16",
+                "version": 1
+            },
+            {
+                "id": 16865,
+                "category_id": 16864,
+                "user_id": 16862,
+                "title": "Manux Architecture with DDD in PHP 8.3+",
+                "slug": "manux-architecture-with-ddd-in-php-83",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 43,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17",
+                "deleted_at": null,
+                "version": 2
+            },
+            {
+                "id": 16997,
+                "category_id": 16996,
+                "user_id": 16994,
+                "title": "Manux Architecture with DDD in PHP 8.3+",
+                "slug": "manux-architecture-with-ddd-in-php-83",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 42,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17001,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "GraphQL Thread",
+                "slug": "graphql-thread",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17036,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "Repository Pattern Thread",
+                "slug": "repository-pattern-thread",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 1,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null,
+                "version": 2
+            },
+            {
+                "id": 17048,
+                "category_id": 17046,
+                "user_id": 17045,
+                "title": "API Thread Title",
+                "slug": "api-thread-title-1787821338",
+                "content": "",
+                "is_locked": 1,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null,
+                "version": 2
+            },
+            {
+                "id": 17059,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "High Performance PHP Multithreading",
+                "slug": "high-performance-php-multithreading",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-27 09:02:19",
+                "updated_at": "2026-08-27 09:02:19",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17070,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "Web Test Thread Title",
+                "slug": "web-test-thread-title",
+                "content": "Web Test Thread Content Body",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-27 09:02:19",
+                "updated_at": "2026-08-27 09:02:19",
+                "deleted_at": null,
+                "version": 1
+            },
+            {
+                "id": 17071,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "Dummy Thread",
+                "slug": "",
+                "content": "Content",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-27 09:02:19",
+                "updated_at": "2026-08-27 09:02:19",
+                "deleted_at": null,
+                "version": 1
+            }
+        ],
+        "posts": [
+            {
+                "id": 16866,
+                "thread_id": 16865,
+                "user_id": 16862,
+                "content": "Welcome to Manux! This post demonstrates domain entities and ORM persistence.",
+                "is_solution": 0,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17",
+                "deleted_at": null
+            },
+            {
+                "id": 16998,
+                "thread_id": 16997,
+                "user_id": 16994,
+                "content": "Welcome to Manux! This post demonstrates domain entities and ORM persistence.",
+                "is_solution": 0,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17",
+                "deleted_at": null
+            },
+            {
+                "id": 17002,
+                "thread_id": 17001,
+                "user_id": 1,
+                "content": "GraphQL Post Content",
+                "is_solution": 0,
+                "created_at": "2026-08-27 09:02:17",
+                "updated_at": "2026-08-27 09:02:17",
+                "deleted_at": null
+            },
+            {
+                "id": 17049,
+                "thread_id": 17048,
+                "user_id": 17045,
+                "content": "API Thread Content long enough",
+                "is_solution": 0,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null
+            },
+            {
+                "id": 17051,
+                "thread_id": 17048,
+                "user_id": 17045,
+                "content": "First reply to thread",
+                "is_solution": 0,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18",
+                "deleted_at": null
+            },
+            {
+                "id": 17060,
+                "thread_id": 17059,
+                "user_id": 1,
+                "content": "Multithreading and parallel execution using fibers in PHP 8.3.",
+                "is_solution": 0,
+                "created_at": "2026-08-27 09:02:19",
+                "updated_at": "2026-08-27 09:02:19",
+                "deleted_at": null
+            }
+        ],
+        "outbox_messages": [
+            {
+                "id": 16869,
+                "event_name": "App\\Domain\\Events\\ThreadLockedEvent",
+                "payload": "{\"threadId\":5,\"lockedBy\":1,\"reason\":\"Test\"}",
+                "status": "failed",
+                "created_at": "2026-08-27 09:02:17",
+                "processed_at": null
+            },
+            {
+                "id": 17050,
+                "event_name": "App\\Events\\ThreadCreatedEvent",
+                "payload": "{\"thread_id\":17048,\"user_id\":17045,\"title\":\"API Thread Title\",\"slug\":\"api-thread-title-1787821338\"}",
+                "status": "pending",
+                "created_at": "2026-08-27 09:02:18",
+                "processed_at": null
+            }
+        ],
+        "audit_logs": [
+            {
+                "id": 17004,
+                "user_id": 1,
+                "action": "USER_ROLE_CHANGED",
+                "entity_type": "",
+                "entity_id": "",
+                "changes_json": "{}",
+                "ip_address": "192.168.1.100",
+                "created_at": "2026-08-27 09:02:17",
+                "details": "{\"target_user\":10,\"new_role\":\"admin\"}"
+            },
+            {
+                "id": 17006,
+                "user_id": 99,
+                "action": "user.banned",
+                "entity_type": "",
+                "entity_id": "",
+                "changes_json": "{}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-27 09:02:17",
+                "details": "{\"reason\":\"Repeated spam\"}"
+            },
+            {
+                "id": 17047,
+                "user_id": 17045,
+                "action": "CreateThread",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"category_id\":17046,\"user_id\":17045,\"title\":\"API Thread Title\",\"content\":\"API Thread Content long enough\"}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-27 09:02:18",
+                "details": null
+            }
+        ],
+        "failed_jobs": [],
+        "notifications": [
+            {
+                "id": 17018,
+                "user_id": 55,
+                "type": "Tests\\Unit\\DummyNotification",
+                "data": "{\"title\":\"System Alert\",\"message\":\"Your post was liked\"}",
+                "read_at": null,
+                "created_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 17056,
+                "user_id": 17054,
+                "type": "system_update",
+                "data": "{\"title\":\"System Update v2.5\",\"message\":\"Manux core updated to v2.5.\",\"icon\":\"fa-rocket\",\"color\":\"text-brand-400\",\"bg\":\"bg-brand-500\\\/15\"}",
+                "read_at": null,
+                "created_at": "2026-08-27 09:02:19"
+            },
+            {
+                "id": 17057,
+                "user_id": 17054,
+                "type": "security_alert",
+                "data": "{\"title\":\"Security Audit Passed\",\"message\":\"CSRF & IDOR protection active.\",\"icon\":\"fa-shield-halved\",\"color\":\"text-emerald-400\",\"bg\":\"bg-emerald-500\\\/15\"}",
+                "read_at": null,
+                "created_at": "2026-08-27 09:02:19"
+            },
+            {
+                "id": 17058,
+                "user_id": 17054,
+                "type": "new_member",
+                "data": "{\"title\":\"New Member Registration\",\"message\":\"Sarah Jenkins joined the forum.\",\"icon\":\"fa-user-plus\",\"color\":\"text-sky-400\",\"bg\":\"bg-sky-500\\\/15\"}",
+                "read_at": null,
+                "created_at": "2026-08-27 09:02:19"
+            },
+            {
+                "id": 17061,
+                "user_id": 5,
+                "type": "Tests\\Unit\\SampleThreadNotification",
+                "data": "{\"message\":\"New thread created\"}",
+                "read_at": null,
+                "created_at": "2026-08-27 09:02:19"
+            }
+        ],
+        "reports": [
+            {
+                "id": 17005,
+                "reporter_id": 1,
+                "target_type": "post",
+                "target_id": 42,
+                "reason": "Inappropriate language",
+                "status": "dismissed",
+                "created_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 17007,
+                "reporter_id": 1,
+                "target_type": "post",
+                "target_id": 10,
+                "reason": "Inappropriate content",
+                "status": "resolved",
+                "created_at": "2026-08-27 09:02:17"
+            }
+        ],
+        "personal_access_tokens": [],
+        "webhooks": [],
+        "polls": [
+            {
+                "id": 17025,
+                "thread_id": 1,
+                "question": "Which PHP version do you use?",
+                "is_multiple_choice": 0,
+                "is_closed": 0,
+                "expires_at": null,
+                "created_at": "2026-08-27 09:02:18"
+            }
+        ],
+        "poll_options": [
+            {
+                "id": 17026,
+                "poll_id": 17025,
+                "option_text": "PHP 8.2",
+                "votes_count": 1
+            }
+        ],
+        "tags": [
+            {
+                "id": 16867,
+                "name": "DDD",
+                "slug": "ddd",
+                "color": "#3b82f6",
+                "icon": "tag",
+                "thread_count": 0,
+                "created_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 16999,
+                "name": "DDD",
+                "slug": "ddd",
+                "color": "#3b82f6",
+                "icon": "tag",
+                "thread_count": 0,
+                "created_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 17024,
+                "name": "Architecture",
+                "slug": "architecture",
+                "color": "#10b981",
+                "icon": "layers",
+                "thread_count": 0,
+                "created_at": "2026-08-27 09:02:18"
+            }
+        ],
+        "thread_tags": [],
+        "conversations": [
+            {
+                "id": 17033,
+                "title": "Project Alignment",
+                "creator_id": 1,
+                "created_at": "2026-08-27 09:02:18",
+                "updated_at": "2026-08-27 09:02:18"
+            }
+        ],
+        "conversation_messages": [
+            {
+                "id": 17034,
+                "conversation_id": 17033,
+                "sender_id": 1,
+                "message": "Hello, let us align on the new DDD architecture!",
+                "is_read": 0,
+                "created_at": "2026-08-27 09:02:18"
+            },
+            {
+                "id": 17035,
+                "conversation_id": 17033,
+                "sender_id": 1,
+                "message": "Sounds great, I reviewed the domain entities!",
+                "is_read": 0,
+                "created_at": "2026-08-27 09:02:18"
+            }
+        ],
+        "badges": [
+            {
+                "id": 16868,
+                "name": "Pioneer",
+                "description": "Awarded to early platform contributors",
+                "icon": "award",
+                "min_reputation": 100,
+                "created_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 17000,
+                "name": "Pioneer",
+                "description": "Awarded to early platform contributors",
+                "icon": "award",
+                "min_reputation": 100,
+                "created_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 17029,
+                "name": "Veteran Poster",
+                "description": "Awarded for reaching 500 reputation",
+                "icon": "award",
+                "min_reputation": 500,
+                "created_at": "2026-08-27 09:02:18"
+            }
+        ],
+        "user_badges": [
+            {
+                "id": 17030,
+                "user_id": 17028,
+                "badge_id": 16868,
+                "awarded_at": "2026-08-27 09:02:18"
+            },
+            {
+                "id": 17031,
+                "user_id": 17028,
+                "badge_id": 17000,
+                "awarded_at": "2026-08-27 09:02:18"
+            },
+            {
+                "id": 17032,
+                "user_id": 17028,
+                "badge_id": 17029,
+                "awarded_at": "2026-08-27 09:02:18"
+            }
+        ],
+        "notification_preferences": [],
+        "votes": [
+            {
+                "id": 17027,
+                "user_id": 1,
+                "votable_type": "poll_option",
+                "votable_id": 17026,
+                "value": 1,
+                "created_at": "2026-08-27 09:02:18"
+            },
+            {
+                "id": 17066,
+                "user_id": 1,
+                "votable_type": "thread",
+                "votable_id": 1,
+                "value": 1,
+                "created_at": "2026-08-27 09:02:19"
+            },
+            {
+                "id": 17067,
+                "user_id": 1,
+                "votable_type": "post",
+                "votable_id": 5,
+                "value": -1,
+                "created_at": "2026-08-27 09:02:19"
+            },
+            {
+                "id": 17073,
+                "user_id": 1,
+                "votable_type": "post",
+                "votable_id": 1,
+                "value": 1,
+                "created_at": "2026-08-27 09:02:20"
+            }
+        ],
+        "bookmarks": [
+            {
+                "id": 17068,
+                "user_id": 1,
+                "thread_id": 1,
+                "created_at": "2026-08-27 09:02:19"
+            }
+        ],
+        "thread_subscriptions": [
+            {
+                "id": 17069,
+                "user_id": 1,
+                "thread_id": 1,
+                "created_at": "2026-08-27 09:02:19"
+            }
+        ],
+        "theme_customizations": [
+            {
+                "id": 16874,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17008,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17009,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17010,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17011,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17012,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17013,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17014,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17015,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17016,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17017,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17021,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17062,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17063,
+                "theme_name": null,
+                "section": "typography",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            }
+        ],
+        "page_layouts": [
+            {
+                "id": 16870,
+                "name": "Test Layout",
+                "slug": "test-layout",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            },
+            {
+                "id": 16872,
+                "name": "GraphQL Test",
+                "slug": "gql-test",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            },
+            {
+                "id": 17019,
+                "name": "Custom Page",
+                "slug": "custom-page",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            },
+            {
+                "id": 17022,
+                "name": "Forum Home",
+                "slug": "home",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            }
+        ],
+        "layout_revisions": [
+            {
+                "id": 16871,
+                "layout_id": null,
+                "version": null,
+                "data_json": null,
+                "author_id": null
+            },
+            {
+                "id": 16873,
+                "layout_id": null,
+                "version": null,
+                "data_json": null,
+                "author_id": null
+            },
+            {
+                "id": 17020,
+                "layout_id": null,
+                "version": null,
+                "data_json": null,
+                "author_id": null
+            },
+            {
+                "id": 17023,
+                "layout_id": null,
+                "version": null,
+                "data_json": null,
+                "author_id": null
+            }
+        ],
+        "password_resets": [],
+        "system_settings": []
     },
-    "lastInsertId": 455
+    "lastInsertId": 17074
 }

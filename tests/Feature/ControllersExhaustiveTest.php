@@ -46,7 +46,7 @@ class ControllersExhaustiveTest extends TestCase
     {
         $controller = new AssetController();
 
-        // Missing file should return 404
+        
         $res404 = $controller->servePublicAsset('non_existent_file.css');
         $this->assertEquals(404, $res404->getStatusCode());
 
@@ -57,7 +57,7 @@ class ControllersExhaustiveTest extends TestCase
     public function testNotificationApiController(): void
     {
         $controller = new NotificationApiController();
-        $request = new Psr7Request('GET', '/api/v1/notifications?user_id=1');
+        $request = (new Psr7Request('GET', '/api/v1/notifications'))->withAttribute('auth_user_id', 1);
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -65,7 +65,7 @@ class ControllersExhaustiveTest extends TestCase
         $this->assertArrayHasKey('data', $body);
         $this->assertIsArray($body['data']);
 
-        // Mark missing notification as read should 404
+        
         $mark404 = $controller->markAsRead($request, 999999);
         $this->assertEquals(404, $mark404->getStatusCode());
     }
@@ -73,7 +73,7 @@ class ControllersExhaustiveTest extends TestCase
     public function testVoteApiController(): void
     {
         $controller = new VoteApiController();
-        $request = new Psr7Request('POST', '/api/v1/votes/thread/1', [], json_encode(['user_id' => 1, 'value' => 1]));
+        $request = (new Psr7Request('POST', '/api/v1/votes/thread/1', [], json_encode(['value' => 1])))->withAttribute('auth_user_id', 1);
 
         $resThread = $controller->voteThread($request, 1);
         $this->assertEquals(200, $resThread->getStatusCode());
@@ -85,7 +85,7 @@ class ControllersExhaustiveTest extends TestCase
     public function testBookmarkApiController(): void
     {
         $controller = new BookmarkApiController();
-        $toggleReq = new Psr7Request('POST', '/api/v1/bookmarks/toggle/1', [], json_encode(['user_id' => 1]));
+        $toggleReq = (new Psr7Request('POST', '/api/v1/bookmarks/toggle/1'))->withAttribute('auth_user_id', 1);
         $toggleRes = $controller->toggle($toggleReq, 1);
         $this->assertContains($toggleRes->getStatusCode(), [200, 201]);
     }
@@ -93,7 +93,7 @@ class ControllersExhaustiveTest extends TestCase
     public function testSubscriptionApiController(): void
     {
         $controller = new SubscriptionApiController();
-        $request = new Psr7Request('POST', '/api/v1/subscriptions/toggle/1', [], json_encode(['user_id' => 1]));
+        $request = (new Psr7Request('POST', '/api/v1/subscriptions/toggle/1'))->withAttribute('auth_user_id', 1);
         $response = $controller->toggle($request, 1);
         $this->assertContains($response->getStatusCode(), [200, 201]);
     }
@@ -105,7 +105,7 @@ class ControllersExhaustiveTest extends TestCase
         $showRes = $controller->show($showReq, 1);
         $this->assertContains($showRes->getStatusCode(), [200, 404]);
 
-        $voteReq = new Psr7Request('POST', '/api/v1/polls/1/vote', [], json_encode(['option_id' => 1]));
+        $voteReq = (new Psr7Request('POST', '/api/v1/polls/1/vote', [], json_encode(['option_id' => 1])))->withAttribute('auth_user_id', 1);
         $voteRes = $controller->vote($voteReq, 1);
         $this->assertContains($voteRes->getStatusCode(), [200, 404]);
     }
@@ -126,7 +126,7 @@ class ControllersExhaustiveTest extends TestCase
     public function testConversationApiController(): void
     {
         $convCtrl = new ConversationApiController();
-        $request = new Psr7Request('GET', '/api/v1/conversations?user_id=1');
+        $request = (new Psr7Request('GET', '/api/v1/conversations'))->withAttribute('auth_user_id', 1);
         $response = $convCtrl->index($request);
         $this->assertEquals(200, $response->getStatusCode());
     }

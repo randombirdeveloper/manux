@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Seo;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\Thread;
 
 class SitemapGenerator
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private string $baseUrl;
 
-    public function __construct(?EntityManager $em = null, string $baseUrl = 'http://localhost:8080')
+    public function __construct(?EntityStoreInterface $em = null, string $baseUrl = 'http://localhost:8080')
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->baseUrl = rtrim($baseUrl, '/');
     }
 

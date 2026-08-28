@@ -48,7 +48,7 @@ class CategoryListComponent extends AbstractComponent
         $title = $this->sanitize($p['title']);
         $categories = $slots['categories'] ?? [];
 
-        // Separate parent categories from subcategories
+        
         $parentCategories = [];
         $subCategoriesMap = [];
 
@@ -84,7 +84,7 @@ class CategoryListComponent extends AbstractComponent
                 ? "<i class='fa-solid " . htmlspecialchars($rawIcon) . " text-brand-600'></i>"
                 : "<span class='text-[18px]'>{$rawIcon}</span>";
 
-            $catUrl = function_exists('route') ? route('category_show', ['slug' => $catSlug]) : site_url('/category/' . $catSlug);
+            $catUrl = function_exists('route') ? route('categories.show', ['id' => $catId]) : site_url('/category/' . $catSlug);
             $paddingClass = $layoutType === 'compact' ? 'p-3' : 'p-5';
             $titleSize = $layoutType === 'compact' ? 'text-md font-bold' : 'text-xl font-bold';
 
@@ -101,14 +101,15 @@ class CategoryListComponent extends AbstractComponent
                     </div>
                 </div>";
 
-            // Render subcategories if any exist
+            
             if (!empty($subCategoriesMap[$catId])) {
                 $html .= "<div class='subcategories-list flex flex--wrap gap--xs mt-2 pl-6 border-left border-primary'>";
                 foreach ($subCategoriesMap[$catId] as $subCat) {
                     $subName = $this->sanitize($subCat->name ?? '');
-                    $subSlug = $this->sanitize($subCat->slug ?? '');
+                    $subId = (int)($subCat->id ?? 0);
+                    $subSlug = (string)($subCat->slug ?? $subId);
                     $subIcon = $this->sanitize($subCat->icon ?? '🏷️');
-                    $subUrl = function_exists('route') ? route('category_show', ['slug' => $subSlug]) : site_url('/category/' . $subSlug);
+                    $subUrl = function_exists('route') ? route('categories.show', ['id' => $subId]) : site_url('/category/' . $subSlug);
 
                     $html .= "<a href='{$subUrl}' class='badge badge--ghost hover:badge--primary text-xs flex items--center gap--xs'>
                         <span>{$subIcon}</span>

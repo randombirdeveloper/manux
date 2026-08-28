@@ -4,87 +4,57 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
+use App\Domain\Entities\PasswordReset;
 use App\Domain\Entities\User;
 
 class PasswordResetManager
 {
-    private array $memoryTokens = [];
+    private EntityStoreInterface $em;
 
-    public function __construct(
-        private ?EntityManager $em = null
-    ) {
-        $this->em = $em ?? new EntityManager();
+    public function __construct(?EntityStoreInterface $em = null)
+    {
+        $this->em = $em ?? app(EntityStoreInterface::class);
     }
 
     public function createResetToken(string $email): ?string
     {
-
         $user = $this->em->findOneBy(User::class, ['email' => $email]);
-        if (!$user) {
+        if (!$user instanceof User) {
             return null;
         }
 
-        $token = bin2hex(random_bytes(16));
-        $now = date('Y-m-d H:i:s');
-
-        try {
-            $pdo = $this->em->getConnection()->getPdo();
-            $stmt = $pdo->prepare("DELETE FROM password_resets WHERE email = :email");
-            $stmt->execute(['email' => $email]);
-
-            $insertStmt = $pdo->prepare("INSERT INTO password_resets (email, token, created_at) VALUES (:email, :token, :created_at)");
-            $insertStmt->execute([
-                'email' => $email,
-                'token' => $token,
-                'created_at' => $now,
-            ]);
-        } catch (\Throwable) {
-            $this->memoryTokens[$token] = [
-                'user_id' => $user->id,
-                'email' => $email,
-                'expires_at' => time() + 3600,
-            ];
+        foreach ($this->em->findBy(PasswordReset::class, ['email' => $email]) as $existingReset) {
+            $this->em->remove($existingReset);
         }
+
+        $token = bin2hex(random_bytes(32));
+        $reset = new PasswordReset();
+        $reset->email = $email;
+        $reset->token = hash('sha256', $token);
+        $this->em->persist($reset);
+        $this->em->flush();
 
         return $token;
     }
 
     public function resetPassword(string $token, string $newPassword): bool
     {
-        $email = null;
-
-        try {
-            $pdo = $this->em->getConnection()->getPdo();
-            $stmt = $pdo->prepare("SELECT email, created_at FROM password_resets WHERE token = :token");
-            $stmt->execute(['token' => $token]);
-            $row = $stmt->fetch();
-
-            if ($row && !empty($row['email'])) {
-                $createdAt = strtotime((string)$row['created_at']);
-                if (time() - $createdAt <= 3600) {
-                    $email = (string)$row['email'];
-                }
-                $delStmt = $pdo->prepare("DELETE FROM password_resets WHERE token = :token");
-                $delStmt->execute(['token' => $token]);
-            }
-        } catch (\Throwable) {
-        }
-
-        if ($email === null && isset($this->memoryTokens[$token])) {
-            $data = $this->memoryTokens[$token];
-            if (time() <= $data['expires_at']) {
-                $email = $data['email'];
-            }
-            unset($this->memoryTokens[$token]);
-        }
-
-        if ($email === null) {
+        $reset = $this->em->findOneBy(PasswordReset::class, ['token' => hash('sha256', $token)]);
+        if (!$reset instanceof PasswordReset) {
             return false;
         }
 
-        $user = $this->em->findOneBy(User::class, ['email' => $email]);
-        if (!$user) {
+        $this->em->remove($reset);
+        $this->em->flush();
+
+        $createdAt = strtotime($reset->created_at);
+        if ($createdAt === false || time() - $createdAt > 3600) {
+            return false;
+        }
+
+        $user = $this->em->findOneBy(User::class, ['email' => $reset->email]);
+        if (!$user instanceof User) {
             return false;
         }
 
@@ -94,4 +64,3 @@ class PasswordResetManager
         return true;
     }
 }
-

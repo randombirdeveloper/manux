@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Core\Container;
 use App\Http\Middlewares\LocaleMiddleware;
@@ -38,8 +37,8 @@ class LocaleMiddlewareTest extends TestCase
 
         $response = $middleware->process($request, new DummyHandler());
 
-        assert($response->getHeaderLine('Content-Language') === 'tr', 'Content-Language header should be tr');
-        assert($translator->getLocale() === 'tr', 'Translator locale should be set to tr');
+        $this->assertTrue($response->getHeaderLine('Content-Language') === 'tr', 'Content-Language header should be tr');
+        $this->assertTrue($translator->getLocale() === 'tr', 'Translator locale should be set to tr');
     }
 
     public function testDetectsLocaleFromAcceptLanguageHeader(): void
@@ -53,7 +52,7 @@ class LocaleMiddlewareTest extends TestCase
 
         $response = $middleware->process($request, new DummyHandler());
 
-        assert($response->getHeaderLine('Content-Language') === 'de', 'Content-Language header should be de');
-        assert($translator->getLocale() === 'de', 'Translator locale should be set to de');
+        $this->assertTrue($response->getHeaderLine('Content-Language') === 'de', 'Content-Language header should be de');
+        $this->assertTrue($translator->getLocale() === 'de', 'Translator locale should be set to de');
     }
 }

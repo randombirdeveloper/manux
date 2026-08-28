@@ -103,14 +103,13 @@
                     const requiresConfirm = (actionOption && actionOption.getAttribute('data-confirm') === 'true') || confirmActions.includes(selectedAction);
                     const targetUrl = container.getAttribute('data-bulk-url') || '#';
 
-                    if (requiresConfirm && typeof Swal !== 'undefined') {
-                        Swal.fire({
+                    const swal = window.getSwalDark ? window.getSwalDark() : (typeof Swal !== 'undefined' ? Swal : null);
+                    if (requiresConfirm && swal) {
+                        swal.fire({
                             icon: 'warning',
                             title: container.getAttribute('data-msg-bulk-title') || 'Toplu İşlem Onayı',
                             text: (container.getAttribute('data-msg-bulk-text') || 'Seçilen :count kayıt için bu işlem uygulanacak.').replace(':count', checkedIds.length),
                             showCancelButton: true,
-                            confirmButtonColor: '#e11d48',
-                            cancelButtonColor: '#64748b',
                             confirmButtonText: 'Evet, Uygula',
                             cancelButtonText: 'İptal'
                         }).then(function (result) {

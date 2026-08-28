@@ -6,23 +6,25 @@ namespace Tests\Unit;
 
 
 use PHPUnit\Framework\TestCase;
-use App\Console\Commands\DbSchemaSyncCommand;
+use App\Application\Contracts\SchemaDriftInspectorInterface;
+use App\Console\Commands\DbSchemaInspectCommand;
 
 class ConsoleCliPaletteTest extends TestCase
 {
-    public function testDbSchemaSyncCommandExecution(): void
+    public function testDbSchemaInspectCommandExecution(): void
     {
         ob_start();
-        $cmd = new DbSchemaSyncCommand();
+        $inspector = new class implements SchemaDriftInspectorInterface {
+            public function inspect(): array
+            {
+                return [];
+            }
+        };
+        $cmd = new DbSchemaInspectCommand($inspector);
         $status = $cmd->handle();
         $output = ob_get_clean();
 
-        if ($status !== 0) {
-            throw new \Exception('DbSchemaSyncCommand returned non-zero exit code');
-        }
-
-        if (!str_contains($output, '[ OK ] Successfully synchronized')) {
-            throw new \Exception('DbSchemaSyncCommand output missing success message');
-        }
+        self::assertSame(0, $status);
+        self::assertStringContainsString(__('cli.schema_drift_free'), (string)$output);
     }
 }

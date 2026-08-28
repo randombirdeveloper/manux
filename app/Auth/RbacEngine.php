@@ -4,30 +4,32 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
-use App\Database\EntityManager;
+use App\Auth\Contracts\PermissionCheckerInterface;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Permission;
+use App\Domain\Entities\Role;
 use App\Domain\Entities\RolePermission;
 use App\I18n\Translator;
 
-class RbacEngine
+class RbacEngine implements PermissionCheckerInterface
 {
-    private EntityManager $em;
+    private EntityStoreInterface $em;
     private Translator $translator;
     private array $permissionCache = [];
 
     private array $inheritanceMap = [
-        1 => [2, 3, 4, 5],
-        2 => [3, 4, 5],
-        3 => [5],
-        4 => [5],
-        5 => [],
-        6 => [],
-        7 => [],
+        'super_admin' => ['administrator', 'moderator', 'vip_member', 'member'],
+        'administrator' => ['moderator', 'vip_member', 'member'],
+        'moderator' => ['member'],
+        'vip_member' => ['member'],
+        'member' => [],
+        'banned' => [],
+        'guest' => [],
     ];
 
-    public function __construct(?EntityManager $em = null, ?Translator $translator = null)
+    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
     {
-        $this->em = $em ?? new EntityManager();
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->translator = $translator ?? new Translator();
     }
 
@@ -40,27 +42,28 @@ class RbacEngine
     public function guestHasPermission(string $permissionSlug): bool
     {
         $guestRoleId = $this->getGuestRoleId();
-        return $this->userHasPermission($guestRoleId, $permissionSlug);
+        return $this->roleHasPermission($guestRoleId, $permissionSlug);
     }
 
     public function getInheritedRoleIds(int $roleId): array
     {
         $roles = [$roleId];
-        if (isset($this->inheritanceMap[$roleId])) {
-            foreach ($this->inheritanceMap[$roleId] as $inheritedId) {
-                $roles[] = $inheritedId;
+        $role = $this->em->find(Role::class, $roleId);
+        $roleCode = ($role instanceof Role) ? ($role->code ?? $role->slug) : null;
+        if ($roleCode !== null && isset($this->inheritanceMap[$roleCode])) {
+            foreach ($this->inheritanceMap[$roleCode] as $inheritedCode) {
+                $inheritedRole = $this->em->findOneBy(Role::class, ['code' => $inheritedCode])
+                    ?? $this->em->findOneBy(Role::class, ['slug' => $inheritedCode]);
+                if ($inheritedRole instanceof Role && $inheritedRole->id !== null) {
+                    $roles[] = $inheritedRole->id;
+                }
             }
         }
         return array_unique($roles);
     }
 
-    public function userHasPermission(int $roleId, string $permissionSlug): bool
+    public function roleHasPermission(int $roleId, string $permissionSlug): bool
     {
-        // Root superadmin role 1 bypasses checks
-        if ($roleId === 1) {
-            return true;
-        }
-
         $cacheKey = "{$roleId}_{$permissionSlug}";
         if (isset($this->permissionCache[$cacheKey])) {
             return $this->permissionCache[$cacheKey];
@@ -69,7 +72,7 @@ class RbacEngine
         $roleIdsToCheck = $this->getInheritedRoleIds($roleId);
 
         $perm = $this->em->findOneBy(Permission::class, ['slug' => $permissionSlug]);
-        if ($perm === null || $perm->id === null) {
+        if (!$perm instanceof Permission || $perm->id === null) {
             $this->permissionCache[$cacheKey] = false;
             return false;
         }

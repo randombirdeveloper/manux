@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middlewares;
 
-use App\Cache\CacheInterface;
+use Psr\SimpleCache\CacheInterface;
 use App\Http\Psr7Response;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
