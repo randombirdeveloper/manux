@@ -18,13 +18,8 @@ $siteAuthor = (string)$settingsMgr->getSetting('site_author', '');
     <title><?= htmlspecialchars(($title ?? __('components.hero.title')) . ' | ' . $siteName) ?></title>
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('site_head_meta') ?>
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('thread_head_seo', isset($thread) ? [$thread] : []) ?>
-    <?php if (\App\Core\Config::get('app.debug', true) === true): ?>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <?php endif; ?>
-    <link rel="stylesheet" href="<?= htmlspecialchars(theme_asset('css/style.css', 'default')) ?>">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <?= \App\View\Theme\StyleLoader::getInstance()->renderStyles() ?>
+    <?= \App\View\Theme\StyleLoader::getInstance()->renderScripts(false) ?>
     <meta data-swal-config
           data-swal-ok="<?= htmlspecialchars(__('admin.common.ok')) ?>"
           data-swal-cancel="<?= htmlspecialchars(__('admin.common.cancel')) ?>"
@@ -63,6 +58,6 @@ $siteAuthor = (string)$settingsMgr->getSetting('site_author', '');
         <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('footer_social') ?>
         <p class="mb-0">&copy; <?= date('Y') ?> <?= htmlspecialchars($siteName) ?>. <?= htmlspecialchars(__('components.footer.copyright'), ENT_QUOTES, 'UTF-8') ?></p>
     </footer>
-    <script type="module" src="<?= htmlspecialchars(theme_asset('js/core/app.js', 'default')) ?>"></script>
+    <?= \App\View\Theme\StyleLoader::getInstance()->renderScripts(true) ?>
 </body>
 </html>

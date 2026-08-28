@@ -54,4 +54,30 @@ return [
         'structured_data' => 'Yapısal Veri (JSON-LD)',
         'updated_success' => 'Site SEO ayarları başarıyla güncellendi.',
     ],
+    'poll' => [
+        'name' => 'Anket ve Oylama Sistemi',
+        'author' => 'Etkileşim Ekibi',
+        'description' => 'Tartışmalar için etkileşimli oylama ve anket seçenekleri sunar.',
+        'create_poll' => 'Tartışma Anketi Oluştur',
+        'question' => 'Anket Sorusu',
+        'options' => 'Anket Seçenekleri',
+        'options_placeholder' => 'Her satıra bir seçenek yazın',
+        'options_help' => 'Her yanıt seçeneğini ayrı bir satıra girin.',
+        'allow_multiple' => 'Üyelerin birden fazla seçenek seçmesine izin ver',
+    ],
+    'webhook' => [
+        'name' => 'Dış Webhook Entegrasyonu',
+        'author' => 'Entegrasyon Ekibi',
+        'description' => 'Gerçek zamanlı olay yüklerini harici HTTP uç noktalarına otomatik olarak iletir.',
+    ],
+    'badge' => [
+        'name' => 'Rozetler ve Başarılar',
+        'author' => 'Oyunlaştırma Ekibi',
+        'description' => 'Aktif topluluk üyelerini özel rozet ve ödüllerle ödüllendirir.',
+    ],
+    'announcement' => [
+        'name' => 'Duyuru Panoları',
+        'author' => 'Forum Çekirdek Ekibi',
+        'description' => 'Topluluk genelinde zamanlanmış bildirim ve duyuru afişleri yayınlar.',
+    ],
 ];

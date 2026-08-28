@@ -54,4 +54,30 @@ return [
         'structured_data' => 'Strukturierte Daten (JSON-LD)',
         'updated_success' => 'Website-SEO-Einstellungen wurden erfolgreich aktualisiert.',
     ],
+    'poll' => [
+        'name' => 'Umfragen- und Abstimmungssystem',
+        'author' => 'Interaktives Team',
+        'description' => 'Interaktive Abstimmungen und anpassbare Umfrageoptionen.',
+        'create_poll' => 'Umfrage erstellen',
+        'question' => 'Umfragefrage',
+        'options' => 'Antwortoptionen',
+        'options_placeholder' => 'Eine Option pro Zeile eingeben',
+        'options_help' => 'Geben Sie jede Auswahlmöglichkeit in eine neue Zeile ein.',
+        'allow_multiple' => 'Mehrfachauswahl erlauben',
+    ],
+    'webhook' => [
+        'name' => 'Ausgehende Webhooks',
+        'author' => 'Integrations-Team',
+        'description' => 'Automatische Ereignisübertragung an externe HTTP-Endpunkte.',
+    ],
+    'badge' => [
+        'name' => 'Abzeichen & Erfolge',
+        'author' => 'Gamification-Team',
+        'description' => 'Belohnen Sie aktive Mitglieder mit individuellen Abzeichen und Auszeichnungen.',
+    ],
+    'announcement' => [
+        'name' => 'Ankündigungsbanner',
+        'author' => 'Forum Core Team',
+        'description' => 'Geplante Benachrichtigungen und Hinweisbanner für die Community.',
+    ],
 ];

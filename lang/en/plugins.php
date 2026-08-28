@@ -54,4 +54,30 @@ return [
         'structured_data' => 'Structured Data (JSON-LD)',
         'updated_success' => 'Site SEO settings updated successfully.',
     ],
+    'poll' => [
+        'name' => 'Polls & Voting System',
+        'author' => 'Interactive Team',
+        'description' => 'Interactive voting and customizable poll options for discussions.',
+        'create_poll' => 'Create Discussion Poll',
+        'question' => 'Poll Question',
+        'options' => 'Poll Choices',
+        'options_placeholder' => 'Enter one option per line',
+        'options_help' => 'Enter each answer choice on a separate line.',
+        'allow_multiple' => 'Allow members to select multiple choices',
+    ],
+    'webhook' => [
+        'name' => 'Outgoing Webhooks',
+        'author' => 'Integration Team',
+        'description' => 'Dispatch automated real-time event payloads to external HTTP endpoints.',
+    ],
+    'badge' => [
+        'name' => 'Badges & Achievements',
+        'author' => 'Gamification Team',
+        'description' => 'Reward active community members with custom badges and awards.',
+    ],
+    'announcement' => [
+        'name' => 'Announcement Banners',
+        'author' => 'Forum Core Team',
+        'description' => 'Broadcast scheduled notices and alert banners across the community.',
+    ],
 ];

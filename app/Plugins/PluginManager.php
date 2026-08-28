@@ -81,17 +81,15 @@ class PluginManager
     public function loadPlugins(): void
     {
         if (empty($this->loadedPlugins)) {
-            $honeypot = new HoneypotAuthPlugin();
-            $social = new SocialMediaPlugin();
-            $twoFactor = new TwoFactorAuthPlugin();
-            $threadSeo = new ThreadSeoPlugin();
-            $siteSeo = new SiteSeoPlugin();
-
-            $this->registerPlugin($honeypot);
-            $this->registerPlugin($social);
-            $this->registerPlugin($twoFactor);
-            $this->registerPlugin($threadSeo);
-            $this->registerPlugin($siteSeo);
+            $this->registerPlugin(new HoneypotAuthPlugin());
+            $this->registerPlugin(new SocialMediaPlugin());
+            $this->registerPlugin(new TwoFactorAuthPlugin());
+            $this->registerPlugin(new ThreadSeoPlugin());
+            $this->registerPlugin(new SiteSeoPlugin());
+            $this->registerPlugin(new \App\Plugins\PollPlugin\PollPlugin());
+            $this->registerPlugin(new \App\Plugins\WebhookPlugin\WebhookPlugin());
+            $this->registerPlugin(new \App\Plugins\BadgePlugin\BadgePlugin());
+            $this->registerPlugin(new \App\Plugins\AnnouncementPlugin\AnnouncementPlugin());
         }
     }
 

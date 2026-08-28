@@ -126,32 +126,26 @@ class ThreadSeoService
     public function renderFormFields(?int $threadId = null): string
     {
         $seo = $threadId !== null ? $this->getSeoForThread($threadId) : null;
-        $title = htmlspecialchars((string)($seo['meta_title'] ?? ''), ENT_QUOTES, 'UTF-8');
-        $desc = htmlspecialchars((string)($seo['meta_description'] ?? ''), ENT_QUOTES, 'UTF-8');
-        $keywords = htmlspecialchars((string)($seo['meta_keywords'] ?? ''), ENT_QUOTES, 'UTF-8');
+        $title = (string)($seo['meta_title'] ?? '');
+        $desc = (string)($seo['meta_description'] ?? '');
+        $keywords = (string)($seo['meta_keywords'] ?? '');
 
-        $seoTitleLabel = htmlspecialchars(__('plugins.thread_seo.meta_title'));
-        $seoDescLabel = htmlspecialchars(__('plugins.thread_seo.meta_description'));
-        $seoKeywordsLabel = htmlspecialchars(__('plugins.thread_seo.meta_keywords'));
-        $sectionTitle = htmlspecialchars(__('plugins.thread_seo.section_title'));
+        $seoTitleLabel = __('plugins.thread_seo.meta_title');
+        $seoDescLabel = __('plugins.thread_seo.meta_description');
+        $seoKeywordsLabel = __('plugins.thread_seo.meta_keywords');
+        $sectionTitle = __('plugins.thread_seo.section_title');
 
-        return "<div class='bg-dark-surface border border-dark-border rounded-xl p-5 my-4 space-y-4 shadow-sm'>
-            <h4 class='text-sm font-bold text-white flex items-center gap-2 m-0 border-b border-dark-border/60 pb-3'>
-                <i class='fa-solid fa-magnifying-glass-chart text-brand-500'></i>
-                <span>{$sectionTitle}</span>
-            </h4>
-            <div>
-                <label class='block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2'>{$seoTitleLabel}</label>
-                <input type='text' name='seo_meta_title' value='{$title}' placeholder='Custom SEO Title' class='w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-brand-500 transition-colors'>
-            </div>
-            <div>
-                <label class='block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2'>{$seoDescLabel}</label>
-                <textarea name='seo_meta_description' rows='2' placeholder='Custom SEO Description' class='w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-brand-500 transition-colors'>{$desc}</textarea>
-            </div>
-            <div>
-                <label class='block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2'>{$seoKeywordsLabel}</label>
-                <input type='text' name='seo_meta_keywords' value='{$keywords}' placeholder='keyword1, keyword2, keyword3' class='w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-2.5 focus:outline-none focus:border-brand-500 transition-colors'>
-            </div>
-        </div>";
+        $titleInput = \App\View\Form\ThemeInputRenderer::text('seo_meta_title', $title, ['placeholder' => 'Custom SEO Title']);
+        $titleGroup = \App\View\Form\ThemeInputRenderer::group($seoTitleLabel, $titleInput);
+
+        $descInput = \App\View\Form\ThemeInputRenderer::textarea('seo_meta_description', $desc, 2, ['placeholder' => 'Custom SEO Description']);
+        $descGroup = \App\View\Form\ThemeInputRenderer::group($seoDescLabel, $descInput);
+
+        $keywordsInput = \App\View\Form\ThemeInputRenderer::text('seo_meta_keywords', $keywords, ['placeholder' => 'keyword1, keyword2, keyword3']);
+        $keywordsGroup = \App\View\Form\ThemeInputRenderer::group($seoKeywordsLabel, $keywordsInput);
+
+        $fieldsHtml = $titleGroup . $descGroup . $keywordsGroup;
+
+        return \App\View\Form\ThemeInputRenderer::card($sectionTitle, 'fa-solid fa-magnifying-glass-chart', $fieldsHtml);
     }
 }
