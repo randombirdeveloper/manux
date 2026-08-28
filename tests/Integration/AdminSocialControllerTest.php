@@ -9,6 +9,7 @@ use App\Database\EntityManager;
 use App\Database\MigrationRunner;
 use App\Http\Controllers\Admin\AdminSocialController;
 use App\Http\Psr7Request;
+use App\Plugins\SocialMediaPlugin\SocialMediaPlugin;
 use App\Settings\SettingsSchemaManager;
 use PHPUnit\Framework\TestCase;
 
@@ -20,6 +21,7 @@ final class AdminSocialControllerTest extends TestCase
 
     public function setUp(): void
     {
+        SettingsSchemaManager::$dbCache = null;
         $this->connection = new Connection(['driver' => 'memory']);
         $em = new EntityManager($this->connection);
         $runner = new MigrationRunner($this->connection);
@@ -27,6 +29,9 @@ final class AdminSocialControllerTest extends TestCase
 
         $this->settingsManager = new SettingsSchemaManager($this->connection);
         $this->controller = new AdminSocialController(null, null, $this->settingsManager);
+
+        $plugin = new SocialMediaPlugin();
+        $plugin->boot(\App\Core\Container::getInstance());
     }
 
     public function testAdminSocialControllerIndexAndAdd(): void
@@ -65,11 +70,20 @@ final class AdminSocialControllerTest extends TestCase
 
         $links = $this->controller->getLinks();
         $this->assertNotEmpty($links);
-        $first = $links[0];
-        $this->assertSame('instagram', $first['platform']);
-        $this->assertSame('Instagram', $first['label']);
-        $this->assertSame('fa-brands fa-instagram', $first['icon']);
-        $this->assertSame('https://instagram.com/forum_official', $first['url']);
+
+        $found = null;
+        foreach ($links as $l) {
+            if ($l['platform'] === 'instagram') {
+                $found = $l;
+                break;
+            }
+        }
+
+        $this->assertNotNull($found);
+        $this->assertSame('instagram', $found['platform']);
+        $this->assertSame('Instagram', $found['label']);
+        $this->assertSame('fa-brands fa-instagram', $found['icon']);
+        $this->assertSame('https://instagram.com/forum_official', $found['url']);
     }
 
     public function testAdminSocialControllerEditAndUpdate(): void

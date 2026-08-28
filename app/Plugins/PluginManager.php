@@ -7,6 +7,8 @@ namespace App\Plugins;
 use App\Core\Container;
 use App\Database\Connection;
 use App\Database\Migration;
+use App\Plugins\HoneypotAuthPlugin\HoneypotAuthPlugin;
+use App\Plugins\SocialMediaPlugin\SocialMediaPlugin;
 
 class PluginManager
 {
@@ -39,7 +41,13 @@ class PluginManager
 
     public function unregisterPlugin(string $name): void
     {
-        unset($this->loadedPlugins[$name]);
+        if (isset($this->loadedPlugins[$name])) {
+            $plugin = $this->loadedPlugins[$name];
+            if (is_object($plugin) && method_exists($plugin, 'detach')) {
+                $plugin->detach();
+            }
+            unset($this->loadedPlugins[$name]);
+        }
     }
 
     public function detachPlugin(string $name): void
@@ -59,7 +67,18 @@ class PluginManager
 
     public function loadPlugins(): void
     {
-        
+        if (empty($this->loadedPlugins)) {
+            $honeypot = new HoneypotAuthPlugin();
+            $social = new SocialMediaPlugin();
+
+            $this->registerPlugin($honeypot);
+            $this->registerPlugin($social);
+        }
+    }
+
+    public function isPluginActive(string $name): bool
+    {
+        return isset($this->loadedPlugins[$name]);
     }
 
     private function runPluginMigrations(PluginInterface $plugin): void

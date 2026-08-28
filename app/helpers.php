@@ -242,6 +242,10 @@ if (!function_exists('config')) {
 if (!function_exists('social_links')) {
     function social_links(): array
     {
+        if (!\App\Plugins\SocialMediaPlugin\SocialMediaPlugin::isAttached()) {
+            return [];
+        }
+
         static $settingsManager = null;
         if ($settingsManager === null) {
             $settingsManager = new \App\Settings\SettingsSchemaManager();
@@ -281,5 +285,12 @@ if (!function_exists('social_links')) {
             }
         }
         return $result;
+    }
+}
+
+if (!function_exists('render_social_links')) {
+    function render_social_links(string $variant = 'footer'): string
+    {
+        return \App\Plugins\SocialMediaPlugin\SocialMediaPlugin::render($variant);
     }
 }

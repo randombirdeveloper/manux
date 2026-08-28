@@ -58,6 +58,7 @@ $siteAuthor = (string)$settingsMgr->getSetting('site_author', '');
         <?= $content ?>
     </main>
     <footer class="card p-6 mt-8 text-center text-sm text-muted">
+        <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('footer_social') ?>
         <p class="mb-0">&copy; <?= date('Y') ?> <?= htmlspecialchars($siteName) ?>. <?= htmlspecialchars(__('components.footer.copyright'), ENT_QUOTES, 'UTF-8') ?></p>
     </footer>
     <script type="module" src="<?= htmlspecialchars(theme_asset('js/core/app.js', 'default')) ?>"></script>

@@ -48,7 +48,10 @@ class FooterComponent extends AbstractComponent
         $urlPrivacy = url('/privacy');
         $urlTerms = url('/terms');
 
+        $socialHtml = \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('footer_social');
+
         return "<footer class='card p-6 mt-8 text-center text-sm text-muted'>
+            {$socialHtml}
             <div class='flex justify--center gap--lg mb-4'>
                 <a href='{$urlAbout}' class='text-muted'>{$about}</a>
                 <a href='{$urlPrivacy}' class='text-muted'>{$privacy}</a>
