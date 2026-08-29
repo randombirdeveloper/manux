@@ -52,7 +52,7 @@ final class WebhookTargetValidator
             return array_values(array_unique(array_filter((array)$resolved, 'is_string')));
         }
 
-        $records = dns_get_record($host, DNS_A | DNS_AAAA);
+        $records = @dns_get_record($host, DNS_A | DNS_AAAA);
         if (!is_array($records)) {
             return [];
         }
