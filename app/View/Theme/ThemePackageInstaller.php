@@ -123,7 +123,8 @@ final class ThemePackageInstaller
                 'theme_slug' => $themeSlug,
                 'message' => __('theme.installed_success', ['theme' => $manifest['name']]),
             ];
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            app(\App\Logging\Logger::class)->warning($e->getMessage(), ['action' => 'theme_install']);
             $this->removeStagingPath($stagingPath, $basePath);
             return $this->invalidPackage();
         } finally {

@@ -29,7 +29,8 @@ class ThreadDataProvider implements DataProviderInterface
             $pdo = $this->connection->getPdo();
             $stmt = $pdo->query("SELECT id, title, slug, views, created_at FROM threads WHERE is_locked = 0 ORDER BY id DESC LIMIT {$limit}");
             return $stmt ? $stmt->fetchAll(PDO::FETCH_OBJ) : [];
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            app(\App\Logging\Logger::class)->warning($e->getMessage(), ['provider' => 'threads']);
             return [];
         }
     }

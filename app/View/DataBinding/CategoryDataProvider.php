@@ -28,7 +28,8 @@ class CategoryDataProvider implements DataProviderInterface
             $pdo = $this->connection->getPdo();
             $stmt = $pdo->query("SELECT id, name, slug, description FROM categories ORDER BY name ASC");
             return $stmt ? $stmt->fetchAll(PDO::FETCH_OBJ) : [];
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            app(\App\Logging\Logger::class)->warning($e->getMessage(), ['provider' => 'categories']);
             return [];
         }
     }
