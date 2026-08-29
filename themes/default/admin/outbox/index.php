@@ -12,7 +12,7 @@ declare(strict_types=1);
             </h1>
         </div>
         <div class="flex items-center gap-3">
-            <form action="<?= route('admin.outbox.purge') ?>" method="POST" class="inline" data-confirm="<?= htmlspecialchars(__('admin.modules.outbox.confirm_purge'), ENT_QUOTES, 'UTF-8') ?>">
+            <form action="<?= route('admin.outbox.purge') ?>" method="POST" class="inline" data-confirm="<?= htmlspecialchars(__('admin.modules.outbox.confirm_purge'), ENT_QUOTES, 'UTF-8') ?>" <?= confirmation_dataset(route('admin.outbox.purge')) ?>>
                 <button type="submit" class="px-4 py-2.5 rounded-full text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all flex items-center gap-2 cursor-pointer border-0">
                     <i class="fa-solid fa-trash-can text-xs"></i>
                     <span><?= htmlspecialchars(__('admin.modules.outbox.purge'), ENT_QUOTES, 'UTF-8') ?></span>

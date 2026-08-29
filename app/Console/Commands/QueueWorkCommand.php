@@ -32,11 +32,11 @@ class QueueWorkCommand implements CommandInterface
         $queueName = $args[0] ?? 'default';
         $maxJobs = isset($args['--once']) ? 1 : 0;
 
-        echo "[ INFO ] " . __('cli.processing_queue_channel', ['channel' => $queueName]) . "\n";
+        echo __('cli.output_line', ['prefix' => __('cli.prefix_info'), 'message' => __('cli.processing_queue_channel', ['channel' => $queueName])]) . PHP_EOL;
         $worker = new Worker($this->queue);
         $processed = $worker->processNextJob($queueName) ? 1 : 0;
 
-        echo "[ OK ] " . __('cli.processed_queue_jobs', ['count' => (string)$processed]) . "\n";
+        echo __('cli.output_line', ['prefix' => __('cli.prefix_ok'), 'message' => __('cli.processed_queue_jobs', ['count' => (string)$processed])]) . PHP_EOL;
         return 0;
     }
 }

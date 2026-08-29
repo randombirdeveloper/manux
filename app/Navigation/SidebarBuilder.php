@@ -86,7 +86,43 @@ class SidebarBuilder
         $html = "<nav class='flex-1 px-3 py-4 overflow-y-auto space-y-1.5'>";
         $sections = $this->config->getSections();
 
+        static $routeRegistry = null;
+        if ($routeRegistry === null) {
+            $routeRegistry = require dirname(__DIR__, 2) . '/routes/route_registry.php';
+        }
+
         foreach ($sections as $sectionKey => $section) {
+            $visibleItems = [];
+            foreach ($section['items'] as $item) {
+                $routeKey = (string)($item['route'] ?? '');
+                $plugin = $item['plugin'] ?? ($routeRegistry[$routeKey]['plugin'] ?? null);
+                if (is_string($plugin) && $plugin !== '' && !\App\Plugins\PluginManager::isPluginAttached($plugin)) {
+                    continue;
+                }
+
+                if (!empty($item['children']) && is_array($item['children'])) {
+                    $filteredChildren = [];
+                    foreach ($item['children'] as $child) {
+                        $childRouteKey = (string)($child['route'] ?? '');
+                        $childPlugin = $child['plugin'] ?? ($routeRegistry[$childRouteKey]['plugin'] ?? null);
+                        if (is_string($childPlugin) && $childPlugin !== '' && !\App\Plugins\PluginManager::isPluginAttached($childPlugin)) {
+                            continue;
+                        }
+                        $filteredChildren[] = $child;
+                    }
+                    $item['children'] = $filteredChildren;
+                    if (empty($filteredChildren) && empty($item['route'])) {
+                        continue;
+                    }
+                }
+
+                $visibleItems[] = $item;
+            }
+
+            if (empty($visibleItems)) {
+                continue;
+            }
+
             $sectionTitle = function_exists('__') ? __($section['title']) : ucfirst($sectionKey);
             $mtClass = $sectionKey !== array_key_first($sections) ? 'mt-5' : '';
 
@@ -94,7 +130,7 @@ class SidebarBuilder
             $html .= htmlspecialchars($sectionTitle);
             $html .= "</div>";
 
-            foreach ($section['items'] as $item) {
+            foreach ($visibleItems as $item) {
                 $hasChildren = !empty($item['children']) && is_array($item['children']);
                 $activeClean = str_replace(['admin.', 'admin_'], '', $this->activeRoute);
                 $itemKeyClean = str_replace(['admin.', 'admin_'], '', $item['key']);

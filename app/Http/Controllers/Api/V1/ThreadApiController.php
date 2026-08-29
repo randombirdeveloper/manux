@@ -26,8 +26,8 @@ class ThreadApiController extends ApiController
     public function __construct(?EntityStoreInterface $em = null, ?CommandBus $commandBus = null, ?Translator $translator = null, ?PrincipalAuthorizationInterface $authorization = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->commandBus = $commandBus ?? new CommandBus(null, $this->em);
-        $this->translator = $translator ?? new Translator();
+        $this->commandBus = $commandBus ?? app(CommandBus::class);
+        $this->translator = $translator ?? app(Translator::class);
         $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
         $this->commandBus->register(CreateThreadCommand::class, new CreateThreadHandler($this->em));
     }

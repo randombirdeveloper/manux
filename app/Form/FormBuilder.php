@@ -49,7 +49,7 @@ class FormBuilder
         $this->fields[] = array_merge([
             'type' => $type,
             'name' => $name,
-            'label' => array_key_exists('label', $options) ? (string)$options['label'] : ucfirst(str_replace('_', ' ', $name)),
+            'label' => array_key_exists('label', $options) ? (string)$options['label'] : '',
             'value' => $options['value'] ?? '',
             'placeholder' => $options['placeholder'] ?? '',
             'options' => $options['options'] ?? [],

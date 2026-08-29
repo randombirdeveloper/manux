@@ -19,7 +19,7 @@ class BadgeApiController extends ApiController
     public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->translator = $translator ?? new Translator();
+        $this->translator = $translator ?? app(Translator::class);
     }
 
     public function getTranslator(): Translator

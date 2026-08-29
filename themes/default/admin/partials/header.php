@@ -7,7 +7,7 @@ declare(strict_types=1);
 <header class="h-16 bg-dark-surface border-b border-dark-border px-4 md:px-6 flex items-center justify-between sticky top-0 z-40 gap-4">
     <div class="flex items-center gap-3 flex-1 min-w-0 h-10">
         
-        <button type="button" id="sidebar-toggle-header" title="Toggle Sidebar Navigation" class="w-10 h-10 rounded-xl aspect-square text-dark-muted hover:text-white border border-dark-border bg-dark-bg hover:bg-dark-hover transition-all flex items-center justify-center flex-shrink-0 p-0">
+        <button type="button" id="sidebar-toggle-header" title="<?= htmlspecialchars(__('admin.header.toggle_sidebar'), ENT_QUOTES, 'UTF-8') ?>" class="w-10 h-10 rounded-xl aspect-square text-dark-muted hover:text-white border border-dark-border bg-dark-bg hover:bg-dark-hover transition-all flex items-center justify-center flex-shrink-0 p-0">
             <i class="fa-solid fa-bars text-base"></i>
         </button>
 
@@ -17,7 +17,10 @@ declare(strict_types=1);
                 <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none z-10">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </span>
-                <input type="text" name="q" id="global-search-input" placeholder="<?= htmlspecialchars(__('admin.header.search_placeholder'), ENT_QUOTES, 'UTF-8') ?>" autocomplete="off" class="w-full h-10 bg-dark-bg border border-dark-border rounded-xl pl-10 pr-4 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all box-border flex items-center">
+                <input type="text" name="q" id="global-search-input" placeholder="<?= htmlspecialchars(__('admin.header.search_placeholder'), ENT_QUOTES, 'UTF-8') ?>" autocomplete="off" class="w-full h-10 bg-dark-bg border border-dark-border rounded-xl pl-10 pr-16 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all box-border flex items-center">
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-dark-surface border border-dark-border text-[10px] font-mono text-dark-muted pointer-events-none select-none">
+                    <?= htmlspecialchars('Ctrl+K', ENT_QUOTES, 'UTF-8') ?>
+                </span>
             </div>
 
             
@@ -30,42 +33,28 @@ declare(strict_types=1);
     <div class="flex items-center gap-2.5 md:gap-3 flex-shrink-0 h-10">
         
         <div class="relative" id="header-language-container">
-            <button type="button" id="header-language-toggle" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0 cursor-pointer" title="Language / Dil">
-                <img src="https://flagcdn.com/w40/<?= strtolower($_SESSION['locale'] ?? 'tr') === 'en' ? 'us' : (strtolower($_SESSION['locale'] ?? 'tr') === 'de' ? 'de' : 'tr') ?>.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="Flag" />
+            <button type="button" id="header-language-toggle" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0 cursor-pointer" title="<?= htmlspecialchars(__('admin.header.language_select'), ENT_QUOTES, 'UTF-8') ?>">
+                <img src="https://flagcdn.com/w40/<?= strtolower($_SESSION['locale'] ?? 'tr') === 'en' ? 'us' : (strtolower($_SESSION['locale'] ?? 'tr') === 'de' ? 'de' : 'tr') ?>.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="<?= htmlspecialchars(__('admin.header.flag_alt'), ENT_QUOTES, 'UTF-8') ?>" />
             </button>
             <div id="header-language-dropdown" class="hidden absolute right-0 top-12 w-44 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl p-1.5 space-y-1 backdrop-blur-md transition-all">
                 <a href="?lang=tr" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-white hover:bg-dark-hover transition-colors no-underline">
-                    <img src="https://flagcdn.com/w40/tr.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="TR" />
-                    <span>Türkçe (TR)</span>
+                    <img src="https://flagcdn.com/w40/tr.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="<?= htmlspecialchars(__('admin.header.turkish_flag_alt'), ENT_QUOTES, 'UTF-8') ?>" />
+                    <span><?= htmlspecialchars(__('admin.header.language_tr'), ENT_QUOTES, 'UTF-8') ?></span>
                 </a>
                 <a href="?lang=en" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-white hover:bg-dark-hover transition-colors no-underline">
-                    <img src="https://flagcdn.com/w40/us.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="US" />
-                    <span>English (US)</span>
+                    <img src="https://flagcdn.com/w40/us.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="<?= htmlspecialchars(__('admin.header.english_flag_alt'), ENT_QUOTES, 'UTF-8') ?>" />
+                    <span><?= htmlspecialchars(__('admin.header.language_en'), ENT_QUOTES, 'UTF-8') ?></span>
                 </a>
                 <a href="?lang=de" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-white hover:bg-dark-hover transition-colors no-underline">
-                    <img src="https://flagcdn.com/w40/de.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="DE" />
-                    <span>Deutsch (DE)</span>
+                    <img src="https://flagcdn.com/w40/de.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="<?= htmlspecialchars(__('admin.header.german_flag_alt'), ENT_QUOTES, 'UTF-8') ?>" />
+                    <span><?= htmlspecialchars(__('admin.header.language_de'), ENT_QUOTES, 'UTF-8') ?></span>
                 </a>
             </div>
         </div>
 
         <?php
-        $headerNotifications = [];
-        $headerConversations = [];
-        try {
-            $headerEm = function_exists('app') && app()->getContainer()->has(\App\Database\EntityManager::class)
-                ? app(\App\Database\EntityManager::class)
-                : new \App\Database\EntityManager();
-
-            $headerNotifications = $headerEm->findBy(\App\Domain\Entities\NotificationEntity::class, ['user_id' => 1]);
-            $headerConversations = $headerEm->findAll(\App\Domain\Entities\Conversation::class);
-        } catch (\Throwable) {
-            $headerNotifications = [];
-            $headerConversations = [];
-        }
-
-        $headerUnreadNotifCount = count(array_filter($headerNotifications, fn($n) => is_object($n) && property_exists($n, 'read_at') && $n->read_at === null));
-        $headerUnreadMsgCount = count($headerConversations);
+        $headerUnreadNotifCount = (int)($headerUnreadNotifCount ?? 0);
+        $headerUnreadMsgCount = (int)($headerUnreadMsgCount ?? 0);
         ?>
 
         
@@ -126,8 +115,8 @@ declare(strict_types=1);
 
         
         <?php
-        $currentUsername = htmlspecialchars($_SESSION['user']['username'] ?? $_SESSION['admin_username'] ?? 'Admin User');
-        $currentEmail = htmlspecialchars($_SESSION['user']['email'] ?? 'admin@enterprise.local');
+        $currentUsername = htmlspecialchars($_SESSION['user']['username'] ?? $_SESSION['admin_username'] ?? __('admin.header.default_user_name'));
+        $currentEmail = htmlspecialchars($_SESSION['user']['email'] ?? '');
         $userInitials = mb_strtoupper(mb_substr($currentUsername, 0, 2, 'UTF-8'), 'UTF-8');
         ?>
         <div class="relative pl-2 border-l border-dark-border h-10 flex items-center" id="header-user-container">

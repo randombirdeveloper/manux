@@ -4,18 +4,13 @@ declare(strict_types=1);
 
 namespace App\View\Theme;
 
-class ThemeHookEngine
-{
-    private static ?ThemeHookEngine $instance = null;
-    private array $hooks = [];
+use App\Core\SingletonTrait;
 
-    public static function getInstance(): self
-    {
-        if (self::$instance === null) {
-            self::$instance = new self();
-        }
-        return self::$instance;
-    }
+final class ThemeHookEngine
+{
+    use SingletonTrait;
+
+    private array $hooks = [];
 
     public function addHook(string $hookName, callable $callback, int $priority = 10): void
     {

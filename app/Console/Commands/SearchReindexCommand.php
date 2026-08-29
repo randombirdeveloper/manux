@@ -41,8 +41,8 @@ class SearchReindexCommand implements CommandInterface
                 $id = $thread->id ?? 0;
                 $title = (string)$thread->title;
                 $content = !empty($thread->content) ? (string)$thread->content : $title;
-                $userId = (int)($thread->user_id ?? 0);
-                $categoryId = (int)($thread->category_id ?? 0);
+                $userId = $thread->user_id;
+                $categoryId = $thread->category_id;
 
                 $this->search->index('threads', [
                     'id' => $id,
@@ -55,7 +55,7 @@ class SearchReindexCommand implements CommandInterface
             }
         });
 
-        echo "[ OK ] " . __('cli.reindexed_threads_success', ['count' => (string)$count]) . "\n";
+        echo __('cli.output_line', ['prefix' => __('cli.prefix_ok'), 'message' => __('cli.reindexed_threads_success', ['count' => (string)$count])]) . PHP_EOL;
         return 0;
     }
 }

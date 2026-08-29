@@ -6,6 +6,7 @@ namespace App\Plugins\PollPlugin;
 
 use App\Core\Container;
 use App\Http\Controllers\Admin\AdminPollController;
+use App\Http\Controllers\Api\V1\PollApiController;
 use App\Http\Router;
 use App\Plugins\PluginInterface;
 use App\View\Form\ThemeInputRenderer;
@@ -44,6 +45,9 @@ class PollPlugin implements PluginInterface
     {
         $container->singleton(AdminPollController::class, function () {
             return new AdminPollController();
+        });
+        $container->singleton(PollApiController::class, function () {
+            return new PollApiController();
         });
     }
 
@@ -91,6 +95,8 @@ class PollPlugin implements PluginInterface
         $router->get('/admin/polls/edit/{id}', [AdminPollController::class, 'edit']);
         $router->post('/admin/polls/update/{id}', [AdminPollController::class, 'update']);
         $router->post('/admin/polls/delete/{id}', [AdminPollController::class, 'destroy']);
+        $router->post('/api/v1/polls/{id}/vote', [PollApiController::class, 'vote']);
+        $router->get('/api/v1/polls/{id}/results', [PollApiController::class, 'results']);
     }
 
     public function detach(): void

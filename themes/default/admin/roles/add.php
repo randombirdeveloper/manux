@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Form\FormBuilder;
 ?>
-<link rel="stylesheet" href="/assets/css/admin-roles.css">
 
 <div class="space-y-6 max-w-3xl">
     <?php if (!empty($success)): ?>

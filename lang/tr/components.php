@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'alert_default_message' => 'Uyarı mesajı',
     'hero' => [
         'name' => 'Ana Karşılama Afişi',
         'title' => (defined('APP_NAME') ? APP_NAME : 'Manux') . ' Platformuna Hoş Geldiniz',

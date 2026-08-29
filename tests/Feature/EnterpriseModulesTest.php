@@ -19,6 +19,8 @@ use App\Storage\S3CompatibleDriver;
 use App\Tenancy\TenantResolver;
 use App\Application\Data\HttpResponse;
 use Tests\Fixtures\HttpClientFake;
+use App\Application\Contracts\GraphQLExecutorInterface;
+use Psr\Http\Message\ServerRequestInterface;
 
 class EnterpriseModulesTest extends TestCase
 {
@@ -81,7 +83,13 @@ class EnterpriseModulesTest extends TestCase
 
     public function testGraphQLControllerQueryResolution(): void
     {
-        $controller = new GraphQLController();
+        $executor = new class implements GraphQLExecutorInterface {
+            public function execute(string $query, array $variables, ServerRequestInterface $request): array
+            {
+                return ['threads' => [['id' => 1, 'title' => 'Thread']]];
+            }
+        };
+        $controller = new GraphQLController($executor, true);
         $request = new Psr7Request('POST', '/graphql', [], json_encode([
             'query' => '{ threads { id title } }'
         ]));

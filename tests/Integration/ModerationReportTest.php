@@ -12,6 +12,7 @@ use App\Database\MigrationRunner;
 use App\Moderation\ModerationEngine;
 use App\Moderation\ProfanityFilter;
 use App\Moderation\ReportManager;
+use App\Infrastructure\Persistence\EntityReportRepository;
 
 class ModerationReportTest extends TestCase
 {
@@ -36,7 +37,7 @@ class ModerationReportTest extends TestCase
     public function testReportManager(): void
     {
         $this->setUp();
-        $manager = new ReportManager($this->em);
+        $manager = new ReportManager(new EntityReportRepository($this->em));
         $report = $manager->submitReport(1, 'post', 10, 'Inappropriate content');
         self::assertSame('pending', $report->status);
 

@@ -21,7 +21,7 @@ class ConversationApiController extends ApiController
     public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null, ?PrincipalAuthorizationInterface $authorization = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->translator = $translator ?? new Translator();
+        $this->translator = $translator ?? app(Translator::class);
         $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
     }
 
@@ -57,7 +57,7 @@ class ConversationApiController extends ApiController
         $messageText = trim($body['message'] ?? '');
 
         if ($title === '' || $messageText === '') {
-            return $this->jsonError($this->translator->trans('validation.required', ['field' => 'title/message']), 422);
+            return $this->jsonError($this->translator->trans('validation.required', ['field' => __('validation.fields.title_message')]), 422);
         }
 
         $conversation = new Conversation();
@@ -109,7 +109,7 @@ class ConversationApiController extends ApiController
         $messageText = trim($body['message'] ?? '');
 
         if ($messageText === '') {
-            return $this->jsonError($this->translator->trans('validation.required', ['field' => 'message']), 422);
+            return $this->jsonError($this->translator->trans('validation.required', ['field' => __('validation.fields.message')]), 422);
         }
 
         $msg = new ConversationMessage();

@@ -8,7 +8,6 @@ use App\Application\Contracts\HttpClientInterface;
 use App\Core\Config;
 use App\Exceptions\AppException;
 use App\Exceptions\OAuthAuthenticationException;
-use App\Infrastructure\Http\CurlHttpClient;
 
 class OAuthProvider
 {
@@ -28,7 +27,7 @@ class OAuthProvider
         $this->authorizeUrl = $config['authorize_url'] ?? 'https://github.com/login/oauth/authorize';
         $this->tokenUrl = $config['token_url'] ?? 'https://github.com/login/oauth/access_token';
         $this->userInfoUrl = $config['user_info_url'] ?? 'https://api.github.com/user';
-        $this->httpClient = $httpClient ?? new CurlHttpClient();
+        $this->httpClient = $httpClient ?? app(HttpClientInterface::class);
     }
 
     public function getAuthorizationUrl(string $state, ?string $codeChallenge = null): string
@@ -114,6 +113,7 @@ class OAuthProvider
             'id' => (string)($userData['id'] ?? $userData['sub'] ?? ''),
             'email' => (string)($userData['email'] ?? ''),
             'username' => (string)($userData['login'] ?? $userData['username'] ?? $userData['name'] ?? ''),
+            'email_verified' => (bool)($userData['email_verified'] ?? $userData['verified'] ?? false),
         ];
     }
 }

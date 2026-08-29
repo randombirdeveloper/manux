@@ -362,6 +362,90 @@ paths:
           $ref: "#/components/responses/Problem"
         '401':
           $ref: "#/components/responses/Problem"
+  /api/v1/dm/conversations:
+    get:
+      operationId: api.v1.get.dm.conversations
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/dm/messages/{id}:
+    get:
+      operationId: api.v1.get.dm.messages.id
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/dm/read/{id}:
+    post:
+      operationId: api.v1.post.dm.read.id
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/dm/send:
+    post:
+      operationId: api.v1.post.dm.send
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/emojis:
+    get:
+      operationId: api.v1.get.emojis
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/markdown/preview:
+    post:
+      operationId: api.v1.post.markdown.preview
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
   /api/v1/notifications:
     get:
       operationId: api.v1.get.notifications
@@ -381,6 +465,20 @@ paths:
   /api/v1/polls/{id}:
     get:
       operationId: api.v1.get.polls.id
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/polls/{id}/results:
+    get:
+      operationId: api.v1.get.polls.id.results
       security:
         []
       responses:
@@ -467,6 +565,94 @@ paths:
         '422':
           $ref: "#/components/responses/Problem"
         '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/push/key:
+    get:
+      operationId: api.v1.get.push.key
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/push/subscribe:
+    post:
+      operationId: api.v1.post.push.subscribe
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/push/unsubscribe:
+    post:
+      operationId: api.v1.post.push.unsubscribe
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/realtime/events/{channel}:
+    get:
+      operationId: api.v1.get.realtime.events
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/realtime/stream/{channel}:
+    get:
+      operationId: api.v1.get.realtime.stream
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/realtime/typing:
+    post:
+      operationId: api.v1.post.realtime.typing
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
           $ref: "#/components/responses/Problem"
   /api/v1/reports:
     post:
@@ -901,6 +1087,20 @@ paths:
           $ref: "#/components/responses/Problem"
         '401':
           $ref: "#/components/responses/Problem"
+  /api/v1/topics/similar:
+    get:
+      operationId: api.v1.get.topics.similar
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
   /api/v1/upload:
     post:
       operationId: api.v1.post.upload
@@ -916,6 +1116,34 @@ paths:
         '422':
           $ref: "#/components/responses/Problem"
         '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/uploads:
+    post:
+      operationId: api.v1.post.uploads
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/users/mention-search:
+    get:
+      operationId: api.v1.get.users.mention_search
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
           $ref: "#/components/responses/Problem"
   /api/v1/users/{userId}/badges:
     get:

@@ -18,7 +18,7 @@ class TagApiController extends ApiController
     public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->translator = $translator ?? new Translator();
+        $this->translator = $translator ?? app(Translator::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -42,7 +42,7 @@ class TagApiController extends ApiController
         $icon = $body['icon'] ?? 'tag';
 
         if (!$name) {
-            return $this->jsonError($this->translator->trans('validation.required', ['field' => 'name']), 422);
+            return $this->jsonError($this->translator->trans('validation.required', ['field' => __('validation.fields.name')]), 422);
         }
 
         $tag = new Tag();

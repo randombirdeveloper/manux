@@ -23,14 +23,14 @@ declare(strict_types=1);
         <div class="flex items-center justify-between p-3 bg-dark-bg/60 rounded-lg">
             <div>
                 <p class="text-xs font-semibold text-white m-0"><?= htmlspecialchars(__('admin.dashboard.transfer_stripe'), ENT_QUOTES, 'UTF-8') ?></p>
-                <p class="text-[10px] text-dark-muted m-0">SQLite / In-Memory</p>
+                <p class="text-[10px] text-dark-muted m-0"><?= htmlspecialchars(__('admin.dashboard.database_adapter'), ENT_QUOTES, 'UTF-8') ?></p>
             </div>
             <span class="text-xs font-bold text-emerald-400"><?= htmlspecialchars(__('admin.common.active'), ENT_QUOTES, 'UTF-8') ?></span>
         </div>
         <div class="flex items-center justify-between p-3 bg-dark-bg/60 rounded-lg">
             <div>
                 <p class="text-xs font-semibold text-white m-0"><?= htmlspecialchars(__('admin.dashboard.transfer_paypal'), ENT_QUOTES, 'UTF-8') ?></p>
-                <p class="text-[10px] text-dark-muted m-0">Sync / File Queue</p>
+                <p class="text-[10px] text-dark-muted m-0"><?= htmlspecialchars(__('admin.dashboard.queue_adapter'), ENT_QUOTES, 'UTF-8') ?></p>
             </div>
             <span class="text-xs font-bold text-emerald-400"><?= htmlspecialchars(__('admin.common.active'), ENT_QUOTES, 'UTF-8') ?></span>
         </div>

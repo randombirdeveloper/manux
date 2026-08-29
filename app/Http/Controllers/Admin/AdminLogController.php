@@ -18,8 +18,8 @@ class AdminLogController extends ApiController
 
     public function __construct(?TemplateEngine $view = null, ?Translator $translator = null, ?string $logPath = null)
     {
-        $this->view = $view ?? new TemplateEngine();
-        $this->translator = $translator ?? new Translator();
+        $this->view = $view ?? app(TemplateEngine::class);
+        $this->translator = $translator ?? app(Translator::class);
         $this->logPath = $logPath ?? (dirname(__DIR__, 3) . '/storage/logs/app.log');
     }
 

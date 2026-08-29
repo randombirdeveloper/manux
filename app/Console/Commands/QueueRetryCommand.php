@@ -7,12 +7,13 @@ namespace App\Console\Commands;
 use App\Console\CommandInterface;
 use App\Database\Connection;
 use App\Queue\Job;
+use App\Queue\JobSerializerInterface;
 
 class QueueRetryCommand implements CommandInterface
 {
     private Connection $connection;
 
-    public function __construct(Connection $connection)
+    public function __construct(Connection $connection, private JobSerializerInterface $serializer)
     {
         $this->connection = $connection;
     }
@@ -46,13 +47,13 @@ class QueueRetryCommand implements CommandInterface
 
         $jobs = ($stmt !== false) ? (array)$stmt->fetchAll() : [];
         if (empty($jobs)) {
-            echo "[ INFO ] " . __('cli.no_failed_jobs') . "\n";
+            echo __('cli.output_line', ['prefix' => __('cli.prefix_info'), 'message' => __('cli.no_failed_jobs')]) . PHP_EOL;
             return 0;
         }
 
         $count = 0;
         foreach ($jobs as $row) {
-            $jobObj = @unserialize($row['payload'], ['allowed_classes' => true]);
+            $jobObj = $this->serializer->decode((string)$row['payload']);
             if ($jobObj instanceof Job) {
                 $jobObj->attempts = 0;
                 $jobObj->handle();
@@ -65,8 +66,7 @@ class QueueRetryCommand implements CommandInterface
             }
         }
 
-        echo "[ OK ] " . __('cli.retried_jobs_success', ['count' => (string)$count]) . "\n";
+        echo __('cli.output_line', ['prefix' => __('cli.prefix_ok'), 'message' => __('cli.retried_jobs_success', ['count' => (string)$count])]) . PHP_EOL;
         return 0;
     }
 }
-

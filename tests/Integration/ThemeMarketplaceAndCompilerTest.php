@@ -13,6 +13,9 @@ use App\View\Theme\ThemeCompiler;
 use App\View\Theme\ThemeLicensingEngine;
 use App\View\Theme\ThemeMarketplaceClient;
 use App\View\ThemeCustomizer;
+use App\Application\Data\HttpResponse;
+use Tests\Fixtures\HttpClientFake;
+use Tests\Fixtures\LicenseVerifierFake;
 
 class ThemeMarketplaceAndCompilerTest extends TestCase
 {
@@ -27,20 +30,35 @@ class ThemeMarketplaceAndCompilerTest extends TestCase
 
     public function testThemeMarketplaceClientGetFeatured(): void
     {
-        $client = new ThemeMarketplaceClient();
+        $httpClient = new HttpClientFake(new HttpResponse(200, (string)json_encode([
+            'themes' => [['slug' => 'nordic', 'name' => 'Nordic', 'version' => '1.0.0']],
+        ])));
+        $client = new ThemeMarketplaceClient('https://marketplace.example.test', $httpClient, true);
         $themes = $client->getFeaturedThemes();
 
         $this->assertTrue(!empty($themes));
         $this->assertTrue(isset($themes[0]['slug']));
     }
 
-    public function testThemeLicensingEngineVerification(): void
+    public function testThemeMarketplaceAndLicensingAreExplicitlyDisabledWithoutProviders(): void
     {
+        $httpClient = new HttpClientFake(new HttpResponse(500, ''));
+        $client = new ThemeMarketplaceClient('', $httpClient, false);
         $engine = new ThemeLicensingEngine();
 
-        $invalid = $engine->verifyLicense('cyberpunk', 'short_key');
+        self::assertFalse($client->isEnabled());
+        self::assertFalse($engine->isEnabled());
+        self::assertFalse($engine->verifyLicense('theme', 'license'));
+    }
+
+    public function testThemeLicensingEngineVerification(): void
+    {
+        $disabledEngine = new ThemeLicensingEngine(null, new LicenseVerifierFake(false));
+
+        $invalid = $disabledEngine->verifyLicense('cyberpunk', 'short_key');
         $this->assertTrue($invalid === false);
 
+        $engine = new ThemeLicensingEngine(null, new LicenseVerifierFake(true));
         $valid = $engine->verifyLicense('cyberpunk', 'VALID-LICENSE-KEY-123456789');
         $this->assertTrue($valid === true);
         $this->assertTrue($engine->isLicensed('cyberpunk') === true);
@@ -61,8 +79,11 @@ class ThemeMarketplaceAndCompilerTest extends TestCase
 
     public function testThemeMarketplaceApiControllerEndpoints(): void
     {
-        $client = new ThemeMarketplaceClient();
-        $engine = new ThemeLicensingEngine();
+        $httpClient = new HttpClientFake(new HttpResponse(200, (string)json_encode([
+            'themes' => [['slug' => 'nordic', 'name' => 'Nordic', 'version' => '1.0.0']],
+        ])));
+        $client = new ThemeMarketplaceClient('https://marketplace.example.test', $httpClient, true);
+        $engine = new ThemeLicensingEngine(null, new LicenseVerifierFake(true));
         $customizer = new ThemeCustomizer($this->connection);
         $compiler = new ThemeCompiler($customizer);
 

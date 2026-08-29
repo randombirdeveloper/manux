@@ -14,6 +14,12 @@ use PHPUnit\Framework\TestCase;
 use App\Infrastructure\Persistence\Metadata\EntityMetadataRegistry;
 use App\Infrastructure\Persistence\SchemaDriftInspector;
 use Database\Seeders\DatabaseSeeder;
+use App\Domain\Entities\FailedJob;
+use App\Domain\Entities\Report;
+use App\Infrastructure\Persistence\EntityFailedJobRepository;
+use App\Infrastructure\Persistence\EntityReportRepository;
+use App\View\PageBuilder\LayoutManager;
+use App\View\ThemeCustomizer;
 
 final class MariaDbRepositoryContractTest extends TestCase
 {
@@ -121,6 +127,42 @@ final class MariaDbRepositoryContractTest extends TestCase
         $rolledBack = $runner->rollback();
         self::assertSame(array_reverse($first), $rolledBack);
         self::assertSame($first, $runner->runUp());
+    }
+
+    public function testBoundedContextRepositoryContracts(): void
+    {
+        $connection = $this->connection();
+        $this->purge($connection->getPdo());
+        (new MigrationRunner($connection))->runUp();
+        $store = new EntityManager($connection);
+
+        $layouts = new LayoutManager($connection);
+        $layoutId = $layouts->saveLayout('Contract Layout', 'contract-layout', ['sections' => []]);
+        self::assertGreaterThan(0, $layoutId);
+        self::assertSame([], $layouts->getLayoutBySlug('contract-layout')['layout_data']['sections']);
+
+        $themes = new ThemeCustomizer($connection);
+        self::assertTrue($themes->saveCustomization('default', 'colors', 'primary', '#123456'));
+        self::assertSame('#123456', $themes->getCustomizations('default')['colors']['primary']);
+
+        $reports = new EntityReportRepository($store);
+        $report = new Report();
+        $report->reporter_id = 1;
+        $report->target_type = 'thread';
+        $report->target_id = 1;
+        $report->reason = 'contract';
+        $report->status = 'pending';
+        $reports->save($report);
+        self::assertSame($report->id, $reports->findById((int)$report->id)?->id);
+
+        $failedJobs = new EntityFailedJobRepository($store);
+        $failedJob = new FailedJob();
+        $failedJob->queue = 'contract';
+        $failedJob->payload = 'payload';
+        $failedJob->exception = 'exception';
+        $failedJobs->save($failedJob);
+        self::assertSame(1, $failedJobs->count());
+        self::assertSame(1, $failedJobs->purge());
     }
 
     private function connection(): Connection

@@ -13,7 +13,7 @@ use App\View\ShortcodeEngine;
 use App\View\TemplateEngine;
 use App\View\ThemeManager;
 use App\View\WidgetRegion;
-require_once __DIR__ . '/../../plugins/sample_announcement/AnnouncementPlugin.php';
+require_once __DIR__ . '/../../plugins/SampleAnnouncement/AnnouncementPlugin.php';
 use Plugins\SampleAnnouncement\AnnouncementPlugin;
 
 class ThemePluginWidgetTest extends TestCase

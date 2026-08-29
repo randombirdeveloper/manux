@@ -20,9 +20,9 @@ class AdminSocialController
 
     public function __construct(?TemplateEngine $view = null, ?Translator $translator = null, ?SettingsSchemaManager $settingsManager = null)
     {
-        $this->view = $view ?? new TemplateEngine();
-        $this->translator = $translator ?? new Translator();
-        $this->settingsManager = $settingsManager ?? new SettingsSchemaManager();
+        $this->view = $view ?? app(TemplateEngine::class);
+        $this->translator = $translator ?? app(Translator::class);
+        $this->settingsManager = $settingsManager ?? app(SettingsSchemaManager::class);
     }
 
     public function getLinks(): array
@@ -176,7 +176,7 @@ class AdminSocialController
 
                 return "<div class='flex items-center justify-end gap-2'>
                     <a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all no-underline'>{$editLabel}</a>
-                    <form action='{$delUrl}' method='POST' class='inline' data-confirm='{$confirmDel}'>
+                    <form action='{$delUrl}' method='POST' class='inline' data-confirm='{$confirmDel}' " . confirmation_dataset($delUrl, 'DELETE') . ">
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all cursor-pointer border-0'>{$deleteLabel}</button>
                     </form>
                 </div>";

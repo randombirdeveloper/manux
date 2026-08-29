@@ -1,0 +1,21 @@
+{
+  "name": "forumm",
+  "version": "1.0.0",
+  "description": "Enterprise-grade, highly customizable PHP Forum Framework built with **DDD (Domain-Driven Design)**, **Hexagonal Architecture (Ports & Adapters)**, **CQRS (Command Query Responsibility Segregation)**, **Outbox Pattern**, **Multi-tenancy**, and **Multilingual (i18n)** support.",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "build:css": "cross-env BROWSERSLIST_IGNORE_OLD_DATA=true tailwindcss -c tailwind.config.js -i resources/assets/css/tailwind-input.css -o resources/assets/css/tailwind.css --minify",
+    "build": "npm run build:css && php bin/build-assets.php"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "cross-env": "^10.1.0",
+    "tailwindcss": "^3.4.17"
+  }
+}

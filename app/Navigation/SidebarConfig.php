@@ -61,6 +61,7 @@ class SidebarConfig
                 'route' => 'admin.polls',
                 'label' => 'admin.modules.polls.title',
                 'icon' => 'fa-square-poll-vertical',
+                'plugin' => 'poll',
             ],
         ]);
 
@@ -82,6 +83,24 @@ class SidebarConfig
                 'route' => 'admin.tokens',
                 'label' => 'admin.modules.tokens.title',
                 'icon' => 'fa-key',
+            ],
+            [
+                'key' => 'badges',
+                'route' => 'admin.badges',
+                'label' => 'admin.modules.badges.title',
+                'icon' => 'fa-award',
+            ],
+            [
+                'key' => 'tags',
+                'route' => 'admin.tags',
+                'label' => 'admin.modules.tags.title',
+                'icon' => 'fa-tags',
+            ],
+            [
+                'key' => 'moderation',
+                'route' => 'admin.moderation',
+                'label' => 'admin.modules.moderation.title',
+                'icon' => 'fa-gavel',
             ],
         ]);
 
@@ -118,12 +137,14 @@ class SidebarConfig
                 'route' => 'admin.social',
                 'label' => 'admin.nav.social',
                 'icon' => 'fa-share-nodes',
+                'plugin' => 'social-media',
             ],
             [
                 'key' => 'webhooks',
                 'route' => 'admin.webhooks',
                 'label' => 'admin.modules.webhooks.title',
                 'icon' => 'fa-satellite-dish',
+                'plugin' => 'webhook',
             ],
             [
                 'key' => 'notification_templates',
@@ -142,12 +163,100 @@ class SidebarConfig
                 'route' => 'admin.honeypot',
                 'label' => 'admin.modules.honeypot.title',
                 'icon' => 'fa-shield-virus',
+                'plugin' => 'honeypot',
+            ],
+            [
+                'key' => 'bot_notifications',
+                'route' => 'admin.bot_notifications',
+                'label' => 'plugins.bot_notifier.title',
+                'icon' => 'fa-robot',
+                'plugin' => 'bot_notifier',
             ],
             [
                 'key' => 'private_messages',
                 'route' => 'admin.private_messages',
                 'label' => 'admin.nav.private_messages',
                 'icon' => 'fa-paper-plane',
+            ],
+            [
+                'key' => 'system',
+                'route' => 'admin.system',
+                'label' => 'admin.modules.system.title',
+                'icon' => 'fa-server',
+            ],
+            [
+                'key' => 'audit',
+                'route' => 'admin.audit',
+                'label' => 'admin.modules.audit.title',
+                'icon' => 'fa-clipboard-check',
+            ],
+            [
+                'key' => 'backups',
+                'route' => 'admin.backups',
+                'label' => 'admin.modules.backups.title',
+                'icon' => 'fa-database',
+            ],
+            [
+                'key' => 'queue',
+                'route' => 'admin.queue',
+                'label' => 'admin.modules.queue.title',
+                'icon' => 'fa-layer-group',
+            ],
+            [
+                'key' => 'logs',
+                'route' => 'admin.logs',
+                'label' => 'admin.modules.logs.title',
+                'icon' => 'fa-file-lines',
+            ],
+            [
+                'key' => 'search',
+                'route' => 'admin.search',
+                'label' => 'admin.modules.search.title',
+                'icon' => 'fa-magnifying-glass',
+            ],
+            [
+                'key' => 'post_revisions',
+                'route' => 'admin.post_revisions',
+                'label' => 'admin.modules.post_revisions.title',
+                'icon' => 'fa-clock-rotate-left',
+            ],
+            [
+                'key' => 'webhook_deliveries',
+                'route' => 'admin.webhook_deliveries',
+                'label' => 'admin.modules.webhook_deliveries.title',
+                'icon' => 'fa-truck-fast',
+            ],
+            [
+                'key' => 'security',
+                'route' => 'admin.security',
+                'label' => 'admin.modules.security_center.title',
+                'icon' => 'fa-shield-halved',
+            ],
+            [
+                'key' => 'maintenance',
+                'route' => 'admin.maintenance',
+                'label' => 'admin.modules.maintenance.title',
+                'icon' => 'fa-wrench',
+            ],
+            [
+                'key' => 'announcements',
+                'route' => 'admin.announcements',
+                'label' => 'admin.modules.announcements.title',
+                'icon' => 'fa-bullhorn',
+                'plugin' => 'announcement',
+            ],
+            [
+                'key' => 'media',
+                'route' => 'admin.media',
+                'label' => 'admin.modules.media.title',
+                'icon' => 'fa-images',
+            ],
+            [
+                'key' => 'mail_test',
+                'route' => 'admin.mail_test',
+                'label' => 'admin.modules.mail_test.title',
+                'icon' => 'fa-paper-plane',
+                'plugin' => 'mail-tester',
             ],
             [
                 'key' => 'settings_parent',

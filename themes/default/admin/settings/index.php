@@ -64,7 +64,7 @@ $tabs = [
                 <div class="px-3 py-2 text-xs font-semibold text-dark-muted uppercase tracking-wider">
                     <?= htmlspecialchars(__('admin.modules.settings.title'), ENT_QUOTES, 'UTF-8') ?>
                 </div>
-                <nav class="space-y-1" aria-label="Settings Tabs">
+                <nav class="space-y-1" aria-label="<?= htmlspecialchars(__('admin.modules.settings.tabs_label'), ENT_QUOTES, 'UTF-8') ?>">
                     <?php $isFirst = true; foreach ($tabs as $tabId => $tab): ?>
                         <button type="button"
                                 data-tab-target="<?= $tabId ?>"
@@ -168,5 +168,4 @@ $tabs = [
         </main>
     </form>
 </div>
-
 

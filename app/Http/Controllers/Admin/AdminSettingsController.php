@@ -21,9 +21,9 @@ class AdminSettingsController
 
     public function __construct(?TemplateEngine $view = null, ?Translator $translator = null, ?SettingsSchemaManager $settingsSchemaManager = null, ?EntityStoreInterface $em = null)
     {
-        $this->view = $view ?? new TemplateEngine();
-        $this->translator = $translator ?? new Translator();
-        $this->settingsSchemaManager = $settingsSchemaManager ?? new SettingsSchemaManager();
+        $this->view = $view ?? app(TemplateEngine::class);
+        $this->translator = $translator ?? app(Translator::class);
+        $this->settingsSchemaManager = $settingsSchemaManager ?? app(SettingsSchemaManager::class);
         $this->em = $em ?? app(EntityStoreInterface::class);
     }
 

@@ -9,6 +9,11 @@ use App\Queue\QueueInterface;
 
 class SyncQueueDriver implements QueueInterface
 {
+    public function isHealthy(): bool
+    {
+        return true;
+    }
+
     public function push(Job $job, string $queue = 'default'): bool
     {
         $job->attempts++;
@@ -31,4 +36,3 @@ class SyncQueueDriver implements QueueInterface
         return true;
     }
 }
-

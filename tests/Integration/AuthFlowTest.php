@@ -7,6 +7,8 @@ namespace Tests\Integration;
 use PHPUnit\Framework\TestCase;
 use App\Auth\EmailVerificationManager;
 use App\Auth\PasswordResetManager;
+use App\Auth\PersonalAccessToken;
+use App\Auth\TwoFactorManager;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;
@@ -43,7 +45,14 @@ class AuthFlowTest extends TestCase
     {
         $this->setUp();
         $mailer = new MailerFake();
-        $controller = new AuthApiController($this->em, $this->translator, null, null, null, $mailer);
+        $controller = new AuthApiController(
+            $this->em,
+            $this->translator,
+            new TwoFactorManager(),
+            new PersonalAccessToken($this->em),
+            new PasswordResetManager($this->em),
+            $mailer
+        );
 
         
         $regReq = new Psr7Request('POST', '/api/v1/auth/register', [], json_encode([

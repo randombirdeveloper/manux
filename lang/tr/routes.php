@@ -81,6 +81,10 @@ return array (
   'webhook_deliveries' => '/webhook-teslimatlari',
   'honeypot' => '/honeypot',
   'honeypot_clear' => '/honeypot/temizle',
-  'tokens' => '/tokenlar',
-  'tokens_revoke' => '/tokenlar/iptal/{id}',
+  'tokens' => '/jetonlar',
+  'tokens_revoke' => '/jetonlar/iptal/{id}',
+  'badges' => '/rozetler',
+  'bot_notifications' => '/bot-bildirimleri',
+  'bot_notifications_save' => '/bot-bildirimleri/kaydet',
+  'bot_notifications_test' => '/bot-bildirimleri/test',
 );

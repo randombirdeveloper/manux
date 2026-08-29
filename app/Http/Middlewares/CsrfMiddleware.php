@@ -60,7 +60,7 @@ class CsrfMiddleware implements MiddlewareInterface
             $bodyToken = is_array($parsedBody) ? ($parsedBody['_token'] ?? null) : null;
             $token = $bodyToken ?? $request->getHeaderLine('X-CSRF-Token');
 
-            if (empty($token) && method_exists($request, 'getHeaders')) {
+            if (empty($token)) {
                 $headers = array_change_key_case($request->getHeaders(), CASE_LOWER);
                 if (isset($headers['x-csrf-token'][0])) {
                     $token = $headers['x-csrf-token'][0];

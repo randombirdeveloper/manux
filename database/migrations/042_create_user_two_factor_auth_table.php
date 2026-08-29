@@ -26,7 +26,7 @@ return new class extends Migration
         } else {
             $pdo->exec("CREATE TABLE IF NOT EXISTS user_two_factor_auth (
                 id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                user_id BIGINT UNSIGNED NOT NULL UNIQUE,
+                user_id INT NOT NULL UNIQUE,
                 secret VARCHAR(255) NOT NULL,
                 recovery_codes TEXT NULL,
                 is_enabled TINYINT(1) NOT NULL DEFAULT 0,

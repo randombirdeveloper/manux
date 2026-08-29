@@ -83,4 +83,8 @@ return array (
   'honeypot_clear' => '/honeypot/leeren',
   'tokens' => '/tokens',
   'tokens_revoke' => '/tokens/widerrufen/{id}',
+  'badges' => '/abzeichen',
+  'bot_notifications' => '/bot-benachrichtigungen',
+  'bot_notifications_save' => '/bot-benachrichtigungen/speichern',
+  'bot_notifications_test' => '/bot-benachrichtigungen/test',
 );

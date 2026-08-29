@@ -18,7 +18,7 @@ class NotificationApiController extends ApiController
     public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->translator = $translator ?? new Translator();
+        $this->translator = $translator ?? app(Translator::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -27,7 +27,7 @@ class NotificationApiController extends ApiController
         $notifications = $this->em->findBy(NotificationEntity::class, ['user_id' => $userId], ['id' => 'DESC'], 50);
 
         $items = array_map(function (NotificationEntity $n) {
-            $data = json_decode($n->data ?? '{}', true) ?? [];
+            $data = json_decode($n->data, true) ?? [];
             return [
                 'id' => $n->id,
                 'user_id' => $n->user_id,

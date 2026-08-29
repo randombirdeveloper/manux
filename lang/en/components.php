@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'alert_default_message' => 'Alert message',
     'hero' => [
         'name' => 'Hero Banner',
         'title' => 'Welcome to ' . (defined('APP_NAME') ? APP_NAME : 'Manux'),

@@ -17,7 +17,7 @@ class CategoryResource
                 'name' => $category->name,
                 'slug' => $category->slug,
                 'description' => $category->description,
-                'created_at' => $category->created_at ?? '',
+                'created_at' => $category->created_at,
             ],
         ];
     }
@@ -27,4 +27,3 @@ class CategoryResource
         return array_map([self::class, 'toArray'], $categories);
     }
 }
-

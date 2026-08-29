@@ -112,6 +112,16 @@ class Router implements RequestHandlerInterface
         }
 
         $method = strtoupper($request->getMethod());
+        if ($method === 'POST') {
+            $parsedBody = $request->getParsedBody();
+            $override = strtoupper(trim($request->getHeaderLine('X-HTTP-Method-Override')));
+            if ($override === '' && is_array($parsedBody)) {
+                $override = strtoupper(trim((string)($parsedBody['_method'] ?? '')));
+            }
+            if (in_array($override, ['PUT', 'PATCH', 'DELETE'], true)) {
+                $method = $override;
+            }
+        }
         $matchedMethods = [];
 
         foreach ($this->routes as $route) {
@@ -211,7 +221,7 @@ class Router implements RequestHandlerInterface
             $controller = $this->container->get($class);
             $callable = [$controller, $method];
             $reflection = new ReflectionMethod($controller, $method);
-        } elseif (is_string($handler) && str_contains($handler, '@')) {
+        } elseif (str_contains($handler, '@')) {
             [$class, $method] = explode('@', $handler, 2);
             $controller = $this->container->get($class);
             $callable = [$controller, $method];
@@ -325,7 +335,7 @@ class Router implements RequestHandlerInterface
             }
         }
 
-        if ($typeName !== '' && !$this->isBuiltinType($typeName)) {
+        if (!$this->isBuiltinType($typeName)) {
             return $this->container->get($typeName);
         }
 

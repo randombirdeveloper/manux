@@ -14,7 +14,7 @@ class ThreadResource
             'id' => $thread->id,
             'title' => $thread->title,
             'slug' => $thread->slug,
-            'content' => $thread->content ?? '',
+            'content' => $thread->content,
             'category_id' => $thread->category_id,
             'user_id' => $thread->user_id,
             'is_locked' => (bool)$thread->is_locked,
@@ -31,4 +31,3 @@ class ThreadResource
         return array_map(fn(Thread $t) => self::toArray($t), $threads);
     }
 }
-

@@ -15,8 +15,6 @@ $groupIcons = [
     'system' => 'fa-gears text-orange-600 dark:text-orange-400',
 ];
 ?>
-<link rel="stylesheet" href="/assets/css/admin-roles.css?v=<?= time() ?>">
-<script src="/assets/js/admin-roles.js?v=<?= time() ?>" defer></script>
 
 <div class="space-y-6">
     <?php if (!empty($success)): ?>
@@ -119,14 +117,14 @@ $groupIcons = [
                 </div>
 
                 <div class="flex items-center gap-2 flex-wrap pb-1">
-                    <button type="button" data-perm-tab="all" title="Tek tÄ±k: Filtrele / Ã‡ift tÄ±k: TÃ¼m grubu seÃ§/kaldÄ±r" class="perm-tab-btn active px-4 py-2.5 rounded-xl text-xs font-semibold bg-dark-bg border border-dark-border text-dark-muted cursor-pointer whitespace-nowrap flex items-center gap-2 select-none">
+                    <button type="button" data-perm-tab="all" title="<?= htmlspecialchars(__('admin.modules.roles.permission_help_toggle'), ENT_QUOTES, 'UTF-8') ?>" class="perm-tab-btn active px-4 py-2.5 rounded-xl text-xs font-semibold bg-dark-bg border border-dark-border text-dark-muted cursor-pointer whitespace-nowrap flex items-center gap-2 select-none">
                         <i class="fa-solid fa-list-check text-brand-600 dark:text-brand-400 perm-tab-icon"></i>
-                        <span>TÃ¼m Gruplar</span>
+                        <span><?= htmlspecialchars(__('admin.modules.roles.all_groups'), ENT_QUOTES, 'UTF-8') ?></span>
                         <span data-tab-count class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-dark-surface border border-dark-border text-dark-muted perm-tab-count">0/0</span>
                     </button>
                     <?php foreach ($permissionGroups as $groupKey => $group): ?>
                         <?php $iconClass = $groupIcons[$groupKey] ?? 'fa-lock text-brand-600 dark:text-brand-400'; ?>
-                        <button type="button" data-perm-tab="<?= htmlspecialchars($groupKey) ?>" title="Tek tÄ±k: Filtrele / Ã‡ift tÄ±k: TÃ¼m grubu seÃ§/kaldÄ±r" class="perm-tab-btn px-4 py-2.5 rounded-xl text-xs font-semibold bg-dark-bg border border-dark-border text-dark-muted cursor-pointer whitespace-nowrap flex items-center gap-2 select-none">
+                        <button type="button" data-perm-tab="<?= htmlspecialchars($groupKey) ?>" title="<?= htmlspecialchars(__('admin.modules.roles.permission_help_toggle'), ENT_QUOTES, 'UTF-8') ?>" class="perm-tab-btn px-4 py-2.5 rounded-xl text-xs font-semibold bg-dark-bg border border-dark-border text-dark-muted cursor-pointer whitespace-nowrap flex items-center gap-2 select-none">
                             <i class="fa-solid <?= $iconClass ?> perm-tab-icon"></i>
                             <span><?= htmlspecialchars($group['title']) ?></span>
                             <span data-tab-count class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-dark-surface border border-dark-border text-dark-muted perm-tab-count">0/0</span>

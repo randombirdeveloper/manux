@@ -7,19 +7,19 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
-use App\Storage\LocalDriver;
+use App\Storage\FilesystemInterface;
 
 class UploadApiController extends ApiController
 {
-    private LocalDriver $storage;
+    private FilesystemInterface $storage;
     private Translator $translator;
     private array $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf'];
     private array $dangerousExtensions = ['php', 'phtml', 'php3', 'php4', 'php5', 'phar', 'inc', 'sh', 'bash', 'exe', 'cgi', 'pl', 'htaccess'];
 
-    public function __construct(?LocalDriver $storage = null, ?Translator $translator = null)
+    public function __construct(?FilesystemInterface $storage = null, ?Translator $translator = null)
     {
-        $this->storage = $storage ?? new LocalDriver();
-        $this->translator = $translator ?? new Translator();
+        $this->storage = $storage ?? app(FilesystemInterface::class);
+        $this->translator = $translator ?? app(Translator::class);
     }
 
     public function upload(Psr7Request $request): Psr7Response
@@ -63,12 +63,14 @@ class UploadApiController extends ApiController
         $uniqueName = bin2hex(random_bytes(16)) . '.' . $ext;
         $targetPath = 'uploads/' . date('Y/m/') . $uniqueName;
 
-        $this->storage->write($targetPath, $contentString);
+        if (!$this->storage->put($targetPath, $contentString)) {
+            return $this->jsonError($this->translator->trans('errors.storage_write_failed'), 503);
+        }
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.uploaded_successfully'),
             'path' => $targetPath,
-            'url' => '/storage/' . $targetPath,
+            'url' => $this->storage->url($targetPath),
         ], 201);
     }
 }

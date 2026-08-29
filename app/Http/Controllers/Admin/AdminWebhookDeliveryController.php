@@ -21,8 +21,8 @@ class AdminWebhookDeliveryController
     public function __construct(?EntityStoreInterface $em = null, ?TemplateEngine $view = null, ?Translator $translator = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->view = $view ?? new TemplateEngine();
-        $this->translator = $translator ?? new Translator();
+        $this->view = $view ?? app(TemplateEngine::class);
+        $this->translator = $translator ?? app(Translator::class);
     }
 
     public function index(Psr7Request $request): Psr7Response

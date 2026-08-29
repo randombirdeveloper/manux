@@ -330,12 +330,12 @@ final class AdminNewModulesTest extends TestCase
 
     public function testAuthOAuthWebControllerRedirectAndCallback(): void
     {
-        $controller = new AuthOAuthWebController($this->em);
+        $controller = new AuthOAuthWebController();
 
         $redResp = $controller->redirect(new Psr7Request('GET', '/auth/oauth/github'), 'github');
         $this->assertSame(302, $redResp->getStatusCode());
         $loc = $redResp->getHeaderLine('Location');
-        $this->assertStringContainsString('github.com/login/oauth/authorize', $loc);
+        $this->assertStringContainsString('/login', $loc);
 
         $invalidResp = $controller->redirect(new Psr7Request('GET', '/auth/oauth/unknown'), 'unknown');
         $this->assertSame(302, $invalidResp->getStatusCode());

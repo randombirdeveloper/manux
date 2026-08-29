@@ -22,8 +22,8 @@ class AdminAuditController extends ApiController
     public function __construct(?EntityStoreInterface $em = null, ?TemplateEngine $view = null, ?Translator $translator = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->view = $view ?? new TemplateEngine();
-        $this->translator = $translator ?? new Translator();
+        $this->view = $view ?? app(TemplateEngine::class);
+        $this->translator = $translator ?? app(Translator::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -39,7 +39,7 @@ class AdminAuditController extends ApiController
                     'action' => $a->action,
                     'entity_type' => $a->entity_type,
                     'entity_id' => $a->entity_id,
-                    'details' => json_decode($a->changes_json ?? '{}', true),
+                    'details' => json_decode($a->changes_json, true),
                     'created_at' => $a->created_at,
                 ];
             }, $logs);
@@ -100,7 +100,7 @@ class AdminAuditController extends ApiController
             'pageTitle' => $this->translator->trans('admin.modules.audit.title') . ' #' . $log->id,
             'activeRoute' => 'audit',
             'log' => $log,
-            'details' => json_decode($log->changes_json ?? '{}', true),
+            'details' => json_decode($log->changes_json, true),
         ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);

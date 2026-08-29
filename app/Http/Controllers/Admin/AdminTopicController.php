@@ -22,8 +22,8 @@ class AdminTopicController
     public function __construct(?EntityStoreInterface $em = null, ?TemplateEngine $view = null, ?Translator $translator = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->view = $view ?? new TemplateEngine();
-        $this->translator = $translator ?? new Translator();
+        $this->view = $view ?? app(TemplateEngine::class);
+        $this->translator = $translator ?? app(Translator::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -66,7 +66,7 @@ class AdminTopicController
                     <form action='{$toggleRoute}' method='POST' class='inline'>
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>{$toggleText}</button>
                     </form>
-                    <form action='{$delRoute}' method='POST' class='inline' data-confirm='{$confirmDelete}'>
+                    <form action='{$delRoute}' method='POST' class='inline' data-confirm='{$confirmDelete}' " . confirmation_dataset($delRoute, 'DELETE') . ">
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$deleteLabel}</button>
                     </form>
                 </div>";

@@ -19,9 +19,9 @@ class AdminThemeController
 
     public function __construct(?TemplateEngine $view = null, ?Translator $translator = null, ?ThemeManager $themeManager = null)
     {
-        $this->view = $view ?? new TemplateEngine();
-        $this->translator = $translator ?? new Translator();
-        $this->themeManager = $themeManager ?? new ThemeManager();
+        $this->view = $view ?? app(TemplateEngine::class);
+        $this->translator = $translator ?? app(Translator::class);
+        $this->themeManager = $themeManager ?? app(ThemeManager::class);
     }
 
     public function index(Psr7Request $request): Psr7Response

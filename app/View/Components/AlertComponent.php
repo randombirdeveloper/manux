@@ -26,7 +26,7 @@ class AlertComponent extends AbstractComponent
         return [
             'type' => 'info',
             'title' => '',
-            'message' => 'Alert message text',
+            'message' => __('components.alert_default_message'),
         ];
     }
 
@@ -53,4 +53,3 @@ class AlertComponent extends AbstractComponent
         </div>";
     }
 }
-

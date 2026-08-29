@@ -21,7 +21,7 @@ declare(strict_types=1);
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pb-4 border-b border-dark-border">
             <div>
                 <span class="text-xs text-dark-muted block uppercase font-semibold"><?= htmlspecialchars(__('admin.modules.private_messages.sender'), ENT_QUOTES, 'UTF-8') ?></span>
-                <span class="text-white font-bold"><?= htmlspecialchars($sender?->username ?? ('User #' . $message->sender_id)) ?></span>
+                <span class="text-white font-bold"><?= htmlspecialchars($sender?->username ?? __('messages.unknown_user', ['id' => $message->sender_id])) ?></span>
             </div>
             <div>
                 <span class="text-xs text-dark-muted block uppercase font-semibold"><?= htmlspecialchars(__('admin.modules.private_messages.sent_at'), ENT_QUOTES, 'UTF-8') ?></span>

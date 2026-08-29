@@ -24,7 +24,7 @@ declare(strict_types=1);
                 <span class="text-brand-400 font-bold uppercase"><?= htmlspecialchars($log->action) ?></span>
             </div>
             <div>
-                <span class="text-xs text-dark-muted block uppercase font-semibold">IP</span>
+                <span class="text-xs text-dark-muted block uppercase font-semibold"><?= htmlspecialchars(__('admin.modules.audit.ip_address'), ENT_QUOTES, 'UTF-8') ?></span>
                 <span class="text-white font-mono text-sm"><?= htmlspecialchars($log->ip_address) ?></span>
             </div>
             <div>
@@ -34,7 +34,7 @@ declare(strict_types=1);
         </div>
 
         <div>
-            <span class="text-xs text-dark-muted block uppercase font-semibold mb-2">JSON Changes</span>
+            <span class="text-xs text-dark-muted block uppercase font-semibold mb-2"><?= htmlspecialchars(__('admin.modules.audit.json_changes'), ENT_QUOTES, 'UTF-8') ?></span>
             <pre class="p-4 bg-dark-bg rounded-lg border border-dark-border text-brand-300 text-xs font-mono whitespace-pre-wrap overflow-x-auto"><?= htmlspecialchars(json_encode($details, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)) ?></pre>
         </div>
     </div>

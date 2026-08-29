@@ -14,7 +14,6 @@ use App\Domain\Entities\Role;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
-use App\Notifications\Drivers\LogMailer;
 use App\Notifications\MailerInterface;
 
 class AuthApiController extends ApiController
@@ -36,11 +35,11 @@ class AuthApiController extends ApiController
     )
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->translator = $translator ?? new Translator();
-        $this->totp = $totp ?? new TwoFactorManager();
-        $this->personalAccessToken = $personalAccessToken ?? new PersonalAccessToken($this->em);
-        $this->passwordResetManager = $passwordResetManager ?? new PasswordResetManager($this->em);
-        $this->mailer = $mailer ?? new LogMailer();
+        $this->translator = $translator ?? app(Translator::class);
+        $this->totp = $totp ?? app(TwoFactorManager::class);
+        $this->personalAccessToken = $personalAccessToken ?? app(PersonalAccessToken::class);
+        $this->passwordResetManager = $passwordResetManager ?? app(PasswordResetManager::class);
+        $this->mailer = $mailer ?? app(MailerInterface::class);
     }
 
     public function register(Psr7Request $request): Psr7Response
@@ -51,7 +50,7 @@ class AuthApiController extends ApiController
         $password = $body['password'] ?? '';
 
         if (!$username || !$email || !$password) {
-            return $this->jsonError($this->translator->trans('validation.required', ['field' => 'username, email, password']), 422);
+            return $this->jsonError($this->translator->trans('validation.required', ['field' => __('validation.fields.username_email_password')]), 422);
         }
 
         $existing = $this->em->findOneBy(User::class, ['email' => $email]);
@@ -124,10 +123,10 @@ class AuthApiController extends ApiController
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $code = $body['code'] ?? '';
         $user = $this->em->find(User::class, $this->authenticatedUserId($request));
-        $secret = $user?->two_factor_secret ?? '';
+        $secret = $user instanceof User ? ($user->two_factor_secret ?? '') : '';
 
         if (!$secret || !$code) {
-            return $this->jsonError($this->translator->trans('validation.required', ['field' => 'secret, code']), 422);
+            return $this->jsonError($this->translator->trans('validation.required', ['field' => __('validation.fields.secret_code')]), 422);
         }
 
         $valid = $this->totp->verifyCode($secret, $code);
@@ -154,7 +153,7 @@ class AuthApiController extends ApiController
         $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
         $email = trim($body['email'] ?? '');
         if (!$email) {
-            return $this->jsonError($this->translator->trans('validation.required', ['field' => 'email']), 422);
+            return $this->jsonError($this->translator->trans('validation.required', ['field' => __('validation.fields.email')]), 422);
         }
 
         $token = $this->passwordResetManager->createResetToken($email);
@@ -180,7 +179,7 @@ class AuthApiController extends ApiController
         $password = $body['password'] ?? '';
 
         if (!$token || !$password) {
-            return $this->jsonError($this->translator->trans('validation.required', ['field' => 'token, password']), 422);
+            return $this->jsonError($this->translator->trans('validation.required', ['field' => __('validation.fields.token_password')]), 422);
         }
 
         $success = $this->passwordResetManager->resetPassword($token, $password);

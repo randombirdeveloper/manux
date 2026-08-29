@@ -16,7 +16,7 @@ class UserResource
             'email' => $user->email,
             'role_id' => $user->role_id,
             'avatar_url' => $user->avatar_url ?? null,
-            'reputation' => $user->reputation ?? 0,
+            'reputation' => $user->reputation,
             'is_banned' => (bool)($user->is_banned ?? false),
             'created_at' => $user->created_at,
         ];
@@ -27,4 +27,3 @@ class UserResource
         return array_map(fn(User $u) => self::toArray($u), $users);
     }
 }
-

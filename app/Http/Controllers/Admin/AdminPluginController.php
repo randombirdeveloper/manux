@@ -19,9 +19,9 @@ class AdminPluginController
 
     public function __construct(?TemplateEngine $view = null, ?Translator $translator = null, ?PluginManager $pluginManager = null)
     {
-        $this->view = $view ?? new TemplateEngine();
-        $this->translator = $translator ?? new Translator();
-        $this->pluginManager = $pluginManager ?? new PluginManager();
+        $this->view = $view ?? app(TemplateEngine::class);
+        $this->translator = $translator ?? app(Translator::class);
+        $this->pluginManager = $pluginManager ?? app(PluginManager::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -32,12 +32,13 @@ class AdminPluginController
             $version = (is_object($p) && method_exists($p, 'getVersion')) ? (string)$p->getVersion() : '1.0.0';
             $author = (is_object($p) && method_exists($p, 'getAuthor')) ? (string)$p->getAuthor() : 'Forum Team';
             $name = (is_object($p) && method_exists($p, 'getName')) ? (string)$p->getName() : (string)$p;
+            $status = $this->pluginManager->isAttached($name) ? 'active' : 'inactive';
             $plugins[] = [
                 'id' => $name,
                 'name' => $name,
                 'version' => $version,
                 'author' => $author,
-                'status' => 'active',
+                'status' => $status,
             ];
         }
 
@@ -79,12 +80,16 @@ class AdminPluginController
                 $toggleUrl = route('admin.plugins.toggle', ['id' => $pluginId]);
                 $uninstallUrl = route('admin.plugins.uninstall', ['id' => $pluginId]);
 
+                $settingsLink = $row['status'] === 'active'
+                    ? "<a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>{$settingsLabel}</a>"
+                    : "";
+
                 return "<div class='flex items-center justify-end gap-2'>
-                    <a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>{$settingsLabel}</a>
+                    {$settingsLink}
                     <form action='{$toggleUrl}' method='POST' class='inline'>
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold {$toggleColor} hover:text-white transition-all'>{$toggleText}</button>
                     </form>
-                    <form action='{$uninstallUrl}' method='POST' class='inline' data-confirm='{$confirmUninstall}'>
+                    <form action='{$uninstallUrl}' method='POST' class='inline' data-confirm='{$confirmUninstall}' " . confirmation_dataset($uninstallUrl, 'DELETE') . ">
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$uninstallLabel}</button>
                     </form>
                 </div>";
@@ -142,11 +147,22 @@ class AdminPluginController
 
     public function toggle(Psr7Request $request, string $id): Psr7Response
     {
+        $pluginId = urldecode($id);
+        if ($this->pluginManager->isAttached($pluginId)) {
+            $this->pluginManager->detachPlugin($pluginId);
+        } else {
+            $this->pluginManager->loadPlugins();
+            $this->pluginManager->bootPlugins();
+        }
+
         return new Psr7Response(302, ['Location' => route('admin.plugins')]);
     }
 
     public function uninstall(Psr7Request $request, string $id): Psr7Response
     {
+        $pluginId = urldecode($id);
+        $this->pluginManager->detachPlugin($pluginId);
+
         return new Psr7Response(302, ['Location' => route('admin.plugins')]);
     }
 

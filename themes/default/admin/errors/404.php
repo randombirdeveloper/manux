@@ -17,10 +17,9 @@ declare(strict_types=1);
     
     
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset('css/tailwind.css')) ?>">
     
     
-    <script src="<?= htmlspecialchars(url('/assets/js/tailwind-config.js')) ?>"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-dark-bg text-white font-outfit min-h-screen flex items-center justify-center p-4 selection:bg-brand-600 selection:text-white">
 

@@ -5,18 +5,26 @@ declare(strict_types=1);
 namespace App\Queue\drivers;
 
 use App\Queue\Job;
+use App\Queue\JobSerializerInterface;
 use App\Queue\QueueInterface;
 
 class FileQueueDriver implements QueueInterface
 {
     private string $storageDir;
+    private JobSerializerInterface $serializer;
 
-    public function __construct(?string $storageDir = null)
+    public function __construct(?string $storageDir = null, ?JobSerializerInterface $serializer = null)
     {
         $this->storageDir = $storageDir ?? __DIR__ . '/../../../storage/queue';
+        $this->serializer = $serializer ?? app(JobSerializerInterface::class);
         if (!is_dir($this->storageDir)) {
             @mkdir($this->storageDir, 0755, true);
         }
+    }
+
+    public function isHealthy(): bool
+    {
+        return is_dir($this->storageDir) && is_writable($this->storageDir);
     }
 
     public function push(Job $job, string $queue = 'default'): bool
@@ -26,8 +34,9 @@ class FileQueueDriver implements QueueInterface
             @mkdir($queueDir, 0755, true);
         }
 
-        $fileName = $queueDir . '/' . microtime(true) . '_' . bin2hex(random_bytes(4)) . '.job';
-        return file_put_contents($fileName, serialize($job), LOCK_EX) !== false;
+        $availableAt = $job->availableAt > 0 ? $job->availableAt : time();
+        $fileName = $queueDir . '/' . sprintf('%020d', $availableAt) . '_' . bin2hex(random_bytes(8)) . '.job';
+        return file_put_contents($fileName, $this->serializer->encode($job), LOCK_EX) !== false;
     }
 
     public function pop(string $queue = 'default'): ?Job
@@ -43,17 +52,24 @@ class FileQueueDriver implements QueueInterface
         }
 
         sort($files);
-        $file = $files[0];
-
-        $content = @file_get_contents($file);
-        @unlink($file);
-
-        if ($content === false) {
-            return null;
+        foreach ($files as $file) {
+            $content = file_get_contents($file);
+            if ($content === false) {
+                continue;
+            }
+            $job = $this->serializer->decode($content);
+            if ($job === null) {
+                unlink($file);
+                continue;
+            }
+            if ($job->availableAt > time()) {
+                return null;
+            }
+            unlink($file);
+            return $job;
         }
 
-        $job = @unserialize($content, ['allowed_classes' => true]);
-        return $job instanceof Job ? $job : null;
+        return null;
     }
 
     public function size(string $queue = 'default'): int
@@ -81,4 +97,3 @@ class FileQueueDriver implements QueueInterface
         return true;
     }
 }
-

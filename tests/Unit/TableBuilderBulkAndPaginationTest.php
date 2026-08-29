@@ -27,8 +27,8 @@ class TableBuilderBulkAndPaginationTest extends TestCase
         $this->assertStringContainsString("value='1'", $html);
         $this->assertStringContainsString("value='2'", $html);
         $this->assertStringContainsString('data-bulk-bar', $html);
-        $this->assertStringContainsString('table-bulk.css', $html);
-        $this->assertStringContainsString('table-bulk.js', $html);
+        $this->assertStringContainsString('table-bulk-bar', $html);
+        $this->assertStringContainsString('data-bulk-apply', $html);
     }
 
     public function testCustomBulkActionOptionsRenderInSelectDropdown(): void

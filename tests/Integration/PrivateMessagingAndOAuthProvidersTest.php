@@ -8,6 +8,8 @@ use PHPUnit\Framework\TestCase;
 use App\Auth\OAuth\DiscordProvider;
 use App\Auth\OAuth\GitHubProvider;
 use App\Auth\OAuth\GoogleProvider;
+use App\Application\Data\HttpResponse;
+use Tests\Fixtures\HttpClientFake;
 use App\Console\Commands\GenerateApiDocsCommand;
 use App\Database\Connection;
 use App\Database\EntityManager;
@@ -64,15 +66,16 @@ class PrivateMessagingAndOAuthProvidersTest extends TestCase
 
     public function testOAuthProvidersClasses(): void
     {
-        $github = new GitHubProvider();
+        $httpClient = new HttpClientFake(new HttpResponse(500, ''));
+        $github = new GitHubProvider(null, null, null, $httpClient);
         $urlGithub = $github->getAuthorizationUrl('state_gh');
         $this->assertTrue(str_contains($urlGithub, 'github.com'), 'GitHub auth URL match');
 
-        $google = new GoogleProvider();
+        $google = new GoogleProvider(null, null, null, $httpClient);
         $urlGoogle = $google->getAuthorizationUrl('state_goog');
         $this->assertTrue(str_contains($urlGoogle, 'google.com'), 'Google auth URL match');
 
-        $discord = new DiscordProvider();
+        $discord = new DiscordProvider(null, null, null, $httpClient);
         $urlDiscord = $discord->getAuthorizationUrl('state_disc');
         $this->assertTrue(str_contains($urlDiscord, 'discord.com'), 'Discord auth URL match');
     }

@@ -21,9 +21,9 @@ class ForumController
         ?ThreadDataProvider $threadProvider = null,
         ?CategoryDataProvider $categoryProvider = null
     ) {
-        $this->renderer = $renderer ?? new PageBuilderRenderer();
-        $this->threadProvider = $threadProvider ?? new ThreadDataProvider();
-        $this->categoryProvider = $categoryProvider ?? new CategoryDataProvider();
+        $this->renderer = $renderer ?? app(PageBuilderRenderer::class);
+        $this->threadProvider = $threadProvider ?? app(ThreadDataProvider::class);
+        $this->categoryProvider = $categoryProvider ?? app(CategoryDataProvider::class);
     }
 
     public function index(Psr7Request $request): Psr7Response

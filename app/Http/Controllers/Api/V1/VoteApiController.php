@@ -18,7 +18,7 @@ class VoteApiController extends ApiController
     public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->translator = $translator ?? new Translator();
+        $this->translator = $translator ?? app(Translator::class);
     }
 
     public function voteThread(Psr7Request $request, int $threadId): Psr7Response

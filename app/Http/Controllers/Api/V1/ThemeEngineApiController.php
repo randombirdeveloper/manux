@@ -22,9 +22,9 @@ class ThemeEngineApiController extends ApiController
         ?ThemePackageInstaller $installer = null,
         ?ThemeManager $themeManager = null
     ) {
-        $this->presetManager = $presetManager ?? new ThemePresetManager();
-        $this->installer = $installer ?? new ThemePackageInstaller();
-        $this->themeManager = $themeManager ?? new ThemeManager();
+        $this->presetManager = $presetManager ?? app(ThemePresetManager::class);
+        $this->installer = $installer ?? app(ThemePackageInstaller::class);
+        $this->themeManager = $themeManager ?? app(ThemeManager::class);
     }
 
     public function getInstaller(): ThemePackageInstaller
@@ -44,7 +44,7 @@ class ThemeEngineApiController extends ApiController
         $theme = $data['theme'] ?? $this->themeManager->getActiveTheme();
 
         if (empty($preset)) {
-            return $this->jsonError(__('validation.required', ['field' => 'preset']), 422);
+            return $this->jsonError(__('validation.required', ['field' => __('validation.fields.preset')]), 422);
         }
 
         $applied = $this->presetManager->applyPreset($theme, $preset);
@@ -65,7 +65,7 @@ class ThemeEngineApiController extends ApiController
         $theme = $data['theme'] ?? '';
 
         if (empty($theme)) {
-            return $this->jsonError(__('validation.required', ['field' => 'theme']), 422);
+            return $this->jsonError(__('validation.required', ['field' => __('validation.fields.theme')]), 422);
         }
 
         $this->themeManager->setActiveTheme($theme);

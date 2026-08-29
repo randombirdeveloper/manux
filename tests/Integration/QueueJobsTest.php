@@ -59,7 +59,13 @@ final class QueueJobsTest extends TestCase
     {
         $fs = new LocalDriver();
         $testFile = 'uploads/test_media_job.jpg';
-        $fs->put($testFile, 'dummy-image-content-for-testing');
+        $image = imagecreatetruecolor(2, 2);
+        ob_start();
+        imagejpeg($image);
+        $imageContent = ob_get_clean();
+        imagedestroy($image);
+        self::assertIsString($imageContent);
+        $fs->put($testFile, $imageContent);
 
         $job = new ProcessMediaUploadJob($testFile);
         $this->assertTrue($job->filePath === $testFile);

@@ -21,7 +21,7 @@ class CategoryApiController extends ApiController
     public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null, ?PrincipalAuthorizationInterface $authorization = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->translator = $translator ?? new Translator();
+        $this->translator = $translator ?? app(Translator::class);
         $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
     }
 
@@ -70,7 +70,7 @@ class CategoryApiController extends ApiController
         $description = trim((string)($body['description'] ?? ''));
 
         if (!$name) {
-            return $this->jsonError($this->translator->trans('validation.required', ['field' => 'name']), 422);
+            return $this->jsonError($this->translator->trans('validation.required', ['field' => __('validation.fields.name')]), 422);
         }
 
         $category = new Category();

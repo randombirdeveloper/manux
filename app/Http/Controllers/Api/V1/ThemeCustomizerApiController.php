@@ -6,18 +6,18 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
-use App\View\ThemeCustomizer;
+use App\Application\Contracts\ThemeCustomizationRepositoryInterface;
 use App\View\ThemeManager;
 
 class ThemeCustomizerApiController extends ApiController
 {
-    private ThemeCustomizer $customizer;
+    private ThemeCustomizationRepositoryInterface $customizer;
     private ThemeManager $manager;
 
-    public function __construct(?ThemeCustomizer $customizer = null, ?ThemeManager $manager = null)
+    public function __construct(?ThemeCustomizationRepositoryInterface $customizer = null, ?ThemeManager $manager = null)
     {
-        $this->customizer = $customizer ?? new ThemeCustomizer();
-        $this->manager = $manager ?? new ThemeManager();
+        $this->customizer = $customizer ?? app(ThemeCustomizationRepositoryInterface::class);
+        $this->manager = $manager ?? app(ThemeManager::class);
     }
 
     public function availableThemes(Psr7Request $request): Psr7Response

@@ -16,6 +16,13 @@ foreach ($routeRegistry as $routeDef) {
         continue;
     }
 
+    $pluginName = $routeDef['plugin'] ?? null;
+    if (is_string($pluginName) && $pluginName !== '') {
+        if (!\App\Plugins\PluginManager::isPluginAttached($pluginName)) {
+            continue;
+        }
+    }
+
     $methods = $routeDef['methods'] ?? ['GET'];
     $callback = $routeDef['callback'];
     $middlewares = $routeDef['middlewares'] ?? [];

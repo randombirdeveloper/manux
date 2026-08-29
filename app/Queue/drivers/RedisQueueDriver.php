@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Queue\drivers;
 
 use App\Queue\Job;
+use App\Queue\JobSerializerInterface;
 use App\Queue\QueueInterface;
 use Redis;
 
@@ -12,10 +13,12 @@ class RedisQueueDriver implements QueueInterface
 {
     private mixed $redis;
     private array $config;
+    private JobSerializerInterface $serializer;
 
-    public function __construct(array $config = [])
+    public function __construct(array $config = [], ?JobSerializerInterface $serializer = null)
     {
         $this->config = $config;
+        $this->serializer = $serializer ?? app(JobSerializerInterface::class);
         $host = $config['host'] ?? '127.0.0.1';
         $port = (int)($config['port'] ?? 6379);
 
@@ -31,95 +34,59 @@ class RedisQueueDriver implements QueueInterface
         }
     }
 
+    public function isHealthy(): bool
+    {
+        return $this->redis instanceof Redis && $this->redis->isConnected();
+    }
+
     public function push(Job $job, string $queue = 'default'): bool
     {
-        $serialized = serialize($job);
+        $serialized = $this->serializer->encode($job);
         $payload = json_encode([
             'job' => $serialized,
             'pushed_at' => time(),
         ]);
 
-        if ($this->redis && $this->redis->isConnected()) {
-            return (bool)$this->redis->rPush("queues:{$queue}", $payload);
+        if (!$this->isHealthy()) {
+            return false;
         }
-
-        $dir = __DIR__ . '/../../../storage/queue';
-        if (!is_dir($dir)) {
-            @mkdir($dir, 0755, true);
+        if ($job->availableAt > time()) {
+            return (bool)$this->redis->zAdd("queues:{$queue}:delayed", $job->availableAt, (string)$payload);
         }
-        $file = "{$dir}/{$queue}_" . microtime(true) . '_' . uniqid() . '.job';
-        return file_put_contents($file, $payload) !== false;
+        return (bool)$this->redis->rPush("queues:{$queue}", $payload);
     }
 
     public function pop(string $queue = 'default'): ?Job
     {
-        if ($this->redis && $this->redis->isConnected()) {
-            $payloadStr = $this->redis->lPop("queues:{$queue}");
-            if (!$payloadStr) {
-                return null;
-            }
-            $payload = json_decode($payloadStr, true);
-            if (isset($payload['job'])) {
-                $job = @unserialize($payload['job'], ['allowed_classes' => true]);
-                return $job instanceof Job ? $job : null;
-            }
+        if (!$this->isHealthy()) {
             return null;
         }
-
-        $dir = __DIR__ . '/../../../storage/queue';
-        if (!is_dir($dir)) {
+        $this->promoteDelayed($queue);
+        $payloadStr = $this->redis->lPop("queues:{$queue}");
+        if (!is_string($payloadStr) || $payloadStr === '') {
             return null;
         }
-        $files = glob("{$dir}/{$queue}_*.job");
-        if (empty($files)) {
-            return null;
+        $payload = json_decode($payloadStr, true);
+        if (is_array($payload) && isset($payload['job'])) {
+            return $this->serializer->decode((string)$payload['job']);
         }
-        sort($files);
-        $file = $files[0];
-        $content = file_get_contents($file);
-        @unlink($file);
-
-        if ($content) {
-            $payload = json_decode($content, true);
-            if (isset($payload['job'])) {
-                $job = @unserialize($payload['job'], ['allowed_classes' => true]);
-                return $job instanceof Job ? $job : null;
-            }
-        }
-
         return null;
     }
 
     public function size(string $queue = 'default'): int
     {
-        if ($this->redis && $this->redis->isConnected()) {
-            return (int)$this->redis->lLen("queues:{$queue}");
-        }
-
-        $dir = __DIR__ . '/../../../storage/queue';
-        if (!is_dir($dir)) {
+        if (!$this->isHealthy()) {
             return 0;
         }
-        $files = glob("{$dir}/{$queue}_*.job");
-        return is_array($files) ? count($files) : 0;
+        return (int)$this->redis->lLen("queues:{$queue}") + (int)$this->redis->zCard("queues:{$queue}:delayed");
     }
 
     public function clear(string $queue = 'default'): bool
     {
-        if ($this->redis && $this->redis->isConnected()) {
-            return (bool)$this->redis->del("queues:{$queue}");
+        if (!$this->isHealthy()) {
+            return false;
         }
-
-        $dir = __DIR__ . '/../../../storage/queue';
-        if (!is_dir($dir)) {
-            return true;
-        }
-        $files = glob("{$dir}/{$queue}_*.job");
-        if (is_array($files)) {
-            foreach ($files as $f) {
-                @unlink($f);
-            }
-        }
+        $this->redis->del("queues:{$queue}", "queues:{$queue}:delayed");
         return true;
     }
 
@@ -127,5 +94,19 @@ class RedisQueueDriver implements QueueInterface
     {
         return $this->config;
     }
-}
 
+    private function promoteDelayed(string $queue): void
+    {
+        $key = "queues:{$queue}:delayed";
+        $payloads = $this->redis->zRangeByScore($key, '-inf', (string)time());
+        if (!is_array($payloads)) {
+            return;
+        }
+        foreach ($payloads as $payload) {
+            if (!is_string($payload) || $this->redis->zRem($key, $payload) < 1) {
+                continue;
+            }
+            $this->redis->rPush("queues:{$queue}", $payload);
+        }
+    }
+}

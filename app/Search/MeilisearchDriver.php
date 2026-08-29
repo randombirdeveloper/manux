@@ -4,19 +4,23 @@ declare(strict_types=1);
 
 namespace App\Search;
 
+use App\Application\Contracts\HttpClientInterface;
+use App\Application\Contracts\SearchEngineInterface;
 use App\Logging\Logger;
+use Throwable;
 
-class MeilisearchDriver
+final class MeilisearchDriver implements SearchEngineInterface
 {
-    private string $host;
-    private string $key;
-    private Logger $logger;
+    private readonly string $host;
+    private readonly string $key;
 
-    public function __construct(array $config = [], ?Logger $logger = null)
-    {
-        $this->host = rtrim($config['host'] ?? 'http://127.0.0.1:7700', '/');
-        $this->key = $config['key'] ?? 'masterKey123';
-        $this->logger = $logger ?? new Logger();
+    public function __construct(
+        array $config = [],
+        private readonly ?HttpClientInterface $httpClient = null,
+        private readonly ?Logger $logger = null
+    ) {
+        $this->host = rtrim((string)($config['host'] ?? ''), '/');
+        $this->key = (string)($config['key'] ?? '');
     }
 
     public function getHost(): string
@@ -29,171 +33,128 @@ class MeilisearchDriver
         return $this->key;
     }
 
+    public function isEnabled(): bool
+    {
+        return $this->host !== '' && $this->httpClient !== null;
+    }
+
+    public function isHealthy(): bool
+    {
+        if (!$this->isEnabled()) {
+            return false;
+        }
+
+        try {
+            return $this->httpClient?->request('GET', $this->host . '/health', [], '', 2)->statusCode === 200;
+        } catch (Throwable $exception) {
+            $this->logFailure($exception, 'health');
+            return false;
+        }
+    }
+
     public function index(string $indexName, string $id, array $document): bool
     {
         $document['id'] = $id;
-        $url = "{$this->host}/indexes/{$indexName}/documents";
-
-        $ch = curl_init($url);
-        if ($ch === false) {
-            return false;
-        }
-
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode([$document], JSON_UNESCAPED_UNICODE),
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json',
-                "Authorization: Bearer {$this->key}",
-            ],
-            CURLOPT_TIMEOUT => 3,
-        ]);
-
-        $response = curl_exec($ch);
-        $errno = curl_errno($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        if (\PHP_VERSION_ID < 80000) { @curl_close($ch); }
-
-        if ($errno !== 0) {
-            $this->logger->warning(__('errors.internal_error'), ['index' => $indexName, 'errno' => $errno]);
-            return false;
-        }
-
-        return $code >= 200 && $code < 300;
-    }
-
-    public function search(string $indexName, string $query, int $limit = 20): array
-    {
-        $url = "{$this->host}/indexes/{$indexName}/search";
-
-        $ch = curl_init($url);
-        if ($ch === false) {
-            return [];
-        }
-
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode([
-                'q' => $query,
-                'limit' => $limit,
-            ]),
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json',
-                "Authorization: Bearer {$this->key}",
-            ],
-            CURLOPT_TIMEOUT => 3,
-        ]);
-
-        $response = curl_exec($ch);
-        $errno = curl_errno($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        if (\PHP_VERSION_ID < 80000) { @curl_close($ch); }
-
-        if ($errno === 0 && $code === 200 && is_string($response)) {
-            $data = json_decode($response, true);
-            return is_array($data) && isset($data['hits']) && is_array($data['hits']) ? $data['hits'] : [];
-        }
-
-        return [];
+        return $this->bulkIndex($indexName, [$document]);
     }
 
     public function bulkIndex(string $indexName, array $documents): bool
     {
-        if (empty($documents)) {
-            return true;
+        if ($documents === [] || !$this->isEnabled()) {
+            return $documents === [];
         }
 
-        $url = "{$this->host}/indexes/{$indexName}/documents";
-        $ch = curl_init($url);
-        if ($ch === false) {
+        try {
+            $response = $this->httpClient?->request(
+                'POST',
+                $this->indexUrl($indexName) . '/documents',
+                $this->headers(),
+                (string)json_encode($documents, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                5
+            );
+            return $response?->isSuccessful() === true;
+        } catch (Throwable $exception) {
+            $this->logFailure($exception, $indexName);
             return false;
         }
+    }
 
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => json_encode($documents, JSON_UNESCAPED_UNICODE),
-            CURLOPT_HTTPHEADER => [
-                'Content-Type: application/json',
-                "Authorization: Bearer {$this->key}",
-            ],
-            CURLOPT_TIMEOUT => 5,
-        ]);
+    public function search(string $indexName, string $query, int $limit = 20): array
+    {
+        if (!$this->isEnabled()) {
+            return [];
+        }
 
-        curl_exec($ch);
-        $errno = curl_errno($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-        return $errno === 0 && $code >= 200 && $code < 300;
+        try {
+            $response = $this->httpClient?->request(
+                'POST',
+                $this->indexUrl($indexName) . '/search',
+                $this->headers(),
+                (string)json_encode(['q' => $query, 'limit' => $limit], JSON_THROW_ON_ERROR),
+                3
+            );
+            if ($response?->statusCode !== 200) {
+                return [];
+            }
+            $data = json_decode($response->body, true, 512, JSON_THROW_ON_ERROR);
+            return is_array($data) && is_array($data['hits'] ?? null) ? $data['hits'] : [];
+        } catch (Throwable $exception) {
+            $this->logFailure($exception, $indexName);
+            return [];
+        }
     }
 
     public function delete(string $indexName, string $id): bool
     {
-        $url = "{$this->host}/indexes/{$indexName}/documents/{$id}";
-        $ch = curl_init($url);
-        if ($ch === false) {
-            return false;
-        }
-
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_CUSTOMREQUEST => 'DELETE',
-            CURLOPT_HTTPHEADER => [
-                "Authorization: Bearer {$this->key}",
-            ],
-            CURLOPT_TIMEOUT => 3,
-        ]);
-
-        curl_exec($ch);
-        $errno = curl_errno($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-        return $errno === 0 && $code >= 200 && $code < 300;
+        return $this->deleteRequest($this->indexUrl($indexName) . '/documents/' . rawurlencode($id), $indexName);
     }
 
     public function deleteAll(string $indexName): bool
     {
-        $url = "{$this->host}/indexes/{$indexName}/documents";
-        $ch = curl_init($url);
-        if ($ch === false) {
-            return false;
-        }
-
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_CUSTOMREQUEST => 'DELETE',
-            CURLOPT_HTTPHEADER => [
-                "Authorization: Bearer {$this->key}",
-            ],
-            CURLOPT_TIMEOUT => 3,
-        ]);
-
-        curl_exec($ch);
-        $errno = curl_errno($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-        return $errno === 0 && $code >= 200 && $code < 300;
+        return $this->deleteRequest($this->indexUrl($indexName) . '/documents', $indexName);
     }
 
     public function healthCheck(): bool
     {
-        $url = "{$this->host}/health";
-        $ch = curl_init($url);
-        if ($ch === false) {
+        return $this->isHealthy();
+    }
+
+    private function deleteRequest(string $url, string $indexName): bool
+    {
+        if (!$this->isEnabled()) {
             return false;
         }
 
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 2,
+        try {
+            return $this->httpClient?->request('DELETE', $url, $this->headers(), '', 3)->isSuccessful() === true;
+        } catch (Throwable $exception) {
+            $this->logFailure($exception, $indexName);
+            return false;
+        }
+    }
+
+    private function headers(): array
+    {
+        $headers = ['Content-Type: application/json'];
+        if ($this->key !== '') {
+            $headers[] = 'Authorization: Bearer ' . $this->key;
+        }
+        return $headers;
+    }
+
+    private function indexUrl(string $indexName): string
+    {
+        if (preg_match('/^[A-Za-z0-9_-]+$/', $indexName) !== 1) {
+            throw new \InvalidArgumentException(__('errors.search_index_invalid'));
+        }
+        return $this->host . '/indexes/' . rawurlencode($indexName);
+    }
+
+    private function logFailure(Throwable $exception, string $indexName): void
+    {
+        $this->logger?->warning(__('errors.search_lookup_failed'), [
+            'index' => $indexName,
+            'exception_type' => $exception::class,
         ]);
-
-        $response = curl_exec($ch);
-        $errno = curl_errno($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
-        return $errno === 0 && $code === 200;
     }
 }

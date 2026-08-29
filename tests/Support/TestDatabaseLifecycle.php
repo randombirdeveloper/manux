@@ -6,12 +6,24 @@ namespace Tests\Support;
 
 use App\Core\Container;
 use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Contracts\FailedJobRepositoryInterface;
+use App\Application\Contracts\PageLayoutRepositoryInterface;
+use App\Application\Contracts\OAuthIdentityRepositoryInterface;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
+use App\Application\Contracts\ReportRepositoryInterface;
+use App\Application\Contracts\ThemeCustomizationRepositoryInterface;
 use App\Auth\Contracts\PermissionCheckerInterface;
 use App\Auth\RbacEngine;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Infrastructure\Authorization\EntityManagerPrincipalAuthorization;
+use App\Infrastructure\Persistence\EntityFailedJobRepository;
+use App\Infrastructure\Persistence\EntityOAuthIdentityRepository;
+use App\Infrastructure\Persistence\EntityReportRepository;
+use App\View\PageBuilder\LayoutManager;
+use App\View\ThemeCustomizer;
+use App\Queue\JobSerializerInterface;
+use App\Queue\PhpJobSerializer;
 use RuntimeException;
 
 final class TestDatabaseLifecycle
@@ -46,11 +58,32 @@ final class TestDatabaseLifecycle
         $container->instance(Connection::class, $connection);
         $container->instance(EntityManager::class, $entityManager);
         $container->instance(EntityStoreInterface::class, $entityManager);
+        $container->instance(PageLayoutRepositoryInterface::class, new LayoutManager($connection));
+        $container->instance(ThemeCustomizationRepositoryInterface::class, new ThemeCustomizer($connection));
+        $container->instance(ReportRepositoryInterface::class, new EntityReportRepository($entityManager));
+        $container->instance(FailedJobRepositoryInterface::class, new EntityFailedJobRepository($entityManager));
+        $oauthIdentities = new EntityOAuthIdentityRepository($entityManager);
+        $container->instance(OAuthIdentityRepositoryInterface::class, $oauthIdentities);
+        $container->instance(\App\Application\Auth\OAuthAccountLinker::class, new \App\Application\Auth\OAuthAccountLinker($entityManager, $oauthIdentities));
+        $queueConfig = require dirname(__DIR__, 2) . '/config/queue.php';
+        $container->instance(JobSerializerInterface::class, new PhpJobSerializer($queueConfig['allowed_jobs'] ?? []));
+        $container->instance(\App\Notifications\MailerInterface::class, new \App\Notifications\Drivers\DisabledMailer());
+        $container->instance(\App\Storage\FilesystemInterface::class, new \App\Storage\LocalDriver());
         $permissions = new RbacEngine($entityManager);
         $authorization = new EntityManagerPrincipalAuthorization($entityManager, $permissions);
         $container->instance(RbacEngine::class, $permissions);
         $container->instance(PermissionCheckerInterface::class, $permissions);
         $container->instance(PrincipalAuthorizationInterface::class, $authorization);
+        $httpClient = new \App\Infrastructure\Http\CurlHttpClient();
+        $container->instance(\App\Application\Contracts\HttpClientInterface::class, $httpClient);
+        $container->instance(\App\Auth\Contracts\OAuthProviderResolverInterface::class, new \App\Infrastructure\OAuth\DefaultOAuthProviderResolver($httpClient));
+        $container->instance(\App\Application\Contracts\ThemeMarketplaceProviderInterface::class, new \App\View\Theme\ThemeMarketplaceClient(null, $httpClient));
+        $container->instance(\App\Application\Contracts\SystemMetricsProviderInterface::class, new \App\Infrastructure\Services\DefaultSystemMetricsProvider($connection));
+        $container->instance(\App\Application\Contracts\FirewallManagerInterface::class, new \App\Infrastructure\Services\DefaultFirewallManager($connection));
+        $container->instance(\App\Application\Contracts\MaintenanceManagerInterface::class, new \App\Infrastructure\Services\DefaultMaintenanceManager($connection));
+        $container->instance(\App\Application\Contracts\MediaManagerInterface::class, new \App\Infrastructure\Services\DefaultMediaManager($connection));
+        $container->instance(\App\Application\Contracts\AnnouncementRepositoryInterface::class, new \App\Infrastructure\Services\DefaultAnnouncementRepository($connection));
+        $container->instance(\App\Application\Contracts\SpotlightSearchProviderInterface::class, new \App\Infrastructure\Services\DefaultSpotlightSearchProvider($connection));
 
         return $databasePath;
     }

@@ -20,8 +20,8 @@ class AdminRoleManagementTest extends TestCase
         $this->assertSame(200, $response->getStatusCode());
         $body = (string)$response->getBody();
         $this->assertStringContainsString('admin/roles/create', $body);
-        $this->assertStringContainsString('admin-roles.css', $body);
-        $this->assertStringContainsString('admin-roles.js', $body);
+        $this->assertMatchesRegularExpression('/admin-roles(\.[a-f0-9]+)?\.css/', $body);
+        $this->assertMatchesRegularExpression('/admin-roles(\.[a-f0-9]+)?\.js/', $body);
     }
 
     public function testCreateRoleWithValidInput(): void

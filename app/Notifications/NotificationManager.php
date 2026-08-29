@@ -11,11 +11,17 @@ class NotificationManager
 {
     private EntityStoreInterface $em;
     private BroadcastManager $broadcaster;
+    private MailChannel $mailChannel;
 
-    public function __construct(?EntityStoreInterface $em = null, ?BroadcastManager $broadcaster = null)
+    public function __construct(
+        ?EntityStoreInterface $em = null,
+        ?BroadcastManager $broadcaster = null,
+        ?MailChannel $mailChannel = null
+    )
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
         $this->broadcaster = $broadcaster ?? new BroadcastManager();
+        $this->mailChannel = $mailChannel ?? new MailChannel();
     }
 
     public function send(object $notifiable, Notification $notification): void
@@ -34,8 +40,7 @@ class NotificationManager
         }
 
         if (in_array('mail', $channels, true) && NotificationPreference::isChannelEnabled($userId, 'mail')) {
-            $mailChannel = new MailChannel();
-            $mailChannel->send($userId, $notification);
+            $this->mailChannel->send($notifiable, $notification);
         }
     }
 

@@ -60,13 +60,13 @@ $loginForm = FormBuilder::create(route('admin.login.post'), 'POST')
         </div>
 
         <p class="text-center text-xs text-dark-muted">
-            &copy; <?= date('Y') ?> <?= htmlspecialchars($siteName) ?> â€” <?= htmlspecialchars(__('admin.login.footer')) ?>
+            &copy; <?= date('Y') ?> <?= htmlspecialchars($siteName) ?> &mdash; <?= htmlspecialchars(__('admin.login.footer')) ?>
         </p>
     </div>
 
     <?php if (file_exists($customizerPartial)) include $customizerPartial; ?>
 
-    <script src="<?= url('/assets/js/admin.js') ?>" defer></script>
-    <script src="<?= url('/assets/js/admin-login.js') ?>" defer></script>
+    <script src="<?= asset('js/admin.js') ?>" defer></script>
+    <script src="<?= asset('js/admin-login.js') ?>" defer></script>
 </body>
 </html>

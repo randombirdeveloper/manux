@@ -26,13 +26,12 @@ class RequestLoggerMiddleware
 
         $durationMs = round((microtime(true) - $startTime) * 1000, 2);
 
-        $this->logger->info(sprintf(
-            'HTTP %s %s -> %d (%s ms)',
-            $request->getMethod(),
-            $request->getUri(),
-            $response->getStatusCode(),
-            $durationMs
-        ), [
+        $this->logger->info(__('messages.http_request_completed', [
+            'method' => $request->getMethod(),
+            'uri' => (string)$request->getUri(),
+            'status' => $response->getStatusCode(),
+            'duration' => $durationMs,
+        ]), [
             'correlation_id' => $correlationId,
             'duration_ms' => $durationMs,
             'status' => $response->getStatusCode(),
@@ -41,4 +40,3 @@ class RequestLoggerMiddleware
         return $response->withHeader('X-Correlation-ID', $correlationId);
     }
 }
-

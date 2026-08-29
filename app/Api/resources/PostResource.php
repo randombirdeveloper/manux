@@ -15,7 +15,7 @@ class PostResource
             'thread_id' => $post->thread_id,
             'user_id' => $post->user_id,
             'content' => $post->content,
-            'is_solution' => (bool)($post->is_solution ?? false),
+            'is_solution' => $post->is_solution,
             'like_count' => $post->like_count ?? 0,
             'created_at' => $post->created_at,
             'updated_at' => $post->updated_at,
@@ -27,4 +27,3 @@ class PostResource
         return array_map(fn(Post $p) => self::toArray($p), $posts);
     }
 }
-

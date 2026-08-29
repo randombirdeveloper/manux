@@ -17,6 +17,13 @@ foreach ($routeRegistry as $routeDefinition) {
         continue;
     }
 
+    $pluginName = $routeDefinition['plugin'] ?? null;
+    if (is_string($pluginName) && $pluginName !== '') {
+        if (!\App\Plugins\PluginManager::isPluginAttached($pluginName)) {
+            continue;
+        }
+    }
+
     $middlewares = [];
     if (($routeDefinition['authenticated'] ?? false) === true) {
         $middlewares[] = ApiAuthMiddleware::class;

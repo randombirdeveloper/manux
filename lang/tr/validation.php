@@ -3,6 +3,22 @@
 declare(strict_types=1);
 
 return [
+    'fields' => [
+        'username_email_password' => 'kullanıcı adı, e-posta ve şifre',
+        'secret_code' => 'gizli anahtar ve kod',
+        'token_password' => 'belirteç ve şifre',
+        'report_fields' => 'hedef türü, hedef kimliği ve neden',
+        'title_message' => 'başlık veya mesaj',
+        'name_slug' => 'ad ve kısa ad',
+        'license_key' => 'lisans anahtarı',
+        'query' => 'sorgu',
+        'email' => 'e-posta',
+        'name' => 'ad',
+        'message' => 'mesaj',
+        'content' => 'içerik',
+        'preset' => 'ön ayar',
+        'theme' => 'tema',
+    ],
     'required' => ':field alanı zorunludur.',
     'email' => ':field geçerli bir e-posta adresi olmalıdır.',
     'min' => ':field en az :min olmalıdır.',

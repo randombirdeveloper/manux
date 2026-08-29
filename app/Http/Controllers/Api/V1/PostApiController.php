@@ -22,7 +22,7 @@ class PostApiController extends ApiController
     public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null, ?PrincipalAuthorizationInterface $authorization = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->translator = $translator ?? new Translator();
+        $this->translator = $translator ?? app(Translator::class);
         $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
     }
 
@@ -52,7 +52,7 @@ class PostApiController extends ApiController
         $userId = $this->authenticatedUserId($request);
 
         if (!$content) {
-            return $this->jsonError($this->translator->trans('validation.required', ['field' => 'content']), 422);
+            return $this->jsonError($this->translator->trans('validation.required', ['field' => __('validation.fields.content')]), 422);
         }
 
         $thread = $this->em->find(Thread::class, $threadId);

@@ -125,17 +125,17 @@ class SettingsSchemaManager
         ],
         'social_github' => [
             'type' => 'text',
-            'label' => 'GitHub',
+            'label' => 'admin.modules.settings.social_github',
             'default' => '',
         ],
         'social_twitter' => [
             'type' => 'text',
-            'label' => 'Twitter / X',
+            'label' => 'admin.modules.settings.social_twitter',
             'default' => '',
         ],
         'social_linkedin' => [
             'type' => 'text',
-            'label' => 'LinkedIn',
+            'label' => 'admin.modules.settings.social_linkedin',
             'default' => '',
         ],
     ];
@@ -206,7 +206,7 @@ class SettingsSchemaManager
 
         $pdo = $this->getPdo();
         if ($pdo !== null) {
-            $driver = method_exists($pdo, 'getAttribute') ? $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
+            $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
             if ($driver === 'sqlite') {
                 $stmt = $pdo->prepare("INSERT OR REPLACE INTO system_settings (key_name, value_text, updated_at) VALUES (:key, :val, :updated)");
             } else {
@@ -252,7 +252,7 @@ class SettingsSchemaManager
         if ($pdo !== null) {
             $stmt = $pdo->query("SELECT key_name, value_text FROM system_settings");
             if ($stmt !== false) {
-                while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                while ($row = $stmt->fetch()) {
                     self::$dbCache[$row['key_name']] = $row['value_text'];
                 }
             }

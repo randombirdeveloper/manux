@@ -4,128 +4,118 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
-use App\Application\Contracts\EntityStoreInterface;
-use App\Auth\OAuth\DiscordProvider;
-use App\Auth\OAuth\GitHubProvider;
-use App\Auth\OAuth\GoogleProvider;
-use App\Auth\OAuth\OAuthProvider;
-use App\Domain\Entities\User;
+use App\Application\Auth\OAuthAccountLinker;
+use App\Auth\Contracts\OAuthProviderResolverInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
-use App\I18n\Translator;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
-class AuthOAuthWebController
+final class AuthOAuthWebController
 {
-    private EntityStoreInterface $em;
+    private readonly bool $enabled;
 
     public function __construct(
-        ?EntityStoreInterface $em = null
+        private readonly ?OAuthAccountLinker $accountLinker = null,
+        private readonly ?OAuthProviderResolverInterface $providers = null,
+        ?bool $enabled = null,
+        private readonly ?LoggerInterface $logger = null
     ) {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->enabled = $enabled ?? filter_var($_ENV['OAUTH_ENABLED'] ?? false, FILTER_VALIDATE_BOOL);
     }
 
     public function redirect(Psr7Request $request, string $provider): Psr7Response
     {
-        $oauthProvider = $this->resolveProvider($provider);
+        if (!$this->enabled) {
+            return $this->loginRedirect();
+        }
+        $oauthProvider = $this->providerResolver()->resolve($provider);
         if ($oauthProvider === null) {
-            $redirectUrl = function_exists('route') ? route('login') : '/login';
-            return new Psr7Response(302, ['Location' => $redirectUrl], '');
+            return $this->loginRedirect();
         }
 
-        if (session_status() === PHP_SESSION_NONE) {
-            @session_start();
-        }
-
-        $state = bin2hex(random_bytes(16));
-        $verifier = bin2hex(random_bytes(32));
+        $this->startSession();
+        $state = bin2hex(random_bytes(32));
+        $verifier = rtrim(strtr(base64_encode(random_bytes(64)), '+/', '-_'), '=');
         $challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
 
         $_SESSION['oauth_state'] = $state;
         $_SESSION['oauth_verifier'] = $verifier;
-        $_SESSION['oauth_provider'] = $provider;
+        $_SESSION['oauth_provider'] = strtolower(trim($provider));
 
-        $authUrl = $oauthProvider->getAuthorizationUrl($state, $challenge);
-        return new Psr7Response(302, ['Location' => $authUrl], '');
+        return new Psr7Response(302, ['Location' => $oauthProvider->getAuthorizationUrl($state, $challenge)], '');
     }
 
     public function callback(Psr7Request $request, string $provider): Psr7Response
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            @session_start();
-        }
-
-        $queryParams = $request->getQueryParams();
-        $code = trim((string)($queryParams['code'] ?? ''));
-        $state = trim((string)($queryParams['state'] ?? ''));
+        $this->startSession();
+        $query = $request->getQueryParams();
+        $code = trim((string)($query['code'] ?? ''));
+        $state = trim((string)($query['state'] ?? ''));
         $savedState = (string)($_SESSION['oauth_state'] ?? '');
         $verifier = (string)($_SESSION['oauth_verifier'] ?? '');
+        $savedProvider = (string)($_SESSION['oauth_provider'] ?? '');
+        $currentUserId = (int)($_SESSION['user_id'] ?? 0);
 
         unset($_SESSION['oauth_state'], $_SESSION['oauth_verifier'], $_SESSION['oauth_provider']);
 
-        if ($code === '' || $state === '' || !hash_equals($savedState, $state)) {
-            $redirectUrl = function_exists('route') ? route('login') : '/login';
-            return new Psr7Response(302, ['Location' => $redirectUrl], '');
+        if (!$this->enabled
+            || $code === ''
+            || $state === ''
+            || $savedState === ''
+            || !hash_equals($savedState, $state)
+            || !hash_equals($savedProvider, strtolower(trim($provider)))) {
+            return $this->loginRedirect();
         }
 
-        $oauthProvider = $this->resolveProvider($provider);
+        $oauthProvider = $this->providerResolver()->resolve($provider);
         if ($oauthProvider === null) {
-            $redirectUrl = function_exists('route') ? route('login') : '/login';
-            return new Psr7Response(302, ['Location' => $redirectUrl], '');
+            return $this->loginRedirect();
         }
 
         try {
             $profile = $oauthProvider->fetchUserFromCode($code, $verifier !== '' ? $verifier : null);
-            $email = trim((string)($profile['email'] ?? ''));
-            $username = trim((string)($profile['username'] ?? ''));
+            $user = $this->linker()->authenticate($provider, $profile, $currentUserId > 0 ? $currentUserId : null);
 
-            if ($email === '') {
-                $email = strtolower($provider) . '_' . ($profile['id'] ?? bin2hex(random_bytes(4))) . '@oauth.local';
-            }
-
-            $users = $this->em->findBy(User::class, ['email' => $email]);
-            $user = $users[0] ?? null;
-
-            if (!$user instanceof User) {
-                if ($username === '') {
-                    $username = 'user_' . substr(bin2hex(random_bytes(4)), 0, 8);
-                }
-                $existingUsername = $this->em->findBy(User::class, ['username' => $username]);
-                if (!empty($existingUsername)) {
-                    $username .= '_' . substr(bin2hex(random_bytes(2)), 0, 4);
-                }
-
-                $user = new User();
-                $user->username = $username;
-                $user->email = $email;
-                $user->password_hash = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
-                $user->role_id = 2;
-                $user->is_active = true;
-                $user->created_at = date('Y-m-d H:i:s');
-                $user->updated_at = date('Y-m-d H:i:s');
-
-                $this->em->persist($user);
-                $this->em->flush();
-            }
-
+            session_regenerate_id(true);
             $_SESSION['user_id'] = $user->id;
             $_SESSION['username'] = $user->username;
             $_SESSION['role_id'] = $user->role_id;
 
-            $redirectUrl = function_exists('route') ? route('forum.index') : '/';
-            return new Psr7Response(302, ['Location' => $redirectUrl], '');
-        } catch (\Throwable) {
-            $redirectUrl = function_exists('route') ? route('login') : '/login';
-            return new Psr7Response(302, ['Location' => $redirectUrl], '');
+            return new Psr7Response(302, ['Location' => route('forum.index')], '');
+        } catch (Throwable $exception) {
+            $this->applicationLogger()->warning(__('errors.oauth_failed'), [
+                'provider' => strtolower(trim($provider)),
+                'exception_type' => $exception::class,
+            ]);
+            return $this->loginRedirect();
         }
     }
 
-    private function resolveProvider(string $provider): ?OAuthProvider
+    private function providerResolver(): OAuthProviderResolverInterface
     {
-        return match (strtolower($provider)) {
-            'github' => new GitHubProvider(),
-            'google' => new GoogleProvider(),
-            'discord' => new DiscordProvider(),
-            default => null,
-        };
+        return $this->providers ?? app(OAuthProviderResolverInterface::class);
+    }
+
+    private function linker(): OAuthAccountLinker
+    {
+        return $this->accountLinker ?? app(OAuthAccountLinker::class);
+    }
+
+    private function applicationLogger(): LoggerInterface
+    {
+        return $this->logger ?? app(LoggerInterface::class);
+    }
+
+    private function startSession(): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+    }
+
+    private function loginRedirect(): Psr7Response
+    {
+        return new Psr7Response(302, ['Location' => route('login')], '');
     }
 }

@@ -22,7 +22,7 @@ class MakeControllerCommand implements CommandInterface
     {
         $name = $args[0] ?? null;
         if (!$name) {
-            echo "[ ERROR ] " . __('cli.controller_name_required') . "\n";
+            echo __('cli.output_line', ['prefix' => __('cli.prefix_error'), 'message' => __('cli.controller_name_required')]) . PHP_EOL;
             return 1;
         }
 
@@ -36,7 +36,7 @@ class MakeControllerCommand implements CommandInterface
 
         $filePath = "{$dir}/{$className}.php";
         if (file_exists($filePath)) {
-            echo "[ ERROR ] " . __('cli.controller_exists', ['name' => $className]) . "\n";
+            echo __('cli.output_line', ['prefix' => __('cli.prefix_error'), 'message' => __('cli.controller_exists', ['name' => $className])]) . PHP_EOL;
             return 1;
         }
 
@@ -57,14 +57,14 @@ class {$className}
     {
         return new Psr7Response(200, ['Content-Type' => 'application/json'], json_encode([
             'status' => 'success',
-            'message' => 'Controller {$className} generated successfully'
+            'message' => __('messages.controller_generated', ['controller' => '{$className}'])
         ]));
     }
 }
 PHP;
 
         file_put_contents($filePath, $stub);
-        echo "[ OK ] " . __('cli.controller_created', ['path' => $filePath]) . "\n";
+        echo __('cli.output_line', ['prefix' => __('cli.prefix_ok'), 'message' => __('cli.controller_created', ['path' => $filePath])]) . PHP_EOL;
         return 0;
     }
 }

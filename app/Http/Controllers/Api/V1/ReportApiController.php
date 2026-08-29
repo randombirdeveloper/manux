@@ -17,8 +17,8 @@ class ReportApiController extends ApiController
 
     public function __construct(?ReportManager $reportManager = null, ?Translator $translator = null)
     {
-        $this->reportManager = $reportManager ?? new ReportManager();
-        $this->translator = $translator ?? new Translator();
+        $this->reportManager = $reportManager ?? app(ReportManager::class);
+        $this->translator = $translator ?? app(Translator::class);
     }
 
     public function store(Psr7Request $request): Psr7Response
@@ -30,7 +30,7 @@ class ReportApiController extends ApiController
         $reporterId = $this->authenticatedUserId($request);
 
         if (!$targetType || $targetId <= 0 || !$reason) {
-            return $this->jsonError($this->translator->trans('validation.required', ['field' => 'target_type, target_id, reason']), 422);
+            return $this->jsonError($this->translator->trans('validation.required', ['field' => __('validation.fields.report_fields')]), 422);
         }
 
         $report = $this->reportManager->submitReport($reporterId, $targetType, $targetId, $reason);

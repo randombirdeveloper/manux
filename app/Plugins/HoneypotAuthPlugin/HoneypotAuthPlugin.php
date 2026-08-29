@@ -12,6 +12,7 @@ use App\Plugins\PluginInterface;
 
 class HoneypotAuthPlugin implements PluginInterface
 {
+    private static bool $attached = false;
     private string $routePath;
 
     public function __construct(string $routePath = '/honeypot-login')
@@ -24,6 +25,11 @@ class HoneypotAuthPlugin implements PluginInterface
         return __('plugins.honeypot.name');
     }
 
+    public function getSlug(): string
+    {
+        return 'honeypot';
+    }
+
     public function getVersion(): string
     {
         return '1.0.0';
@@ -32,6 +38,11 @@ class HoneypotAuthPlugin implements PluginInterface
     public function getAuthor(): string
     {
         return __('plugins.honeypot.author');
+    }
+
+    public function getDescription(): string
+    {
+        return __('plugins.honeypot.name');
     }
 
     public function getRoutePath(): string
@@ -53,9 +64,9 @@ class HoneypotAuthPlugin implements PluginInterface
 
     public function boot(Container $container): void
     {
-        
+        self::$attached = true;
+
         if ($container->has(Router::class)) {
-            
             $router = $container->get(Router::class);
             $this->registerRoutes($router);
         }
@@ -63,9 +74,23 @@ class HoneypotAuthPlugin implements PluginInterface
 
     public function registerRoutes(Router $router): void
     {
+        if (!self::$attached) {
+            return;
+        }
+
         $path = $this->routePath;
         $router->get($path, [FakeAdminLoginController::class, 'showLogin']);
         $router->post($path, [FakeAdminLoginController::class, 'handleLoginAttempt']);
+    }
+
+    public function detach(): void
+    {
+        self::$attached = false;
+    }
+
+    public static function isAttached(): bool
+    {
+        return self::$attached;
     }
 
     public function getMigrations(): array

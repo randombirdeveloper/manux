@@ -12,6 +12,7 @@ use App\Domain\Entities\AuditLog;
 use App\Http\Controllers\Admin\AdminAuditController;
 use App\Http\Controllers\Admin\AdminLogController;
 use App\Http\Controllers\Admin\AdminQueueController;
+use App\Infrastructure\Persistence\EntityFailedJobRepository;
 use App\Http\Controllers\Admin\AdminSearchController;
 use App\Http\Psr7Request;
 use App\Search\SearchManager;
@@ -36,7 +37,7 @@ final class AdminControllersTest extends TestCase
 
     public function testAdminQueueControllerStats(): void
     {
-        $controller = new AdminQueueController($this->em);
+        $controller = new AdminQueueController(new EntityFailedJobRepository($this->em));
         $request = new Psr7Request('GET', '/admin/queue/stats');
         $response = $controller->stats($request);
 

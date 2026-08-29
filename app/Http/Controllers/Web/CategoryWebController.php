@@ -24,8 +24,8 @@ class CategoryWebController
         ?TemplateEngine $view = null
     ) {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->translator = $translator ?? new Translator();
-        $this->view = $view ?? new TemplateEngine();
+        $this->translator = $translator ?? app(Translator::class);
+        $this->view = $view ?? app(TemplateEngine::class);
     }
 
     public function show(Psr7Request $request, int $id): Psr7Response

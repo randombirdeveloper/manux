@@ -9,23 +9,23 @@ use App\Exceptions\ValidationException;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\View\Components\ComponentRegistry;
-use App\View\PageBuilder\LayoutManager;
+use App\Application\Contracts\PageLayoutRepositoryInterface;
 use App\View\PageBuilder\PageBuilderEngine;
 
 class PageBuilderApiController extends ApiController
 {
-    private LayoutManager $layoutManager;
+    private PageLayoutRepositoryInterface $layoutManager;
     private ComponentRegistry $registry;
     private PageBuilderEngine $engine;
 
     public function __construct(
-        ?LayoutManager $layoutManager = null,
+        ?PageLayoutRepositoryInterface $layoutManager = null,
         ?ComponentRegistry $registry = null,
         ?PageBuilderEngine $engine = null
     ) {
-        $this->layoutManager = $layoutManager ?? new LayoutManager();
+        $this->layoutManager = $layoutManager ?? app(PageLayoutRepositoryInterface::class);
         $this->registry = $registry ?? ComponentRegistry::getInstance();
-        $this->engine = $engine ?? new PageBuilderEngine();
+        $this->engine = $engine ?? app(PageBuilderEngine::class);
     }
 
     public function components(Psr7Request $request): Psr7Response
@@ -60,7 +60,7 @@ class PageBuilderApiController extends ApiController
         $route = trim($data['route_pattern'] ?? '');
 
         if (empty($name) || empty($slug)) {
-            throw new ValidationException(['field' => [__('validation.required', ['field' => 'name/slug'])]]);
+            throw new ValidationException(['field' => [__('validation.required', ['field' => __('validation.fields.name_slug')])]]);
         }
 
         $id = $this->layoutManager->saveLayout($name, $slug, $layoutData, $route, $this->tenantId($request), $this->authenticatedUserId($request));

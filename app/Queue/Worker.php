@@ -4,22 +4,31 @@ declare(strict_types=1);
 
 namespace App\Queue;
 
-use App\Database\Connection;
+use App\Application\Contracts\FailedJobRepositoryInterface;
+use App\Application\Contracts\QueueWorkerHeartbeatInterface;
+use App\Domain\Entities\FailedJob;
 use App\Logging\Logger;
-use PDO;
 
 class Worker
 {
     private QueueInterface $queueDriver;
-    private Connection $connection;
+    private FailedJobRepositoryInterface $failedJobs;
+    private JobSerializerInterface $serializer;
     private Logger $logger;
     private bool $shouldQuit = false;
 
-    public function __construct(QueueInterface $queueDriver, ?Connection $connection = null, ?Logger $logger = null)
+    public function __construct(
+        QueueInterface $queueDriver,
+        ?FailedJobRepositoryInterface $failedJobs = null,
+        ?JobSerializerInterface $serializer = null,
+        ?Logger $logger = null,
+        private readonly ?QueueWorkerHeartbeatInterface $heartbeat = null
+    )
     {
         $this->queueDriver = $queueDriver;
-        $this->connection = $connection ?? new Connection();
-        $this->logger = $logger ?? new Logger();
+        $this->failedJobs = $failedJobs ?? app(FailedJobRepositoryInterface::class);
+        $this->serializer = $serializer ?? app(JobSerializerInterface::class);
+        $this->logger = $logger ?? app(Logger::class);
 
         if (extension_loaded('pcntl')) {
             pcntl_signal(SIGTERM, function () {
@@ -31,9 +40,17 @@ class Worker
         }
     }
 
-    public function work(string $queue = 'default', int $sleep = 1, int $maxJobs = 0): void
+    public function work(
+        string $queue = 'default',
+        int $sleep = 1,
+        int $maxJobs = 0,
+        int $maxSeconds = 0,
+        int $maxMemoryMegabytes = 0
+    ): void
     {
         $jobsProcessed = 0;
+        $startedAt = microtime(true);
+        $this->recordHeartbeat($queue, 'running', $jobsProcessed);
 
         while (!$this->shouldQuit) {
             if (extension_loaded('pcntl')) {
@@ -44,13 +61,23 @@ class Worker
 
             if ($processed) {
                 $jobsProcessed++;
-                if ($maxJobs > 0 && $jobsProcessed >= $maxJobs) {
-                    break;
-                }
             } else {
-                sleep($sleep);
+                usleep(max(100000, $sleep * 1000000));
+            }
+
+            $this->recordHeartbeat($queue, $processed ? 'working' : 'idle', $jobsProcessed);
+            if ($maxJobs > 0 && $jobsProcessed >= $maxJobs) {
+                break;
+            }
+            if ($maxSeconds > 0 && microtime(true) - $startedAt >= $maxSeconds) {
+                break;
+            }
+            if ($maxMemoryMegabytes > 0 && memory_get_usage(true) >= $maxMemoryMegabytes * 1024 * 1024) {
+                break;
             }
         }
+
+        $this->recordHeartbeat($queue, 'stopped', $jobsProcessed);
     }
 
     public function processNextJob(string $queue = 'default'): bool
@@ -75,10 +102,8 @@ class Worker
             ]);
 
             if ($job->attempts < $job->maxTries) {
-                $backoffSeconds = (int)pow(2, $job->attempts);
-                if (property_exists($job, 'delay')) {
-                    $job->delay = $backoffSeconds;
-                }
+                $backoffSeconds = max(0, $job->backoffSeconds * (int)pow(2, max(0, $job->attempts - 1)));
+                $job->releaseAfter($backoffSeconds);
                 $this->queueDriver->push($job, $queue);
             } else {
                 $job->failed($e);
@@ -92,28 +117,16 @@ class Worker
     public function retryFailedJob(int $id): bool
     {
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare("SELECT * FROM failed_jobs WHERE id = :id");
-            if ($stmt === false) {
+            $failed = $this->failedJobs->findById($id);
+            if ($failed === null) {
                 return false;
             }
 
-            $stmt->execute(['id' => $id]);
-            $failed = $stmt->fetch(PDO::FETCH_ASSOC);
-
-            if (!is_array($failed)) {
-                return false;
-            }
-
-            $rawPayload = (string)($failed['payload'] ?? '');
-            $job = @unserialize($rawPayload, ['allowed_classes' => true]);
-            if ($job instanceof Job) {
+            $job = $this->serializer->decode($failed->payload);
+            if ($job !== null) {
                 $job->attempts = 0;
-                $this->queueDriver->push($job, (string)($failed['queue'] ?? 'default'));
-                $delStmt = $pdo->prepare("DELETE FROM failed_jobs WHERE id = :id");
-                if ($delStmt !== false) {
-                    $delStmt->execute(['id' => $id]);
-                }
+                $this->queueDriver->push($job, $failed->queue);
+                $this->failedJobs->delete($failed);
                 return true;
             }
         } catch (\Throwable $e) {
@@ -126,14 +139,7 @@ class Worker
     public function purgeFailedJobs(): int
     {
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare("DELETE FROM failed_jobs");
-            if ($stmt === false) {
-                return 0;
-            }
-
-            $stmt->execute();
-            return (int)$stmt->rowCount();
+            return $this->failedJobs->purge();
         } catch (\Throwable $e) {
             $this->logger->error(__('queue.purge_failed'), ['error' => $e->getMessage()]);
             return 0;
@@ -143,18 +149,26 @@ class Worker
     private function recordFailedJob(string $queue, Job $job, \Throwable $e): void
     {
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare("INSERT INTO failed_jobs (queue, payload, exception, failed_at) VALUES (:queue, :payload, :exception, :failed_at)");
-            if ($stmt !== false) {
-                $stmt->execute([
-                    'queue' => $queue,
-                    'payload' => serialize($job),
-                    'exception' => $e->getMessage() . "\n" . $e->getTraceAsString(),
-                    'failed_at' => date('Y-m-d H:i:s'),
-                ]);
-            }
+            $failedJob = new FailedJob();
+            $failedJob->queue = $queue;
+            $failedJob->payload = $this->serializer->encode($job);
+            $failedJob->exception = $e->getMessage() . "\n" . $e->getTraceAsString();
+            $failedJob->failed_at = date('Y-m-d H:i:s');
+            $this->failedJobs->save($failedJob);
         } catch (\Throwable $ex) {
             $this->logger->critical(__('queue.record_failed'), ['error' => $ex->getMessage()]);
+        }
+    }
+
+    private function recordHeartbeat(string $queue, string $status, int $processedJobs): void
+    {
+        if ($this->heartbeat === null) {
+            return;
+        }
+        try {
+            $this->heartbeat->record($queue, $status, $processedJobs, memory_get_usage(true));
+        } catch (\Throwable $exception) {
+            $this->logger->warning(__('queue.heartbeat_failed'), ['exception_type' => $exception::class]);
         }
     }
 }

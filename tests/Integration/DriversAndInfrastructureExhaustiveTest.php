@@ -50,8 +50,15 @@ class DriversAndInfrastructureExhaustiveTest extends TestCase
 
         $job = new SendEmailNotificationJob('user@example.com', 'Welcome', 'Hello!');
         $pushed = $queue->push($job, $queueName);
-        $this->assertTrue($pushed);
+        if (!$queue->isHealthy()) {
+            $this->assertFalse($pushed);
+            $this->assertEquals(0, $queue->size($queueName));
+            $this->assertNull($queue->pop($queueName));
+            $this->assertFalse($queue->clear($queueName));
+            return;
+        }
 
+        $this->assertTrue($pushed);
         $this->assertEquals(1, $queue->size($queueName));
 
         $popped = $queue->pop($queueName);

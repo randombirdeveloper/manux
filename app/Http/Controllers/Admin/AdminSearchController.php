@@ -28,9 +28,9 @@ class AdminSearchController extends ApiController
         ?TemplateEngine $view = null
     ) {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->search = $search ?? new SearchManager();
-        $this->translator = $translator ?? new Translator();
-        $this->view = $view ?? new TemplateEngine();
+        $this->search = $search ?? app(SearchManager::class);
+        $this->translator = $translator ?? app(Translator::class);
+        $this->view = $view ?? app(TemplateEngine::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -65,7 +65,7 @@ class AdminSearchController extends ApiController
             if (!empty($threadIds)) {
                 $posts = $this->em->findBy(Post::class, ['thread_id' => $threadIds]);
                 foreach ($posts as $p) {
-                    if ($p instanceof Post && $p->thread_id !== null && !isset($postsByThreadId[$p->thread_id])) {
+                    if ($p instanceof Post && !isset($postsByThreadId[$p->thread_id])) {
                         $postsByThreadId[$p->thread_id] = $p;
                     }
                 }

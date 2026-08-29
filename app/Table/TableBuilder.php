@@ -314,7 +314,7 @@ class TableBuilder
 
     public function render(): string
     {
-        $assetLinks = "<link rel='stylesheet' href='/assets/css/table-bulk.css'>\n<script src='/assets/js/table-bulk.js' defer></script>\n";
+        $assetLinks = '';
 
         if (empty($this->rows)) {
             $msg = $this->emptyMessage !== '' ? $this->emptyMessage : (string)__('admin.common.no_records');
@@ -448,5 +448,63 @@ class TableBuilder
 
         $html .= "</div>";
         return $html;
+    }
+
+    public function toCsv(): string
+    {
+        $output = fopen('php://temp', 'r+');
+        if ($output === false) {
+            return '';
+        }
+
+        $headers = [];
+        foreach ($this->columns as $key => $col) {
+            if ($key === 'actions') {
+                continue;
+            }
+            $headers[] = $col['label'];
+        }
+        fputcsv($output, $headers);
+
+        foreach ($this->rows as $row) {
+            $line = [];
+            foreach ($this->columns as $key => $col) {
+                if ($key === 'actions') {
+                    continue;
+                }
+                $val = $row[$key] ?? '';
+                if (is_array($val) || is_object($val)) {
+                    $enc = json_encode($val);
+                    $line[] = is_string($enc) ? $enc : '';
+                } else {
+                    $line[] = (string)$val;
+                }
+            }
+            fputcsv($output, $line);
+        }
+
+        rewind($output);
+        $csv = stream_get_contents($output);
+        fclose($output);
+
+        return is_string($csv) ? $csv : '';
+    }
+
+    public function toJson(): string
+    {
+        $cleanRows = [];
+        foreach ($this->rows as $row) {
+            $cleanRow = [];
+            foreach ($this->columns as $key => $col) {
+                if ($key === 'actions') {
+                    continue;
+                }
+                $cleanRow[$key] = $row[$key] ?? null;
+            }
+            $cleanRows[] = $cleanRow;
+        }
+
+        $json = json_encode($cleanRows, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        return is_string($json) ? $json : '[]';
     }
 }

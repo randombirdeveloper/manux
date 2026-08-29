@@ -18,8 +18,8 @@ class AdminBackupController
 
     public function __construct(?TemplateEngine $view = null, ?Translator $translator = null)
     {
-        $this->view = $view ?? new TemplateEngine();
-        $this->translator = $translator ?? new Translator();
+        $this->view = $view ?? app(TemplateEngine::class);
+        $this->translator = $translator ?? app(Translator::class);
         $this->backupDir = dirname(__DIR__, 3) . '/storage/backups';
         if (!is_dir($this->backupDir)) {
             @mkdir($this->backupDir, 0775, true);
@@ -63,7 +63,7 @@ class AdminBackupController
 
                 return "<div class='flex items-center justify-end gap-2'>
                     <a href='{$downRoute}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all no-underline'>{$downLabel}</a>
-                    <form action='{$delRoute}' method='POST' class='inline' data-confirm='{$confirmDel}'>
+                    <form action='{$delRoute}' method='POST' class='inline' data-confirm='{$confirmDel}' " . confirmation_dataset($delRoute, 'DELETE') . ">
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$delLabel}</button>
                     </form>
                 </div>";

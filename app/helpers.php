@@ -80,18 +80,18 @@ if (!function_exists('url')) {
 if (!function_exists('asset')) {
     function asset(string $path): string
     {
-        static $settingsManager = null;
-        if ($settingsManager === null) {
-            $settingsManager = new \App\Settings\SettingsSchemaManager();
-        }
-        $assetsDir = trim((string)$settingsManager->getSetting('assets_dir', 'assets'), '/');
-        $path = ltrim($path, '/');
-        if (str_starts_with($path, "{$assetsDir}/")) {
-            $path = substr($path, strlen("{$assetsDir}/"));
-        } elseif (str_starts_with($path, "assets/")) {
-            $path = substr($path, 7);
-        }
-        return site_url("{$assetsDir}/{$path}");
+        static $manifest = null;
+        $manifest ??= new \App\View\AssetManifest();
+        return $manifest->url($path);
+    }
+}
+
+if (!function_exists('asset_integrity')) {
+    function asset_integrity(string $path): string
+    {
+        static $manifest = null;
+        $manifest ??= new \App\View\AssetManifest();
+        return $manifest->integrity($path);
     }
 }
 
@@ -294,3 +294,54 @@ if (!function_exists('render_social_links')) {
         return \App\Plugins\SocialMediaPlugin\SocialMediaPlugin::render($variant);
     }
 }
+
+if (!function_exists('confirmation_dataset')) {
+    function confirmation_dataset(string $endpoint, string $method = 'POST'): string
+    {
+        $escapedEndpoint = htmlspecialchars($endpoint, ENT_QUOTES, 'UTF-8');
+        $escapedMethod = htmlspecialchars(strtoupper($method), ENT_QUOTES, 'UTF-8');
+        $escapedToken = htmlspecialchars(\App\Http\Middlewares\CsrfMiddleware::getToken(), ENT_QUOTES, 'UTF-8');
+
+        return "data-endpoint='{$escapedEndpoint}' data-method='{$escapedMethod}' data-csrf='{$escapedToken}'";
+    }
+}
+
+if (!function_exists('plugin_active')) {
+    function plugin_active(string $nameOrSlug): bool
+    {
+        return \App\Plugins\PluginManager::isPluginAttached($nameOrSlug);
+    }
+}
+
+if (!function_exists('plugin_url')) {
+    function plugin_url(string $pluginName, string $routeName, array $params = []): ?string
+    {
+        if (!\App\Plugins\PluginManager::isPluginAttached($pluginName)) {
+            return null;
+        }
+        return function_exists('route') ? route($routeName, $params) : null;
+    }
+}
+
+if (!function_exists('plugin_link')) {
+    function plugin_link(string $pluginName, string $routeName, string $label, array $attributes = [], array $params = []): string
+    {
+        if (!\App\Plugins\PluginManager::isPluginAttached($pluginName)) {
+            return '';
+        }
+        $url = function_exists('route') ? route($routeName, $params) : '#';
+        $attrStr = '';
+        foreach ($attributes as $k => $v) {
+            $attrStr .= ' ' . htmlspecialchars((string)$k, ENT_QUOTES, 'UTF-8') . '="' . htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8') . '"';
+        }
+        return "<a href='{$url}'{$attrStr}>{$label}</a>";
+    }
+}
+
+if (!function_exists('render_plugin_hook')) {
+    function render_plugin_hook(string $hookName, mixed ...$args): string
+    {
+        return \App\View\Theme\ThemeHookEngine::getInstance()->renderHook($hookName, $args);
+    }
+}
+

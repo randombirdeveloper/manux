@@ -25,7 +25,7 @@ class SiteSeoService
         }
 
         $stmt->execute(['page' => $page]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = $stmt->fetch();
 
         if (!is_array($row)) {
             return null;

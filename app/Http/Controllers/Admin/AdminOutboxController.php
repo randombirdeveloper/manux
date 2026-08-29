@@ -21,8 +21,8 @@ class AdminOutboxController
     public function __construct(?EntityStoreInterface $em = null, ?TemplateEngine $view = null, ?Translator $translator = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->view = $view ?? new TemplateEngine();
-        $this->translator = $translator ?? new Translator();
+        $this->view = $view ?? app(TemplateEngine::class);
+        $this->translator = $translator ?? app(Translator::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -56,7 +56,7 @@ class AdminOutboxController
                 $retryUrl = route('admin.outbox.retry', ['id' => $row['id']]);
 
                 return "<div class='flex items-center justify-end gap-2'>
-                    <form action='{$retryUrl}' method='POST' class='inline' data-confirm='{$confirmRetry}'>
+                    <form action='{$retryUrl}' method='POST' class='inline' data-confirm='{$confirmRetry}' " . confirmation_dataset($retryUrl) . ">
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all'>{$retryLabel}</button>
                     </form>
                 </div>";

@@ -17,8 +17,8 @@ class AdminLanguageController
 
     public function __construct(?TemplateEngine $view = null, ?Translator $translator = null)
     {
-        $this->view = $view ?? new TemplateEngine();
-        $this->translator = $translator ?? new Translator();
+        $this->view = $view ?? app(TemplateEngine::class);
+        $this->translator = $translator ?? app(Translator::class);
     }
 
     public function index(Psr7Request $request): Psr7Response

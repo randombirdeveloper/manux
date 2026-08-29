@@ -49,7 +49,7 @@ class Psr7Response implements ResponseInterface
             public function __toString(): string { return $this->content; }
             public function close(): void {}
             public function detach() { return null; }
-            public function getSize(): ?int { return strlen($this->content); }
+            public function getSize(): int { return strlen($this->content); }
             public function tell(): int { return 0; }
             public function eof(): bool { return true; }
             public function isSeekable(): bool { return false; }
@@ -81,4 +81,3 @@ class Psr7Response implements ResponseInterface
         echo $this->content;
     }
 }
-

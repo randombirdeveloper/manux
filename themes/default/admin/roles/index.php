@@ -3,8 +3,6 @@
 declare(strict_types=1);
 use App\Form\FormBuilder;
 ?>
-<link rel="stylesheet" href="/assets/css/admin-roles.css?v=<?= time() ?>">
-<script src="/assets/js/admin-roles.js?v=<?= time() ?>" defer></script>
 
 <div class="space-y-6">
     <?php if (!empty($success)): ?>

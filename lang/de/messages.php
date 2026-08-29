@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return array (
+  'http_request_completed' => 'HTTP :method :uri wurde mit Status :status in :duration ms abgeschlossen.',
+  'controller_generated' => 'Controller :controller wurde erfolgreich erstellt.',
+  'user_profile' => 'Benutzerprofil',
+  'default_member_role' => 'Mitglied',
+  'default_category' => 'Kategorie',
+  'unknown_user' => 'Benutzer #:id',
+  'mail_logged_delivery' => 'Die E-Mail-Zustellung an :recipient mit dem Betreff :subject wurde protokolliert.',
   'framework_active' => 'Manux Aktiv',
   'welcome' => 'Willkommen bei {app_name}',
   'thread_created' => 'Thema erfolgreich erstellt.',

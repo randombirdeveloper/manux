@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 ?>
 <div class="card">
-    <h2><?= htmlspecialchars($category->name ?? 'Category') ?></h2>
+    <h2><?= htmlspecialchars($category->name ?? __('messages.default_category')) ?></h2>
     <?php if (!empty($category->description)): ?>
         <p class="extracted-style-c274ba87bccd"><?= htmlspecialchars($category->description) ?></p>
     <?php endif; ?>

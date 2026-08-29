@@ -12,6 +12,9 @@ use App\Database\MigrationRunner;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Api\V1\ThreadApiController;
 use App\Http\Psr7Request;
+use App\Cqrs\CommandBus;
+use App\I18n\Translator;
+use Tests\Fixtures\PrincipalAuthorizationFake;
 require_once __DIR__ . '/../../database/seeders/DatabaseSeeder.php';
 use Database\Seeders\DatabaseSeeder;
 
@@ -33,7 +36,7 @@ class RestApiAdminTest extends TestCase
 
     public function testThreadApiControllerIndexAndStore(): void
     {
-        $controller = new ThreadApiController($this->em);
+        $controller = new ThreadApiController($this->em, new CommandBus(null, $this->em), new Translator(), new PrincipalAuthorizationFake());
 
         
         $request = new Psr7Request('GET', '/api/v1/threads');

@@ -8,11 +8,25 @@ use App\Core\Container;
 use App\Database\Connection;
 use App\Database\Migration;
 use App\Http\Router;
+use App\Plugins\AiModeratorPlugin\AiModeratorPlugin;
+use App\Plugins\AnnouncementPlugin\AnnouncementPlugin;
+use App\Plugins\BadgePlugin\BadgePlugin;
+use App\Plugins\DirectMessagePlugin\DirectMessagePlugin;
+use App\Plugins\DiscordTelegramNotifierPlugin\DiscordTelegramNotifierPlugin;
 use App\Plugins\HoneypotAuthPlugin\HoneypotAuthPlugin;
+use App\Plugins\MailTesterPlugin\MailTesterPlugin;
+use App\Plugins\PollPlugin\PollPlugin;
+use App\Plugins\RealtimeLiveStreamPlugin\RealtimeLiveStreamPlugin;
+use App\Plugins\RichEditorPlugin\RichEditorPlugin;
+use App\Plugins\SimilarTopicDetectorPlugin\SimilarTopicDetectorPlugin;
 use App\Plugins\SiteSeoPlugin\SiteSeoPlugin;
 use App\Plugins\SocialMediaPlugin\SocialMediaPlugin;
+use App\Plugins\SpaNavigationPlugin\SpaNavigationPlugin;
+use App\Plugins\SpotlightPlugin\SpotlightPlugin;
 use App\Plugins\ThreadSeoPlugin\ThreadSeoPlugin;
 use App\Plugins\TwoFactorAuthPlugin\TwoFactorAuthPlugin;
+use App\Plugins\WebhookPlugin\WebhookPlugin;
+use App\Plugins\WebPushPlugin\WebPushPlugin;
 
 class PluginManager
 {
@@ -26,7 +40,7 @@ class PluginManager
     public function __construct(?Container $container = null, ?Connection $connection = null)
     {
         $this->container = $container ?? Container::getInstance();
-        $this->connection = $connection ?? new Connection();
+        $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
     }
 
     public function registerPlugin(PluginInterface $plugin): void
@@ -46,26 +60,38 @@ class PluginManager
     public function registerPluginRoutes(Router $router): void
     {
         foreach ($this->loadedPlugins as $plugin) {
-            if (is_object($plugin) && method_exists($plugin, 'registerRoutes')) {
+            if ($plugin instanceof PluginInterface && $this->isAttached($plugin->getName()) && is_callable([$plugin, 'registerRoutes'])) {
                 $plugin->registerRoutes($router);
             }
         }
     }
 
-    public function unregisterPlugin(string $name): void
+    public function unregisterPlugin(string $nameOrSlug): void
     {
-        if (isset($this->loadedPlugins[$name])) {
-            $plugin = $this->loadedPlugins[$name];
-            if (is_object($plugin) && method_exists($plugin, 'detach')) {
-                $plugin->detach();
+        $normalizedSearch = str_replace(['_', '-'], '', strtolower($nameOrSlug));
+        foreach ($this->loadedPlugins as $key => $plugin) {
+            if ($plugin instanceof PluginInterface) {
+                $name = $plugin->getName();
+                $slug = is_callable([$plugin, 'getSlug']) ? (string)$plugin->getSlug() : '';
+                $normalizedSlug = str_replace(['_', '-'], '', strtolower($slug));
+                $normalizedName = str_replace(['_', '-'], '', strtolower($name));
+                $normalizedKey = str_replace(['_', '-'], '', strtolower((string)$key));
+
+                if ($name === $nameOrSlug || $slug === $nameOrSlug || $key === $nameOrSlug
+                    || $normalizedSlug === $normalizedSearch || $normalizedName === $normalizedSearch || $normalizedKey === $normalizedSearch) {
+                    if (is_callable([$plugin, 'detach'])) {
+                        $plugin->detach();
+                    }
+                    unset($this->loadedPlugins[$key]);
+                    break;
+                }
             }
-            unset($this->loadedPlugins[$name]);
         }
     }
 
-    public function detachPlugin(string $name): void
+    public function detachPlugin(string $nameOrSlug): void
     {
-        $this->unregisterPlugin($name);
+        $this->unregisterPlugin($nameOrSlug);
     }
 
     public function getPlugins(): array
@@ -78,6 +104,13 @@ class PluginManager
         return $this->loadedPlugins;
     }
 
+    public function reset(): void
+    {
+        $this->loadedPlugins = [];
+        $this->loadPlugins();
+        $this->bootPlugins();
+    }
+
     public function loadPlugins(): void
     {
         if (empty($this->loadedPlugins)) {
@@ -86,16 +119,60 @@ class PluginManager
             $this->registerPlugin(new TwoFactorAuthPlugin());
             $this->registerPlugin(new ThreadSeoPlugin());
             $this->registerPlugin(new SiteSeoPlugin());
-            $this->registerPlugin(new \App\Plugins\PollPlugin\PollPlugin());
-            $this->registerPlugin(new \App\Plugins\WebhookPlugin\WebhookPlugin());
-            $this->registerPlugin(new \App\Plugins\BadgePlugin\BadgePlugin());
-            $this->registerPlugin(new \App\Plugins\AnnouncementPlugin\AnnouncementPlugin());
+            $this->registerPlugin(new PollPlugin());
+            $this->registerPlugin(new WebhookPlugin());
+            $this->registerPlugin(new BadgePlugin());
+            $this->registerPlugin(new AnnouncementPlugin());
+            $this->registerPlugin(new MailTesterPlugin());
+            $this->registerPlugin(new SpotlightPlugin());
+            $this->registerPlugin(new AiModeratorPlugin());
+            $this->registerPlugin(new SimilarTopicDetectorPlugin());
+            $this->registerPlugin(new DiscordTelegramNotifierPlugin());
+            $this->registerPlugin(new WebPushPlugin());
+            $this->registerPlugin(new RealtimeLiveStreamPlugin());
+            $this->registerPlugin(new SpaNavigationPlugin());
+            $this->registerPlugin(new RichEditorPlugin());
+            $this->registerPlugin(new DirectMessagePlugin());
         }
     }
 
-    public function isPluginActive(string $name): bool
+    public function isPluginActive(string $nameOrSlug): bool
     {
-        return isset($this->loadedPlugins[$name]);
+        return $this->isAttached($nameOrSlug);
+    }
+
+    public function isAttached(string $nameOrSlug): bool
+    {
+        $normalizedSearch = str_replace(['_', '-'], '', strtolower($nameOrSlug));
+        foreach ($this->loadedPlugins as $key => $plugin) {
+            if ($plugin instanceof PluginInterface) {
+                $name = $plugin->getName();
+                $slug = is_callable([$plugin, 'getSlug']) ? (string)$plugin->getSlug() : '';
+                $normalizedSlug = str_replace(['_', '-'], '', strtolower($slug));
+                $normalizedName = str_replace(['_', '-'], '', strtolower($name));
+                $normalizedKey = str_replace(['_', '-'], '', strtolower((string)$key));
+
+                if ($name === $nameOrSlug || $slug === $nameOrSlug || $key === $nameOrSlug
+                    || $normalizedSlug === $normalizedSearch || $normalizedName === $normalizedSearch || $normalizedKey === $normalizedSearch) {
+                    if (is_callable([$plugin, 'isAttached'])) {
+                        return (bool)$plugin->isAttached();
+                    }
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    public static function isPluginAttached(string $nameOrSlug): bool
+    {
+        if (function_exists('app') && app()->has(self::class)) {
+            return app(self::class)->isAttached($nameOrSlug);
+        }
+
+        $staticManager = new self();
+        $staticManager->loadPlugins();
+        return $staticManager->isAttached($nameOrSlug);
     }
 
     private function runPluginMigrations(PluginInterface $plugin): void

@@ -24,15 +24,8 @@ class ThemeLicensingEngine
             return false;
         }
 
-        if ($this->verifier !== null) {
-            $isValid = $this->verifier->verify($themeSlug, $trimmedKey);
-            if (!$isValid) {
-                return false;
-            }
-        } else {
-            if (strlen($trimmedKey) < 16 || preg_match('/^[A-Za-z0-9_-]+$/', $trimmedKey) !== 1) {
-                return false;
-            }
+        if ($this->verifier === null || !$this->verifier->verify($themeSlug, $trimmedKey)) {
+            return false;
         }
 
         $now = date('Y-m-d H:i:s');
@@ -47,6 +40,11 @@ class ThemeLicensingEngine
 
         $this->persistLicenses();
         return true;
+    }
+
+    public function isEnabled(): bool
+    {
+        return $this->verifier !== null;
     }
 
     public function isLicensed(string $themeSlug): bool

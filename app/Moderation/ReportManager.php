@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Moderation;
 
-use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Contracts\ReportRepositoryInterface;
 use App\Domain\Entities\Report;
 
 class ReportManager
 {
-    private EntityStoreInterface $em;
+    private ReportRepositoryInterface $reports;
 
-    public function __construct(?EntityStoreInterface $em = null)
+    public function __construct(?ReportRepositoryInterface $reports = null)
     {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->reports = $reports ?? app(ReportRepositoryInterface::class);
     }
 
     public function submitReport(int $reporterId, string $targetType, int $targetId, string $reason): Report
@@ -26,26 +26,25 @@ class ReportManager
         $report->status = 'pending';
         $report->created_at = date('Y-m-d H:i:s');
 
-        $this->em->save($report);
+        $this->reports->save($report);
         return $report;
     }
 
     public function resolveReport(int $reportId, string $status = 'resolved'): Report
     {
 
-        $report = $this->em->find(Report::class, $reportId);
-        if (!$report instanceof Report) {
+        $report = $this->reports->findById($reportId);
+        if ($report === null) {
             throw new \InvalidArgumentException(__('messages.not_found'));
         }
 
         $report->status = $status;
-        $this->em->save($report);
+        $this->reports->save($report);
         return $report;
     }
 
     public function getPendingReports(): array
     {
-        return $this->em->findBy(Report::class, ['status' => 'pending'], ['id' => 'DESC']);
+        return $this->reports->findPending();
     }
 }
-

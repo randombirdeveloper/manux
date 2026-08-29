@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return array (
+  'output_line' => '[:prefix] :message',
+  'prefix_backup' => 'BACKUP',
+  'prefix_success' => 'SUCCESS',
+  'prefix_error' => 'ERROR',
+  'prefix_ok' => 'OK',
+  'prefix_info' => 'INFO',
+  'plugin_version_line' => '- :name (v:version)',
   'title' => 'Manux CLI',
   'command_executed' => 'Command executed: :command',
   'export_success' => 'Page layout exported successfully to :file',

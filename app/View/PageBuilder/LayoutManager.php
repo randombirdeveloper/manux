@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\View\PageBuilder;
 
+use App\Application\Contracts\PageLayoutRepositoryInterface;
 use App\Database\Connection;
 use PDO;
 
-class LayoutManager
+class LayoutManager implements PageLayoutRepositoryInterface
 {
     private Connection $connection;
 
@@ -55,7 +56,7 @@ class LayoutManager
             return null;
         }
         $stmt->execute(['slug' => $slug, 'tenant_id' => $tenantId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = $stmt->fetch();
 
         if (!is_array($row)) {
             return null;

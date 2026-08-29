@@ -7,6 +7,7 @@ namespace Tests\Integration;
 use App\Queue\drivers\FileQueueDriver;
 use App\Queue\Job;
 use App\Queue\Worker;
+use App\Queue\PhpJobSerializer;
 use App\Realtime\BroadcastManager;
 use App\Realtime\ChannelAuthorizer;
 use App\Storage\ImageProcessor;
@@ -100,11 +101,12 @@ class StorageQueueRealtimeDeepTest extends TestCase
     public function testQueueWorkerProcessesFileQueueJob(): void
     {
         $queueDir = $this->tempDir . '/queue';
-        $fileQueueDriver = new FileQueueDriver($queueDir);
+        $serializer = new PhpJobSerializer([DummyFileQueueTestJob::class]);
+        $fileQueueDriver = new FileQueueDriver($queueDir, $serializer);
         $job = new DummyFileQueueTestJob();
         $fileQueueDriver->push($job, 'default');
 
-        $worker = new Worker($fileQueueDriver);
+        $worker = new Worker($fileQueueDriver, null, $serializer);
         $result = $worker->processNextJob('default');
 
         $this->assertTrue($result);

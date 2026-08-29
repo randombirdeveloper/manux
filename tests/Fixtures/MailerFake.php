@@ -10,6 +10,11 @@ final class MailerFake implements MailerInterface
 {
     public array $messages = [];
 
+    public function isEnabled(): bool
+    {
+        return true;
+    }
+
     public function send(string $to, string $subject, string $body, array $headers = []): bool
     {
         $this->messages[] = compact('to', 'subject', 'body', 'headers');

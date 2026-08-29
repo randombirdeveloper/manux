@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return array (
+  'http_request_completed' => 'HTTP :method :uri completed with status :status in :duration ms.',
+  'controller_generated' => 'Controller :controller generated successfully.',
+  'user_profile' => 'User profile',
+  'default_member_role' => 'Member',
+  'default_category' => 'Category',
+  'unknown_user' => 'User #:id',
+  'mail_logged_delivery' => 'Mail delivery recorded for :recipient with subject :subject.',
   'framework_active' => 'Manux Active',
   'welcome' => 'Welcome to {app_name}',
   'thread_created' => 'Thread created successfully.',

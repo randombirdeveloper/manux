@@ -5,98 +5,126 @@ declare(strict_types=1);
 namespace App\Notifications\Drivers;
 
 use App\Notifications\MailerInterface;
+use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
+use Symfony\Component\Mailer\Transport;
+use Symfony\Component\Mailer\Transport\TransportInterface;
+use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
+use Throwable;
 
-class SmtpMailer implements MailerInterface
+final class SmtpMailer implements MailerInterface
 {
-    private string $host;
-    private int $port;
-    private string $username;
-    private string $password;
-    private string $encryption;
-    private string $fromEmail;
-    private string $fromName;
+    private readonly string $host;
+    private readonly int $port;
+    private readonly string $username;
+    private readonly string $password;
+    private readonly string $encryption;
+    private readonly string $fromAddress;
+    private readonly string $fromName;
+    private readonly LoggerInterface $logger;
 
     public function __construct(
-        ?string $host = null,
-        ?int $port = null,
-        ?string $username = null,
-        ?string $password = null,
-        ?string $encryption = null,
-        ?string $fromEmail = null,
-        ?string $fromName = null
+        array $config = [],
+        private ?TransportInterface $transport = null,
+        ?LoggerInterface $logger = null
     ) {
-        $this->host = $host ?? (string)($_ENV['MAIL_HOST'] ?? '127.0.0.1');
-        $this->port = $port ?? (int)($_ENV['MAIL_PORT'] ?? 2525);
-        $this->username = $username ?? (string)($_ENV['MAIL_USERNAME'] ?? '');
-        $this->password = $password ?? (string)($_ENV['MAIL_PASSWORD'] ?? '');
-        $this->encryption = $encryption ?? (string)($_ENV['MAIL_ENCRYPTION'] ?? 'tls');
-        $this->fromEmail = $fromEmail ?? (string)($_ENV['MAIL_FROM_ADDRESS'] ?? 'noreply@forum.local');
-        $this->fromName = $fromName ?? (string)($_ENV['MAIL_FROM_NAME'] ?? 'Manux Forum');
+        $this->host = trim((string)($config['host'] ?? ''));
+        $this->port = (int)($config['port'] ?? 0);
+        $this->username = (string)($config['username'] ?? '');
+        $this->password = (string)($config['password'] ?? '');
+        $this->encryption = strtolower(trim((string)($config['encryption'] ?? '')));
+        $this->fromAddress = trim((string)($config['from_address'] ?? ''));
+        $this->fromName = trim((string)($config['from_name'] ?? ''));
+        $this->logger = $logger ?? new NullLogger();
+    }
+
+    public function isEnabled(): bool
+    {
+        return $this->transport !== null || (
+            $this->host !== ''
+            && $this->port > 0
+            && $this->port <= 65535
+            && $this->fromAddress !== ''
+        );
     }
 
     public function send(string $to, string $subject, string $body, array $headers = []): bool
     {
-        $defaultHeaders = [
-            'From' => "{$this->fromName} <{$this->fromEmail}>",
-            'Reply-To' => $this->fromEmail,
-            'X-Mailer' => 'Manux Enterprise Mailer',
-            'MIME-Version' => '1.0',
-            'Content-Type' => 'text/html; charset=UTF-8',
-        ];
-
-        $mergedHeaders = array_merge($defaultHeaders, $headers);
-
-        $socketHost = ($this->encryption === 'ssl' ? 'ssl://' : '') . $this->host;
-        $socket = @fsockopen($socketHost, $this->port, $errno, $errstr, 5);
-
-        if (!$socket) {
+        if (!$this->isEnabled()) {
             return false;
         }
 
-        $read = fgets($socket, 512);
+        try {
+            $email = (new Email())
+                ->from(new Address($this->fromAddress, $this->fromName))
+                ->to(new Address($this->validatedHeaderValue($to)))
+                ->subject($this->validatedHeaderValue($subject))
+                ->html($body);
 
-        fputs($socket, "EHLO " . gethostname() . "\r\n");
-        $read = fgets($socket, 512);
+            $this->applyHeaders($email, $headers);
+            $this->transport()->send($email);
 
-        if ($this->encryption === 'tls') {
-            fputs($socket, "STARTTLS\r\n");
-            $read = fgets($socket, 512);
-            stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT);
-            fputs($socket, "EHLO " . gethostname() . "\r\n");
-            $read = fgets($socket, 512);
+            return true;
+        } catch (Throwable $exception) {
+            $this->logger->error(__('errors.mail_delivery_failed'), [
+                'exception_type' => $exception::class,
+            ]);
+
+            return false;
+        }
+    }
+
+    private function transport(): TransportInterface
+    {
+        if ($this->transport === null) {
+            $this->transport = Transport::fromDsn($this->dsn(), logger: $this->logger);
         }
 
-        if ($this->username !== '' && $this->password !== '') {
-            fputs($socket, "AUTH LOGIN\r\n");
-            $read = fgets($socket, 512);
-            fputs($socket, base64_encode($this->username) . "\r\n");
-            $read = fgets($socket, 512);
-            fputs($socket, base64_encode($this->password) . "\r\n");
-            $read = fgets($socket, 512);
+        return $this->transport;
+    }
+
+    private function dsn(): string
+    {
+        if (preg_match('/^[a-z0-9.\-:\[\]]+$/i', $this->host) !== 1) {
+            throw new \InvalidArgumentException(__('errors.mail_configuration_invalid'));
         }
 
-        fputs($socket, "MAIL FROM: <{$this->fromEmail}>\r\n");
-        $read = fgets($socket, 512);
-
-        fputs($socket, "RCPT TO: <{$to}>\r\n");
-        $read = fgets($socket, 512);
-
-        fputs($socket, "DATA\r\n");
-        $read = fgets($socket, 512);
-
-        $headerStr = '';
-        foreach ($mergedHeaders as $k => $v) {
-            $headerStr .= "{$k}: {$v}\r\n";
+        $scheme = $this->encryption === 'ssl' ? 'smtps' : 'smtp';
+        $credentials = '';
+        if ($this->username !== '') {
+            $credentials = rawurlencode($this->username) . ':' . rawurlencode($this->password) . '@';
         }
-        $headerStr .= "To: {$to}\r\n";
-        $headerStr .= "Subject: =?UTF-8?B?" . base64_encode($subject) . "?=\r\n";
+        $query = $this->encryption === 'tls' ? '?require_tls=true' : '';
 
-        fputs($socket, $headerStr . "\r\n" . $body . "\r\n.\r\n");
-        $read = fgets($socket, 512);
+        return $scheme . '://' . $credentials . $this->host . ':' . $this->port . $query;
+    }
 
-        fputs($socket, "QUIT\r\n");
-        fclose($socket);
+    private function applyHeaders(Email $email, array $headers): void
+    {
+        foreach ($headers as $name => $value) {
+            if (!is_string($name) || !is_scalar($value)) {
+                throw new \InvalidArgumentException(__('errors.mail_header_invalid'));
+            }
 
-        return true;
+            $normalizedName = strtolower($name);
+            if (in_array($normalizedName, ['from', 'to', 'subject', 'content-type', 'mime-version'], true)) {
+                throw new \InvalidArgumentException(__('errors.mail_header_invalid'));
+            }
+            if (preg_match('/^[A-Za-z0-9-]+$/', $name) !== 1) {
+                throw new \InvalidArgumentException(__('errors.mail_header_invalid'));
+            }
+
+            $email->getHeaders()->addTextHeader($name, $this->validatedHeaderValue((string)$value));
+        }
+    }
+
+    private function validatedHeaderValue(string $value): string
+    {
+        if (str_contains($value, "\r") || str_contains($value, "\n")) {
+            throw new \InvalidArgumentException(__('errors.mail_header_invalid'));
+        }
+
+        return $value;
     }
 }

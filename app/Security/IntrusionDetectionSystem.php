@@ -19,9 +19,10 @@ class IntrusionDetectionSystem
             parse_str($request->getUri()->getQuery(), $queryParams);
         }
         $body = $request->getParsedBody() ?? [];
-        if (empty($body) && is_string($request->getBody()->getContents())) {
+        if (empty($body)) {
+            $contents = $request->getBody()->getContents();
             $request->getBody()->rewind();
-            $decoded = json_decode((string)$request->getBody(), true);
+            $decoded = json_decode($contents, true);
             if (is_array($decoded)) {
                 $body = $decoded;
             }
@@ -69,4 +70,3 @@ class IntrusionDetectionSystem
         self::$alerts = [];
     }
 }
-

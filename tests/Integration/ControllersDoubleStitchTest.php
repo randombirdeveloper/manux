@@ -15,6 +15,10 @@ use App\Http\Controllers\Admin\AdminMemberController;
 use App\Http\Controllers\Admin\AdminPluginController;
 use App\Http\Controllers\Admin\AdminPrivateMessageController;
 use App\Http\Controllers\Admin\AdminQueueController;
+use App\Infrastructure\Persistence\EntityFailedJobRepository;
+use App\Cqrs\CommandBus;
+use App\I18n\Translator;
+use Tests\Fixtures\PrincipalAuthorizationFake;
 use App\Http\Controllers\Admin\AdminRoleController;
 use App\Http\Controllers\Admin\AdminSearchController;
 use App\Http\Controllers\Admin\AdminSettingsController;
@@ -131,7 +135,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminQueueControllerStats(): void
     {
-        $controller = new AdminQueueController($this->em);
+        $controller = new AdminQueueController(new EntityFailedJobRepository($this->em));
         $request = new Psr7Request('GET', '/admin/queue/stats');
         $response = $controller->stats($request);
 
@@ -195,7 +199,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testApiV1ThreadControllerIndex(): void
     {
-        $controller = new ThreadApiController($this->em);
+        $controller = new ThreadApiController($this->em, new CommandBus(null, $this->em), new Translator(), new PrincipalAuthorizationFake());
         $request = new Psr7Request('GET', '/api/v1/threads');
         $response = $controller->index($request);
 

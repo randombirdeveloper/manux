@@ -35,5 +35,6 @@
         <env name="APP_DEBUG" value="true"/>
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="QUEUE_DRIVER" value="sync"/>
+        <env name="OAUTH_ENABLED" value="true"/>
     </php>
 </phpunit>

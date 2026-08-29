@@ -13,10 +13,9 @@ declare(strict_types=1);
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-    <link rel="stylesheet" href="<?= htmlspecialchars(url('/assets/css/error-page.css')) ?>">
-    <script src="<?= htmlspecialchars(url('/assets/js/admin-theme-bootstrap.js')) ?>"></script>
-    <script src="<?= htmlspecialchars(url('/assets/js/tailwind-config.js')) ?>"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset('css/tailwind.css')) ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset('css/error-page.css')) ?>">
+    <script src="<?= htmlspecialchars(asset('js/admin-theme-bootstrap.js')) ?>"></script>
 </head>
 <body class="bg-dark-bg text-white font-outfit min-h-screen flex items-center justify-center p-4 selection:bg-brand-600 selection:text-white relative overflow-x-hidden">
     <canvas id="particles-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
@@ -78,6 +77,6 @@ declare(strict_types=1);
             <a href="<?= htmlspecialchars($localeUrls['de']) ?>">DE</a>
         </nav>
     </section>
-    <script src="<?= htmlspecialchars(url('/assets/js/error-page.js')) ?>" defer></script>
+    <script src="<?= htmlspecialchars(asset('js/error-page.js')) ?>" defer></script>
 </body>
 </html>

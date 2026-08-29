@@ -7,7 +7,7 @@ namespace App\Notifications\Drivers;
 use App\Logging\Logger;
 use App\Notifications\MailerInterface;
 
-class LogMailer implements MailerInterface
+final class LogMailer implements MailerInterface
 {
     private Logger $logger;
 
@@ -16,9 +16,14 @@ class LogMailer implements MailerInterface
         $this->logger = $logger ?? new Logger();
     }
 
+    public function isEnabled(): bool
+    {
+        return true;
+    }
+
     public function send(string $to, string $subject, string $body, array $headers = []): bool
     {
-        $this->logger->info("Mail sent to {$to}: {$subject}");
+        $this->logger->info(__('messages.mail_logged_delivery', ['recipient' => $to, 'subject' => $subject]));
         return true;
     }
 }

@@ -12,6 +12,9 @@ use App\Queue\drivers\FileQueueDriver;
 use App\Queue\drivers\SyncQueueDriver;
 use App\Queue\Job;
 use App\Queue\Worker;
+use App\Queue\PhpJobSerializer;
+use App\Database\EntityManager;
+use App\Infrastructure\Persistence\EntityFailedJobRepository;
 
 class SampleSuccessJob extends Job
 {
@@ -26,6 +29,7 @@ class SampleSuccessJob extends Job
 class SampleFailingJob extends Job
 {
     public int $maxTries = 2;
+    public int $backoffSeconds = 0;
 
     public function handle(): void
     {
@@ -53,7 +57,8 @@ class QueueWorkerTest extends TestCase
     public function testFileQueueDriverAndWorkerWithRetryAndDLQ(): void
     {
         $queueDir = __DIR__ . '/../../storage/test_queue_' . uniqid('', true);
-        $driver = new FileQueueDriver($queueDir);
+        $serializer = new PhpJobSerializer([SampleSuccessJob::class, SampleFailingJob::class]);
+        $driver = new FileQueueDriver($queueDir, $serializer);
         $driver->clear('default');
 
         $job = new SampleSuccessJob();
@@ -65,7 +70,7 @@ class QueueWorkerTest extends TestCase
         $runner = new MigrationRunner($connection);
         $runner->runUp();
 
-        $worker = new Worker($driver, $connection);
+        $worker = new Worker($driver, new EntityFailedJobRepository(new EntityManager($connection)), $serializer);
         $processed = $worker->processNextJob('default');
 
         self::assertTrue($processed);

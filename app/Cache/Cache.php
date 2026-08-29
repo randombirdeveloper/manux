@@ -38,7 +38,7 @@ class Cache implements CacheInterface
             return $default;
         }
 
-        $data = @unserialize($content, ['allowed_classes' => true]);
+        $data = @unserialize($content, ['allowed_classes' => false]);
         if (!is_array($data) || !isset($data['expires_at'])) {
             return $default;
         }

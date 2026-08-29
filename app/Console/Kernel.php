@@ -31,6 +31,7 @@ use App\I18n\Translator;
 use App\Infrastructure\Persistence\Metadata\EntityMetadataRegistry;
 use App\Infrastructure\Persistence\SchemaDriftInspector;
 use App\Queue\QueueInterface;
+use App\Queue\JobSerializerInterface;
 use App\Search\SearchManager;
 use Throwable;
 
@@ -79,9 +80,9 @@ class Kernel
             $this->commands['queue:work'] = new QueueWorkCommand($queue);
         }
 
-        if ($this->container->has(Connection::class)) {
+        if ($this->container->has(Connection::class) && $this->container->has(JobSerializerInterface::class)) {
             $conn = $this->container->get(Connection::class);
-            $this->commands['queue:retry'] = new QueueRetryCommand($conn);
+            $this->commands['queue:retry'] = new QueueRetryCommand($conn, $this->container->get(JobSerializerInterface::class));
             $this->commands['db:seed'] = new SeedCommand($conn, $this->translator);
         } else {
             

@@ -38,11 +38,6 @@ final class SystemReadinessProbe implements ReadinessProbeInterface
 
     private function searchIsReady(): bool
     {
-        try {
-            $this->searchManager->search('threads', 'ping');
-            return true;
-        } catch (Throwable) {
-            return false;
-        }
+        return $this->searchManager->isHealthy();
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\View;
 
+use App\Plugins\PluginManager;
+
 class TemplateEngine
 {
     private ThemeManager $themeManager;
@@ -38,11 +40,33 @@ class TemplateEngine
             if (file_exists($layoutPath)) {
                 ob_start();
                 require $layoutPath;
-                return (string)ob_get_clean();
+                $content = (string)ob_get_clean();
             }
         }
 
-        return $content;
+        return self::filterInactivePlugins((string)$content);
+    }
+
+    public static function filterInactivePlugins(string $html): string
+    {
+        if (!str_contains($html, 'data-plugin')) {
+            return $html;
+        }
+
+        $filtered = (string)preg_replace_callback('/<([a-zA-Z0-9]+)\b([^>]*\bdata-plugin(?:-link)?=[\'"]([a-zA-Z0-9_-]+)[\'"][^>]*)>(.*?)<\/\1>/is', function ($matches) {
+            $plugin = (string)$matches[3];
+            if (!PluginManager::isPluginAttached($plugin)) {
+                return '';
+            }
+            return $matches[0];
+        }, $html);
+
+        return (string)preg_replace_callback('/<([a-zA-Z0-9]+)\b([^>]*\bdata-plugin(?:-link)?=[\'"]([a-zA-Z0-9_-]+)[\'"][^>]*)\/?>/is', function ($matches) {
+            $plugin = (string)$matches[3];
+            if (!PluginManager::isPluginAttached($plugin)) {
+                return '';
+            }
+            return $matches[0];
+        }, $filtered);
     }
 }
-

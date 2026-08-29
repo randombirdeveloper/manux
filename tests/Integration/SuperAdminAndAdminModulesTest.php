@@ -4,6 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Integration;
 
+use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Contracts\PrincipalAuthorizationInterface;
+use App\Auth\Contracts\PermissionCheckerInterface;
+use App\Auth\RbacEngine;
+use App\Core\Container;
+use App\Database\EntityManager;
+use App\Infrastructure\Authorization\EntityManagerPrincipalAuthorization;
 use App\Http\Psr7Request;
 use App\Http\Router;
 use App\Http\Controllers\Admin\AdminCategoryController;
@@ -91,6 +98,13 @@ class SuperAdminAndAdminModulesTest extends TestCase
 
     public function testAdminModuleControllersRespond200(): void
     {
+        $entityManager = new EntityManager();
+        $permissions = new RbacEngine($entityManager);
+        $authorization = new EntityManagerPrincipalAuthorization($entityManager, $permissions);
+        $container = Container::getInstance();
+        $container->instance(EntityStoreInterface::class, $entityManager);
+        $container->instance(PermissionCheckerInterface::class, $permissions);
+        $container->instance(PrincipalAuthorizationInterface::class, $authorization);
         $request = new Psr7Request('GET', '/admin');
 
         $showcaseController = new AdminUiShowcaseController();
@@ -105,16 +119,16 @@ class SuperAdminAndAdminModulesTest extends TestCase
         $langController = new AdminLanguageController();
         $this->assertEquals(200, $langController->index($request)->getStatusCode());
 
-        $catController = new AdminCategoryController();
+        $catController = new AdminCategoryController($entityManager);
         $this->assertEquals(200, $catController->index($request)->getStatusCode());
 
-        $topicController = new AdminTopicController();
+        $topicController = new AdminTopicController($entityManager);
         $this->assertEquals(200, $topicController->index($request)->getStatusCode());
 
-        $memberController = new AdminMemberController();
+        $memberController = new AdminMemberController($entityManager);
         $this->assertEquals(200, $memberController->index($request)->getStatusCode());
 
-        $roleController = new AdminRoleController();
+        $roleController = new AdminRoleController(null, null, $entityManager);
         $this->assertEquals(200, $roleController->index($request)->getStatusCode());
 
         $contactController = new AdminContactController();
@@ -123,10 +137,10 @@ class SuperAdminAndAdminModulesTest extends TestCase
         $socialController = new AdminSocialController();
         $this->assertEquals(200, $socialController->index($request)->getStatusCode());
 
-        $pmController = new AdminPrivateMessageController();
+        $pmController = new AdminPrivateMessageController(null, null, $entityManager);
         $this->assertEquals(200, $pmController->index($request)->getStatusCode());
 
-        $settingsController = new AdminSettingsController();
+        $settingsController = new AdminSettingsController(null, null, null, $entityManager);
         $this->assertEquals(200, $settingsController->index($request)->getStatusCode());
     }
 

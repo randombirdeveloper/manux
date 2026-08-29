@@ -28,9 +28,9 @@ class AdminBuilderWebController
         ?ThemeCustomizer $themeCustomizer = null,
         ?EntityStoreInterface $em = null
     ) {
-        $this->templateEngine = $templateEngine ?? new TemplateEngine();
-        $this->themeManager = $themeManager ?? new ThemeManager();
-        $this->themeCustomizer = $themeCustomizer ?? new ThemeCustomizer();
+        $this->templateEngine = $templateEngine ?? app(TemplateEngine::class);
+        $this->themeManager = $themeManager ?? app(ThemeManager::class);
+        $this->themeCustomizer = $themeCustomizer ?? app(ThemeCustomizer::class);
         $this->em = $em ?? app(EntityStoreInterface::class);
     }
 

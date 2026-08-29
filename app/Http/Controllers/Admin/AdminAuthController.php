@@ -20,7 +20,7 @@ class AdminAuthController
     public function __construct(?EntityStoreInterface $em = null, ?TemplateEngine $view = null, ?PrincipalAuthorizationInterface $authorization = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->view = $view ?? new TemplateEngine();
+        $this->view = $view ?? app(TemplateEngine::class);
         $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
     }
 
@@ -79,7 +79,7 @@ class AdminAuthController
                 $_SESSION['user_id'] = $user->id;
                 $_SESSION['user_name'] = $user->username;
                 $_SESSION['role_id'] = $user->role_id;
-                $_SESSION['demo_user'] = (bool)($user->demo_user ?? false);
+                $_SESSION['demo_user'] = $user->demo_user;
 
                 return new Psr7Response(302, ['Location' => route('admin.dashboard')]);
             }

@@ -12,6 +12,8 @@ return array (
   'license_invalid' => 'Ungültiger oder abgelaufener Theme-Lizenzschlüssel',
   'compiled_success' => 'Theme-CSS-Stylesheet erfolgreich kompiliert',
   'marketplace_error' => 'Keine Verbindung zum Theme-Marketplace-Repository möglich',
+  'marketplace_disabled' => 'Die Theme-Marktplatzintegration ist deaktiviert.',
+  'licensing_disabled' => 'Die Theme-Lizenzierungsintegration ist deaktiviert.',
   'presets' => 
   array (
     'default_dark' => 'Standard Dunkel',

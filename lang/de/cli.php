@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return array (
+  'output_line' => '[:prefix] :message',
+  'prefix_backup' => 'SICHERUNG',
+  'prefix_success' => 'ERFOLG',
+  'prefix_error' => 'FEHLER',
+  'prefix_ok' => 'OK',
+  'prefix_info' => 'INFO',
+  'plugin_version_line' => '- :name (v:version)',
   'title' => 'Manux CLI',
   'command_executed' => 'Befehl ausgeführt: :command',
   'export_success' => 'Seitenlayout erfolgreich exportiert nach: :file',

@@ -31,6 +31,8 @@ class Psr7Request implements ServerRequestInterface
             $decodedBody = json_decode($rawBody, true);
             if (is_array($decodedBody)) {
                 $this->parsedBody = $decodedBody;
+            } else {
+                parse_str($rawBody, $this->parsedBody);
             }
         }
 
@@ -79,7 +81,7 @@ class Psr7Request implements ServerRequestInterface
             public function __toString(): string { return $this->contents; }
             public function close(): void {}
             public function detach() { return null; }
-            public function getSize(): ?int { return strlen($this->contents); }
+            public function getSize(): int { return strlen($this->contents); }
             public function tell(): int { return 0; }
             public function eof(): bool { return true; }
             public function isSeekable(): bool { return false; }

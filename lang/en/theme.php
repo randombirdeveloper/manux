@@ -12,6 +12,8 @@ return array (
   'license_invalid' => 'Invalid or expired theme license key',
   'compiled_success' => 'Theme CSS stylesheet compiled successfully',
   'marketplace_error' => 'Unable to connect to theme marketplace repository',
+  'marketplace_disabled' => 'Theme marketplace integration is disabled.',
+  'licensing_disabled' => 'Theme licensing integration is disabled.',
   'presets' => 
   array (
     'default_dark' => 'Default Slate Dark',

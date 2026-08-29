@@ -25,7 +25,7 @@ class ThreadSeoService
         }
 
         $stmt->execute(['thread_id' => $threadId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = $stmt->fetch();
 
         if (!is_array($row)) {
             return null;
@@ -135,13 +135,13 @@ class ThreadSeoService
         $seoKeywordsLabel = __('plugins.thread_seo.meta_keywords');
         $sectionTitle = __('plugins.thread_seo.section_title');
 
-        $titleInput = \App\View\Form\ThemeInputRenderer::text('seo_meta_title', $title, ['placeholder' => 'Custom SEO Title']);
+        $titleInput = \App\View\Form\ThemeInputRenderer::text('seo_meta_title', $title, ['placeholder' => __('plugins.thread_seo.meta_title_placeholder')]);
         $titleGroup = \App\View\Form\ThemeInputRenderer::group($seoTitleLabel, $titleInput);
 
-        $descInput = \App\View\Form\ThemeInputRenderer::textarea('seo_meta_description', $desc, 2, ['placeholder' => 'Custom SEO Description']);
+        $descInput = \App\View\Form\ThemeInputRenderer::textarea('seo_meta_description', $desc, 2, ['placeholder' => __('plugins.thread_seo.meta_description_placeholder')]);
         $descGroup = \App\View\Form\ThemeInputRenderer::group($seoDescLabel, $descInput);
 
-        $keywordsInput = \App\View\Form\ThemeInputRenderer::text('seo_meta_keywords', $keywords, ['placeholder' => 'keyword1, keyword2, keyword3']);
+        $keywordsInput = \App\View\Form\ThemeInputRenderer::text('seo_meta_keywords', $keywords, ['placeholder' => __('plugins.thread_seo.meta_keywords_placeholder')]);
         $keywordsGroup = \App\View\Form\ThemeInputRenderer::group($seoKeywordsLabel, $keywordsInput);
 
         $fieldsHtml = $titleGroup . $descGroup . $keywordsGroup;

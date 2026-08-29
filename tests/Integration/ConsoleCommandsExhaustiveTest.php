@@ -15,6 +15,7 @@ use App\Console\Commands\SearchReindexCommand;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Queue\drivers\SyncQueueDriver;
+use App\Queue\PhpJobSerializer;
 use App\Search\SearchManager;
 
 class ConsoleCommandsExhaustiveTest extends TestCase
@@ -103,7 +104,7 @@ class ConsoleCommandsExhaustiveTest extends TestCase
         $output = ob_get_clean();
 
         $this->assertEquals(0, $code);
-        $this->assertStringContainsString('[ SUCCESS ]', $output);
+        $this->assertStringContainsString('[SUCCESS]', $output);
     }
 
     public function testQueueWorkCommand(): void
@@ -117,13 +118,13 @@ class ConsoleCommandsExhaustiveTest extends TestCase
         $output = ob_get_clean();
 
         $this->assertEquals(0, $code);
-        $this->assertStringContainsString('[ OK ]', $output);
+        $this->assertStringContainsString('[OK]', $output);
     }
 
     public function testQueueRetryCommand(): void
     {
         $conn = new Connection();
-        $cmd = new QueueRetryCommand($conn);
+        $cmd = new QueueRetryCommand($conn, new PhpJobSerializer([]));
         $this->assertEquals('queue:retry', $cmd->getName());
 
         ob_start();

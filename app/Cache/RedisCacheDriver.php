@@ -47,7 +47,7 @@ class RedisCacheDriver implements CacheInterface
             return $default;
         }
 
-        $data = @unserialize($val, ['allowed_classes' => true]);
+        $data = @unserialize($val, ['allowed_classes' => false]);
         return $data !== false ? $data : $default;
     }
 

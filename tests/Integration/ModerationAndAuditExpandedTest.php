@@ -8,6 +8,7 @@ use PHPUnit\Framework\TestCase;
 use App\Moderation\ModerationEngine;
 use App\Moderation\ProfanityFilter;
 use App\Moderation\ReportManager;
+use App\Infrastructure\Persistence\EntityReportRepository;
 use App\Security\AuditLogger;
 use App\Security\HoneypotProtection;
 use App\Database\Connection;
@@ -62,7 +63,7 @@ class ModerationAndAuditExpandedTest extends TestCase
     {
         $this->setUp();
 
-        $mgr = new ReportManager($this->em);
+        $mgr = new ReportManager(new EntityReportRepository($this->em));
         $report = $mgr->submitReport(1, 'post', 42, 'Inappropriate language');
         $this->assertTrue($report->id > 0, 'Created report ID should be positive integer');
         $this->assertTrue($report->status === 'pending', 'New report status should be pending');

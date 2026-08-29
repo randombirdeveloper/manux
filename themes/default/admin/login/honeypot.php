@@ -35,7 +35,7 @@ $siteAuthor = (string)$settingsManager->getSetting('site_author', '');
         </section>
         <p class="text-center text-xs text-dark-muted">&copy; <?= date('Y') ?> <?= htmlspecialchars($siteName) ?> <?= htmlspecialchars(__('admin.login.footer')) ?></p>
     </div>
-    <script src="<?= htmlspecialchars(url('/assets/js/admin.js')) ?>" defer></script>
-    <script src="<?= htmlspecialchars(url('/assets/js/admin-login.js')) ?>" defer></script>
+    <script src="<?= htmlspecialchars(asset('js/admin.js')) ?>" defer></script>
+    <script src="<?= htmlspecialchars(asset('js/admin-login.js')) ?>" defer></script>
 </body>
 </html>

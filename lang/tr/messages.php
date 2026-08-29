@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return array (
+  'http_request_completed' => 'HTTP :method :uri isteği :duration ms içinde :status durumuyla tamamlandı.',
+  'controller_generated' => ':controller denetleyicisi başarıyla üretildi.',
+  'user_profile' => 'Kullanıcı profili',
+  'default_member_role' => 'Üye',
+  'default_category' => 'Kategori',
+  'unknown_user' => 'Kullanıcı #:id',
+  'mail_logged_delivery' => ':recipient alıcısına :subject konulu posta teslimatı kaydedildi.',
   'framework_active' => 'Manux Aktif',
   'welcome' => '{app_name} uygulamasına hoş geldiniz',
   'thread_created' => 'Konu başarıyla oluşturuldu.',

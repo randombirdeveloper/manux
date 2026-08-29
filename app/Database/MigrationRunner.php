@@ -115,7 +115,7 @@ class MigrationRunner
 
     private function ensureMigrationsTable(PDO|MemoryPdo $pdo): void
     {
-        $driver = method_exists($pdo, 'getAttribute') ? $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
+        $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
 
         if ($driver === 'sqlite') {
             $sql = "CREATE TABLE IF NOT EXISTS migrations (

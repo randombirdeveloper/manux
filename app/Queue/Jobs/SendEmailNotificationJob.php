@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Queue\Jobs;
 
-use App\Notifications\MailChannel;
+use App\Notifications\MailerInterface;
 use App\Queue\Job;
 
 class SendEmailNotificationJob extends Job
@@ -17,8 +17,6 @@ class SendEmailNotificationJob extends Job
 
     public function handle(): void
     {
-        $channel = new MailChannel();
-        $channel->sendRaw($this->toEmail, $this->subject, $this->bodyHtml);
+        app(MailerInterface::class)->send($this->toEmail, $this->subject, $this->bodyHtml);
     }
 }
-

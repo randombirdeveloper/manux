@@ -30,14 +30,14 @@ $backUrl = route('admin.plugins');
                     <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
                         <?= htmlspecialchars(__('plugins.site_seo.meta_title'), ENT_QUOTES, 'UTF-8') ?>
                     </label>
-                    <input type="text" name="meta_title" value="<?= htmlspecialchars((string)($settings['meta_title'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" placeholder="Forum - Community Discussions" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors">
+                    <input type="text" name="meta_title" value="<?= htmlspecialchars((string)($settings['meta_title'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= htmlspecialchars(__('plugins.site_seo.meta_title_placeholder'), ENT_QUOTES, 'UTF-8') ?>" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors">
                 </div>
 
                 <div>
                     <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
                         <?= htmlspecialchars(__('plugins.site_seo.canonical_url'), ENT_QUOTES, 'UTF-8') ?>
                     </label>
-                    <input type="url" name="canonical_url" value="<?= htmlspecialchars((string)($settings['canonical_url'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" placeholder="https://forum.example.com" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors font-mono">
+                    <input type="url" name="canonical_url" value="<?= htmlspecialchars((string)($settings['canonical_url'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= htmlspecialchars(__('plugins.site_seo.canonical_url_placeholder'), ENT_QUOTES, 'UTF-8') ?>" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors font-mono">
                 </div>
             </div>
 
@@ -45,14 +45,14 @@ $backUrl = route('admin.plugins');
                 <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
                     <?= htmlspecialchars(__('plugins.site_seo.meta_description'), ENT_QUOTES, 'UTF-8') ?>
                 </label>
-                <textarea name="meta_description" rows="2" placeholder="Join the discussion on topics ranging from technology to development." class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors"><?= htmlspecialchars((string)($settings['meta_description'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
+                <textarea name="meta_description" rows="2" placeholder="<?= htmlspecialchars(__('plugins.site_seo.meta_description_placeholder'), ENT_QUOTES, 'UTF-8') ?>" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors"><?= htmlspecialchars((string)($settings['meta_description'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
             </div>
 
             <div>
                 <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
                     <?= htmlspecialchars(__('plugins.site_seo.meta_keywords'), ENT_QUOTES, 'UTF-8') ?>
                 </label>
-                <input type="text" name="meta_keywords" value="<?= htmlspecialchars((string)($settings['meta_keywords'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" placeholder="forum, community, tech, discussions" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors">
+                <input type="text" name="meta_keywords" value="<?= htmlspecialchars((string)($settings['meta_keywords'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= htmlspecialchars(__('plugins.site_seo.meta_keywords_placeholder'), ENT_QUOTES, 'UTF-8') ?>" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors">
             </div>
 
             <div class="pt-4 border-t border-dark-border/60">
@@ -66,14 +66,14 @@ $backUrl = route('admin.plugins');
                         <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
                             <?= htmlspecialchars(__('plugins.site_seo.og_title'), ENT_QUOTES, 'UTF-8') ?>
                         </label>
-                        <input type="text" name="og_title" value="<?= htmlspecialchars((string)($settings['og_title'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" placeholder="OpenGraph Title" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors">
+                        <input type="text" name="og_title" value="<?= htmlspecialchars((string)($settings['og_title'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= htmlspecialchars(__('plugins.site_seo.og_title_placeholder'), ENT_QUOTES, 'UTF-8') ?>" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors">
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
                             <?= htmlspecialchars(__('plugins.site_seo.og_image'), ENT_QUOTES, 'UTF-8') ?>
                         </label>
-                        <input type="url" name="og_image" value="<?= htmlspecialchars((string)($settings['og_image'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" placeholder="https://forum.example.com/og-banner.png" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors font-mono">
+                        <input type="url" name="og_image" value="<?= htmlspecialchars((string)($settings['og_image'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" placeholder="<?= htmlspecialchars(__('plugins.site_seo.og_image_placeholder'), ENT_QUOTES, 'UTF-8') ?>" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors font-mono">
                     </div>
                 </div>
 
@@ -81,7 +81,7 @@ $backUrl = route('admin.plugins');
                     <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
                         <?= htmlspecialchars(__('plugins.site_seo.og_description'), ENT_QUOTES, 'UTF-8') ?>
                     </label>
-                    <textarea name="og_description" rows="2" placeholder="OpenGraph Description" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors"><?= htmlspecialchars((string)($settings['og_description'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
+                    <textarea name="og_description" rows="2" placeholder="<?= htmlspecialchars(__('plugins.site_seo.og_description_placeholder'), ENT_QUOTES, 'UTF-8') ?>" class="w-full bg-dark-bg border border-dark-border text-white text-sm rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors"><?= htmlspecialchars((string)($settings['og_description'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
                 </div>
             </div>
 
@@ -89,7 +89,7 @@ $backUrl = route('admin.plugins');
                 <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
                     <?= htmlspecialchars(__('plugins.site_seo.structured_data'), ENT_QUOTES, 'UTF-8') ?>
                 </label>
-                <textarea name="structured_data" rows="4" placeholder='{"@context":"https://schema.org","@type":"WebSite","name":"Forum"}' class="w-full bg-dark-bg border border-dark-border text-white text-xs rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors font-mono"><?= htmlspecialchars((string)($settings['structured_data'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
+                <textarea name="structured_data" rows="4" placeholder="<?= htmlspecialchars(__('plugins.site_seo.structured_data_placeholder'), ENT_QUOTES, 'UTF-8') ?>" class="w-full bg-dark-bg border border-dark-border text-white text-xs rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 transition-colors font-mono"><?= htmlspecialchars((string)($settings['structured_data'] ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
             </div>
 
             <div class="pt-4 border-t border-dark-border/60 flex items-center gap-3">

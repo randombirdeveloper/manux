@@ -24,9 +24,9 @@ class PluginCommand implements CommandInterface
         $manager = new PluginManager();
         $manager->loadPlugins();
 
-        echo "[ SUCCESS ] " . __('cli.active_plugins_loaded') . "\n";
+        echo __('cli.output_line', ['prefix' => __('cli.prefix_success'), 'message' => __('cli.active_plugins_loaded')]) . PHP_EOL;
         foreach ($manager->getPlugins() as $plugin) {
-            echo " - " . $plugin->getName() . " (v" . $plugin->getVersion() . ")\n";
+            echo __('cli.plugin_version_line', ['name' => $plugin->getName(), 'version' => $plugin->getVersion()]) . PHP_EOL;
         }
         return 0;
     }

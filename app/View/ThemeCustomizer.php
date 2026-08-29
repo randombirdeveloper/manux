@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\View;
 
+use App\Application\Contracts\ThemeCustomizationRepositoryInterface;
 use App\Database\Connection;
 use PDO;
 
-class ThemeCustomizer
+class ThemeCustomizer implements ThemeCustomizationRepositoryInterface
 {
     private Connection $connection;
 

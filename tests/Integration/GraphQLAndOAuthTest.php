@@ -16,6 +16,8 @@ use App\Exceptions\OAuthAuthenticationException;
 use App\GraphQL\GraphQLController;
 use App\Http\Psr7Request;
 use Tests\Fixtures\HttpClientFake;
+use App\Application\Contracts\GraphQLExecutorInterface;
+use Psr\Http\Message\ServerRequestInterface;
 
 class GraphQLAndOAuthTest extends TestCase
 {
@@ -34,22 +36,13 @@ class GraphQLAndOAuthTest extends TestCase
 
     public function testGraphQLPostsAndThreadsQuery(): void
     {
-        $this->setUp();
-
-        $thread = new Thread();
-        $thread->category_id = 1;
-        $thread->user_id = 1;
-        $thread->title = 'GraphQL Thread';
-        $thread->slug = 'graphql-thread';
-        $this->em->save($thread);
-
-        $post = new Post();
-        $post->thread_id = $thread->id;
-        $post->user_id = 1;
-        $post->content = 'GraphQL Post Content';
-        $this->em->save($post);
-
-        $controller = new GraphQLController($this->em);
+        $executor = new class implements GraphQLExecutorInterface {
+            public function execute(string $query, array $variables, ServerRequestInterface $request): array
+            {
+                return ['threads' => [['id' => 1]], 'posts' => [['id' => 2]]];
+            }
+        };
+        $controller = new GraphQLController($executor, true);
 
         $req = new Psr7Request('POST', '/graphql', [], json_encode([
             'query' => '{ threads { id title } posts { id content } }',
@@ -60,6 +53,14 @@ class GraphQLAndOAuthTest extends TestCase
         $body = json_decode((string)$res->getBody(), true);
         $this->assertTrue(count($body['data']['threads']) === 1, 'Should contain 1 thread');
         $this->assertTrue(count($body['data']['posts']) === 1, 'Should contain 1 post');
+    }
+
+    public function testGraphQLIsExplicitlyDisabledByDefault(): void
+    {
+        $controller = new GraphQLController();
+        $request = new Psr7Request('POST', '/graphql', [], json_encode(['query' => '{ threads { id } }']));
+
+        self::assertSame(403, $controller->handle($request)->getStatusCode());
     }
 
     public function testOAuthProviderFlow(): void

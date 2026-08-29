@@ -108,7 +108,7 @@ class Connection
                             $this->pdo = new MemoryPdo();
                         }
                     } else {
-                        $errMsg = $lastException ? $lastException->getMessage() : 'Unknown error';
+                        $errMsg = $lastException->getMessage();
                         throw new \RuntimeException(
                             "MariaDB Connection Failed! Unable to connect to MariaDB database '{$database}' on host '{$primaryHost}:{$port}'. Error: [{$errMsg}]."
                         );

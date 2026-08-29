@@ -27,7 +27,7 @@ class MakeMigrationCommand implements CommandInterface
         $stub = "<?php\n\ndeclare(strict_types=1);\n\nuse App\\Database\\Migration;\n\nreturn new class extends Migration {\n    public function up(object \$pdo): void\n    {\n    }\n\n    public function down(object \$pdo): void\n    {\n    }\n};\n";
 
         file_put_contents($targetPath, $stub);
-        echo "[ SUCCESS ] " . __('cli.migration_created_success', ['file' => $filename]) . "\n";
+        echo __('cli.output_line', ['prefix' => __('cli.prefix_success'), 'message' => __('cli.migration_created_success', ['file' => $filename])]) . PHP_EOL;
         return 0;
     }
 }

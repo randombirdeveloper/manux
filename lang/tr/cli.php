@@ -3,6 +3,13 @@
 declare(strict_types=1);
 
 return array (
+  'output_line' => '[:prefix] :message',
+  'prefix_backup' => 'YEDEK',
+  'prefix_success' => 'BAŞARILI',
+  'prefix_error' => 'HATA',
+  'prefix_ok' => 'TAMAM',
+  'prefix_info' => 'BİLGİ',
+  'plugin_version_line' => '- :name (v:version)',
   'title' => 'Manux CLI',
   'command_executed' => 'Çalıştırılan komut: :command',
   'export_success' => 'Sayfa düzeni başarıyla dışa aktarıldı: :file',

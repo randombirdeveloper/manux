@@ -26,7 +26,7 @@ final class ReputationEngine
     public function awardPoints(User $user, string $event): int
     {
         $pointsChange = $this->pointRules[$event] ?? 0;
-        $currentRep = new ReputationPoints($user->reputation ?? 0);
+        $currentRep = new ReputationPoints($user->reputation);
 
         if ($pointsChange >= 0) {
             $newRep = $currentRep->add($pointsChange);
@@ -49,4 +49,3 @@ final class ReputationEngine
         };
     }
 }
-

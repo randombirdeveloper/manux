@@ -23,8 +23,8 @@ class AuthWebController
         ?TemplateEngine $view = null
     ) {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->translator = $translator ?? new Translator();
-        $this->view = $view ?? new TemplateEngine();
+        $this->translator = $translator ?? app(Translator::class);
+        $this->view = $view ?? app(TemplateEngine::class);
     }
 
     public function showLogin(Psr7Request $request): Psr7Response

@@ -24,6 +24,7 @@ $_ENV['DB_FALLBACK_SQLITE'] = 'false';
 $_ENV['QUEUE_DRIVER'] = 'sync';
 $_ENV['ADMIN_INITIAL_PASSWORD'] = 'test-admin-password-42';
 $_ENV['JWT_SECRET'] = 'test-jwt-secret-value-with-32-bytes';
+$_ENV['OAUTH_ENABLED'] = 'true';
 $_ENV['TEST_DATABASE_FIXTURE'] = $testDatabasePath;
 $_ENV['TEST_DATABASE_DIRECTORY'] = $testDatabaseDirectory;
 
@@ -35,8 +36,17 @@ putenv('DB_FALLBACK_SQLITE=false');
 putenv('QUEUE_DRIVER=sync');
 putenv('ADMIN_INITIAL_PASSWORD=test-admin-password-42');
 putenv('JWT_SECRET=test-jwt-secret-value-with-32-bytes');
+putenv('OAUTH_ENABLED=true');
 putenv('TEST_DATABASE_FIXTURE=' . $testDatabasePath);
 putenv('TEST_DATABASE_DIRECTORY=' . $testDatabaseDirectory);
+
+$container = \App\Core\Container::getInstance();
+$providers = require __DIR__ . '/../config/providers.php';
+foreach ($providers as $providerClass) {
+    $provider = new $providerClass($container);
+    $provider->register();
+    $provider->boot();
+}
 
 $testConnection = new \App\Database\Connection([
     'driver' => 'sqlite',
@@ -48,4 +58,4 @@ $testEntityManager = new \App\Database\EntityManager($testConnection);
 $testDatabaseSeeder = new \Database\Seeders\DatabaseSeeder();
 $testDatabaseSeeder->run($testEntityManager);
 
-unset($testDatabaseSeeder, $testEntityManager, $testMigrationRunner, $testConnection);
+unset($testDatabaseSeeder, $testEntityManager, $testMigrationRunner, $testConnection, $providers, $providerClass, $provider, $container);

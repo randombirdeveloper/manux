@@ -24,7 +24,7 @@ class ThreadProjectionHandler
     public function onThreadCreated(ThreadCreatedEvent $event): void
     {
         if (method_exists($this->cache, 'flushTags')) {
-            $this->cache->flushTags(['threads', 'category_' . ($event->category_id ?? 0)]);
+            $this->cache->flushTags(['threads', 'category_' . $event->category_id]);
         }
     }
 
@@ -36,9 +36,6 @@ class ThreadProjectionHandler
             $this->em->save($thread);
         }
 
-        if (method_exists($this->cache, 'delete')) {
-            $this->cache->delete('thread_' . $event->threadId);
-        }
+        $this->cache->delete('thread_' . $event->threadId);
     }
 }
-

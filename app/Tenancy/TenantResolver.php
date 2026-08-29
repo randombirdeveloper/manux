@@ -19,7 +19,7 @@ class TenantResolver
         }
 
         $host = $request->getHeaderLine('Host');
-        if (empty($host) && method_exists($request, 'getUri')) {
+        if (empty($host)) {
             $parsedHost = parse_url((string)$request->getUri(), PHP_URL_HOST);
             if ($parsedHost) {
                 $host = $parsedHost;

@@ -18,9 +18,9 @@ class AdminContactController
 
     public function __construct(?TemplateEngine $view = null, ?Translator $translator = null, ?SettingsSchemaManager $settingsManager = null)
     {
-        $this->view = $view ?? new TemplateEngine();
-        $this->translator = $translator ?? new Translator();
-        $this->settingsManager = $settingsManager ?? new SettingsSchemaManager();
+        $this->view = $view ?? app(TemplateEngine::class);
+        $this->translator = $translator ?? app(Translator::class);
+        $this->settingsManager = $settingsManager ?? app(SettingsSchemaManager::class);
     }
 
     public function index(Psr7Request $request): Psr7Response

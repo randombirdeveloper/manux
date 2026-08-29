@@ -21,7 +21,7 @@ declare(strict_types=1);
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pb-4 border-b border-dark-border">
             <div>
                 <span class="text-xs text-dark-muted block uppercase font-semibold"><?= htmlspecialchars(__('admin.modules.moderation.reporter'), ENT_QUOTES, 'UTF-8') ?></span>
-                <span class="text-white font-bold"><?= htmlspecialchars($reporter?->username ?? ('User #' . $report->reporter_id)) ?></span>
+                <span class="text-white font-bold"><?= htmlspecialchars($reporter?->username ?? __('messages.unknown_user', ['id' => $report->reporter_id])) ?></span>
             </div>
             <div>
                 <span class="text-xs text-dark-muted block uppercase font-semibold"><?= htmlspecialchars(__('admin.modules.moderation.target_type'), ENT_QUOTES, 'UTF-8') ?></span>

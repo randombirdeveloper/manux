@@ -83,4 +83,8 @@ return array (
   'honeypot_clear' => '/honeypot/clear',
   'tokens' => '/tokens',
   'tokens_revoke' => '/tokens/revoke/{id}',
+  'badges' => '/badges',
+  'bot_notifications' => '/bot-notifications',
+  'bot_notifications_save' => '/bot-notifications/save',
+  'bot_notifications_test' => '/bot-notifications/test',
 );

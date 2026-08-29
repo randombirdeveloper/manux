@@ -27,7 +27,7 @@ return new class extends Migration
         } else {
             $pdo->exec("CREATE TABLE IF NOT EXISTS thread_seo_metadata (
                 id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                thread_id BIGINT UNSIGNED NOT NULL UNIQUE,
+                thread_id INT NOT NULL UNIQUE,
                 meta_title VARCHAR(255) NULL,
                 meta_description TEXT NULL,
                 meta_keywords VARCHAR(500) NULL,

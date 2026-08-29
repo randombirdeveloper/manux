@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\View\Theme;
 
-use App\Core\Config;
-
 class StyleLoader
 {
     private static ?StyleLoader $instance = null;
@@ -42,11 +40,10 @@ class StyleLoader
             'src' => 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap',
             'attributes' => [],
         ],
-        'tailwind_cdn' => [
-            'type' => 'js',
-            'src' => 'https://cdn.tailwindcss.com',
+        'admin_tailwind' => [
+            'type' => 'css',
+            'src' => 'asset:css/tailwind.css',
             'attributes' => [],
-            'in_footer' => false,
         ],
         'theme_core' => [
             'type' => 'css',
@@ -99,11 +96,15 @@ class StyleLoader
 
     public function loadDefaults(): self
     {
+        $isDebugTailwind = (isset($_ENV['APP_DEBUG']) && $_ENV['APP_DEBUG'] === 'true') || (class_exists(\App\Core\Config::class) && \App\Core\Config::get('app.debug', false));
         $defaultStyles = ['theme_core', 'fontawesome', 'sweetalert2', 'outfit'];
         $defaultScripts = ['sweetalert2_js', 'theme_app_js'];
 
-        if (Config::get('app.debug', true) === true) {
+        if ($isDebugTailwind) {
+            $this->register('tailwind_cdn', 'https://cdn.tailwindcss.com', 'js', [], false);
             $this->enqueue('tailwind_cdn');
+        } else {
+            $defaultStyles[] = 'admin_tailwind';
         }
 
         foreach ($defaultStyles as $handle) {
@@ -189,6 +190,10 @@ class StyleLoader
 
     private function resolveSrc(string $src): string
     {
+        if (str_starts_with($src, 'asset:')) {
+            return htmlspecialchars(asset(substr($src, 6)), ENT_QUOTES, 'UTF-8');
+        }
+
         if (str_starts_with($src, 'theme_asset:')) {
             $path = substr($src, 12);
             if (function_exists('theme_asset')) {

@@ -25,7 +25,7 @@ class TwoFactorAuthService
         }
 
         $stmt->execute(['user_id' => $userId]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = $stmt->fetch();
 
         if (!is_array($row)) {
             return null;

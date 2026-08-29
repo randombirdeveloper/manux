@@ -12,7 +12,7 @@ class CreateHoneypotLoginsTable extends Migration
     public function up(object $pdo): void
     {
         assert($pdo instanceof PDO || $pdo instanceof \App\Database\MemoryPdo || $pdo instanceof \App\Database\MigrationDatabase);
-        $driver = method_exists($pdo, 'getAttribute') ? $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
+        $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
 
         if ($driver === 'sqlite') {
             $pdo->exec("CREATE TABLE IF NOT EXISTS honeypot_login_attempts (

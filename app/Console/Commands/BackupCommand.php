@@ -35,7 +35,7 @@ class BackupCommand implements CommandInterface
         ];
 
         file_put_contents($filename, json_encode($data, JSON_PRETTY_PRINT));
-        echo "[BACKUP] " . __('cli.backup_created_success', ['file' => $filename]) . "\n";
+        echo __('cli.output_line', ['prefix' => __('cli.prefix_backup'), 'message' => __('cli.backup_created_success', ['file' => $filename])]) . PHP_EOL;
 
         return 0;
     }

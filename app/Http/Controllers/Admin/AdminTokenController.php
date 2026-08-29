@@ -22,8 +22,8 @@ class AdminTokenController
     public function __construct(?EntityStoreInterface $em = null, ?TemplateEngine $view = null, ?Translator $translator = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->view = $view ?? new TemplateEngine();
-        $this->translator = $translator ?? new Translator();
+        $this->view = $view ?? app(TemplateEngine::class);
+        $this->translator = $translator ?? app(Translator::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -61,7 +61,7 @@ class AdminTokenController
                 $revokeUrl = route('admin.tokens.revoke', ['id' => $row['id']]);
 
                 return "<div class='flex items-center justify-end gap-2'>
-                    <form action='{$revokeUrl}' method='POST' class='inline' data-confirm='{$confirmRevoke}'>
+                    <form action='{$revokeUrl}' method='POST' class='inline' data-confirm='{$confirmRevoke}' " . confirmation_dataset($revokeUrl, 'DELETE') . ">
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$revokeLabel}</button>
                     </form>
                 </div>";

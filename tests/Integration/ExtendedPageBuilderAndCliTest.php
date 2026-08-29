@@ -10,6 +10,8 @@ use App\Console\Commands\ImportLayoutCommand;
 use App\Database\Connection;
 use App\Database\MigrationRunner;
 use App\GraphQL\GraphQLController;
+use App\Application\Contracts\GraphQLExecutorInterface;
+use Psr\Http\Message\ServerRequestInterface;
 use App\Http\Psr7Request;
 use App\View\PageBuilder\LayoutManager;
 use App\View\PageBuilder\Templates\TemplateRegistry;
@@ -66,7 +68,35 @@ class ExtendedPageBuilderAndCliTest extends TestCase
     {
         $layoutManager = new LayoutManager($this->connection);
         $customizer = new ThemeCustomizer($this->connection);
-        $controller = new GraphQLController(null, $layoutManager, $customizer);
+        $executor = new class($layoutManager, $customizer) implements GraphQLExecutorInterface {
+            public function __construct(
+                private readonly LayoutManager $layouts,
+                private readonly ThemeCustomizer $customizer
+            ) {
+            }
+
+            public function execute(string $query, array $variables, ServerRequestInterface $request): array
+            {
+                $id = $this->layouts->saveLayout(
+                    (string)$variables['name'],
+                    (string)$variables['slug'],
+                    (array)$variables['layoutData']
+                );
+                $this->customizer->saveCustomization(
+                    (string)$variables['theme'],
+                    (string)$variables['section'],
+                    (string)$variables['key'],
+                    (string)$variables['value']
+                );
+
+                return [
+                    'savePageLayout' => ['id' => $id],
+                    'updateThemeCustomization' => ['status' => 'updated'],
+                    'pageLayouts' => $this->layouts->getAllLayouts(),
+                ];
+            }
+        };
+        $controller = new GraphQLController($executor, true);
 
         $payload = [
             'query' => 'mutation { savePageLayout updateThemeCustomization pageLayouts }',

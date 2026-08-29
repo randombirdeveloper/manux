@@ -18,8 +18,8 @@ class AdminUiShowcaseController
 
     public function __construct(?TemplateEngine $view = null, ?Translator $translator = null)
     {
-        $this->view = $view ?? new TemplateEngine();
-        $this->translator = $translator ?? new Translator();
+        $this->view = $view ?? app(TemplateEngine::class);
+        $this->translator = $translator ?? app(Translator::class);
     }
 
     public function showcase(Psr7Request $request): Psr7Response
@@ -29,13 +29,13 @@ class AdminUiShowcaseController
                 'label' => $this->translator->trans('admin.modules.ui_showcase.username_fullname'),
                 'placeholder' => $this->translator->trans('admin.modules.ui_showcase.enter_text'),
                 'help' => $this->translator->trans('admin.modules.ui_showcase.username_help'),
-                'value' => 'Stella Johnson',
+                'value' => $this->translator->trans('admin.modules.ui_showcase.demo_name'),
                 'required' => true,
                 'icon' => 'fa-user',
             ])
             ->email('email', [
                 'label' => $this->translator->trans('admin.modules.ui_showcase.email_address'),
-                'placeholder' => 'stella@example.com',
+                'placeholder' => $this->translator->trans('admin.modules.ui_showcase.email_placeholder'),
                 'help' => $this->translator->trans('admin.modules.ui_showcase.email_help'),
                 'icon' => 'fa-envelope',
             ])
@@ -70,7 +70,7 @@ class AdminUiShowcaseController
                 'label' => $this->translator->trans('admin.modules.ui_showcase.biography'),
                 'placeholder' => $this->translator->trans('admin.modules.ui_showcase.enter_bio'),
                 'rows' => 3,
-                'value' => 'Manux Architect & Security Engineer',
+                'value' => $this->translator->trans('admin.modules.ui_showcase.demo_bio'),
             ])
             ->color('primary_color', [
                 'label' => $this->translator->trans('admin.modules.ui_showcase.accent_color'),

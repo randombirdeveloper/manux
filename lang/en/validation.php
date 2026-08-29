@@ -3,6 +3,22 @@
 declare(strict_types=1);
 
 return [
+    'fields' => [
+        'username_email_password' => 'username, email, and password',
+        'secret_code' => 'secret and code',
+        'token_password' => 'token and password',
+        'report_fields' => 'target type, target ID, and reason',
+        'title_message' => 'title or message',
+        'name_slug' => 'name and slug',
+        'license_key' => 'license key',
+        'query' => 'query',
+        'email' => 'email',
+        'name' => 'name',
+        'message' => 'message',
+        'content' => 'content',
+        'preset' => 'preset',
+        'theme' => 'theme',
+    ],
     'required' => 'The :field field is required.',
     'email' => 'The :field must be a valid email address.',
     'min' => 'The :field must be at least :min.',

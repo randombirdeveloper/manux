@@ -79,7 +79,7 @@ $siteName = (string)$settingsManager->getSetting('site_name', __('admin.common.d
 
     <?php if (file_exists($customizerPartial)) include $customizerPartial; ?>
 
-    <script src="<?= url('/assets/js/admin.js') ?>" defer></script>
-    <script src="<?= url('/assets/js/admin-login.js') ?>" defer></script>
+    <script src="<?= asset('js/admin.js') ?>" defer></script>
+    <script src="<?= asset('js/admin-login.js') ?>" defer></script>
 </body>
 </html>

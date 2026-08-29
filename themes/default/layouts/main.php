@@ -28,7 +28,18 @@ $siteAuthor = (string)$settingsMgr->getSetting('site_author', '');
           data-swal-success="<?= htmlspecialchars(__('admin.common.success')) ?>"
           data-swal-error="<?= htmlspecialchars(__('admin.common.error')) ?>"
           data-swal-warning="<?= htmlspecialchars(__('admin.common.warning')) ?>"
-          data-swal-info="<?= htmlspecialchars(__('admin.common.info')) ?>"></head>
+          data-swal-info="<?= htmlspecialchars(__('admin.common.info')) ?>"
+          data-select-placeholder="<?= htmlspecialchars(__('admin.common.select')) ?>"
+          data-selected-template="<?= htmlspecialchars(__('admin.common.selected', ['count' => ':count'])) ?>"
+          data-no-options="<?= htmlspecialchars(__('admin.common.no_options')) ?>"
+          data-searching="<?= htmlspecialchars(__('admin.header.searching')) ?>"
+          data-search-no-results="<?= htmlspecialchars(__('admin.header.search_no_results', ['query' => ':query'])) ?>"
+          data-search-failed="<?= htmlspecialchars(__('admin.header.search_failed')) ?>"
+          data-unread-template="<?= htmlspecialchars(__('admin.popover.unread', ['count' => ':count'])) ?>"
+          data-no-messages="<?= htmlspecialchars(__('admin.popover.no_messages')) ?>"
+          data-no-notifications="<?= htmlspecialchars(__('admin.popover.no_notifications')) ?>"
+          data-system-sender="<?= htmlspecialchars(__('admin.popover.system_sender')) ?>"
+          data-private-message-initials="<?= htmlspecialchars(__('admin.popover.private_message_initials')) ?>"></head>
 <body class="bg-bg text-main">
     <nav class="navbar card--glass p-4 mb-6 flex justify--between items--center">
         <div class="flex gap--md items--center">

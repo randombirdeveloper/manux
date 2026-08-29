@@ -12,6 +12,10 @@ final class CurlHttpClient implements HttpClientInterface
 {
     public function request(string $method, string $url, array $headers = [], string $body = '', int $timeoutSeconds = 10): HttpResponse
     {
+        $normalizedMethod = strtoupper(trim($method));
+        if ($normalizedMethod === '') {
+            throw new RuntimeException(__('errors.http_method_invalid'));
+        }
         $handle = curl_init($url);
         if ($handle === false) {
             throw new RuntimeException(__('errors.http_client_initialization_failed'));
@@ -19,8 +23,8 @@ final class CurlHttpClient implements HttpClientInterface
 
         curl_setopt_array($handle, [
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_CUSTOMREQUEST => strtoupper($method),
-            CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_CUSTOMREQUEST => $normalizedMethod,
+            CURLOPT_HTTPHEADER => array_values(array_map(static fn(mixed $header): string => (string)$header, $headers)),
             CURLOPT_POSTFIELDS => $body,
             CURLOPT_CONNECTTIMEOUT => min(5, $timeoutSeconds),
             CURLOPT_TIMEOUT => $timeoutSeconds,

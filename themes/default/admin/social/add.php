@@ -110,8 +110,8 @@ $backUrl = route('admin.social');
                         <i id="preview-icon" class="<?= htmlspecialchars((string)($platforms[0]['icon'] ?? 'fa-brands fa-github'), ENT_QUOTES, 'UTF-8') ?>"></i>
                     </div>
                     <div>
-                        <h4 id="preview-label" class="text-white font-bold text-base m-0"><?= htmlspecialchars((string)($platforms[0]['label'] ?? 'GitHub'), ENT_QUOTES, 'UTF-8') ?></h4>
-                        <p id="preview-url" class="text-dark-muted text-xs font-mono m-0 mt-1 truncate">https://github.com/...</p>
+                        <h4 id="preview-label" class="text-white font-bold text-base m-0"><?= htmlspecialchars((string)($platforms[0]['label'] ?? __('admin.modules.social.github')), ENT_QUOTES, 'UTF-8') ?></h4>
+                        <p id="preview-url" class="text-dark-muted text-xs font-mono m-0 mt-1 truncate"><?= htmlspecialchars(__('admin.modules.social.github_url_example'), ENT_QUOTES, 'UTF-8') ?></p>
                     </div>
                 </div>
             </div>

@@ -96,7 +96,7 @@ class RestApiExpandedTest extends TestCase
             [(int)$this->user->id => ['thread.lock']]
         );
         $threadCtrl = new ThreadApiController($this->em, null, null, $authorization);
-        $postCtrl = new PostApiController($this->em, $this->translator);
+        $postCtrl = new PostApiController($this->em, $this->translator, $authorization);
 
         
         $reqThread = (new Psr7Request('POST', '/api/v1/threads', [], json_encode([

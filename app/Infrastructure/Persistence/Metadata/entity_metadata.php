@@ -475,6 +475,58 @@ return array (
       ),
     ),
   ),
+  'App\\Domain\\Entities\\OAuthIdentity' => 
+  array (
+    'table' => 'oauth_identities',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'integer',
+        'nullable' => false,
+      ),
+      'provider' => 
+      array (
+        'name' => 'provider',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'provider_user_id' => 
+      array (
+        'name' => 'provider_user_id',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'email' => 
+      array (
+        'name' => 'email',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'updated_at' => 
+      array (
+        'name' => 'updated_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
   'App\\Domain\\Entities\\OutboxMessage' => 
   array (
     'table' => 'outbox_messages',
