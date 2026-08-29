@@ -55,4 +55,8 @@ return array (
   'storage_write_failed' => 'The file could not be stored.',
   'search_index_invalid' => 'The search index name is invalid.',
   'oauth_identity_conflict' => 'This OAuth identity is already linked to another account.',
+  'system_role_cannot_be_deleted' => 'System roles cannot be deleted.',
+  'class_not_found' => 'class not found.',
+  'interface_not_implemented' => 'does not implement',
+  'method_missing' => 'is missing method',
 );

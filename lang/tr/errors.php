@@ -55,4 +55,8 @@ return array (
   'storage_write_failed' => 'Dosya depolanamadı.',
   'search_index_invalid' => 'Arama dizini adı geçersiz.',
   'oauth_identity_conflict' => 'Bu OAuth kimliği başka bir hesaba bağlı.',
+  'system_role_cannot_be_deleted' => 'Sistem rolleri silinemez.',
+  'class_not_found' => 'sınıf bulunamadı.',
+  'interface_not_implemented' => 'arayüzü uygulamıyor',
+  'method_missing' => 'metodu eksik',
 );
