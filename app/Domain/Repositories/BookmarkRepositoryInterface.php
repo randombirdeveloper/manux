@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Repositories;
+
+interface BookmarkRepositoryInterface extends RepositoryInterface
+{
+    public function findByUser(int $userId, int $limit = 20, int $offset = 0): array;
+
+    public function existsForUser(int $userId, int $threadId): bool;
+}

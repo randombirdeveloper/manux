@@ -13,7 +13,37 @@ use App\Application\Contracts\ThemeCustomizationRepositoryInterface;
 use App\Core\ServiceProvider;
 use App\Database\Connection;
 use App\Database\EntityManager;
+use App\Domain\Repositories\AuditLogRepositoryInterface;
+use App\Domain\Repositories\BadgeRepositoryInterface;
+use App\Domain\Repositories\BookmarkRepositoryInterface;
+use App\Domain\Repositories\CategoryRepositoryInterface;
+use App\Domain\Repositories\ConversationRepositoryInterface;
+use App\Domain\Repositories\NotificationRepositoryInterface;
+use App\Domain\Repositories\PermissionRepositoryInterface;
+use App\Domain\Repositories\PostRepositoryInterface;
+use App\Domain\Repositories\RoleRepositoryInterface;
+use App\Domain\Repositories\SettingsRepositoryInterface;
+use App\Domain\Repositories\SubscriptionRepositoryInterface;
+use App\Domain\Repositories\TagRepositoryInterface;
+use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Domain\Repositories\TokenRepositoryInterface;
+use App\Domain\Repositories\VoteRepositoryInterface;
 use App\Infrastructure\Persistence\EntityFailedJobRepository;
+use App\Infrastructure\Persistence\EntityManagerAuditLogRepository;
+use App\Infrastructure\Persistence\EntityManagerBadgeRepository;
+use App\Infrastructure\Persistence\EntityManagerBookmarkRepository;
+use App\Infrastructure\Persistence\EntityManagerCategoryRepository;
+use App\Infrastructure\Persistence\EntityManagerConversationRepository;
+use App\Infrastructure\Persistence\EntityManagerNotificationRepository;
+use App\Infrastructure\Persistence\EntityManagerPermissionRepository;
+use App\Infrastructure\Persistence\EntityManagerPostRepository;
+use App\Infrastructure\Persistence\EntityManagerRoleRepository;
+use App\Infrastructure\Persistence\EntityManagerSettingsRepository;
+use App\Infrastructure\Persistence\EntityManagerSubscriptionRepository;
+use App\Infrastructure\Persistence\EntityManagerTagRepository;
+use App\Infrastructure\Persistence\EntityManagerThreadRepository;
+use App\Infrastructure\Persistence\EntityManagerTokenRepository;
+use App\Infrastructure\Persistence\EntityManagerVoteRepository;
 use App\Infrastructure\Persistence\EntityOAuthIdentityRepository;
 use App\Infrastructure\Persistence\EntityReportRepository;
 use App\View\PageBuilder\LayoutManager;
@@ -31,7 +61,6 @@ class DatabaseServiceProvider extends ServiceProvider
         });
 
         $this->container->singleton(EntityManager::class, function () {
-
             $connection = $this->container->get(Connection::class);
             return new EntityManager($connection);
         });
@@ -59,10 +88,74 @@ class DatabaseServiceProvider extends ServiceProvider
         $this->container->singleton(OAuthIdentityRepositoryInterface::class, function () {
             return new EntityOAuthIdentityRepository($this->container->get(EntityStoreInterface::class));
         });
+
+        $this->registerDomainRepositories();
+    }
+
+    private function registerDomainRepositories(): void
+    {
+        $this->container->singleton(RoleRepositoryInterface::class, function () {
+            return new EntityManagerRoleRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(PermissionRepositoryInterface::class, function () {
+            return new EntityManagerPermissionRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(CategoryRepositoryInterface::class, function () {
+            return new EntityManagerCategoryRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(ThreadRepositoryInterface::class, function () {
+            return new EntityManagerThreadRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(PostRepositoryInterface::class, function () {
+            return new EntityManagerPostRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(ConversationRepositoryInterface::class, function () {
+            return new EntityManagerConversationRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(TokenRepositoryInterface::class, function () {
+            return new EntityManagerTokenRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(AuditLogRepositoryInterface::class, function () {
+            return new EntityManagerAuditLogRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(SettingsRepositoryInterface::class, function () {
+            return new EntityManagerSettingsRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(BadgeRepositoryInterface::class, function () {
+            return new EntityManagerBadgeRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(TagRepositoryInterface::class, function () {
+            return new EntityManagerTagRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(VoteRepositoryInterface::class, function () {
+            return new EntityManagerVoteRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(BookmarkRepositoryInterface::class, function () {
+            return new EntityManagerBookmarkRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(SubscriptionRepositoryInterface::class, function () {
+            return new EntityManagerSubscriptionRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(NotificationRepositoryInterface::class, function () {
+            return new EntityManagerNotificationRepository($this->container->get(EntityStoreInterface::class));
+        });
     }
 
     public function boot(): void
     {
-
     }
 }
