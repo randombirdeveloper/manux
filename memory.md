@@ -45,7 +45,7 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 ---
 
 ## 📅 Son Güncelleme
-- **Tarih**: 2026-08-26
-- **Not**: Proje genelindeki tüm katmanlar (Security, Middlewares, Validation, CQRS & Outbox, Storage & Queue, Realtime & Search, View Components & DataTable, Controllers) baştan sona taranmış; 7 yeni uç durum ve çift dikiş test süiti eklenerek toplam test sayısı **467** adede yükseltilmiştir (%100 başarı oranı).
+- **Tarih**: 2026-08-30
+- **Not**: Proje baştan sona taranarak `manyakplan.txt` mimari şartnamesi, `agents.md` ve `skills.md` kural setleri doğrultusunda denetlenmiştir. PHPStan Seviye 8 statik analizi 119 hatadan 0 hataya indirilmiş, dinamik property ve dönüş türü deprecation'ları giderilmiş, `Category`, `Badge`, `Role`, `Tag`, `ThreadPrefix`, `Token` CQRS işleyicileri ve eklenti servisleri katı tip güvenliğine kavuşturulmuştur. Tüm test süiti (**797 test, 6.591 assertion**) sıfır hata ve sıfır deprecation ile başarıyla tamamlanmıştır.
 
 
