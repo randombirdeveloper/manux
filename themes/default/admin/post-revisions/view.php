@@ -33,6 +33,14 @@ $confirmRevert = htmlspecialchars(__('admin.modules.post_revisions.confirm_rever
         </div>
     </div>
 
+    <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md space-y-4">
+        <h3 class="text-sm font-bold text-brand-400 m-0 flex items-center gap-2 border-b border-dark-border/60 pb-3">
+            <i class="fa-solid fa-code-compare"></i>
+            <span><?= htmlspecialchars(__('admin.modules.post_revisions.visual_diff'), ENT_QUOTES, 'UTF-8') ?></span>
+        </h3>
+        <?= $diffHtml ?? '' ?>
+    </div>
+
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md space-y-3">
             <h3 class="text-sm font-bold text-rose-400 m-0 flex items-center gap-2 border-b border-dark-border/60 pb-3">

@@ -87,4 +87,10 @@ return array (
   'bot_notifications' => '/bot-benachrichtigungen',
   'bot_notifications_save' => '/bot-benachrichtigungen/speichern',
   'bot_notifications_test' => '/bot-benachrichtigungen/test',
+  'prefixes' => '/praefixe',
+  'prefixes_add' => '/praefixe/hinzufuegen',
+  'prefixes_store' => '/praefixe',
+  'prefixes_edit' => '/praefixe/bearbeiten/{id}',
+  'prefixes_update' => '/praefixe/aktualisieren/{id}',
+  'prefixes_delete' => '/praefixe/loeschen/{id}',
 );

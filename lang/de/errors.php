@@ -59,4 +59,6 @@ return array (
   'class_not_found' => 'Klasse nicht gefunden.',
   'interface_not_implemented' => 'implementiert nicht',
   'method_missing' => 'Methode fehlt',
+  'invalid_captcha' => 'Ungültiger Captcha-Verifizierungscode.',
+  'page_not_found' => 'Seite nicht gefunden.',
 );

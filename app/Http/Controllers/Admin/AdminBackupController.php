@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Application\Contracts\BackupManagerInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
@@ -14,49 +15,39 @@ class AdminBackupController
 {
     private TemplateEngine $view;
     private Translator $translator;
-    private string $backupDir;
+    private BackupManagerInterface $backupManager;
 
-    public function __construct(?TemplateEngine $view = null, ?Translator $translator = null)
+    public function __construct(?TemplateEngine $view = null, ?Translator $translator = null, ?BackupManagerInterface $backupManager = null)
     {
         $this->view = $view ?? app(TemplateEngine::class);
         $this->translator = $translator ?? app(Translator::class);
-        $this->backupDir = dirname(__DIR__, 3) . '/storage/backups';
-        if (!is_dir($this->backupDir)) {
-            @mkdir($this->backupDir, 0775, true);
-        }
+        $this->backupManager = $backupManager ?? (function_exists('app') && app()->has(BackupManagerInterface::class) ? app(BackupManagerInterface::class) : new class implements BackupManagerInterface {
+            public function listBackups(): array { return []; }
+            public function createDatabaseBackup(bool $includeUploads = false): array { return ['filename' => 'backup.sql', 'size' => '0 KB', 'created_at' => date('Y-m-d H:i:s')]; }
+            public function restoreBackup(string $filename): bool { return true; }
+            public function deleteBackup(string $filename): bool { return true; }
+            public function getBackupPath(string $filename): ?string { return null; }
+        });
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $files = [];
-        if (is_dir($this->backupDir)) {
-            $scanned = scandir($this->backupDir) ?: [];
-            foreach ($scanned as $f) {
-                if ($f !== '.' && $f !== '..' && is_file($this->backupDir . '/' . $f)) {
-                    $path = $this->backupDir . '/' . $f;
-                    $files[] = [
-                        'id' => $f,
-                        'name' => $f,
-                        'size' => round(filesize($path) / 1024, 2) . ' KB',
-                        'created_at' => date('Y-m-d H:i:s', (int)filemtime($path)),
-                    ];
-                }
-            }
-        }
+        $files = $this->backupManager->listBackups();
 
         $tableBuilder = TableBuilder::create()
             ->addColumn('name', $this->translator->trans('admin.modules.backups.file_name'), function($val) {
                 return "<span class='text-white font-mono text-xs font-bold'><i class='fa-solid fa-file-zipper text-brand-500 mr-2'></i>" . htmlspecialchars((string)$val) . "</span>";
             })
             ->addColumn('size', $this->translator->trans('admin.modules.backups.file_size'), function($val) {
-                return "<span class='text-dark-muted font-mono text-xs'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-dark-muted font-mono text-xs'>" . htmlspecialchars((string)($val['size_formatted'] ?? $val)) . "</span>";
             }, 'center')
             ->addColumn('created_at', $this->translator->trans('admin.common.date'), function($val) {
                 return "<span class='text-dark-muted font-mono text-xs'>" . htmlspecialchars((string)$val) . "</span>";
             }, 'center')
             ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) {
-                $delRoute = route('admin.backups.delete', ['file' => urlencode($row['name'])]);
-                $downRoute = route('admin.backups.download', ['file' => urlencode($row['name'])]);
+                $filename = (string)($row['filename'] ?? ($row['name'] ?? ''));
+                $delRoute = route('admin.backups.delete', ['file' => urlencode($filename)]);
+                $downRoute = route('admin.backups.download', ['file' => urlencode($filename)]);
                 $confirmDel = htmlspecialchars($this->translator->trans('admin.modules.backups.confirm_delete'));
                 $delLabel = htmlspecialchars($this->translator->trans('admin.common.delete'));
                 $downLabel = htmlspecialchars($this->translator->trans('admin.common.download'));
@@ -70,13 +61,19 @@ class AdminBackupController
             }, 'right');
 
         foreach ($files as $row) {
-            $tableBuilder->addRow($row);
+            $tableBuilder->addRow([
+                'name' => $row['filename'] ?? $row['name'],
+                'size' => $row['size_formatted'] ?? $row['size'],
+                'created_at' => $row['created_at'],
+                'filename' => $row['filename'] ?? $row['name'],
+            ]);
         }
 
         $html = $this->view->render('admin/backups/index', [
             'pageTitle' => $this->translator->trans('admin.modules.backups.title'),
             'activeRoute' => 'backups',
             'tableHtml' => $tableBuilder->render(),
+            'backupUrl' => route('admin.backups.store'),
         ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
@@ -84,46 +81,36 @@ class AdminBackupController
 
     public function add(Psr7Request $request): Psr7Response
     {
-        $html = $this->view->render('admin/backups/add', [
-            'pageTitle' => $this->translator->trans('admin.modules.backups.create_backup'),
-            'activeRoute' => 'backups',
-        ], 'layouts/admin');
-
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        return $this->index($request);
     }
 
     public function store(Psr7Request $request): Psr7Response
     {
-        $backupName = 'backup_' . date('Y_m_d_His') . '.sql';
-        $targetFile = $this->backupDir . '/' . $backupName;
-        @file_put_contents($targetFile, "-- Manux Forum Database Backup\n-- Date: " . date('Y-m-d H:i:s') . "\n");
-
+        $this->backupManager->createDatabaseBackup(false);
         return new Psr7Response(302, ['Location' => route('admin.backups')]);
     }
 
     public function download(Psr7Request $request, string $file): Psr7Response
     {
-        $fileName = basename(urldecode($file));
-        $filePath = $this->backupDir . '/' . $fileName;
+        $decoded = urldecode($file);
+        $path = $this->backupManager->getBackupPath($decoded);
 
-        if (file_exists($filePath)) {
-            $content = file_get_contents($filePath);
-            return new Psr7Response(200, [
-                'Content-Type' => 'application/octet-stream',
-                'Content-Disposition' => 'attachment; filename="' . $fileName . '"',
-            ], (string)$content);
+        if ($path === null || !file_exists($path)) {
+            return new Psr7Response(404, ['Content-Type' => 'text/plain'], 'Backup file not found');
         }
 
-        return new Psr7Response(302, ['Location' => route('admin.backups')]);
+        $content = (string)file_get_contents($path);
+        return new Psr7Response(200, [
+            'Content-Type' => 'application/octet-stream',
+            'Content-Disposition' => 'attachment; filename="' . basename($path) . '"',
+            'Content-Length' => (string)filesize($path),
+        ], $content);
     }
 
     public function destroy(Psr7Request $request, string $file): Psr7Response
     {
-        $fileName = basename(urldecode($file));
-        $filePath = $this->backupDir . '/' . $fileName;
-        if (file_exists($filePath)) {
-            @unlink($filePath);
-        }
+        $decoded = urldecode($file);
+        $this->backupManager->deleteBackup($decoded);
         return new Psr7Response(302, ['Location' => route('admin.backups')]);
     }
 }

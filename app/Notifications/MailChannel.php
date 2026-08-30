@@ -10,7 +10,7 @@ final class MailChannel
 
     public function __construct(?MailerInterface $mailer = null)
     {
-        $this->mailer = $mailer ?? app(MailerInterface::class);
+        $this->mailer = $mailer ?? (function_exists('app') && app()->has(MailerInterface::class) ? app(MailerInterface::class) : new \App\Notifications\Drivers\DisabledMailer());
     }
 
     public function send(int|string|object $notifiable, Notification $notification): bool

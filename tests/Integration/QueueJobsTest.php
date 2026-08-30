@@ -59,11 +59,15 @@ final class QueueJobsTest extends TestCase
     {
         $fs = new LocalDriver();
         $testFile = 'uploads/test_media_job.jpg';
-        $image = imagecreatetruecolor(2, 2);
-        ob_start();
-        imagejpeg($image);
-        $imageContent = ob_get_clean();
-        imagedestroy($image);
+        if (!extension_loaded('gd') || !function_exists('imagecreatetruecolor')) {
+            $imageContent = (string)base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', true);
+        } else {
+            $image = imagecreatetruecolor(2, 2);
+            ob_start();
+            imagejpeg($image);
+            $imageContent = ob_get_clean();
+            imagedestroy($image);
+        }
         self::assertIsString($imageContent);
         $fs->put($testFile, $imageContent);
 

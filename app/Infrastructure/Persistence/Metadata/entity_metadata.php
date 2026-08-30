@@ -1339,6 +1339,12 @@ return array (
         'type' => 'string',
         'nullable' => true,
       ),
+      'prefix_id' => 
+      array (
+        'name' => 'prefix_id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
       'version' => 
       array (
         'name' => 'version',
@@ -1477,6 +1483,18 @@ return array (
         'type' => 'string',
         'nullable' => true,
       ),
+      'banner_url' => 
+      array (
+        'name' => 'banner_url',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'avatar_frame_id' => 
+      array (
+        'name' => 'avatar_frame_id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
       'version' => 
       array (
         'name' => 'version',
@@ -1595,6 +1613,686 @@ return array (
       array (
         'name' => 'status',
         'type' => 'string',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\ThreadPrefix' => 
+  array (
+    'table' => 'thread_prefixes',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'name' => 
+      array (
+        'name' => 'name',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'bg_color' => 
+      array (
+        'name' => 'bg_color',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'text_color' => 
+      array (
+        'name' => 'text_color',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'icon' => 
+      array (
+        'name' => 'icon',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'css_class' => 
+      array (
+        'name' => 'css_class',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'is_active' => 
+      array (
+        'name' => 'is_active',
+        'type' => 'bool',
+        'nullable' => false,
+      ),
+      'auto_lock' => 
+      array (
+        'name' => 'auto_lock',
+        'type' => 'bool',
+        'nullable' => false,
+      ),
+      'auto_pin' => 
+      array (
+        'name' => 'auto_pin',
+        'type' => 'bool',
+        'nullable' => false,
+      ),
+      'order_num' => 
+      array (
+        'name' => 'order_num',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'updated_at' => 
+      array (
+        'name' => 'updated_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\WarningSystemPlugin\\Entities\\WarningReason' => 
+  array (
+    'table' => 'warning_reasons',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'title' => 
+      array (
+        'name' => 'title',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'points' => 
+      array (
+        'name' => 'points',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'duration_days' => 
+      array (
+        'name' => 'duration_days',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'is_active' => 
+      array (
+        'name' => 'is_active',
+        'type' => 'bool',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\ProfileDecorationPlugin\\Entities\\AvatarFrame' => 
+  array (
+    'table' => 'avatar_frames',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'name' => 
+      array (
+        'name' => 'name',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'asset_path' => 
+      array (
+        'name' => 'asset_path',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'css_class' => 
+      array (
+        'name' => 'css_class',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'min_reputation' => 
+      array (
+        'name' => 'min_reputation',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'role_id' => 
+      array (
+        'name' => 'role_id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'is_active' => 
+      array (
+        'name' => 'is_active',
+        'type' => 'bool',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\PageBuilderPlugin\\Entities\\CustomPage' => 
+  array (
+    'table' => 'custom_pages',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'title' => 
+      array (
+        'name' => 'title',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'slug' => 
+      array (
+        'name' => 'slug',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'content_json' => 
+      array (
+        'name' => 'content_json',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'layout_data' => 
+      array (
+        'name' => 'layout_data',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'meta_title' => 
+      array (
+        'name' => 'meta_title',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'meta_description' => 
+      array (
+        'name' => 'meta_description',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'meta_keywords' => 
+      array (
+        'name' => 'meta_keywords',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'is_published' => 
+      array (
+        'name' => 'is_published',
+        'type' => 'bool',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'updated_at' => 
+      array (
+        'name' => 'updated_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\WarningSystemPlugin\\Entities\\UserWarning' => 
+  array (
+    'table' => 'user_warnings',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'moderator_id' => 
+      array (
+        'name' => 'moderator_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'reason_id' => 
+      array (
+        'name' => 'reason_id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'custom_reason' => 
+      array (
+        'name' => 'custom_reason',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'points' => 
+      array (
+        'name' => 'points',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'expires_at' => 
+      array (
+        'name' => 'expires_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'status' => 
+      array (
+        'name' => 'status',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\NewsletterPlugin\\Entities\\NewsletterCampaign' => 
+  array (
+    'table' => 'newsletter_campaigns',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'subject' => 
+      array (
+        'name' => 'subject',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'content' => 
+      array (
+        'name' => 'content',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'target_audience' => 
+      array (
+        'name' => 'target_audience',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'target_role_id' => 
+      array (
+        'name' => 'target_role_id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'total_recipients' => 
+      array (
+        'name' => 'total_recipients',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'sent_count' => 
+      array (
+        'name' => 'sent_count',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'status' => 
+      array (
+        'name' => 'status',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\TopicDraftPlugin\\Entities\\TopicDraft' => 
+  array (
+    'table' => 'thread_drafts',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'category_id' => 
+      array (
+        'name' => 'category_id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'draft_type' => 
+      array (
+        'name' => 'draft_type',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'title' => 
+      array (
+        'name' => 'title',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'content' => 
+      array (
+        'name' => 'content',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'updated_at' => 
+      array (
+        'name' => 'updated_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\UserBlockPlugin\\Entities\\UserBlock' => 
+  array (
+    'table' => 'user_blocks',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'blocker_id' => 
+      array (
+        'name' => 'blocker_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'blocked_id' => 
+      array (
+        'name' => 'blocked_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\MyAnimeListPlugin\\Entities\\MalProfile' => 
+  array (
+    'table' => 'mal_user_profiles',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'mal_username' => 
+      array (
+        'name' => 'mal_username',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'anime_count' => 
+      array (
+        'name' => 'anime_count',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'manga_count' => 
+      array (
+        'name' => 'manga_count',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'mean_score' => 
+      array (
+        'name' => 'mean_score',
+        'type' => 'float',
+        'nullable' => false,
+      ),
+      'days_watched' => 
+      array (
+        'name' => 'days_watched',
+        'type' => 'float',
+        'nullable' => false,
+      ),
+      'stats_json' => 
+      array (
+        'name' => 'stats_json',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'favorites_json' => 
+      array (
+        'name' => 'favorites_json',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'last_synced_at' => 
+      array (
+        'name' => 'last_synced_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\AttachmentPlugin\\Entities\\Attachment' => 
+  array (
+    'table' => 'attachments',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'thread_id' => 
+      array (
+        'name' => 'thread_id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'post_id' => 
+      array (
+        'name' => 'post_id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'file_name' => 
+      array (
+        'name' => 'file_name',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'file_path' => 
+      array (
+        'name' => 'file_path',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'file_size' => 
+      array (
+        'name' => 'file_size',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'mime_type' => 
+      array (
+        'name' => 'mime_type',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'file_hash' => 
+      array (
+        'name' => 'file_hash',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'download_count' => 
+      array (
+        'name' => 'download_count',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\NewsletterPlugin\\Entities\\NewsletterSubscriber' => 
+  array (
+    'table' => 'newsletter_subscribers',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'email' => 
+      array (
+        'name' => 'email',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'name' => 
+      array (
+        'name' => 'name',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'token' => 
+      array (
+        'name' => 'token',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'is_active' => 
+      array (
+        'name' => 'is_active',
+        'type' => 'bool',
         'nullable' => false,
       ),
       'created_at' => 

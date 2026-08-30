@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Application\Contracts\DiffRendererInterface;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\PostRevision;
@@ -18,12 +19,25 @@ class AdminPostRevisionController
     private EntityStoreInterface $em;
     private TemplateEngine $view;
     private Translator $translator;
+    private DiffRendererInterface $diffRenderer;
 
-    public function __construct(?EntityStoreInterface $em = null, ?TemplateEngine $view = null, ?Translator $translator = null)
-    {
+    public function __construct(
+        ?EntityStoreInterface $em = null,
+        ?TemplateEngine $view = null,
+        ?Translator $translator = null,
+        ?DiffRendererInterface $diffRenderer = null
+    ) {
         $this->em = $em ?? app(EntityStoreInterface::class);
         $this->view = $view ?? app(TemplateEngine::class);
         $this->translator = $translator ?? app(Translator::class);
+        $this->diffRenderer = $diffRenderer ?? (function_exists('app') && app()->has(DiffRendererInterface::class) ? app(DiffRendererInterface::class) : new class implements DiffRendererInterface {
+            public function renderLineDiff(string $oldText, string $newText): string {
+                return "<pre class='font-mono text-sm bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto whitespace-pre-wrap'>" . htmlspecialchars($newText, ENT_QUOTES, 'UTF-8') . "</pre>";
+            }
+            public function renderWordDiff(string $oldText, string $newText): string {
+                return "<pre class='font-mono text-sm bg-slate-900 text-slate-100 p-4 rounded-lg overflow-x-auto whitespace-pre-wrap'>" . htmlspecialchars($newText, ENT_QUOTES, 'UTF-8') . "</pre>";
+            }
+        });
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -80,12 +94,16 @@ class AdminPostRevisionController
         }
 
         $post = $this->em->find(Post::class, $revision->post_id);
+        $diffHtml = $this->diffRenderer->renderLineDiff($revision->old_content, $revision->new_content);
+        $wordDiffHtml = $this->diffRenderer->renderWordDiff($revision->old_content, $revision->new_content);
 
         $html = $this->view->render('admin/post-revisions/view', [
             'pageTitle' => $this->translator->trans('admin.modules.post_revisions.title'),
             'activeRoute' => 'post_revisions',
             'revision' => $revision,
             'post' => $post,
+            'diffHtml' => $diffHtml,
+            'wordDiffHtml' => $wordDiffHtml,
         ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
@@ -102,7 +120,7 @@ class AdminPostRevisionController
                 $newRev->user_id = (int)($_SESSION['user_id'] ?? 1);
                 $newRev->old_content = $post->content;
                 $newRev->new_content = $revision->old_content;
-                $newRev->edit_reason = 'Reverted to revision #' . $revision->id;
+                $newRev->edit_reason = $this->translator->trans('admin.modules.post_revisions.revert_reason', ['id' => (string)$revision->id]);
                 $newRev->created_at = date('Y-m-d H:i:s');
                 $this->em->persist($newRev);
 

@@ -7,6 +7,8 @@ namespace App\Plugins\SpaNavigationPlugin;
 use App\Core\Container;
 use App\Http\Router;
 use App\Plugins\PluginInterface;
+use App\Plugins\SpaNavigationPlugin\Controllers\AdminSpaNavigationController;
+use App\Settings\SettingsSchemaManager;
 use App\View\Theme\ThemeHookEngine;
 
 class SpaNavigationPlugin implements PluginInterface
@@ -40,6 +42,9 @@ class SpaNavigationPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
+        $container->singleton(AdminSpaNavigationController::class, function () {
+            return new AdminSpaNavigationController();
+        });
     }
 
     public function boot(Container $container): void
@@ -51,11 +56,32 @@ class SpaNavigationPlugin implements PluginInterface
                 return '';
             }
 
+            $settings = new SettingsSchemaManager();
+            if (!(bool)$settings->getSetting('spa_navigation_enabled', true)) {
+                return '';
+            }
+
+            $engine = (string)$settings->getSetting('spa_navigation_engine', 'turbo');
             $source = htmlspecialchars(asset('js/spa-navigation.js'), ENT_QUOTES, 'UTF-8');
             $integrity = htmlspecialchars(asset_integrity('js/spa-navigation.js'), ENT_QUOTES, 'UTF-8');
 
-            return "<script src='{$source}' integrity='{$integrity}' crossorigin='anonymous' data-spa-engine='turbo-drive'></script>";
+            return "<script src='{$source}' integrity='{$integrity}' crossorigin='anonymous' data-spa-engine='{$engine}' data-turbo-drive='true'></script>";
         });
+
+        if ($container->has(Router::class)) {
+            $router = $container->get(Router::class);
+            $this->registerRoutes($router);
+        }
+    }
+
+    public function registerRoutes(Router $router): void
+    {
+        if (!self::$attached) {
+            return;
+        }
+
+        $router->get('/admin/plugins/spa-navigation', [AdminSpaNavigationController::class, 'index']);
+        $router->post('/admin/plugins/spa-navigation', [AdminSpaNavigationController::class, 'update']);
     }
 
     public function detach(): void

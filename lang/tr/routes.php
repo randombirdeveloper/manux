@@ -87,4 +87,10 @@ return array (
   'bot_notifications' => '/bot-bildirimleri',
   'bot_notifications_save' => '/bot-bildirimleri/kaydet',
   'bot_notifications_test' => '/bot-bildirimleri/test',
+  'prefixes' => '/on-ekler',
+  'prefixes_add' => '/on-ekler/ekle',
+  'prefixes_store' => '/on-ekler',
+  'prefixes_edit' => '/on-ekler/duzenle/{id}',
+  'prefixes_update' => '/on-ekler/guncelle/{id}',
+  'prefixes_delete' => '/on-ekler/sil/{id}',
 );

@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\AdminPostRevisionController;
 use App\Http\Controllers\Admin\AdminPrivateMessageController;
 use App\Http\Controllers\Admin\AdminQueueController;
 use App\Http\Controllers\Admin\AdminRoleController;
+use App\Http\Controllers\Admin\AdminPrefixController;
 use App\Http\Controllers\Admin\AdminSearchController;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminSocialController;
@@ -603,6 +604,54 @@ $tree = [
                 'href' => 'routes.topics_bulk',
                 'slug' => '/topics/bulk',
                 'permission' => 'thread.edit_any',
+            ],
+            'admin.prefixes' => [
+                'name' => 'admin.prefixes',
+                'callback' => [AdminPrefixController::class, 'index'],
+                'methods' => ['GET'],
+                'href' => 'routes.prefixes',
+                'slug' => '/prefixes',
+                'permission' => 'thread.create',
+            ],
+            'admin.prefixes.add' => [
+                'name' => 'admin.prefixes.add',
+                'callback' => [AdminPrefixController::class, 'add'],
+                'methods' => ['GET'],
+                'href' => 'routes.prefixes_add',
+                'slug' => '/prefixes/add',
+                'permission' => 'thread.create',
+            ],
+            'admin.prefixes.store' => [
+                'name' => 'admin.prefixes.store',
+                'callback' => [AdminPrefixController::class, 'store'],
+                'methods' => ['POST'],
+                'href' => 'routes.prefixes_store',
+                'slug' => '/prefixes',
+                'permission' => 'thread.create',
+            ],
+            'admin.prefixes.edit' => [
+                'name' => 'admin.prefixes.edit',
+                'callback' => [AdminPrefixController::class, 'edit'],
+                'methods' => ['GET'],
+                'href' => 'routes.prefixes_edit',
+                'slug' => '/prefixes/edit/{id}',
+                'permission' => 'thread.create',
+            ],
+            'admin.prefixes.update' => [
+                'name' => 'admin.prefixes.update',
+                'callback' => [AdminPrefixController::class, 'update'],
+                'methods' => ['POST'],
+                'href' => 'routes.prefixes_update',
+                'slug' => '/prefixes/update/{id}',
+                'permission' => 'thread.create',
+            ],
+            'admin.prefixes.delete' => [
+                'name' => 'admin.prefixes.delete',
+                'callback' => [AdminPrefixController::class, 'destroy'],
+                'methods' => ['DELETE'],
+                'href' => 'routes.prefixes_delete',
+                'slug' => '/prefixes/delete/{id}',
+                'permission' => 'thread.create',
             ],
             'admin.members' => [
                 'name' => 'admin.members',

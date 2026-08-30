@@ -19,3 +19,4 @@
 .vscode/
 .git_old/
 .tools/
+.phpunit.result.cache

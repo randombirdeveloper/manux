@@ -87,4 +87,10 @@ return array (
   'bot_notifications' => '/bot-notifications',
   'bot_notifications_save' => '/bot-notifications/save',
   'bot_notifications_test' => '/bot-notifications/test',
+  'prefixes' => '/prefixes',
+  'prefixes_add' => '/prefixes/add',
+  'prefixes_store' => '/prefixes',
+  'prefixes_edit' => '/prefixes/edit/{id}',
+  'prefixes_update' => '/prefixes/update/{id}',
+  'prefixes_delete' => '/prefixes/delete/{id}',
 );

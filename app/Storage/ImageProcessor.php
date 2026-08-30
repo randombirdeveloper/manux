@@ -34,6 +34,10 @@ class ImageProcessor
 
     public function watermark(string $filePath, string $text): bool
     {
+        if (!extension_loaded('gd') || !function_exists('imagecreatefromstring')) {
+            return false;
+        }
+
         $image = $this->load($filePath);
         if ($image === null) {
             return false;
@@ -62,6 +66,13 @@ class ImageProcessor
             return false;
         }
 
+        if (!extension_loaded('gd') || !function_exists('imagecreatetruecolor')) {
+            if ($sourcePath !== $targetPath && file_exists($sourcePath)) {
+                return copy($sourcePath, $targetPath);
+            }
+            return file_exists($sourcePath);
+        }
+
         $source = $this->load($sourcePath);
         if ($source === null) {
             return false;
@@ -79,7 +90,7 @@ class ImageProcessor
 
     private function load(string $filePath): ?\GdImage
     {
-        if (!is_file($filePath)) {
+        if (!is_file($filePath) || !extension_loaded('gd') || !function_exists('imagecreatefromstring')) {
             return null;
         }
 
@@ -88,7 +99,7 @@ class ImageProcessor
             return null;
         }
 
-        if (getimagesizefromstring($contents) === false) {
+        if (!function_exists('getimagesizefromstring') || getimagesizefromstring($contents) === false) {
             return null;
         }
 

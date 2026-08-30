@@ -59,4 +59,6 @@ return array (
   'class_not_found' => 'sınıf bulunamadı.',
   'interface_not_implemented' => 'arayüzü uygulamıyor',
   'method_missing' => 'metodu eksik',
+  'invalid_captcha' => 'Geçersiz güvenlik kodu doğrulama yanıtı.',
+  'page_not_found' => 'Sayfa bulunamadı.',
 );

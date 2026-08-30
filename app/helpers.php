@@ -345,3 +345,18 @@ if (!function_exists('render_plugin_hook')) {
     }
 }
 
+if (!function_exists('render_slot')) {
+    function render_slot(string $slotName, array $context = []): string
+    {
+        return \App\View\SlotRegistry::render($slotName, $context);
+    }
+}
+
+if (!function_exists('register_slot')) {
+    function register_slot(string $slotName, string|callable $componentOrCallback, int $priority = 10, array $props = []): void
+    {
+        \App\View\SlotRegistry::register($slotName, $componentOrCallback, $priority, $props);
+    }
+}
+
+

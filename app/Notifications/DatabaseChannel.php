@@ -9,11 +9,11 @@ use App\Domain\Entities\NotificationEntity;
 
 class DatabaseChannel
 {
-    private EntityStoreInterface $em;
+    private ?EntityStoreInterface $em;
 
     public function __construct(?EntityStoreInterface $em = null)
     {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
     }
 
     public function send(int $userId, string|Notification $type, ?array $data = null): NotificationEntity
@@ -28,7 +28,9 @@ class DatabaseChannel
             $entity->data = (string)json_encode($data ?? [], JSON_UNESCAPED_UNICODE);
         }
         $entity->created_at = date('Y-m-d H:i:s');
-        $this->em->save($entity);
+        if ($this->em !== null) {
+            $this->em->save($entity);
+        }
 
         return $entity;
     }

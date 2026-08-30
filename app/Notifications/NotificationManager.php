@@ -9,7 +9,7 @@ use App\Realtime\BroadcastManager;
 
 class NotificationManager
 {
-    private EntityStoreInterface $em;
+    private ?EntityStoreInterface $em;
     private BroadcastManager $broadcaster;
     private MailChannel $mailChannel;
 
@@ -19,7 +19,7 @@ class NotificationManager
         ?MailChannel $mailChannel = null
     )
     {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
         $this->broadcaster = $broadcaster ?? new BroadcastManager();
         $this->mailChannel = $mailChannel ?? new MailChannel();
     }
@@ -29,7 +29,7 @@ class NotificationManager
         $channels = $notification->via($notifiable);
         $userId = property_exists($notifiable, 'id') ? $notifiable->id : 0;
 
-        if (in_array('database', $channels, true) && NotificationPreference::isChannelEnabled($userId, 'database')) {
+        if ($this->em !== null && in_array('database', $channels, true) && NotificationPreference::isChannelEnabled($userId, 'database')) {
             $dbChannel = new DatabaseChannel($this->em);
             $dbChannel->send($userId, $notification);
         }

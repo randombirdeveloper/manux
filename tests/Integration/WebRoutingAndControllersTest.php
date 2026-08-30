@@ -6,6 +6,7 @@ namespace Tests\Integration;
 
 use App\Database\Connection;
 use App\Database\EntityManager;
+use App\Database\MigrationRunner;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
@@ -23,11 +24,8 @@ class WebRoutingAndControllersTest extends TestCase
     protected function setUp(): void
     {
         $connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
-        $pdo = $connection->getPdo();
-        $pdo->exec("CREATE TABLE IF NOT EXISTS threads (id INTEGER PRIMARY KEY, title TEXT, content TEXT, slug TEXT, category_id INTEGER, user_id INTEGER, views INTEGER DEFAULT 0, is_pinned INTEGER DEFAULT 0, is_locked INTEGER DEFAULT 0, version INTEGER DEFAULT 1, deleted_at TEXT, created_at TEXT, updated_at TEXT)");
-        $pdo->exec("CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY, thread_id INTEGER, user_id INTEGER, content TEXT, is_solution INTEGER DEFAULT 0, version INTEGER DEFAULT 1, deleted_at TEXT, created_at TEXT, updated_at TEXT)");
-        $pdo->exec("CREATE TABLE IF NOT EXISTS categories (id INTEGER PRIMARY KEY, name TEXT, slug TEXT, description TEXT, color TEXT, is_active INTEGER DEFAULT 1, display_order INTEGER DEFAULT 0, icon TEXT, layout TEXT, version INTEGER DEFAULT 1, deleted_at TEXT, created_at TEXT)");
-        $pdo->exec("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, username TEXT, email TEXT, password_hash TEXT, role_id INTEGER, avatar TEXT, signature TEXT, reputation INTEGER DEFAULT 0, is_active INTEGER DEFAULT 1, demo_user INTEGER DEFAULT 0, two_factor_secret TEXT, version INTEGER DEFAULT 1, deleted_at TEXT, created_at TEXT, updated_at TEXT)");
+        $runner = new MigrationRunner($connection);
+        $runner->runUp();
 
         $this->em = new EntityManager($connection);
     }

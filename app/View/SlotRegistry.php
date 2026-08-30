@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\View;
+
+use App\Core\Container;
+use App\View\Components\ComponentInterface;
+
+final class SlotRegistry
+{
+    private static array $slots = [];
+
+    public static function register(string $slotName, string|callable $componentOrCallback, int $priority = 10, array $props = []): void
+    {
+        self::$slots[$slotName][$priority][] = [
+            'handler' => $componentOrCallback,
+            'props' => $props,
+        ];
+    }
+
+    public static function render(string $slotName, array $context = []): string
+    {
+        if (!isset(self::$slots[$slotName])) {
+            return '';
+        }
+
+        $sortedGroups = self::$slots[$slotName];
+        ksort($sortedGroups);
+
+        $html = '';
+        foreach ($sortedGroups as $group) {
+            foreach ($group as $item) {
+                $handler = $item['handler'];
+                $props = array_merge($item['props'], $context);
+
+                if (is_string($handler) && class_exists($handler)) {
+                    $instance = Container::getInstance()->has($handler)
+                        ? Container::getInstance()->get($handler)
+                        : new $handler();
+
+                    if ($instance instanceof ComponentInterface) {
+                        $html .= $instance->render($props);
+                    } elseif (is_callable([$instance, 'render'])) {
+                        $html .= (string)$instance->render($props);
+                    } elseif (is_callable($instance)) {
+                        $html .= (string)$instance($props);
+                    }
+                } elseif (is_callable($handler)) {
+                    $html .= (string)call_user_func($handler, $props);
+                }
+            }
+        }
+
+        return $html;
+    }
+
+    public static function getSlots(): array
+    {
+        return self::$slots;
+    }
+
+    public static function hasSlot(string $slotName): bool
+    {
+        return !empty(self::$slots[$slotName]);
+    }
+
+    public static function clear(): void
+    {
+        self::$slots = [];
+    }
+}

@@ -69,6 +69,14 @@ class DatabaseServiceProvider extends ServiceProvider
             return $this->container->get(EntityManager::class);
         });
 
+        $this->container->singleton(\App\Application\Contracts\BackupManagerInterface::class, function () {
+            return new \App\Infrastructure\Services\BackupManager();
+        });
+
+        $this->container->singleton(\App\Application\Contracts\DiffRendererInterface::class, function () {
+            return new \App\Infrastructure\Services\DiffRenderer();
+        });
+
         $this->container->singleton(PageLayoutRepositoryInterface::class, function () {
             return new LayoutManager($this->container->get(Connection::class));
         });
@@ -152,6 +160,14 @@ class DatabaseServiceProvider extends ServiceProvider
 
         $this->container->singleton(NotificationRepositoryInterface::class, function () {
             return new EntityManagerNotificationRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(\App\Application\Contracts\BackupManagerInterface::class, function () {
+            return new \App\Infrastructure\Services\BackupManager();
+        });
+
+        $this->container->singleton(\App\Application\Contracts\DiffRendererInterface::class, function () {
+            return new \App\Infrastructure\Services\DiffRenderer();
         });
     }
 

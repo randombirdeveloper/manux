@@ -17,6 +17,7 @@ class Thread
     public string $created_at = '';
     public string $updated_at = '';
     public ?string $deleted_at = null;
+    public ?int $prefix_id = null;
     public int $version = 1;
 
     public function __construct()
