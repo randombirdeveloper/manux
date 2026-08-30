@@ -85,7 +85,8 @@ final class AttachmentService
 
     public function getAttachment(int $id): ?Attachment
     {
-        return $this->em->find(Attachment::class, $id);
+        $res = $this->em->find(Attachment::class, $id);
+        return $res instanceof Attachment ? $res : null;
     }
 
     public function getAttachmentsForPost(int $postId): array
@@ -102,7 +103,9 @@ final class AttachmentService
     {
         $pdo = $this->connection->getPdo();
         $stmt = $pdo->prepare("UPDATE `attachments` SET `download_count` = `download_count` + 1 WHERE `id` = ?");
-        $stmt->execute([$id]);
+        if ($stmt !== false) {
+            $stmt->execute([$id]);
+        }
     }
 
     public function getAbsolutePath(Attachment $attachment): ?string

@@ -124,7 +124,9 @@ class PluginManager
     {
         $plugin = $this->getPlugin($nameOrSlug);
         if ($plugin !== null) {
-            $plugin->detach();
+            if (method_exists($plugin, 'detach')) {
+                $plugin->detach();
+            }
             return true;
         }
         return false;
@@ -161,7 +163,9 @@ class PluginManager
         if ($plugin !== null) {
             $isAttached = is_callable([$plugin, 'isAttached']) ? (bool)$plugin->isAttached() : false;
             if ($isAttached) {
-                $plugin->detach();
+                if (method_exists($plugin, 'detach')) {
+                    $plugin->detach();
+                }
                 return false;
             } else {
                 $plugin->boot($this->container);

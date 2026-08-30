@@ -30,7 +30,7 @@ class ThreadApiController extends ApiController
         $this->translator = $translator ?? app(Translator::class);
         $this->authorization = $authorization ?? (function_exists('app') && app()->has(PrincipalAuthorizationInterface::class) ? app(PrincipalAuthorizationInterface::class) : new class implements PrincipalAuthorizationInterface {
             public function allows(int $userId, string $permission): bool { return true; }
-            public function roleId(int $userId): ?int { return 1; }
+            public function roleId(int $userId): int { return 1; }
         });
         $this->commandBus->register(CreateThreadCommand::class, new CreateThreadHandler($this->em));
     }
@@ -62,7 +62,7 @@ class ThreadApiController extends ApiController
         $userId = $this->authenticatedUserId($request);
         $title = (string)($body['title'] ?? '');
         $content = (string)($body['content'] ?? '');
-        $prefixId = isset($body['prefix_id']) && $body['prefix_id'] !== null ? (int)$body['prefix_id'] : null;
+        $prefixId = !empty($body['prefix_id']) ? (int)$body['prefix_id'] : null;
 
         $cmd = new CreateThreadCommand($categoryId, $userId, $title, $content, $prefixId);
         $thread = $this->commandBus->dispatch($cmd);

@@ -60,9 +60,13 @@ class EntityManagerThreadPrefixRepository implements ThreadPrefixRepositoryInter
         if ($entity instanceof ThreadPrefix && $entity->id !== null) {
             $pdo = $this->connection->getPdo();
             $stmt = $pdo->prepare("DELETE FROM `thread_prefix_categories` WHERE `prefix_id` = ?");
-            $stmt->execute([$entity->id]);
+            if ($stmt !== false) {
+                $stmt->execute([$entity->id]);
+            }
             $stmtRole = $pdo->prepare("DELETE FROM `thread_prefix_roles` WHERE `prefix_id` = ?");
-            $stmtRole->execute([$entity->id]);
+            if ($stmtRole !== false) {
+                $stmtRole->execute([$entity->id]);
+            }
         }
         $this->em->delete($entity);
     }
@@ -109,20 +113,28 @@ class EntityManagerThreadPrefixRepository implements ThreadPrefixRepositoryInter
         $pdo = $this->connection->getPdo();
 
         $delCat = $pdo->prepare("DELETE FROM `thread_prefix_categories` WHERE `prefix_id` = ?");
-        $delCat->execute([$prefix->id]);
+        if ($delCat !== false) {
+            $delCat->execute([$prefix->id]);
+        }
         if (!empty($categoryIds)) {
             $insCat = $pdo->prepare("INSERT OR IGNORE INTO `thread_prefix_categories` (`prefix_id`, `category_id`) VALUES (?, ?)");
-            foreach ($categoryIds as $catId) {
-                $insCat->execute([$prefix->id, (int)$catId]);
+            if ($insCat !== false) {
+                foreach ($categoryIds as $catId) {
+                    $insCat->execute([$prefix->id, (int)$catId]);
+                }
             }
         }
 
         $delRole = $pdo->prepare("DELETE FROM `thread_prefix_roles` WHERE `prefix_id` = ?");
-        $delRole->execute([$prefix->id]);
+        if ($delRole !== false) {
+            $delRole->execute([$prefix->id]);
+        }
         if (!empty($roleIds)) {
             $insRole = $pdo->prepare("INSERT OR IGNORE INTO `thread_prefix_roles` (`prefix_id`, `role_id`) VALUES (?, ?)");
-            foreach ($roleIds as $rId) {
-                $insRole->execute([$prefix->id, (int)$rId]);
+            if ($insRole !== false) {
+                foreach ($roleIds as $rId) {
+                    $insRole->execute([$prefix->id, (int)$rId]);
+                }
             }
         }
     }
@@ -131,6 +143,9 @@ class EntityManagerThreadPrefixRepository implements ThreadPrefixRepositoryInter
     {
         $pdo = $this->connection->getPdo();
         $stmt = $pdo->prepare("SELECT `category_id` FROM `thread_prefix_categories` WHERE `prefix_id` = ?");
+        if ($stmt === false) {
+            return [];
+        }
         $stmt->execute([$prefixId]);
         return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
     }
@@ -139,6 +154,9 @@ class EntityManagerThreadPrefixRepository implements ThreadPrefixRepositoryInter
     {
         $pdo = $this->connection->getPdo();
         $stmt = $pdo->prepare("SELECT `role_id` FROM `thread_prefix_roles` WHERE `prefix_id` = ?");
+        if ($stmt === false) {
+            return [];
+        }
         $stmt->execute([$prefixId]);
         return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
     }

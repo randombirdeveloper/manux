@@ -37,7 +37,7 @@ class UserBlockApiController extends ApiController
 
         $targetId = (int)($body['user_id'] ?? 0);
         if ($targetId <= 0) {
-            return $this->errorResponse(__('validation.required', ['field' => 'user_id']), 422);
+            return $this->jsonError('validation.required', 422, ['field' => 'user_id']);
         }
 
         $this->manager->blockUser($currentUserId, $targetId, $currentUserRole);
@@ -54,7 +54,7 @@ class UserBlockApiController extends ApiController
         $success = $this->manager->unblockUser($currentUserId, $id);
 
         if (!$success) {
-            return $this->errorResponse(__('plugins.user_block.not_found'), 404);
+            return $this->jsonError('plugins.user_block.not_found', 404);
         }
 
         return $this->jsonResponse([

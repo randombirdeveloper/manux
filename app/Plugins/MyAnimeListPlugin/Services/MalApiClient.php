@@ -27,7 +27,8 @@ final class MalApiClient
 
     public function getProfile(int $userId): ?MalProfile
     {
-        return $this->em->findOneBy(MalProfile::class, ['user_id' => $userId]);
+        $res = $this->em->findOneBy(MalProfile::class, ['user_id' => $userId]);
+        return $res instanceof MalProfile ? $res : null;
     }
 
     public function linkAccount(int $userId, string $malUsername): MalProfile
@@ -46,7 +47,8 @@ final class MalApiClient
         $profile->manga_count = $stats['manga_count'] ?? 0;
         $profile->mean_score = (float)($stats['mean_score'] ?? 0.0);
         $profile->days_watched = (float)($stats['days_watched'] ?? 0.0);
-        $profile->stats_json = json_encode($stats);
+        $encoded = json_encode($stats);
+        $profile->stats_json = is_string($encoded) ? $encoded : '{}';
 
         $this->em->persist($profile);
         $this->em->flush();

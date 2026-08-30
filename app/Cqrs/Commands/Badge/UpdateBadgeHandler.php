@@ -41,6 +41,8 @@ class UpdateBadgeHandler implements CommandHandlerInterface
             throw new NotFoundException(__('errors.not_found'));
         }
 
+        assert($badge instanceof Badge);
+
         $badge->name = $command->name;
         $badge->description = $command->description;
         $badge->icon = $command->icon;

@@ -41,6 +41,8 @@ class UpdateCategoryHandler implements CommandHandlerInterface
             throw new NotFoundException(__('errors.not_found'));
         }
 
+        assert($category instanceof Category);
+
         $category->name = $command->name;
         $category->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $command->name), '-'));
         $category->description = $command->description;

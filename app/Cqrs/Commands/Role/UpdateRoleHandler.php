@@ -41,6 +41,8 @@ class UpdateRoleHandler implements CommandHandlerInterface
             throw new NotFoundException(__('errors.not_found'));
         }
 
+        assert($role instanceof Role);
+
         $role->name = $command->name;
         $role->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $command->name), '-'));
         $role->description = $command->description;

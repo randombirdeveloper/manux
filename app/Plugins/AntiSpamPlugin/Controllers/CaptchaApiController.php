@@ -36,7 +36,7 @@ class CaptchaApiController extends ApiController
         $isValid = $this->generator->verify($code);
 
         if (!$isValid) {
-            return $this->errorResponse(__('errors.invalid_captcha'), 422);
+            return $this->jsonError('errors.invalid_captcha', 422);
         }
 
         return $this->jsonResponse(['valid' => true]);

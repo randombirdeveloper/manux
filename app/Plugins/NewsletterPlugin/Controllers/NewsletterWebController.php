@@ -25,7 +25,7 @@ class NewsletterWebController extends ApiController
         $name = !empty($body['name']) ? trim((string)$body['name']) : null;
 
         if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            return $this->errorResponse(__('validation.email', ['field' => 'email']), 422);
+            return $this->jsonError('validation.email', 422, ['field' => 'email']);
         }
 
         $sub = $this->dispatcher->subscribe($email, $name);
@@ -41,7 +41,7 @@ class NewsletterWebController extends ApiController
         $success = $this->dispatcher->unsubscribe($token);
 
         if (!$success) {
-            return $this->errorResponse(__('plugins.newsletter.token_invalid'), 404);
+            return $this->jsonError('plugins.newsletter.token_invalid', 404);
         }
 
         return $this->jsonResponse(['message' => __('plugins.newsletter.unsubscribed_success')]);

@@ -79,9 +79,7 @@ class AdminBackupController
             ]);
         }
 
-        $scheduleSettings = method_exists($this->backupManager, 'getScheduleSettings')
-            ? $this->backupManager->getScheduleSettings()
-            : ['schedule' => 'off', 'retention_days' => 30, 'include_uploads' => false, 'last_run_at' => null];
+        $scheduleSettings = $this->backupManager->getScheduleSettings();
 
         $scheduleOptions = [
             'off' => $this->translator->trans('admin.modules.backups.schedule_off'),
@@ -100,7 +98,7 @@ class AdminBackupController
                 'value' => (string)$scheduleSettings['retention_days'],
                 'help' => $this->translator->trans('admin.modules.backups.retention_days_help'),
             ])
-            ->switch('backup_auto_include_uploads', [
+            ->toggle('backup_auto_include_uploads', [
                 'label' => $this->translator->trans('admin.modules.backups.include_uploads'),
                 'checked' => !empty($scheduleSettings['include_uploads']),
             ]);
@@ -153,9 +151,7 @@ class AdminBackupController
         $retentionDays = max(1, (int)($body['backup_retention_days'] ?? 30));
         $includeUploads = !empty($body['backup_auto_include_uploads']);
 
-        if (method_exists($this->backupManager, 'updateScheduleSettings')) {
-            $this->backupManager->updateScheduleSettings($schedule, $retentionDays, $includeUploads);
-        }
+        $this->backupManager->updateScheduleSettings($schedule, $retentionDays, $includeUploads);
 
         return new Psr7Response(302, ['Location' => route('admin.backups')]);
     }

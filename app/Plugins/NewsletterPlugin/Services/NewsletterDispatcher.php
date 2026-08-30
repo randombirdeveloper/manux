@@ -81,6 +81,9 @@ final class NewsletterDispatcher
 
         if ($audience === 'role' && $roleId !== null) {
             $stmt = $pdo->prepare("SELECT `email`, `username` AS `name` FROM `users` WHERE `role_id` = ? AND `email` IS NOT NULL AND `email` != ''");
+            if ($stmt === false) {
+                return [];
+            }
             $stmt->execute([$roleId]);
             return $stmt->fetchAll(PDO::FETCH_ASSOC);
         }

@@ -41,6 +41,8 @@ class UpdateTagHandler implements CommandHandlerInterface
             throw new NotFoundException(__('errors.not_found'));
         }
 
+        assert($tag instanceof Tag);
+
         $tag->name = $command->name;
         $tag->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $command->name), '-'));
         $tag->color = $command->color;

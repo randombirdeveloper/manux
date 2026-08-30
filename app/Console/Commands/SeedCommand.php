@@ -34,11 +34,11 @@ final class SeedCommand implements CommandInterface
     {
         try {
             $this->seeder->run(new EntityManager($this->connection));
-            fwrite(STDOUT, $this->translator->trans('cli.seed_success') . PHP_EOL);
+            echo $this->translator->trans('cli.seed_success') . PHP_EOL;
             return 0;
         } catch (Throwable $exception) {
             $message = $this->translator->trans($exception->getMessage());
-            fwrite(STDERR, $this->translator->trans('cli.seed_failed', ['error' => $message]) . PHP_EOL);
+            echo $this->translator->trans('cli.seed_failed', ['error' => $message]) . PHP_EOL;
             return 1;
         }
     }

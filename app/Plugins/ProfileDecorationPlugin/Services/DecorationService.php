@@ -19,7 +19,12 @@ final class DecorationService
         ?Connection $connection = null
     ) {
         $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
-        $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
+        $this->connection = $connection ?? (function_exists('app') && app()->has(Connection::class) ? app(Connection::class) : new Connection());
+    }
+
+    public function getConnection(): Connection
+    {
+        return $this->connection;
     }
 
     public function getAvailableFrames(int $userReputation = 0, ?int $userRoleId = null): array
@@ -71,6 +76,7 @@ final class DecorationService
 
     public function getFrame(int $id): ?AvatarFrame
     {
-        return $this->em->find(AvatarFrame::class, $id);
+        $frame = $this->em->find(AvatarFrame::class, $id);
+        return $frame instanceof AvatarFrame ? $frame : null;
     }
 }

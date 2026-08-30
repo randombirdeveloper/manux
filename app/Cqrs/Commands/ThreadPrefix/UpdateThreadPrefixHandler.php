@@ -7,7 +7,7 @@ namespace App\Cqrs\Commands\ThreadPrefix;
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\ThreadPrefix;
 use App\Domain\Repositories\ThreadPrefixRepositoryInterface;
-use App\Exceptions\EntityNotFoundException;
+use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Validation\Validator;
 
@@ -30,7 +30,7 @@ class UpdateThreadPrefixHandler implements CommandHandlerInterface
 
         $prefix = $this->prefixes->find($command->id);
         if (!$prefix instanceof ThreadPrefix) {
-            throw new EntityNotFoundException(__('admin.modules.prefixes.not_found'));
+            throw new NotFoundException(__('admin.modules.prefixes.not_found'));
         }
 
         $errors = $this->validator->validate([

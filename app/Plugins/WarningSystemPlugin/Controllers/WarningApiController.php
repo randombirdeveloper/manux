@@ -78,7 +78,7 @@ class WarningApiController extends ApiController
         $durationDays = !empty($body['duration_days']) ? (int)$body['duration_days'] : null;
 
         if ($targetUserId <= 0) {
-            return $this->errorResponse(__('validation.required', ['field' => 'user_id']), 422);
+            return $this->jsonError('validation.required', 422, ['field' => 'user_id']);
         }
 
         $warning = $this->engine->issueWarning(
@@ -106,7 +106,7 @@ class WarningApiController extends ApiController
         $success = $this->engine->revokeWarning($id, $currentUserId);
 
         if (!$success) {
-            return $this->errorResponse(__('plugins.warning_system.not_found'), 404);
+            return $this->jsonError('plugins.warning_system.not_found', 404);
         }
 
         return $this->jsonResponse(['message' => __('plugins.warning_system.revoked_success')]);

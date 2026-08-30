@@ -24,7 +24,7 @@ class MalApiController extends ApiController
         $profile = $this->client->getProfile($userId);
 
         if (!$profile instanceof MalProfile) {
-            return $this->errorResponse(__('plugins.mal.profile_not_found'), 404);
+            return $this->jsonError('plugins.mal.profile_not_found', 404);
         }
 
         return $this->jsonResponse([
@@ -46,7 +46,7 @@ class MalApiController extends ApiController
         $username = trim((string)($body['username'] ?? ''));
 
         if ($username === '') {
-            return $this->errorResponse(__('validation.required', ['field' => 'username']), 422);
+            return $this->jsonError('validation.required', 422, ['field' => 'username']);
         }
 
         $profile = $this->client->linkAccount($currentUserId, $username);
@@ -64,7 +64,7 @@ class MalApiController extends ApiController
         $profile = $this->client->syncProfile($currentUserId);
 
         if (!$profile instanceof MalProfile) {
-            return $this->errorResponse(__('plugins.mal.link_required'), 400);
+            return $this->jsonError('plugins.mal.link_required', 400);
         }
 
         return $this->jsonResponse([

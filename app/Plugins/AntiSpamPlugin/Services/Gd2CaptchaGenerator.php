@@ -24,36 +24,49 @@ final class Gd2CaptchaGenerator
         $width = 160;
         $height = 50;
 
-        if (extension_loaded('gd')) {
+        if (extension_loaded('gd') && function_exists('imagecreatetruecolor')) {
             $image = imagecreatetruecolor($width, $height);
-            $bg = imagecolorallocate($image, 15, 23, 42);
-            $textColor = imagecolorallocate($image, 99, 102, 241);
-            $noiseColor = imagecolorallocate($image, 51, 65, 85);
-            $gridColor = imagecolorallocate($image, 30, 41, 59);
+            if ($image !== false) {
+                $bg = imagecolorallocate($image, 15, 23, 42);
+                $textColor = imagecolorallocate($image, 99, 102, 241);
+                $noiseColor = imagecolorallocate($image, 51, 65, 85);
+                $gridColor = imagecolorallocate($image, 30, 41, 59);
 
-            imagefill($image, 0, 0, $bg);
+                $bgVal = is_int($bg) ? $bg : 0;
+                $textVal = is_int($textColor) ? $textColor : 0;
+                $noiseVal = is_int($noiseColor) ? $noiseColor : 0;
+                $gridVal = is_int($gridColor) ? $gridColor : 0;
 
-            for ($i = 0; $i < 10; $i++) {
-                imageline($image, random_int(0, $width), random_int(0, $height), random_int(0, $width), random_int(0, $height), $gridColor);
+                imagefill($image, 0, 0, $bgVal);
+
+                for ($i = 0; $i < 10; $i++) {
+                    imageline($image, random_int(0, $width), random_int(0, $height), random_int(0, $width), random_int(0, $height), $gridVal);
+                }
+
+                for ($i = 0; $i < 150; $i++) {
+                    imagesetpixel($image, random_int(0, $width), random_int(0, $height), $noiseVal);
+                }
+
+                for ($i = 0; $i < $length; $i++) {
+                    $char = substr($code, $i, 1);
+                    $x = 20 + ($i * 24) + random_int(-2, 2);
+                    $y = random_int(12, 18);
+                    imagechar($image, 5, $x, $y, $char, $textVal);
+                }
+
+                ob_start();
+                imagepng($image);
+                $pngData = (string)ob_get_clean();
+                imagedestroy($image);
+
+                $base64 = 'data:image/png;base64,' . base64_encode($pngData);
+            } else {
+                $svg = "<svg xmlns='http://www.w3.org/2000/svg' width='{$width}' height='{$height}' viewBox='0 0 {$width} {$height}'>";
+                $svg .= "<rect width='100%' height='100%' fill='#0f172a'/>";
+                $svg .= "<text x='50%' y='60%' dominant-baseline='middle' text-anchor='middle' fill='#818cf8' font-family='monospace' font-size='22' font-weight='bold' letter-spacing='6'>{$code}</text>";
+                $svg .= "</svg>";
+                $base64 = 'data:image/svg+xml;base64,' . base64_encode($svg);
             }
-
-            for ($i = 0; $i < 150; $i++) {
-                imagesetpixel($image, random_int(0, $width), random_int(0, $height), $noiseColor);
-            }
-
-            for ($i = 0; $i < $length; $i++) {
-                $char = $code[$i];
-                $x = 20 + ($i * 24) + random_int(-2, 2);
-                $y = random_int(12, 18);
-                imagechar($image, 5, $x, $y, $char, $textColor);
-            }
-
-            ob_start();
-            imagepng($image);
-            $pngData = (string)ob_get_clean();
-            imagedestroy($image);
-
-            $base64 = 'data:image/png;base64,' . base64_encode($pngData);
         } else {
             $svg = "<svg xmlns='http://www.w3.org/2000/svg' width='{$width}' height='{$height}' viewBox='0 0 {$width} {$height}'>";
             $svg .= "<rect width='100%' height='100%' fill='#0f172a'/>";

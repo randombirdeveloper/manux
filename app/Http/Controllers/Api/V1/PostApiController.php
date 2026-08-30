@@ -32,7 +32,7 @@ class PostApiController extends ApiController
         $this->translator = $translator ?? app(Translator::class);
         $this->authorization = $authorization ?? (function_exists('app') && app()->has(PrincipalAuthorizationInterface::class) ? app(PrincipalAuthorizationInterface::class) : new class implements PrincipalAuthorizationInterface {
             public function allows(int $userId, string $permission): bool { return true; }
-            public function roleId(int $userId): ?int { return 1; }
+            public function roleId(int $userId): int { return 1; }
         });
         $this->diffRenderer = $diffRenderer ?? (function_exists('app') && app()->has(DiffRendererInterface::class) ? app(DiffRendererInterface::class) : new class implements DiffRendererInterface {
             public function renderLineDiff(string $oldText, string $newText): string {

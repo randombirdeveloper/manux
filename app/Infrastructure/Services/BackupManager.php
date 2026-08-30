@@ -70,7 +70,10 @@ final class BackupManager implements BackupManagerInterface
 
                 $rowsStmt = $pdo->query("SELECT * FROM `{$tableName}`");
                 if ($rowsStmt) {
-                    while ($row = $rowsStmt->fetch(PDO::FETCH_ASSOC)) {
+                    while ($row = $rowsStmt->fetch()) {
+                        if (!is_array($row)) {
+                            continue;
+                        }
                         $cols = array_map(function ($col) {
                             return "`" . str_replace("`", "``", (string)$col) . "`";
                         }, array_keys($row));
@@ -97,13 +100,18 @@ final class BackupManager implements BackupManagerInterface
 
                 $createStmt = $pdo->query("SHOW CREATE TABLE `{$tableName}`");
                 if ($createStmt) {
-                    $createRow = $createStmt->fetch(PDO::FETCH_ASSOC);
-                    $output .= ($createRow['Create Table'] ?? '') . ";\n\n";
+                    $createRow = $createStmt->fetch();
+                    if (is_array($createRow)) {
+                        $output .= ($createRow['Create Table'] ?? '') . ";\n\n";
+                    }
                 }
 
                 $rowsStmt = $pdo->query("SELECT * FROM `{$tableName}`");
                 if ($rowsStmt) {
-                    while ($row = $rowsStmt->fetch(PDO::FETCH_ASSOC)) {
+                    while ($row = $rowsStmt->fetch()) {
+                        if (!is_array($row)) {
+                            continue;
+                        }
                         $cols = array_map(function ($col) {
                             return "`" . str_replace("`", "``", (string)$col) . "`";
                         }, array_keys($row));
@@ -151,11 +159,12 @@ final class BackupManager implements BackupManagerInterface
             if (is_file($file)) {
                 $base = basename($file);
                 $size = filesize($file);
+                $mtime = filemtime($file);
                 $list[] = [
                     'filename' => $base,
                     'size' => $size,
                     'size_formatted' => round($size / 1024, 2) . ' KB',
-                    'created_at' => date('Y-m-d H:i:s', filemtime($file)),
+                    'created_at' => date('Y-m-d H:i:s', is_int($mtime) ? $mtime : time()),
                 ];
             }
         }

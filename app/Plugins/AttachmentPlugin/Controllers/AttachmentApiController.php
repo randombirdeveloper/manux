@@ -25,7 +25,7 @@ class AttachmentApiController extends ApiController
         $files = $request->getUploadedFiles();
 
         if (empty($files['file'])) {
-            return $this->errorResponse(__('validation.required', ['field' => 'file']), 422);
+            return $this->jsonError('validation.required', 422, ['field' => 'file']);
         }
 
         $fileData = $files['file'];
@@ -50,12 +50,12 @@ class AttachmentApiController extends ApiController
     {
         $attachment = $this->service->getAttachment($id);
         if (!$attachment instanceof Attachment) {
-            return $this->errorResponse(__('plugins.attachment.not_found'), 404);
+            return $this->jsonError('plugins.attachment.not_found', 404);
         }
 
         $path = $this->service->getAbsolutePath($attachment);
         if ($path === null || !file_exists($path)) {
-            return $this->errorResponse(__('plugins.attachment.file_missing'), 404);
+            return $this->jsonError('plugins.attachment.file_missing', 404);
         }
 
         $this->service->incrementDownloadCount($id);
@@ -72,7 +72,7 @@ class AttachmentApiController extends ApiController
     {
         $success = $this->service->deleteAttachment($id);
         if (!$success) {
-            return $this->errorResponse(__('plugins.attachment.not_found'), 404);
+            return $this->jsonError('plugins.attachment.not_found', 404);
         }
 
         return $this->jsonResponse(['message' => __('plugins.attachment.deleted_success')]);

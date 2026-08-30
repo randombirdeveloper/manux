@@ -54,7 +54,8 @@ final class WarningEngine
         $warning->reason_id = $reasonId;
         $warning->custom_reason = $customReason;
         $warning->points = $points;
-        $warning->expires_at = date('Y-m-d H:i:s', strtotime("+{$days} days"));
+        $exp = strtotime("+{$days} days");
+        $warning->expires_at = date('Y-m-d H:i:s', is_int($exp) ? $exp : time() + ($days * 86400));
         $warning->status = 'active';
 
         $this->em->persist($warning);
@@ -63,7 +64,8 @@ final class WarningEngine
         $this->checkAndEnforceAutoBan($userId);
 
         if ($this->auditLogger !== null) {
-            $this->auditLogger->log($moderatorId, 'warning.issued', 'user', $userId, [
+            $this->auditLogger->log('warning.issued', $moderatorId, [
+                'target_user_id' => $userId,
                 'points' => $points,
                 'reason_id' => $reasonId,
                 'custom_reason' => $customReason,
@@ -78,6 +80,9 @@ final class WarningEngine
         $pdo = $this->connection->getPdo();
         $now = date('Y-m-d H:i:s');
         $stmt = $pdo->prepare("SELECT COALESCE(SUM(points), 0) FROM `user_warnings` WHERE `user_id` = ? AND `status` = 'active' AND (`expires_at` IS NULL OR `expires_at` > ?)");
+        if ($stmt === false) {
+            return 0;
+        }
         $stmt->execute([$userId, $now]);
         return (int)$stmt->fetchColumn();
     }
@@ -99,20 +104,12 @@ final class WarningEngine
         if ($totalPoints >= 100) {
             $user = $this->em->find(User::class, $userId);
             if ($user instanceof User) {
-                if (property_exists($user, 'is_banned')) {
-                    $user->is_banned = true;
-                }
-                if (property_exists($user, 'is_active')) {
-                    $user->is_active = false;
-                }
-                if (property_exists($user, 'status')) {
-                    $user->status = 'banned';
-                }
+                $user->is_active = false;
                 $this->em->persist($user);
                 $this->em->flush();
 
                 if ($this->auditLogger !== null) {
-                    $this->auditLogger->log(0, 'user.auto_banned', 'user', $userId, [
+                    $this->auditLogger->log('user.auto_banned', $userId, [
                         'warning_points' => $totalPoints,
                         'reason' => 'Total warning level reached 100%',
                     ]);
@@ -134,7 +131,8 @@ final class WarningEngine
             $this->em->flush();
 
             if ($this->auditLogger !== null) {
-                $this->auditLogger->log($moderatorId, 'warning.revoked', 'user_warning', $warningId, [
+                $this->auditLogger->log('warning.revoked', $moderatorId, [
+                    'warning_id' => $warningId,
                     'user_id' => $warning->user_id,
                 ]);
             }

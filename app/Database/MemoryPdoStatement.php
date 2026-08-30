@@ -49,7 +49,7 @@ class MemoryPdoStatement
         return $this->results;
     }
 
-    public function fetch(int $mode = PDO::FETCH_ASSOC): mixed
+    public function fetch(int $mode = PDO::FETCH_DEFAULT): mixed
     {
         if (!isset($this->results[$this->cursor])) {
             return false;

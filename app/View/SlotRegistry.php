@@ -41,7 +41,7 @@ final class SlotRegistry
 
                     if ($instance instanceof ComponentInterface) {
                         $html .= $instance->render($props);
-                    } elseif (is_callable([$instance, 'render'])) {
+                    } elseif (is_object($instance) && is_callable([$instance, 'render'])) {
                         $html .= (string)$instance->render($props);
                     } elseif (is_callable($instance)) {
                         $html .= (string)$instance($props);

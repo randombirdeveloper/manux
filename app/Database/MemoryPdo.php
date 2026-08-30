@@ -63,6 +63,11 @@ class MemoryPdo
         return null;
     }
 
+    public function quote(string $string, int $type = PDO::PARAM_STR): string
+    {
+        return "'" . addslashes($string) . "'";
+    }
+
     public function exec(string $statement): int
     {
         if (preg_match('/CREATE TABLE IF NOT EXISTS ([a-zA-Z0-9_]+)/i', $statement, $m)) {

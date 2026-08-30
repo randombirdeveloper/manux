@@ -17,6 +17,8 @@ class Category
     public string $icon_type = 'emoji';
     public string $layout_type = 'large';
     public int $order_position = 0;
+    public int $sort_order = 0;
+    public ?string $color = null;
     public string $created_at = '';
     public string $updated_at = '';
     public ?string $deleted_at = null;
