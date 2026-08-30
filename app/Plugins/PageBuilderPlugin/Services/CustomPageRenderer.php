@@ -25,13 +25,30 @@ final class CustomPageRenderer
 
         if (empty($blocks)) {
             $content = !empty($page->content_json) ? json_decode($page->content_json, true) : null;
-            $rawHtml = is_string($content) ? $content : (string)($page->content_json ?? '');
 
             $html .= "<div class='custom-page-header border-b border-dark-border/60 pb-4'>";
             $html .= "<h1 class='text-3xl font-black text-white m-0'>" . htmlspecialchars($page->title, ENT_QUOTES, 'UTF-8') . "</h1>";
             $html .= "</div>";
-            $html .= "<div class='custom-page-body prose dark:prose-invert max-w-none text-sm text-dark-muted leading-relaxed'>";
-            $html .= nl2br(htmlspecialchars($rawHtml, ENT_QUOTES, 'UTF-8'));
+            $html .= "<div class='custom-page-body prose dark:prose-invert max-w-none text-sm text-dark-muted leading-relaxed space-y-4'>";
+
+            if (is_array($content)) {
+                foreach ($content as $item) {
+                    if (is_array($item)) {
+                        $itemType = (string)($item['type'] ?? 'text');
+                        $itemContent = (string)($item['content'] ?? '');
+                        if ($itemType === 'heading') {
+                            $level = max(1, min(6, (int)($item['level'] ?? 2)));
+                            $html .= "<h{$level} class='font-bold text-white my-3'>" . htmlspecialchars($itemContent, ENT_QUOTES, 'UTF-8') . "</h{$level}>";
+                        } else {
+                            $html .= "<p>" . nl2br(htmlspecialchars($itemContent, ENT_QUOTES, 'UTF-8')) . "</p>";
+                        }
+                    }
+                }
+            } else {
+                $rawHtml = is_string($content) ? $content : (string)($page->content_json ?? '');
+                $html .= nl2br(htmlspecialchars($rawHtml, ENT_QUOTES, 'UTF-8'));
+            }
+
             $html .= "</div>";
         } else {
             foreach ($blocks as $block) {

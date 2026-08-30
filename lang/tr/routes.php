@@ -93,4 +93,10 @@ return array (
   'prefixes_edit' => '/on-ekler/duzenle/{id}',
   'prefixes_update' => '/on-ekler/guncelle/{id}',
   'prefixes_delete' => '/on-ekler/sil/{id}',
+  'backups' => '/yedekler',
+  'backups_add' => '/yedekler/ekle',
+  'backups_store' => '/yedekler',
+  'backups_download' => '/yedekler/indir/{file}',
+  'backups_delete' => '/yedekler/sil/{file}',
+  'backups_schedule' => '/yedekler/zamanlama',
 );

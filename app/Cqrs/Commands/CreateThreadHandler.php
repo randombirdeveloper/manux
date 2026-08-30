@@ -9,6 +9,7 @@ use App\Cqrs\Outbox\OutboxDispatcher;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
+use App\Domain\Entities\ThreadPrefix;
 use App\Events\ThreadCreatedEvent;
 use App\Exceptions\ValidationException;
 use App\Validation\Validator;
@@ -49,6 +50,20 @@ class CreateThreadHandler implements CommandHandlerInterface
         $thread->user_id = $command->user_id;
         $thread->title = $command->title;
         $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $command->title), '-')) . '-' . time();
+
+        if ($command->prefix_id !== null && $command->prefix_id > 0) {
+            $thread->prefix_id = $command->prefix_id;
+            $prefix = $this->em->find(ThreadPrefix::class, $command->prefix_id);
+            if ($prefix instanceof ThreadPrefix) {
+                if (!empty($prefix->auto_lock)) {
+                    $thread->is_locked = true;
+                }
+                if (!empty($prefix->auto_pin)) {
+                    $thread->is_pinned = true;
+                }
+            }
+        }
+
         $this->em->persist($thread);
         $this->em->flush();
 

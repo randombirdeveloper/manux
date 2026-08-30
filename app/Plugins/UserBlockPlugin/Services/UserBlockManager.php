@@ -147,7 +147,14 @@ final class UserBlockManager
     public function setMaxBlocksForRole(int $roleId, int $maxBlocks): void
     {
         $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("INSERT INTO `block_role_limits` (`role_id`, `max_blocks`) VALUES (?, ?) ON CONFLICT(`role_id`) DO UPDATE SET `max_blocks` = excluded.max_blocks");
-        $stmt->execute([$roleId, $maxBlocks]);
+        $checkStmt = $pdo->prepare("SELECT COUNT(*) FROM `block_role_limits` WHERE `role_id` = ?");
+        $checkStmt->execute([$roleId]);
+        if (((int)$checkStmt->fetchColumn()) > 0) {
+            $stmt = $pdo->prepare("UPDATE `block_role_limits` SET `max_blocks` = ? WHERE `role_id` = ?");
+            $stmt->execute([$maxBlocks, $roleId]);
+        } else {
+            $stmt = $pdo->prepare("INSERT INTO `block_role_limits` (`role_id`, `max_blocks`) VALUES (?, ?)");
+            $stmt->execute([$roleId, $maxBlocks]);
+        }
     }
 }

@@ -602,4 +602,82 @@ final class PlanExhaustiveAuditTest extends TestCase
         $this->assertTrue($reToggled);
         $this->assertTrue($manager->isPluginActive('attachment'));
     }
+
+    public function testAutomatedBackupSchedulingAndPruning(): void
+    {
+        $backupDir = sys_get_temp_dir() . '/backups_schedule_test_' . uniqid();
+        mkdir($backupDir, 0777, true);
+
+        $manager = new BackupManager($backupDir, $this->connection);
+        $manager->updateScheduleSettings('daily', 7, true);
+
+        $settings = $manager->getScheduleSettings();
+        $this->assertSame('daily', $settings['schedule']);
+        $this->assertSame(7, $settings['retention_days']);
+        $this->assertTrue($settings['include_uploads']);
+
+        $executed = $manager->runScheduledBackupIfNeeded();
+        $this->assertNotNull($executed);
+        $this->assertArrayHasKey('filename', $executed);
+
+        $secondRun = $manager->runScheduledBackupIfNeeded();
+        $this->assertNull($secondRun);
+
+        $pruned = $manager->pruneOldBackups(0);
+        $this->assertGreaterThanOrEqual(1, $pruned);
+
+        @rmdir($backupDir);
+    }
+
+    public function testCrossDatabasePortabilityForWarningsAndBlocks(): void
+    {
+        $user = $this->em->findOneBy(User::class, ['username' => 'novice_user']);
+        $this->assertInstanceOf(User::class, $user);
+
+        $reason = new WarningReason();
+        $reason->title = 'Portability test reason';
+        $reason->points = 30;
+        $reason->duration_days = 10;
+        $this->em->persist($reason);
+        $this->em->flush();
+
+        $engine = new WarningEngine($this->em, $this->connection);
+        $engine->issueWarning((int)$user->id, 1, (int)$reason->id);
+        $points = $engine->getUserActiveWarningPoints((int)$user->id);
+        $this->assertSame(30, $points);
+
+        $blockManager = new UserBlockManager($this->em, $this->connection);
+        $blockManager->setMaxBlocksForRole(3, 100);
+        $this->assertSame(100, $blockManager->getMaxBlocksForRole(3));
+
+        $blockManager->setMaxBlocksForRole(3, 200);
+        $this->assertSame(200, $blockManager->getMaxBlocksForRole(3));
+    }
+
+    public function testProfileAndThreadSlotsFullIntegration(): void
+    {
+        $user = $this->em->findOneBy(User::class, ['username' => 'anime_fan']);
+        $this->assertInstanceOf(User::class, $user);
+
+        SlotRegistry::register('profile.header', ProfileBannerComponent::class);
+        SlotRegistry::register('user.avatar', AvatarFrameComponent::class);
+
+        $renderedHeader = SlotRegistry::render('profile.header', [
+            'banner_url' => 'https://cdn.example.com/banner.jpg',
+            'username' => $user->username,
+        ]);
+        $this->assertIsString($renderedHeader);
+
+        $renderedAvatar = SlotRegistry::render('user.avatar', [
+            'avatar_url' => 'https://example.com/avatar.jpg',
+            'size' => 'lg',
+        ]);
+        $this->assertIsString($renderedAvatar);
+        $this->assertStringContainsString('avatar.jpg', $renderedAvatar);
+
+        $spaAssetPath = dirname(__DIR__, 2) . '/public/assets/js/spa-navigation.js';
+        $this->assertFileExists($spaAssetPath);
+        $content = file_get_contents($spaAssetPath);
+        $this->assertStringContainsString('__spaEngineInitialized', (string)$content);
+    }
 }

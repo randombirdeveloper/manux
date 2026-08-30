@@ -76,8 +76,9 @@ final class WarningEngine
     public function getUserActiveWarningPoints(int $userId): int
     {
         $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("SELECT COALESCE(SUM(points), 0) FROM `user_warnings` WHERE `user_id` = ? AND `status` = 'active' AND (`expires_at` IS NULL OR `expires_at` > datetime('now'))");
-        $stmt->execute([$userId]);
+        $now = date('Y-m-d H:i:s');
+        $stmt = $pdo->prepare("SELECT COALESCE(SUM(points), 0) FROM `user_warnings` WHERE `user_id` = ? AND `status` = 'active' AND (`expires_at` IS NULL OR `expires_at` > ?)");
+        $stmt->execute([$userId, $now]);
         return (int)$stmt->fetchColumn();
     }
 
@@ -100,6 +101,9 @@ final class WarningEngine
             if ($user instanceof User) {
                 if (property_exists($user, 'is_banned')) {
                     $user->is_banned = true;
+                }
+                if (property_exists($user, 'is_active')) {
+                    $user->is_active = false;
                 }
                 if (property_exists($user, 'status')) {
                     $user->status = 'banned';

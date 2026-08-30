@@ -52,6 +52,7 @@ return array (
   'invalid_code' => 'The verification code is invalid.',
   '2fa_verified' => 'Two-factor authentication was verified.',
   'token_refreshed' => 'The access token was refreshed.',
+  'reputation_score' => ':score RP',
   'password_reset_sent' => 'Password reset instructions were sent if the account exists.',
   'invalid_reset_token' => 'The password reset token is invalid or expired.',
   'password_reset_success' => 'The password was reset successfully.',

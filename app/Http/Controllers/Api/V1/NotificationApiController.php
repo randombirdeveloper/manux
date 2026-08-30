@@ -9,6 +9,7 @@ use App\Domain\Entities\NotificationEntity;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Notifications\NotificationPreference;
 
 class NotificationApiController extends ApiController
 {
@@ -24,14 +25,37 @@ class NotificationApiController extends ApiController
     public function index(Psr7Request $request): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
-        $notifications = $this->em->findBy(NotificationEntity::class, ['user_id' => $userId], ['id' => 'DESC'], 50);
+        $queryParams = $request->getQueryParams();
+        $typeFilter = !empty($queryParams['type']) ? (string)$queryParams['type'] : null;
+        $sourceFilter = !empty($queryParams['source']) ? (string)$queryParams['source'] : null;
+        $unreadOnly = !empty($queryParams['unread_only']);
 
-        $items = array_map(function (NotificationEntity $n) {
+        $criteria = ['user_id' => $userId];
+        if ($typeFilter !== null) {
+            $criteria['type'] = $typeFilter;
+        }
+
+        $notifications = $this->em->findBy(NotificationEntity::class, $criteria, ['id' => 'DESC'], 50);
+
+        if ($unreadOnly) {
+            $notifications = array_filter($notifications, static fn(NotificationEntity $n) => $n->read_at === null);
+        }
+
+        if ($sourceFilter !== null) {
+            $notifications = array_filter($notifications, static function(NotificationEntity $n) use ($sourceFilter) {
+                $data = json_decode($n->data, true) ?? [];
+                $sourceType = $data['source_type'] ?? ($data['source'] ?? 'user');
+                return strtolower((string)$sourceType) === strtolower($sourceFilter);
+            });
+        }
+
+        $items = array_values(array_map(function (NotificationEntity $n) {
             $data = json_decode($n->data, true) ?? [];
             return [
                 'id' => $n->id,
                 'user_id' => $n->user_id,
                 'type' => $n->type,
+                'source_type' => $data['source_type'] ?? ($data['source'] ?? 'user'),
                 'title' => $data['title'] ?? ucfirst(str_replace('_', ' ', $n->type)),
                 'text' => $data['message'] ?? $data['text'] ?? $this->translator->trans('messages.notification_details'),
                 'icon' => $data['icon'] ?? 'fa-bell',
@@ -42,9 +66,20 @@ class NotificationApiController extends ApiController
                 'created_at' => $n->created_at,
                 'time' => ($n->created_at && ($timeStr = strtotime((string)$n->created_at)) !== false) ? date('H:i', $timeStr) : $this->translator->trans('messages.just_now'),
             ];
-        }, $notifications);
+        }, $notifications));
 
-        return $this->jsonResponse(['data' => $items]);
+        return $this->jsonResponse($items);
+    }
+
+    public function unreadCount(Psr7Request $request): Psr7Response
+    {
+        $userId = $this->authenticatedUserId($request);
+        $notifications = $this->em->findBy(NotificationEntity::class, ['user_id' => $userId]);
+        $unread = array_filter($notifications, static fn(NotificationEntity $n) => $n->read_at === null);
+
+        return $this->jsonResponse([
+            'unread_count' => count($unread),
+        ]);
     }
 
     public function markAsRead(Psr7Request $request, int $id): Psr7Response
@@ -59,5 +94,52 @@ class NotificationApiController extends ApiController
         $this->em->save($notification);
 
         return $this->jsonResponse(['message' => $this->translator->trans('messages.notification_read')]);
+    }
+
+    public function markAllAsRead(Psr7Request $request): Psr7Response
+    {
+        $userId = $this->authenticatedUserId($request);
+        $notifications = $this->em->findBy(NotificationEntity::class, ['user_id' => $userId]);
+        $unread = array_filter($notifications, static fn(NotificationEntity $n) => $n->read_at === null);
+        $now = date('Y-m-d H:i:s');
+
+        foreach ($unread as $n) {
+            if ($n instanceof NotificationEntity) {
+                $n->read_at = $now;
+                $this->em->save($n);
+            }
+        }
+
+        return $this->jsonResponse([
+            'message' => $this->translator->trans('notifications.all_marked_read'),
+            'updated_count' => count($unread),
+        ]);
+    }
+
+    public function getPreferences(Psr7Request $request): Psr7Response
+    {
+        $userId = $this->authenticatedUserId($request);
+        $prefs = NotificationPreference::getPreferences($userId);
+
+        return $this->jsonResponse($prefs);
+    }
+
+    public function updatePreferences(Psr7Request $request): Psr7Response
+    {
+        $userId = $this->authenticatedUserId($request);
+        $body = json_decode((string)$request->getBody(), true);
+        if (!is_array($body)) {
+            $parsed = $request->getParsedBody();
+            $body = is_array($parsed) ? $parsed : [];
+        }
+
+        $channels = ['mail', 'database', 'broadcast'];
+        foreach ($channels as $channel) {
+            if (isset($body[$channel])) {
+                NotificationPreference::setPreference($userId, $channel, (bool)$body[$channel]);
+            }
+        }
+
+        return $this->jsonResponse(NotificationPreference::getPreferences($userId));
     }
 }

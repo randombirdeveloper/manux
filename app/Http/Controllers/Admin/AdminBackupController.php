@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Application\Contracts\BackupManagerInterface;
+use App\Form\FormBuilder;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Security\SuperAdminGuard;
 use App\Table\TableBuilder;
 use App\View\TemplateEngine;
 
@@ -21,17 +23,25 @@ class AdminBackupController
     {
         $this->view = $view ?? app(TemplateEngine::class);
         $this->translator = $translator ?? app(Translator::class);
-        $this->backupManager = $backupManager ?? (function_exists('app') && app()->has(BackupManagerInterface::class) ? app(BackupManagerInterface::class) : new class implements BackupManagerInterface {
-            public function listBackups(): array { return []; }
-            public function createDatabaseBackup(bool $includeUploads = false): array { return ['filename' => 'backup.sql', 'size' => '0 KB', 'created_at' => date('Y-m-d H:i:s')]; }
-            public function restoreBackup(string $filename): bool { return true; }
-            public function deleteBackup(string $filename): bool { return true; }
-            public function getBackupPath(string $filename): ?string { return null; }
-        });
+        $this->backupManager = $backupManager ?? app(BackupManagerInterface::class);
+    }
+
+    private function checkSuperAdmin(): ?Psr7Response
+    {
+        $userId = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 1;
+        if (!SuperAdminGuard::isSuperAdmin($userId)) {
+            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=UTF-8'], "<div class='p-6 text-rose-400 font-bold'>" . htmlspecialchars($this->translator->trans('admin.modules.backups.superadmin_required'), ENT_QUOTES, 'UTF-8') . "</div>");
+        }
+        return null;
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
+        $authError = $this->checkSuperAdmin();
+        if ($authError !== null) {
+            return $authError;
+        }
+
         $files = $this->backupManager->listBackups();
 
         $tableBuilder = TableBuilder::create()
@@ -69,10 +79,38 @@ class AdminBackupController
             ]);
         }
 
+        $scheduleSettings = method_exists($this->backupManager, 'getScheduleSettings')
+            ? $this->backupManager->getScheduleSettings()
+            : ['schedule' => 'off', 'retention_days' => 30, 'include_uploads' => false, 'last_run_at' => null];
+
+        $scheduleOptions = [
+            'off' => $this->translator->trans('admin.modules.backups.schedule_off'),
+            'daily' => $this->translator->trans('admin.modules.backups.schedule_daily'),
+            'weekly' => $this->translator->trans('admin.modules.backups.schedule_weekly'),
+        ];
+
+        $scheduleForm = FormBuilder::create(route('admin.backups.schedule'), 'POST')
+            ->setSubmitLabel($this->translator->trans('admin.common.save'))
+            ->select('backup_auto_schedule', $scheduleOptions, [
+                'label' => $this->translator->trans('admin.modules.backups.auto_schedule'),
+                'value' => (string)$scheduleSettings['schedule'],
+            ])
+            ->number('backup_retention_days', [
+                'label' => $this->translator->trans('admin.modules.backups.retention_days'),
+                'value' => (string)$scheduleSettings['retention_days'],
+                'help' => $this->translator->trans('admin.modules.backups.retention_days_help'),
+            ])
+            ->switch('backup_auto_include_uploads', [
+                'label' => $this->translator->trans('admin.modules.backups.include_uploads'),
+                'checked' => !empty($scheduleSettings['include_uploads']),
+            ]);
+
         $html = $this->view->render('admin/backups/index', [
             'pageTitle' => $this->translator->trans('admin.modules.backups.title'),
             'activeRoute' => 'backups',
             'tableHtml' => $tableBuilder->render(),
+            'scheduleFormHtml' => $scheduleForm->render(),
+            'scheduleSettings' => $scheduleSettings,
             'backupUrl' => route('admin.backups.store'),
         ], 'layouts/admin');
 
@@ -81,17 +119,54 @@ class AdminBackupController
 
     public function add(Psr7Request $request): Psr7Response
     {
+        $authError = $this->checkSuperAdmin();
+        if ($authError !== null) {
+            return $authError;
+        }
+
         return $this->index($request);
     }
 
     public function store(Psr7Request $request): Psr7Response
     {
-        $this->backupManager->createDatabaseBackup(false);
+        $authError = $this->checkSuperAdmin();
+        if ($authError !== null) {
+            return $authError;
+        }
+
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $includeUploads = !empty($body['include_uploads']);
+        $this->backupManager->createDatabaseBackup($includeUploads);
+
+        return new Psr7Response(302, ['Location' => route('admin.backups')]);
+    }
+
+    public function updateSchedule(Psr7Request $request): Psr7Response
+    {
+        $authError = $this->checkSuperAdmin();
+        if ($authError !== null) {
+            return $authError;
+        }
+
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $schedule = (string)($body['backup_auto_schedule'] ?? 'off');
+        $retentionDays = max(1, (int)($body['backup_retention_days'] ?? 30));
+        $includeUploads = !empty($body['backup_auto_include_uploads']);
+
+        if (method_exists($this->backupManager, 'updateScheduleSettings')) {
+            $this->backupManager->updateScheduleSettings($schedule, $retentionDays, $includeUploads);
+        }
+
         return new Psr7Response(302, ['Location' => route('admin.backups')]);
     }
 
     public function download(Psr7Request $request, string $file): Psr7Response
     {
+        $authError = $this->checkSuperAdmin();
+        if ($authError !== null) {
+            return $authError;
+        }
+
         $decoded = urldecode($file);
         $path = $this->backupManager->getBackupPath($decoded);
 
@@ -109,8 +184,14 @@ class AdminBackupController
 
     public function destroy(Psr7Request $request, string $file): Psr7Response
     {
+        $authError = $this->checkSuperAdmin();
+        if ($authError !== null) {
+            return $authError;
+        }
+
         $decoded = urldecode($file);
         $this->backupManager->deleteBackup($decoded);
         return new Psr7Response(302, ['Location' => route('admin.backups')]);
     }
 }
+

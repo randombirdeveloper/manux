@@ -98,6 +98,20 @@ class ThreadWebController
         $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $title), '-'));
         $thread->created_at = date('Y-m-d H:i:s');
 
+        $prefixId = isset($body['prefix_id']) && $body['prefix_id'] !== '' ? (int)$body['prefix_id'] : null;
+        if ($prefixId !== null && $prefixId > 0) {
+            $thread->prefix_id = $prefixId;
+            $prefix = $this->em->find(\App\Domain\Entities\ThreadPrefix::class, $prefixId);
+            if ($prefix instanceof \App\Domain\Entities\ThreadPrefix) {
+                if (!empty($prefix->auto_lock)) {
+                    $thread->is_locked = true;
+                }
+                if (!empty($prefix->auto_pin)) {
+                    $thread->is_pinned = true;
+                }
+            }
+        }
+
         $this->em->persist($thread);
         $this->em->flush();
         $threadId = (int)$thread->id;

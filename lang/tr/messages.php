@@ -68,6 +68,7 @@ return array (
   'invalid_code' => 'Doğrulama kodu geçersizdir.',
   '2fa_verified' => 'İki faktörlü kimlik doğrulama onaylandı.',
   'token_refreshed' => 'Erişim belirteci yenilendi.',
+  'reputation_score' => ':score İP',
   'password_reset_sent' => 'Hesap varsa parola sıfırlama talimatları gönderildi.',
   'invalid_reset_token' => 'Parola sıfırlama belirteci geçersiz veya süresi dolmuş.',
   'password_reset_success' => 'Parola başarıyla sıfırlandı.',

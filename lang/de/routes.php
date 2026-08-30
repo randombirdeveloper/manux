@@ -93,4 +93,10 @@ return array (
   'prefixes_edit' => '/praefixe/bearbeiten/{id}',
   'prefixes_update' => '/praefixe/aktualisieren/{id}',
   'prefixes_delete' => '/praefixe/loeschen/{id}',
+  'backups' => '/backups',
+  'backups_add' => '/backups/hinzufuegen',
+  'backups_store' => '/backups',
+  'backups_download' => '/backups/herunterladen/{file}',
+  'backups_delete' => '/backups/loeschen/{file}',
+  'backups_schedule' => '/backups/zeitplan',
 );

@@ -93,4 +93,10 @@ return array (
   'prefixes_edit' => '/prefixes/edit/{id}',
   'prefixes_update' => '/prefixes/update/{id}',
   'prefixes_delete' => '/prefixes/delete/{id}',
+  'backups' => '/backups',
+  'backups_add' => '/backups/add',
+  'backups_store' => '/backups',
+  'backups_download' => '/backups/download/{file}',
+  'backups_delete' => '/backups/delete/{file}',
+  'backups_schedule' => '/backups/schedule',
 );

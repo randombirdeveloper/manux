@@ -222,6 +222,11 @@ class SettingsSchemaManager
         }
     }
 
+    public function setSetting(string $key, mixed $value): void
+    {
+        $this->updateSetting($key, $value);
+    }
+
     public function updateSettings(array $data): void
     {
         foreach ($data as $key => $val) {
