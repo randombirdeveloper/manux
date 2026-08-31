@@ -114,6 +114,11 @@ class FormBuilder
         return $this->add('color', $name, $options);
     }
 
+    public function range(string $name, array $options = []): self
+    {
+        return $this->add('range', $name, $options);
+    }
+
     public function toggle(string $name, array $options = []): self
     {
         return $this->add('toggle', $name, $options);
@@ -196,9 +201,25 @@ class FormBuilder
                 break;
 
             case 'color':
-                $html .= "<div class='flex items-center gap-3 bg-dark-bg border border-dark-border rounded-xl p-2'>
-                    <input type='color' name='{$name}' {$idAttr} value='{$value}' class='w-10 h-10 rounded-lg bg-transparent border-0 cursor-pointer'>
-                    <span class='font-mono text-xs text-white'>{$value}</span>
+                $html .= "<div class='p-3 bg-dark-bg border border-dark-border rounded-xl flex items-center justify-between'>
+                    <div class='flex items-center gap-2'>
+                        <span class='font-mono text-[11px] font-bold text-brand-400 uppercase'>{$value}</span>
+                    </div>
+                    <div class='designer-color-well' style='background-color: {$value};'>
+                        <input type='color' name='{$name}' {$idAttr} value='{$value}' class='w-full h-full opacity-0 cursor-pointer'>
+                    </div>
+                </div>";
+                break;
+
+            case 'range':
+                $min = $field['min'] ?? 0;
+                $max = $field['max'] ?? 100;
+                $step = $field['step'] ?? 1;
+                $html .= "<div class='space-y-1.5'>
+                    <div class='flex items-center justify-between text-xs font-semibold text-dark-muted'>
+                        <span class='font-mono text-white font-bold bg-dark-surface px-2 py-0.5 rounded-md border border-dark-border text-[11px]'>{$value}</span>
+                    </div>
+                    <input type='range' name='{$name}' {$idAttr} min='{$min}' max='{$max}' step='{$step}' value='{$value}' class='designer-range-input " . htmlspecialchars((string)($field['class'] ?? '')) . "'>
                 </div>";
                 break;
 

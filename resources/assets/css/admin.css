@@ -735,13 +735,15 @@ a.bg-brand-600:hover {
 .to-brand-500 { --tw-gradient-to: var(--brand-primary) !important; }
 
 
-.custom-checkbox {
+.custom-checkbox,
+input[type="checkbox"]:not(.sr-only):not(.peer),
+.table-checkbox {
     appearance: none;
     -webkit-appearance: none;
     width: 18px;
     height: 18px;
-    border: 2px solid #232738;
-    border-radius: 5px;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    border-radius: 6px;
     background: #090a0f;
     cursor: pointer;
     position: relative;
@@ -749,12 +751,17 @@ a.bg-brand-600:hover {
     transition: all 0.2s ease;
 }
 
-.custom-checkbox:checked {
-    background: var(--brand-primary) !important;
-    border-color: var(--brand-primary) !important;
+.custom-checkbox:checked,
+input[type="checkbox"]:not(.sr-only):not(.peer):checked,
+.table-checkbox:checked {
+    background: var(--brand-primary, #6366f1) !important;
+    border-color: var(--brand-primary, #6366f1) !important;
+    box-shadow: 0 0 8px rgba(99, 102, 241, 0.4);
 }
 
-.custom-checkbox:checked::after {
+.custom-checkbox:checked::after,
+input[type="checkbox"]:not(.sr-only):not(.peer):checked::after,
+.table-checkbox:checked::after {
     content: '';
     position: absolute;
     left: 5px;
@@ -766,13 +773,47 @@ a.bg-brand-600:hover {
     transform: rotate(45deg);
 }
 
-.custom-checkbox:hover {
-    border-color: var(--brand-primary);
+.custom-checkbox:hover,
+input[type="checkbox"]:not(.sr-only):not(.peer):hover,
+.table-checkbox:hover {
+    border-color: var(--brand-primary, #6366f1);
 }
 
-.custom-checkbox:focus {
+.custom-checkbox:focus,
+input[type="checkbox"]:not(.sr-only):not(.peer):focus,
+.table-checkbox:focus {
     outline: none;
-    box-shadow: 0 0 0 3px var(--brand-ring);
+    box-shadow: 0 0 0 3px var(--brand-ring, rgba(99, 102, 241, 0.3));
+}
+
+/* Universal Custom Radio */
+input[type="radio"]:not(.sr-only):not(.peer) {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.18);
+    border-radius: 50%;
+    background: #090a0f;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+input[type="radio"]:not(.sr-only):not(.peer):checked {
+    border-color: var(--brand-primary, #6366f1) !important;
+}
+
+input[type="radio"]:not(.sr-only):not(.peer):checked::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brand-primary, #6366f1);
 }
 
 
