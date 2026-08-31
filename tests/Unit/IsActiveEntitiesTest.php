@@ -52,4 +52,28 @@ final class IsActiveEntitiesTest extends TestCase
         $category->is_active = false;
         $this->assertFalse($category->is_active);
     }
+
+    public function testBadgeMinReputationFiltersInactiveBadges(): void
+    {
+        $activeBadge = new Badge();
+        $activeBadge->id = 1;
+        $activeBadge->name = 'Active';
+        $activeBadge->min_reputation = 50;
+        $activeBadge->is_active = true;
+
+        $inactiveBadge = new Badge();
+        $inactiveBadge->id = 2;
+        $inactiveBadge->name = 'Inactive';
+        $inactiveBadge->min_reputation = 50;
+        $inactiveBadge->is_active = false;
+
+        $mockEm = $this->createMock(\App\Application\Contracts\EntityStoreInterface::class);
+        $mockEm->method('findAll')->willReturn([$activeBadge, $inactiveBadge]);
+
+        $repo = new \App\Infrastructure\Persistence\EntityManagerBadgeRepository($mockEm);
+        $result = $repo->findByMinReputation(100);
+
+        $this->assertCount(1, $result);
+        $this->assertSame(1, $result[0]->id);
+    }
 }
