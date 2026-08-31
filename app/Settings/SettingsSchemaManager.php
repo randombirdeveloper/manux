@@ -186,6 +186,32 @@ class SettingsSchemaManager
             $val = Config::get("settings.{$key}", $metaDefault);
         }
 
+        // Dynamic slug fallback for default role settings if database contains roles
+        $roleSlugMap = [
+            'default_member_role_id' => 'member',
+            'default_guest_role_id' => 'guest',
+            'default_banned_role_id' => 'banned',
+        ];
+        if (isset($roleSlugMap[$key]) && class_exists(\App\Application\Contracts\EntityStoreInterface::class)) {
+            try {
+                $em = app(\App\Application\Contracts\EntityStoreInterface::class);
+                if ($em !== null) {
+                    $slug = $roleSlugMap[$key];
+                    $targetRole = $em->findOneBy(\App\Domain\Entities\Role::class, ['code' => $slug])
+                        ?? $em->findOneBy(\App\Domain\Entities\Role::class, ['slug' => $slug]);
+                    if ($targetRole instanceof \App\Domain\Entities\Role && $targetRole->id !== null) {
+                        // Check if current $val matches a role with different slug
+                        $currentRole = $this->findRoleById($em, (int)$val);
+                        if ($currentRole === null || ($currentRole->slug !== $slug && $currentRole->code !== $slug && $dbSettings[$key] === null)) {
+                            return (int)$targetRole->id;
+                        }
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Fallback to scalar $val
+            }
+        }
+
         if (is_string($val) && str_starts_with($val, 'admin.') && function_exists('__')) {
             $translated = __($val);
             if ($translated !== $val) {
@@ -194,6 +220,16 @@ class SettingsSchemaManager
         }
 
         return $val;
+    }
+
+    private function findRoleById(mixed $em, int $id): ?\App\Domain\Entities\Role
+    {
+        if ($id <= 0) return null;
+        try {
+            return $em->find(\App\Domain\Entities\Role::class, $id);
+        } catch (\Throwable $e) {
+            return null;
+        }
     }
 
     public static ?array $dbCache = null;

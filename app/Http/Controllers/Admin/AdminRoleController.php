@@ -42,16 +42,31 @@ class AdminRoleController
         $roles = $this->getRolesList();
 
         $rolesBySlug = [];
+        $rolesById = [];
         foreach ($roles as $r) {
+            $id = (int)$r['id'];
             $slugKey = (string)($r['slug'] ?? ($r['code'] ?? ''));
+            $rolesById[$id] = $slugKey;
             if ($slugKey !== '') {
-                $rolesBySlug[$slugKey] = (int)$r['id'];
+                $rolesBySlug[$slugKey] = $id;
             }
         }
 
-        $defaultMemberRoleId = (int)$this->settingsSchemaManager->getSetting('default_member_role_id', $rolesBySlug['member'] ?? 5);
-        $defaultGuestRoleId = (int)$this->settingsSchemaManager->getSetting('default_guest_role_id', $rolesBySlug['guest'] ?? 7);
-        $defaultBannedRoleId = (int)$this->settingsSchemaManager->getSetting('default_banned_role_id', $rolesBySlug['banned'] ?? 6);
+        $rawMemberId = (int)$this->settingsSchemaManager->getSetting('default_member_role_id', 0);
+        $rawGuestId = (int)$this->settingsSchemaManager->getSetting('default_guest_role_id', 0);
+        $rawBannedId = (int)$this->settingsSchemaManager->getSetting('default_banned_role_id', 0);
+
+        $defaultMemberRoleId = ($rawMemberId > 0 && ($rolesById[$rawMemberId] ?? 'member') === 'member')
+            ? $rawMemberId
+            : ($rolesBySlug['member'] ?? $rawMemberId);
+
+        $defaultGuestRoleId = ($rawGuestId > 0 && ($rolesById[$rawGuestId] ?? 'guest') === 'guest')
+            ? $rawGuestId
+            : ($rolesBySlug['guest'] ?? $rawGuestId);
+
+        $defaultBannedRoleId = ($rawBannedId > 0 && ($rolesById[$rawBannedId] ?? 'banned') === 'banned')
+            ? $rawBannedId
+            : ($rolesBySlug['banned'] ?? $rawBannedId);
 
         $systemBadgeLabel = htmlspecialchars($this->translator->trans('admin.modules.roles.system_role_badge'));
         $defaultMemberBadgeLabel = htmlspecialchars($this->translator->trans('admin.modules.roles.default_role_badge'));
