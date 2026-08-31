@@ -31,6 +31,11 @@ $icons = ThreadPrefixIcon::options();
                 <i class="fa-solid fa-palette text-[11px]"></i>
                 <span>Renk &amp; Gradient</span>
             </button>
+
+            <button type="button" data-designer-tab="tab-spacing" class="btn-designer-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-dark-muted hover:text-white transition-all flex items-center gap-1.5 cursor-pointer border-0">
+                <i class="fa-solid fa-ruler-combined text-[11px]"></i>
+                <span>Padding &amp; Boyut</span>
+            </button>
             <button type="button" data-designer-tab="tab-borders" class="btn-designer-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-dark-muted hover:text-white transition-all flex items-center gap-1.5 cursor-pointer border-0">
                 <i class="fa-solid fa-border-all text-[11px]"></i>
                 <span>Kenarlık &amp; Stil</span>
@@ -53,6 +58,10 @@ $icons = ThreadPrefixIcon::options();
     <input type="hidden" name="badge_border_width" id="designer-border-width" value="<?= (int)$badgeDesign->borderWidth ?>">
     <input type="hidden" name="badge_border_style" id="designer-border-style" value="<?= htmlspecialchars($badgeDesign->borderStyle, ENT_QUOTES, 'UTF-8') ?>">
     <input type="hidden" name="badge_border_radius" id="designer-border-radius" value="<?= (int)$badgeDesign->borderRadius ?>">
+    <input type="hidden" name="badge_padding_x" id="designer-padding-x" value="<?= (int)$badgeDesign->paddingX ?>">
+    <input type="hidden" name="badge_padding_y" id="designer-padding-y" value="<?= (int)$badgeDesign->paddingY ?>">
+    <input type="hidden" name="badge_font_size" id="designer-font-size" value="<?= (int)$badgeDesign->fontSize ?>">
+    <input type="hidden" name="badge_letter_spacing" id="designer-letter-spacing" value="<?= (int)$badgeDesign->letterSpacing ?>">
     <input type="hidden" name="badge_icon" id="designer-icon" value="<?= htmlspecialchars($badgeDesign->icon, ENT_QUOTES, 'UTF-8') ?>">
     <input type="hidden" name="badge_watermark" id="designer-watermark" value="<?= htmlspecialchars($badgeDesign->watermarkText, ENT_QUOTES, 'UTF-8') ?>">
     <input type="hidden" name="badge_watermark_opacity" id="designer-watermark-opacity" value="<?= (float)$badgeDesign->watermarkOpacity ?>">
@@ -146,7 +155,56 @@ $icons = ThreadPrefixIcon::options();
                 </div>
             </div>
 
-            <!-- TAB 2: BORDERS & TYPOGRAPHY -->
+            <!-- TAB 2: PADDING & TYPOGRAPHY -->
+            <div id="tab-spacing" class="designer-tab-content hidden space-y-5">
+                <div class="p-4 bg-dark-bg border border-dark-border rounded-2xl space-y-4">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted flex items-center gap-2">
+                        <i class="fa-solid fa-ruler-combined text-brand-500"></i>
+                        <span>Padding İç Boşluk Kontrolleri</span>
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-1">
+                                <span>Yatay Padding (X)</span>
+                                <span id="label-padding-x" class="font-mono text-white font-bold"><?= (int)$badgeDesign->paddingX ?>px</span>
+                            </div>
+                            <input type="range" id="input-padding-x" min="4" max="36" value="<?= (int)$badgeDesign->paddingX ?>" class="w-full accent-brand-500 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-1">
+                                <span>Dikey Padding (Y)</span>
+                                <span id="label-padding-y" class="font-mono text-white font-bold"><?= (int)$badgeDesign->paddingY ?>px</span>
+                            </div>
+                            <input type="range" id="input-padding-y" min="1" max="16" value="<?= (int)$badgeDesign->paddingY ?>" class="w-full accent-brand-500 cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-dark-bg border border-dark-border rounded-2xl space-y-4">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted flex items-center gap-2">
+                        <i class="fa-solid fa-text-height text-purple-400"></i>
+                        <span>Yazı Boyutu &amp; Harf Aralığı</span>
+                    </label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-1">
+                                <span>Yazı Boyutu (Font Size)</span>
+                                <span id="label-font-size" class="font-mono text-white font-bold"><?= (int)$badgeDesign->fontSize ?>px</span>
+                            </div>
+                            <input type="range" id="input-font-size" min="9" max="20" value="<?= (int)$badgeDesign->fontSize ?>" class="w-full accent-brand-500 cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-1">
+                                <span>Harf Aralığı (Tracking)</span>
+                                <span id="label-letter-spacing" class="font-mono text-white font-bold"><?= (int)$badgeDesign->letterSpacing ?>px</span>
+                            </div>
+                            <input type="range" id="input-letter-spacing" min="0" max="6" value="<?= (int)$badgeDesign->letterSpacing ?>" class="w-full accent-brand-500 cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: BORDERS & STYLING -->
             <div id="tab-borders" class="designer-tab-content hidden space-y-5">
                 
                 <!-- Color Helpers -->
@@ -197,7 +255,7 @@ $icons = ThreadPrefixIcon::options();
                 </div>
             </div>
 
-            <!-- TAB 3: ICON, WATERMARK & EFFECTS -->
+            <!-- TAB 4: ICON, WATERMARK & EFFECTS -->
             <div id="tab-effects" class="designer-tab-content hidden space-y-5">
                 
                 <!-- Icon Custom Select Helper Item -->
@@ -274,7 +332,7 @@ $icons = ThreadPrefixIcon::options();
                 <!-- Main Preview Badge Canvas -->
                 <div class="p-6 bg-dark-surface border border-dark-border rounded-xl flex items-center justify-center min-h-[140px] relative overflow-hidden select-none">
                     <div id="preview-badge-canvas"
-                         class="px-4 py-1.5 text-xs font-bold uppercase tracking-wider transition-all relative flex items-center gap-2 cursor-grab active:cursor-grabbing shadow-lg"
+                         class="font-bold uppercase tracking-wider transition-all relative flex items-center gap-2 cursor-grab active:cursor-grabbing shadow-lg"
                          style="<?= htmlspecialchars($badgeDesign->toCssInlineStyle(), ENT_QUOTES, 'UTF-8') ?>">
                         <!-- Draggable Icon -->
                         <span id="preview-icon-el" class="inline-flex items-center justify-center transition-transform" style="transform: translate(<?= (int)$badgeDesign->iconPosX ?>px, <?= (int)$badgeDesign->iconPosY ?>px);">
@@ -305,7 +363,7 @@ $icons = ThreadPrefixIcon::options();
                         <div class="space-y-0.5">
                             <div class="flex items-center gap-2">
                                 <span class="text-xs font-bold text-white">Ahmet Yılmaz</span>
-                                <div id="context-badge-1" class="px-2 py-0.5 text-[10px] font-bold uppercase" style="<?= htmlspecialchars($badgeDesign->toCssInlineStyle(), ENT_QUOTES, 'UTF-8') ?>">
+                                <div id="context-badge-1" class="font-bold uppercase" style="<?= htmlspecialchars($badgeDesign->toCssInlineStyle(), ENT_QUOTES, 'UTF-8') ?>">
                                     <?= htmlspecialchars($badgeDesign->text ?: 'VIP MODERATÖR', ENT_QUOTES, 'UTF-8') ?>
                                 </div>
                             </div>
@@ -355,6 +413,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const borderColorInput = document.getElementById('input-border-color');
     const radiusInput = document.getElementById('input-border-radius');
     const widthInput = document.getElementById('input-border-width');
+    const paddingXInput = document.getElementById('input-padding-x');
+    const paddingYInput = document.getElementById('input-padding-y');
+    const fontSizeInput = document.getElementById('input-font-size');
+    const letterSpacingInput = document.getElementById('input-letter-spacing');
     const iconSelect = document.getElementById('select-icon');
     const watermarkInput = document.getElementById('input-watermark');
     const watermarkOpacityInput = document.getElementById('input-watermark-opacity');
@@ -371,6 +433,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const hiddenWidth = document.getElementById('designer-border-width');
     const hiddenBorderStyle = document.getElementById('designer-border-style');
     const hiddenRadius = document.getElementById('designer-border-radius');
+    const hiddenPaddingX = document.getElementById('designer-padding-x');
+    const hiddenPaddingY = document.getElementById('designer-padding-y');
+    const hiddenFontSize = document.getElementById('designer-font-size');
+    const hiddenLetterSpacing = document.getElementById('designer-letter-spacing');
     const hiddenIcon = document.getElementById('designer-icon');
     const hiddenWatermark = document.getElementById('designer-watermark');
     const hiddenOpacity = document.getElementById('designer-watermark-opacity');
@@ -386,6 +452,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const labelRadius = document.getElementById('label-border-radius');
     const labelWidth = document.getElementById('label-border-width');
+    const labelPaddingX = document.getElementById('label-padding-x');
+    const labelPaddingY = document.getElementById('label-padding-y');
+    const labelFontSize = document.getElementById('label-font-size');
+    const labelLetterSpacing = document.getElementById('label-letter-spacing');
     const labelOpacity = document.getElementById('label-watermark-opacity');
 
     const nameField = document.querySelector('input[name="name"]');
@@ -418,6 +488,10 @@ document.addEventListener('DOMContentLoaded', function() {
         hiddenWidth.value = widthInput.value;
         hiddenBorderStyle.value = currentBorderStyle;
         hiddenRadius.value = radiusInput.value;
+        hiddenPaddingX.value = paddingXInput.value;
+        hiddenPaddingY.value = paddingYInput.value;
+        hiddenFontSize.value = fontSizeInput.value;
+        hiddenLetterSpacing.value = letterSpacingInput.value;
         hiddenIcon.value = iconSelect.value;
         hiddenWatermark.value = watermarkInput.value;
         hiddenOpacity.value = watermarkOpacityInput.value;
@@ -425,6 +499,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
         labelRadius.textContent = radiusInput.value + 'px';
         labelWidth.textContent = widthInput.value + 'px';
+        labelPaddingX.textContent = paddingXInput.value + 'px';
+        labelPaddingY.textContent = paddingYInput.value + 'px';
+        labelFontSize.textContent = fontSizeInput.value + 'px';
+        labelLetterSpacing.textContent = letterSpacingInput.value + 'px';
         labelOpacity.textContent = Math.round(watermarkOpacityInput.value * 100) + '%';
 
         let bgCss = '';
@@ -441,6 +519,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
         let styleStr = bgCss.includes('gradient') ? ('background: ' + bgCss + '; ') : ('background-color: ' + bgCss + '; ');
         styleStr += 'color: ' + textColorInput.value + '; ';
+        styleStr += 'padding: ' + paddingYInput.value + 'px ' + paddingXInput.value + 'px; ';
+        styleStr += 'font-size: ' + fontSizeInput.value + 'px; ';
+        styleStr += 'letter-spacing: ' + letterSpacingInput.value + 'px; ';
         
         if (parseInt(widthInput.value) > 0) {
             let borderStyleName = (['solid', 'dashed', 'double'].includes(currentBorderStyle)) ? currentBorderStyle : 'solid';
@@ -535,6 +616,10 @@ document.addEventListener('DOMContentLoaded', function() {
     borderColorInput.addEventListener('input', updatePreview);
     radiusInput.addEventListener('input', updatePreview);
     widthInput.addEventListener('input', updatePreview);
+    paddingXInput.addEventListener('input', updatePreview);
+    paddingYInput.addEventListener('input', updatePreview);
+    fontSizeInput.addEventListener('input', updatePreview);
+    letterSpacingInput.addEventListener('input', updatePreview);
     iconSelect.addEventListener('change', updatePreview);
     watermarkInput.addEventListener('input', updatePreview);
     watermarkOpacityInput.addEventListener('input', updatePreview);

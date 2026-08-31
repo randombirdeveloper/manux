@@ -20,6 +20,10 @@ final class RoleBadgeDesign implements JsonSerializable
         public int $borderWidth = 1,
         public string $borderStyle = 'solid',
         public int $borderRadius = 9999,
+        public int $paddingX = 16,
+        public int $paddingY = 6,
+        public int $fontSize = 12,
+        public int $letterSpacing = 1,
         public string $icon = '',
         public int $iconPosX = 0,
         public int $iconPosY = 0,
@@ -55,6 +59,18 @@ final class RoleBadgeDesign implements JsonSerializable
 
         if ($this->textColor !== '') {
             $styles[] = "color: {$this->textColor}";
+        }
+
+        if ($this->paddingX >= 0 && $this->paddingY >= 0) {
+            $styles[] = "padding: {$this->paddingY}px {$this->paddingX}px";
+        }
+
+        if ($this->fontSize > 0) {
+            $styles[] = "font-size: {$this->fontSize}px";
+        }
+
+        if ($this->letterSpacing >= 0) {
+            $styles[] = "letter-spacing: {$this->letterSpacing}px";
         }
 
         if ($this->borderWidth > 0 && $this->borderColor !== '') {
@@ -94,6 +110,10 @@ final class RoleBadgeDesign implements JsonSerializable
             'border_width' => $this->borderWidth,
             'border_style' => $this->borderStyle,
             'border_radius' => $this->borderRadius,
+            'padding_x' => $this->paddingX,
+            'padding_y' => $this->paddingY,
+            'font_size' => $this->fontSize,
+            'letter_spacing' => $this->letterSpacing,
             'icon' => $this->icon,
             'icon_pos_x' => $this->iconPosX,
             'icon_pos_y' => $this->iconPosY,
@@ -137,6 +157,10 @@ final class RoleBadgeDesign implements JsonSerializable
             borderWidth: (int)($data['border_width'] ?? 1),
             borderStyle: (string)($data['border_style'] ?? 'solid'),
             borderRadius: (int)($data['border_radius'] ?? 9999),
+            paddingX: (int)($data['padding_x'] ?? 16),
+            paddingY: (int)($data['padding_y'] ?? 6),
+            fontSize: (int)($data['font_size'] ?? 12),
+            letterSpacing: (int)($data['letter_spacing'] ?? 1),
             icon: (string)($data['icon'] ?? ''),
             iconPosX: (int)($data['icon_pos_x'] ?? 0),
             iconPosY: (int)($data['icon_pos_y'] ?? 0),
