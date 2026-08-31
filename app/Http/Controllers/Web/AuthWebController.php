@@ -98,10 +98,14 @@ class AuthWebController
             return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
         }
 
+        $settingsManager = class_exists(\App\Settings\SettingsSchemaManager::class) ? app(\App\Settings\SettingsSchemaManager::class) : null;
+        $defaultRole = $settingsManager ? (int)$settingsManager->getSetting('default_member_role_id', \App\Domain\Entities\Role::ROLE_MEMBER) : \App\Domain\Entities\Role::ROLE_MEMBER;
+
         $user = new User();
         $user->username = htmlspecialchars($username, ENT_QUOTES, 'UTF-8');
         $user->email = $email;
         $user->password_hash = password_hash($password, PASSWORD_BCRYPT);
+        $user->role_id = $defaultRole;
         $user->created_at = date('Y-m-d H:i:s');
         $user->updated_at = date('Y-m-d H:i:s');
 

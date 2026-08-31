@@ -58,16 +58,14 @@ class AuthApiController extends ApiController
             return $this->jsonError($this->translator->trans('messages.email_taken'), 400);
         }
 
+        $settingsManager = class_exists(\App\Settings\SettingsSchemaManager::class) ? app(\App\Settings\SettingsSchemaManager::class) : null;
+        $defaultRoleId = $settingsManager ? (int)$settingsManager->getSetting('default_member_role_id', Role::ROLE_MEMBER) : Role::ROLE_MEMBER;
+
         $user = new User();
         $user->username = $username;
         $user->email = $email;
         $user->password_hash = password_hash($password, PASSWORD_ARGON2ID);
-        $memberRole = $this->em->findOneBy(Role::class, ['code' => 'member'])
-            ?? $this->em->findOneBy(Role::class, ['slug' => 'member']);
-        if (!$memberRole instanceof Role || $memberRole->id === null) {
-            return $this->jsonError($this->translator->trans('errors.internal_error'), 500);
-        }
-        $user->role_id = $memberRole->id;
+        $user->role_id = $defaultRoleId;
         $user->created_at = date('Y-m-d H:i:s');
         $this->em->save($user);
 

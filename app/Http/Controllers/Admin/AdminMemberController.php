@@ -236,13 +236,16 @@ class AdminMemberController
         $user = $this->em->find(User::class, $targetId);
 
         if ($user instanceof User && !empty($user->id)) {
-            $bannedRole = $this->em->findOneBy(Role::class, ['code' => 'banned'])
+            $settingsManager = class_exists(\App\Settings\SettingsSchemaManager::class) ? app(\App\Settings\SettingsSchemaManager::class) : null;
+            $bannedRoleId = $settingsManager ? (int)$settingsManager->getSetting('default_banned_role_id', Role::ROLE_BANNED) : Role::ROLE_BANNED;
+
+            $bannedRole = $this->em->find(Role::class, $bannedRoleId)
+                ?? $this->em->findOneBy(Role::class, ['code' => 'banned'])
                 ?? $this->em->findOneBy(Role::class, ['slug' => 'banned']);
-            if ($bannedRole instanceof Role && $bannedRole->id !== null) {
-                $user->role_id = (int)$bannedRole->id;
-                $user->updated_at = date('Y-m-d H:i:s');
-                $this->em->save($user);
-            }
+
+            $user->role_id = ($bannedRole instanceof Role && $bannedRole->id !== null) ? (int)$bannedRole->id : $bannedRoleId;
+            $user->updated_at = date('Y-m-d H:i:s');
+            $this->em->save($user);
         }
         return new Psr7Response(302, ['Location' => route('admin.members')]);
     }
@@ -254,13 +257,16 @@ class AdminMemberController
         $user = $this->em->find(User::class, $targetId);
 
         if ($user instanceof User && !empty($user->id)) {
-            $memberRole = $this->em->findOneBy(Role::class, ['code' => 'member'])
+            $settingsManager = class_exists(\App\Settings\SettingsSchemaManager::class) ? app(\App\Settings\SettingsSchemaManager::class) : null;
+            $memberRoleId = $settingsManager ? (int)$settingsManager->getSetting('default_member_role_id', Role::ROLE_MEMBER) : Role::ROLE_MEMBER;
+
+            $memberRole = $this->em->find(Role::class, $memberRoleId)
+                ?? $this->em->findOneBy(Role::class, ['code' => 'member'])
                 ?? $this->em->findOneBy(Role::class, ['slug' => 'member']);
-            if ($memberRole instanceof Role && $memberRole->id !== null) {
-                $user->role_id = (int)$memberRole->id;
-                $user->updated_at = date('Y-m-d H:i:s');
-                $this->em->save($user);
-            }
+
+            $user->role_id = ($memberRole instanceof Role && $memberRole->id !== null) ? (int)$memberRole->id : $memberRoleId;
+            $user->updated_at = date('Y-m-d H:i:s');
+            $this->em->save($user);
         }
         return new Psr7Response(302, ['Location' => route('admin.members')]);
     }
@@ -282,21 +288,31 @@ class AdminMemberController
         $action = (string)($body['bulk_action'] ?? '');
         $ids = (array)($body['selected_ids'] ?? []);
 
-        $bannedRole = $this->em->findOneBy(Role::class, ['code' => 'banned'])
+        $settingsManager = class_exists(\App\Settings\SettingsSchemaManager::class) ? app(\App\Settings\SettingsSchemaManager::class) : null;
+        $bannedRoleId = $settingsManager ? (int)$settingsManager->getSetting('default_banned_role_id', Role::ROLE_BANNED) : Role::ROLE_BANNED;
+        $memberRoleId = $settingsManager ? (int)$settingsManager->getSetting('default_member_role_id', Role::ROLE_MEMBER) : Role::ROLE_MEMBER;
+
+        $bannedRole = $this->em->find(Role::class, $bannedRoleId)
+            ?? $this->em->findOneBy(Role::class, ['code' => 'banned'])
             ?? $this->em->findOneBy(Role::class, ['slug' => 'banned']);
-        $memberRole = $this->em->findOneBy(Role::class, ['code' => 'member'])
+
+        $memberRole = $this->em->find(Role::class, $memberRoleId)
+            ?? $this->em->findOneBy(Role::class, ['code' => 'member'])
             ?? $this->em->findOneBy(Role::class, ['slug' => 'member']);
+
+        $finalBannedId = ($bannedRole instanceof Role && $bannedRole->id !== null) ? (int)$bannedRole->id : $bannedRoleId;
+        $finalMemberId = ($memberRole instanceof Role && $memberRole->id !== null) ? (int)$memberRole->id : $memberRoleId;
 
         foreach ($ids as $rawId) {
             $user = $this->em->find(User::class, (int)$rawId);
             if (!$user instanceof User) {
                 continue;
             }
-            if ($action === 'ban' && $bannedRole instanceof Role && $bannedRole->id !== null) {
-                $user->role_id = (int)$bannedRole->id;
+            if ($action === 'ban') {
+                $user->role_id = $finalBannedId;
                 $this->em->save($user);
-            } elseif (($action === 'unban' || $action === 'activate') && $memberRole instanceof Role && $memberRole->id !== null) {
-                $user->role_id = (int)$memberRole->id;
+            } elseif ($action === 'unban' || $action === 'activate') {
+                $user->role_id = $finalMemberId;
                 $this->em->save($user);
             } elseif ($action === 'delete') {
                 $this->em->delete($user);

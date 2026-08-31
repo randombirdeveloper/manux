@@ -12,7 +12,7 @@ class User
     public string $username = '';
     public string $email = '';
     public string $password_hash = '';
-    public int $role_id = 2;
+    public int $role_id = Role::ROLE_MEMBER;
     public int $reputation = 0;
     public int $status = 1;
     public bool $is_active = true;
