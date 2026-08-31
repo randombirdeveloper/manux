@@ -50,6 +50,10 @@ $catForm = FormBuilder::create(route('admin.categories.store'), 'POST')
         'label' => __('admin.modules.categories.order'),
         'value' => 0,
         'icon' => 'fa-arrow-down-1-9',
+    ])
+    ->toggle('is_active', [
+        'label' => __('admin.common.active'),
+        'checked' => true,
     ]);
 ?>
 

@@ -11,6 +11,7 @@ class Tag
     public string $color = '#3b82f6';
     public string $icon = 'tag';
     public int $thread_count = 0;
+    public bool $is_active = true;
     public string $created_at = '';
 
     public function __construct()

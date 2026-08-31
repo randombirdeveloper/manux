@@ -10,6 +10,7 @@ class Badge
     public string $description = '';
     public string $icon = 'award';
     public int $min_reputation = 100;
+    public bool $is_active = true;
     public string $created_at = '';
 
     public function __construct()

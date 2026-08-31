@@ -99,6 +99,12 @@ return array (
         'type' => 'integer',
         'nullable' => false,
       ),
+      'is_active' => 
+      array (
+        'name' => 'is_active',
+        'type' => 'boolean',
+        'nullable' => false,
+      ),
       'created_at' => 
       array (
         'name' => 'created_at',
@@ -195,6 +201,12 @@ return array (
       array (
         'name' => 'order_position',
         'type' => 'integer',
+        'nullable' => false,
+      ),
+      'is_active' => 
+      array (
+        'name' => 'is_active',
+        'type' => 'boolean',
         'nullable' => false,
       ),
       'created_at' => 
@@ -1197,6 +1209,12 @@ return array (
       array (
         'name' => 'thread_count',
         'type' => 'integer',
+        'nullable' => false,
+      ),
+      'is_active' => 
+      array (
+        'name' => 'is_active',
+        'type' => 'boolean',
         'nullable' => false,
       ),
       'created_at' => 

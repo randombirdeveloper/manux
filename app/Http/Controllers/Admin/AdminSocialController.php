@@ -74,6 +74,7 @@ class AdminSocialController
                 'textColor' => $platformEnum->textColor(),
                 'url' => (string)($item['url'] ?? ''),
                 'sort_order' => (int)($item['sort_order'] ?? 0),
+                'is_active' => array_key_exists('is_active', $item) ? !empty($item['is_active']) : true,
             ];
         }
 
@@ -106,6 +107,7 @@ class AdminSocialController
                 'platform' => $platformKey,
                 'url' => $url,
                 'sort_order' => $order++,
+                'is_active' => array_key_exists('is_active', $link) ? !empty($link['is_active']) : true,
             ];
 
             if ($platformKey === 'github') {
@@ -188,6 +190,12 @@ class AdminSocialController
                     <i class='fa-solid fa-arrow-up-right-from-square text-[10px] opacity-70'></i>
                 </a>";
             })
+            ->addColumn('status', $this->translator->trans('admin.common.status'), function($val) {
+                if (!empty($val)) {
+                    return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . htmlspecialchars(__('admin.common.active')) . "</span>";
+                }
+                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'><span class='w-1.5 h-1.5 rounded-full bg-zinc-400'></span>" . htmlspecialchars(__('admin.common.inactive')) . "</span>";
+            })
             ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.social.edit', ['id' => $row['id']]);
                 $delUrl = route('admin.social.delete', ['id' => $row['id']]);
@@ -211,6 +219,7 @@ class AdminSocialController
                 'icon' => $link['icon'],
                 'color' => $link['color'],
                 'url' => $link['url'],
+                'status' => !empty($link['is_active']),
             ]);
         }
 
@@ -272,6 +281,7 @@ class AdminSocialController
             'platform' => strtolower($platform),
             'url' => $url,
             'sort_order' => $sortOrder > 0 ? $sortOrder : (count($links) + 1),
+            'is_active' => array_key_exists('is_active', $body) ? !empty($body['is_active']) : true,
         ];
 
         $this->saveLinks($links);
@@ -343,6 +353,7 @@ class AdminSocialController
         $links[$foundIndex]['platform'] = strtolower($platform);
         $links[$foundIndex]['url'] = $url;
         $links[$foundIndex]['sort_order'] = $sortOrder;
+        $links[$foundIndex]['is_active'] = !empty($body['is_active']);
 
         $this->saveLinks($links);
         $_SESSION['flash_success'] = $this->translator->trans('admin.modules.social.link_updated');

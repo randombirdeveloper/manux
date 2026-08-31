@@ -34,8 +34,13 @@ class AdminTagController
         $confirmDel = htmlspecialchars($this->translator->trans('admin.modules.tags.confirm_delete'));
 
         $totalTags = count($tags);
+        $activeTags = count(array_filter($tags, fn($t) => !empty($t->is_active)));
+        $inactiveTags = $totalTags - $activeTags;
+
         $tableBuilder = TableBuilder::create()
             ->addStatCard('Toplam Etiket', $totalTags, 'fa-tags', 'brand')
+            ->addStatCard('Aktif Etiket', $activeTags, 'fa-check-circle', 'emerald')
+            ->addStatCard('Pasif Etiket', $inactiveTags, 'fa-ban', 'purple')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('name', $this->translator->trans('admin.modules.tags.name'), function($val, $row) {
                 $color = htmlspecialchars((string)($row['color'] ?? '#3b82f6'));
@@ -44,6 +49,12 @@ class AdminTagController
             })
             ->addColumn('slug', $this->translator->trans('admin.modules.tags.slug'), function($val) {
                 return "<span class='font-mono text-xs text-dark-muted'>" . htmlspecialchars((string)$val) . "</span>";
+            })
+            ->addColumn('status', $this->translator->trans('admin.common.status'), function($val) {
+                if (!empty($val)) {
+                    return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . htmlspecialchars(__('admin.common.active')) . "</span>";
+                }
+                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'><span class='w-1.5 h-1.5 rounded-full bg-zinc-400'></span>" . htmlspecialchars(__('admin.common.inactive')) . "</span>";
             })
             ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.tags.edit', ['id' => $row['id']]);
@@ -67,6 +78,7 @@ class AdminTagController
                 'name' => $tagName,
                 'slug' => $t->slug,
                 'color' => $t->color ?? '#3b82f6',
+                'status' => !empty($t->is_active),
             ]);
         }
 
@@ -99,6 +111,7 @@ class AdminTagController
             $tag->name = $name;
             $tag->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-'));
             $tag->color = (string)($body['color'] ?? '#3b82f6');
+            $tag->is_active = array_key_exists('is_active', $body) ? !empty($body['is_active']) : true;
 
             $this->em->persist($tag);
             $this->em->flush();
@@ -138,6 +151,7 @@ class AdminTagController
         if (!empty($body['color'])) {
             $tag->color = (string)$body['color'];
         }
+        $tag->is_active = !empty($body['is_active']);
 
         $this->em->persist($tag);
         $this->em->flush();

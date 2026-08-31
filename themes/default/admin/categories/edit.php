@@ -55,6 +55,10 @@ $catForm = FormBuilder::create($updateUrl, 'POST')
         'label' => __('admin.modules.categories.order'),
         'value' => $category->order_position ?? 0,
         'icon' => 'fa-arrow-down-1-9',
+    ])
+    ->toggle('is_active', [
+        'label' => __('admin.common.active'),
+        'checked' => !empty($category->is_active),
     ]);
 ?>
 

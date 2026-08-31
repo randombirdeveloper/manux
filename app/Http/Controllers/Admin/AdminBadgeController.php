@@ -34,13 +34,13 @@ class AdminBadgeController
         $confirmDel = htmlspecialchars($this->translator->trans('admin.modules.badges.confirm_delete'));
 
         $totalBadges = count($badges);
-        $autoBadges = count(array_filter($badges, fn($b) => ($b->min_reputation ?? 0) > 0));
-        $manualBadges = $totalBadges - $autoBadges;
+        $activeBadges = count(array_filter($badges, fn($b) => !empty($b->is_active)));
+        $inactiveBadges = $totalBadges - $activeBadges;
 
         $tableBuilder = TableBuilder::create()
             ->addStatCard('Toplam Rozet', $totalBadges, 'fa-award', 'brand')
-            ->addStatCard('Otomatik Kriterli', $autoBadges, 'fa-bolt', 'emerald')
-            ->addStatCard('Özel / Manuel', $manualBadges, 'fa-hand-sparkles', 'purple')
+            ->addStatCard('Aktif Rozet', $activeBadges, 'fa-check-circle', 'emerald')
+            ->addStatCard('Pasif Rozet', $inactiveBadges, 'fa-ban', 'purple')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('name', $this->translator->trans('admin.modules.badges.name'), function($val) {
                 return "<span class='text-white font-bold flex items-center gap-2'><i class='fa-solid fa-award text-amber-400'></i>" . htmlspecialchars((string)$val) . "</span>";
@@ -51,6 +51,12 @@ class AdminBadgeController
             ->addColumn('min_reputation', $this->translator->trans('admin.modules.badges.min_reputation'), function($val) {
                 return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2.5 py-1 rounded border border-brand-600/30 font-bold'>" . htmlspecialchars((string)$val) . " RP</span>";
             }, 'center')
+            ->addColumn('status', $this->translator->trans('admin.common.status'), function($val) {
+                if (!empty($val)) {
+                    return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . htmlspecialchars(__('admin.common.active')) . "</span>";
+                }
+                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'><span class='w-1.5 h-1.5 rounded-full bg-zinc-400'></span>" . htmlspecialchars(__('admin.common.inactive')) . "</span>";
+            })
             ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.badges.edit', ['id' => $row['id']]);
                 $delUrl = route('admin.badges.delete', ['id' => $row['id']]);
@@ -72,6 +78,7 @@ class AdminBadgeController
                 'name' => $b->name,
                 'description' => $b->description,
                 'min_reputation' => $b->min_reputation ?? 0,
+                'status' => !empty($b->is_active),
             ]);
         }
 
@@ -105,6 +112,7 @@ class AdminBadgeController
             $badge->description = (string)($body['description'] ?? '');
             $badge->min_reputation = (int)($body['min_reputation'] ?? 0);
             $badge->icon = (string)($body['icon'] ?? 'fa-award');
+            $badge->is_active = array_key_exists('is_active', $body) ? !empty($body['is_active']) : true;
 
             $this->em->persist($badge);
             $this->em->flush();
@@ -144,6 +152,7 @@ class AdminBadgeController
         if (isset($body['min_reputation'])) {
             $badge->min_reputation = (int)$body['min_reputation'];
         }
+        $badge->is_active = !empty($body['is_active']);
 
         $this->em->persist($badge);
         $this->em->flush();

@@ -53,6 +53,6 @@ class EntityManagerTagRepository implements TagRepositoryInterface
 
     public function findPopular(int $limit = 20): array
     {
-        return $this->findBy([], ['thread_count' => 'DESC'], $limit);
+        return $this->findBy(['is_active' => true], ['thread_count' => 'DESC'], $limit);
     }
 }

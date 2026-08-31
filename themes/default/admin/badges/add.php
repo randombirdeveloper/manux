@@ -19,6 +19,10 @@ $badgeForm = FormBuilder::create(route('admin.badges.store'), 'POST')
         'label' => __('admin.modules.badges.min_reputation'),
         'value' => 100,
         'icon' => 'fa-star',
+    ])
+    ->toggle('is_active', [
+        'label' => __('admin.common.active'),
+        'checked' => true,
     ]);
 ?>
 

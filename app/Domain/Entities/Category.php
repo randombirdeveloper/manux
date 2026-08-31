@@ -19,6 +19,7 @@ class Category
     public int $order_position = 0;
     public int $sort_order = 0;
     public ?string $color = null;
+    public bool $is_active = true;
     public string $created_at = '';
     public string $updated_at = '';
     public ?string $deleted_at = null;

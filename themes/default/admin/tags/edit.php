@@ -16,6 +16,10 @@ $tagForm = FormBuilder::create($updateUrl, 'POST')
     ->color('color', [
         'label' => __('admin.modules.tags.color'),
         'value' => $tag->color ?? '#3b82f6',
+    ])
+    ->toggle('is_active', [
+        'label' => __('admin.common.active'),
+        'checked' => !empty($tag->is_active),
     ]);
 ?>
 

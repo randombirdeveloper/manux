@@ -87,6 +87,14 @@ $backUrl = route('admin.social');
                     </div>
                 </div>
 
+                <div class="flex items-center gap-3">
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="is_active" value="1" checked class="sr-only peer">
+                        <div class="w-11 h-6 bg-dark-bg peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                        <span class="ml-3 text-xs font-bold text-white"><?= htmlspecialchars(__('admin.common.active'), ENT_QUOTES, 'UTF-8') ?></span>
+                    </label>
+                </div>
+
                 <div class="pt-4 border-t border-dark-border/60 flex items-center gap-3">
                     <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs px-6 py-3 rounded-xl transition-all cursor-pointer border-0 shadow-md shadow-brand-600/30 flex items-center gap-2">
                         <i class="fa-solid fa-check"></i>

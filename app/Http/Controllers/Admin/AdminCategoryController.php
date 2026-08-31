@@ -88,6 +88,7 @@ class AdminCategoryController
         $category->icon_type = !empty($body['icon_type']) ? (string)$body['icon_type'] : 'emoji';
         $category->layout_type = !empty($body['layout_type']) ? (string)$body['layout_type'] : 'large';
         $category->order_position = isset($body['order_position']) ? (int)$body['order_position'] : 0;
+        $category->is_active = array_key_exists('is_active', $body) ? !empty($body['is_active']) : true;
 
         $this->em->persist($category);
         $this->em->flush();
@@ -144,6 +145,7 @@ class AdminCategoryController
         if (isset($body['order_position'])) {
             $category->order_position = (int)$body['order_position'];
         }
+        $category->is_active = !empty($body['is_active']);
 
         $this->em->persist($category);
         $this->em->flush();

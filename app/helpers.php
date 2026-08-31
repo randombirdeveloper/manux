@@ -272,7 +272,8 @@ if (!function_exists('social_links')) {
             $platformKey = strtolower((string)($item['platform'] ?? 'website'));
             $platformEnum = \App\Domain\Enums\SocialPlatform::tryFrom($platformKey) ?? \App\Domain\Enums\SocialPlatform::Website;
             $url = trim((string)($item['url'] ?? ''));
-            if ($url !== '') {
+            $isActive = array_key_exists('is_active', $item) ? !empty($item['is_active']) : true;
+            if ($url !== '' && $isActive) {
                 $result[] = [
                     'id' => (string)($item['id'] ?? ''),
                     'platform' => $platformEnum->value,
@@ -281,6 +282,7 @@ if (!function_exists('social_links')) {
                     'color' => $platformEnum->color(),
                     'url' => $url,
                     'sort_order' => (int)($item['sort_order'] ?? 0),
+                    'is_active' => true,
                 ];
             }
         }
