@@ -1,2 +1,0 @@
-0000000000000000000000000000000000000000 e6157325aa3310f2d15eb510fe293dd9a808d7d9 Syrox <syrox@syrox.com> 1787481201 +0300	commit (initial): feat: initialize Enterprise Dockerized PHP MVC/DDD Forum Framework directory structure and core scaffolding (v2 spec)
-e6157325aa3310f2d15eb510fe293dd9a808d7d9 00bf2f1995a8a9d7ca57287087d6f13485102c26 Syrox <syrox@syrox.com> 1787481420 +0300	commit: feat(core): implement i18n subsystem, PSR-4 PascalCase structure, and 100% passing unit test suite

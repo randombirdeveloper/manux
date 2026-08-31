@@ -28,9 +28,37 @@ class TableBuilder
     private array $allowedPerPage = [5, 10, 20, 30, 40, 50];
     private array $perPageOptions = [5, 10, 20, 30, 40, 50];
 
+    private array $statCards = [];
+    private bool $enableStats = true;
+    private bool $enableExport = true;
+
     public static function create(): self
     {
         return new self();
+    }
+
+    public function addStatCard(string $title, string|int $value, string $icon = 'fa-chart-simple', string $color = 'brand', ?string $subtitle = null): self
+    {
+        $this->statCards[] = [
+            'title' => $title,
+            'value' => $value,
+            'icon' => $icon,
+            'color' => $color,
+            'subtitle' => $subtitle,
+        ];
+        return $this;
+    }
+
+    public function setEnableStats(bool $enable = true): self
+    {
+        $this->enableStats = $enable;
+        return $this;
+    }
+
+    public function setEnableExport(bool $enable = true): self
+    {
+        $this->enableExport = $enable;
+        return $this;
     }
 
     public function addColumn(string $key, string $label, ?callable $formatter = null, string $align = 'left', bool $sortable = true): self
@@ -117,6 +145,93 @@ class TableBuilder
         return $this;
     }
 
+    public function renderStatCards(): string
+    {
+        if (!$this->enableStats) {
+            return '';
+        }
+
+        $cards = $this->statCards;
+        if (empty($cards)) {
+            $totalCount = $this->totalItems ?? count($this->rows);
+            $activeCount = 0;
+            foreach ($this->rows as $r) {
+                if (!empty($r['is_active']) || !empty($r['status']) || !empty($r['active']) || !empty($r['is_default'])) {
+                    $activeCount++;
+                }
+            }
+            if ($activeCount === 0 && $totalCount > 0) {
+                $activeCount = $totalCount;
+            }
+
+            $cards = [
+                [
+                    'title' => 'Toplam Kayıt',
+                    'value' => $totalCount,
+                    'icon' => 'fa-database',
+                    'color' => 'brand',
+                    'subtitle' => 'Sistem Veritabanı',
+                ],
+                [
+                    'title' => 'Aktif Veriler',
+                    'value' => $activeCount,
+                    'icon' => 'fa-circle-check',
+                    'color' => 'emerald',
+                    'subtitle' => 'İşlenebilir Durumda',
+                ],
+                [
+                    'title' => 'Gösterilen Liste',
+                    'value' => count($this->rows),
+                    'icon' => 'fa-list-check',
+                    'color' => 'amber',
+                    'subtitle' => 'Aktif Sayfa',
+                ],
+                [
+                    'title' => 'Dışa Aktarma',
+                    'value' => '4 Format',
+                    'icon' => 'fa-file-export',
+                    'color' => 'purple',
+                    'subtitle' => 'Excel, Word, PDF, TXT',
+                ],
+            ];
+        }
+
+        $html = "<div class='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 select-none' data-table-stats-container>";
+        foreach ($cards as $c) {
+            $title = htmlspecialchars((string)$c['title'], ENT_QUOTES, 'UTF-8');
+            $val = htmlspecialchars((string)$c['value'], ENT_QUOTES, 'UTF-8');
+            $icon = htmlspecialchars((string)($c['icon'] ?? 'fa-chart-simple'), ENT_QUOTES, 'UTF-8');
+            $subtitle = !empty($c['subtitle']) ? htmlspecialchars((string)$c['subtitle'], ENT_QUOTES, 'UTF-8') : null;
+
+            $colorClasses = match($c['color'] ?? 'brand') {
+                'emerald' => 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
+                'amber' => 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+                'rose', 'red' => 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+                'purple' => 'bg-purple-500/15 text-purple-400 border-purple-500/30',
+                'blue' => 'bg-blue-500/15 text-blue-400 border-blue-500/30',
+                default => 'bg-brand-600/15 text-brand-400 border-brand-600/30',
+            };
+
+            $html .= "<div class='bg-dark-surface border border-dark-border rounded-2xl p-4 shadow-sm flex items-center justify-between hover:border-brand-600/40 transition-all group'>";
+            $html .= "<div>";
+            $html .= "<span class='text-[11px] font-bold text-dark-muted block uppercase tracking-wider'>{$title}</span>";
+            $html .= "<div class='text-2xl font-extrabold text-white mt-1 group-hover:text-brand-400 transition-colors'>{$val}</div>";
+            if ($subtitle !== null) {
+                $html .= "<span class='text-[11px] text-emerald-400 font-semibold mt-1 flex items-center gap-1'>";
+                $html .= "<i class='fa-solid fa-arrow-trend-up text-[10px]'></i><span>{$subtitle}</span>";
+                $html .= "</span>";
+            }
+            $html .= "</div>";
+            $html .= "<div class='w-11 h-11 rounded-2xl border flex items-center justify-center text-lg flex-shrink-0 transition-transform group-hover:scale-110 {$colorClasses}'>";
+            $html .= "<i class='fa-solid {$icon}'></i>";
+            $html .= "</div>";
+            $html .= "</div>";
+        }
+        $html .= "</div>";
+
+        return $html;
+    }
+
     public function renderToolbarWidgets(): string
     {
         if (!$this->showWidgets) {
@@ -176,6 +291,28 @@ class TableBuilder
             $html .= "<i class='fa-solid fa-border-all text-xs'></i><span class='hidden sm:inline'>{$cardsLabel}</span>";
             $html .= "</button>";
             $html .= "</div>";
+        }
+
+        if ($this->enableExport) {
+            $exportLabel = __('admin.common.export') !== 'admin.common.export' ? __('admin.common.export') : 'Dışa Aktar';
+            $exportCustomSelectHtml = FormBuilder::create('#', 'GET')
+                ->setWrapForm(false)
+                ->select('table_export', [
+                    '' => $exportLabel,
+                    'excel' => 'Excel / CSV (.csv)',
+                    'docx' => 'Word Belgesi (.docx)',
+                    'pdf' => 'PDF Raporu (.pdf)',
+                    'txt' => 'Metin Belgesi (.txt)',
+                ], [
+                    'custom' => true,
+                    'label' => '',
+                    'icon' => 'fa-file-export',
+                    'placeholder' => $exportLabel,
+                    'class' => 'w-48 data-table-export-select-field',
+                ])
+                ->renderFieldsOnly();
+
+            $html .= "<div class='w-48 data-table-export-container'>{$exportCustomSelectHtml}</div>";
         }
 
         $html .= "</div>";
@@ -268,14 +405,24 @@ class TableBuilder
         $html .= "<div class='flex items-center gap-4 text-xs text-dark-muted font-medium'>";
         $html .= "<div>{$showingText}</div>";
 
+        $perPageSelectOptions = [];
+        foreach ($this->perPageOptions as $opt) {
+            $perPageSelectOptions[(string)$opt] = (string)$opt;
+        }
+
+        $perPageCustomSelectHtml = FormBuilder::create('#', 'GET')
+            ->setWrapForm(false)
+            ->select('per_page', $perPageSelectOptions, [
+                'custom' => true,
+                'label' => '',
+                'value' => (string)$perPage,
+                'class' => 'w-24 data-per-page-select-field',
+            ])
+            ->renderFieldsOnly();
+
         $html .= "<div class='flex items-center gap-2'>";
         $html .= "<span>" . htmlspecialchars(__('admin.common.per_page')) . ":</span>";
-        $html .= "<select data-per-page-select class='bg-dark-bg border border-dark-border text-white text-xs rounded-lg px-2 py-1 focus:outline-none focus:border-brand-600 font-semibold cursor-pointer'>";
-        foreach ($this->perPageOptions as $opt) {
-            $selected = ($opt === $perPage) ? " selected" : "";
-            $html .= "<option value='{$opt}'{$selected}>{$opt}</option>";
-        }
-        $html .= "</select>";
+        $html .= "<div class='w-24'>{$perPageCustomSelectHtml}</div>";
         $html .= "</div>";
         $html .= "</div>";
 
@@ -337,7 +484,8 @@ class TableBuilder
         $bulkTextAttr = htmlspecialchars(__('admin.common.confirm_bulk_text'));
 
         $html = $assetLinks;
-        $html .= "<div class='bg-dark-surface border border-dark-border rounded-xl overflow-hidden shadow-md data-table-container' data-table-container data-table-view-mode='table' data-bulk-url='{$bulkUrlAttr}' data-msg-bulk-title='{$bulkTitleAttr}' data-msg-bulk-text='{$bulkTextAttr}'>";
+        $html .= $this->renderStatCards();
+        $html .= "<div class='bg-dark-surface border border-dark-border rounded-xl shadow-md data-table-container' data-table-container data-table-view-mode='table' data-bulk-url='{$bulkUrlAttr}' data-msg-bulk-title='{$bulkTitleAttr}' data-msg-bulk-text='{$bulkTextAttr}'>";
 
         $html .= $this->renderToolbarWidgets();
         $html .= $this->renderBulkBar();

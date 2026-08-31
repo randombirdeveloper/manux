@@ -35,7 +35,7 @@ $addUrl = route('admin.social.add');
             </a>
         </div>
     <?php else: ?>
-        <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md">
+        <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md" data-sortable-container data-reorder-url="<?= htmlspecialchars(route('admin.social.reorder_ajax'), ENT_QUOTES, 'UTF-8') ?>">
             <div class="flex items-center justify-between mb-4 border-b border-dark-border/60 pb-3">
                 <h3 class="text-sm font-bold text-white m-0 flex items-center gap-2">
                     <i class="fa-solid fa-list-ol text-brand-500"></i>

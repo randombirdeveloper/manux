@@ -10,6 +10,7 @@ class ConversationMessage
     public int $sender_id = 0;
     public string $message = '';
     public bool $is_read = false;
+    public ?string $read_at = null;
     public string $created_at = '';
 
     public function __construct()

@@ -295,6 +295,12 @@ return array (
         'type' => 'boolean',
         'nullable' => false,
       ),
+      'read_at' => 
+      array (
+        'name' => 'read_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
       'created_at' => 
       array (
         'name' => 'created_at',

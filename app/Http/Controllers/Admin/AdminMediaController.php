@@ -80,10 +80,11 @@ class AdminMediaController extends ApiController
 
         $html = $this->view->render('admin/media/index', [
             'pageTitle' => $this->translator->trans('admin.modules.media.title'),
+            'activeRoute' => 'media',
             'tableHtml' => $tableBuilder->render(),
             'totalFiles' => count($files),
             'totalSize' => $this->formatBytes($totalSize),
-        ]);
+        ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }

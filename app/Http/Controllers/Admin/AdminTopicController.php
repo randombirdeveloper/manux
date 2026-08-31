@@ -66,10 +66,10 @@ class AdminTopicController
                         <i class='fa-solid fa-pen-to-square text-[11px]'></i>
                         <span>{$editLabel}</span>
                     </a>
-                    <form action='{$toggleRoute}' method='POST' class='inline'>
+                    <form action='{$toggleRoute}' method='POST' class='inline'>" . csrf_field() . "
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>{$toggleText}</button>
                     </form>
-                    <form action='{$delRoute}' method='POST' class='inline' data-confirm='{$confirmDelete}' " . confirmation_dataset($delRoute, 'DELETE') . ">
+                    <form action='{$delRoute}' method='POST' class='inline' data-confirm='{$confirmDelete}' " . confirmation_dataset($delRoute, 'DELETE') . ">" . csrf_field() . "
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$deleteLabel}</button>
                     </form>
                 </div>";

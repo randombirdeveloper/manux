@@ -165,7 +165,9 @@ return array (
     'timestamp' => 'Zaman Damgası',
     'status_code' => 'Durum Kodu',
     'request_uri' => 'İstek Adresi',
+    'error_summary' => 'Hata Özeti',
     'copy_details' => 'Detayları Kopyala',
+    'copy' => 'Kopyala',
     'copied' => 'Kopyalandı!',
     'refresh' => 'Sayfayı Yenile',
     'back_to_home' => 'Ana Sayfaya Dön',
@@ -245,6 +247,7 @@ return array (
     'contact' => 'İletişim Bilgileri',
     'social' => 'Sosyal Medya',
     'private_messages' => 'Özel Mesajlar',
+    'custom_pages' => 'Özel Sayfalar',
     'settings' => 'Sistem Ayarları',
     'settings_general' => 'Genel Ayarlar',
     'ui_showcase' => 'UI Framework Gösterimi',
@@ -303,6 +306,13 @@ return array (
   ),
   'modules' => 
   array (
+    'custom_pages' => 
+    array (
+      'title' => 'Özel Sayfalar',
+      'subtitle' => 'CMS özel sayfalarını, URL sluglarını ve içeriklerini yönetin.',
+      'add_page' => 'Yeni Sayfa Ekle',
+      'edit_page' => 'Sayfayı Düzenle',
+    ),
     'plugins' => 
     array (
       'title' => 'Eklenti Yönetimi',

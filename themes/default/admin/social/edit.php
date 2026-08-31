@@ -58,9 +58,9 @@ $currentPlatform = SocialPlatform::tryFrom($currentPlatformKey) ?? SocialPlatfor
                             </div>
                             <div class="overflow-y-auto p-1.5 space-y-1 custom-scrollbar" id="platform-options-container">
                                 <?php foreach ($platforms as $p): ?>
-                                    <button type="button" class="platform-option-item w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-dark-bg/80 text-left transition-colors cursor-pointer border-0 bg-transparent" data-value="<?= htmlspecialchars($p['value'], ENT_QUOTES, 'UTF-8') ?>" data-label="<?= htmlspecialchars($p['label'], ENT_QUOTES, 'UTF-8') ?>" data-icon="<?= htmlspecialchars($p['icon'], ENT_QUOTES, 'UTF-8') ?>" data-color="<?= htmlspecialchars($p['color'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <button type="button" class="platform-option-item w-full flex items-center justify-between px-3 py-2 rounded-lg hover:bg-dark-bg/80 text-left transition-colors cursor-pointer border-0 bg-transparent" data-value="<?= htmlspecialchars($p['value'], ENT_QUOTES, 'UTF-8') ?>" data-label="<?= htmlspecialchars($p['label'], ENT_QUOTES, 'UTF-8') ?>" data-icon="<?= htmlspecialchars($p['icon'], ENT_QUOTES, 'UTF-8') ?>" data-color="<?= htmlspecialchars($p['color'], ENT_QUOTES, 'UTF-8') ?>" data-text-color="<?= htmlspecialchars($p['textColor'] ?? '#ffffff', ENT_QUOTES, 'UTF-8') ?>">
                                         <div class="flex items-center gap-3">
-                                            <span class="platform-icon-badge w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs shadow-sm flex-shrink-0 bg-dark-bg">
+                                            <span class="platform-icon-badge w-7 h-7 rounded-lg flex items-center justify-center text-xs shadow-sm flex-shrink-0" style="background-color: <?= htmlspecialchars($p['color'], ENT_QUOTES, 'UTF-8') ?>; color: <?= htmlspecialchars($p['textColor'] ?? '#ffffff', ENT_QUOTES, 'UTF-8') ?>;">
                                                 <i class="<?= htmlspecialchars($p['icon'], ENT_QUOTES, 'UTF-8') ?>"></i>
                                             </span>
                                             <span class="font-semibold text-xs text-white"><?= htmlspecialchars($p['label'], ENT_QUOTES, 'UTF-8') ?></span>

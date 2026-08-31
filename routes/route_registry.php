@@ -43,6 +43,8 @@ use App\Http\Controllers\Admin\AdminMediaController;
 use App\Http\Controllers\Admin\AdminSecurityCenterController;
 use App\Http\Controllers\Admin\AdminSystemController;
 use App\Http\Controllers\Api\V1\DmChatApiController;
+use App\Plugins\PageBuilderPlugin\Controllers\AdminCustomPageController;
+use App\Plugins\PageBuilderPlugin\Controllers\CustomPageWebController;
 use App\Http\Controllers\Api\V1\PollApiController;
 use App\Http\Controllers\Api\V1\RichEditorApiController;
 use App\Http\Controllers\Api\V1\SpotlightApiController;
@@ -205,6 +207,14 @@ $tree = [
             'methods' => ['POST'],
             'href' => 'routes.graphql',
             'slug' => '/graphql',
+        ],
+        'custom_pages.show' => [
+            'name' => 'custom_pages.show',
+            'callback' => [CustomPageWebController::class, 'show'],
+            'methods' => ['GET'],
+            'href' => 'routes.custom_pages_show',
+            'slug' => '/pages/{slug}',
+            'plugin' => 'page_builder',
         ],
         'static.themes' => [
             'name' => 'static.themes',
@@ -849,6 +859,15 @@ $tree = [
                 'methods' => ['POST'],
                 'href' => 'routes.social_reorder',
                 'slug' => '/social/reorder',
+                'permission' => 'settings.edit',
+                'plugin' => 'social_media',
+            ],
+            'admin.social.reorder_ajax' => [
+                'name' => 'admin.social.reorder_ajax',
+                'callback' => [AdminSocialController::class, 'reorderAjax'],
+                'methods' => ['POST'],
+                'href' => 'routes.social_reorder_ajax',
+                'slug' => '/social/reorder-ajax',
                 'permission' => 'settings.edit',
                 'plugin' => 'social_media',
             ],
@@ -1542,6 +1561,60 @@ $tree = [
                 'permission' => 'system.settings',
                 'plugin' => 'mail-tester',
             ],
+            'admin.custom_pages' => [
+                'name' => 'admin.custom_pages',
+                'callback' => [AdminCustomPageController::class, 'index'],
+                'methods' => ['GET'],
+                'href' => 'routes.custom_pages',
+                'slug' => '/custom-pages',
+                'permission' => 'system.settings',
+                'plugin' => 'page_builder',
+            ],
+            'admin.custom_pages.add' => [
+                'name' => 'admin.custom_pages.add',
+                'callback' => [AdminCustomPageController::class, 'add'],
+                'methods' => ['GET'],
+                'href' => 'routes.custom_pages_add',
+                'slug' => '/custom-pages/add',
+                'permission' => 'system.settings',
+                'plugin' => 'page_builder',
+            ],
+            'admin.custom_pages.store' => [
+                'name' => 'admin.custom_pages.store',
+                'callback' => [AdminCustomPageController::class, 'store'],
+                'methods' => ['POST'],
+                'href' => 'routes.custom_pages_store',
+                'slug' => '/custom-pages',
+                'permission' => 'system.settings',
+                'plugin' => 'page_builder',
+            ],
+            'admin.custom_pages.edit' => [
+                'name' => 'admin.custom_pages.edit',
+                'callback' => [AdminCustomPageController::class, 'edit'],
+                'methods' => ['GET'],
+                'href' => 'routes.custom_pages_edit',
+                'slug' => '/custom-pages/edit/{id}',
+                'permission' => 'system.settings',
+                'plugin' => 'page_builder',
+            ],
+            'admin.custom_pages.update' => [
+                'name' => 'admin.custom_pages.update',
+                'callback' => [AdminCustomPageController::class, 'update'],
+                'methods' => ['POST'],
+                'href' => 'routes.custom_pages_update',
+                'slug' => '/custom-pages/update/{id}',
+                'permission' => 'system.settings',
+                'plugin' => 'page_builder',
+            ],
+            'admin.custom_pages.delete' => [
+                'name' => 'admin.custom_pages.delete',
+                'callback' => [AdminCustomPageController::class, 'destroy'],
+                'methods' => ['POST'],
+                'href' => 'routes.custom_pages_delete',
+                'slug' => '/custom-pages/delete/{id}',
+                'permission' => 'system.settings',
+                'plugin' => 'page_builder',
+            ],
             'admin.media' => [
                 'name' => 'admin.media',
                 'callback' => [AdminMediaController::class, 'index'],
@@ -2174,6 +2247,15 @@ $apiRoutes = [
         'methods' => ['POST'],
         'path' => '/api/v1/conversations',
         'callback' => [\App\Http\Controllers\Api\V1\ConversationApiController::class, 'store'],
+        'authenticated' => true,
+        'permission' => null,
+    ],
+    'api.v1.post.conversations.mark_all_read' => [
+        'name' => 'api.v1.post.conversations.mark_all_read',
+        'scope' => 'api',
+        'methods' => ['POST'],
+        'path' => '/api/v1/conversations/mark-all-read',
+        'callback' => [\App\Http\Controllers\Api\V1\ConversationApiController::class, 'markAllAsRead'],
         'authenticated' => true,
         'permission' => null,
     ],

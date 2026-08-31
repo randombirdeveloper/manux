@@ -147,4 +147,27 @@ final class AdminSocialControllerTest extends TestCase
         $this->assertSame('tiktok', $links[0]['platform']);
         $this->assertSame('fa-brands fa-tiktok', $links[0]['icon']);
     }
+
+    public function testAdminSocialControllerReorderAjax(): void
+    {
+        $this->controller->saveLinks([
+            ['id' => 'soc_item1', 'platform' => 'github', 'url' => 'https://github.com/test', 'sort_order' => 1],
+            ['id' => 'soc_item2', 'platform' => 'youtube', 'url' => 'https://youtube.com/test', 'sort_order' => 2],
+            ['id' => 'soc_item3', 'platform' => 'discord', 'url' => 'https://discord.gg/test', 'sort_order' => 3],
+        ]);
+
+        $reorderReq = (new Psr7Request('POST', '/admin/social/reorder-ajax'))->withParsedBody([
+            'order' => ['soc_item3', 'soc_item1', 'soc_item2'],
+        ]);
+        $reorderResp = $this->controller->reorderAjax($reorderReq);
+        $this->assertSame(200, $reorderResp->getStatusCode());
+
+        $data = json_decode((string)$reorderResp->getBody(), true);
+        $this->assertTrue($data['success']);
+
+        $links = $this->controller->getLinks();
+        $this->assertSame('discord', $links[0]['platform']);
+        $this->assertSame('github', $links[1]['platform']);
+        $this->assertSame('youtube', $links[2]['platform']);
+    }
 }

@@ -165,7 +165,9 @@ return array (
     'timestamp' => 'Timestamp',
     'status_code' => 'Status Code',
     'request_uri' => 'Request URI',
+    'error_summary' => 'Error Summary',
     'copy_details' => 'Copy Details',
+    'copy' => 'Copy',
     'copied' => 'Copied!',
     'refresh' => 'Refresh Page',
     'back_to_home' => 'Back to Home',
@@ -244,6 +246,7 @@ return array (
     'contact' => 'Contact Info',
     'social' => 'Social Links',
     'private_messages' => 'Private Messages',
+    'custom_pages' => 'Custom Pages',
     'settings' => 'System Settings',
     'settings_general' => 'General Settings',
     'ui_showcase' => 'UI Framework Showcase',
@@ -292,6 +295,13 @@ return array (
   ),
   'modules' => 
   array (
+    'custom_pages' => 
+    array (
+      'title' => 'Custom Pages',
+      'subtitle' => 'Manage custom pages, URL slugs, and contents.',
+      'add_page' => 'Add New Page',
+      'edit_page' => 'Edit Page',
+    ),
     'plugins' => 
     array (
       'title' => 'Plugin Management',

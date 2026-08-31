@@ -57,9 +57,11 @@ class Psr7Request implements ServerRequestInterface
                 }
             }
         }
-        $instance = new self($method, $uri, $headers);
+        $rawBody = (string)file_get_contents('php://input');
+        $instance = new self($method, $uri, $headers, $rawBody);
         $instance->queryParams = $_GET;
-        $instance->parsedBody = $_POST;
+        $decodedJson = json_decode($rawBody, true);
+        $instance->parsedBody = !empty($_POST) ? $_POST : (is_array($decodedJson) ? $decodedJson : []);
         $instance->serverParams = $_SERVER;
         return $instance;
     }

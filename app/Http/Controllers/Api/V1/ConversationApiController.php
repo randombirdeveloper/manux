@@ -37,6 +37,7 @@ class ConversationApiController extends ApiController
         foreach ($conversations as $c) {
             $latestMsg = $this->em->findBy(ConversationMessage::class, ['conversation_id' => $c->id], ['id' => 'DESC'], 1)[0] ?? null;
             $senderId = $latestMsg ? $latestMsg->sender_id : $c->creator_id;
+            $isUnread = $latestMsg ? (!$latestMsg->is_read || $latestMsg->read_at === null) : false;
             $result[] = [
                 'id' => $c->id,
                 'title' => $c->title,
@@ -45,11 +46,40 @@ class ConversationApiController extends ApiController
                 'bg' => 'bg-brand-600',
                 'excerpt' => $latestMsg ? $latestMsg->message : $this->translator->trans('messages.no_messages'),
                 'time' => $this->translator->trans('messages.recently'),
-                'unread' => true,
+                'unread' => $isUnread,
             ];
         }
 
         return $this->jsonResponse($result);
+    }
+
+    public function markAllAsRead(Psr7Request $request): Psr7Response
+    {
+        $currentUserId = $this->authenticatedUserId($request);
+        $conversations = $this->em->findBy(Conversation::class, ['creator_id' => $currentUserId]);
+        if (empty($conversations)) {
+            $conversations = $this->em->findBy(Conversation::class, []);
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $updatedCount = 0;
+
+        foreach ($conversations as $c) {
+            $messages = $this->em->findBy(ConversationMessage::class, ['conversation_id' => $c->id]);
+            foreach ($messages as $msg) {
+                if ($msg instanceof ConversationMessage && (!$msg->is_read || $msg->read_at === null)) {
+                    $msg->is_read = true;
+                    $msg->read_at = $now;
+                    $this->em->save($msg);
+                    $updatedCount++;
+                }
+            }
+        }
+
+        return $this->jsonResponse([
+            'message' => $this->translator->trans('messages.all_marked_read'),
+            'updated_count' => $updatedCount,
+        ]);
     }
 
     public function store(Psr7Request $request): Psr7Response
@@ -93,6 +123,15 @@ class ConversationApiController extends ApiController
         }
 
         $messages = $this->em->findBy(ConversationMessage::class, ['conversation_id' => $conversationId]);
+        $now = date('Y-m-d H:i:s');
+        foreach ($messages as $msg) {
+            if ($msg instanceof ConversationMessage && (!$msg->is_read || $msg->read_at === null)) {
+                $msg->is_read = true;
+                $msg->read_at = $now;
+                $this->em->save($msg);
+            }
+        }
+
         return $this->jsonResponse(['data' => $messages]);
     }
 

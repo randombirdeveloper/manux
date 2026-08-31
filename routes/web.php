@@ -66,3 +66,10 @@ foreach ($routeRegistry as $routeDef) {
         }
     }
 }
+
+if (isset($router)) {
+    $router->get('/test-500', function() {
+        throw new \Exception("Bu bir 500/505 test hatasıdır! Sayfa tasarımını canlı inceleyebilirsiniz.");
+    });
+}
+

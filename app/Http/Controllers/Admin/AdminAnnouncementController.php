@@ -78,8 +78,9 @@ class AdminAnnouncementController extends ApiController
 
         $html = $this->view->render('admin/announcements/index', [
             'pageTitle' => $this->translator->trans('admin.modules.announcements.title'),
+            'activeRoute' => 'announcements',
             'tableHtml' => $tableBuilder->render(),
-        ]);
+        ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }

@@ -50,9 +50,32 @@ body {
 
 
 .error-card-container {
-    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.6), 0 0 30px var(--brand-shadow, rgba(235, 21, 54, 0.15));
-    border-top: 3px solid var(--brand-primary, #eb1536) !important;
-    border-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: none !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-top: 3.5px solid var(--brand-primary, #eb1536) !important;
+}
+
+.error-card-container,
+.error-card-container * {
+    box-shadow: none !important;
+}
+
+/* Card Hover Icon Transition */
+[data-copyable-card] .card-icon {
+    transition: opacity 0.2s ease-in-out;
+}
+[data-copyable-card] .card-copy-icon {
+    opacity: 0;
+    transition: opacity 0.2s ease-in-out;
+}
+
+[data-copyable-card]:hover .card-icon,
+[data-copyable-card].is-copied .card-icon {
+    opacity: 0 !important;
+}
+[data-copyable-card]:hover .card-copy-icon,
+[data-copyable-card].is-copied .card-copy-icon {
+    opacity: 1 !important;
 }
 
 .border-glow-hover {
@@ -72,14 +95,81 @@ body {
 }
 
 .action-btn-retouched {
-    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), filter 0.2s ease, border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .action-btn-retouched:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.3);
 }
 .action-btn-retouched:active {
     transform: translateY(0);
+}
+
+/* 7. Primary Button Inner Glow */
+.action-btn-primary {
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), filter 0.25s ease;
+}
+.action-btn-primary:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.18) saturate(1.12);
+}
+.action-btn-primary:active {
+    transform: translateY(0);
+    filter: brightness(0.95);
+}
+
+/* 1. Hero Watermark */
+.error-hero-watermark {
+    position: absolute;
+    top: -20px;
+    right: -10px;
+    font-size: 140px;
+    font-weight: 900;
+    line-height: 1;
+    opacity: 0.035;
+    pointer-events: none;
+    user-select: none;
+    z-index: 0;
+    letter-spacing: -8px;
+    color: currentColor;
+}
+
+/* 2. Warning Icon Pulse Animation */
+@keyframes error-pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.08); opacity: 0.85; }
+}
+.error-icon-pulse {
+    animation: error-pulse 2.5s ease-in-out infinite;
+}
+
+/* 5. Staggered Entrance Animations */
+@keyframes error-fade-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+.error-entrance {
+    animation: error-fade-in-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.error-entrance-delay-1 { animation-delay: 0.08s; }
+.error-entrance-delay-2 { animation-delay: 0.16s; }
+.error-entrance-delay-3 { animation-delay: 0.24s; }
+.error-entrance-delay-4 { animation-delay: 0.32s; }
+.error-entrance-delay-5 { animation-delay: 0.40s; }
+.error-entrance-delay-6 { animation-delay: 0.48s; }
+
+/* 6. Metadata Card Micro-Interactions */
+[data-copyable-card] {
+    transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease;
+}
+[data-copyable-card]:hover {
+    transform: translateY(-2px) scale(1.015);
+    background-color: rgba(255, 255, 255, 0.04) !important;
 }
 
 
@@ -93,7 +183,7 @@ html.light #theme-customizer-panel,
 html.light #error-lang-dropdown {
     background-color: #ffffff !important;
     border-color: rgba(15, 23, 42, 0.1) !important;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.12), 0 0 25px var(--brand-shadow, rgba(235, 21, 54, 0.08)) !important;
+    box-shadow: none !important;
     color: #0f172a !important;
 }
 
@@ -165,6 +255,10 @@ html.light #trace-container .bg-black\/40 {
     border-color: rgba(15, 23, 42, 0.08) !important;
 }
 
+
+html.light [data-copyable-card]:hover {
+    background-color: rgba(15, 23, 42, 0.04) !important;
+}
 
 html.light .hover\:bg-dark-hover:hover {
     background-color: #e2e8f0 !important;

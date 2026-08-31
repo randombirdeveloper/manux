@@ -67,9 +67,10 @@ class AdminSecurityCenterController extends ApiController
 
         $html = $this->view->render('admin/security-center/index', [
             'pageTitle' => $this->translator->trans('admin.modules.security_center.title'),
+            'activeRoute' => 'security_center',
             'tableHtml' => $tableBuilder->render(),
             'checklist' => $checklist,
-        ]);
+        ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }

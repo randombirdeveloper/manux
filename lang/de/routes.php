@@ -99,4 +99,11 @@ return array (
   'backups_download' => '/backups/herunterladen/{file}',
   'backups_delete' => '/backups/loeschen/{file}',
   'backups_schedule' => '/backups/zeitplan',
+  'custom_pages' => '/eigene-seiten',
+  'custom_pages_add' => '/eigene-seiten/erstellen',
+  'custom_pages_store' => '/eigene-seiten',
+  'custom_pages_edit' => '/eigene-seiten/bearbeiten/{id}',
+  'custom_pages_update' => '/eigene-seiten/aktualisieren/{id}',
+  'custom_pages_delete' => '/eigene-seiten/loeschen/{id}',
+  'custom_pages_show' => '/seiten/{slug}',
 );

@@ -59,7 +59,7 @@ class AdminPrivateMessageController
             $messages[] = [
                 'id' => $msg->id,
                 'sender' => $senderName,
-                'body' => mb_strimwidth((string)$msg->body, 0, 80, '...'),
+                'body' => mb_strimwidth((string)($msg->message ?? ''), 0, 80, '...'),
                 'created_at' => $msg->created_at,
             ];
         }

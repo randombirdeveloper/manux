@@ -359,4 +359,12 @@ if (!function_exists('register_slot')) {
     }
 }
 
+if (!function_exists('csrf_field')) {
+    function csrf_field(): string
+    {
+        return \App\Http\Middlewares\CsrfMiddleware::getField();
+    }
+}
+
+
 

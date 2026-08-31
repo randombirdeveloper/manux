@@ -147,6 +147,14 @@ enum SocialPlatform: string
         };
     }
 
+    public function textColor(): string
+    {
+        return match ($this) {
+            self::Snapchat, self::Kick => '#000000',
+            default => '#ffffff',
+        };
+    }
+
     public static function isValid(string $value): bool
     {
         return self::tryFrom(strtolower(trim($value))) !== null;
@@ -170,6 +178,7 @@ enum SocialPlatform: string
                 'label' => $case->label(),
                 'icon' => $case->iconClass(),
                 'color' => $case->color(),
+                'textColor' => $case->textColor(),
             ];
         }
         return $result;

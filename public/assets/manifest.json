@@ -8,16 +8,16 @@
             "bytes": 5484
         },
         "css/admin.css": {
-            "file": "dist/css/admin.28c7a0c5d317.css",
-            "integrity": "sha384-bEKLpmvg3k+nw9VZSR2shU/AYn+pBKHS+o8YfEO0TvSeMLM3i5Gu0dCZ/EfbGMXg",
-            "sha256": "28c7a0c5d317a3fbc790d2d00688534ef599c3cd8274f426304f6c2c5e65c1ff",
-            "bytes": 38376
+            "file": "dist/css/admin.132baedc6f82.css",
+            "integrity": "sha384-+n08B1m2gz6UHOOu7J/AcZ1SuO0GexnnNHBBLkc/yd+Xbsa8ygehunzPK2QuuwEz",
+            "sha256": "132baedc6f8202b761d0081b63a61ef2f046439b635723dbf39a34438a465704",
+            "bytes": 39552
         },
         "css/error-page.css": {
-            "file": "dist/css/error-page.a931fb4b72eb.css",
-            "integrity": "sha384-WLx8c+adjpUajNot9Rw6ndWeMB5u8yKh8PpniyTRaNyGdFqJuvYB/hAil1jMExxk",
-            "sha256": "a931fb4b72eb62c244da4eee56d2ae441b354642475859eb072196d063de0de9",
-            "bytes": 5237
+            "file": "dist/css/error-page.fa12cd878c39.css",
+            "integrity": "sha384-bNAKZ42zUsq4mdL3L5oHm2ab8xnimHr4FYzGHeq6iVfrvDWLshiIC1srmpP/cCLA",
+            "sha256": "fa12cd878c3918926c51dc724dc5d103d95613cee4970d3231f5a004c1a7de35",
+            "bytes": 7363
         },
         "css/table-bulk.css": {
             "file": "dist/css/table-bulk.e77233254eed.css",
@@ -62,16 +62,16 @@
             "bytes": 1954
         },
         "js/admin.js": {
-            "file": "dist/js/admin.32fb4e9b45a5.js",
-            "integrity": "sha384-J5lK/gBMxRAI57GCV56Xgs2nxhjVEIO6gyGgkXJjKxSyJQRdWs4X/0VggnGu9WrK",
-            "sha256": "32fb4e9b45a596390bd6665a75cd791c8a504d5e39114a175c10bc4d3fff852b",
-            "bytes": 57997
+            "file": "dist/js/admin.0feee7ffda20.js",
+            "integrity": "sha384-SmP6CZKN45xeTXrAhN277Mqk+EfMo7Go+CB1KkwaQ1KLfHbH7z2npTdir4pNCanl",
+            "sha256": "0feee7ffda201260b8eef7afad1232a974e8335d0b145d491ddd6439139f0808",
+            "bytes": 86881
         },
         "js/error-page.js": {
-            "file": "dist/js/error-page.dcf40dc3b9be.js",
-            "integrity": "sha384-5x7jia3Pe9s8USFOzWtkvN/lubeeWYFxlVLF06uDUuEX4WlARC0ADV/OAo3y5QKc",
-            "sha256": "dcf40dc3b9bec370e4327d1490c9f67dd3fd1fe726431be3396c91114b243a86",
-            "bytes": 12199
+            "file": "dist/js/error-page.6092d7ea5dc4.js",
+            "integrity": "sha384-yJnEqDkMwQgZjFaHIiug8nz882fDktuckKjjL411rvDmTWffEETNpPXKNxOOFgPw",
+            "sha256": "6092d7ea5dc48d90bde0dae0a74209f06fb06279eba3b1a9d2460ea7dd4db78c",
+            "bytes": 18188
         },
         "js/spa-navigation.js": {
             "file": "dist/js/spa-navigation.4adc2de65055.js",

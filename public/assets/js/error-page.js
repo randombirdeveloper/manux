@@ -13,6 +13,31 @@ document.addEventListener('DOMContentLoaded', () => {
         })
     })
 
+    /* 3. Syntax Highlighting for Error Message */
+    function highlightErrorSyntax() {
+        const container = document.querySelector('.error-card-container');
+        const errorMsgEl = container ? container.querySelector('[class*="text-rose-300"]') : null;
+        if (!errorMsgEl) return;
+        const children = errorMsgEl.querySelectorAll('div:not(.font-bold)');
+        children.forEach(child => {
+            let html = child.textContent;
+            // Highlight class/exception names (PascalCase words)
+            html = html.replace(/\b([A-Z][a-zA-Z]*(?:Exception|Error|Fault|Warning|Notice))\b/g, '<span style="color:#fbbf24;font-weight:600">$1</span>');
+            // Highlight file paths
+            html = html.replace(/((?:\/[\w.-]+)+(?:\.php|\.js|\.css|\.html|\.json))/g, '<span style="color:var(--brand-primary,#eb1536)">$1</span>');
+            // Highlight line numbers like :123
+            html = html.replace(/:(\d+)/g, ':<span style="color:#34d399;font-weight:600">$1</span>');
+            // Highlight quoted strings
+            html = html.replace(/&quot;([^&]*)&quot;/g, '&quot;<span style="color:#38bdf8">$1</span>&quot;');
+            html = html.replace(/"([^"]*)"/g, '"<span style="color:#38bdf8">$1</span>"');
+            html = html.replace(/'([^']*)'/g, "'<span style='color:#38bdf8'>$1</span>'");
+            if (html !== child.textContent) {
+                child.innerHTML = html;
+            }
+        });
+    }
+    highlightErrorSyntax();
+
     const toggleTraceBtn = document.getElementById('btn-toggle-trace');
     const traceContainer = document.getElementById('trace-container');
     const traceChevron = document.getElementById('trace-chevron');
@@ -31,71 +56,153 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const copyBtn = document.getElementById('btn-copy-error');
-    const copyIcon = document.getElementById('copy-icon');
-    const copyText = document.getElementById('copy-text');
-    const rawPayloadEl = document.getElementById('raw-error-payload');
+    async function copyToClipboard(text) {
+        if (!text) return false;
+        let success = false;
 
-    if (copyBtn && rawPayloadEl) {
-        copyBtn.addEventListener('click', async (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const payload = rawPayloadEl.textContent || '';
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
             try {
-                await navigator.clipboard.writeText(payload);
-                if (copyIcon) copyIcon.className = 'fa-solid fa-check text-emerald-500 text-[11px]';
-                if (copyText) copyText.textContent = copyBtn.dataset.copiedText || '';
-                copyBtn.classList.add('border-emerald-500/50', 'bg-emerald-500/10');
-
-                setTimeout(() => {
-                    if (copyIcon) copyIcon.className = 'fa-solid fa-copy text-[11px]';
-                    if (copyText) copyText.textContent = copyBtn.dataset.originalText || '';
-                    copyBtn.classList.remove('border-emerald-500/50', 'bg-emerald-500/10');
-                }, 2500);
+                await navigator.clipboard.writeText(text);
+                success = true;
             } catch (err) {
-                const textArea = document.createElement('textarea');
-                textArea.value = payload;
-                document.body.appendChild(textArea);
-                textArea.select();
-                document.execCommand('copy');
-                document.body.removeChild(textArea);
-                if (copyText) copyText.textContent = copyBtn.dataset.copiedText || '';
+                // Fallback below
             }
-        });
+        }
+
+        if (success) return true;
+
+        try {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            textArea.setAttribute('readonly', '');
+            textArea.style.position = 'fixed';
+            textArea.style.top = '0';
+            textArea.style.left = '0';
+            textArea.style.width = '2em';
+            textArea.style.height = '2em';
+            textArea.style.padding = '0';
+            textArea.style.border = 'none';
+            textArea.style.outline = 'none';
+            textArea.style.boxShadow = 'none';
+            textArea.style.background = 'transparent';
+            textArea.style.opacity = '0.01';
+
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            textArea.setSelectionRange(0, 999999);
+
+            success = document.execCommand('copy');
+            document.body.removeChild(textArea);
+        } catch (err) {
+            console.error('Copy fallback failed:', err);
+        }
+
+        return success;
     }
 
-    const copyTraceBtn = document.getElementById('btn-copy-trace');
-    const copyTraceIcon = document.getElementById('copy-trace-icon');
-    const copyTraceText = document.getElementById('copy-trace-text');
-    const rawTracePayloadEl = document.getElementById('raw-trace-payload');
+    function triggerCardFeedback(card) {
+        if (!card) return;
+        const copyIconEl = card.querySelector('.card-copy-icon');
 
-    if (copyTraceBtn && rawTracePayloadEl) {
-        copyTraceBtn.addEventListener('click', async (e) => {
+        card.classList.add('is-copied', 'border-emerald-500/60', 'bg-emerald-500/10');
+        if (copyIconEl) {
+            copyIconEl.className = 'card-copy-icon fa-solid fa-check text-emerald-400 absolute inset-0 m-auto flex items-center justify-center transition-opacity opacity-100';
+        }
+
+        if (card._resetTimeout) clearTimeout(card._resetTimeout);
+        card._resetTimeout = setTimeout(() => {
+            card.classList.remove('is-copied', 'border-emerald-500/60', 'bg-emerald-500/10');
+            if (copyIconEl) {
+                copyIconEl.className = 'card-copy-icon fa-solid fa-copy absolute inset-0 m-auto flex items-center justify-center opacity-0 transition-opacity';
+            }
+        }, 1800);
+    }
+
+    function triggerButtonFeedback(btn, textEl, iconEl) {
+        if (!btn) return;
+        if (iconEl) {
+            if (!iconEl.dataset.originalClass) {
+                iconEl.dataset.originalClass = iconEl.className;
+            }
+            iconEl.className = 'fa-solid fa-check text-emerald-400 text-[11px]';
+        }
+        if (textEl) {
+            if (!textEl.dataset.originalText) {
+                textEl.dataset.originalText = textEl.textContent;
+            }
+            textEl.textContent = btn.dataset.copiedText || 'Kopyalandı!';
+        }
+        btn.classList.add('border-emerald-500/50', 'bg-emerald-500/10', 'text-emerald-400');
+
+        if (btn._resetTimeout) clearTimeout(btn._resetTimeout);
+        btn._resetTimeout = setTimeout(() => {
+            if (iconEl && iconEl.dataset.originalClass) {
+                iconEl.className = iconEl.dataset.originalClass;
+                delete iconEl.dataset.originalClass;
+            }
+            if (textEl && textEl.dataset.originalText) {
+                textEl.textContent = textEl.dataset.originalText;
+                delete textEl.dataset.originalText;
+            }
+            btn.classList.remove('border-emerald-500/50', 'bg-emerald-500/10', 'text-emerald-400');
+        }, 1800);
+    }
+
+    document.addEventListener('click', async (e) => {
+        const copyCard = e.target.closest('[data-copyable-card]');
+        if (copyCard) {
             e.preventDefault();
             e.stopPropagation();
-            const payload = rawTracePayloadEl.textContent || '';
-            try {
-                await navigator.clipboard.writeText(payload);
-                if (copyTraceIcon) copyTraceIcon.className = 'fa-solid fa-check text-emerald-500 text-[10px]';
-                if (copyTraceText) copyTraceText.textContent = copyTraceBtn.dataset.copiedText || '';
-                copyTraceBtn.classList.add('border-emerald-500/50', 'bg-emerald-500/10');
+            const textToCopy = copyCard.getAttribute('data-copy-value') || copyCard.innerText.trim();
+            if (!textToCopy) return;
 
-                setTimeout(() => {
-                    if (copyTraceIcon) copyTraceIcon.className = 'fa-solid fa-copy text-[10px]';
-                    if (copyTraceText) copyTraceText.textContent = copyTraceBtn.dataset.originalText || '';
-                    copyTraceBtn.classList.remove('border-emerald-500/50', 'bg-emerald-500/10');
-                }, 2500);
-            } catch (err) {
-                const textArea = document.createElement('textarea');
-                textArea.value = payload;
-                document.body.appendChild(textArea);
-                textArea.select();
-                document.execCommand('copy');
-                document.body.removeChild(textArea);
-                if (copyTraceText) copyTraceText.textContent = copyTraceBtn.dataset.copiedText || '';
-            }
-        });
-    }
+            await copyToClipboard(textToCopy);
+            triggerCardFeedback(copyCard);
+            return;
+        }
+
+        const copyBtn = e.target.closest('#btn-copy-error');
+        if (copyBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const rawPayloadEl = document.getElementById('raw-error-payload');
+            const payload = rawPayloadEl ? rawPayloadEl.textContent || '' : '';
+            await copyToClipboard(payload);
+
+            const copyIcon = document.getElementById('copy-icon');
+            const copyText = document.getElementById('copy-text');
+            triggerButtonFeedback(copyBtn, copyText, copyIcon);
+            return;
+        }
+
+        const copyTraceBtn = e.target.closest('#btn-copy-trace');
+        if (copyTraceBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const rawTracePayloadEl = document.getElementById('raw-trace-payload');
+            const payload = rawTracePayloadEl ? rawTracePayloadEl.textContent || '' : '';
+            await copyToClipboard(payload);
+
+            const copyTraceIcon = document.getElementById('copy-trace-icon');
+            const copyTraceText = document.getElementById('copy-trace-text');
+            triggerButtonFeedback(copyTraceBtn, copyTraceText, copyTraceIcon);
+            return;
+        }
+    });
+
+    document.addEventListener('dblclick', async (e) => {
+        const copyCard = e.target.closest('[data-copyable-card]');
+        if (copyCard) {
+            e.preventDefault();
+            e.stopPropagation();
+            const textToCopy = copyCard.getAttribute('data-copy-value') || copyCard.innerText.trim();
+            if (!textToCopy) return;
+
+            await copyToClipboard(textToCopy);
+            triggerCardFeedback(copyCard);
+        }
+    });
 
     const langToggleBtn = document.getElementById('error-lang-toggle');
     const langDropdown = document.getElementById('error-lang-dropdown');
@@ -232,6 +339,20 @@ document.addEventListener('DOMContentLoaded', () => {
         let width = canvas.width = window.innerWidth;
         let height = canvas.height = window.innerHeight;
 
+        /* 4. Mouse interactivity */
+        let mouse = { x: -9999, y: -9999 };
+        const MOUSE_RADIUS = 120;
+        const REPEL_STRENGTH = 0.8;
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+        window.addEventListener('mouseleave', () => {
+            mouse.x = -9999;
+            mouse.y = -9999;
+        });
+
         window.addEventListener('resize', () => {
             width = canvas.width = window.innerWidth;
             height = canvas.height = window.innerHeight;
@@ -269,6 +390,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
             for (let i = 0; i < particles.length; i++) {
                 const p = particles[i];
+
+                /* Mouse repulsion */
+                const mdx = p.x - mouse.x;
+                const mdy = p.y - mouse.y;
+                const mDist = Math.sqrt(mdx * mdx + mdy * mdy);
+                if (mDist < MOUSE_RADIUS && mDist > 0) {
+                    const force = (1 - mDist / MOUSE_RADIUS) * REPEL_STRENGTH;
+                    p.vx += (mdx / mDist) * force;
+                    p.vy += (mdy / mDist) * force;
+                }
+
+                /* Damping to prevent runaway speed */
+                p.vx *= 0.98;
+                p.vy *= 0.98;
+
+                /* Clamp speed */
+                const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+                if (speed > 3) {
+                    p.vx = (p.vx / speed) * 3;
+                    p.vy = (p.vy / speed) * 3;
+                }
+
                 p.x += p.vx;
                 p.y += p.vy;
 

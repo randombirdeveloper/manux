@@ -128,7 +128,7 @@ class AdminUiShowcaseController
             'activeRoute' => 'ui_showcase',
             'demoForm' => $demoForm,
             'demoTable' => $demoTable,
-        ], 'admin');
+        ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }

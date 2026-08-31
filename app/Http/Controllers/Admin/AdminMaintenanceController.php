@@ -44,10 +44,11 @@ class AdminMaintenanceController extends ApiController
 
         $html = $this->view->render('admin/maintenance/index', [
             'pageTitle' => $this->translator->trans('admin.modules.maintenance.title'),
+            'activeRoute' => 'maintenance',
             'maintenanceActive' => $maintenanceActive,
             'maintenanceMessage' => $maintenanceMessage,
             'allowedIps' => $allowedIps,
-        ]);
+        ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }

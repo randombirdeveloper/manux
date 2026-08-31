@@ -55,14 +55,14 @@ class AdminWebhookController
                 $testUrl = route('admin.webhooks.test', ['id' => $row['id']]);
 
                 return "<div class='flex items-center justify-end gap-2'>
-                    <form action='{$testUrl}' method='POST' class='inline'>
+                    <form action='{$testUrl}' method='POST' class='inline'>" . csrf_field() . "
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white transition-all'>{$testLabel}</button>
                     </form>
                     <a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition-all shadow-sm shadow-brand-600/30 inline-flex items-center gap-1.5 no-underline'>
                         <i class='fa-solid fa-pen-to-square text-[11px]'></i>
                         <span>{$editLabel}</span>
                     </a>
-                    <form action='{$delUrl}' method='POST' class='inline' data-confirm='{$confirmDel}' " . confirmation_dataset($delUrl, 'DELETE') . ">
+                    <form action='{$delUrl}' method='POST' class='inline' data-confirm='{$confirmDel}' " . confirmation_dataset($delUrl, 'DELETE') . ">" . csrf_field() . "
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$deleteLabel}</button>
                     </form>
                 </div>";

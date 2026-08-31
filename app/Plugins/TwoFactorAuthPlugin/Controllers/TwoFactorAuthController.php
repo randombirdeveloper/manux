@@ -42,7 +42,7 @@ class TwoFactorAuthController
             'secret' => $secret,
             'recoveryCodes' => $recoveryCodes,
             'pageTitle' => $this->translator->trans('plugins.two_factor.setup_title'),
-        ]);
+        ], 'layouts/app');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }

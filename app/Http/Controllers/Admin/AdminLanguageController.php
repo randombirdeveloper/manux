@@ -86,7 +86,7 @@ class AdminLanguageController
                 $setDefaultUrl = route('admin.languages.default', ['id' => $row['code']]);
 
                 $setDefaultBtn = !$row['is_default']
-                    ? "<form action='{$setDefaultUrl}' method='POST' class='inline'>
+                    ? "<form action='{$setDefaultUrl}' method='POST' class='inline'>" . csrf_field() . "
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition-all shadow-sm shadow-brand-600/30'>{$setDefaultLabel}</button>
                     </form>"
                     : "";

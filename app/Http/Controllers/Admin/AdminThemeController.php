@@ -77,7 +77,7 @@ class AdminThemeController
                 $activateUrl = route('admin.themes.activate', ['id' => $themeId]);
 
                 $activateBtn = !$row['active']
-                    ? "<form action='{$activateUrl}' method='POST' class='inline'>
+                    ? "<form action='{$activateUrl}' method='POST' class='inline'>" . csrf_field() . "
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition-all'>{$activateLabel}</button>
                     </form>"
                     : "";

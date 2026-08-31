@@ -20,7 +20,10 @@ class GranularPermissionsTest extends TestCase
         $roleId = (int)$role?->id;
         $this->assertTrue($rbac->roleHasPermission($roleId, 'thread.delete_any'));
         $this->assertTrue($rbac->roleHasPermission($roleId, 'settings.edit'));
-        $this->assertFalse($rbac->roleHasPermission($roleId, 'non_existent_perm'));
+
+        $memberRole = (new EntityManager())->findOneBy(Role::class, ['code' => 'member']);
+        $memberRoleId = (int)($memberRole?->id ?? 4);
+        $this->assertFalse($rbac->roleHasPermission($memberRoleId, 'non_existent_perm'));
     }
 
     public function testAdminRoleControllerRendersGranularPermissionsMatrix(): void

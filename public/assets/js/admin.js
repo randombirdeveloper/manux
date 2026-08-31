@@ -1,4 +1,23 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const uiText = document.querySelector('[data-swal-config]')?.dataset || {};
+    const interpolate = (template, values) => Object.entries(values).reduce(
+        (result, [key, value]) => result.replaceAll(`:${key}`, String(value)),
+        template || ''
+    );
+    const escapeHtml = (value) => String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    const safeInternalUrl = (value) => {
+        try {
+            const parsed = new URL(String(value ?? ''), window.location.origin);
+            return parsed.origin === window.location.origin ? parsed.href : '';
+        } catch {
+            return '';
+        }
+    };
     const sidebar = document.getElementById('sidebar');
     const sidebarToggleHeader = document.getElementById('sidebar-toggle-header');
     const sidebarOverlay = document.getElementById('sidebar-overlay');
@@ -174,29 +193,109 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!container) return;
 
         const isCustom = container.hasAttribute('data-custom-select');
-        const selectName = isCustom ? container.dataset.selectName : '';
-        const isSortSelect = selectName === 'table_sort' || target.classList.contains('data-table-sort-select');
+        const sortSelectName = isCustom ? container.dataset.selectName : '';
+        const isSortSelect = sortSelectName === 'table_sort' || target.classList.contains('data-table-sort-select');
 
-        if (!isSortSelect) return;
+        if (isSortSelect) {
+            const val = target.value;
+            if (!val) return;
+            const parts = val.split('_');
+            const dir = parts.pop();
+            const key = parts.join('_');
 
-        const val = target.value;
-        if (!val) return;
-        const parts = val.split('_');
-        const dir = parts.pop();
-        const key = parts.join('_');
+            const tableContainer = container.closest('.data-table-container');
+            if (!tableContainer) return;
+            const table = tableContainer.querySelector('table');
+            if (!table) return;
+            const th = table.querySelector(`[data-sort-key="${key}"]`);
+            if (th) {
+                th.dataset.sortDir = dir === 'asc' ? 'desc' : 'asc';
+                th.click();
+            }
+            return;
+        }
 
-        const tableContainer = container.closest('.data-table-container');
-        if (!tableContainer) return;
-        const table = tableContainer.querySelector('table');
-        if (!table) return;
-        const th = table.querySelector(`[data-sort-key="${key}"]`);
-        if (th) {
-            th.dataset.sortDir = dir === 'asc' ? 'desc' : 'asc';
-            th.click();
+        const customSel = target.closest('[data-custom-select]');
+        const selectName = customSel ? customSel.dataset.selectName : (target.name || '');
+        const isPerPageSelect = selectName === 'per_page' || target.hasAttribute('data-per-page-select') || target.classList.contains('data-per-page-select-field');
+
+        if (selectName === 'table_export') {
+            let format = target.value;
+            if (customSel) {
+                const valArr = JSON.parse(customSel.dataset.selectValue || '[]');
+                format = valArr[0] || format;
+            }
+            if (!format) return;
+
+            const container = customSel ? customSel.closest('.data-table-container') : target.closest('.data-table-container');
+            if (container) {
+                exportTableData(container, format);
+            }
+
+            if (customSel) {
+                customSel.dataset.selectValue = '[]';
+                if (typeof syncCustomSelect === 'function') {
+                    syncCustomSelect(customSel);
+                }
+            }
+            return;
+        }
+
+        if (isPerPageSelect) {
+            let newPerPage = target.value;
+            if (customSel) {
+                const valArr = JSON.parse(customSel.dataset.selectValue || '[]');
+                newPerPage = valArr[0] || newPerPage;
+            }
+            if (!newPerPage) return;
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('per_page', newPerPage);
+            url.searchParams.set('page', '1');
+            window.location.href = url.toString();
         }
     });
 
     document.addEventListener('click', (e) => {
+        const pageBtn = e.target.closest('[data-page-btn]');
+        if (pageBtn) {
+            e.preventDefault();
+            const targetPage = pageBtn.dataset.pageBtn;
+            if (!targetPage) return;
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('page', targetPage);
+            window.location.href = url.toString();
+            return;
+        }
+        const exportToggle = e.target.closest('[data-table-export-toggle]');
+        if (exportToggle) {
+            e.stopPropagation();
+            const container = exportToggle.closest('[data-table-export-container]');
+            const dropdown = container?.querySelector('[data-table-export-dropdown]');
+            if (dropdown) {
+                dropdown.classList.toggle('hidden');
+            }
+            return;
+        }
+
+        const exportBtn = e.target.closest('[data-table-export]');
+        if (exportBtn) {
+            e.stopPropagation();
+            const format = exportBtn.dataset.tableExport;
+            const container = exportBtn.closest('.data-table-container');
+            const dropdown = exportBtn.closest('[data-table-export-dropdown]');
+            if (dropdown) dropdown.classList.add('hidden');
+
+            if (!container) return;
+            exportTableData(container, format);
+            return;
+        }
+
+        if (!e.target.closest('[data-table-export-container]')) {
+            document.querySelectorAll('[data-table-export-dropdown]').forEach(dd => dd.classList.add('hidden'));
+        }
+
         const toggleBtn = e.target.closest('[data-table-view-toggle]');
         if (!toggleBtn) return;
         if (toggleBtn.closest('[data-custom-select]')) return;
@@ -511,7 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (isMultiple) {
             if (selectedValues.length === 0) {
-                display.innerHTML = 'Select...';
+                display.textContent = uiText.selectPlaceholder || '';
                 display.className = 'flex-1 truncate';
                 trigger.classList.add('text-dark-muted');
                 trigger.classList.remove('text-white');
@@ -521,7 +620,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 selectedValues.forEach(v => {
                     const opt = container.querySelector(`[data-option-value="${v}"]`);
                     const label = opt ? opt.dataset.optionLabel : v;
-                    tagsHtml += `<span class='custom-select-tag inline-flex items-center gap-1 bg-brand-600/15 border border-brand-600/40 text-brand-400 text-[11px] font-semibold px-2 py-0.5 rounded-lg'>${label}<span class='custom-select-tag-remove cursor-pointer hover:text-white' data-tag-remove='${v}'>&times;</span></span>`;
+                    tagsHtml += `<span class='custom-select-tag inline-flex items-center gap-1 bg-brand-600/15 border border-brand-600/40 text-brand-400 text-[11px] font-semibold px-2 py-0.5 rounded-lg'>${escapeHtml(label)}<span class='custom-select-tag-remove cursor-pointer hover:text-white' data-tag-remove='${escapeHtml(v)}'>&times;</span></span>`;
                 });
                 display.innerHTML = tagsHtml;
                 trigger.classList.remove('text-dark-muted');
@@ -529,12 +628,22 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } else {
             if (selectedValues.length === 0) {
-                display.textContent = 'Select...';
+                display.textContent = uiText.selectPlaceholder || '';
                 trigger.classList.add('text-dark-muted');
                 trigger.classList.remove('text-white');
             } else {
                 const opt = container.querySelector(`[data-option-value="${selectedValues[0]}"]`);
-                display.textContent = opt ? opt.dataset.optionLabel : selectedValues[0];
+                if (opt) {
+                    const iconHtml = opt.dataset.optionIconHtml || '';
+                    const label = opt.dataset.optionLabel || selectedValues[0];
+                    if (iconHtml) {
+                        display.innerHTML = `<span class="flex items-center gap-2">${iconHtml}<span>${escapeHtml(label)}</span></span>`;
+                    } else {
+                        display.textContent = label;
+                    }
+                } else {
+                    display.textContent = selectedValues[0];
+                }
                 trigger.classList.remove('text-dark-muted');
                 trigger.classList.add('text-white');
             }
@@ -542,7 +651,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const countEl = container.querySelector('[data-select-count]');
         if (countEl) {
-            countEl.textContent = selectedValues.length + ' selected';
+            countEl.textContent = interpolate(uiText.selectedTemplate, { count: selectedValues.length });
         }
     }
 
@@ -650,7 +759,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!noResults) {
                 noResults = document.createElement('div');
                 noResults.className = 'custom-select-no-results';
-                noResults.textContent = 'No options found';
+                noResults.textContent = uiText.noOptions || '';
                 const list = container.querySelector('[data-select-options-list]');
                 if (list) list.appendChild(noResults);
             }
@@ -659,6 +768,112 @@ document.addEventListener('DOMContentLoaded', () => {
             noResults.classList.add('hidden');
         }
     });
+
+    function convertNativeSelectsToCustomSelects() {
+        document.querySelectorAll('select:not([data-custom-select-converted])').forEach(nativeSelect => {
+            if (nativeSelect.closest('[data-custom-select]') || nativeSelect.classList.contains('swal2-select')) return;
+            nativeSelect.dataset.customSelectConverted = 'true';
+
+            const isMultiple = nativeSelect.multiple;
+            const selectName = nativeSelect.name;
+            if (!selectName) return;
+
+            const placeholder = nativeSelect.getAttribute('placeholder') || (typeof uiText !== 'undefined' ? uiText.selectPlaceholder : '') || 'Seçiniz';
+            const options = [];
+            const selectedValues = [];
+
+            Array.from(nativeSelect.options).forEach(opt => {
+                const val = opt.value;
+                const label = opt.textContent;
+                const iconHtml = opt.getAttribute('data-option-icon-html') || opt.getAttribute('data-icon-html') || (opt.getAttribute('data-icon') ? `<i class="fa-solid ${opt.getAttribute('data-icon')} me-1.5"></i>` : '');
+                options.push({ value: val, label: label, iconHtml: iconHtml });
+                if (opt.selected) {
+                    selectedValues.push(val);
+                }
+            });
+
+            const container = document.createElement('div');
+            container.className = 'custom-select-container relative ' + (nativeSelect.className || '');
+            container.dataset.customSelect = '';
+            container.dataset.selectMultiple = isMultiple ? 'true' : 'false';
+            container.dataset.selectSearchable = options.length > 8 ? 'true' : 'false';
+            container.dataset.selectOptions = JSON.stringify(options.map(o => ({ value: o.value, label: o.label })));
+            container.dataset.selectValue = JSON.stringify(selectedValues);
+            container.dataset.selectName = selectName;
+
+            if (isMultiple) {
+                selectedValues.forEach(v => {
+                    const inp = document.createElement('input');
+                    inp.type = 'hidden';
+                    inp.name = selectName + '[]';
+                    inp.value = v;
+                    inp.dataset.selectHiddenInput = '';
+                    container.appendChild(inp);
+                });
+            } else {
+                const inp = document.createElement('input');
+                inp.type = 'hidden';
+                inp.name = selectName;
+                inp.value = selectedValues[0] || '';
+                inp.dataset.selectHiddenInput = '';
+                container.appendChild(inp);
+            }
+
+            const trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'custom-select-trigger appearance-none w-full bg-dark-bg border border-dark-border rounded-xl px-3.5 py-2.5 text-xs text-white text-left cursor-pointer focus:border-brand-600 outline-none transition-all flex items-center gap-2 relative';
+            trigger.dataset.selectTrigger = '';
+
+            const selectedOpt = options.find(o => selectedValues.includes(o.value)) || options[0];
+            const displaySpan = document.createElement('span');
+            displaySpan.className = 'flex-1 truncate';
+            displaySpan.dataset.selectDisplay = '';
+            if (selectedOpt) {
+                displaySpan.innerHTML = selectedOpt.iconHtml ? `<span class="flex items-center gap-2">${selectedOpt.iconHtml}<span>${escapeHtml(selectedOpt.label)}</span></span>` : escapeHtml(selectedOpt.label);
+            } else {
+                displaySpan.textContent = placeholder;
+            }
+            trigger.appendChild(displaySpan);
+
+            const chevron = document.createElement('span');
+            chevron.className = 'absolute right-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none transition-transform custom-select-chevron';
+            chevron.innerHTML = '<i class="fa-solid fa-chevron-down"></i>';
+            trigger.appendChild(chevron);
+
+            container.appendChild(trigger);
+
+            const dropdown = document.createElement('div');
+            dropdown.className = 'custom-select-dropdown hidden absolute z-50 w-full mt-1.5 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/60 overflow-hidden';
+            dropdown.dataset.selectDropdown = '';
+
+            const ul = document.createElement('ul');
+            ul.className = 'custom-select-options max-h-52 overflow-y-auto py-1';
+            ul.dataset.selectOptionsList = '';
+
+            options.forEach(o => {
+                const li = document.createElement('li');
+                const isSel = selectedValues.includes(o.value);
+                li.className = 'custom-select-option ' + (isSel ? 'custom-select-option-active' : '') + ' flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs text-white cursor-pointer hover:bg-dark-hover transition-colors';
+                li.dataset.selectOption = '';
+                li.dataset.optionValue = o.value;
+                li.dataset.optionLabel = o.label;
+                if (o.iconHtml) {
+                    li.dataset.optionIconHtml = o.iconHtml;
+                }
+
+                const check = isSel ? '<span class="custom-select-check" data-select-check><i class="fa-solid fa-check text-[10px] text-brand-500"></i></span>' : '<span class="custom-select-check opacity-0" data-select-check><i class="fa-solid fa-check text-[10px] text-brand-500"></i></span>';
+                li.innerHTML = `<span class="flex items-center gap-2 truncate">${o.iconHtml || ''}<span>${escapeHtml(o.label)}</span></span>${check}`;
+                ul.appendChild(li);
+            });
+            dropdown.appendChild(ul);
+            container.appendChild(dropdown);
+
+            nativeSelect.style.display = 'none';
+            nativeSelect.parentNode.insertBefore(container, nativeSelect);
+        });
+    }
+
+    convertNativeSelectsToCustomSelects();
 
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
@@ -701,12 +916,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             searchResults.classList.remove('hidden');
-            searchResults.innerHTML = `
-                <div class="p-4 text-center text-xs text-dark-muted flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-spinner fa-spin text-brand-600"></i>
-                    <span>Searching...</span>
-                </div>
-            `;
+            searchResults.innerHTML = `<div class="p-4 text-center text-xs text-dark-muted flex items-center justify-center gap-2"><i class="fa-solid fa-spinner fa-spin text-brand-600"></i><span>${escapeHtml(uiText.searching)}</span></div>`;
 
             debounceTimer = setTimeout(() => {
                 const currentVal = searchInput.value.trim();
@@ -717,7 +927,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
 
                 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-                const searchUrl = searchContainer?.dataset?.searchUrl || searchInput?.dataset?.searchUrl || '/admin/search/live';
+                const searchUrl = searchContainer?.dataset?.searchUrl || searchInput?.dataset?.searchUrl || '';
+                if (!searchUrl) {
+                    searchResults.innerHTML = `<div class="p-4 text-center text-xs text-rose-400">${escapeHtml(uiText.searchFailed)}</div>`;
+                    return;
+                }
                 const separator = searchUrl.includes('?') ? '&' : '?';
 
                 fetch(`${searchUrl}${separator}q=${encodeURIComponent(currentVal)}`, {
@@ -737,26 +951,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     const results = data.results || [];
                     if (results.length === 0) {
-                        searchResults.innerHTML = `
-                            <div class="p-4 text-center text-xs text-dark-muted">
-                                No live search matches found for "${currentVal}"
-                            </div>
-                        `;
+                        const noResultText = interpolate(uiText.searchNoResults, { query: currentVal });
+                        searchResults.innerHTML = `<div class="p-4 text-center text-xs text-dark-muted">${escapeHtml(noResultText)}</div>`;
                         return;
                     }
 
                     let html = '<div class="p-2 space-y-1" data-search-list>';
                     results.forEach((item, index) => {
                         html += `
-                            <a href="${item.url}" class="search-result-item flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-xs transition-colors hover:bg-brand-600/10 group" data-index="${index}">
+                            <a href="${escapeHtml(safeInternalUrl(item.url))}" class="search-result-item flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-xs transition-colors hover:bg-brand-600/10 group" data-index="${index}">
                                 <div class="flex items-center gap-2.5 overflow-hidden flex-1">
                                     <span class="w-7 h-7 rounded-lg bg-brand-600/15 border border-brand-600/30 flex items-center justify-center text-brand-500 text-xs flex-shrink-0 group-hover:bg-brand-600 group-hover:text-white transition-all">
-                                        <i class="fa-solid ${item.icon}"></i>
+                                        <i class="fa-solid fa-circle"></i>
                                     </span>
-                                    <span class="text-white font-medium truncate">${item.title}</span>
+                                    <span class="text-white font-medium truncate">${escapeHtml(item.title)}</span>
                                 </div>
                                 <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/5 text-dark-muted group-hover:bg-brand-600/20 group-hover:text-brand-400 flex-shrink-0">
-                                    ${item.type_label}
+                                    ${escapeHtml(item.type_label)}
                                 </span>
                             </a>
                         `;
@@ -765,11 +976,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     searchResults.innerHTML = html;
                 })
                 .catch(() => {
-                    searchResults.innerHTML = `
-                        <div class="p-4 text-center text-xs text-rose-400">
-                            Search failed to load results.
-                        </div>
-                    `;
+                    searchResults.innerHTML = `<div class="p-4 text-center text-xs text-rose-400">${escapeHtml(uiText.searchFailed)}</div>`;
                 });
             }, 250);
         });
@@ -838,25 +1045,25 @@ document.addEventListener('DOMContentLoaded', () => {
             msgBadge.classList.toggle('hidden', unreadCount === 0);
         }
         if (msgUnreadText) {
-            msgUnreadText.textContent = `${unreadCount} ${window.__i18nUnreadLabel || 'OkunmamÄ±ÅŸ'}`;
+            msgUnreadText.textContent = interpolate(uiText.unreadTemplate, { count: unreadCount });
         }
 
         if (!privateMessages || privateMessages.length === 0) {
-            msgList.innerHTML = '<div class="p-6 text-center text-xs text-dark-muted"><i class="fa-solid fa-envelope-open text-brand-600 block text-lg mb-2 opacity-80"></i> OkunmamÄ±ÅŸ mesaj bulunmuyor.</div>';
+            msgList.innerHTML = `<div class="p-6 text-center text-xs text-dark-muted"><i class="fa-solid fa-envelope-open text-brand-600 block text-lg mb-2 opacity-80"></i>${escapeHtml(uiText.noMessages)}</div>`;
             return;
         }
 
         msgList.innerHTML = privateMessages.slice(0, 5).map(m => `
             <div class="p-3.5 flex items-start gap-3 transition-colors cursor-pointer header-popover-item ${m.unread ? 'unread-item bg-brand-600/5' : ''}" data-msg-id="${m.id}">
-                <div class="w-9 h-9 rounded-full ${m.bg || 'bg-brand-600'} text-white font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-sm">
-                    ${m.initials || 'PM'}
+                <div class="w-9 h-9 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-sm">
+                    ${escapeHtml(m.initials || uiText.privateMessageInitials)}
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between gap-2">
-                        <h5 class="text-xs font-semibold text-white m-0 truncate item-title">${m.sender || 'Sistem'}</h5>
-                        <span class="text-[10px] text-dark-muted flex-shrink-0">${m.time || ''}</span>
+                        <h5 class="text-xs font-semibold text-white m-0 truncate item-title">${escapeHtml(m.sender || uiText.systemSender)}</h5>
+                        <span class="text-[10px] text-dark-muted flex-shrink-0">${escapeHtml(m.time || '')}</span>
                     </div>
-                    <p class="text-xs text-dark-muted m-0 mt-1 line-clamp-1 item-text">${m.excerpt || m.title || ''}</p>
+                    <p class="text-xs text-dark-muted m-0 mt-1 line-clamp-1 item-text">${escapeHtml(m.excerpt || m.title || '')}</p>
                 </div>
                 ${m.unread ? '<span class="w-2 h-2 rounded-full bg-brand-600 flex-shrink-0 mt-1.5"></span>' : ''}
             </div>
@@ -864,12 +1071,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         msgList.querySelectorAll('[data-msg-id]').forEach(el => {
             el.addEventListener('click', () => {
-                const id = parseInt(el.dataset.msgId, 10);
-                const msg = privateMessages.find(m => m.id === id);
-                if (msg) {
-                    msg.unread = false;
-                    renderMessages();
-                }
+                const id = el.dataset.msgId;
+                if (!id) return;
+                const container = document.getElementById('header-messages-container') || document.getElementById('header-messages-dropdown');
+                const template = container?.dataset?.viewMessageUrl || '/admin/ozel-mesajlar/view/0';
+                const targetUrl = template.includes('/0') ? template.replace(/\/0$/, '/' + id) : (template + '/' + id);
+                window.location.href = targetUrl;
             });
         });
     }
@@ -882,25 +1089,25 @@ document.addEventListener('DOMContentLoaded', () => {
             notifBadge.classList.toggle('hidden', unreadCount === 0);
         }
         if (notifUnreadText) {
-            notifUnreadText.textContent = `${unreadCount} ${window.__i18nUnreadLabel || 'OkunmamÄ±ÅŸ'}`;
+            notifUnreadText.textContent = interpolate(uiText.unreadTemplate, { count: unreadCount });
         }
 
         if (!notifications || notifications.length === 0) {
-            notifList.innerHTML = '<div class="p-6 text-center text-xs text-dark-muted"><i class="fa-solid fa-bell-slash text-brand-600 block text-lg mb-2 opacity-80"></i> Yeni bildirim bulunmuyor.</div>';
+            notifList.innerHTML = `<div class="p-6 text-center text-xs text-dark-muted"><i class="fa-solid fa-bell-slash text-brand-600 block text-lg mb-2 opacity-80"></i>${escapeHtml(uiText.noNotifications)}</div>`;
             return;
         }
 
         notifList.innerHTML = notifications.slice(0, 5).map(n => `
             <div class="p-3.5 flex items-start gap-3 transition-colors cursor-pointer header-popover-item ${n.unread ? 'unread-item bg-brand-600/5' : ''}" data-notif-id="${n.id}">
-                <div class="w-9 h-9 rounded-xl ${n.bg || 'bg-brand-500/15'} ${n.color || 'text-brand-400'} text-sm flex items-center justify-center flex-shrink-0">
-                    <i class="fa-solid ${n.icon || 'fa-bell'}"></i>
+                <div class="w-9 h-9 rounded-xl bg-brand-500/15 text-brand-400 text-sm flex items-center justify-center flex-shrink-0">
+                    <i class="fa-solid fa-bell"></i>
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between gap-2">
-                        <h5 class="text-xs font-semibold text-white m-0 truncate item-title">${n.title}</h5>
-                        <span class="text-[10px] text-dark-muted flex-shrink-0">${n.time || ''}</span>
+                        <h5 class="text-xs font-semibold text-white m-0 truncate item-title">${escapeHtml(n.title)}</h5>
+                        <span class="text-[10px] text-dark-muted flex-shrink-0">${escapeHtml(n.time || '')}</span>
                     </div>
-                    <p class="text-xs text-dark-muted m-0 mt-1 line-clamp-2 item-text">${n.text}</p>
+                    <p class="text-xs text-dark-muted m-0 mt-1 line-clamp-2 item-text">${escapeHtml(n.text)}</p>
                 </div>
                 ${n.unread ? '<span class="w-2 h-2 rounded-full bg-brand-600 flex-shrink-0 mt-1.5"></span>' : ''}
             </div>
@@ -921,7 +1128,8 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadPrivateMessagesFromDb() {
         try {
             const container = document.getElementById('header-messages-container') || document.getElementById('header-messages-dropdown');
-            const url = container?.dataset?.conversationsUrl || '/api/v1/conversations';
+            const url = container?.dataset?.conversationsUrl || '';
+            if (!url) return;
             const res = await fetch(url);
             if (res.ok) {
                 const json = await res.json();
@@ -938,7 +1146,8 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadNotificationsFromDb() {
         try {
             const container = document.getElementById('header-notifications-container') || document.getElementById('header-notifications-dropdown');
-            const url = container?.dataset?.notificationsUrl || '/api/v1/notifications';
+            const url = container?.dataset?.notificationsUrl || '';
+            if (!url) return;
             const res = await fetch(url);
             if (res.ok) {
                 const json = await res.json();
@@ -994,6 +1203,15 @@ document.addEventListener('DOMContentLoaded', () => {
             e.stopPropagation();
             privateMessages.forEach(m => m.unread = false);
             renderMessages();
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            fetch('/api/v1/conversations/mark-all-read', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                }
+            }).catch(err => console.error('Mark all messages read error:', err));
         });
     }
 
@@ -1002,6 +1220,15 @@ document.addEventListener('DOMContentLoaded', () => {
             e.stopPropagation();
             notifications.forEach(n => n.unread = false);
             renderNotifications();
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            fetch('/api/v1/notifications/mark-all-read', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken
+                }
+            }).catch(err => console.error('Mark all notifications read error:', err));
         });
     }
 
@@ -1039,21 +1266,139 @@ document.addEventListener('DOMContentLoaded', () => {
 
     window.SwalDark = window.getSwalDark();
 
+    // === Custom Premium Toast Notification System ===
     window.showToast = function(text, icon = 'success', title = '') {
-        const swal = window.getSwalDark() || (typeof Swal !== 'undefined' ? Swal : null);
-        if (!swal) return;
         const lang = document.querySelector('[data-swal-config]')?.dataset || {};
-        const defaultTitle = icon === 'success' ? (lang.swalSuccess || '') : (icon === 'error' ? (lang.swalError || '') : (lang.swalInfo || ''));
-        return swal.fire({
-            icon: icon,
-            title: title || defaultTitle,
-            text: text,
-            toast: true,
-            position: 'top-end',
-            showConfirmButton: false,
-            timer: 3500,
-            timerProgressBar: true
+        const defaultTitle = icon === 'success' ? (lang.swalSuccess || 'Başarılı') :
+                             (icon === 'error' ? (lang.swalError || 'Hata') :
+                             (icon === 'warning' ? (lang.swalWarning || 'Uyarı') : (lang.swalInfo || 'Bilgi')));
+        const finalTitle = title || defaultTitle;
+
+        let container = document.getElementById('custom-toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.id = 'custom-toast-container';
+            container.className = 'fixed top-5 right-5 z-[999999] flex flex-col gap-3 pointer-events-none max-w-[420px] w-full px-4';
+            document.body.appendChild(container);
+        }
+
+        const existingToasts = container.querySelectorAll('.custom-toast-card');
+        if (existingToasts.length >= 5) {
+            existingToasts[0].remove();
+        }
+
+        const configs = {
+            success: {
+                badgeClass: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-emerald-500/10',
+                barClass: 'bg-emerald-500',
+                borderClass: 'border-l-emerald-500',
+                iconClass: 'fa-solid fa-circle-check',
+                glowColor: 'rgba(16, 185, 129, 0.12)'
+            },
+            error: {
+                badgeClass: 'bg-rose-500/15 text-rose-400 border border-rose-500/30 shadow-rose-500/10',
+                barClass: 'bg-rose-500',
+                borderClass: 'border-l-rose-500',
+                iconClass: 'fa-solid fa-circle-xmark',
+                glowColor: 'rgba(235, 21, 54, 0.12)'
+            },
+            warning: {
+                badgeClass: 'bg-amber-500/15 text-amber-400 border border-amber-500/30 shadow-amber-500/10',
+                barClass: 'bg-amber-500',
+                borderClass: 'border-l-amber-500',
+                iconClass: 'fa-solid fa-triangle-exclamation',
+                glowColor: 'rgba(245, 158, 11, 0.12)'
+            },
+            info: {
+                badgeClass: 'bg-blue-500/15 text-blue-400 border border-blue-500/30 shadow-blue-500/10',
+                barClass: 'bg-blue-500',
+                borderClass: 'border-l-blue-500',
+                iconClass: 'fa-solid fa-circle-info',
+                glowColor: 'rgba(59, 130, 246, 0.12)'
+            }
+        };
+
+        const cfg = configs[icon] || configs.info;
+
+        const toast = document.createElement('div');
+        toast.className = `custom-toast-card pointer-events-auto backdrop-blur-xl bg-[#0a0b0e]/95 text-white border border-white/10 ${cfg.borderClass} border-l-4 shadow-2xl shadow-black/80 rounded-2xl p-4 overflow-hidden relative flex items-start gap-3.5 transition-all transform duration-300 ease-out translate-x-full opacity-0`;
+        toast.style.boxShadow = `0 10px 30px -5px ${cfg.glowColor}, 0 4px 6px -4px rgba(0, 0, 0, 0.5)`;
+
+        toast.innerHTML = `
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center text-base flex-shrink-0 ${cfg.badgeClass}">
+                <i class="${cfg.iconClass}"></i>
+            </div>
+            <div class="flex-1 min-w-0 pt-0.5">
+                ${finalTitle ? `<h4 class="text-sm font-bold text-white leading-tight m-0">${escapeHtml(finalTitle)}</h4>` : ''}
+                <p class="text-xs text-slate-300 ${finalTitle ? 'mt-1' : ''} leading-relaxed m-0">${escapeHtml(text)}</p>
+            </div>
+            <button type="button" class="text-slate-400 hover:text-white transition-colors p-1 -mr-1 -mt-1 cursor-pointer bg-transparent border-0 outline-none flex-shrink-0 toast-close-btn" aria-label="Close">
+                <i class="fa-solid fa-xmark text-sm"></i>
+            </button>
+            <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/5 overflow-hidden">
+                <div class="toast-progress h-full ${cfg.barClass} transition-none" style="width: 100%;"></div>
+            </div>
+        `;
+
+        container.appendChild(toast);
+
+        requestAnimationFrame(() => {
+            toast.classList.remove('translate-x-full', 'opacity-0');
+            toast.classList.add('translate-x-0', 'opacity-100');
         });
+
+        const duration = 3500;
+        let startTime = Date.now();
+        let remaining = duration;
+        let isPaused = false;
+        let animationFrameId = null;
+
+        const progressBar = toast.querySelector('.toast-progress');
+
+        function updateProgress() {
+            if (!isPaused) {
+                const elapsed = Date.now() - startTime;
+                remaining = Math.max(0, duration - elapsed);
+                const pct = (remaining / duration) * 100;
+                if (progressBar) progressBar.style.width = pct + '%';
+
+                if (remaining <= 0) {
+                    dismissToast();
+                    return;
+                }
+            }
+            animationFrameId = requestAnimationFrame(updateProgress);
+        }
+
+        function dismissToast() {
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            toast.classList.remove('translate-x-0', 'opacity-100');
+            toast.classList.add('translate-x-full', 'opacity-0', 'scale-95');
+            setTimeout(() => {
+                toast.remove();
+                if (container.children.length === 0) {
+                    container.remove();
+                }
+            }, 300);
+        }
+
+        toast.addEventListener('mouseenter', () => {
+            isPaused = true;
+        });
+
+        toast.addEventListener('mouseleave', () => {
+            isPaused = false;
+            startTime = Date.now() - (duration - remaining);
+        });
+
+        toast.querySelector('.toast-close-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            dismissToast();
+        });
+
+        animationFrameId = requestAnimationFrame(updateProgress);
+
+        return { dismiss: dismissToast };
     };
 
     window.showAlert = function(text, icon = 'info', title = '') {
@@ -1084,23 +1429,22 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     document.querySelectorAll('[data-swal-type]').forEach(el => {
-        const swal = window.getSwalDark();
-        if (!swal) return;
         const type = el.getAttribute('data-swal-type') || 'info';
         const title = el.getAttribute('data-swal-title') || '';
         const text = el.getAttribute('data-swal-text') || el.innerText || '';
-        const toast = el.hasAttribute('data-swal-toast');
+        const isToast = el.hasAttribute('data-swal-toast');
 
-        swal.fire({
-            icon: type,
-            title: title,
-            text: text,
-            toast: toast,
-            position: toast ? 'top-end' : 'center',
-            showConfirmButton: !toast,
-            timer: toast ? 3500 : undefined,
-            timerProgressBar: toast
-        });
+        if (isToast) {
+            window.showToast(text, type, title);
+        } else {
+            const swal = window.getSwalDark();
+            if (!swal) return;
+            swal.fire({
+                icon: type,
+                title: title,
+                text: text
+            });
+        }
     });
 
     document.addEventListener('submit', (e) => {
@@ -1123,11 +1467,36 @@ document.addEventListener('DOMContentLoaded', () => {
                 cancelButtonText: cancelButtonText
             }).then((result) => {
                 if (result.isConfirmed) {
+                    const endpoint = form.dataset.endpoint || '';
+                    const method = form.dataset.method || '';
+                    const csrf = form.dataset.csrf || '';
+                    if (!endpoint || !method || !csrf) return;
+                    form.action = endpoint;
+                    form.method = method === 'GET' || method === 'POST' ? method : 'POST';
+                    let methodInput = form.querySelector('input[name="_method"]');
+                    if (method !== 'GET' && method !== 'POST') {
+                        if (!methodInput) {
+                            methodInput = document.createElement('input');
+                            methodInput.type = 'hidden';
+                            methodInput.name = '_method';
+                            form.appendChild(methodInput);
+                        }
+                        methodInput.value = method;
+                    }
+                    let csrfInput = form.querySelector('input[name="_token"]');
+                    if (!csrfInput) {
+                        csrfInput = document.createElement('input');
+                        csrfInput.type = 'hidden';
+                        csrfInput.name = '_token';
+                        form.appendChild(csrfInput);
+                    }
+                    csrfInput.value = csrf;
                     form.dataset.swalBypassed = 'true';
                     form.submit();
                 }
             });
         }
+    });
     document.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-tab-target]');
         if (!btn) return;
@@ -1209,9 +1578,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         items.forEach((item) => {
             const color = item.getAttribute('data-color') || '#24292e';
+            const textColor = item.getAttribute('data-text-color') || ((color === '#FFFC00' || color === '#53FC18') ? '#000000' : '#ffffff');
             const iconBadge = item.querySelector('.platform-icon-badge');
             if (iconBadge) {
                 iconBadge.style.backgroundColor = color;
+                iconBadge.style.color = textColor;
             }
 
             item.addEventListener('click', () => {
@@ -1219,13 +1590,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 const label = item.getAttribute('data-label') || '';
                 const icon = item.getAttribute('data-icon') || '';
                 const itemColor = item.getAttribute('data-color') || '#24292e';
+                const itemTextColor = item.getAttribute('data-text-color') || ((itemColor === '#FFFC00' || itemColor === '#53FC18') ? '#000000' : '#ffffff');
 
                 if (selectedInput) selectedInput.value = val;
                 if (selectedDisplay) {
-                    selectedDisplay.innerHTML = `<span class="w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm shadow-sm flex-shrink-0" style="background-color: ${itemColor};"><i class="${icon}"></i></span><span class="font-bold text-sm text-white">${label}</span>`;
+                    selectedDisplay.innerHTML = `<span class="w-8 h-8 rounded-lg flex items-center justify-center text-sm shadow-sm flex-shrink-0" style="background-color: ${itemColor}; color: ${itemTextColor};"><i class="${icon}"></i></span><span class="font-bold text-sm text-white">${label}</span>`;
                 }
 
-                if (previewIconWrapper) previewIconWrapper.style.backgroundColor = itemColor;
+                if (previewIconWrapper) {
+                    previewIconWrapper.style.backgroundColor = itemColor;
+                    previewIconWrapper.style.color = itemTextColor;
+                }
                 if (previewIcon) previewIcon.className = icon;
                 if (previewLabel) previewLabel.textContent = label;
 
@@ -1256,5 +1631,275 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     initSocialDropdown();
+
+    function exportTableData(container, format) {
+        const table = container.querySelector('table');
+        if (!table) return;
+
+        const headers = [];
+        table.querySelectorAll('thead th').forEach(th => {
+            if (th.querySelector('[data-bulk-master]') || th.innerText.trim() === 'İŞLEMLER' || th.innerText.trim() === 'ACTIONS') return;
+            headers.push(th.innerText.trim());
+        });
+
+        const rows = [];
+        table.querySelectorAll('tbody tr:not(.hidden)').forEach(tr => {
+            if (tr.style.display === 'none') return;
+            const rowData = [];
+            const tds = tr.querySelectorAll('td');
+            tds.forEach((td, idx) => {
+                const th = table.querySelectorAll('thead th')[idx];
+                if (th && (th.querySelector('[data-bulk-master]') || th.innerText.trim() === 'İŞLEMLER' || th.innerText.trim() === 'ACTIONS')) return;
+                rowData.push(td.innerText.trim().replace(/\s+/g, ' '));
+            });
+            if (rowData.length > 0) rows.push(rowData);
+        });
+
+        const filename = 'table-export-' + new Date().toISOString().slice(0, 10);
+
+        if (format === 'csv' || format === 'excel') {
+            let csvContent = '\uFEFF' + headers.map(h => `"${h.replace(/"/g, '""')}"`).join(';') + '\n';
+            rows.forEach(r => {
+                csvContent += r.map(v => `"${v.replace(/"/g, '""')}"`).join(';') + '\n';
+            });
+            downloadBlob(csvContent, filename + '.csv', 'text/csv;charset=utf-8;');
+        } else if (format === 'docx') {
+            let htmlDoc = `<html xmlns:o='urn:schemas-microsoft-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+            <head><meta charset='utf-8'><title>Export</title>
+            <style>
+                table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; font-size: 12px; }
+                th { background-color: #2563eb; color: #ffffff; padding: 10px; text-align: left; border: 1px solid #ddd; }
+                td { padding: 8px; border: 1px solid #ddd; }
+                tr:nth-child(even) { background-color: #f9fafb; }
+            </style>
+            </head><body>
+            <h2>Rapor Tablosu - ${new Date().toLocaleDateString('tr-TR')}</h2>
+            <table>
+                <thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+                <tbody>${rows.map(r => `<tr>${r.map(v => `<td>${escapeHtml(v)}</td>`).join('')}</tr>`).join('')}</tbody>
+            </table>
+            </body></html>`;
+            downloadBlob(htmlDoc, filename + '.docx', 'application/vnd.ms-word;');
+        } else if (format === 'txt') {
+            let txtContent = headers.join('\t') + '\n';
+            txtContent += '-'.repeat(80) + '\n';
+            rows.forEach(r => {
+                txtContent += r.join('\t') + '\n';
+            });
+            downloadBlob(txtContent, filename + '.txt', 'text/plain;charset=utf-8;');
+        } else if (format === 'pdf') {
+            const printWin = window.open('', '_blank');
+            if (!printWin) return;
+            printWin.document.write(`
+                <html><head><title>Tablo Raporu (PDF)</title>
+                <style>
+                    body { font-family: sans-serif; margin: 20px; color: #333; }
+                    h2 { color: #2563eb; border-bottom: 2px solid #2563eb; padding-bottom: 5px; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 12px; }
+                    th { background: #1e293b; color: #fff; text-align: left; padding: 8px; font-size: 11px; }
+                    td { border-bottom: 1px solid #e2e8f0; padding: 8px; }
+                    tr:nth-child(even) { background: #f8fafc; }
+                    @media print { body { margin: 0; } }
+                </style></head><body>
+                <h2>Tablo Verileri Raporu</h2>
+                <p style="font-size: 11px; color: #64748b;">Oluşturulma Tarihi: ${new Date().toLocaleString('tr-TR')}</p>
+                <table>
+                    <thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>
+                    <tbody>${rows.map(r => `<tr>${r.map(v => `<td>${escapeHtml(v)}</td>`).join('')}</tr>`).join('')}</tbody>
+                </table>
+                <script>window.onload = () => { window.print(); window.close(); }</script>
+                </body></html>
+            `);
+            printWin.document.close();
+        }
+    }
+
+    function downloadBlob(content, filename, contentType) {
+        const blob = new Blob([content], { type: contentType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }, 100);
+    }
+
+    // === Sortable Pointer-Based Drag Module ===
+    function initSortableContainers() {
+        const containers = document.querySelectorAll('[data-sortable-container]');
+        containers.forEach(container => {
+            const reorderUrl = container.dataset.reorderUrl;
+            const tableBody = container.querySelector('[data-table-body="table"]') || container.querySelector('tbody');
+            if (!tableBody) return;
+
+            let dragState = null;
+
+            function getRowId(row) {
+                const el = row.querySelector('[data-sort-id]');
+                if (el) return el.getAttribute('data-sort-id') || '';
+                const inp = row.querySelector('input[name="id"]');
+                if (inp && inp.value) return inp.value;
+                return '';
+            }
+
+            function getRows() {
+                return Array.from(tableBody.querySelectorAll('tr[data-table-row]')).filter(r => getRowId(r) !== '');
+            }
+
+            function updateBadges() {
+                getRows().forEach((row, idx) => {
+                    const badge = row.querySelector('.data-order-badge');
+                    if (badge) badge.textContent = '#' + (idx + 1);
+                });
+            }
+
+            function onPointerDown(e) {
+                const handle = e.target.closest('[data-drag-handle]');
+                if (!handle) return;
+
+                e.preventDefault();
+                e.stopPropagation();
+
+                const row = handle.closest('tr');
+                if (!row || !getRowId(row)) return;
+
+                const rect = row.getBoundingClientRect();
+                const colCount = row.children.length;
+
+                // Create placeholder
+                const placeholder = document.createElement('tr');
+                placeholder.className = 'sortable-placeholder';
+                placeholder.innerHTML = '<td colspan="' + colCount + '" style="height:' + rect.height + 'px; background: rgba(235,21,54,0.08); border: 2px dashed rgba(235,21,54,0.4);"></td>';
+
+                // Float the dragged row
+                row.classList.add('is-dragging');
+                row.style.position = 'fixed';
+                row.style.zIndex = '99999';
+                row.style.left = rect.left + 'px';
+                row.style.top = rect.top + 'px';
+                row.style.width = rect.width + 'px';
+                row.style.pointerEvents = 'none';
+                row.style.boxShadow = '0 8px 32px rgba(0,0,0,0.5)';
+                row.style.background = '#0d0e12';
+                row.style.opacity = '0.95';
+
+                // Insert placeholder then move row to end
+                tableBody.insertBefore(placeholder, row);
+                tableBody.appendChild(row);
+
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                dragState = {
+                    row: row,
+                    placeholder: placeholder,
+                    offsetY: clientY - rect.top
+                };
+
+                document.addEventListener('mousemove', onPointerMove);
+                document.addEventListener('touchmove', onPointerMove, { passive: false });
+                document.addEventListener('mouseup', onPointerUp);
+                document.addEventListener('touchend', onPointerUp);
+            }
+
+            function onPointerMove(e) {
+                if (!dragState) return;
+                e.preventDefault();
+
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                dragState.row.style.top = (clientY - dragState.offsetY) + 'px';
+
+                // Find insertion point
+                const siblings = Array.from(tableBody.children).filter(
+                    r => r !== dragState.row && r !== dragState.placeholder && r.tagName === 'TR'
+                );
+
+                let insertBefore = null;
+                for (const r of siblings) {
+                    const rRect = r.getBoundingClientRect();
+                    if (clientY < rRect.top + rRect.height / 2) {
+                        insertBefore = r;
+                        break;
+                    }
+                }
+
+                if (insertBefore) {
+                    tableBody.insertBefore(dragState.placeholder, insertBefore);
+                } else {
+                    // After last sibling
+                    const last = siblings[siblings.length - 1];
+                    if (last) {
+                        tableBody.insertBefore(dragState.placeholder, last.nextSibling);
+                    }
+                }
+            }
+
+            function onPointerUp() {
+                if (!dragState) return;
+
+                document.removeEventListener('mousemove', onPointerMove);
+                document.removeEventListener('touchmove', onPointerMove);
+                document.removeEventListener('mouseup', onPointerUp);
+                document.removeEventListener('touchend', onPointerUp);
+
+                const { row, placeholder } = dragState;
+
+                // Reset styles
+                row.classList.remove('is-dragging');
+                row.style.cssText = '';
+
+                // Put row where placeholder is
+                tableBody.insertBefore(row, placeholder);
+                placeholder.remove();
+                dragState = null;
+
+                updateBadges();
+                saveOrder();
+            }
+
+            function saveOrder() {
+                const orderIds = getRows().map(getRowId).filter(Boolean);
+                if (!reorderUrl || orderIds.length === 0) return;
+
+                const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+                fetch(reorderUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken
+                    },
+                    body: JSON.stringify({ order: orderIds })
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        if (typeof window.showToast === 'function') {
+                            window.showToast(data.message || 'Sıralama başarıyla kaydedildi.', 'success');
+                        }
+                    } else {
+                        if (typeof window.showToast === 'function') {
+                            window.showToast(data.error || 'Sıralama kaydedilemedi.', 'error');
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error('Reorder error:', err);
+                    if (typeof window.showToast === 'function') {
+                        window.showToast('Sıralama güncellenirken bir ağ hatası oluştu.', 'error');
+                    }
+                });
+            }
+
+            container.addEventListener('mousedown', onPointerDown);
+            container.addEventListener('touchstart', onPointerDown, { passive: false });
+        });
+    }
+
+    initSortableContainers();
 });
+
 

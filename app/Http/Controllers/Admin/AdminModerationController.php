@@ -57,10 +57,10 @@ class AdminModerationController
 
                 return "<div class='flex items-center justify-end gap-2'>
                     <a href='{$inspectUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all no-underline'>{$inspectLabel}</a>
-                    <form action='{$resolveUrl}' method='POST' class='inline'>
+                    <form action='{$resolveUrl}' method='POST' class='inline'>" . csrf_field() . "
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white transition-all'>{$resolveLabel}</button>
                     </form>
-                    <form action='{$dismissUrl}' method='POST' class='inline'>
+                    <form action='{$dismissUrl}' method='POST' class='inline'>" . csrf_field() . "
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-600/20 hover:bg-slate-600 text-slate-400 hover:text-white transition-all'>{$dismissLabel}</button>
                     </form>
                 </div>";

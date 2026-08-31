@@ -119,6 +119,11 @@ class FormBuilder
         return $this->add('toggle', $name, $options);
     }
 
+    public function switch(string $name, array $options = []): self
+    {
+        return $this->toggle($name, $options);
+    }
+
     public function file(string $name, array $options = []): self
     {
         return $this->add('file', $name, $options);
@@ -127,8 +132,9 @@ class FormBuilder
     private function encodeOptionsDataset(array $options): string
     {
         $items = [];
-        foreach ($options as $val => $label) {
-            $items[] = ['value' => (string)$val, 'label' => (string)$label];
+        foreach ($options as $val => $optData) {
+            $label = is_array($optData) ? (string)($optData['label'] ?? '') : (string)$optData;
+            $items[] = ['value' => (string)$val, 'label' => $label];
         }
         $encoded = json_encode($items, JSON_UNESCAPED_UNICODE);
         return htmlspecialchars(is_string($encoded) ? $encoded : '[]', ENT_QUOTES, 'UTF-8');
@@ -325,12 +331,21 @@ class FormBuilder
         }
 
         $html .= "<ul class='custom-select-options max-h-52 overflow-y-auto py-1' data-select-options-list>";
-        foreach ($field['options'] as $val => $optLabel) {
+        foreach ($field['options'] as $val => $optData) {
             $valStr = htmlspecialchars((string)$val);
-            $labelStr = htmlspecialchars((string)$optLabel);
+            if (is_array($optData)) {
+                $labelStr = htmlspecialchars((string)($optData['label'] ?? ''));
+                $iconHtml = $optData['icon_html'] ?? ($optData['svg'] ?? (!empty($optData['icon']) ? "<i class='fa-solid " . htmlspecialchars((string)$optData['icon']) . " shrink-0 me-1.5'></i>" : ''));
+            } else {
+                $labelStr = htmlspecialchars((string)$optData);
+                $iconHtml = '';
+            }
             $isSelected = in_array((string)$val, $selectedValues, true);
             $selectedClass = $isSelected ? 'custom-select-option-active' : '';
             $optionAttributeHtml = '';
+            if ($iconHtml !== '') {
+                $optionAttributeHtml .= " data-option-icon-html='" . htmlspecialchars($iconHtml, ENT_QUOTES, 'UTF-8') . "'";
+            }
             foreach (($field['option_attributes'][$val] ?? []) as $attributeName => $attributeValue) {
                 $safeAttributeName = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$attributeName);
                 $safeAttributeValue = htmlspecialchars((string)$attributeValue, ENT_QUOTES, 'UTF-8');
@@ -341,7 +356,7 @@ class FormBuilder
                 : ($isSelected ? "<span class='custom-select-check' data-select-check><i class='fa-solid fa-check text-[10px] text-brand-500'></i></span>" : "<span class='custom-select-check opacity-0' data-select-check><i class='fa-solid fa-check text-[10px] text-brand-500'></i></span>");
 
             $html .= "<li class='custom-select-option {$selectedClass} flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs text-white cursor-pointer hover:bg-dark-hover transition-colors' data-select-option data-option-value='{$valStr}' data-option-label='{$labelStr}'{$optionAttributeHtml}>";
-            $html .= "<span class='truncate'>{$labelStr}</span>{$checkMark}";
+            $html .= "<span class='flex items-center gap-2 truncate'>{$iconHtml}<span>{$labelStr}</span></span>{$checkMark}";
             $html .= "</li>";
         }
         $html .= "</ul>";

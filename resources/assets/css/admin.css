@@ -1499,3 +1499,26 @@ html.light .swal2-styled.swal2-cancel,
     min-height: 150px;
     outline: none;
 }
+
+/* Sortable Drag and Drop Rows */
+[data-drag-handle] {
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+}
+[data-drag-handle]:active {
+    cursor: grabbing;
+}
+tr.is-dragging {
+    opacity: 0.45 !important;
+    background-color: rgba(235, 21, 54, 0.08) !important;
+    outline: 2px dashed rgba(235, 21, 54, 0.4) !important;
+}
+tr.drop-target-above {
+    border-top: 2px dashed #eb1536 !important;
+    background-color: rgba(235, 21, 54, 0.05) !important;
+}
+tr.drop-target-below {
+    border-bottom: 2px dashed #eb1536 !important;
+    background-color: rgba(235, 21, 54, 0.05) !important;
+}

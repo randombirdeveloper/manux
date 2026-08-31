@@ -99,4 +99,11 @@ return array (
   'backups_download' => '/yedekler/indir/{file}',
   'backups_delete' => '/yedekler/sil/{file}',
   'backups_schedule' => '/yedekler/zamanlama',
+  'custom_pages' => '/ozel-sayfalar',
+  'custom_pages_add' => '/ozel-sayfalar/ekle',
+  'custom_pages_store' => '/ozel-sayfalar',
+  'custom_pages_edit' => '/ozel-sayfalar/duzenle/{id}',
+  'custom_pages_update' => '/ozel-sayfalar/guncelle/{id}',
+  'custom_pages_delete' => '/ozel-sayfalar/sil/{id}',
+  'custom_pages_show' => '/sayfalar/{slug}',
 );

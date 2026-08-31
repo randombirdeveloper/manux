@@ -34,7 +34,7 @@ class CustomPageWebController
         if (!$page instanceof CustomPage) {
             return new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8'], $this->view->render('errors/404', [
                 'message' => __('errors.page_not_found'),
-            ]));
+            ], 'layouts/app'));
         }
 
         $pageContent = $this->renderer->renderPage($page);
@@ -45,7 +45,7 @@ class CustomPageWebController
             'metaKeywords' => $page->meta_keywords,
             'page' => $page,
             'pageContent' => $pageContent,
-        ]);
+        ], 'layouts/app');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }

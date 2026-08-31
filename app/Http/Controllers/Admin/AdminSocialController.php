@@ -38,9 +38,18 @@ class AdminSocialController
         }
 
         if (empty($links)) {
-            $githubUrl = (string)$this->settingsManager->getSetting('social_github', 'https://github.com/enterprise-forum');
-            $twitterUrl = (string)$this->settingsManager->getSetting('social_twitter', 'https://x.com/forum_official');
-            $linkedinUrl = (string)$this->settingsManager->getSetting('social_linkedin', 'https://linkedin.com/company/forum-tech');
+            $githubUrl = trim((string)$this->settingsManager->getSetting('social_github', ''));
+            if ($githubUrl === '') {
+                $githubUrl = 'https://github.com/enterprise-forum';
+            }
+            $twitterUrl = trim((string)$this->settingsManager->getSetting('social_twitter', ''));
+            if ($twitterUrl === '') {
+                $twitterUrl = 'https://x.com/forum_official';
+            }
+            $linkedinUrl = trim((string)$this->settingsManager->getSetting('social_linkedin', ''));
+            if ($linkedinUrl === '') {
+                $linkedinUrl = 'https://linkedin.com/company/forum-tech';
+            }
 
             $links = [
                 ['id' => 'soc_github', 'platform' => 'github', 'url' => $githubUrl, 'sort_order' => 1],
@@ -62,6 +71,7 @@ class AdminSocialController
                 'label' => $platformEnum->label(),
                 'icon' => $platformEnum->iconClass(),
                 'color' => $platformEnum->color(),
+                'textColor' => $platformEnum->textColor(),
                 'url' => (string)($item['url'] ?? ''),
                 'sort_order' => (int)($item['sort_order'] ?? 0),
             ];
@@ -85,9 +95,6 @@ class AdminSocialController
             }
 
             $url = trim((string)($link['url'] ?? ''));
-            if ($url === '') {
-                continue;
-            }
 
             $id = trim((string)($link['id'] ?? ''));
             if ($id === '') {
@@ -132,17 +139,20 @@ class AdminSocialController
                 $reorderDownUrl = route('admin.social.reorder');
                 $id = htmlspecialchars((string)$row['id']);
 
-                return "<div class='flex items-center gap-1.5'>
-                    <span class='font-mono text-xs font-bold text-dark-muted px-2 py-0.5 bg-dark-bg rounded border border-dark-border'>#{$val}</span>
-                    <div class='flex flex-col gap-0.5'>
-                        <form action='{$reorderUpUrl}' method='POST' class='inline m-0 p-0'>
+                return "<div class='flex items-center gap-2' data-sort-id='{$id}'>
+                    <button type='button' class='p-1 text-dark-muted hover:text-white cursor-grab active:cursor-grabbing transition-colors' data-drag-handle title='{$this->translator->trans('admin.modules.social.order')}'>
+                        <i class='fa-solid fa-grip-vertical text-sm'></i>
+                    </button>
+                    <span class='font-mono text-xs font-bold text-dark-muted px-2 py-0.5 bg-dark-bg rounded border border-dark-border data-order-badge'>#{$val}</span>
+                    <div class='hidden sm:flex flex-col gap-0.5 opacity-40 hover:opacity-100 transition-opacity'>
+                        <form action='{$reorderUpUrl}' method='POST' class='inline m-0 p-0'>" . csrf_field() . "
                             <input type='hidden' name='id' value='{$id}'>
                             <input type='hidden' name='direction' value='up'>
                             <button type='submit' title='{$moveUpLabel}' class='px-1.5 py-0.5 text-[10px] bg-dark-bg hover:bg-brand-600/30 text-dark-muted hover:text-white rounded border border-dark-border cursor-pointer transition-all leading-none'>
                                 <i class='fa-solid fa-chevron-up'></i>
                             </button>
                         </form>
-                        <form action='{$reorderDownUrl}' method='POST' class='inline m-0 p-0'>
+                        <form action='{$reorderDownUrl}' method='POST' class='inline m-0 p-0'>" . csrf_field() . "
                             <input type='hidden' name='id' value='{$id}'>
                             <input type='hidden' name='direction' value='down'>
                             <button type='submit' title='{$moveDownLabel}' class='px-1.5 py-0.5 text-[10px] bg-dark-bg hover:bg-brand-600/30 text-dark-muted hover:text-white rounded border border-dark-border cursor-pointer transition-all leading-none'>
@@ -155,9 +165,10 @@ class AdminSocialController
             ->addColumn('platform', $this->translator->trans('admin.modules.social.platform'), function($val, $row) {
                 $icon = htmlspecialchars((string)($row['icon'] ?? 'fa-solid fa-globe'));
                 $color = htmlspecialchars((string)($row['color'] ?? '#6366F1'));
+                $textColor = htmlspecialchars((string)($row['textColor'] ?? (($color === '#FFFC00' || $color === '#53FC18') ? '#000000' : '#ffffff')));
                 $label = htmlspecialchars((string)$val);
                 return "<div class='flex items-center gap-3'>
-                    <div class='platform-icon-badge w-8 h-8 rounded-lg flex items-center justify-center text-white shadow-sm bg-brand-600' data-color='{$color}'>
+                    <div class='platform-icon-badge w-8 h-8 rounded-lg flex items-center justify-center shadow-sm' style='background-color: {$color}; color: {$textColor};' data-color='{$color}'>
                         <i class='{$icon} text-sm'></i>
                     </div>
                     <span class='font-bold text-white text-xs'>{$label}</span>
@@ -179,7 +190,7 @@ class AdminSocialController
                         <i class='fa-solid fa-pen-to-square text-[11px]'></i>
                         <span>{$editLabel}</span>
                     </a>
-                    <form action='{$delUrl}' method='POST' class='inline' data-confirm='{$confirmDel}' " . confirmation_dataset($delUrl, 'DELETE') . ">
+                    <form action='{$delUrl}' method='POST' class='inline' data-confirm='{$confirmDel}' " . confirmation_dataset($delUrl, 'DELETE') . ">" . csrf_field() . "
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all cursor-pointer border-0'>{$deleteLabel}</button>
                     </form>
                 </div>";
@@ -381,5 +392,59 @@ class AdminSocialController
         }
 
         return new Psr7Response(302, ['Location' => route('admin.social')]);
+    }
+
+    public function reorderAjax(Psr7Request $request): Psr7Response
+    {
+        $parsedBody = $request->getParsedBody();
+        if (!is_array($parsedBody) || empty($parsedBody['order'])) {
+            $raw = (string)$request->getBody();
+            if ($raw === '') {
+                $raw = (string)file_get_contents('php://input');
+            }
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded)) {
+                $parsedBody = $decoded;
+            }
+        }
+
+        $orderIds = $parsedBody['order'] ?? [];
+        if (!is_array($orderIds) || empty($orderIds)) {
+            return new Psr7Response(400, ['Content-Type' => 'application/json'], (string)json_encode([
+                'success' => false,
+                'error' => 'Invalid or empty order list',
+            ]));
+        }
+
+        $links = $this->getLinks();
+        $linkMap = [];
+        foreach ($links as $link) {
+            $linkMap[$link['id']] = $link;
+        }
+
+        $reordered = [];
+        $order = 1;
+
+        foreach ($orderIds as $id) {
+            $id = (string)$id;
+            if (isset($linkMap[$id])) {
+                $item = $linkMap[$id];
+                $item['sort_order'] = $order++;
+                $reordered[] = $item;
+                unset($linkMap[$id]);
+            }
+        }
+
+        foreach ($linkMap as $item) {
+            $item['sort_order'] = $order++;
+            $reordered[] = $item;
+        }
+
+        $this->saveLinks($reordered);
+
+        return new Psr7Response(200, ['Content-Type' => 'application/json'], (string)json_encode([
+            'success' => true,
+            'message' => $this->translator->trans('admin.modules.social.order_updated'),
+        ]));
     }
 }

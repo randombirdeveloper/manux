@@ -99,4 +99,11 @@ return array (
   'backups_download' => '/backups/download/{file}',
   'backups_delete' => '/backups/delete/{file}',
   'backups_schedule' => '/backups/schedule',
+  'custom_pages' => '/custom-pages',
+  'custom_pages_add' => '/custom-pages/add',
+  'custom_pages_store' => '/custom-pages',
+  'custom_pages_edit' => '/custom-pages/edit/{id}',
+  'custom_pages_update' => '/custom-pages/update/{id}',
+  'custom_pages_delete' => '/custom-pages/delete/{id}',
+  'custom_pages_show' => '/pages/{slug}',
 );

@@ -39,8 +39,9 @@ class AdminMailTestController extends ApiController
 
         $html = $this->view->render('admin/mail-test/index', [
             'pageTitle' => $this->translator->trans('admin.modules.mail_test.title'),
+            'activeRoute' => 'mail_test',
             'config' => $mailConfig,
-        ]);
+        ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }
