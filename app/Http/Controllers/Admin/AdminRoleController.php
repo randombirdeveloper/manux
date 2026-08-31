@@ -485,7 +485,9 @@ class AdminRoleController
             watermarkText: (string)($body['badge_watermark'] ?? ''),
             watermarkOpacity: (float)($body['badge_watermark_opacity'] ?? 0.2),
             effect: (string)($body['badge_effect'] ?? 'none'),
-            css: $badgeCss
+            css: $badgeCss,
+            mode: (string)($body['badge_mode'] ?? 'designer'),
+            rawHtml: (string)($body['badge_raw_html'] ?? '')
         );
     }
 

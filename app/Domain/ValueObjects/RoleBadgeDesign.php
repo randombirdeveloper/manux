@@ -30,8 +30,28 @@ final class RoleBadgeDesign implements JsonSerializable
         public string $watermarkText = '',
         public float $watermarkOpacity = 0.2,
         public string $effect = 'none',
-        public string $css = 'bg-brand-600 text-white border-brand-600'
+        public string $css = 'bg-brand-600 text-white border-brand-600',
+        public string $mode = 'designer',
+        public string $rawHtml = ''
     ) {}
+
+    public function isCustomHtmlMode(): bool
+    {
+        return $this->mode === 'html' && trim($this->rawHtml) !== '';
+    }
+
+    public function getRenderedHtml(string $roleName = ''): string
+    {
+        if ($this->isCustomHtmlMode()) {
+            return str_replace(
+                ['{role_name}', '{name}', '{ROLE_NAME}'],
+                htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8'),
+                $this->rawHtml
+            );
+        }
+
+        return '';
+    }
 
     public function getComputedBackground(): string
     {
@@ -130,6 +150,8 @@ final class RoleBadgeDesign implements JsonSerializable
             'watermark_opacity' => $this->watermarkOpacity,
             'effect' => $this->effect,
             'css' => $this->css,
+            'mode' => $this->mode,
+            'raw_html' => $this->rawHtml,
             'inline_style' => $this->toCssInlineStyle(),
         ];
     }
@@ -176,7 +198,9 @@ final class RoleBadgeDesign implements JsonSerializable
             watermarkText: (string)($data['watermark_text'] ?? ''),
             watermarkOpacity: (float)($data['watermark_opacity'] ?? 0.2),
             effect: (string)($data['effect'] ?? 'none'),
-            css: (string)($data['css'] ?? 'bg-brand-600 text-white border-brand-600')
+            css: (string)($data['css'] ?? 'bg-brand-600 text-white border-brand-600'),
+            mode: (string)($data['mode'] ?? 'designer'),
+            rawHtml: (string)($data['raw_html'] ?? '')
         );
     }
 }
