@@ -658,30 +658,63 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Reset Button Event
+    // Reset Button Event with SweetAlert2
     if (btnReset) {
         btnReset.addEventListener('click', function() {
-            if (confirm('Tüm özelleştirmeler ve HTML kodları varsayılana sıfırlansın mı?')) {
-                inputRawHtml.value = '';
-                colorStart.value = '#4f46e5';
-                colorEnd.value = '#6366f1';
-                textColorInput.value = '#ffffff';
-                borderColorInput.value = '#818cf8';
-                radiusInput.value = 9999;
-                widthInput.value = 1;
-                paddingXInput.value = 16;
-                paddingYInput.value = 6;
-                fontSizeInput.value = 12;
-                letterSpacingInput.value = 1;
-                iconSelect.value = '';
-                hiddenIcon.value = '';
-                watermarkInput.value = '';
-                effectSelect.value = 'none';
+            function performReset() {
+                if (inputRawHtml) inputRawHtml.value = '';
+                if (colorStart) colorStart.value = '#4f46e5';
+                if (colorEnd) colorEnd.value = '#6366f1';
+                if (textColorInput) textColorInput.value = '#ffffff';
+                if (borderColorInput) borderColorInput.value = '#818cf8';
+                if (radiusInput) radiusInput.value = 9999;
+                if (widthInput) widthInput.value = 1;
+                if (paddingXInput) paddingXInput.value = 16;
+                if (paddingYInput) paddingYInput.value = 6;
+                if (fontSizeInput) fontSizeInput.value = 12;
+                if (letterSpacingInput) letterSpacingInput.value = 1;
+                if (iconSelect) iconSelect.value = '';
+                if (hiddenIcon) hiddenIcon.value = '';
+                if (watermarkInput) watermarkInput.value = '';
+                if (effectSelect) effectSelect.value = 'none';
                 currentBgMode = 'solid';
                 currentBorderStyle = 'solid';
-                hiddenPosX.value = 0;
-                hiddenPosY.value = 0;
+                if (hiddenPosX) hiddenPosX.value = 0;
+                if (hiddenPosY) hiddenPosY.value = 0;
                 setMode('designer');
+            }
+
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    title: 'Tasarımı Sıfırla?',
+                    text: 'Tüm özel renkler, HTML kodları ve rozet konumlandırma ayarları varsayılana sıfırlanacaktır.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#e11d48',
+                    cancelButtonColor: '#334155',
+                    confirmButtonText: 'Evet, Sıfırla!',
+                    cancelButtonText: 'Vazgeç',
+                    background: '#0f172a',
+                    color: '#ffffff',
+                    customClass: {
+                        popup: 'border border-dark-border rounded-2xl shadow-2xl'
+                    }
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        performReset();
+                        Swal.fire({
+                            title: 'Sıfırlandı!',
+                            text: 'Rozet tasarımı varsayılan ayarlara döndürüldü.',
+                            icon: 'success',
+                            timer: 1500,
+                            showConfirmButton: false,
+                            background: '#0f172a',
+                            color: '#ffffff'
+                        });
+                    }
+                });
+            } else if (confirm('Tüm özelleştirmeler ve HTML kodları varsayılana sıfırlansın mı?')) {
+                performReset();
             }
         });
     }
