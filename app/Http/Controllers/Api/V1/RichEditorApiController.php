@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Application\Contracts\RichEditorManagerInterface;
+use App\Infrastructure\Services\DefaultRichEditorManager;
 use App\Http\Psr7Response;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -14,7 +15,7 @@ final class RichEditorApiController extends ApiController
 
     public function __construct(?RichEditorManagerInterface $manager = null)
     {
-        $this->manager = $manager ?? app(RichEditorManagerInterface::class);
+        $this->manager = $manager ?? (function_exists('app') && app()->has(RichEditorManagerInterface::class) ? app(RichEditorManagerInterface::class) : new DefaultRichEditorManager());
     }
 
     public function upload(ServerRequestInterface $request): Psr7Response

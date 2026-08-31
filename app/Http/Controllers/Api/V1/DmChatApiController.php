@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Application\Contracts\DirectMessageManagerInterface;
+use App\Infrastructure\Services\DefaultDirectMessageManager;
 use App\Http\Psr7Response;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -14,7 +15,7 @@ final class DmChatApiController extends ApiController
 
     public function __construct(?DirectMessageManagerInterface $manager = null)
     {
-        $this->manager = $manager ?? app(DirectMessageManagerInterface::class);
+        $this->manager = $manager ?? (function_exists('app') && app()->has(DirectMessageManagerInterface::class) ? app(DirectMessageManagerInterface::class) : new DefaultDirectMessageManager());
     }
 
     public function conversations(ServerRequestInterface $request): Psr7Response

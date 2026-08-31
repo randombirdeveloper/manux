@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Application\Contracts\WebPushManagerInterface;
+use App\Infrastructure\Services\DefaultWebPushManager;
 use App\Http\Psr7Response;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -14,7 +15,7 @@ final class WebPushApiController extends ApiController
 
     public function __construct(?WebPushManagerInterface $manager = null)
     {
-        $this->manager = $manager ?? app(WebPushManagerInterface::class);
+        $this->manager = $manager ?? (function_exists('app') && app()->has(WebPushManagerInterface::class) ? app(WebPushManagerInterface::class) : new DefaultWebPushManager());
     }
 
     public function key(ServerRequestInterface $request): Psr7Response

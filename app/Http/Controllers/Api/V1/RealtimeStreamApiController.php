@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Application\Contracts\RealtimeStreamProviderInterface;
+use App\Infrastructure\Services\DefaultRealtimeStreamProvider;
 use App\Http\Psr7Response;
 use Psr\Http\Message\ServerRequestInterface;
 
@@ -14,7 +15,7 @@ final class RealtimeStreamApiController extends ApiController
 
     public function __construct(?RealtimeStreamProviderInterface $streamProvider = null)
     {
-        $this->streamProvider = $streamProvider ?? app(RealtimeStreamProviderInterface::class);
+        $this->streamProvider = $streamProvider ?? (function_exists('app') && app()->has(RealtimeStreamProviderInterface::class) ? app(RealtimeStreamProviderInterface::class) : new DefaultRealtimeStreamProvider());
     }
 
     public function typing(ServerRequestInterface $request): Psr7Response
