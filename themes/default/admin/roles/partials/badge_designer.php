@@ -432,7 +432,7 @@ $icons = ThreadPrefixIcon::options();
                          style="<?= htmlspecialchars($badgeDesign->toCssInlineStyle(), ENT_QUOTES, 'UTF-8') ?>">
                         <!-- Draggable Icon -->
                         <span id="preview-icon-el" class="inline-flex items-center justify-center transition-transform" style="transform: translate(<?= (int)$badgeDesign->iconPosX ?>px, <?= (int)$badgeDesign->iconPosY ?>px);">
-                            <i class="<?= htmlspecialchars($badgeDesign->icon ?: 'fa-solid fa-shield-halved', ENT_QUOTES, 'UTF-8') ?>"></i>
+                            <i class="<?= htmlspecialchars($badgeDesign->getIconClass() ?: 'fa-solid fa-shield-halved', ENT_QUOTES, 'UTF-8') ?>"></i>
                         </span>
 
                         <!-- Badge Text -->
@@ -669,7 +669,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (iconSelect.value) {
             previewIconEl.style.display = 'inline-flex';
-            previewIconEl.innerHTML = '<i class="' + iconSelect.value + '"></i>';
+            let iconClass = iconSelect.value;
+            if (!iconClass.includes(' ')) {
+                iconClass = 'fa-solid ' + iconClass;
+            }
+            previewIconEl.innerHTML = '<i class="' + iconClass + '"></i>';
         } else {
             previewIconEl.style.display = 'none';
         }

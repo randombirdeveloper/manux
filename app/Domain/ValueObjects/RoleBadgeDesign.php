@@ -96,6 +96,14 @@ final class RoleBadgeDesign implements JsonSerializable
         return implode('; ', $styles) . ';';
     }
 
+    public function getIconClass(): string
+    {
+        if ($this->icon === '') {
+            return '';
+        }
+        return str_contains($this->icon, ' ') ? $this->icon : 'fa-solid ' . $this->icon;
+    }
+
     public function toArray(): array
     {
         return [
@@ -115,6 +123,7 @@ final class RoleBadgeDesign implements JsonSerializable
             'font_size' => $this->fontSize,
             'letter_spacing' => $this->letterSpacing,
             'icon' => $this->icon,
+            'icon_class' => $this->getIconClass(),
             'icon_pos_x' => $this->iconPosX,
             'icon_pos_y' => $this->iconPosY,
             'watermark_text' => $this->watermarkText,
