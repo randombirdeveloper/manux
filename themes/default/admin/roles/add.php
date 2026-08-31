@@ -29,4 +29,6 @@ use App\Form\FormBuilder;
     <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md">
         <?= $formHtml ?>
     </div>
+
+    <?php require __DIR__ . '/partials/badge_designer.php'; ?>
 </div>

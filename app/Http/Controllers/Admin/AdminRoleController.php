@@ -165,9 +165,7 @@ class AdminRoleController
 
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
         $name = trim((string)($body['name'] ?? ''));
-        $description = trim((string)($body['description'] ?? ''));
-        $badgeText = trim((string)($body['badge_text'] ?? ($name !== '' ? mb_strtoupper($name, 'UTF-8') : '')));
-        $badgeCss = trim((string)($body['badge_css'] ?? 'bg-brand-600/15 text-brand-400 border-brand-600/30'));
+        $badgeDesign = $this->parseBadgeDesignFromRequest($body, $name);
 
         if ($name === '') {
             $_SESSION['flash_error'] = $this->translator->trans('admin.modules.roles.validation_name_required');
@@ -180,7 +178,7 @@ class AdminRoleController
         $role->slug = $slugStr;
         $role->description = $description;
         $role->is_system = false;
-        $role->badge = (string)json_encode(['text' => $badgeText, 'css' => $badgeCss], JSON_THROW_ON_ERROR);
+        $role->badge = $badgeDesign->toJson();
         $role->created_at = date('Y-m-d H:i:s');
         $role->updated_at = date('Y-m-d H:i:s');
 
@@ -202,8 +200,7 @@ class AdminRoleController
         $roleId = (int)($body['role_id'] ?? 0);
         $name = trim((string)($body['name'] ?? ''));
         $description = trim((string)($body['description'] ?? ''));
-        $badgeText = trim((string)($body['badge_text'] ?? ($name !== '' ? mb_strtoupper($name, 'UTF-8') : '')));
-        $badgeCss = trim((string)($body['badge_css'] ?? 'bg-brand-600/15 text-brand-400 border-brand-600/30'));
+        $badgeDesign = $this->parseBadgeDesignFromRequest($body, $name);
 
         if ($roleId <= 0 || $name === '') {
             $_SESSION['flash_error'] = $this->translator->trans('admin.modules.roles.validation_name_required');
@@ -218,7 +215,7 @@ class AdminRoleController
 
         $role->name = $name;
         $role->description = $description;
-        $role->badge = (string)json_encode(['text' => $badgeText, 'css' => $badgeCss], JSON_THROW_ON_ERROR);
+        $role->badge = $badgeDesign->toJson();
         $role->updated_at = date('Y-m-d H:i:s');
         try {
             $this->em->save($role);
@@ -459,6 +456,28 @@ class AdminRoleController
                 ],
             ],
         ];
+    }
+
+    private function parseBadgeDesignFromRequest(array $body, string $roleName): \App\Domain\ValueObjects\RoleBadgeDesign
+    {
+        $badgeText = trim((string)($body['badge_text'] ?? ($roleName !== '' ? mb_strtoupper($roleName, 'UTF-8') : '')));
+        $badgeCss = trim((string)($body['badge_css'] ?? 'bg-brand-600/15 text-brand-400 border-brand-600/30'));
+
+        return new \App\Domain\ValueObjects\RoleBadgeDesign(
+            text: $badgeText,
+            bgColor: (string)($body['badge_bg_color'] ?? '#6366f1'),
+            textColor: (string)($body['badge_text_color'] ?? '#ffffff'),
+            borderColor: (string)($body['badge_border_color'] ?? '#818cf8'),
+            borderWidth: (int)($body['badge_border_width'] ?? 1),
+            borderRadius: (int)($body['badge_border_radius'] ?? 9999),
+            icon: (string)($body['badge_icon'] ?? ''),
+            iconPosX: (int)($body['badge_icon_pos_x'] ?? 0),
+            iconPosY: (int)($body['badge_icon_pos_y'] ?? 0),
+            watermarkText: (string)($body['badge_watermark'] ?? ''),
+            watermarkOpacity: (float)($body['badge_watermark_opacity'] ?? 0.2),
+            effect: (string)($body['badge_effect'] ?? 'none'),
+            css: $badgeCss
+        );
     }
 
     private function redirect(string $url): Psr7Response

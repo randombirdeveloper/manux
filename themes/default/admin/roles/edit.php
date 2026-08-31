@@ -91,6 +91,11 @@ $groupIcons = [
             <?= $roleDetailsForm->renderFieldsOnly() ?>
         </div>
 
+        <?php
+        $badgeDesign = isset($role) && method_exists($role, 'getBadgeDesign') ? $role->getBadgeDesign() : new \App\Domain\ValueObjects\RoleBadgeDesign();
+        require __DIR__ . '/partials/badge_designer.php';
+        ?>
+
         <?php if (!empty($permissionGroups)): ?>
             <div class="bg-dark-surface border border-dark-border rounded-xl p-5 shadow-md space-y-4">
                 <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-dark-border/60 pb-4">

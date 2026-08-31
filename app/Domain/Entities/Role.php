@@ -31,22 +31,26 @@ class Role
 
     public function getBadgeData(): array
     {
+        $design = $this->getBadgeDesign();
         $translator = function_exists('app') ? app(\App\I18n\Translator::class) : null;
+        $text = $design->text !== '' ? $design->text : (string)$this->name;
+
+        return array_merge($design->toArray(), [
+            'text' => $translator ? $translator->trans($text) : $text,
+            'css' => $design->css,
+            'style' => $design->toCssInlineStyle(),
+        ]);
+    }
+
+    public function getBadgeDesign(): \App\Domain\ValueObjects\RoleBadgeDesign
+    {
         if (!empty($this->badge)) {
-            $data = json_decode($this->badge, true);
-            if (is_array($data) && isset($data['text'])) {
-                $text = (string)$data['text'];
-                return [
-                    'text' => $translator ? $translator->trans($text) : $text,
-                    'css' => $data['css'] ?? 'bg-brand-600 text-white border-brand-600',
-                ];
-            }
+            return \App\Domain\ValueObjects\RoleBadgeDesign::fromJson($this->badge);
         }
 
-        $name = (string)$this->name;
-        return [
-            'text' => $translator ? $translator->trans($name) : $name,
-            'css' => 'bg-brand-600 text-white border-brand-600',
-        ];
+        return new \App\Domain\ValueObjects\RoleBadgeDesign(
+            text: mb_strtoupper((string)$this->name, 'UTF-8'),
+            css: 'bg-brand-600 text-white border-brand-600'
+        );
     }
 }
