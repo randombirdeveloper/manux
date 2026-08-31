@@ -38,6 +38,7 @@ class AdminBadgeController
         $inactiveBadges = $totalBadges - $activeBadges;
 
         $tableBuilder = TableBuilder::create()
+            ->enableBulkActions(route('admin.badges.bulk'))
             ->addStatCard('Toplam Rozet', $totalBadges, 'fa-award', 'brand')
             ->addStatCard('Aktif Rozet', $activeBadges, 'fa-check-circle', 'emerald')
             ->addStatCard('Pasif Rozet', $inactiveBadges, 'fa-ban', 'purple')
@@ -167,6 +168,32 @@ class AdminBadgeController
             $this->em->remove($badge);
             $this->em->flush();
         }
+
+        return new Psr7Response(302, ['Location' => route('admin.badges')]);
+    }
+
+    public function bulkAction(Psr7Request $request): Psr7Response
+    {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $action = (string)($body['bulk_action'] ?? '');
+        $ids = (array)($body['selected_ids'] ?? []);
+
+        foreach ($ids as $rawId) {
+            $badge = $this->em->find(Badge::class, (int)$rawId);
+            if (!$badge instanceof Badge) {
+                continue;
+            }
+            if ($action === 'activate') {
+                $badge->is_active = true;
+                $this->em->persist($badge);
+            } elseif ($action === 'deactivate') {
+                $badge->is_active = false;
+                $this->em->persist($badge);
+            } elseif ($action === 'trash' || $action === 'delete') {
+                $this->em->remove($badge);
+            }
+        }
+        $this->em->flush();
 
         return new Psr7Response(302, ['Location' => route('admin.badges')]);
     }

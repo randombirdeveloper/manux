@@ -16,10 +16,10 @@ class EntityManagerThreadPrefixRepository implements ThreadPrefixRepositoryInter
     private Connection $connection;
 
     public function __construct(
-        EntityStoreInterface $em,
+        ?EntityStoreInterface $em = null,
         ?Connection $connection = null
     ) {
-        $this->em = $em;
+        $this->em = $em ?? app(EntityStoreInterface::class);
         $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
     }
 

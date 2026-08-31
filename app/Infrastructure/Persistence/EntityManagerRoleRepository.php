@@ -10,9 +10,13 @@ use App\Domain\Repositories\RoleRepositoryInterface;
 
 class EntityManagerRoleRepository implements RoleRepositoryInterface
 {
+    private EntityStoreInterface $em;
+
     public function __construct(
-        private EntityStoreInterface $em
-    ) {}
+        ?EntityStoreInterface $em = null
+    ) {
+        $this->em = $em ?? app(EntityStoreInterface::class);
+    }
 
     public function find(int $id): ?Role
     {

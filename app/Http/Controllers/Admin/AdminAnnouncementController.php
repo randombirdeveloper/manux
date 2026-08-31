@@ -38,6 +38,7 @@ class AdminAnnouncementController extends ApiController
         }
 
         $tableBuilder = TableBuilder::create()
+            ->enableBulkActions(route('admin.announcements.bulk'))
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('title', $this->translator->trans('admin.modules.announcements.banner_title'), function ($val) {
                 return "<span class='font-bold text-white text-sm'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
@@ -111,6 +112,26 @@ class AdminAnnouncementController extends ApiController
             @session_start();
         }
         $_SESSION['flash_success'] = $this->translator->trans('admin.common.success');
+
+        return new Psr7Response(302, ['Location' => route('admin.announcements')]);
+    }
+
+    public function bulkAction(Psr7Request $request): Psr7Response
+    {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $action = (string)($body['bulk_action'] ?? '');
+        $ids = (array)($body['selected_ids'] ?? []);
+
+        foreach ($ids as $rawId) {
+            $id = (int)$rawId;
+            if ($action === 'activate') {
+                $this->announcementRepo->updateStatus($id, true);
+            } elseif ($action === 'deactivate') {
+                $this->announcementRepo->updateStatus($id, false);
+            } elseif ($action === 'trash' || $action === 'delete') {
+                $this->announcementRepo->delete($id);
+            }
+        }
 
         return new Psr7Response(302, ['Location' => route('admin.announcements')]);
     }

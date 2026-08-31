@@ -38,9 +38,9 @@ class AdminPrefixController
         ?TemplateEngine $view = null,
         ?Translator $translator = null
     ) {
-        $this->prefixes = $prefixes ?? app(ThreadPrefixRepositoryInterface::class);
-        $this->categories = $categories ?? app(CategoryRepositoryInterface::class);
-        $this->roles = $roles ?? app(RoleRepositoryInterface::class);
+        $this->prefixes = $prefixes ?? (app()->has(ThreadPrefixRepositoryInterface::class) ? app(ThreadPrefixRepositoryInterface::class) : new \App\Infrastructure\Persistence\EntityManagerThreadPrefixRepository());
+        $this->categories = $categories ?? (app()->has(CategoryRepositoryInterface::class) ? app(CategoryRepositoryInterface::class) : new \App\Infrastructure\Persistence\EntityManagerCategoryRepository());
+        $this->roles = $roles ?? (app()->has(RoleRepositoryInterface::class) ? app(RoleRepositoryInterface::class) : new \App\Infrastructure\Persistence\EntityManagerRoleRepository());
         $this->view = $view ?? app(TemplateEngine::class);
         $this->translator = $translator ?? app(Translator::class);
     }
@@ -59,6 +59,7 @@ class AdminPrefixController
         $autoLockPrefixes = count(array_filter($prefixes, fn($p) => $p instanceof ThreadPrefix && !empty($p->auto_lock)));
 
         $tableBuilder = TableBuilder::create()
+            ->enableBulkActions(route('admin.prefixes.bulk'))
             ->addStatCard('Konu Ön-Ekleri', $totalPrefixes, 'fa-tags', 'brand')
             ->addStatCard('Aktif Ön-Ekler', $activePrefixes, 'fa-circle-check', 'emerald')
             ->addStatCard('Otomatik Sabitleyen', $autoPinPrefixes, 'fa-thumbtack', 'purple')
@@ -273,6 +274,33 @@ class AdminPrefixController
         $cmd = new DeleteThreadPrefixCommand($id);
         $handler = new DeleteThreadPrefixHandler($this->prefixes);
         $handler->handle($cmd);
+
+        return new Psr7Response(302, ['Location' => route('admin.prefixes')]);
+    }
+
+    public function bulkAction(Psr7Request $request): Psr7Response
+    {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $action = (string)($body['bulk_action'] ?? '');
+        $ids = (array)($body['selected_ids'] ?? []);
+
+        foreach ($ids as $rawId) {
+            $prefix = $this->prefixes->find((int)$rawId);
+            if (!$prefix instanceof ThreadPrefix) {
+                continue;
+            }
+            if ($action === 'activate') {
+                $prefix->is_active = true;
+                $this->prefixes->save($prefix);
+            } elseif ($action === 'deactivate') {
+                $prefix->is_active = false;
+                $this->prefixes->save($prefix);
+            } elseif ($action === 'trash' || $action === 'delete') {
+                $cmd = new DeleteThreadPrefixCommand((int)$rawId);
+                $handler = new DeleteThreadPrefixHandler($this->prefixes);
+                $handler->handle($cmd);
+            }
+        }
 
         return new Psr7Response(302, ['Location' => route('admin.prefixes')]);
     }

@@ -75,6 +75,7 @@ class PageBuilderPlugin implements PluginInterface
         $router->get('/admin/custom-pages/edit/{id}', [AdminCustomPageController::class, 'edit']);
         $router->post('/admin/custom-pages/update/{id}', [AdminCustomPageController::class, 'update']);
         $router->post('/admin/custom-pages/delete/{id}', [AdminCustomPageController::class, 'destroy']);
+        $router->post('/admin/custom-pages/bulk', [AdminCustomPageController::class, 'bulkAction']);
 
         $router->get('/pages/{slug}', [CustomPageWebController::class, 'show']);
     }

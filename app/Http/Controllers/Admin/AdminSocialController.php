@@ -140,6 +140,7 @@ class AdminSocialController
         $supportedPlatforms = count(\App\Domain\Enums\SocialPlatform::cases());
 
         $tableBuilder = TableBuilder::create()
+            ->enableBulkActions(route('admin.social.bulk'))
             ->addStatCard('Sosyal Bağlantılar', $totalSocial, 'fa-share-nodes', 'brand')
             ->addStatCard('Aktif Linkler', $activeSocial, 'fa-link', 'emerald')
             ->addStatCard('Desteklenen Platform', $supportedPlatforms, 'fa-globe', 'purple')
@@ -464,5 +465,39 @@ class AdminSocialController
             'success' => true,
             'message' => $this->translator->trans('admin.modules.social.order_updated'),
         ]));
+    }
+
+    public function bulkAction(Psr7Request $request): Psr7Response
+    {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $action = (string)($body['bulk_action'] ?? '');
+        $ids = (array)($body['selected_ids'] ?? []);
+
+        $links = $this->getLinks();
+        $idSet = array_flip(array_map('strval', $ids));
+
+        $filtered = [];
+        foreach ($links as $link) {
+            $linkId = (string)($link['id'] ?? '');
+            if (isset($idSet[$linkId])) {
+                if ($action === 'activate') {
+                    $link['is_active'] = true;
+                    $filtered[] = $link;
+                } elseif ($action === 'deactivate') {
+                    $link['is_active'] = false;
+                    $filtered[] = $link;
+                } elseif ($action === 'trash' || $action === 'delete') {
+                    continue;
+                } else {
+                    $filtered[] = $link;
+                }
+            } else {
+                $filtered[] = $link;
+            }
+        }
+
+        $this->saveLinks($filtered);
+
+        return new Psr7Response(302, ['Location' => route('admin.social')]);
     }
 }

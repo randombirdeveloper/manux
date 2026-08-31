@@ -43,6 +43,7 @@ class AdminCustomPageController
         $draftPages = $totalPages - $publishedPages;
 
         $tableBuilder = TableBuilder::create()
+            ->enableBulkActions(route('admin.custom_pages.bulk'))
             ->addStatCard('Toplam Özel Sayfa', $totalPages, 'fa-file-lines', 'brand')
             ->addStatCard('Yayındaki Sayfalar', $publishedPages, 'fa-circle-check', 'emerald')
             ->addStatCard('Taslak / Gizli', $draftPages, 'fa-file-pen', 'amber')
@@ -197,6 +198,32 @@ class AdminCustomPageController
             $this->em->delete($page);
             $this->em->flush();
         }
+
+        return new Psr7Response(302, ['Location' => route('admin.custom_pages')]);
+    }
+
+    public function bulkAction(Psr7Request $request): Psr7Response
+    {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $action = (string)($body['bulk_action'] ?? '');
+        $ids = (array)($body['selected_ids'] ?? []);
+
+        foreach ($ids as $rawId) {
+            $page = $this->em->find(CustomPage::class, (int)$rawId);
+            if (!$page instanceof CustomPage) {
+                continue;
+            }
+            if ($action === 'activate') {
+                $page->is_published = true;
+                $this->em->persist($page);
+            } elseif ($action === 'deactivate') {
+                $page->is_published = false;
+                $this->em->persist($page);
+            } elseif ($action === 'trash' || $action === 'delete') {
+                $this->em->delete($page);
+            }
+        }
+        $this->em->flush();
 
         return new Psr7Response(302, ['Location' => route('admin.custom_pages')]);
     }

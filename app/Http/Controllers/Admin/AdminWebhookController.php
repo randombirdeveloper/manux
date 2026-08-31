@@ -40,6 +40,7 @@ class AdminWebhookController
         $inactiveWebhooks = $totalWebhooks - $activeWebhooks;
 
         $tableBuilder = TableBuilder::create()
+            ->enableBulkActions(route('admin.webhooks.bulk'))
             ->addStatCard('Tanımlı Webhook', $totalWebhooks, 'fa-network-wired', 'brand')
             ->addStatCard('Aktif Dinleyiciler', $activeWebhooks, 'fa-satellite-dish', 'emerald')
             ->addStatCard('Devre Dışı', $inactiveWebhooks, 'fa-pause-circle', 'amber')
@@ -185,6 +186,32 @@ class AdminWebhookController
                 'webhook_id' => $webhook->id,
             ], $webhook->secret);
         }
+
+        return new Psr7Response(302, ['Location' => route('admin.webhooks')], '');
+    }
+
+    public function bulkAction(Psr7Request $request): Psr7Response
+    {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $action = (string)($body['bulk_action'] ?? '');
+        $ids = (array)($body['selected_ids'] ?? []);
+
+        foreach ($ids as $rawId) {
+            $webhook = $this->em->find(Webhook::class, (int)$rawId);
+            if (!$webhook instanceof Webhook) {
+                continue;
+            }
+            if ($action === 'activate') {
+                $webhook->status = 'active';
+                $this->em->persist($webhook);
+            } elseif ($action === 'deactivate') {
+                $webhook->status = 'inactive';
+                $this->em->persist($webhook);
+            } elseif ($action === 'trash' || $action === 'delete') {
+                $this->em->delete($webhook);
+            }
+        }
+        $this->em->flush();
 
         return new Psr7Response(302, ['Location' => route('admin.webhooks')], '');
     }

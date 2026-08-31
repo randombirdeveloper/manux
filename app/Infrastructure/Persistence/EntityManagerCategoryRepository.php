@@ -10,9 +10,13 @@ use App\Domain\Repositories\CategoryRepositoryInterface;
 
 class EntityManagerCategoryRepository implements CategoryRepositoryInterface
 {
+    private EntityStoreInterface $em;
+
     public function __construct(
-        private EntityStoreInterface $em
-    ) {}
+        ?EntityStoreInterface $em = null
+    ) {
+        $this->em = $em ?? app(EntityStoreInterface::class);
+    }
 
     public function find(int $id): ?Category
     {

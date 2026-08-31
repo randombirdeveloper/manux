@@ -78,6 +78,22 @@ class DefaultAnnouncementRepository implements AnnouncementRepositoryInterface
         }
     }
 
+    public function updateStatus(int $id, bool $isActive): void
+    {
+        try {
+            $pdo = $this->connection->getPdo();
+            $stmt = $pdo->prepare("UPDATE announcements SET is_active = :active WHERE id = :id");
+            if ($stmt !== false) {
+                $stmt->execute([
+                    'active' => $isActive ? 1 : 0,
+                    'id' => $id,
+                ]);
+            }
+        } catch (Throwable $e) {
+            $id = 0;
+        }
+    }
+
     private function ensureTable(): void
     {
         try {

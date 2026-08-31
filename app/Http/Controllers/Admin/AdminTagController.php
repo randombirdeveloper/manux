@@ -38,6 +38,7 @@ class AdminTagController
         $inactiveTags = $totalTags - $activeTags;
 
         $tableBuilder = TableBuilder::create()
+            ->enableBulkActions(route('admin.tags.bulk'))
             ->addStatCard('Toplam Etiket', $totalTags, 'fa-tags', 'brand')
             ->addStatCard('Aktif Etiket', $activeTags, 'fa-check-circle', 'emerald')
             ->addStatCard('Pasif Etiket', $inactiveTags, 'fa-ban', 'purple')
@@ -165,6 +166,32 @@ class AdminTagController
         if ($tag instanceof Tag) {
             $this->em->delete($tag);
         }
+
+        return new Psr7Response(302, ['Location' => route('admin.tags')]);
+    }
+
+    public function bulkAction(Psr7Request $request): Psr7Response
+    {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $action = (string)($body['bulk_action'] ?? '');
+        $ids = (array)($body['selected_ids'] ?? []);
+
+        foreach ($ids as $rawId) {
+            $tag = $this->em->find(Tag::class, (int)$rawId);
+            if (!$tag instanceof Tag) {
+                continue;
+            }
+            if ($action === 'activate') {
+                $tag->is_active = true;
+                $this->em->persist($tag);
+            } elseif ($action === 'deactivate') {
+                $tag->is_active = false;
+                $this->em->persist($tag);
+            } elseif ($action === 'trash' || $action === 'delete') {
+                $this->em->delete($tag);
+            }
+        }
+        $this->em->flush();
 
         return new Psr7Response(302, ['Location' => route('admin.tags')]);
     }

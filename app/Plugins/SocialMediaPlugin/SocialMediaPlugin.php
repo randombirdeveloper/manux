@@ -96,6 +96,7 @@ class SocialMediaPlugin implements PluginInterface
         $router->get('/admin/social/edit/{id}', [AdminSocialController::class, 'edit']);
         $router->post('/admin/social/update/{id}', [AdminSocialController::class, 'update']);
         $router->post('/admin/social/delete/{id}', [AdminSocialController::class, 'destroy']);
+        $router->post('/admin/social/bulk', [AdminSocialController::class, 'bulkAction']);
         $router->post('/admin/social/reorder', [AdminSocialController::class, 'reorder']);
     }
 
