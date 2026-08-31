@@ -41,9 +41,17 @@ class AdminRoleController
 
         $roles = $this->getRolesList();
 
-        $defaultMemberRoleId = (int)$this->settingsSchemaManager->getSetting('default_member_role_id', 5);
-        $defaultGuestRoleId = (int)$this->settingsSchemaManager->getSetting('default_guest_role_id', 7);
-        $defaultBannedRoleId = (int)$this->settingsSchemaManager->getSetting('default_banned_role_id', 6);
+        $rolesBySlug = [];
+        foreach ($roles as $r) {
+            $slugKey = (string)($r['slug'] ?? ($r['code'] ?? ''));
+            if ($slugKey !== '') {
+                $rolesBySlug[$slugKey] = (int)$r['id'];
+            }
+        }
+
+        $defaultMemberRoleId = (int)$this->settingsSchemaManager->getSetting('default_member_role_id', $rolesBySlug['member'] ?? 5);
+        $defaultGuestRoleId = (int)$this->settingsSchemaManager->getSetting('default_guest_role_id', $rolesBySlug['guest'] ?? 7);
+        $defaultBannedRoleId = (int)$this->settingsSchemaManager->getSetting('default_banned_role_id', $rolesBySlug['banned'] ?? 6);
 
         $systemBadgeLabel = htmlspecialchars($this->translator->trans('admin.modules.roles.system_role_badge'));
         $defaultMemberBadgeLabel = htmlspecialchars($this->translator->trans('admin.modules.roles.default_role_badge'));
@@ -60,9 +68,11 @@ class AdminRoleController
 
                 $roleBadge = "<span class='px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase border {$badgeCss}'>{$badgeText}</span>";
                 $sysTag = !empty($row['is_system']) ? "<span class='px-2 py-0.5 rounded text-[10px] bg-dark-bg text-dark-muted border border-dark-border font-mono'>{$systemBadgeLabel}</span>" : "";
-                $defMemberTag = ((int)$row['id'] === $defaultMemberRoleId) ? "<span class='px-2 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold'>{$defaultMemberBadgeLabel}</span>" : "";
-                $defGuestTag = ((int)$row['id'] === $defaultGuestRoleId) ? "<span class='px-2 py-0.5 rounded text-[10px] bg-blue-500/15 text-blue-400 border border-blue-500/30 font-bold'>{$defaultGuestBadgeLabel}</span>" : "";
-                $defBannedTag = ((int)$row['id'] === $defaultBannedRoleId) ? "<span class='px-2 py-0.5 rounded text-[10px] bg-rose-500/15 text-rose-400 border border-rose-500/30 font-bold'>{$defaultBannedBadgeLabel}</span>" : "";
+                
+                $rowId = (int)$row['id'];
+                $defMemberTag = ($rowId === $defaultMemberRoleId) ? "<span class='px-2 py-0.5 rounded text-[10px] bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-bold'>{$defaultMemberBadgeLabel}</span>" : "";
+                $defGuestTag = ($rowId === $defaultGuestRoleId) ? "<span class='px-2 py-0.5 rounded text-[10px] bg-blue-500/15 text-blue-400 border border-blue-500/30 font-bold'>{$defaultGuestBadgeLabel}</span>" : "";
+                $defBannedTag = ($rowId === $defaultBannedRoleId) ? "<span class='px-2 py-0.5 rounded text-[10px] bg-rose-500/15 text-rose-400 border border-rose-500/30 font-bold'>{$defaultBannedBadgeLabel}</span>" : "";
 
                 return "<div class='flex flex-col gap-1.5'>
                     <span class='text-white font-bold text-sm'>{$roleNameText}</span>

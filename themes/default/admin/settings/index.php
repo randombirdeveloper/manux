@@ -27,7 +27,7 @@ $tabs = [
     'roles_content' => [
         'title' => __('admin.modules.settings.tab_roles'),
         'icon' => 'fa-solid fa-sliders',
-        'keys' => ['threads_per_page', 'default_member_role_id', 'default_guest_role_id'],
+        'keys' => ['threads_per_page', 'default_member_role_id', 'default_guest_role_id', 'default_banned_role_id'],
     ],
     'custom_404' => [
         'title' => __('admin.modules.settings.tab_custom_404'),
