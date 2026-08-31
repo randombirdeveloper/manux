@@ -56,15 +56,15 @@ class AdminRoleController
         $rawGuestId = (int)$this->settingsSchemaManager->getSetting('default_guest_role_id', 0);
         $rawBannedId = (int)$this->settingsSchemaManager->getSetting('default_banned_role_id', 0);
 
-        $defaultMemberRoleId = ($rawMemberId > 0 && ($rolesById[$rawMemberId] ?? 'member') === 'member')
+        $defaultMemberRoleId = (isset($rolesById[$rawMemberId]) && $rolesById[$rawMemberId] === 'member')
             ? $rawMemberId
             : ($rolesBySlug['member'] ?? $rawMemberId);
 
-        $defaultGuestRoleId = ($rawGuestId > 0 && ($rolesById[$rawGuestId] ?? 'guest') === 'guest')
+        $defaultGuestRoleId = (isset($rolesById[$rawGuestId]) && $rolesById[$rawGuestId] === 'guest')
             ? $rawGuestId
             : ($rolesBySlug['guest'] ?? $rawGuestId);
 
-        $defaultBannedRoleId = ($rawBannedId > 0 && ($rolesById[$rawBannedId] ?? 'banned') === 'banned')
+        $defaultBannedRoleId = (isset($rolesById[$rawBannedId]) && $rolesById[$rawBannedId] === 'banned')
             ? $rawBannedId
             : ($rolesBySlug['banned'] ?? $rawBannedId);
 
