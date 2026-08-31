@@ -13,6 +13,7 @@ use App\Cqrs\Commands\ThreadPrefix\UpdateThreadPrefixHandler;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\Role;
 use App\Domain\Entities\ThreadPrefix;
+use App\Domain\Enums\ThreadPrefixIcon;
 use App\Domain\Repositories\CategoryRepositoryInterface;
 use App\Domain\Repositories\RoleRepositoryInterface;
 use App\Domain\Repositories\ThreadPrefixRepositoryInterface;
@@ -149,7 +150,7 @@ class AdminPrefixController
         $form = FormBuilder::create(route('admin.prefixes.store'), 'POST')
             ->setSubmitLabel($this->translator->trans('admin.common.create'))
             ->text('name', ['label' => $this->translator->trans('admin.modules.prefixes.name'), 'required' => true, 'placeholder' => $this->translator->trans('admin.modules.prefixes.name_placeholder')])
-            ->text('icon', ['label' => $this->translator->trans('admin.modules.prefixes.icon')])
+            ->select('icon', ThreadPrefixIcon::options(), ['label' => $this->translator->trans('admin.modules.prefixes.icon'), 'value' => ''])
             ->color('bg_color', ['label' => $this->translator->trans('admin.modules.prefixes.bg_color'), 'value' => '#6366F1'])
             ->color('text_color', ['label' => $this->translator->trans('admin.modules.prefixes.text_color'), 'value' => '#FFFFFF'])
             ->select('categories', $catOptions, ['label' => $this->translator->trans('admin.modules.prefixes.allowed_categories'), 'multiple' => true, 'help' => $this->translator->trans('admin.modules.prefixes.categories_help')])
@@ -223,7 +224,7 @@ class AdminPrefixController
         $form = FormBuilder::create(route('admin.prefixes.update', ['id' => $prefix->id]), 'POST')
             ->setSubmitLabel($this->translator->trans('admin.common.save'))
             ->text('name', ['label' => $this->translator->trans('admin.modules.prefixes.name'), 'value' => $prefix->name, 'required' => true])
-            ->text('icon', ['label' => $this->translator->trans('admin.modules.prefixes.icon'), 'value' => $prefix->icon ?? ''])
+            ->select('icon', ThreadPrefixIcon::options(), ['label' => $this->translator->trans('admin.modules.prefixes.icon'), 'value' => $prefix->icon ?? ''])
             ->color('bg_color', ['label' => $this->translator->trans('admin.modules.prefixes.bg_color'), 'value' => $prefix->bg_color])
             ->color('text_color', ['label' => $this->translator->trans('admin.modules.prefixes.text_color'), 'value' => $prefix->text_color])
             ->select('categories', $catOptions, ['label' => $this->translator->trans('admin.modules.prefixes.allowed_categories'), 'multiple' => true, 'value' => $selectedCats])
