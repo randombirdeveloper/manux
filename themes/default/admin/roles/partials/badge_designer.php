@@ -354,22 +354,69 @@ $icons = ThreadPrefixIcon::options();
             <!-- TAB 4: ICON, WATERMARK & EFFECTS -->
             <div id="tab-effects" class="designer-tab-content hidden space-y-5">
                 
-                <!-- Icon Custom Select Helper Item -->
+                <!-- Custom Icon Select Component with Visual Icon Previews -->
                 <div class="p-4 bg-dark-bg border border-dark-border rounded-2xl space-y-2">
                     <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted flex items-center gap-2">
                         <i class="fa-solid fa-icons text-brand-500"></i>
                         <span>Rozet İkonu</span>
                     </label>
-                    <div class="relative">
-                        <select id="select-icon" class="w-full px-4 py-2.5 rounded-xl bg-dark-surface border border-dark-border text-white text-xs font-semibold appearance-none cursor-pointer focus:outline-none focus:border-brand-500">
+                    <div class="relative" id="custom-icon-select-wrapper">
+                        <!-- Hidden underlying select for fallback & JS sync -->
+                        <select id="select-icon" class="hidden">
                             <?php foreach ($icons as $val => $label): ?>
                                 <option value="<?= htmlspecialchars($val, ENT_QUOTES, 'UTF-8') ?>" <?= $badgeDesign->icon === $val ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
-                        <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-dark-muted">
-                            <i class="fa-solid fa-chevron-down text-xs"></i>
+
+                        <!-- Custom Trigger Button -->
+                        <button type="button" id="custom-icon-trigger" class="w-full px-4 py-2.5 rounded-xl bg-dark-surface border border-dark-border text-white text-xs font-semibold flex items-center justify-between cursor-pointer hover:border-brand-500 transition-all focus:outline-none shadow-sm">
+                            <span id="custom-icon-trigger-content" class="flex items-center gap-2.5">
+                                <?php
+                                $currentIcon = $badgeDesign->getIconClass();
+                                $currentIconVal = $badgeDesign->icon;
+                                $currentLabel = $icons[$currentIconVal] ?? 'İkonsuz';
+                                ?>
+                                <?php if (!empty($currentIconVal)): ?>
+                                    <i class="<?= htmlspecialchars($currentIcon, ENT_QUOTES, 'UTF-8') ?> text-brand-400 text-sm"></i>
+                                <?php else: ?>
+                                    <i class="fa-solid fa-ban text-dark-muted text-sm"></i>
+                                <?php endif; ?>
+                                <span><?= htmlspecialchars($currentLabel, ENT_QUOTES, 'UTF-8') ?></span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down text-dark-muted text-xs transition-transform" id="custom-icon-chevron"></i>
+                        </button>
+
+                        <!-- Custom Dropdown Menu -->
+                        <div id="custom-icon-dropdown" class="absolute left-0 right-0 top-full mt-2 bg-dark-surface border border-dark-border rounded-xl shadow-2xl z-50 p-2 space-y-2 hidden">
+                            <!-- Search Filter Input -->
+                            <div class="relative">
+                                <input type="text" id="custom-icon-search" class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-dark-bg border border-dark-border text-white text-xs font-medium focus:outline-none focus:border-brand-500 placeholder:text-dark-muted" placeholder="İkon ara...">
+                                <i class="fa-solid fa-magnifying-glass text-dark-muted text-xs absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                            </div>
+
+                            <!-- Icon Options List -->
+                            <div class="max-h-56 overflow-y-auto space-y-1 pr-1 custom-scrollbar" id="custom-icon-options-list">
+                                <?php foreach ($icons as $val => $label): ?>
+                                    <?php
+                                    $iconClass = $val === '' ? 'fa-solid fa-ban text-dark-muted' : (str_contains($val, ' ') ? $val : 'fa-solid ' . $val . ' text-brand-400');
+                                    $isSelected = $badgeDesign->icon === $val;
+                                    ?>
+                                    <div class="custom-icon-option px-3 py-2 rounded-lg text-xs font-medium flex items-center justify-between cursor-pointer transition-colors <?= $isSelected ? 'bg-brand-600/30 text-white font-bold' : 'text-dark-muted hover:text-white hover:bg-dark-bg' ?>"
+                                         data-value="<?= htmlspecialchars($val, ENT_QUOTES, 'UTF-8') ?>"
+                                         data-label="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>"
+                                         data-icon-class="<?= htmlspecialchars($iconClass, ENT_QUOTES, 'UTF-8') ?>">
+                                        <div class="flex items-center gap-3">
+                                            <i class="<?= htmlspecialchars($iconClass, ENT_QUOTES, 'UTF-8') ?> text-sm w-4 text-center"></i>
+                                            <span><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></span>
+                                        </div>
+                                        <?php if ($isSelected): ?>
+                                            <i class="fa-solid fa-check text-brand-400 text-xs icon-option-check"></i>
+                                        <?php endif; ?>
+                                    </div>
+                                <?php endforeach; ?>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -745,13 +792,97 @@ document.addEventListener('DOMContentLoaded', function() {
     paddingYInput.addEventListener('input', updatePreview);
     fontSizeInput.addEventListener('input', updatePreview);
     letterSpacingInput.addEventListener('input', updatePreview);
-    iconSelect.addEventListener('change', updatePreview);
     watermarkInput.addEventListener('input', updatePreview);
     watermarkOpacityInput.addEventListener('input', updatePreview);
     effectSelect.addEventListener('change', updatePreview);
 
     if (badgeTextField) badgeTextField.addEventListener('input', updatePreview);
     if (nameField) nameField.addEventListener('input', updatePreview);
+
+    // Custom Icon Select JS Logic
+    const iconWrapper = document.getElementById('custom-icon-select-wrapper');
+    const iconTrigger = document.getElementById('custom-icon-trigger');
+    const iconTriggerContent = document.getElementById('custom-icon-trigger-content');
+    const iconChevron = document.getElementById('custom-icon-chevron');
+    const iconDropdown = document.getElementById('custom-icon-dropdown');
+    const iconSearch = document.getElementById('custom-icon-search');
+    const iconOptions = document.querySelectorAll('.custom-icon-option');
+
+    if (iconTrigger && iconDropdown) {
+        iconTrigger.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const isHidden = iconDropdown.classList.contains('hidden');
+            if (isHidden) {
+                iconDropdown.classList.remove('hidden');
+                if (iconChevron) iconChevron.classList.add('rotate-180');
+                if (iconSearch) iconSearch.focus();
+            } else {
+                iconDropdown.classList.add('hidden');
+                if (iconChevron) iconChevron.classList.remove('rotate-180');
+            }
+        });
+
+        // Search Filter
+        if (iconSearch) {
+            iconSearch.addEventListener('click', function(e) { e.stopPropagation(); });
+            iconSearch.addEventListener('input', function() {
+                const query = iconSearch.value.toLowerCase().trim();
+                iconOptions.forEach(function(opt) {
+                    const labelText = (opt.dataset.label || '').toLowerCase();
+                    const valText = (opt.dataset.value || '').toLowerCase();
+                    if (labelText.includes(query) || valText.includes(query)) {
+                        opt.classList.remove('hidden');
+                    } else {
+                        opt.classList.add('hidden');
+                    }
+                });
+            });
+        }
+
+        // Option Click
+        iconOptions.forEach(function(opt) {
+            opt.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const val = opt.dataset.value;
+                const label = opt.dataset.label;
+                const iconClass = opt.dataset.iconClass;
+
+                // Sync native select & hidden input
+                iconSelect.value = val;
+                hiddenIcon.value = val;
+
+                // Update Trigger Button Display
+                let iconHtml = val === ''
+                    ? '<i class="fa-solid fa-ban text-dark-muted text-sm"></i>'
+                    : '<i class="' + iconClass + ' text-brand-400 text-sm"></i>';
+                iconTriggerContent.innerHTML = iconHtml + '<span>' + label + '</span>';
+
+                // Update Option Selected Highlight
+                iconOptions.forEach(o => {
+                    o.classList.remove('bg-brand-600/30', 'text-white', 'font-bold');
+                    o.classList.add('text-dark-muted');
+                    const chk = o.querySelector('.icon-option-check');
+                    if (chk) chk.remove();
+                });
+                opt.classList.add('bg-brand-600/30', 'text-white', 'font-bold');
+                opt.classList.remove('text-dark-muted');
+                opt.insertAdjacentHTML('beforeend', '<i class="fa-solid fa-check text-brand-400 text-xs icon-option-check"></i>');
+
+                // Close Dropdown & Trigger Preview Update
+                iconDropdown.classList.add('hidden');
+                if (iconChevron) iconChevron.classList.remove('rotate-180');
+                updatePreview();
+            });
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(e) {
+            if (iconWrapper && !iconWrapper.contains(e.target)) {
+                iconDropdown.classList.add('hidden');
+                if (iconChevron) iconChevron.classList.remove('rotate-180');
+            }
+        });
+    }
 
     // Circular Swatch Preset Buttons
     const presetBtns = document.querySelectorAll('.btn-badge-preset');
