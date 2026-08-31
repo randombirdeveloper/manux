@@ -11,9 +11,14 @@ final class RoleBadgeDesign implements JsonSerializable
     public function __construct(
         public string $text = '',
         public string $bgColor = '#6366f1',
+        public string $bgMode = 'solid',
+        public string $bgColorStart = '#4f46e5',
+        public string $bgColorEnd = '#6366f1',
+        public int $gradientAngle = 135,
         public string $textColor = '#ffffff',
         public string $borderColor = '#818cf8',
         public int $borderWidth = 1,
+        public string $borderStyle = 'solid',
         public int $borderRadius = 9999,
         public string $icon = '',
         public int $iconPosX = 0,
@@ -24,14 +29,28 @@ final class RoleBadgeDesign implements JsonSerializable
         public string $css = 'bg-brand-600 text-white border-brand-600'
     ) {}
 
+    public function getComputedBackground(): string
+    {
+        if ($this->bgMode === 'linear') {
+            return "linear-gradient({$this->gradientAngle}deg, {$this->bgColorStart} 0%, {$this->bgColorEnd} 100%)";
+        }
+
+        if ($this->bgMode === 'radial') {
+            return "radial-gradient(circle at center, {$this->bgColorStart} 0%, {$this->bgColorEnd} 100%)";
+        }
+
+        return $this->bgColor;
+    }
+
     public function toCssInlineStyle(): string
     {
         $styles = [];
+        $bg = $this->getComputedBackground();
 
-        if ($this->bgColor !== '') {
-            $styles[] = str_contains($this->bgColor, 'gradient')
-                ? "background: {$this->bgColor}"
-                : "background-color: {$this->bgColor}";
+        if ($bg !== '') {
+            $styles[] = str_contains($bg, 'gradient')
+                ? "background: {$bg}"
+                : "background-color: {$bg}";
         }
 
         if ($this->textColor !== '') {
@@ -39,7 +58,8 @@ final class RoleBadgeDesign implements JsonSerializable
         }
 
         if ($this->borderWidth > 0 && $this->borderColor !== '') {
-            $styles[] = "border: {$this->borderWidth}px solid {$this->borderColor}";
+            $styleType = in_array($this->borderStyle, ['solid', 'dashed', 'double'], true) ? $this->borderStyle : 'solid';
+            $styles[] = "border: {$this->borderWidth}px {$styleType} {$this->borderColor}";
         } else {
             $styles[] = "border: none";
         }
@@ -51,10 +71,10 @@ final class RoleBadgeDesign implements JsonSerializable
         $styles[] = "position: relative";
         $styles[] = "overflow: hidden";
 
-        if ($this->effect === 'glow') {
+        if ($this->effect === 'glow' || $this->borderStyle === 'glow') {
             $styles[] = "box-shadow: 0 0 12px {$this->borderColor}";
         } elseif ($this->effect === 'neon') {
-            $styles[] = "box-shadow: 0 0 8px {$this->bgColor}, 0 0 16px {$this->borderColor}";
+            $styles[] = "box-shadow: 0 0 8px {$this->bgColorStart}, 0 0 16px {$this->borderColor}";
         }
 
         return implode('; ', $styles) . ';';
@@ -65,9 +85,14 @@ final class RoleBadgeDesign implements JsonSerializable
         return [
             'text' => $this->text,
             'bg_color' => $this->bgColor,
+            'bg_mode' => $this->bgMode,
+            'bg_color_start' => $this->bgColorStart,
+            'bg_color_end' => $this->bgColorEnd,
+            'gradient_angle' => $this->gradientAngle,
             'text_color' => $this->textColor,
             'border_color' => $this->borderColor,
             'border_width' => $this->borderWidth,
+            'border_style' => $this->borderStyle,
             'border_radius' => $this->borderRadius,
             'icon' => $this->icon,
             'icon_pos_x' => $this->iconPosX,
@@ -97,12 +122,20 @@ final class RoleBadgeDesign implements JsonSerializable
             $data = is_array($decoded) ? $decoded : [];
         }
 
+        $bgColor = (string)($data['bg_color'] ?? '#6366f1');
+        $bgMode = (string)($data['bg_mode'] ?? (str_contains($bgColor, 'gradient') ? 'linear' : 'solid'));
+
         return new self(
             text: (string)($data['text'] ?? ''),
-            bgColor: (string)($data['bg_color'] ?? '#6366f1'),
+            bgColor: $bgColor,
+            bgMode: $bgMode,
+            bgColorStart: (string)($data['bg_color_start'] ?? '#4f46e5'),
+            bgColorEnd: (string)($data['bg_color_end'] ?? '#6366f1'),
+            gradientAngle: (int)($data['gradient_angle'] ?? 135),
             textColor: (string)($data['text_color'] ?? '#ffffff'),
             borderColor: (string)($data['border_color'] ?? '#818cf8'),
             borderWidth: (int)($data['border_width'] ?? 1),
+            borderStyle: (string)($data['border_style'] ?? 'solid'),
             borderRadius: (int)($data['border_radius'] ?? 9999),
             icon: (string)($data['icon'] ?? ''),
             iconPosX: (int)($data['icon_pos_x'] ?? 0),
