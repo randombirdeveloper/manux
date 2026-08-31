@@ -33,11 +33,14 @@ class AdminTagController
         $deleteLabel = htmlspecialchars($this->translator->trans('admin.common.delete'));
         $confirmDel = htmlspecialchars($this->translator->trans('admin.modules.tags.confirm_delete'));
 
+        $totalTags = count($tags);
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Toplam Etiket', $totalTags, 'fa-tags', 'brand')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('name', $this->translator->trans('admin.modules.tags.name'), function($val, $row) {
                 $color = htmlspecialchars((string)($row['color'] ?? '#3b82f6'));
-                return "<span class='tag-color-preview inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold' data-tag-color='{$color}'><i class='fa-solid fa-tag text-[10px]'></i>" . htmlspecialchars((string)$val) . "</span>";
+                $displayName = str_starts_with((string)$val, 'seed.') ? $this->translator->trans((string)$val) : (string)$val;
+                return "<span class='tag-color-preview inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold' data-tag-color='{$color}'><i class='fa-solid fa-tag text-[10px]'></i>" . htmlspecialchars($displayName) . "</span>";
             })
             ->addColumn('slug', $this->translator->trans('admin.modules.tags.slug'), function($val) {
                 return "<span class='font-mono text-xs text-dark-muted'>" . htmlspecialchars((string)$val) . "</span>";
@@ -58,9 +61,10 @@ class AdminTagController
             }, 'right');
 
         foreach ($tags as $t) {
+            $tagName = str_starts_with((string)$t->name, 'seed.') ? $this->translator->trans((string)$t->name) : $t->name;
             $tableBuilder->addRow([
                 'id' => $t->id,
-                'name' => $t->name,
+                'name' => $tagName,
                 'slug' => $t->slug,
                 'color' => $t->color ?? '#3b82f6',
             ]);

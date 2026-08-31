@@ -330,12 +330,12 @@ class DatabaseSeeder extends Seeder
         $existingTag = $em->findOneBy(Tag::class, ['slug' => 'general']);
         if ($existingTag === null) {
             $tag = new Tag();
-            $tag->name = 'seed.tags.general.name';
+            $tag->name = 'Genel';
             $tag->slug = 'general';
             $tag->color = '#3b82f6';
             $em->persist($tag);
         } else {
-            $existingTag->name = 'seed.tags.general.name';
+            $existingTag->name = 'Genel';
             $em->persist($existingTag);
         }
 
