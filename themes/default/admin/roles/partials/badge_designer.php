@@ -13,6 +13,7 @@ $icons = ThreadPrefixIcon::options();
 ?>
 
 <div id="role-badge-designer" class="bg-dark-surface border border-dark-border rounded-2xl p-6 shadow-xl space-y-6">
+    <!-- Header & Tab Navigation -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-dark-border pb-4 gap-3">
         <div>
             <h2 class="text-lg font-bold text-white flex items-center gap-2 m-0">
@@ -26,15 +27,15 @@ $icons = ThreadPrefixIcon::options();
 
         <!-- Designer Tabs -->
         <div class="flex items-center gap-1 bg-dark-bg p-1 rounded-xl border border-dark-border self-start sm:self-auto">
-            <button type="button" data-designer-tab="tab-colors" class="btn-designer-tab px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-brand-600 transition-all flex items-center gap-1.5">
+            <button type="button" data-designer-tab="tab-colors" class="btn-designer-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-white bg-brand-600 shadow-sm transition-all flex items-center gap-1.5 cursor-pointer border-0">
                 <i class="fa-solid fa-palette text-[11px]"></i>
                 <span>Renk &amp; Gradient</span>
             </button>
-            <button type="button" data-designer-tab="tab-borders" class="btn-designer-tab px-3 py-1.5 rounded-lg text-xs font-bold text-dark-muted hover:text-white transition-all flex items-center gap-1.5">
+            <button type="button" data-designer-tab="tab-borders" class="btn-designer-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-dark-muted hover:text-white transition-all flex items-center gap-1.5 cursor-pointer border-0">
                 <i class="fa-solid fa-border-all text-[11px]"></i>
                 <span>Kenarlık &amp; Stil</span>
             </button>
-            <button type="button" data-designer-tab="tab-effects" class="btn-designer-tab px-3 py-1.5 rounded-lg text-xs font-bold text-dark-muted hover:text-white transition-all flex items-center gap-1.5">
+            <button type="button" data-designer-tab="tab-effects" class="btn-designer-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-dark-muted hover:text-white transition-all flex items-center gap-1.5 cursor-pointer border-0">
                 <i class="fa-solid fa-icons text-[11px]"></i>
                 <span>İkon &amp; Efekt</span>
             </button>
@@ -65,156 +66,199 @@ $icons = ThreadPrefixIcon::options();
             
             <!-- TAB 1: COLORS & GRADIENT -->
             <div id="tab-colors" class="designer-tab-content space-y-5">
-                <!-- Ready Color Presets -->
-                <div class="space-y-2">
-                    <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted">
-                        <?= htmlspecialchars(__('admin.modules.roles.designer_presets'), ENT_QUOTES, 'UTF-8') ?>
-                    </label>
-                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                
+                <!-- Circular Swatches (Theme Customizer Style) -->
+                <div class="p-4 bg-dark-bg border border-dark-border rounded-2xl space-y-3">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-bold uppercase tracking-wider text-dark-muted flex items-center gap-2">
+                            <i class="fa-solid fa-circle-dot text-brand-500"></i>
+                            <span><?= htmlspecialchars(__('admin.modules.roles.designer_presets'), ENT_QUOTES, 'UTF-8') ?></span>
+                        </label>
+                        <span class="text-[10px] text-dark-muted font-medium">Hızlı Renk Seçimi</span>
+                    </div>
+
+                    <!-- Circular Swatch Buttons Grid -->
+                    <div class="flex items-center gap-3 flex-wrap pt-1">
                         <?php foreach ($presets as $key => $preset): ?>
                             <button type="button"
-                                    class="btn-badge-preset px-3 py-2 rounded-xl border border-dark-border text-xs font-bold text-white flex items-center justify-between transition-all hover:scale-105"
+                                    title="<?= htmlspecialchars($preset['name'], ENT_QUOTES, 'UTF-8') ?>"
+                                    class="btn-badge-preset w-10 h-10 rounded-full border-2 border-dark-border shadow-md transition-all hover:scale-110 active:scale-95 flex items-center justify-center text-white cursor-pointer relative"
                                     style="background: <?= htmlspecialchars($preset['styles']['bg_color'], ENT_QUOTES, 'UTF-8') ?>;"
+                                    data-preset-key="<?= htmlspecialchars($key, ENT_QUOTES, 'UTF-8') ?>"
                                     data-bg="<?= htmlspecialchars($preset['styles']['bg_color'], ENT_QUOTES, 'UTF-8') ?>"
                                     data-text="<?= htmlspecialchars($preset['styles']['text_color'], ENT_QUOTES, 'UTF-8') ?>"
                                     data-border="<?= htmlspecialchars($preset['styles']['border_color'], ENT_QUOTES, 'UTF-8') ?>"
                                     data-radius="<?= (int)$preset['styles']['border_radius'] ?>"
                                     data-effect="<?= htmlspecialchars($preset['styles']['effect'], ENT_QUOTES, 'UTF-8') ?>">
-                                <span><?= htmlspecialchars($preset['name'], ENT_QUOTES, 'UTF-8') ?></span>
-                                <i class="fa-solid fa-sparkles text-[10px] opacity-75"></i>
+                                <i class="fa-solid fa-check text-xs opacity-0 preset-check-icon transition-opacity drop-shadow"></i>
                             </button>
                         <?php endforeach; ?>
                     </div>
                 </div>
 
-                <!-- Custom Background Mode Selector -->
-                <div class="space-y-2">
+                <!-- Custom Background Mode Helper Card -->
+                <div class="p-4 bg-dark-bg border border-dark-border rounded-2xl space-y-3">
                     <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted">
-                        Arka Plan Modu &amp; Özel Renk Oluşturucu
+                        Arka Plan Modu &amp; Renk Oluşturucu
                     </label>
                     <div class="grid grid-cols-3 gap-2">
-                        <button type="button" data-bg-mode="solid" class="btn-bg-mode px-3 py-2 rounded-xl border border-dark-border text-xs font-semibold text-white bg-dark-bg transition-all flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-fill text-brand-500"></i>
+                        <button type="button" data-bg-mode="solid" class="btn-bg-mode px-3 py-2 rounded-xl border border-dark-border text-xs font-semibold text-white bg-brand-600 transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-solid fa-fill text-white"></i>
                             <span>Tek Düz Renk</span>
                         </button>
-                        <button type="button" data-bg-mode="linear" class="btn-bg-mode px-3 py-2 rounded-xl border border-dark-border text-xs font-semibold text-dark-muted transition-all flex items-center justify-center gap-2">
+                        <button type="button" data-bg-mode="linear" class="btn-bg-mode px-3 py-2 rounded-xl border border-dark-border text-xs font-semibold text-dark-muted transition-all flex items-center justify-center gap-2 cursor-pointer">
                             <i class="fa-solid fa-gradient text-purple-400"></i>
                             <span>Doğrusal Gradient</span>
                         </button>
-                        <button type="button" data-bg-mode="radial" class="btn-bg-mode px-3 py-2 rounded-xl border border-dark-border text-xs font-semibold text-dark-muted transition-all flex items-center justify-center gap-2">
+                        <button type="button" data-bg-mode="radial" class="btn-bg-mode px-3 py-2 rounded-xl border border-dark-border text-xs font-semibold text-dark-muted transition-all flex items-center justify-center gap-2 cursor-pointer">
                             <i class="fa-solid fa-circle-dot text-amber-400"></i>
                             <span>Radyal Gradient</span>
                         </button>
                     </div>
-                </div>
 
-                <!-- Custom Color Controls Grid -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 bg-dark-bg border border-dark-border rounded-xl">
-                    <div id="wrapper-start-color">
-                        <label class="block text-xs font-semibold text-dark-muted mb-1">Başlangıç Rengi</label>
-                        <input type="color" id="input-color-start" class="w-full h-10 p-1 rounded-xl bg-dark-surface border border-dark-border cursor-pointer" value="<?= htmlspecialchars($badgeDesign->bgColorStart, ENT_QUOTES, 'UTF-8') ?>">
+                    <!-- Dual Color Pickers Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                        <div id="wrapper-start-color" class="p-3 bg-dark-surface border border-dark-border rounded-xl flex items-center justify-between">
+                            <span class="text-xs font-semibold text-white">Ana / Başlangıç Rengi</span>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="input-color-start" class="w-9 h-9 p-0.5 rounded-lg bg-dark-bg border border-dark-border cursor-pointer" value="<?= htmlspecialchars($badgeDesign->bgColorStart, ENT_QUOTES, 'UTF-8') ?>">
+                            </div>
+                        </div>
+                        <div id="wrapper-end-color" class="p-3 bg-dark-surface border border-dark-border rounded-xl flex items-center justify-between">
+                            <span class="text-xs font-semibold text-white">İkinci / Bitiş Rengi</span>
+                            <div class="flex items-center gap-2">
+                                <input type="color" id="input-color-end" class="w-9 h-9 p-0.5 rounded-lg bg-dark-bg border border-dark-border cursor-pointer" value="<?= htmlspecialchars($badgeDesign->bgColorEnd, ENT_QUOTES, 'UTF-8') ?>">
+                            </div>
+                        </div>
                     </div>
-                    <div id="wrapper-end-color">
-                        <label class="block text-xs font-semibold text-dark-muted mb-1">Bitiş Rengi</label>
-                        <input type="color" id="input-color-end" class="w-full h-10 p-1 rounded-xl bg-dark-surface border border-dark-border cursor-pointer" value="<?= htmlspecialchars($badgeDesign->bgColorEnd, ENT_QUOTES, 'UTF-8') ?>">
-                    </div>
-                    <div id="wrapper-gradient-angle">
-                        <label class="block text-xs font-semibold text-dark-muted mb-1">Gradient Açısı</label>
-                        <select id="select-gradient-angle" class="w-full h-10 px-3 rounded-xl bg-dark-surface border border-dark-border text-white text-xs">
-                            <option value="0" <?= $badgeDesign->gradientAngle === 0 ? 'selected' : '' ?>>0° (Yukarı)</option>
-                            <option value="45" <?= $badgeDesign->gradientAngle === 45 ? 'selected' : '' ?>>45° (Çapraz)</option>
-                            <option value="90" <?= $badgeDesign->gradientAngle === 90 ? 'selected' : '' ?>>90° (Sağa)</option>
-                            <option value="135" <?= $badgeDesign->gradientAngle === 135 ? 'selected' : '' ?>>135° (Varsayılan)</option>
-                            <option value="180" <?= $badgeDesign->gradientAngle === 180 ? 'selected' : '' ?>>180° (Aşağı)</option>
-                        </select>
+
+                    <!-- Gradient Angle Quick Swatches -->
+                    <div id="wrapper-gradient-angle" class="space-y-2 pt-1">
+                        <label class="block text-xs font-semibold text-dark-muted">Gradient Açısı</label>
+                        <div class="grid grid-cols-5 gap-1.5">
+                            <?php foreach ([0 => '0° Top', 45 => '45° Diag', 90 => '90° Right', 135 => '135° Def', 180 => '180° Down'] as $ang => $angLabel): ?>
+                                <button type="button" data-angle="<?= $ang ?>" class="btn-gradient-angle px-2 py-1.5 rounded-lg border border-dark-border text-[11px] font-semibold text-dark-muted hover:text-white transition-all text-center cursor-pointer">
+                                    <?= $angLabel ?>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
                     </div>
                 </div>
             </div>
 
             <!-- TAB 2: BORDERS & TYPOGRAPHY -->
             <div id="tab-borders" class="designer-tab-content hidden space-y-5">
+                
+                <!-- Color Helpers -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-dark-muted mb-1">Metin Rengi</label>
-                        <input type="color" id="input-text-color" class="w-full h-10 p-1 rounded-xl bg-dark-bg border border-dark-border cursor-pointer" value="<?= htmlspecialchars($badgeDesign->textColor, ENT_QUOTES, 'UTF-8') ?>">
+                    <div class="p-3 bg-dark-bg border border-dark-border rounded-2xl flex items-center justify-between">
+                        <div>
+                            <span class="block text-xs font-bold text-white">Metin Rengi</span>
+                            <span class="text-[10px] text-dark-muted">Otomatik Kontrast Seçimli</span>
+                        </div>
+                        <input type="color" id="input-text-color" class="w-9 h-9 p-0.5 rounded-lg bg-dark-surface border border-dark-border cursor-pointer" value="<?= htmlspecialchars($badgeDesign->textColor, ENT_QUOTES, 'UTF-8') ?>">
                     </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-dark-muted mb-1">Kenarlık Rengi</label>
-                        <input type="color" id="input-border-color" class="w-full h-10 p-1 rounded-xl bg-dark-bg border border-dark-border cursor-pointer" value="<?= htmlspecialchars($badgeDesign->borderColor, ENT_QUOTES, 'UTF-8') ?>">
+                    <div class="p-3 bg-dark-bg border border-dark-border rounded-2xl flex items-center justify-between">
+                        <div>
+                            <span class="block text-xs font-bold text-white">Kenarlık Rengi</span>
+                            <span class="text-[10px] text-dark-muted">Rozet Çerçevesi</span>
+                        </div>
+                        <input type="color" id="input-border-color" class="w-9 h-9 p-0.5 rounded-lg bg-dark-surface border border-dark-border cursor-pointer" value="<?= htmlspecialchars($badgeDesign->borderColor, ENT_QUOTES, 'UTF-8') ?>">
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Sliders -->
+                <div class="p-4 bg-dark-bg border border-dark-border rounded-2xl space-y-4">
                     <div>
                         <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-1">
                             <span>Yuvarlatma (Border Radius)</span>
-                            <span id="label-border-radius" class="font-mono text-white"><?= (int)$badgeDesign->borderRadius ?>px</span>
+                            <span id="label-border-radius" class="font-mono text-white font-bold"><?= (int)$badgeDesign->borderRadius ?>px</span>
                         </div>
-                        <input type="range" id="input-border-radius" min="0" max="30" value="<?= (int)$badgeDesign->borderRadius ?>" class="w-full accent-brand-500">
+                        <input type="range" id="input-border-radius" min="0" max="30" value="<?= (int)$badgeDesign->borderRadius ?>" class="w-full accent-brand-500 cursor-pointer">
                     </div>
                     <div>
                         <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-1">
                             <span>Kenarlık Kalınlığı</span>
-                            <span id="label-border-width" class="font-mono text-white"><?= (int)$badgeDesign->borderWidth ?>px</span>
+                            <span id="label-border-width" class="font-mono text-white font-bold"><?= (int)$badgeDesign->borderWidth ?>px</span>
                         </div>
-                        <input type="range" id="input-border-width" min="0" max="6" value="<?= (int)$badgeDesign->borderWidth ?>" class="w-full accent-brand-500">
+                        <input type="range" id="input-border-width" min="0" max="6" value="<?= (int)$badgeDesign->borderWidth ?>" class="w-full accent-brand-500 cursor-pointer">
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-dark-muted mb-1">Kenarlık Çizgi Stili</label>
+                <!-- Border Style Custom Cards -->
+                <div class="p-4 bg-dark-bg border border-dark-border rounded-2xl space-y-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted">Kenarlık Çizgi Stili</label>
                     <div class="grid grid-cols-4 gap-2">
-                        <button type="button" data-border-style="solid" class="btn-border-style px-3 py-2 rounded-xl border border-dark-border text-xs font-semibold text-white bg-dark-bg">Düz (Solid)</button>
-                        <button type="button" data-border-style="dashed" class="btn-border-style px-3 py-2 rounded-xl border border-dark-border text-xs font-semibold text-dark-muted">Kesikli (Dashed)</button>
-                        <button type="button" data-border-style="double" class="btn-border-style px-3 py-2 rounded-xl border border-dark-border text-xs font-semibold text-dark-muted">Çift (Double)</button>
-                        <button type="button" data-border-style="glow" class="btn-border-style px-3 py-2 rounded-xl border border-dark-border text-xs font-semibold text-dark-muted">Glow Işıma</button>
+                        <button type="button" data-border-style="solid" class="btn-border-style px-3 py-2 rounded-xl border border-dark-border text-xs font-bold text-white bg-brand-600 transition-all cursor-pointer">Düz (Solid)</button>
+                        <button type="button" data-border-style="dashed" class="btn-border-style px-3 py-2 rounded-xl border border-dark-border text-xs font-bold text-dark-muted hover:text-white transition-all cursor-pointer">Kesikli (Dashed)</button>
+                        <button type="button" data-border-style="double" class="btn-border-style px-3 py-2 rounded-xl border border-dark-border text-xs font-bold text-dark-muted hover:text-white transition-all cursor-pointer">Çift (Double)</button>
+                        <button type="button" data-border-style="glow" class="btn-border-style px-3 py-2 rounded-xl border border-dark-border text-xs font-bold text-dark-muted hover:text-white transition-all cursor-pointer">Glow Işıma</button>
                     </div>
                 </div>
             </div>
 
             <!-- TAB 3: ICON, WATERMARK & EFFECTS -->
             <div id="tab-effects" class="designer-tab-content hidden space-y-5">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-dark-muted mb-1">Rozet İkonu</label>
-                        <select id="select-icon" class="w-full px-3 py-2 rounded-xl bg-dark-bg border border-dark-border text-white text-xs">
+                
+                <!-- Icon Custom Select Helper Item -->
+                <div class="p-4 bg-dark-bg border border-dark-border rounded-2xl space-y-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted flex items-center gap-2">
+                        <i class="fa-solid fa-icons text-brand-500"></i>
+                        <span>Rozet İkonu</span>
+                    </label>
+                    <div class="relative">
+                        <select id="select-icon" class="w-full px-4 py-2.5 rounded-xl bg-dark-surface border border-dark-border text-white text-xs font-semibold appearance-none cursor-pointer focus:outline-none focus:border-brand-500">
                             <?php foreach ($icons as $val => $label): ?>
                                 <option value="<?= htmlspecialchars($val, ENT_QUOTES, 'UTF-8') ?>" <?= $badgeDesign->icon === $val ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-dark-muted mb-1">Filigran Overlay (Watermark)</label>
-                        <input type="text" id="input-watermark" class="w-full px-3 py-2 rounded-xl bg-dark-bg border border-dark-border text-white text-xs" placeholder="Örn: OFFICIAL / VIP" value="<?= htmlspecialchars($badgeDesign->watermarkText, ENT_QUOTES, 'UTF-8') ?>">
+                        <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-dark-muted">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
+                        </div>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Watermark Card -->
+                <div class="p-4 bg-dark-bg border border-dark-border rounded-2xl space-y-3">
                     <div>
-                        <label class="block text-xs font-semibold text-dark-muted mb-1">Görsel Efekt / Parıltı</label>
-                        <select id="select-effect" class="w-full px-3 py-2 rounded-xl bg-dark-bg border border-dark-border text-white text-xs">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted mb-1">Filigran Overlay (Watermark)</label>
+                        <input type="text" id="input-watermark" class="w-full px-3 py-2.5 rounded-xl bg-dark-surface border border-dark-border text-white text-xs font-mono" placeholder="Örn: OFFICIAL / VIP" value="<?= htmlspecialchars($badgeDesign->watermarkText, ENT_QUOTES, 'UTF-8') ?>">
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-1">
+                            <span>Filigran Opaklığı</span>
+                            <span id="label-watermark-opacity" class="font-mono text-white font-bold"><?= (int)($badgeDesign->watermarkOpacity * 100) ?>%</span>
+                        </div>
+                        <input type="range" id="input-watermark-opacity" min="0.05" max="0.8" step="0.05" value="<?= (float)$badgeDesign->watermarkOpacity ?>" class="w-full accent-brand-500 cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- Effect Custom Select Card -->
+                <div class="p-4 bg-dark-bg border border-dark-border rounded-2xl space-y-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic text-purple-400"></i>
+                        <span>Görsel Efekt / Parıltı</span>
+                    </label>
+                    <div class="relative">
+                        <select id="select-effect" class="w-full px-4 py-2.5 rounded-xl bg-dark-surface border border-dark-border text-white text-xs font-semibold appearance-none cursor-pointer focus:outline-none focus:border-brand-500">
                             <option value="none" <?= $badgeDesign->effect === 'none' ? 'selected' : '' ?>>Efektsiz</option>
                             <option value="shimmer" <?= $badgeDesign->effect === 'shimmer' ? 'selected' : '' ?>>Shimmer (Işık Parıltısı)</option>
                             <option value="glow" <?= $badgeDesign->effect === 'glow' ? 'selected' : '' ?>>Outer Glow (Dış Işıma)</option>
                             <option value="neon" <?= $badgeDesign->effect === 'neon' ? 'selected' : '' ?>>Neon Glow</option>
                             <option value="sparkle" <?= $badgeDesign->effect === 'sparkle' ? 'selected' : '' ?>>Sparkle Pulse</option>
                         </select>
-                    </div>
-                    <div>
-                        <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-1">
-                            <span>Filigran Opaklığı</span>
-                            <span id="label-watermark-opacity" class="font-mono text-white"><?= (int)($badgeDesign->watermarkOpacity * 100) ?>%</span>
+                        <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-dark-muted">
+                            <i class="fa-solid fa-chevron-down text-xs"></i>
                         </div>
-                        <input type="range" id="input-watermark-opacity" min="0.05" max="0.8" step="0.05" value="<?= (float)$badgeDesign->watermarkOpacity ?>" class="w-full accent-brand-500">
                     </div>
                 </div>
             </div>
         </div>
 
         <!-- Right Live Preview & Drag Canvas (5 Cols) -->
-        <div class="lg:col-span-5 bg-dark-bg border border-dark-border rounded-2xl p-5 space-y-5 flex flex-col justify-between">
+        <div class="lg:col-span-5 bg-dark-bg border border-dark-border rounded-2xl p-5 space-y-5 flex flex-col justify-between shadow-inner">
             <div class="space-y-4">
                 <div class="flex items-center justify-between border-b border-dark-border pb-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-dark-muted flex items-center gap-1.5">
@@ -273,7 +317,7 @@ $icons = ThreadPrefixIcon::options();
 
             <div class="p-3 bg-brand-500/10 border border-brand-500/20 rounded-xl text-[11px] text-brand-300 flex items-center gap-2">
                 <i class="fa-solid fa-circle-info text-brand-400 text-sm"></i>
-                <span>Rozet ikonunu fare ile sağ taraftaki tuval üzerinde sürükleyerek milimetrik konumlandırabilirsiniz.</span>
+                <span>İkon ve rozeti fare ile tuval üzerinde sürükleyerek milimetrik konumlandırabilirsiniz.</span>
             </div>
         </div>
     </div>
@@ -292,10 +336,10 @@ document.addEventListener('DOMContentLoaded', function() {
         btn.addEventListener('click', function() {
             const targetId = btn.dataset.designerTab;
             tabBtns.forEach(b => {
-                b.classList.remove('bg-brand-600', 'text-white');
+                b.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
                 b.classList.add('text-dark-muted');
             });
-            btn.classList.add('bg-brand-600', 'text-white');
+            btn.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
             btn.classList.remove('text-dark-muted');
 
             tabContents.forEach(c => c.classList.add('hidden'));
@@ -307,7 +351,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // Color Controls
     const colorStart = document.getElementById('input-color-start');
     const colorEnd = document.getElementById('input-color-end');
-    const gradientAngle = document.getElementById('select-gradient-angle');
     const textColorInput = document.getElementById('input-text-color');
     const borderColorInput = document.getElementById('input-border-color');
     const radiusInput = document.getElementById('input-border-radius');
@@ -350,12 +393,26 @@ document.addEventListener('DOMContentLoaded', function() {
 
     let currentBgMode = hiddenBgMode.value || 'solid';
     let currentBorderStyle = hiddenBorderStyle.value || 'solid';
+    let currentAngle = parseInt(hiddenAngle.value) || 135;
+    let manualTextColorOverride = false;
+
+    // Smart Contrast Calculation
+    function getContrastingTextColor(hexColor) {
+        if (!hexColor || !hexColor.startsWith('#')) return '#ffffff';
+        let hex = hexColor.replace('#', '');
+        if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
+        const r = parseInt(hex.substring(0, 2), 16) || 0;
+        const g = parseInt(hex.substring(2, 4), 16) || 0;
+        const b = parseInt(hex.substring(4, 6), 16) || 0;
+        const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+        return yiq >= 150 ? '#0f172a' : '#ffffff';
+    }
 
     function updatePreview() {
         hiddenBgMode.value = currentBgMode;
         hiddenBgStart.value = colorStart.value;
         hiddenBgEnd.value = colorEnd.value;
-        hiddenAngle.value = gradientAngle.value;
+        hiddenAngle.value = currentAngle;
         hiddenText.value = textColorInput.value;
         hiddenBorder.value = borderColorInput.value;
         hiddenWidth.value = widthInput.value;
@@ -372,7 +429,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         let bgCss = '';
         if (currentBgMode === 'linear') {
-            bgCss = 'linear-gradient(' + gradientAngle.value + 'deg, ' + colorStart.value + ' 0%, ' + colorEnd.value + ' 100%)';
+            bgCss = 'linear-gradient(' + currentAngle + 'deg, ' + colorStart.value + ' 0%, ' + colorEnd.value + ' 100%)';
             hiddenBg.value = bgCss;
         } else if (currentBgMode === 'radial') {
             bgCss = 'radial-gradient(circle at center, ' + colorStart.value + ' 0%, ' + colorEnd.value + ' 100%)';
@@ -424,10 +481,24 @@ document.addEventListener('DOMContentLoaded', function() {
         btn.addEventListener('click', function() {
             currentBgMode = btn.dataset.bgMode;
             document.querySelectorAll('.btn-bg-mode').forEach(b => {
-                b.classList.remove('text-white', 'bg-dark-bg');
+                b.classList.remove('text-white', 'bg-brand-600');
                 b.classList.add('text-dark-muted');
             });
-            btn.classList.add('text-white', 'bg-dark-bg');
+            btn.classList.add('text-white', 'bg-brand-600');
+            btn.classList.remove('text-dark-muted');
+            updatePreview();
+        });
+    });
+
+    // Gradient Angle Buttons
+    document.querySelectorAll('.btn-gradient-angle').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            currentAngle = parseInt(btn.dataset.angle) || 135;
+            document.querySelectorAll('.btn-gradient-angle').forEach(b => {
+                b.classList.remove('text-white', 'bg-brand-600');
+                b.classList.add('text-dark-muted');
+            });
+            btn.classList.add('text-white', 'bg-brand-600');
             btn.classList.remove('text-dark-muted');
             updatePreview();
         });
@@ -438,20 +509,29 @@ document.addEventListener('DOMContentLoaded', function() {
         btn.addEventListener('click', function() {
             currentBorderStyle = btn.dataset.borderStyle;
             document.querySelectorAll('.btn-border-style').forEach(b => {
-                b.classList.remove('text-white', 'bg-dark-bg');
+                b.classList.remove('text-white', 'bg-brand-600');
                 b.classList.add('text-dark-muted');
             });
-            btn.classList.add('text-white', 'bg-dark-bg');
+            btn.classList.add('text-white', 'bg-brand-600');
             btn.classList.remove('text-dark-muted');
             updatePreview();
         });
     });
 
-    // Listeners
-    colorStart.addEventListener('input', updatePreview);
+    // Color Listeners (with Smart Contrast Calculation)
+    colorStart.addEventListener('input', function() {
+        if (!manualTextColorOverride) {
+            textColorInput.value = getContrastingTextColor(colorStart.value);
+        }
+        updatePreview();
+    });
     colorEnd.addEventListener('input', updatePreview);
-    gradientAngle.addEventListener('change', updatePreview);
-    textColorInput.addEventListener('input', updatePreview);
+
+    textColorInput.addEventListener('input', function() {
+        manualTextColorOverride = true;
+        updatePreview();
+    });
+
     borderColorInput.addEventListener('input', updatePreview);
     radiusInput.addEventListener('input', updatePreview);
     widthInput.addEventListener('input', updatePreview);
@@ -463,13 +543,25 @@ document.addEventListener('DOMContentLoaded', function() {
     if (badgeTextField) badgeTextField.addEventListener('input', updatePreview);
     if (nameField) nameField.addEventListener('input', updatePreview);
 
-    // Presets
-    document.querySelectorAll('.btn-badge-preset').forEach(function(btn) {
+    // Circular Swatch Preset Buttons
+    const presetBtns = document.querySelectorAll('.btn-badge-preset');
+    presetBtns.forEach(function(btn) {
         btn.addEventListener('click', function() {
+            presetBtns.forEach(b => {
+                b.classList.remove('ring-4', 'ring-brand-500/50');
+                const check = b.querySelector('.preset-check-icon');
+                if (check) check.classList.add('opacity-0');
+            });
+            btn.classList.add('ring-4', 'ring-brand-500/50');
+            const check = btn.querySelector('.preset-check-icon');
+            if (check) check.classList.remove('opacity-0');
+
             colorStart.value = btn.dataset.text === '#ffffff' ? '#4f46e5' : '#059669';
             colorEnd.value = btn.dataset.border;
             currentBgMode = 'linear';
-            textColorInput.value = btn.dataset.text;
+
+            manualTextColorOverride = false;
+            textColorInput.value = btn.dataset.text || getContrastingTextColor(colorStart.value);
             borderColorInput.value = btn.dataset.border;
             radiusInput.value = btn.dataset.radius;
             effectSelect.value = btn.dataset.effect || 'none';
