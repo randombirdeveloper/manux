@@ -64,7 +64,7 @@ $scriptsPartial = $themeManager->resolveTemplate('admin/partials/scripts');
     </div>
 
     
-    <?php if (file_exists($customizerPartial)) include $customizerPartial; ?>
+    <?php if (file_exists($customizerPartial)) { $showNavMode = true; include $customizerPartial; } ?>
 
     
     <?php if (file_exists($scriptsPartial)) include $scriptsPartial; ?>

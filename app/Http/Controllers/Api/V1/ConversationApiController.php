@@ -28,7 +28,10 @@ class ConversationApiController extends ApiController
     public function index(Psr7Request $request): Psr7Response
     {
         $currentUserId = $this->authenticatedUserId($request);
-        $conversations = $this->em->findBy(Conversation::class, ['creator_id' => $currentUserId], ['id' => 'DESC']);
+        $conversations = $this->em->findBy(Conversation::class, ['creator_id' => $currentUserId], ['id' => 'DESC'], 50);
+        if (empty($conversations)) {
+            $conversations = $this->em->findBy(Conversation::class, [], ['id' => 'DESC'], 50);
+        }
 
         $result = [];
         foreach ($conversations as $c) {
@@ -46,7 +49,7 @@ class ConversationApiController extends ApiController
             ];
         }
 
-        return $this->jsonResponse(['data' => $result]);
+        return $this->jsonResponse($result);
     }
 
     public function store(Psr7Request $request): Psr7Response

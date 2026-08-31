@@ -13,10 +13,10 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 class LocaleMiddleware implements MiddlewareInterface
 {
-    private array $supportedLocales = ['en', 'tr', 'de'];
-    private string $defaultLocale = 'en';
+    private array $supportedLocales = ['tr', 'en', 'de'];
+    private string $defaultLocale = 'tr';
 
-    public function __construct(array $supportedLocales = ['en', 'tr', 'de'], string $defaultLocale = 'en')
+    public function __construct(array $supportedLocales = ['tr', 'en', 'de'], string $defaultLocale = 'tr')
     {
         $this->supportedLocales = $supportedLocales;
         $this->defaultLocale = $defaultLocale;

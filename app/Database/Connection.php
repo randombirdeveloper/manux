@@ -29,7 +29,7 @@ class Connection
                         'driver'   => $driver,
                         'host'     => $_ENV['DB_HOST'] ?? '127.0.0.1',
                         'port'     => (int)($_ENV['DB_PORT'] ?? 3306),
-                        'database' => $_ENV['DB_DATABASE'] ?? 'forum_db',
+                        'database' => $_ENV['DB_DATABASE'] ?? 'manux',
                         'username' => $_ENV['DB_USERNAME'] ?? 'forum_user',
                         'password' => $_ENV['DB_PASSWORD'] ?? '',
                     ];
@@ -46,8 +46,8 @@ class Connection
             $driver = $this->config['driver'] ?? ($_ENV['DB_CONNECTION'] ?? 'mariadb');
             $availableDrivers = class_exists(\PDO::class) ? PDO::getAvailableDrivers() : [];
 
-            if (empty($availableDrivers) || $driver === 'memory') {
-                $this->pdo = new MemoryPdo($driver === 'memory' ? ':memory:' : null);
+            if ($driver === 'memory') {
+                $this->pdo = new MemoryPdo(':memory:');
             } elseif ($driver === 'sqlite') {
                 $path = $this->config['database'] ?? ':memory:';
                 $dsn = ($path === ':memory:' || $path === '') ? 'sqlite::memory:' : "sqlite:{$path}";
@@ -62,16 +62,16 @@ class Connection
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 ]);
             } else {
-                $primaryHost = $this->config['host'] ?? $_ENV['DB_HOST'] ?? 'mariadb';
-                $port = (int)($this->config['port'] ?? $_ENV['DB_PORT'] ?? 3306);
-                $database = $this->config['database'] ?? $_ENV['DB_DATABASE'] ?? 'forum_db';
-                $username = $this->config['username'] ?? $_ENV['DB_USERNAME'] ?? 'forum_user';
-                $password = $this->config['password'] ?? $_ENV['DB_PASSWORD'] ?? '';
+                $primaryHost = $this->config['host'] ?? $_ENV['DB_HOST'] ?? getenv('DB_HOST') ?: '127.0.0.1';
+                $port = (int)($this->config['port'] ?? $_ENV['DB_PORT'] ?? getenv('DB_PORT') ?: 3306);
+                $database = $this->config['database'] ?? $_ENV['DB_DATABASE'] ?? getenv('DB_DATABASE') ?: 'manux';
+                $username = !empty($this->config['username']) ? $this->config['username'] : ($_ENV['DB_USERNAME'] ?? getenv('DB_USERNAME') ?: 'forum_user');
+                $password = !empty($this->config['password']) ? $this->config['password'] : ($_ENV['DB_PASSWORD'] ?? getenv('DB_PASSWORD') ?: 'forum_secret');
 
                 $hostsToTry = array_values(array_unique(array_filter([
                     $primaryHost,
-                    'mariadb',
                     '127.0.0.1',
+                    'mariadb',
                     'localhost',
                 ])));
 

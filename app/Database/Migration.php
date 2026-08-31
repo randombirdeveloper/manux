@@ -11,6 +11,26 @@ abstract class Migration
     abstract public function up(object $pdo): void;
     abstract public function down(object $pdo): void;
 
+    final protected function schema(object $pdo): \App\Database\Schema\Schema
+    {
+        return new \App\Database\Schema\Schema($pdo);
+    }
+
+    final protected function createTable(object $pdo, string $table, callable $callback): void
+    {
+        $this->schema($pdo)->create($table, $callback);
+    }
+
+    final protected function dropTable(object $pdo, string $table): void
+    {
+        $this->schema($pdo)->drop($table);
+    }
+
+    final protected function dropTableIfExists(object $pdo, string $table): void
+    {
+        $this->schema($pdo)->dropIfExists($table);
+    }
+
     final protected function driver(object $pdo): string
     {
         return method_exists($pdo, 'getAttribute')

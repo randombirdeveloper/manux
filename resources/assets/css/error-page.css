@@ -26,6 +26,10 @@
     border-color: var(--brand-border, rgba(235, 21, 54, 0.35)) !important;
 }
 
+.theme-brand-muted-bg {
+    background-color: var(--brand-muted-bg, rgba(235, 21, 54, 0.15)) !important;
+}
+
 
 .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
 .custom-scrollbar::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); }

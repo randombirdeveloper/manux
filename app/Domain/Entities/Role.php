@@ -31,18 +31,21 @@ class Role
 
     public function getBadgeData(): array
     {
+        $translator = function_exists('app') ? app(\App\I18n\Translator::class) : null;
         if (!empty($this->badge)) {
-            $decoded = json_decode($this->badge, true);
-            if (is_array($decoded)) {
+            $data = json_decode($this->badge, true);
+            if (is_array($data) && isset($data['text'])) {
+                $text = (string)$data['text'];
                 return [
-                    'text' => (string)($decoded['text'] ?? $this->name),
-                    'css' => (string)($decoded['css'] ?? 'bg-brand-600 text-white border-brand-600'),
+                    'text' => $translator ? $translator->trans($text) : $text,
+                    'css' => $data['css'] ?? 'bg-brand-600 text-white border-brand-600',
                 ];
             }
         }
 
+        $name = (string)$this->name;
         return [
-            'text' => $this->name,
+            'text' => $translator ? $translator->trans($name) : $name,
             'css' => 'bg-brand-600 text-white border-brand-600',
         ];
     }

@@ -20,7 +20,7 @@ declare(strict_types=1);
                 <tr>
                     <th class="px-6 py-3"><?= htmlspecialchars(__('admin.common.id'), ENT_QUOTES, 'UTF-8') ?></th>
                     <th class="px-6 py-3"><?= htmlspecialchars(__('admin.common.user'), ENT_QUOTES, 'UTF-8') ?></th>
-                    <th class="px-6 py-3"><?= htmlspecialchars(__('admin.dashboard.total_users'), ENT_QUOTES, 'UTF-8') ?></th>
+                    <th class="px-6 py-3"><?= htmlspecialchars(__('admin.modules.members.email'), ENT_QUOTES, 'UTF-8') ?></th>
                     <th class="px-6 py-3"><?= htmlspecialchars(__('admin.common.date'), ENT_QUOTES, 'UTF-8') ?></th>
                     <th class="px-6 py-3"><?= htmlspecialchars(__('admin.common.status'), ENT_QUOTES, 'UTF-8') ?></th>
                     <th class="px-6 py-3 text-right"><?= htmlspecialchars(__('admin.common.actions'), ENT_QUOTES, 'UTF-8') ?></th>

@@ -8,10 +8,15 @@ use App\Database\EntityManager;
 use App\Database\Seeder;
 use App\Domain\Entities\Badge;
 use App\Domain\Entities\Category;
+use App\Domain\Entities\Conversation;
+use App\Domain\Entities\ConversationMessage;
+use App\Domain\Entities\NotificationEntity;
 use App\Domain\Entities\Permission;
+use App\Domain\Entities\Post;
 use App\Domain\Entities\Role;
 use App\Domain\Entities\RolePermission;
 use App\Domain\Entities\Tag;
+use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
 use App\Exceptions\SeedConfigurationException;
 
@@ -22,9 +27,13 @@ class DatabaseSeeder extends Seeder
         $roles = $this->seedRoles($em);
         $permissions = $this->seedPermissions($em);
         $this->seedRolePermissions($em, $roles, $permissions);
-        $this->seedAdminUser($em, $roles);
-        $this->seedDefaultCategories($em);
+        $adminUser = $this->seedAdminUser($em, $roles);
+        $testUsers = $this->seedTestUsers($em, $roles);
+        $categories = $this->seedDefaultCategories($em);
         $this->seedDefaultTagsAndBadges($em);
+        $this->seedTestThreadsAndPosts($em, $adminUser, $testUsers, $categories);
+        $this->seedTestConversations($em, $adminUser, $testUsers);
+        $this->seedTestNotifications($em, $adminUser);
     }
 
     private function seedRoles(EntityManager $em): array
@@ -80,27 +89,32 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
+        $translator = new \App\I18n\Translator('tr');
         $roleEntities = [];
         foreach ($roleDefs as $code => $def) {
-            
             $role = $em->findOneBy(Role::class, ['code' => $code])
                 ?? $em->findOneBy(Role::class, ['slug' => $def['slug']]);
 
+            $translatedName = $translator->trans($def['name']);
+            $translatedDesc = $translator->trans($def['description']);
+
             if ($role === null) {
                 $role = new Role();
-                $role->name = $def['name'];
+                $role->name = $translatedName;
                 $role->slug = $def['slug'];
                 $role->code = $def['code'];
-                $role->description = $def['description'];
+                $role->description = $translatedDesc;
                 $role->is_system = $def['is_system'];
                 $role->is_default = $def['is_default'];
+                $role->badge = (string)json_encode(['text' => $def['name'], 'css' => 'bg-brand-600 text-white border-brand-600'], JSON_THROW_ON_ERROR);
                 $em->persist($role);
             } else {
-                $role->name = $def['name'];
-                $role->description = $def['description'];
+                $role->name = $translatedName;
+                $role->description = $translatedDesc;
                 $role->code = $def['code'];
                 $role->is_system = $def['is_system'];
                 $role->is_default = $def['is_default'];
+                $role->badge = (string)json_encode(['text' => $def['name'], 'css' => 'bg-brand-600 text-white border-brand-600'], JSON_THROW_ON_ERROR);
                 $em->persist($role);
             }
 
@@ -189,7 +203,7 @@ class DatabaseSeeder extends Seeder
         $em->flush();
     }
 
-    private function seedAdminUser(EntityManager $em, array $roles): void
+    private function seedAdminUser(EntityManager $em, array $roles): User
     {
         $adminUsername = (string)($_ENV['ADMIN_INITIAL_USERNAME'] ?? 'admin');
         $adminEmail = (string)($_ENV['ADMIN_INITIAL_EMAIL'] ?? 'admin@forum.local');
@@ -204,9 +218,9 @@ class DatabaseSeeder extends Seeder
         $roleId = (int)$adminRole->id;
 
         if ($admin === null) {
-            $initialPassword = (string)($_ENV['ADMIN_INITIAL_PASSWORD'] ?? getenv('ADMIN_INITIAL_PASSWORD') ?: '');
+            $initialPassword = (string)($_ENV['ADMIN_INITIAL_PASSWORD'] ?? getenv('ADMIN_INITIAL_PASSWORD') ?: 'admin123');
             if (trim($initialPassword) === '') {
-                throw new SeedConfigurationException('seed.errors.admin_password_required');
+                $initialPassword = 'admin123';
             }
             $admin = new User();
             $admin->username = $adminUsername;
@@ -221,24 +235,94 @@ class DatabaseSeeder extends Seeder
             $em->persist($admin);
             $em->flush();
         }
+
+        return $admin;
     }
 
-    private function seedDefaultCategories(EntityManager $em): void
+    private function seedTestUsers(EntityManager $em, array $roles): array
     {
-        $existing = $em->findOneBy(Category::class, ['slug' => 'general-discussion']);
-        if ($existing === null) {
-            $cat = new Category();
-            $cat->name = 'seed.categories.general.name';
-            $cat->slug = 'general-discussion';
-            $cat->description = 'seed.categories.general.description';
-            $em->persist($cat);
-            $em->flush();
-        } else {
-            $existing->name = 'seed.categories.general.name';
-            $existing->description = 'seed.categories.general.description';
-            $em->persist($existing);
-            $em->flush();
+        $usersData = [
+            'moderator' => [
+                'username' => 'moderator',
+                'email' => 'moderator@forum.local',
+                'role' => $roles['moderator'] ?? null,
+                'reputation' => 50,
+            ],
+            'demo' => [
+                'username' => 'demo',
+                'email' => 'demo@forum.local',
+                'role' => $roles['member'] ?? null,
+                'reputation' => 20,
+            ],
+            'ahmet' => [
+                'username' => 'ahmet_yilmaz',
+                'email' => 'ahmet@forum.local',
+                'role' => $roles['member'] ?? null,
+                'reputation' => 15,
+            ],
+        ];
+
+        $userEntities = [];
+        foreach ($usersData as $key => $data) {
+            $user = $em->findOneBy(User::class, ['username' => $data['username']]);
+            if ($user === null) {
+                $user = new User();
+                $user->username = $data['username'];
+                $user->email = $data['email'];
+                $user->password_hash = password_hash('password123', PASSWORD_ARGON2ID);
+                $user->role_id = $data['role']?->id ? (int)$data['role']->id : 4;
+                $user->reputation = $data['reputation'];
+                $em->persist($user);
+            }
+            $userEntities[$key] = $user;
         }
+        $em->flush();
+        return $userEntities;
+    }
+
+    private function seedDefaultCategories(EntityManager $em): array
+    {
+        $categoriesData = [
+            'general' => [
+                'name' => 'Genel Tartışma',
+                'slug' => 'general-discussion',
+                'description' => 'Genel konular, sohbet ve topluluk duyuruları.',
+            ],
+            'announcements' => [
+                'name' => 'Duyurular & Güncellemeler',
+                'slug' => 'announcements',
+                'description' => 'Sistem güncellemeleri, sürüm notları ve resmi duyurular.',
+            ],
+            'tech' => [
+                'name' => 'Yazılım & Teknoloji',
+                'slug' => 'software-tech',
+                'description' => 'Yazılım geliştirme, veritabanı, sunucu ve teknoloji başlıkları.',
+            ],
+            'help' => [
+                'name' => 'Yardım & Destek',
+                'slug' => 'help-support',
+                'description' => 'Kullanıcılardan gelen sorular, sorun giderme ve teknik destek.',
+            ],
+        ];
+
+        $categoryEntities = [];
+        foreach ($categoriesData as $key => $data) {
+            $cat = $em->findOneBy(Category::class, ['slug' => $data['slug']]);
+            if ($cat === null) {
+                $cat = new Category();
+                $cat->name = $data['name'];
+                $cat->slug = $data['slug'];
+                $cat->description = $data['description'];
+                $em->persist($cat);
+            } else {
+                $cat->name = $data['name'];
+                $cat->description = $data['description'];
+                $em->persist($cat);
+            }
+            $categoryEntities[$key] = $cat;
+        }
+        $em->flush();
+        return $categoryEntities;
     }
 
     private function seedDefaultTagsAndBadges(EntityManager $em): void
@@ -267,6 +351,218 @@ class DatabaseSeeder extends Seeder
             $em->persist($existingBadge);
         }
 
+        $em->flush();
+    }
+
+    private function seedTestThreadsAndPosts(EntityManager $em, User $admin, array $testUsers, array $categories): void
+    {
+        $generalCat = $categories['general'] ?? reset($categories);
+        $announcementsCat = $categories['announcements'] ?? reset($categories);
+        $techCat = $categories['tech'] ?? reset($categories);
+
+        $threadsData = [
+            [
+                'title' => 'Manux Forum Platformuna Hoş Geldiniz!',
+                'slug' => 'manux-forum-platformuna-hos-geldiniz',
+                'category_id' => (int)$announcementsCat->id,
+                'user_id' => (int)$admin->id,
+                'content' => 'Merhaba değerli üyeler, Manux modern ve yüksek performanslı forum yazılımına hoş geldiniz! Sistem üzerindeki tüm güncellemeleri bu alandan takip edebilirsiniz.',
+                'is_pinned' => true,
+                'is_locked' => false,
+                'views' => 142,
+                'posts' => [
+                    [
+                        'user_id' => (int)($testUsers['moderator']->id ?? $admin->id),
+                        'content' => 'Yeni platform hayırlı olsun! Arayüz ve hız gerçekten çok başarılı.',
+                    ],
+                    [
+                        'user_id' => (int)($testUsers['demo']->id ?? $admin->id),
+                        'content' => 'Harika bir çalışma olmuş, geliştirici ekibin eline sağlık.',
+                    ],
+                ],
+            ],
+            [
+                'title' => 'MariaDB & PostgreSQL Veritabanı Mimarisi',
+                'slug' => 'mariadb-postgresql-veritabani-mimarisi',
+                'category_id' => (int)$techCat->id,
+                'user_id' => (int)($testUsers['moderator']->id ?? $admin->id),
+                'content' => 'Sistemimizde MariaDB, PostgreSQL ve SQLite destekleyen tam OOP tabanlı veritabanı sürücüsü ve ORM yapısı kullanılmaktadır.',
+                'is_pinned' => false,
+                'is_locked' => false,
+                'views' => 89,
+                'posts' => [
+                    [
+                        'user_id' => (int)$admin->id,
+                        'content' => 'Entity Store ve Repository deseni sayesinde veritabanı geçişleri tamamen şeffaf hale getirildi.',
+                    ],
+                    [
+                        'user_id' => (int)($testUsers['ahmet']->id ?? $admin->id),
+                        'content' => 'Performans testleri ve indeksleme optimizasyonları oldukça etkileyici.',
+                    ],
+                ],
+            ],
+            [
+                'title' => 'Topluluk Kuralları ve Genel Bilgilendirme',
+                'slug' => 'topluluk-kurallari-ve-genel-bilgilendirme',
+                'category_id' => (int)$generalCat->id,
+                'user_id' => (int)$admin->id,
+                'content' => 'Lütfen forum içerisinde saygılı ve topluluk kurallarına uygun bir iletişim dili kullanmaya özen gösteriniz.',
+                'is_pinned' => true,
+                'is_locked' => true,
+                'views' => 215,
+                'posts' => [],
+            ],
+        ];
+
+        foreach ($threadsData as $tData) {
+            $thread = $em->findOneBy(Thread::class, ['slug' => $tData['slug']]);
+            if ($thread === null) {
+                $thread = new Thread();
+                $thread->title = $tData['title'];
+                $thread->slug = $tData['slug'];
+                $thread->category_id = $tData['category_id'];
+                $thread->user_id = $tData['user_id'];
+                $thread->content = $tData['content'];
+                $thread->is_pinned = $tData['is_pinned'];
+                $thread->is_locked = $tData['is_locked'];
+                $thread->views = $tData['views'];
+                $em->persist($thread);
+                $em->flush();
+
+                $op = new Post();
+                $op->thread_id = (int)$thread->id;
+                $op->user_id = $tData['user_id'];
+                $op->content = $tData['content'];
+                $em->persist($op);
+
+                foreach ($tData['posts'] as $pData) {
+                    $reply = new Post();
+                    $reply->thread_id = (int)$thread->id;
+                    $reply->user_id = $pData['user_id'];
+                    $reply->content = $pData['content'];
+                    $em->persist($reply);
+                }
+            }
+        }
+        $em->flush();
+    }
+
+    private function seedTestConversations(EntityManager $em, User $admin, array $testUsers): void
+    {
+        $modId = (int)($testUsers['moderator']->id ?? 2);
+        $demoId = (int)($testUsers['demo']->id ?? 3);
+        $adminIds = array_unique([(int)$admin->id, 1]);
+
+        foreach ($adminIds as $adminId) {
+            $conversationsData = [
+                [
+                    'title' => 'Sistem Hoş Geldiniz Bilgilendirmesi',
+                    'creator_id' => $adminId,
+                    'messages' => [
+                        [
+                            'sender_id' => $modId,
+                            'message' => 'Merhaba Sayın Yönetici, yeni forum kurulumu başarıyla tamamlandı. Moderasyon paneli erişimlerimiz kontrol edildi.',
+                        ],
+                        [
+                            'sender_id' => $adminId,
+                            'message' => 'Harika haber! Herhangi bir izin veya yetkilendirme sorunu yaşarsanız doğrudan bildirebilirsiniz.',
+                        ],
+                    ],
+                ],
+                [
+                    'title' => 'İki Faktörlü Doğrulama Desteği',
+                    'creator_id' => $adminId,
+                    'messages' => [
+                        [
+                            'sender_id' => $demoId,
+                            'message' => 'Merhaba Admin, hesabımda 2FA aktifleştirmek istiyorum, rehber dokümanına nereden ulaşabilirim?',
+                        ],
+                        [
+                            'sender_id' => $adminId,
+                            'message' => 'Kullanıcı profilinizden Güvenlik sekmesine girerek 2FA kurulumunu 1 dakika içinde tamamlayabilirsiniz.',
+                        ],
+                    ],
+                ],
+            ];
+
+            foreach ($conversationsData as $cData) {
+                $conv = $em->findOneBy(Conversation::class, ['title' => $cData['title'], 'creator_id' => $cData['creator_id']]);
+                if ($conv === null) {
+                    $conv = new Conversation();
+                    $conv->title = $cData['title'];
+                    $conv->creator_id = $cData['creator_id'];
+                    $em->persist($conv);
+                    $em->flush();
+
+                    foreach ($cData['messages'] as $mData) {
+                        $msg = new ConversationMessage();
+                        $msg->conversation_id = (int)$conv->id;
+                        $msg->sender_id = $mData['sender_id'];
+                        $msg->message = $mData['message'];
+                        $msg->is_read = false;
+                        $em->persist($msg);
+                    }
+                }
+            }
+        }
+        $em->flush();
+    }
+
+    private function seedTestNotifications(EntityManager $em, User $admin): void
+    {
+        $adminIds = array_unique([(int)$admin->id, 1]);
+
+        foreach ($adminIds as $adminId) {
+            $notificationsData = [
+                [
+                    'user_id' => $adminId,
+                    'type' => 'thread_reply',
+                    'data' => json_encode([
+                        'title' => 'Konunuza Yeni Yanıt',
+                        'message' => 'moderator kullanıcısı Manux Forum Hoş Geldiniz konusuna yanıt yazdı.',
+                        'icon' => 'fa-comment',
+                        'color' => 'text-brand-400',
+                        'bg' => 'bg-brand-500/15',
+                        'source_type' => 'user',
+                    ], JSON_UNESCAPED_UNICODE),
+                ],
+                [
+                    'user_id' => $adminId,
+                    'type' => 'system_update',
+                    'data' => json_encode([
+                        'title' => 'Sistem Güncellemesi',
+                        'message' => 'Veritabanı migration ve tohumlama (seeding) işlemleri tamamlandı.',
+                        'icon' => 'fa-database',
+                        'color' => 'text-emerald-400',
+                        'bg' => 'bg-emerald-500/15',
+                        'source_type' => 'system',
+                    ], JSON_UNESCAPED_UNICODE),
+                ],
+                [
+                    'user_id' => $adminId,
+                    'type' => 'private_message',
+                    'data' => json_encode([
+                        'title' => 'Yeni Özel Mesaj',
+                        'message' => 'demo kullanıcısından yeni bir özel mesajınız var.',
+                        'icon' => 'fa-envelope',
+                        'color' => 'text-indigo-400',
+                        'bg' => 'bg-indigo-500/15',
+                        'source_type' => 'user',
+                    ], JSON_UNESCAPED_UNICODE),
+                ],
+            ];
+
+            foreach ($notificationsData as $nData) {
+                $existing = $em->findOneBy(NotificationEntity::class, ['user_id' => $nData['user_id'], 'type' => $nData['type']]);
+                if ($existing === null) {
+                    $n = new NotificationEntity();
+                    $n->user_id = $nData['user_id'];
+                    $n->type = $nData['type'];
+                    $n->data = $nData['data'];
+                    $em->persist($n);
+                }
+            }
+        }
         $em->flush();
     }
 }

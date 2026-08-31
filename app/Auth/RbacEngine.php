@@ -64,9 +64,19 @@ class RbacEngine implements PermissionCheckerInterface
 
     public function roleHasPermission(int $roleId, string $permissionSlug): bool
     {
+        if ($roleId === 1) {
+            return true;
+        }
+
         $cacheKey = "{$roleId}_{$permissionSlug}";
         if (isset($this->permissionCache[$cacheKey])) {
             return $this->permissionCache[$cacheKey];
+        }
+
+        $role = $this->em->find(Role::class, $roleId);
+        if ($role instanceof Role && ($role->id === 1 || $role->code === 'super_admin' || $role->slug === 'super_admin')) {
+            $this->permissionCache[$cacheKey] = true;
+            return true;
         }
 
         $roleIdsToCheck = $this->getInheritedRoleIds($roleId);

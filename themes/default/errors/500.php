@@ -71,12 +71,29 @@ declare(strict_types=1);
                 <i class="fa-solid fa-arrow-left"></i> <?= htmlspecialchars(__('admin.error_page.previous_page')) ?>
             </button>
         </div>
-        <nav class="flex justify-center gap-3 text-xs" aria-label="<?= htmlspecialchars(__('admin.header.language_select')) ?>">
-            <a href="<?= htmlspecialchars($localeUrls['tr']) ?>">TR</a>
-            <a href="<?= htmlspecialchars($localeUrls['en']) ?>">EN</a>
-            <a href="<?= htmlspecialchars($localeUrls['de']) ?>">DE</a>
+        <nav class="flex items-center justify-center gap-2 pt-2 border-t border-dark-border/60" aria-label="<?= htmlspecialchars(__('admin.header.language_select')) ?>">
+            <?php
+            $languages = [
+                'tr' => ['name' => 'Türkçe', 'code' => 'TR', 'flag' => asset('images/flags/tr.png'), 'fallback' => 'https://flagcdn.com/w40/tr.png'],
+                'en' => ['name' => 'English', 'code' => 'EN', 'flag' => asset('images/flags/us.png'), 'fallback' => 'https://flagcdn.com/w40/us.png'],
+                'de' => ['name' => 'Deutsch', 'code' => 'DE', 'flag' => asset('images/flags/de.png'), 'fallback' => 'https://flagcdn.com/w40/de.png'],
+            ];
+            foreach ($languages as $code => $langInfo):
+                $isActive = ($locale === $code);
+                $url = $localeUrls[$code] ?? '#';
+            ?>
+                <a href="<?= htmlspecialchars($url) ?>"
+                   class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 no-underline <?= $isActive ? 'theme-brand-muted-bg theme-brand-text theme-brand-border border scale-105' : 'bg-dark-bg/60 text-slate-400 border border-dark-border/80 hover:bg-dark-bg hover:text-white hover:border-slate-600' ?>">
+                    <img src="<?= htmlspecialchars($langInfo['flag']) ?>"
+                         onerror="this.onerror=null;this.src='<?= htmlspecialchars($langInfo['fallback']) ?>';"
+                         alt="<?= htmlspecialchars($langInfo['name']) ?>"
+                         class="w-4 h-3 object-cover rounded-sm shadow-sm opacity-90 transition-opacity" />
+                    <span><?= htmlspecialchars($langInfo['code']) ?></span>
+                </a>
+            <?php endforeach; ?>
         </nav>
     </section>
+    <?php include __DIR__ . '/../admin/partials/theme-customizer.php'; ?>
     <script src="<?= htmlspecialchars(asset('js/error-page.js')) ?>" defer></script>
 </body>
 </html>

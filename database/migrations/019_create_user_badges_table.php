@@ -3,20 +3,21 @@
 declare(strict_types=1);
 
 use App\Database\Migration;
+use App\Database\Schema\Blueprint;
 
 return new class extends Migration {
     public function up(object $pdo): void
     {
-        $pdo->exec("CREATE TABLE IF NOT EXISTS user_badges (
-            user_id INT NOT NULL,
-            badge_id INT NOT NULL,
-            awarded_at VARCHAR(19) NOT NULL,
-            PRIMARY KEY (user_id, badge_id)
-        )");
+        $this->createTable($pdo, 'user_badges', function (Blueprint $table) {
+            $table->integer('user_id');
+            $table->integer('badge_id');
+            $table->string('awarded_at', 19);
+            $table->primary(['user_id', 'badge_id']);
+        });
     }
 
     public function down(object $pdo): void
     {
-        $pdo->exec("DROP TABLE IF EXISTS user_badges");
+        $this->dropTableIfExists($pdo, 'user_badges');
     }
 };

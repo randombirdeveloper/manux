@@ -121,6 +121,6 @@ return array (
     'admin_social' => 'Sosyal bağlantıları yönetme',
     'admin_private_messages' => 'Özel mesajları yönetme',
     'admin_settings' => 'Ayarları yönetme',
-    'system_admin_access' => 'Y?netim alan?na eri?',
+    'system_admin_access' => 'Yönetim alanına erişim',
   ),
 );

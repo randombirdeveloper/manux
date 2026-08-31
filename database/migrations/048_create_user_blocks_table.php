@@ -3,30 +3,29 @@
 declare(strict_types=1);
 
 use App\Database\Migration;
+use App\Database\Schema\Blueprint;
 
 return new class extends Migration
 {
     public function up(object $pdo): void
     {
-        $sqlBlocks = "CREATE TABLE IF NOT EXISTS `user_blocks` (
-            `id` INTEGER PRIMARY KEY AUTOINCREMENT,
-            `blocker_id` INTEGER NOT NULL,
-            `blocked_id` INTEGER NOT NULL,
-            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            UNIQUE (`blocker_id`, `blocked_id`)
-        )";
-        $pdo->exec($sqlBlocks);
+        $this->createTable($pdo, 'user_blocks', function (Blueprint $table) {
+            $table->id();
+            $table->integer('blocker_id');
+            $table->integer('blocked_id');
+            $table->dateTime('created_at')->default('CURRENT_TIMESTAMP');
+            $table->unique(['blocker_id', 'blocked_id']);
+        });
 
-        $sqlLimits = "CREATE TABLE IF NOT EXISTS `block_role_limits` (
-            `role_id` INTEGER PRIMARY KEY,
-            `max_blocks` INTEGER NOT NULL DEFAULT 50
-        )";
-        $pdo->exec($sqlLimits);
+        $this->createTable($pdo, 'block_role_limits', function (Blueprint $table) {
+            $table->integer('role_id')->primary();
+            $table->integer('max_blocks')->default(50);
+        });
     }
 
     public function down(object $pdo): void
     {
-        $pdo->exec("DROP TABLE IF EXISTS `block_role_limits`");
-        $pdo->exec("DROP TABLE IF EXISTS `user_blocks`");
+        $this->dropTableIfExists($pdo, 'block_role_limits');
+        $this->dropTableIfExists($pdo, 'user_blocks');
     }
 };

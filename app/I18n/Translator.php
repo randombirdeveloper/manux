@@ -13,6 +13,12 @@ class Translator
 
     public function __construct(string $locale = 'en', string $fallbackLocale = 'en', ?string $langPath = null)
     {
+        if (isset($_SESSION['locale']) && is_string($_SESSION['locale']) && $_SESSION['locale'] !== '') {
+            $locale = $_SESSION['locale'];
+        } elseif (isset($_SESSION['lang']) && is_string($_SESSION['lang']) && $_SESSION['lang'] !== '') {
+            $locale = $_SESSION['lang'];
+        }
+
         $this->locale = $locale;
         $this->fallbackLocale = $fallbackLocale;
         $this->langPath = $langPath ?? __DIR__ . '/../../lang';

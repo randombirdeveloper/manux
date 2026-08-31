@@ -5,49 +5,29 @@ declare(strict_types=1);
 namespace App\Plugins\ThreadSeoPlugin\Migrations;
 
 use App\Database\Migration;
-use PDO;
+use App\Database\Schema\Blueprint;
 
 class CreateThreadSeoMetadataTable extends Migration
 {
     public function up(object $pdo): void
     {
-        assert($pdo instanceof PDO || $pdo instanceof \App\Database\MemoryPdo || $pdo instanceof \App\Database\MigrationDatabase);
-        $driver = $this->driver($pdo);
-
-        if ($driver === 'sqlite') {
-            $pdo->exec("CREATE TABLE IF NOT EXISTS thread_seo_metadata (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                thread_id INTEGER NOT NULL UNIQUE,
-                meta_title VARCHAR(255) NULL,
-                meta_description TEXT NULL,
-                meta_keywords VARCHAR(500) NULL,
-                canonical_url VARCHAR(500) NULL,
-                og_image VARCHAR(500) NULL,
-                created_at DATETIME NOT NULL,
-                updated_at DATETIME NOT NULL,
-                FOREIGN KEY (thread_id) REFERENCES threads(id) ON DELETE CASCADE
-            )");
-            $pdo->exec("CREATE INDEX IF NOT EXISTS idx_thread_seo_thread_id ON thread_seo_metadata (thread_id)");
-        } else {
-            $pdo->exec("CREATE TABLE IF NOT EXISTS thread_seo_metadata (
-                id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                thread_id BIGINT UNSIGNED NOT NULL UNIQUE,
-                meta_title VARCHAR(255) NULL,
-                meta_description TEXT NULL,
-                meta_keywords VARCHAR(500) NULL,
-                canonical_url VARCHAR(500) NULL,
-                og_image VARCHAR(500) NULL,
-                created_at DATETIME NOT NULL,
-                updated_at DATETIME NOT NULL,
-                INDEX idx_thread_seo_thread_id (thread_id),
-                CONSTRAINT fk_thread_seo_thread_id FOREIGN KEY (thread_id) REFERENCES threads (id) ON DELETE CASCADE
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
-        }
+        $this->createTable($pdo, 'thread_seo_metadata', function (Blueprint $table) {
+            $table->id();
+            $table->integer('thread_id')->unique();
+            $table->string('meta_title', 255)->nullable();
+            $table->text('meta_description')->nullable();
+            $table->string('meta_keywords', 500)->nullable();
+            $table->string('canonical_url', 500)->nullable();
+            $table->string('og_image', 500)->nullable();
+            $table->dateTime('created_at');
+            $table->dateTime('updated_at');
+            $table->index(['thread_id'], 'idx_thread_seo_thread_id');
+            $table->foreign('thread_id')->references('id')->on('threads')->onDelete('cascade');
+        });
     }
 
     public function down(object $pdo): void
     {
-        assert($pdo instanceof PDO || $pdo instanceof \App\Database\MemoryPdo || $pdo instanceof \App\Database\MigrationDatabase);
-        $pdo->exec("DROP TABLE IF EXISTS thread_seo_metadata");
+        $this->dropTableIfExists($pdo, 'thread_seo_metadata');
     }
 }

@@ -1447,6 +1447,12 @@ return array (
         'type' => 'integer',
         'nullable' => false,
       ),
+      'status' => 
+      array (
+        'name' => 'status',
+        'type' => 'int',
+        'nullable' => false,
+      ),
       'is_active' => 
       array (
         'name' => 'is_active',

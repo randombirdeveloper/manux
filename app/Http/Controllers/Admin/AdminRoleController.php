@@ -266,11 +266,9 @@ class AdminRoleController
         $roleId = isset($matches[1]) ? (int)$matches[1] : (int)($request->getQueryParams()['id'] ?? 1);
 
         $role = $this->em->find(Role::class, $roleId);
-        $roleSlug = ($role instanceof Role) ? (string)$role->slug : '';
-        $translatedKey = 'admin.modules.roles.' . $roleSlug;
-        $roleName = ($roleSlug !== '' && $this->translator->has($translatedKey))
-            ? $this->translator->trans($translatedKey)
-            : (($role instanceof Role) ? (string)$role->name : $this->translator->trans('admin.modules.roles.custom_role'));
+        $roleName = ($role instanceof Role)
+            ? $this->translator->trans((string)$role->name)
+            : $this->translator->trans('admin.modules.roles.custom_role');
 
         $rolePerms = $this->em->findBy(RolePermission::class, ['role_id' => $roleId]);
         $activePermissions = [];
@@ -353,10 +351,8 @@ class AdminRoleController
         $list = [];
 
         foreach ($roles as $role) {
-            $translatedNameKey = 'admin.modules.roles.' . $role->slug;
-            $translatedDescriptionKey = 'admin.modules.roles.desc_' . $role->slug;
-            $displayName = $this->translator->has($translatedNameKey) ? $this->translator->trans($translatedNameKey) : $role->name;
-            $displayDescription = $this->translator->has($translatedDescriptionKey) ? $this->translator->trans($translatedDescriptionKey) : ($role->description ?? '');
+            $displayName = $this->translator->trans((string)$role->name);
+            $displayDescription = !empty($role->description) ? $this->translator->trans((string)$role->description) : '';
 
             $list[] = [
                 'id' => $role->id,

@@ -3,29 +3,29 @@
 declare(strict_types=1);
 
 use App\Database\Migration;
+use App\Database\Schema\Blueprint;
 
 return new class extends Migration
 {
     public function up(object $pdo): void
     {
-        $sql = "CREATE TABLE IF NOT EXISTS `attachments` (
-            `id` INTEGER PRIMARY KEY AUTOINCREMENT,
-            `thread_id` INTEGER NULL,
-            `post_id` INTEGER NULL,
-            `user_id` INTEGER NOT NULL,
-            `file_name` VARCHAR(255) NOT NULL,
-            `file_path` VARCHAR(255) NOT NULL,
-            `file_size` INTEGER NOT NULL,
-            `mime_type` VARCHAR(100) NOT NULL,
-            `file_hash` VARCHAR(64) NOT NULL,
-            `download_count` INTEGER NOT NULL DEFAULT 0,
-            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )";
-        $pdo->exec($sql);
+        $this->createTable($pdo, 'attachments', function (Blueprint $table) {
+            $table->id();
+            $table->integer('thread_id')->nullable();
+            $table->integer('post_id')->nullable();
+            $table->integer('user_id');
+            $table->string('file_name', 255);
+            $table->string('file_path', 255);
+            $table->integer('file_size');
+            $table->string('mime_type', 100);
+            $table->string('file_hash', 64);
+            $table->integer('download_count')->default(0);
+            $table->dateTime('created_at')->default('CURRENT_TIMESTAMP');
+        });
     }
 
     public function down(object $pdo): void
     {
-        $pdo->exec("DROP TABLE IF EXISTS `attachments`");
+        $this->dropTableIfExists($pdo, 'attachments');
     }
 };

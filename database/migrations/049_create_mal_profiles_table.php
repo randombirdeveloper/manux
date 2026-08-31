@@ -3,29 +3,29 @@
 declare(strict_types=1);
 
 use App\Database\Migration;
+use App\Database\Schema\Blueprint;
 
 return new class extends Migration
 {
     public function up(object $pdo): void
     {
-        $sql = "CREATE TABLE IF NOT EXISTS `mal_user_profiles` (
-            `id` INTEGER PRIMARY KEY AUTOINCREMENT,
-            `user_id` INTEGER NOT NULL UNIQUE,
-            `mal_username` VARCHAR(100) NOT NULL,
-            `anime_count` INTEGER NOT NULL DEFAULT 0,
-            `manga_count` INTEGER NOT NULL DEFAULT 0,
-            `mean_score` REAL NOT NULL DEFAULT 0.0,
-            `days_watched` REAL NOT NULL DEFAULT 0.0,
-            `stats_json` TEXT NULL,
-            `favorites_json` TEXT NULL,
-            `last_synced_at` DATETIME NULL,
-            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )";
-        $pdo->exec($sql);
+        $this->createTable($pdo, 'mal_user_profiles', function (Blueprint $table) {
+            $table->id();
+            $table->integer('user_id')->unique();
+            $table->string('mal_username', 100);
+            $table->integer('anime_count')->default(0);
+            $table->integer('manga_count')->default(0);
+            $table->double('mean_score')->default(0.0);
+            $table->double('days_watched')->default(0.0);
+            $table->text('stats_json')->nullable();
+            $table->text('favorites_json')->nullable();
+            $table->dateTime('last_synced_at')->nullable();
+            $table->dateTime('created_at')->default('CURRENT_TIMESTAMP');
+        });
     }
 
     public function down(object $pdo): void
     {
-        $pdo->exec("DROP TABLE IF EXISTS `mal_user_profiles`");
+        $this->dropTableIfExists($pdo, 'mal_user_profiles');
     }
 };

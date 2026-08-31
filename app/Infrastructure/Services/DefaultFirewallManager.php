@@ -103,13 +103,13 @@ class DefaultFirewallManager implements FirewallManagerInterface
     private function ensureTable(): void
     {
         try {
-            $pdo = $this->connection->getPdo();
-            $pdo->exec("CREATE TABLE IF NOT EXISTS firewall_bans (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                ip_address VARCHAR(128) NOT NULL,
-                reason VARCHAR(255) DEFAULT '',
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-            )");
+            $schema = new \App\Database\Schema\Schema($this->connection->getPdo());
+            $schema->create('firewall_bans', function (\App\Database\Schema\Blueprint $table) {
+                $table->id();
+                $table->string('ip_address', 128);
+                $table->string('reason', 255)->default('');
+                $table->dateTime('created_at')->default('CURRENT_TIMESTAMP');
+            });
         } catch (Throwable $e) {
             $tableCreated = false;
         }

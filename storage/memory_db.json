@@ -204,9 +204,158 @@
                 "migration": "031_add_demo_user_to_users_table",
                 "batch": 1,
                 "executed_at": "2026-08-27 09:02:16"
+            },
+            {
+                "id": 17299,
+                "migration": "032_add_reputation_to_users_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17300,
+                "migration": "033_add_content_to_threads_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17301,
+                "migration": "034_reconcile_roles_columns",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17302,
+                "migration": "035_create_post_revisions_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17303,
+                "migration": "036_reconcile_personal_access_tokens_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17304,
+                "migration": "037_reconcile_conversation_messages_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17305,
+                "migration": "038_add_reconciled_indexes",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17306,
+                "migration": "039_make_conversation_legacy_columns_nullable",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17307,
+                "migration": "040_reconcile_contract_indexes",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17308,
+                "migration": "041_contract_personal_access_tokens_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17309,
+                "migration": "042_create_user_two_factor_auth_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17310,
+                "migration": "043_create_thread_seo_metadata_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17311,
+                "migration": "044_create_site_seo_settings_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17312,
+                "migration": "045_create_oauth_identities_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17313,
+                "migration": "046_create_thread_prefixes_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17314,
+                "migration": "047_create_warning_system_tables",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17315,
+                "migration": "048_create_user_blocks_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17316,
+                "migration": "049_create_mal_profiles_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17317,
+                "migration": "050_create_attachments_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17318,
+                "migration": "051_create_custom_pages_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17319,
+                "migration": "052_create_newsletter_tables",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17320,
+                "migration": "053_create_avatar_frames_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17321,
+                "migration": "054_create_thread_drafts_table",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17322,
+                "migration": "2026_08_30_114301_new_migration",
+                "batch": 2,
+                "executed_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17489,
+                "migration": "055_add_status_column_to_users_table",
+                "batch": 3,
+                "executed_at": "2026-08-31 06:58:14"
             }
         ],
-        "post_revisions": [],
         "honeypot_login_attempts": [
             {
                 "id": 417,
@@ -519,41 +668,52 @@
                 "ip_address": null,
                 "user_agent": null,
                 "created_at": null
+            },
+            {
+                "id": 17373,
+                "username_attempted": null,
+                "password_attempted": null,
+                "ip_address": null,
+                "user_agent": "",
+                "created_at": "2026-08-30 11:44:07"
             }
         ],
         "roles": [
             {
                 "id": 16743,
-                "name": "Administrator",
+                "name": "seed.roles.administrator.name",
                 "slug": "admin",
-                "description": "Full system control and moderation power",
-                "is_system": 0,
+                "description": "seed.roles.administrator.description",
+                "is_system": 1,
                 "is_default": 0,
                 "badge": null,
                 "created_at": "2026-08-27 09:02:16",
-                "updated_at": "2026-08-27 09:02:16"
+                "updated_at": "2026-08-27 09:02:16",
+                "code": "administrator"
             },
             {
                 "id": 16744,
-                "name": "Member",
+                "name": "seed.roles.member.name",
                 "slug": "member",
-                "description": "Standard forum member",
+                "description": "seed.roles.member.description",
                 "is_system": 0,
-                "is_default": 0,
+                "is_default": 1,
                 "badge": null,
                 "created_at": "2026-08-27 09:02:16",
-                "updated_at": "2026-08-27 09:02:16"
+                "updated_at": "2026-08-27 09:02:16",
+                "code": "member"
             },
             {
                 "id": 16745,
-                "name": "Moderator",
+                "name": "seed.roles.moderator.name",
                 "slug": "moderator",
-                "description": "Content moderation and category management",
-                "is_system": 0,
+                "description": "seed.roles.moderator.description",
+                "is_system": 1,
                 "is_default": 0,
                 "badge": null,
                 "created_at": "2026-08-27 09:02:16",
-                "updated_at": "2026-08-27 09:02:16"
+                "updated_at": "2026-08-27 09:02:16",
+                "code": "moderator"
             },
             {
                 "id": 16875,
@@ -587,12 +747,120 @@
                 "badge": null,
                 "created_at": "2026-08-27 09:02:17",
                 "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 17099,
+                "name": "seed.roles.super_admin.name",
+                "slug": "super_admin",
+                "code": "super_admin",
+                "description": "seed.roles.super_admin.description",
+                "is_system": 1,
+                "is_default": 0,
+                "badge": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17100,
+                "name": "seed.roles.banned.name",
+                "slug": "banned",
+                "code": "banned",
+                "description": "seed.roles.banned.description",
+                "is_system": 1,
+                "is_default": 0,
+                "badge": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17101,
+                "name": "seed.roles.guest.name",
+                "slug": "guest",
+                "code": "guest",
+                "description": "seed.roles.guest.description",
+                "is_system": 1,
+                "is_default": 0,
+                "badge": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17197,
+                "name": "Member",
+                "slug": "member",
+                "code": "member",
+                "description": null,
+                "is_system": 0,
+                "is_default": 0,
+                "badge": null,
+                "created_at": "2026-08-30 11:43:57",
+                "updated_at": "2026-08-30 11:43:57"
+            },
+            {
+                "id": 17198,
+                "name": "Member",
+                "slug": "member",
+                "code": "member",
+                "description": null,
+                "is_system": 0,
+                "is_default": 0,
+                "badge": null,
+                "created_at": "2026-08-30 11:43:57",
+                "updated_at": "2026-08-30 11:43:57"
+            },
+            {
+                "id": 17204,
+                "name": "Member",
+                "slug": "member",
+                "code": "member",
+                "description": null,
+                "is_system": 0,
+                "is_default": 0,
+                "badge": null,
+                "created_at": "2026-08-30 11:43:58",
+                "updated_at": "2026-08-30 11:43:58"
+            },
+            {
+                "id": 17205,
+                "name": "Member",
+                "slug": "member",
+                "code": "member",
+                "description": null,
+                "is_system": 0,
+                "is_default": 0,
+                "badge": null,
+                "created_at": "2026-08-30 11:43:58",
+                "updated_at": "2026-08-30 11:43:58"
+            },
+            {
+                "id": 17206,
+                "name": "Member",
+                "slug": "member",
+                "code": "member",
+                "description": null,
+                "is_system": 0,
+                "is_default": 0,
+                "badge": null,
+                "created_at": "2026-08-30 11:43:58",
+                "updated_at": "2026-08-30 11:43:58"
+            },
+            {
+                "id": 17233,
+                "name": "Moderator Lead",
+                "slug": "mod-lead",
+                "code": "mod_lead",
+                "description": null,
+                "is_system": 1,
+                "is_default": 0,
+                "badge": null,
+                "created_at": "2026-08-30 11:43:59",
+                "updated_at": "2026-08-30 11:43:59"
             }
         ],
         "permissions": [
             {
                 "id": 16746,
-                "name": "View Threads",
+                "name": "seed.permissions.thread_view",
                 "slug": "thread.view",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -600,7 +868,7 @@
             },
             {
                 "id": 16747,
-                "name": "Create Thread",
+                "name": "seed.permissions.thread_create",
                 "slug": "thread.create",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -608,7 +876,7 @@
             },
             {
                 "id": 16748,
-                "name": "Edit Own Thread",
+                "name": "seed.permissions.thread_edit",
                 "slug": "thread.edit",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -616,7 +884,7 @@
             },
             {
                 "id": 16749,
-                "name": "Edit Any Thread",
+                "name": "seed.permissions.thread_edit_any",
                 "slug": "thread.edit_any",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -624,7 +892,7 @@
             },
             {
                 "id": 16750,
-                "name": "Delete Own Thread",
+                "name": "seed.permissions.thread_delete",
                 "slug": "thread.delete",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -632,7 +900,7 @@
             },
             {
                 "id": 16751,
-                "name": "Delete Any Thread",
+                "name": "seed.permissions.thread_delete_any",
                 "slug": "thread.delete_any",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -640,7 +908,7 @@
             },
             {
                 "id": 16752,
-                "name": "Lock Thread",
+                "name": "seed.permissions.thread_lock",
                 "slug": "thread.lock",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -648,7 +916,7 @@
             },
             {
                 "id": 16753,
-                "name": "Pin Sticky Thread",
+                "name": "seed.permissions.thread_pin",
                 "slug": "thread.pin",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -656,7 +924,7 @@
             },
             {
                 "id": 16754,
-                "name": "View Posts",
+                "name": "seed.permissions.post_view",
                 "slug": "post.view",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -664,7 +932,7 @@
             },
             {
                 "id": 16755,
-                "name": "Create Post",
+                "name": "seed.permissions.post_create",
                 "slug": "post.create",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -672,7 +940,7 @@
             },
             {
                 "id": 16756,
-                "name": "Edit Own Post",
+                "name": "seed.permissions.post_edit",
                 "slug": "post.edit",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -680,7 +948,7 @@
             },
             {
                 "id": 16757,
-                "name": "Edit Any Post",
+                "name": "seed.permissions.post_edit_any",
                 "slug": "post.edit_any",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -688,7 +956,7 @@
             },
             {
                 "id": 16758,
-                "name": "Delete Own Post",
+                "name": "seed.permissions.post_delete",
                 "slug": "post.delete",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -696,7 +964,7 @@
             },
             {
                 "id": 16759,
-                "name": "Delete Any Post",
+                "name": "seed.permissions.post_delete_any",
                 "slug": "post.delete_any",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -704,7 +972,7 @@
             },
             {
                 "id": 16760,
-                "name": "View Categories",
+                "name": "seed.permissions.category_view",
                 "slug": "category.view",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -712,7 +980,7 @@
             },
             {
                 "id": 16761,
-                "name": "Create Category",
+                "name": "seed.permissions.category_create",
                 "slug": "category.create",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -720,7 +988,7 @@
             },
             {
                 "id": 16762,
-                "name": "Edit Category",
+                "name": "seed.permissions.category_edit",
                 "slug": "category.edit",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -728,7 +996,7 @@
             },
             {
                 "id": 16763,
-                "name": "Delete Category",
+                "name": "seed.permissions.category_delete",
                 "slug": "category.delete",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -736,7 +1004,7 @@
             },
             {
                 "id": 16764,
-                "name": "View Members",
+                "name": "seed.permissions.member_view",
                 "slug": "member.view",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -744,7 +1012,7 @@
             },
             {
                 "id": 16765,
-                "name": "Create Member",
+                "name": "seed.permissions.member_create",
                 "slug": "member.create",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -752,7 +1020,7 @@
             },
             {
                 "id": 16766,
-                "name": "Edit Member",
+                "name": "seed.permissions.member_edit",
                 "slug": "member.edit",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -760,7 +1028,7 @@
             },
             {
                 "id": 16767,
-                "name": "Delete\/Ban Member",
+                "name": "seed.permissions.member_delete",
                 "slug": "member.delete",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -768,7 +1036,7 @@
             },
             {
                 "id": 16768,
-                "name": "Change Member Role",
+                "name": "seed.permissions.member_edit_role",
                 "slug": "member.edit_role",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -776,7 +1044,7 @@
             },
             {
                 "id": 16769,
-                "name": "View Roles",
+                "name": "seed.permissions.role_view",
                 "slug": "role.view",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -784,7 +1052,7 @@
             },
             {
                 "id": 16770,
-                "name": "Create Role",
+                "name": "seed.permissions.role_create",
                 "slug": "role.create",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -792,7 +1060,7 @@
             },
             {
                 "id": 16771,
-                "name": "Edit Role",
+                "name": "seed.permissions.role_edit",
                 "slug": "role.edit",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -800,7 +1068,7 @@
             },
             {
                 "id": 16772,
-                "name": "Delete Role",
+                "name": "seed.permissions.role_delete",
                 "slug": "role.delete",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -808,7 +1076,7 @@
             },
             {
                 "id": 16773,
-                "name": "View Themes",
+                "name": "seed.permissions.theme_view",
                 "slug": "theme.view",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -816,7 +1084,7 @@
             },
             {
                 "id": 16774,
-                "name": "Customize Theme",
+                "name": "seed.permissions.theme_customize",
                 "slug": "theme.customize",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -824,7 +1092,7 @@
             },
             {
                 "id": 16775,
-                "name": "Install Theme",
+                "name": "seed.permissions.theme_install",
                 "slug": "theme.install",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -832,7 +1100,7 @@
             },
             {
                 "id": 16776,
-                "name": "View Plugins",
+                "name": "seed.permissions.plugin_view",
                 "slug": "plugin.view",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -840,7 +1108,7 @@
             },
             {
                 "id": 16777,
-                "name": "Manage Plugins",
+                "name": "seed.permissions.plugin_manage",
                 "slug": "plugin.manage",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -848,7 +1116,7 @@
             },
             {
                 "id": 16778,
-                "name": "View Languages",
+                "name": "seed.permissions.language_view",
                 "slug": "language.view",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -856,7 +1124,7 @@
             },
             {
                 "id": 16779,
-                "name": "Edit Languages",
+                "name": "seed.permissions.language_edit",
                 "slug": "language.edit",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -864,7 +1132,7 @@
             },
             {
                 "id": 16780,
-                "name": "Send Private Message",
+                "name": "seed.permissions.pm_send",
                 "slug": "pm.send",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -872,7 +1140,7 @@
             },
             {
                 "id": 16781,
-                "name": "Audit Private Messages",
+                "name": "seed.permissions.pm_view_all",
                 "slug": "pm.view_all",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -880,7 +1148,7 @@
             },
             {
                 "id": 16782,
-                "name": "View Moderation Queue",
+                "name": "seed.permissions.moderation_view",
                 "slug": "moderation.view",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -888,7 +1156,7 @@
             },
             {
                 "id": 16783,
-                "name": "Resolve Moderation Reports",
+                "name": "seed.permissions.moderation_act",
                 "slug": "moderation.act",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -896,7 +1164,7 @@
             },
             {
                 "id": 16784,
-                "name": "View System Settings",
+                "name": "seed.permissions.settings_view",
                 "slug": "settings.view",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -904,7 +1172,7 @@
             },
             {
                 "id": 16785,
-                "name": "Edit System Settings",
+                "name": "seed.permissions.settings_edit",
                 "slug": "settings.edit",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -912,7 +1180,7 @@
             },
             {
                 "id": 16786,
-                "name": "View Audit Logs",
+                "name": "seed.permissions.system_logs",
                 "slug": "system.logs",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -920,7 +1188,7 @@
             },
             {
                 "id": 16787,
-                "name": "Manage System Backups",
+                "name": "seed.permissions.system_backups",
                 "slug": "system.backups",
                 "description": null,
                 "created_at": "2026-08-27 09:02:16",
@@ -1277,6 +1545,110 @@
                 "description": null,
                 "created_at": "2026-08-27 09:02:17",
                 "updated_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 17102,
+                "name": "seed.permissions.system_admin_access",
+                "slug": "system.admin_access",
+                "description": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17103,
+                "name": "seed.permissions.admin_builder",
+                "slug": "admin.builder",
+                "description": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17104,
+                "name": "seed.permissions.admin_themes",
+                "slug": "admin.themes",
+                "description": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17105,
+                "name": "seed.permissions.admin_plugins",
+                "slug": "admin.plugins",
+                "description": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17106,
+                "name": "seed.permissions.admin_languages",
+                "slug": "admin.languages",
+                "description": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17107,
+                "name": "seed.permissions.admin_categories",
+                "slug": "admin.categories",
+                "description": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17108,
+                "name": "seed.permissions.admin_topics",
+                "slug": "admin.topics",
+                "description": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17109,
+                "name": "seed.permissions.admin_members",
+                "slug": "admin.members",
+                "description": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17110,
+                "name": "seed.permissions.admin_roles",
+                "slug": "admin.roles",
+                "description": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17111,
+                "name": "seed.permissions.admin_contact",
+                "slug": "admin.contact",
+                "description": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17112,
+                "name": "seed.permissions.admin_social",
+                "slug": "admin.social",
+                "description": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17113,
+                "name": "seed.permissions.admin_private_messages",
+                "slug": "admin.private_messages",
+                "description": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17114,
+                "name": "seed.permissions.admin_settings",
+                "slug": "admin.settings",
+                "description": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51"
             }
         ],
         "role_permissions": [
@@ -2009,6 +2381,346 @@
                 "id": 16993,
                 "role_id": 16875,
                 "permission_id": 16920
+            },
+            {
+                "id": 17115,
+                "role_id": 17099,
+                "permission_id": 16746
+            },
+            {
+                "id": 17116,
+                "role_id": 17099,
+                "permission_id": 16747
+            },
+            {
+                "id": 17117,
+                "role_id": 17099,
+                "permission_id": 16748
+            },
+            {
+                "id": 17118,
+                "role_id": 17099,
+                "permission_id": 16749
+            },
+            {
+                "id": 17119,
+                "role_id": 17099,
+                "permission_id": 16750
+            },
+            {
+                "id": 17120,
+                "role_id": 17099,
+                "permission_id": 16751
+            },
+            {
+                "id": 17121,
+                "role_id": 17099,
+                "permission_id": 16752
+            },
+            {
+                "id": 17122,
+                "role_id": 17099,
+                "permission_id": 16753
+            },
+            {
+                "id": 17123,
+                "role_id": 17099,
+                "permission_id": 16754
+            },
+            {
+                "id": 17124,
+                "role_id": 17099,
+                "permission_id": 16755
+            },
+            {
+                "id": 17125,
+                "role_id": 17099,
+                "permission_id": 16756
+            },
+            {
+                "id": 17126,
+                "role_id": 17099,
+                "permission_id": 16757
+            },
+            {
+                "id": 17127,
+                "role_id": 17099,
+                "permission_id": 16758
+            },
+            {
+                "id": 17128,
+                "role_id": 17099,
+                "permission_id": 16759
+            },
+            {
+                "id": 17129,
+                "role_id": 17099,
+                "permission_id": 16760
+            },
+            {
+                "id": 17130,
+                "role_id": 17099,
+                "permission_id": 16761
+            },
+            {
+                "id": 17131,
+                "role_id": 17099,
+                "permission_id": 16762
+            },
+            {
+                "id": 17132,
+                "role_id": 17099,
+                "permission_id": 16763
+            },
+            {
+                "id": 17133,
+                "role_id": 17099,
+                "permission_id": 16764
+            },
+            {
+                "id": 17134,
+                "role_id": 17099,
+                "permission_id": 16765
+            },
+            {
+                "id": 17135,
+                "role_id": 17099,
+                "permission_id": 16766
+            },
+            {
+                "id": 17136,
+                "role_id": 17099,
+                "permission_id": 16767
+            },
+            {
+                "id": 17137,
+                "role_id": 17099,
+                "permission_id": 16768
+            },
+            {
+                "id": 17138,
+                "role_id": 17099,
+                "permission_id": 16769
+            },
+            {
+                "id": 17139,
+                "role_id": 17099,
+                "permission_id": 16770
+            },
+            {
+                "id": 17140,
+                "role_id": 17099,
+                "permission_id": 16771
+            },
+            {
+                "id": 17141,
+                "role_id": 17099,
+                "permission_id": 16772
+            },
+            {
+                "id": 17142,
+                "role_id": 17099,
+                "permission_id": 16773
+            },
+            {
+                "id": 17143,
+                "role_id": 17099,
+                "permission_id": 16774
+            },
+            {
+                "id": 17144,
+                "role_id": 17099,
+                "permission_id": 16775
+            },
+            {
+                "id": 17145,
+                "role_id": 17099,
+                "permission_id": 16776
+            },
+            {
+                "id": 17146,
+                "role_id": 17099,
+                "permission_id": 16777
+            },
+            {
+                "id": 17147,
+                "role_id": 17099,
+                "permission_id": 16778
+            },
+            {
+                "id": 17148,
+                "role_id": 17099,
+                "permission_id": 16779
+            },
+            {
+                "id": 17149,
+                "role_id": 17099,
+                "permission_id": 16780
+            },
+            {
+                "id": 17150,
+                "role_id": 17099,
+                "permission_id": 16781
+            },
+            {
+                "id": 17151,
+                "role_id": 17099,
+                "permission_id": 16782
+            },
+            {
+                "id": 17152,
+                "role_id": 17099,
+                "permission_id": 16783
+            },
+            {
+                "id": 17153,
+                "role_id": 17099,
+                "permission_id": 16784
+            },
+            {
+                "id": 17154,
+                "role_id": 17099,
+                "permission_id": 16785
+            },
+            {
+                "id": 17155,
+                "role_id": 17099,
+                "permission_id": 16786
+            },
+            {
+                "id": 17156,
+                "role_id": 17099,
+                "permission_id": 16787
+            },
+            {
+                "id": 17157,
+                "role_id": 17099,
+                "permission_id": 17102
+            },
+            {
+                "id": 17158,
+                "role_id": 17099,
+                "permission_id": 17103
+            },
+            {
+                "id": 17159,
+                "role_id": 17099,
+                "permission_id": 17104
+            },
+            {
+                "id": 17160,
+                "role_id": 17099,
+                "permission_id": 17105
+            },
+            {
+                "id": 17161,
+                "role_id": 17099,
+                "permission_id": 17106
+            },
+            {
+                "id": 17162,
+                "role_id": 17099,
+                "permission_id": 17107
+            },
+            {
+                "id": 17163,
+                "role_id": 17099,
+                "permission_id": 17108
+            },
+            {
+                "id": 17164,
+                "role_id": 17099,
+                "permission_id": 17109
+            },
+            {
+                "id": 17165,
+                "role_id": 17099,
+                "permission_id": 17110
+            },
+            {
+                "id": 17166,
+                "role_id": 17099,
+                "permission_id": 17111
+            },
+            {
+                "id": 17167,
+                "role_id": 17099,
+                "permission_id": 17112
+            },
+            {
+                "id": 17168,
+                "role_id": 17099,
+                "permission_id": 17113
+            },
+            {
+                "id": 17169,
+                "role_id": 17099,
+                "permission_id": 17114
+            },
+            {
+                "id": 17170,
+                "role_id": 16743,
+                "permission_id": 17102
+            },
+            {
+                "id": 17171,
+                "role_id": 16743,
+                "permission_id": 17103
+            },
+            {
+                "id": 17172,
+                "role_id": 16743,
+                "permission_id": 17104
+            },
+            {
+                "id": 17173,
+                "role_id": 16743,
+                "permission_id": 17105
+            },
+            {
+                "id": 17174,
+                "role_id": 16743,
+                "permission_id": 17106
+            },
+            {
+                "id": 17175,
+                "role_id": 16743,
+                "permission_id": 17107
+            },
+            {
+                "id": 17176,
+                "role_id": 16743,
+                "permission_id": 17108
+            },
+            {
+                "id": 17177,
+                "role_id": 16743,
+                "permission_id": 17109
+            },
+            {
+                "id": 17178,
+                "role_id": 16743,
+                "permission_id": 17110
+            },
+            {
+                "id": 17179,
+                "role_id": 16743,
+                "permission_id": 17111
+            },
+            {
+                "id": 17180,
+                "role_id": 16743,
+                "permission_id": 17112
+            },
+            {
+                "id": 17181,
+                "role_id": 16743,
+                "permission_id": 17113
+            },
+            {
+                "id": 17182,
+                "role_id": 16743,
+                "permission_id": 17114
             }
         ],
         "users": [
@@ -2032,22 +2744,24 @@
                 "username": "admin",
                 "email": "admin@forum.local",
                 "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$b2FGUGMxQlAyRThiWURweA$vwAu105qI0yRaB1YZr6zOGybyCngv7HGQhwLWB1REwo",
-                "role_id": 16743,
+                "role_id": 17099,
                 "reputation": 0,
                 "is_active": 1,
                 "demo_user": 0,
                 "two_factor_secret": null,
                 "created_at": "2026-08-27 09:02:16",
                 "updated_at": "2026-08-27 09:02:16",
-                "deleted_at": null,
-                "version": 2
+                "deleted_at": "2026-08-30 11:44:21",
+                "version": 3,
+                "banner_url": null,
+                "avatar_frame_id": null
             },
             {
                 "id": 16994,
                 "username": "admin",
                 "email": "admin@forum.local",
                 "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$TlNVQkg5dGM0N3ZqTy5rLw$NYsyaX\/u0MTSikq0IwU3187XWn8PCmeDqvM4NUhb5Vc",
-                "role_id": 16875,
+                "role_id": 17099,
                 "reputation": 0,
                 "is_active": 1,
                 "demo_user": 0,
@@ -2055,7 +2769,9 @@
                 "created_at": "2026-08-27 09:02:17",
                 "updated_at": "2026-08-27 09:02:17",
                 "deleted_at": null,
-                "version": 1
+                "version": 2,
+                "banner_url": null,
+                "avatar_frame_id": null
             },
             {
                 "id": 17028,
@@ -2236,14 +2952,1683 @@
                 "updated_at": "2026-08-27 09:02:20",
                 "deleted_at": null,
                 "version": 2
+            },
+            {
+                "id": 17186,
+                "username": "tester",
+                "email": "tester@example.com",
+                "password_hash": "",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17199,
+                "username": "authuser",
+                "email": "authuser@example.com",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$OWYwckZ4QXlRV3AveWYyOQ$wdIqUphnfIDFeAe45NzNKipgijER1zDUFjlwjaHoc8A",
+                "role_id": 16744,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:43:58",
+                "updated_at": "2026-08-30 11:43:57",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 2
+            },
+            {
+                "id": 17207,
+                "username": "verifuser",
+                "email": "verif@example.com",
+                "password_hash": "123",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:43:58",
+                "updated_at": "2026-08-30 11:43:58",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 2
+            },
+            {
+                "id": 17218,
+                "username": "cqrsuser_6a94177f341c8",
+                "email": "cqrs_6a94177f341ca@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$VTVqQnNxdWxURXBVbUhHQQ$\/rzBXv2EtNVlG2otmDKb8XvVP7TZj3H+wlA8ek0ghbE",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:43:59",
+                "updated_at": "2026-08-30 11:43:59",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17220,
+                "username": "cqrsuser_6a94177f57444",
+                "email": "cqrs_6a94177f57446@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$dW5hMU40QllQTS5nV0x3MA$sYmI\/qZqZ\/XWoFbEERq+3UpxhjCTM7iQ0nvwRkxbT8M",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 0,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:43:59",
+                "updated_at": "2026-08-30 11:43:59",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 2
+            },
+            {
+                "id": 17272,
+                "username": "sqlite-contract-user",
+                "email": "sqlite-contract@example.test",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$MldDUC92eDV6YTRyTm8vTw$TAIG9Yj9Nb06hJ8I+eQW+OwAWZNkSzthKziYy6CPAd4",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:43:59",
+                "updated_at": "2026-08-30 11:43:59",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17274,
+                "username": "updated_user",
+                "email": "integration@forum.local",
+                "password_hash": "hash123",
+                "role_id": 1,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:00",
+                "updated_at": "2026-08-30 11:44:00",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 2
+            },
+            {
+                "id": 17323,
+                "username": "john_updated",
+                "email": "john@example.com",
+                "password_hash": "secret_hash",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:00",
+                "updated_at": "2026-08-30 11:44:00",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 2
+            },
+            {
+                "id": 17337,
+                "username": "tester_one",
+                "email": "tester1@example.com",
+                "password_hash": "$2y$12$F7dpGbcH8h0l8FMEbE0m.OwdT132GG0r7JlovNTeQQzVAb9jtCcNu",
+                "role_id": 2,
+                "reputation": 50,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:00",
+                "updated_at": "2026-08-30 11:44:00",
+                "deleted_at": null,
+                "banner_url": "\/assets\/banners\/cyber.jpg",
+                "avatar_frame_id": 17361,
+                "version": 3
+            },
+            {
+                "id": 17338,
+                "username": "tester_two",
+                "email": "tester2@example.com",
+                "password_hash": "$2y$12$QDKwZW3ITHfKsaPXNSTKhOqW6PWeDbLRu1mSZlE53bZXCla.1bsnC",
+                "role_id": 2,
+                "reputation": 5,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:00",
+                "updated_at": "2026-08-30 11:44:00",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17339,
+                "username": "tester_one",
+                "email": "tester1@example.com",
+                "password_hash": "$2y$12$iiL.jxJnBeA4WSru39Md.OOcBJ0JhNghbUaivP2vKvjI\/J43CPeqC",
+                "role_id": 2,
+                "reputation": 50,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:01",
+                "updated_at": "2026-08-30 11:44:00",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17340,
+                "username": "tester_two",
+                "email": "tester2@example.com",
+                "password_hash": "$2y$12$kD3AoXOKpwVuI\/r.cv.\/ie5TVd1Wx54pUkOeLk2d1E5wI3hKQsocm",
+                "role_id": 2,
+                "reputation": 5,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:01",
+                "updated_at": "2026-08-30 11:44:01",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17341,
+                "username": "tester_one",
+                "email": "tester1@example.com",
+                "password_hash": "$2y$12$4lC\/hySgEuoprl7XdWptZuPybq7bSjW8NBglTBGkLMvS4kVVUWE1O",
+                "role_id": 2,
+                "reputation": 50,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:01",
+                "updated_at": "2026-08-30 11:44:01",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17342,
+                "username": "tester_two",
+                "email": "tester2@example.com",
+                "password_hash": "$2y$12$T9D5Arx57ctJykBpqYQK4ei7Smyf\/8NDWnA0qKUWCa5bSy\/q\/gBjO",
+                "role_id": 2,
+                "reputation": 5,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:01",
+                "updated_at": "2026-08-30 11:44:01",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17343,
+                "username": "tester_one",
+                "email": "tester1@example.com",
+                "password_hash": "$2y$12$pwQPuUogkua2xkCzUoVp8uZ1jYKwBXVya3cp218HhntmZKlDPTs32",
+                "role_id": 2,
+                "reputation": 50,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:01",
+                "updated_at": "2026-08-30 11:44:01",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17344,
+                "username": "tester_two",
+                "email": "tester2@example.com",
+                "password_hash": "$2y$12$cZx7qbbRBd9m1.v7KgkSkuxJYSAlDQl..aBOZbSuDbQXzYtNwYqm2",
+                "role_id": 2,
+                "reputation": 5,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:02",
+                "updated_at": "2026-08-30 11:44:01",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17345,
+                "username": "tester_one",
+                "email": "tester1@example.com",
+                "password_hash": "$2y$12$QMCvF79ACuHB3ndHKWwGC.8TSbFEvKZyzHmMyWLlm26lgL9M5xlVu",
+                "role_id": 2,
+                "reputation": 50,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:02",
+                "updated_at": "2026-08-30 11:44:02",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17346,
+                "username": "tester_two",
+                "email": "tester2@example.com",
+                "password_hash": "$2y$12$3vG7UzDnBlUP6foCRZorbuByrHAsos85LpcLC1p97EhEiGqcULv62",
+                "role_id": 2,
+                "reputation": 5,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:02",
+                "updated_at": "2026-08-30 11:44:02",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17349,
+                "username": "tester_one",
+                "email": "tester1@example.com",
+                "password_hash": "$2y$12$JoYJLw6fNI.dpgQKavuISeelbKPArFPDstq2Mu6IiNWeUuPXLJZfW",
+                "role_id": 2,
+                "reputation": 50,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:02",
+                "updated_at": "2026-08-30 11:44:02",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17350,
+                "username": "tester_two",
+                "email": "tester2@example.com",
+                "password_hash": "$2y$12$PRe7L3ILUVqzUEXwd6wqdeeyYH6KcmjivNb7FkdLTMHVpIoxeDYEq",
+                "role_id": 2,
+                "reputation": 5,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:02",
+                "updated_at": "2026-08-30 11:44:02",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17351,
+                "username": "tester_one",
+                "email": "tester1@example.com",
+                "password_hash": "$2y$12$597BAMuY8K\/BOQeC2Pe67uNF0Pv6dBzYplA1SnmT\/Qpvv0Ewz57EO",
+                "role_id": 2,
+                "reputation": 50,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:03",
+                "updated_at": "2026-08-30 11:44:02",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17352,
+                "username": "tester_two",
+                "email": "tester2@example.com",
+                "password_hash": "$2y$12$5quFwYbl7xmw6mRAauywTeN\/5bKdBmW8xK0osXKt6\/erOcCy1LbIi",
+                "role_id": 2,
+                "reputation": 5,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:03",
+                "updated_at": "2026-08-30 11:44:03",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17353,
+                "username": "tester_one",
+                "email": "tester1@example.com",
+                "password_hash": "$2y$12$.GiboOGFBPwgnCr62eLc1uWlGzHE2\/p\/jXq.lYRBJPpcqesIVl\/z2",
+                "role_id": 2,
+                "reputation": 50,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:03",
+                "updated_at": "2026-08-30 11:44:03",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17354,
+                "username": "tester_two",
+                "email": "tester2@example.com",
+                "password_hash": "$2y$12$nCVxD.JqHLyZgLYXyWe0x.0s4c5oAg83TVUrM4GPtf\/2a8.jUWTjm",
+                "role_id": 2,
+                "reputation": 5,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:03",
+                "updated_at": "2026-08-30 11:44:03",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17356,
+                "username": "tester_one",
+                "email": "tester1@example.com",
+                "password_hash": "$2y$12$g823MvhumpS8ObdAKDpVZ.xdDimxUK1HUV3HCf4luV1iLmrrruAQW",
+                "role_id": 2,
+                "reputation": 50,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:04",
+                "updated_at": "2026-08-30 11:44:03",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17357,
+                "username": "tester_two",
+                "email": "tester2@example.com",
+                "password_hash": "$2y$12$HSaSzm9PcqvK\/j3A5ZUSo.ZTEADJyKwJB0fsoyToeOMVRXnm3Uiqm",
+                "role_id": 2,
+                "reputation": 5,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:04",
+                "updated_at": "2026-08-30 11:44:04",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17359,
+                "username": "tester_one",
+                "email": "tester1@example.com",
+                "password_hash": "$2y$12$EAyV\/ekuqx0AzDsdBMbtueK743vKJGP4LuyJBympNYhv.pRkextVq",
+                "role_id": 2,
+                "reputation": 50,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:04",
+                "updated_at": "2026-08-30 11:44:04",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17360,
+                "username": "tester_two",
+                "email": "tester2@example.com",
+                "password_hash": "$2y$12$o.qAUzZqt19VBabos\/3CduSV3G9IEAN.txrfHrkrFfpQSjTS4vXCy",
+                "role_id": 2,
+                "reputation": 5,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:04",
+                "updated_at": "2026-08-30 11:44:04",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17362,
+                "username": "tester_one",
+                "email": "tester1@example.com",
+                "password_hash": "$2y$12$i8fiMX\/Aww8Pj\/EcoaWj6uLX8pCbmcIblGjf3001qUSfjue9b0rvm",
+                "role_id": 2,
+                "reputation": 50,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:04",
+                "updated_at": "2026-08-30 11:44:04",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17363,
+                "username": "tester_two",
+                "email": "tester2@example.com",
+                "password_hash": "$2y$12$XsbL4gma1.YUWyf.6dKiXu2TWD\/fhB2fE977Cl9SrOGkHWDi\/N9kq",
+                "role_id": 2,
+                "reputation": 5,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:05",
+                "updated_at": "2026-08-30 11:44:04",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17364,
+                "username": "tester_one",
+                "email": "tester1@example.com",
+                "password_hash": "$2y$12$TJwJV\/iKAITD7SalU0NRxuYHtw5KkvFQM.uUbQjeiBb0F.mNow6RG",
+                "role_id": 2,
+                "reputation": 50,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:05",
+                "updated_at": "2026-08-30 11:44:05",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17365,
+                "username": "tester_two",
+                "email": "tester2@example.com",
+                "password_hash": "$2y$12$qFsjONzh\/VD4WdnUNzRwt.KX6dYz8FklrGend77R4mbHEsYZQWzU6",
+                "role_id": 2,
+                "reputation": 5,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:05",
+                "updated_at": "2026-08-30 11:44:05",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17366,
+                "username": "tester_one",
+                "email": "tester1@example.com",
+                "password_hash": "$2y$12$52ueuEPF8MWxDEbotGh1HOGm5wRgEiHMKET8RnNqF\/v2hnDe4qCDa",
+                "role_id": 2,
+                "reputation": 50,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:05",
+                "updated_at": "2026-08-30 11:44:05",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17367,
+                "username": "tester_two",
+                "email": "tester2@example.com",
+                "password_hash": "$2y$12$uOJNCmMQDUVmL813hDgzweCLFUpnTXEU7fe5Q8D3rcfHqgareor.y",
+                "role_id": 2,
+                "reputation": 5,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:06",
+                "updated_at": "2026-08-30 11:44:05",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17369,
+                "username": "tester_one",
+                "email": "tester1@example.com",
+                "password_hash": "$2y$12$IFByLC.ZNtLecg5Y\/4wqd.kESpRQpEB0B11bQXSv1Umzxz6AEBNF6",
+                "role_id": 2,
+                "reputation": 50,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:06",
+                "updated_at": "2026-08-30 11:44:06",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17370,
+                "username": "tester_two",
+                "email": "tester2@example.com",
+                "password_hash": "$2y$12$bwkkkOq9CwhOV85R8P4V\/Oqm.6Fpu0C9BWSD282NIiub5ELOTcRey",
+                "role_id": 2,
+                "reputation": 5,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:06",
+                "updated_at": "2026-08-30 11:44:06",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17371,
+                "username": "tester_one",
+                "email": "tester1@example.com",
+                "password_hash": "$2y$12$iQrzKBFr7zhb0nV.5VoUje0ruxTn5gFSuBFQeg8N2\/lp5RA.8vlmu",
+                "role_id": 2,
+                "reputation": 50,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:06",
+                "updated_at": "2026-08-30 11:44:06",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17372,
+                "username": "tester_two",
+                "email": "tester2@example.com",
+                "password_hash": "$2y$12$67gYt66rPq.A1uj9apnrBORxmiuWvTWIEQcfDqfUAKQa6U5Axo8yG",
+                "role_id": 2,
+                "reputation": 5,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:06",
+                "updated_at": "2026-08-30 11:44:06",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17389,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$3dfmQ04sOnlNzBgS0u7H1eCPouyMtKXg7oVHEw9NgIbNVFjDKmduG",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:08",
+                "updated_at": "2026-08-30 11:44:08",
+                "deleted_at": null,
+                "banner_url": "https:\/\/cdn.example.com\/banners\/cyberpunk.jpg",
+                "avatar_frame_id": 17415,
+                "version": 3
+            },
+            {
+                "id": 17390,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$ghS339gsk3n8taanOJ46zuAQCXw5Lo.2PA40bsXC5qGQOi9Th8RUi",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:08",
+                "updated_at": "2026-08-30 11:44:08",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17392,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$pH5DuQ4d\/tfOKTb3gSJ3o.iPs9e\/A.O7jLzzxy4LpviHxj.A1bLnK",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:08",
+                "updated_at": "2026-08-30 11:44:08",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17393,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$fpgt2Xy1MNEfNTw4hs95u.PrlNZf.bWZ62AoKErvkVUYyTrHA0ATe",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:08",
+                "updated_at": "2026-08-30 11:44:08",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17395,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$VEKGyPHAvoxnVN0owVZ8bOhr\/QcHXBNFamwSG86RcE.0RmSIEsaqy",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:09",
+                "updated_at": "2026-08-30 11:44:09",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17396,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$Dba3fz6clOXmnogwaBqOaeE0tzSwRWL6.\/Wo5jUbZiJjJTUgHoq2e",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:09",
+                "updated_at": "2026-08-30 11:44:09",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17397,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$f3WIsQ6tNxy1EbFqFfK6yeDBqiNutE.iAuY3RjTu\/q6bDTJ42E6UK",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:09",
+                "updated_at": "2026-08-30 11:44:09",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17398,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$wliTIZXeOWwtdkiLgVB4s.oHnzOl3bHzrGCXb3oK\/Et.vlnyPy8zK",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:09",
+                "updated_at": "2026-08-30 11:44:09",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17400,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$NPmGqOP9sQ\/30XwPFE8Zhe4SxkwvuPWjwE.ZiPqIxloNOd.3MT1AK",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:10",
+                "updated_at": "2026-08-30 11:44:10",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17401,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$xPUniY6hFjKTtsDS3VDujOHtFZq2n5HdndpahmKFo12sQAyW3tqbu",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:10",
+                "updated_at": "2026-08-30 11:44:10",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17402,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$KoJFXuutjlwu374A6ulWs.4TsTelXdJTGx7nTUKJO9hAMtRoxF\/nq",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:10",
+                "updated_at": "2026-08-30 11:44:10",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17403,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$wLNCczImpdJP\/7MhwUIGb.\/3nKao5SkijFlUnBGRF4huDcYQPYLZa",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:10",
+                "updated_at": "2026-08-30 11:44:10",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17407,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$1Zqmv7PlYtC\/9gJdkLpEJO3p63cDct8oOu\/n3FshRNfyamM\/YiQqe",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:10",
+                "updated_at": "2026-08-30 11:44:10",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17408,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$kR4W1U\/mr8uN40vKoxnc8OHNOP3wxSmuU2ckptCCrJ65YQn9mCOm2",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:11",
+                "updated_at": "2026-08-30 11:44:11",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17409,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$pGnmrHHh2zV.ofeKKict8O6Oj9rAWU0DWuzOUL7EABazMKlx7DQCi",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:11",
+                "updated_at": "2026-08-30 11:44:11",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17410,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$ASbYa41bpCC40moZm2d26.f6sZCpIvWjTN8BJvU96EacEQW9jVZxC",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:11",
+                "updated_at": "2026-08-30 11:44:11",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17411,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$6c54l8ejxQ8B\/fusSkt7huftMBtAjywt2ABHq9c3bK8j\/yFSrk\/Ki",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:11",
+                "updated_at": "2026-08-30 11:44:11",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17412,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$ibegW\/ChNC.QWgXcQL36uezy7i0FnP\/YZVoZCGPP.4fOdQpPBSTVu",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:11",
+                "updated_at": "2026-08-30 11:44:11",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17413,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$2LlUrGweztezWLgE4vUj4ezCIM3bu3F4i2HIWQTKPLldua6zzFjK2",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:12",
+                "updated_at": "2026-08-30 11:44:12",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17414,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$kRPJQwTnltsuN3.ZQhJkRukrXgxyXDRhiu0eO.SgPACJxERVoHCka",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:12",
+                "updated_at": "2026-08-30 11:44:12",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17416,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$pEkkLHIE7\/MBPQ\/M46JaP.FTO4NdnINpcdxSw1W9FH5Ob\/ShNywwq",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:12",
+                "updated_at": "2026-08-30 11:44:12",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17417,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$RpH2tSRWWm60p5I.AKznBeypWGYsra7\/6VXw4Bf9Yf0vBN9Pq1bfG",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:12",
+                "updated_at": "2026-08-30 11:44:12",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17420,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$.CfPczH810LW9\/R1oiujC.f7Mrk8nJwv3QQPLb0rSSWmNvbq.mHSW",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:13",
+                "updated_at": "2026-08-30 11:44:13",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17421,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$Fz1Mu8EapwIclR27AlA.D.U.BEUkJm79ohxW8EpnBBLROIlW63omC",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:13",
+                "updated_at": "2026-08-30 11:44:13",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17422,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$tnb2jJWH76k.NO1ovrOrHuu8Q8Af4H08.AWxKR09pPNYVApWSGLHi",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:13",
+                "updated_at": "2026-08-30 11:44:13",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17423,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$QGsvVq\/6BD.Y45f5I6LrQOMoWNu4BLneECZvJAgruqAhydFgNqVM.",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:13",
+                "updated_at": "2026-08-30 11:44:13",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17425,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$IBua.Sz6cYUpo9ixQWDoMe9xUAJ.Kzv3dhqt7EK2e\/Oo8KnjIwvNe",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:13",
+                "updated_at": "2026-08-30 11:44:13",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17426,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$06DCAkV8v4u1.e5dOnZvZef2aeHmlo8cVxa7Z2gfYQDZnLKEsHc8.",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:14",
+                "updated_at": "2026-08-30 11:44:14",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17428,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$UxlUO\/lgloW7JMk188WkdudS\/k2.wk6DhV07gaOeK\/SQmbh.P5fDK",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:14",
+                "updated_at": "2026-08-30 11:44:14",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17429,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$qQKtKvnWeVJ5IRST1tkO..WFN\/Ww4ZRMAsDshi00NW6PkI5.StonW",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:14",
+                "updated_at": "2026-08-30 11:44:14",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17431,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$8HSSLBlYxW28edjt7XOqCejCdmiwzK0.uyEaz.38wyOkBf2dLayi6",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:14",
+                "updated_at": "2026-08-30 11:44:14",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17432,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$oK.5bWGzYuQjcGdSwGcKEOsBsHBSZDyWJoMZ61yE41r9rSgnbAKzm",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:15",
+                "updated_at": "2026-08-30 11:44:15",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17433,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$998ngfE5HMOilapH2u2Ho.nwx5r9v\/BDKv0bCRTbNhVA1JJ2nHoeK",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:15",
+                "updated_at": "2026-08-30 11:44:15",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17434,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$Pu1t6EKanl7bFErf61ajs.2RRUfYxeQmuqjgZK3xjF9FTIw0Cnm4G",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:15",
+                "updated_at": "2026-08-30 11:44:15",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17436,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$zbEm4ZVNIyshrfl3d\/HDceNvxtqqxpgq1XcZOxEOvBwqvPWhSW.\/C",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:15",
+                "updated_at": "2026-08-30 11:44:15",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17437,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$YwZ9nHufX4MlC4MKCPMJRO6cRow3haLnII5P6ZzOrGHvS\/yAGV592",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:15",
+                "updated_at": "2026-08-30 11:44:15",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17438,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$zutIMTJAAYiJpUjMUQMtAe8k\/cMgIygsk7wOahF\/1U7be1S8OtBUm",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:16",
+                "updated_at": "2026-08-30 11:44:16",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17439,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$6pS\/GtQUF7zHdpSRhzWGyeT\/zNXchs4jpcjL8OK7RK.4yeRBO7ABa",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:16",
+                "updated_at": "2026-08-30 11:44:16",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17440,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$gFmA9FZbOXarMXWO3O2Gq.8fTsu3HsSQ1ra8ILBSVqyYivBlq8JNS",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:16",
+                "updated_at": "2026-08-30 11:44:16",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17441,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$1\/Pf1\/nar.FRzbyEKUmN0OhtX.\/qUXY8pLm\/ltlSCS8Ql.stMVVj.",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:16",
+                "updated_at": "2026-08-30 11:44:16",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17442,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$V3Ubd6T64zKxrXWiyS52BuabQEAcFgb8.7WIFvznb2N.gbbc\/UTsS",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:16",
+                "updated_at": "2026-08-30 11:44:16",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17443,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$19K9JQDytEt2SGPWSoVpvu83xVzWtZ70kYrso.5ALj5zlWMsWDoA6",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:17",
+                "updated_at": "2026-08-30 11:44:17",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17444,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$.hR2IGwNaYQRF6xI2tR...lcpPy24oUgWtTEEjCkL01jk13amTADa",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:17",
+                "updated_at": "2026-08-30 11:44:17",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17445,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$7ES0jFBzy1b6R4YBqf6lHezJ50QxOUcHlX9.KZTMNu\/RC1wEb8b1.",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:17",
+                "updated_at": "2026-08-30 11:44:17",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17448,
+                "username": "anime_fan",
+                "email": "anime@example.com",
+                "password_hash": "$2y$12$hFVxxRBNW3rbvckKI6EXwuFbmfgrVNr4\/fmL6tVd4cGwII6Hr\/c4a",
+                "role_id": 2,
+                "reputation": 75,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:17",
+                "updated_at": "2026-08-30 11:44:17",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17449,
+                "username": "novice_user",
+                "email": "novice@example.com",
+                "password_hash": "$2y$12$S69xcPmnS\/tXTo8UIiX3W.dr3xYX7juNDC22asXw1tf7Z.XQ.zA2y",
+                "role_id": 2,
+                "reputation": 10,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:18",
+                "updated_at": "2026-08-30 11:44:18",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17454,
+                "username": "badgeuser",
+                "email": "badge@example.com",
+                "password_hash": "123",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:18",
+                "updated_at": "2026-08-30 11:44:18",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17463,
+                "username": "repo_user",
+                "email": "repo_user@example.com",
+                "password_hash": "hash123",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:19",
+                "updated_at": "2026-08-30 11:44:19",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17464,
+                "username": "apiuser_6a941793d8a9b",
+                "email": "api_6a941793d8a9d@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$UU1yTGdIMm9vR3dVVXI1eg$tQpR6pS7wPmIhCHGJbgdWTD6iqXlh2AkakBaTZ6fz3o",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:19",
+                "updated_at": "2026-08-30 11:44:19",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17466,
+                "username": "apiuser_6a94179407ea3",
+                "email": "api_6a94179407ea5@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$dkdRbDZkNHhRaFlVYS5LeQ$i88m2ho1WJYXFVDbDkZDIqofH8eI3l\/9O54GCRXpKk0",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:20",
+                "updated_at": "2026-08-30 11:44:20",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17469,
+                "username": "apiuser_6a94179434e6f",
+                "email": "api_6a94179434e73@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$ejZsVlEzdG5mcnN6ZUFncA$QYvXFun\/mgbzaFFWEMSal01pduz3oGxY2bGp9vN21Vo",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:20",
+                "updated_at": "2026-08-30 11:44:20",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17471,
+                "username": "apiuser_6a9417945c60c",
+                "email": "api_6a9417945c60d@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$UVc1alROSVN3V2c0ak1TRA$ghM1a1DmLkNDRhnbyd1XCuQn7f4kWYlakFf+hVIFBXk",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:20",
+                "updated_at": "2026-08-30 11:44:20",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17473,
+                "username": "apiuser_6a94179486eb9",
+                "email": "api_6a94179486ebc@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$R3BYc0JFNzRMYlE4UEs1Tw$ZDrtk1Lg8KWtSSN2ixEMwtYn6XHt+1waXzGSYubnMY8",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:20",
+                "updated_at": "2026-08-30 11:44:20",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17475,
+                "username": "apiuser_6a941794ad80f",
+                "email": "api_6a941794ad810@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$bW1UWnJYU3hQeHk4bk9kMw$\/KLSzgzDqh5JhKA+85NuWSC3oyNEkrghr5glv1IRoos",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:20",
+                "updated_at": "2026-08-30 11:44:20",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17482,
+                "username": "existinguser",
+                "email": "existing@local.com",
+                "password_hash": "123",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:23",
+                "updated_at": "2026-08-30 11:44:23",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17483,
+                "username": "existinguser",
+                "email": "existing@local.com",
+                "password_hash": "123",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:23",
+                "updated_at": "2026-08-30 11:44:23",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17488,
+                "username": "webuser_6a9417972912f",
+                "email": "web_test_6a9417972912d@example.com",
+                "password_hash": "$2y$12$fzCCQHdYOu6inO0T8M4ukeGRH0GpkDUuSTOOph.vRkwY2J\/Pgyr.a",
+                "role_id": 2,
+                "reputation": 0,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-30 11:44:23",
+                "updated_at": "2026-08-30 11:44:23",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17490,
+                "username": "moderator",
+                "email": "moderator@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$cDdXTS4yZGlqandlTHVteQ$miIp8znr1zoB0QcIbgN8pOy4A5yqdDUQLwoT+eKQGCw",
+                "role_id": 16745,
+                "reputation": 50,
+                "status": 1,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-31 07:09:56",
+                "updated_at": "2026-08-31 07:09:56",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17491,
+                "username": "demo",
+                "email": "demo@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$YXcwbnJkb3ZmS3ZTcElvdA$waRPPEGXx2\/96fd72CywUDsImCIzqBOoisvBtz5ZWb0",
+                "role_id": 16744,
+                "reputation": 20,
+                "status": 1,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-31 07:09:56",
+                "updated_at": "2026-08-31 07:09:56",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
+            },
+            {
+                "id": 17492,
+                "username": "ahmet_yilmaz",
+                "email": "ahmet@forum.local",
+                "password_hash": "$argon2id$v=19$m=65536,t=4,p=1$NWEwQ09sVG9RZkMwaUVBag$YksTreo4EUGaTZ4NTM+53LcHUHsoDdmaaf46LvSfMxU",
+                "role_id": 16744,
+                "reputation": 15,
+                "status": 1,
+                "is_active": 1,
+                "demo_user": 0,
+                "two_factor_secret": null,
+                "created_at": "2026-08-31 07:09:56",
+                "updated_at": "2026-08-31 07:09:56",
+                "deleted_at": null,
+                "banner_url": null,
+                "avatar_frame_id": null,
+                "version": 1
             }
         ],
         "categories": [
             {
                 "id": 16863,
-                "name": "General Discussion",
+                "name": "Genel Tart\u0131\u015fma",
                 "slug": "general-discussion",
-                "description": "Talk about anything related to software engineering and technology.",
+                "description": "Genel konular, sohbet ve topluluk duyurular\u0131.",
                 "parent_id": null,
                 "icon": "fa-folder",
                 "icon_type": "emoji",
@@ -2392,6 +4777,188 @@
                 "created_at": "2026-08-27 09:02:19",
                 "updated_at": "2026-08-27 09:02:19",
                 "deleted_at": null
+            },
+            {
+                "id": 17185,
+                "name": "Tech Discussions",
+                "slug": "tech-discussions",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51",
+                "deleted_at": null
+            },
+            {
+                "id": 17219,
+                "name": "CQRS Category 6a94177f56870",
+                "slug": "cqrs-category-6a94177f56873",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-30 11:43:59",
+                "updated_at": "2026-08-30 11:43:59",
+                "deleted_at": null
+            },
+            {
+                "id": 17221,
+                "name": "CQRS Category 6a94177f7e08c",
+                "slug": "cqrs-category-6a94177f7e08f",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-30 11:43:59",
+                "updated_at": "2026-08-30 11:43:59",
+                "deleted_at": null
+            },
+            {
+                "id": 17465,
+                "name": "General Tech 6a941794074be",
+                "slug": "general-tech-6a941794074c0",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-30 11:44:20",
+                "updated_at": "2026-08-30 11:44:20",
+                "deleted_at": null
+            },
+            {
+                "id": 17467,
+                "name": "General Tech 6a94179430b06",
+                "slug": "general-tech-6a94179430b18",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-30 11:44:20",
+                "updated_at": "2026-08-30 11:44:20",
+                "deleted_at": null
+            },
+            {
+                "id": 17468,
+                "name": "PHP Development 6a9417943210f",
+                "slug": "php-development-6a9417943210f",
+                "description": "PHP framework talks",
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-30 11:44:20",
+                "updated_at": "2026-08-30 11:44:20",
+                "deleted_at": null
+            },
+            {
+                "id": 17470,
+                "name": "General Tech 6a9417945bc88",
+                "slug": "general-tech-6a9417945bc8b",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-30 11:44:20",
+                "updated_at": "2026-08-30 11:44:20",
+                "deleted_at": null
+            },
+            {
+                "id": 17472,
+                "name": "General Tech 6a94179485732",
+                "slug": "general-tech-6a94179485736",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-30 11:44:20",
+                "updated_at": "2026-08-30 11:44:20",
+                "deleted_at": null
+            },
+            {
+                "id": 17474,
+                "name": "General Tech 6a941794acf05",
+                "slug": "general-tech-6a941794acf07",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-30 11:44:20",
+                "updated_at": "2026-08-30 11:44:20",
+                "deleted_at": null
+            },
+            {
+                "id": 17476,
+                "name": "General Tech 6a941794e02c5",
+                "slug": "general-tech-6a941794e02c7",
+                "description": null,
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-30 11:44:20",
+                "updated_at": "2026-08-30 11:44:20",
+                "deleted_at": null
+            },
+            {
+                "id": 17493,
+                "name": "Duyurular & G\u00fcncellemeler",
+                "slug": "announcements",
+                "description": "Sistem g\u00fcncellemeleri, s\u00fcr\u00fcm notlar\u0131 ve resmi duyurular.",
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-31 07:09:57",
+                "updated_at": "2026-08-31 07:09:57",
+                "deleted_at": null
+            },
+            {
+                "id": 17494,
+                "name": "Yaz\u0131l\u0131m & Teknoloji",
+                "slug": "software-tech",
+                "description": "Yaz\u0131l\u0131m geli\u015ftirme, veritaban\u0131, sunucu ve teknoloji ba\u015fl\u0131klar\u0131.",
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-31 07:09:57",
+                "updated_at": "2026-08-31 07:09:57",
+                "deleted_at": null
+            },
+            {
+                "id": 17495,
+                "name": "Yard\u0131m & Destek",
+                "slug": "help-support",
+                "description": "Kullan\u0131c\u0131lardan gelen sorular, sorun giderme ve teknik destek.",
+                "parent_id": null,
+                "icon": "fa-folder",
+                "icon_type": "emoji",
+                "layout_type": "large",
+                "order_position": 0,
+                "created_at": "2026-08-31 07:09:57",
+                "updated_at": "2026-08-31 07:09:57",
+                "deleted_at": null
             }
         ],
         "threads": [
@@ -2399,16 +4966,17 @@
                 "id": 16742,
                 "category_id": 1,
                 "user_id": 1,
-                "title": "Test Soft Delete",
-                "slug": "test-soft-delete",
+                "title": "Repository Pattern Thread",
+                "slug": "repository-pattern-thread",
                 "content": "",
                 "is_locked": 0,
                 "is_pinned": 0,
-                "views": 0,
-                "created_at": "2026-08-27 09:02:16",
-                "updated_at": "2026-08-27 09:02:16",
-                "deleted_at": "2026-08-27 09:02:16",
-                "version": 1
+                "views": 1,
+                "created_at": "2026-08-30 11:44:19",
+                "updated_at": "2026-08-30 11:44:19",
+                "deleted_at": null,
+                "version": 2,
+                "prefix_id": null
             },
             {
                 "id": 16865,
@@ -2444,16 +5012,17 @@
                 "id": 17001,
                 "category_id": 1,
                 "user_id": 1,
-                "title": "GraphQL Thread",
-                "slug": "graphql-thread",
+                "title": "Repository Pattern Thread",
+                "slug": "repository-pattern-thread",
                 "content": "",
                 "is_locked": 0,
                 "is_pinned": 0,
-                "views": 0,
-                "created_at": "2026-08-27 09:02:17",
-                "updated_at": "2026-08-27 09:02:17",
+                "views": 1,
+                "created_at": "2026-08-30 11:44:19",
+                "updated_at": "2026-08-30 11:44:19",
                 "deleted_at": null,
-                "version": 1
+                "version": 2,
+                "prefix_id": null
             },
             {
                 "id": 17036,
@@ -2465,10 +5034,11 @@
                 "is_locked": 0,
                 "is_pinned": 0,
                 "views": 1,
-                "created_at": "2026-08-27 09:02:18",
-                "updated_at": "2026-08-27 09:02:18",
+                "created_at": "2026-08-30 11:44:19",
+                "updated_at": "2026-08-30 11:44:19",
                 "deleted_at": null,
-                "version": 2
+                "version": 2,
+                "prefix_id": null
             },
             {
                 "id": 17048,
@@ -2489,19 +5059,196 @@
                 "id": 17059,
                 "category_id": 1,
                 "user_id": 1,
+                "title": "Repository Pattern Thread",
+                "slug": "repository-pattern-thread",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 1,
+                "created_at": "2026-08-30 11:44:19",
+                "updated_at": "2026-08-30 11:44:19",
+                "deleted_at": null,
+                "version": 2,
+                "prefix_id": null
+            },
+            {
+                "id": 17070,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "Repository Pattern Thread",
+                "slug": "repository-pattern-thread",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 1,
+                "created_at": "2026-08-30 11:44:19",
+                "updated_at": "2026-08-30 11:44:19",
+                "deleted_at": null,
+                "version": 2,
+                "prefix_id": null
+            },
+            {
+                "id": 17071,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "Repository Pattern Thread",
+                "slug": "repository-pattern-thread",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 1,
+                "created_at": "2026-08-30 11:44:19",
+                "updated_at": "2026-08-30 11:44:19",
+                "deleted_at": null,
+                "version": 2,
+                "prefix_id": null
+            },
+            {
+                "id": 17187,
+                "category_id": 17185,
+                "user_id": 17186,
+                "title": "Topic 1",
+                "slug": "topic-1",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51",
+                "deleted_at": null,
+                "prefix_id": null,
+                "version": 1
+            },
+            {
+                "id": 17189,
+                "category_id": 17185,
+                "user_id": 17186,
+                "title": "Topic 2",
+                "slug": "topic-2",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51",
+                "deleted_at": null,
+                "prefix_id": null,
+                "version": 1
+            },
+            {
+                "id": 17191,
+                "category_id": 17185,
+                "user_id": 17186,
+                "title": "Topic 3",
+                "slug": "topic-3",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51",
+                "deleted_at": null,
+                "prefix_id": null,
+                "version": 1
+            },
+            {
+                "id": 17193,
+                "category_id": 17185,
+                "user_id": 17186,
+                "title": "Topic 4",
+                "slug": "topic-4",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51",
+                "deleted_at": null,
+                "prefix_id": null,
+                "version": 1
+            },
+            {
+                "id": 17195,
+                "category_id": 17185,
+                "user_id": 17186,
+                "title": "Topic 5",
+                "slug": "topic-5",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51",
+                "deleted_at": null,
+                "prefix_id": null,
+                "version": 1
+            },
+            {
+                "id": 17223,
+                "category_id": 17221,
+                "user_id": 17220,
+                "title": "CQRS Thread Title",
+                "slug": "cqrs-thread-title-1788090239",
+                "content": "",
+                "is_locked": 1,
+                "is_pinned": 0,
+                "views": 0,
+                "created_at": "2026-08-30 11:43:59",
+                "updated_at": "2026-08-30 11:43:59",
+                "deleted_at": null,
+                "prefix_id": null,
+                "version": 2
+            },
+            {
+                "id": 17324,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "Repository Pattern Thread",
+                "slug": "repository-pattern-thread",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 1,
+                "created_at": "2026-08-30 11:44:19",
+                "updated_at": "2026-08-30 11:44:19",
+                "deleted_at": null,
+                "prefix_id": null,
+                "version": 2
+            },
+            {
+                "id": 17462,
+                "category_id": 1,
+                "user_id": 1,
+                "title": "Repository Pattern Thread",
+                "slug": "repository-pattern-thread",
+                "content": "",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 1,
+                "created_at": "2026-08-30 11:44:19",
+                "updated_at": "2026-08-30 11:44:19",
+                "deleted_at": null,
+                "prefix_id": null,
+                "version": 2
+            },
+            {
+                "id": 17477,
+                "category_id": 1,
+                "user_id": 1,
                 "title": "High Performance PHP Multithreading",
                 "slug": "high-performance-php-multithreading",
                 "content": "",
                 "is_locked": 0,
                 "is_pinned": 0,
                 "views": 0,
-                "created_at": "2026-08-27 09:02:19",
-                "updated_at": "2026-08-27 09:02:19",
+                "created_at": "2026-08-30 11:44:20",
+                "updated_at": "2026-08-30 11:44:20",
                 "deleted_at": null,
+                "prefix_id": null,
                 "version": 1
             },
             {
-                "id": 17070,
+                "id": 17485,
                 "category_id": 1,
                 "user_id": 1,
                 "title": "Web Test Thread Title",
@@ -2510,13 +5257,14 @@
                 "is_locked": 0,
                 "is_pinned": 0,
                 "views": 0,
-                "created_at": "2026-08-27 09:02:19",
-                "updated_at": "2026-08-27 09:02:19",
+                "created_at": "2026-08-30 11:44:23",
+                "updated_at": "2026-08-30 11:44:23",
                 "deleted_at": null,
+                "prefix_id": null,
                 "version": 1
             },
             {
-                "id": 17071,
+                "id": 17486,
                 "category_id": 1,
                 "user_id": 1,
                 "title": "Dummy Thread",
@@ -2525,9 +5273,58 @@
                 "is_locked": 0,
                 "is_pinned": 0,
                 "views": 0,
-                "created_at": "2026-08-27 09:02:19",
-                "updated_at": "2026-08-27 09:02:19",
+                "created_at": "2026-08-30 11:44:23",
+                "updated_at": "2026-08-30 11:44:23",
                 "deleted_at": null,
+                "prefix_id": null,
+                "version": 1
+            },
+            {
+                "id": 17496,
+                "category_id": 17493,
+                "user_id": 16994,
+                "title": "Manux Forum Platformuna Ho\u015f Geldiniz!",
+                "slug": "manux-forum-platformuna-hos-geldiniz",
+                "content": "Merhaba de\u011ferli \u00fcyeler, Manux modern ve y\u00fcksek performansl\u0131 forum yaz\u0131l\u0131m\u0131na ho\u015f geldiniz! Sistem \u00fczerindeki t\u00fcm g\u00fcncellemeleri bu alandan takip edebilirsiniz.",
+                "is_locked": 0,
+                "is_pinned": 1,
+                "views": 142,
+                "created_at": "2026-08-31 07:09:57",
+                "updated_at": "2026-08-31 07:09:57",
+                "deleted_at": null,
+                "prefix_id": null,
+                "version": 1
+            },
+            {
+                "id": 17500,
+                "category_id": 17494,
+                "user_id": 17490,
+                "title": "MariaDB & PostgreSQL Veritaban\u0131 Mimarisi",
+                "slug": "mariadb-postgresql-veritabani-mimarisi",
+                "content": "Sistemimizde MariaDB, PostgreSQL ve SQLite destekleyen tam OOP tabanl\u0131 veritaban\u0131 s\u00fcr\u00fcc\u00fcs\u00fc ve ORM yap\u0131s\u0131 kullan\u0131lmaktad\u0131r.",
+                "is_locked": 0,
+                "is_pinned": 0,
+                "views": 89,
+                "created_at": "2026-08-31 07:09:57",
+                "updated_at": "2026-08-31 07:09:57",
+                "deleted_at": null,
+                "prefix_id": null,
+                "version": 1
+            },
+            {
+                "id": 17504,
+                "category_id": 16863,
+                "user_id": 16994,
+                "title": "Topluluk Kurallar\u0131 ve Genel Bilgilendirme",
+                "slug": "topluluk-kurallari-ve-genel-bilgilendirme",
+                "content": "L\u00fctfen forum i\u00e7erisinde sayg\u0131l\u0131 ve topluluk kurallar\u0131na uygun bir ileti\u015fim dili kullanmaya \u00f6zen g\u00f6steriniz.",
+                "is_locked": 1,
+                "is_pinned": 1,
+                "views": 215,
+                "created_at": "2026-08-31 07:09:57",
+                "updated_at": "2026-08-31 07:09:57",
+                "deleted_at": null,
+                "prefix_id": null,
                 "version": 1
             }
         ],
@@ -2591,6 +5388,166 @@
                 "created_at": "2026-08-27 09:02:19",
                 "updated_at": "2026-08-27 09:02:19",
                 "deleted_at": null
+            },
+            {
+                "id": 17188,
+                "thread_id": 17187,
+                "user_id": 17186,
+                "content": "Post content 1",
+                "is_solution": 0,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51",
+                "deleted_at": null
+            },
+            {
+                "id": 17190,
+                "thread_id": 17189,
+                "user_id": 17186,
+                "content": "Post content 2",
+                "is_solution": 0,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51",
+                "deleted_at": null
+            },
+            {
+                "id": 17192,
+                "thread_id": 17191,
+                "user_id": 17186,
+                "content": "Post content 3",
+                "is_solution": 0,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51",
+                "deleted_at": null
+            },
+            {
+                "id": 17194,
+                "thread_id": 17193,
+                "user_id": 17186,
+                "content": "Post content 4",
+                "is_solution": 0,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51",
+                "deleted_at": null
+            },
+            {
+                "id": 17196,
+                "thread_id": 17195,
+                "user_id": 17186,
+                "content": "Post content 5",
+                "is_solution": 0,
+                "created_at": "2026-08-30 11:43:51",
+                "updated_at": "2026-08-30 11:43:51",
+                "deleted_at": null
+            },
+            {
+                "id": 17224,
+                "thread_id": 17223,
+                "user_id": 17220,
+                "content": "CQRS Initial Content text",
+                "is_solution": 0,
+                "created_at": "2026-08-30 11:43:59",
+                "updated_at": "2026-08-30 11:43:59",
+                "deleted_at": null
+            },
+            {
+                "id": 17227,
+                "thread_id": 17223,
+                "user_id": 17220,
+                "content": "CQRS Post reply content",
+                "is_solution": 0,
+                "created_at": "2026-08-30 11:43:59",
+                "updated_at": "2026-08-30 11:43:59",
+                "deleted_at": null
+            },
+            {
+                "id": 17478,
+                "thread_id": 17477,
+                "user_id": 1,
+                "content": "Multithreading and parallel execution using fibers in PHP 8.3.",
+                "is_solution": 0,
+                "created_at": "2026-08-30 11:44:20",
+                "updated_at": "2026-08-30 11:44:20",
+                "deleted_at": null
+            },
+            {
+                "id": 17487,
+                "thread_id": 17486,
+                "user_id": 1,
+                "content": "Web Test Reply Content Body",
+                "is_solution": 0,
+                "created_at": "2026-08-30 11:44:23",
+                "updated_at": "2026-08-30 11:44:23",
+                "deleted_at": null
+            },
+            {
+                "id": 17497,
+                "thread_id": 17496,
+                "user_id": 16994,
+                "content": "Merhaba de\u011ferli \u00fcyeler, Manux modern ve y\u00fcksek performansl\u0131 forum yaz\u0131l\u0131m\u0131na ho\u015f geldiniz! Sistem \u00fczerindeki t\u00fcm g\u00fcncellemeleri bu alandan takip edebilirsiniz.",
+                "is_solution": 0,
+                "created_at": "2026-08-31 07:09:57",
+                "updated_at": "2026-08-31 07:09:57",
+                "deleted_at": null
+            },
+            {
+                "id": 17498,
+                "thread_id": 17496,
+                "user_id": 17490,
+                "content": "Yeni platform hay\u0131rl\u0131 olsun! Aray\u00fcz ve h\u0131z ger\u00e7ekten \u00e7ok ba\u015far\u0131l\u0131.",
+                "is_solution": 0,
+                "created_at": "2026-08-31 07:09:57",
+                "updated_at": "2026-08-31 07:09:57",
+                "deleted_at": null
+            },
+            {
+                "id": 17499,
+                "thread_id": 17496,
+                "user_id": 17491,
+                "content": "Harika bir \u00e7al\u0131\u015fma olmu\u015f, geli\u015ftirici ekibin eline sa\u011fl\u0131k.",
+                "is_solution": 0,
+                "created_at": "2026-08-31 07:09:57",
+                "updated_at": "2026-08-31 07:09:57",
+                "deleted_at": null
+            },
+            {
+                "id": 17501,
+                "thread_id": 17500,
+                "user_id": 17490,
+                "content": "Sistemimizde MariaDB, PostgreSQL ve SQLite destekleyen tam OOP tabanl\u0131 veritaban\u0131 s\u00fcr\u00fcc\u00fcs\u00fc ve ORM yap\u0131s\u0131 kullan\u0131lmaktad\u0131r.",
+                "is_solution": 0,
+                "created_at": "2026-08-31 07:09:57",
+                "updated_at": "2026-08-31 07:09:57",
+                "deleted_at": null
+            },
+            {
+                "id": 17502,
+                "thread_id": 17500,
+                "user_id": 16994,
+                "content": "Entity Store ve Repository deseni sayesinde veritaban\u0131 ge\u00e7i\u015fleri tamamen \u015feffaf hale getirildi.",
+                "is_solution": 0,
+                "created_at": "2026-08-31 07:09:57",
+                "updated_at": "2026-08-31 07:09:57",
+                "deleted_at": null
+            },
+            {
+                "id": 17503,
+                "thread_id": 17500,
+                "user_id": 17492,
+                "content": "Performans testleri ve indeksleme optimizasyonlar\u0131 olduk\u00e7a etkileyici.",
+                "is_solution": 0,
+                "created_at": "2026-08-31 07:09:57",
+                "updated_at": "2026-08-31 07:09:57",
+                "deleted_at": null
+            },
+            {
+                "id": 17505,
+                "thread_id": 17504,
+                "user_id": 16994,
+                "content": "L\u00fctfen forum i\u00e7erisinde sayg\u0131l\u0131 ve topluluk kurallar\u0131na uygun bir ileti\u015fim dili kullanmaya \u00f6zen g\u00f6steriniz.",
+                "is_solution": 0,
+                "created_at": "2026-08-31 07:09:57",
+                "updated_at": "2026-08-31 07:09:57",
+                "deleted_at": null
             }
         ],
         "outbox_messages": [
@@ -2606,8 +5563,80 @@
                 "id": 17050,
                 "event_name": "App\\Events\\ThreadCreatedEvent",
                 "payload": "{\"thread_id\":17048,\"user_id\":17045,\"title\":\"API Thread Title\",\"slug\":\"api-thread-title-1787821338\"}",
-                "status": "pending",
+                "status": "processed",
                 "created_at": "2026-08-27 09:02:18",
+                "processed_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17210,
+                "event_name": "Tests\\Integration\\DummyCqrsEvent",
+                "payload": "{\"name\":\"ThreadCreatedNotification\"}",
+                "status": "processed",
+                "created_at": "2026-08-30 11:43:59",
+                "processed_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17211,
+                "event_name": "Tests\\Integration\\DummyCqrsEvent",
+                "payload": "{\"name\":\"UserRegistered\"}",
+                "status": "processed",
+                "created_at": "2026-08-30 11:43:59",
+                "processed_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17212,
+                "event_name": "",
+                "payload": "{\"thread_id\":101,\"title\":\"Outbox Thread\"}",
+                "status": "processed",
+                "created_at": "2026-08-30 11:43:59",
+                "processed_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17213,
+                "event_name": "",
+                "payload": "{\"index\":1}",
+                "status": "processed",
+                "created_at": "2026-08-30 11:43:59",
+                "processed_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17214,
+                "event_name": "",
+                "payload": "{\"index\":2}",
+                "status": "processed",
+                "created_at": "2026-08-30 11:43:59",
+                "processed_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17215,
+                "event_name": "",
+                "payload": "{\"index\":3}",
+                "status": "processed",
+                "created_at": "2026-08-30 11:43:59",
+                "processed_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17216,
+                "event_name": "",
+                "payload": "{\"index\":4}",
+                "status": "processed",
+                "created_at": "2026-08-30 11:43:59",
+                "processed_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17217,
+                "event_name": "",
+                "payload": "{\"index\":5}",
+                "status": "processed",
+                "created_at": "2026-08-30 11:43:59",
+                "processed_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17225,
+                "event_name": "App\\Events\\ThreadCreatedEvent",
+                "payload": "{\"thread_id\":17223,\"user_id\":17220,\"category_id\":0,\"title\":\"CQRS Thread Title\",\"slug\":\"cqrs-thread-title-1788090239\"}",
+                "status": "pending",
+                "created_at": "2026-08-30 11:43:59",
                 "processed_at": null
             }
         ],
@@ -2644,6 +5673,76 @@
                 "ip_address": "127.0.0.1",
                 "created_at": "2026-08-27 09:02:18",
                 "details": null
+            },
+            {
+                "id": 17208,
+                "user_id": 1,
+                "action": "Tests\\Integration\\DummyCqrs",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"user_id\":1,\"title\":\"Test Command\",\"ip_address\":\"192.168.1.100\"}",
+                "ip_address": "192.168.1.100",
+                "created_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17209,
+                "user_id": 1,
+                "action": "Tests\\Integration\\DummyCqrs",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"user_id\":1,\"title\":\"Test Command\",\"ip_address\":\"192.168.1.100\"}",
+                "ip_address": "192.168.1.100",
+                "created_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17222,
+                "user_id": 17220,
+                "action": "CreateThread",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"category_id\":17221,\"user_id\":17220,\"title\":\"CQRS Thread Title\",\"content\":\"CQRS Initial Content text\",\"prefix_id\":null}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17226,
+                "user_id": 17220,
+                "action": "CreatePost",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"thread_id\":17223,\"user_id\":17220,\"content\":\"CQRS Post reply content\"}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17228,
+                "user_id": 17220,
+                "action": "LockThread",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"thread_id\":17223,\"user_id\":17220}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17229,
+                "user_id": 17220,
+                "action": "BanUser",
+                "entity_type": "Command",
+                "entity_id": "0",
+                "changes_json": "{\"user_id\":17220,\"reason\":\"Spamming\"}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17247,
+                "user_id": 1,
+                "action": "user.banned",
+                "entity_type": "User",
+                "entity_id": "99",
+                "changes_json": "{\"status\":\"banned\"}",
+                "ip_address": "127.0.0.1",
+                "created_at": "2026-08-30 11:43:59"
             }
         ],
         "failed_jobs": [],
@@ -2687,6 +5786,70 @@
                 "data": "{\"message\":\"New thread created\"}",
                 "read_at": null,
                 "created_at": "2026-08-27 09:02:19"
+            },
+            {
+                "id": 17241,
+                "user_id": 10,
+                "type": "reply",
+                "data": "{\"thread\":\"Welcome\"}",
+                "read_at": "2026-08-30 11:43:59",
+                "created_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17242,
+                "user_id": 10,
+                "type": "reply",
+                "data": "{\"thread\":\"Welcome\"}",
+                "read_at": "2026-08-30 11:43:59",
+                "created_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17355,
+                "user_id": 17338,
+                "type": "mention",
+                "data": "{\"source_type\":\"user\",\"author_id\":17337,\"context_type\":\"post\",\"context_id\":42,\"message\":\"You were mentioned in a discussion.\"}",
+                "read_at": null,
+                "created_at": "2026-08-30 11:44:03"
+            },
+            {
+                "id": 17424,
+                "user_id": 17389,
+                "type": "mention",
+                "data": "{\"source_type\":\"user\",\"author_id\":17390,\"context_type\":\"post\",\"context_id\":42,\"message\":\"You were mentioned in a discussion.\"}",
+                "read_at": null,
+                "created_at": "2026-08-30 11:44:13"
+            },
+            {
+                "id": 17435,
+                "user_id": 17389,
+                "type": "system_announcement",
+                "data": "{\"title\":\"Server Maintenance Notice\",\"message\":\"The forum will undergo maintenance at midnight.\"}",
+                "read_at": null,
+                "created_at": "2026-08-30 11:44:15"
+            },
+            {
+                "id": 17512,
+                "user_id": 16994,
+                "type": "thread_reply",
+                "data": "{\"title\":\"Konunuza Yeni Yan\u0131t\",\"message\":\"moderator kullan\u0131c\u0131s\u0131 Manux Forum Ho\u015f Geldiniz konusuna yan\u0131t yazd\u0131.\",\"icon\":\"fa-comment\",\"color\":\"text-brand-400\",\"bg\":\"bg-brand-500\\\/15\",\"source_type\":\"user\"}",
+                "read_at": null,
+                "created_at": "2026-08-31 07:09:57"
+            },
+            {
+                "id": 17513,
+                "user_id": 16994,
+                "type": "system_update",
+                "data": "{\"title\":\"Sistem G\u00fcncellemesi\",\"message\":\"Veritaban\u0131 migration ve tohumlama (seeding) i\u015flemleri tamamland\u0131.\",\"icon\":\"fa-database\",\"color\":\"text-emerald-400\",\"bg\":\"bg-emerald-500\\\/15\",\"source_type\":\"system\"}",
+                "read_at": null,
+                "created_at": "2026-08-31 07:09:57"
+            },
+            {
+                "id": 17514,
+                "user_id": 16994,
+                "type": "private_message",
+                "data": "{\"title\":\"Yeni \u00d6zel Mesaj\",\"message\":\"demo kullan\u0131c\u0131s\u0131ndan yeni bir \u00f6zel mesaj\u0131n\u0131z var.\",\"icon\":\"fa-envelope\",\"color\":\"text-indigo-400\",\"bg\":\"bg-indigo-500\\\/15\",\"source_type\":\"user\"}",
+                "read_at": null,
+                "created_at": "2026-08-31 07:09:57"
             }
         ],
         "reports": [
@@ -2707,9 +5870,72 @@
                 "reason": "Inappropriate content",
                 "status": "resolved",
                 "created_at": "2026-08-27 09:02:17"
+            },
+            {
+                "id": 17374,
+                "reporter_id": 1,
+                "target_type": "post",
+                "target_id": 42,
+                "reason": "Inappropriate language",
+                "status": "dismissed",
+                "created_at": "2026-08-30 11:44:07"
+            },
+            {
+                "id": 17375,
+                "reporter_id": 1,
+                "target_type": "post",
+                "target_id": 10,
+                "reason": "Inappropriate content",
+                "status": "resolved",
+                "created_at": "2026-08-30 11:44:07"
             }
         ],
-        "personal_access_tokens": [],
+        "personal_access_tokens": [
+            {
+                "id": 17200,
+                "user_id": 17199,
+                "name": "api",
+                "token_hash": "f11cea9dcabb12c89a154a8afb373dc79524dd2e1016defc789c5e06843a0538",
+                "abilities_json": "[\"*\"]",
+                "last_used_at": null,
+                "expires_at": "2026-09-29 11:43:58",
+                "revoked_at": null,
+                "created_at": "2026-08-30 11:43:58"
+            },
+            {
+                "id": 17201,
+                "user_id": 17199,
+                "name": "api",
+                "token_hash": "a978fac737572c18af8bc8ca33ad45c42efd92418871e4f5bb93cf0acaf9ccb9",
+                "abilities_json": "[\"*\"]",
+                "last_used_at": null,
+                "expires_at": "2026-09-29 11:43:58",
+                "revoked_at": null,
+                "created_at": "2026-08-30 11:43:58"
+            },
+            {
+                "id": 17203,
+                "user_id": 17199,
+                "name": "api",
+                "token_hash": "eeafd83806ace7c68bb06b22f2762852908c55bbd4b8ce472f8fbc6dbd6c06ff",
+                "abilities_json": "[\"*\"]",
+                "last_used_at": null,
+                "expires_at": "2026-09-29 11:43:58",
+                "revoked_at": null,
+                "created_at": "2026-08-30 11:43:58"
+            },
+            {
+                "id": 17245,
+                "user_id": 12,
+                "name": "CLI Key",
+                "token_hash": "5806ac5afcf8df8b2677be5119712b10e73445ec0c8d1ac9a1e95331ab945862",
+                "abilities_json": "[\"*\"]",
+                "last_used_at": null,
+                "expires_at": null,
+                "revoked_at": "2026-08-30 11:43:59",
+                "created_at": "2026-08-30 11:43:59"
+            }
+        ],
         "webhooks": [],
         "polls": [
             {
@@ -2720,12 +5946,48 @@
                 "is_closed": 0,
                 "expires_at": null,
                 "created_at": "2026-08-27 09:02:18"
+            },
+            {
+                "id": 17330,
+                "thread_id": 1,
+                "question": "Best PHP framework?",
+                "is_multiple_choice": 0,
+                "is_closed": 0,
+                "expires_at": null,
+                "created_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17451,
+                "thread_id": 1,
+                "question": "Which PHP version do you use?",
+                "is_multiple_choice": 0,
+                "is_closed": 0,
+                "expires_at": null,
+                "created_at": "2026-08-30 11:44:18"
             }
         ],
         "poll_options": [
             {
                 "id": 17026,
                 "poll_id": 17025,
+                "option_text": "PHP 8.2",
+                "votes_count": 1
+            },
+            {
+                "id": 17331,
+                "poll_id": 17330,
+                "option_text": "Manux Framework",
+                "votes_count": 1
+            },
+            {
+                "id": 17332,
+                "poll_id": 17330,
+                "option_text": "Other",
+                "votes_count": 0
+            },
+            {
+                "id": 17452,
+                "poll_id": 17451,
                 "option_text": "PHP 8.2",
                 "votes_count": 1
             }
@@ -2757,6 +6019,42 @@
                 "icon": "layers",
                 "thread_count": 0,
                 "created_at": "2026-08-27 09:02:18"
+            },
+            {
+                "id": 17183,
+                "name": "seed.tags.general.name",
+                "slug": "general",
+                "color": "#3b82f6",
+                "icon": "tag",
+                "thread_count": 0,
+                "created_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17234,
+                "name": "JavaScript",
+                "slug": "javascript",
+                "color": "#3b82f6",
+                "icon": "tag",
+                "thread_count": 15,
+                "created_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17235,
+                "name": "Rust",
+                "slug": "rust",
+                "color": "#3b82f6",
+                "icon": "tag",
+                "thread_count": 50,
+                "created_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17450,
+                "name": "Architecture",
+                "slug": "architecture",
+                "color": "#10b981",
+                "icon": "layers",
+                "thread_count": 0,
+                "created_at": "2026-08-30 11:44:18"
             }
         ],
         "thread_tags": [],
@@ -2767,6 +6065,27 @@
                 "creator_id": 1,
                 "created_at": "2026-08-27 09:02:18",
                 "updated_at": "2026-08-27 09:02:18"
+            },
+            {
+                "id": 17246,
+                "title": "Dev Discussion",
+                "creator_id": 3,
+                "created_at": "2026-08-30 11:43:59",
+                "updated_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17506,
+                "title": "Sistem Ho\u015f Geldiniz Bilgilendirmesi",
+                "creator_id": 16994,
+                "created_at": "2026-08-31 07:09:57",
+                "updated_at": "2026-08-31 07:09:57"
+            },
+            {
+                "id": 17509,
+                "title": "\u0130ki Fakt\u00f6rl\u00fc Do\u011frulama Deste\u011fi",
+                "creator_id": 16994,
+                "created_at": "2026-08-31 07:09:57",
+                "updated_at": "2026-08-31 07:09:57"
             }
         ],
         "conversation_messages": [
@@ -2785,6 +6104,38 @@
                 "message": "Sounds great, I reviewed the domain entities!",
                 "is_read": 0,
                 "created_at": "2026-08-27 09:02:18"
+            },
+            {
+                "id": 17507,
+                "conversation_id": 17506,
+                "sender_id": 17490,
+                "message": "Merhaba Say\u0131n Y\u00f6netici, yeni forum kurulumu ba\u015far\u0131yla tamamland\u0131. Moderasyon paneli eri\u015fimlerimiz kontrol edildi.",
+                "is_read": 0,
+                "created_at": "2026-08-31 07:09:57"
+            },
+            {
+                "id": 17508,
+                "conversation_id": 17506,
+                "sender_id": 16994,
+                "message": "Harika haber! Herhangi bir izin veya yetkilendirme sorunu ya\u015farsan\u0131z do\u011frudan bildirebilirsiniz.",
+                "is_read": 0,
+                "created_at": "2026-08-31 07:09:57"
+            },
+            {
+                "id": 17510,
+                "conversation_id": 17509,
+                "sender_id": 17491,
+                "message": "Merhaba Admin, hesab\u0131mda 2FA aktifle\u015ftirmek istiyorum, rehber dok\u00fcman\u0131na nereden ula\u015fabilirim?",
+                "is_read": 0,
+                "created_at": "2026-08-31 07:09:57"
+            },
+            {
+                "id": 17511,
+                "conversation_id": 17509,
+                "sender_id": 16994,
+                "message": "Kullan\u0131c\u0131 profilinizden G\u00fcvenlik sekmesine girerek 2FA kurulumunu 1 dakika i\u00e7inde tamamlayabilirsiniz.",
+                "is_read": 0,
+                "created_at": "2026-08-31 07:09:57"
             }
         ],
         "badges": [
@@ -2811,6 +6162,30 @@
                 "icon": "award",
                 "min_reputation": 500,
                 "created_at": "2026-08-27 09:02:18"
+            },
+            {
+                "id": 17184,
+                "name": "seed.badges.pioneer.name",
+                "description": "seed.badges.pioneer.description",
+                "icon": "award",
+                "min_reputation": 100,
+                "created_at": "2026-08-30 11:43:51"
+            },
+            {
+                "id": 17236,
+                "name": "Top Solver",
+                "description": "Solved 100 questions",
+                "icon": "award",
+                "min_reputation": 250,
+                "created_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17455,
+                "name": "Veteran Poster",
+                "description": "Awarded for reaching 500 reputation",
+                "icon": "award",
+                "min_reputation": 500,
+                "created_at": "2026-08-30 11:44:18"
             }
         ],
         "user_badges": [
@@ -2831,6 +6206,42 @@
                 "user_id": 17028,
                 "badge_id": 17029,
                 "awarded_at": "2026-08-27 09:02:18"
+            },
+            {
+                "id": 17456,
+                "user_id": 17454,
+                "badge_id": 16868,
+                "awarded_at": "2026-08-30 11:44:18"
+            },
+            {
+                "id": 17457,
+                "user_id": 17454,
+                "badge_id": 17000,
+                "awarded_at": "2026-08-30 11:44:18"
+            },
+            {
+                "id": 17458,
+                "user_id": 17454,
+                "badge_id": 17029,
+                "awarded_at": "2026-08-30 11:44:18"
+            },
+            {
+                "id": 17459,
+                "user_id": 17454,
+                "badge_id": 17184,
+                "awarded_at": "2026-08-30 11:44:18"
+            },
+            {
+                "id": 17460,
+                "user_id": 17454,
+                "badge_id": 17236,
+                "awarded_at": "2026-08-30 11:44:18"
+            },
+            {
+                "id": 17461,
+                "user_id": 17454,
+                "badge_id": 17455,
+                "awarded_at": "2026-08-30 11:44:18"
             }
         ],
         "notification_preferences": [],
@@ -2838,10 +6249,10 @@
             {
                 "id": 17027,
                 "user_id": 1,
-                "votable_type": "poll_option",
-                "votable_id": 17026,
+                "votable_type": "thread",
+                "votable_id": 1,
                 "value": 1,
-                "created_at": "2026-08-27 09:02:18"
+                "created_at": "2026-08-27 09:02:19"
             },
             {
                 "id": 17066,
@@ -2854,34 +6265,73 @@
             {
                 "id": 17067,
                 "user_id": 1,
-                "votable_type": "post",
-                "votable_id": 5,
-                "value": -1,
+                "votable_type": "thread",
+                "votable_id": 1,
+                "value": 1,
                 "created_at": "2026-08-27 09:02:19"
             },
             {
                 "id": 17073,
                 "user_id": 1,
-                "votable_type": "post",
+                "votable_type": "thread",
                 "votable_id": 1,
                 "value": 1,
-                "created_at": "2026-08-27 09:02:20"
-            }
-        ],
-        "bookmarks": [
-            {
-                "id": 17068,
-                "user_id": 1,
-                "thread_id": 1,
                 "created_at": "2026-08-27 09:02:19"
+            },
+            {
+                "id": 17237,
+                "user_id": 1,
+                "votable_type": "thread",
+                "votable_id": 1,
+                "value": 1,
+                "created_at": "2026-08-27 09:02:19"
+            },
+            {
+                "id": 17238,
+                "user_id": 2,
+                "votable_type": "thread",
+                "votable_id": 101,
+                "value": 1,
+                "created_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17333,
+                "user_id": 10,
+                "votable_type": "poll_option",
+                "votable_id": 17331,
+                "value": 1,
+                "created_at": "2026-08-30 11:44:00"
+            },
+            {
+                "id": 17453,
+                "user_id": 1,
+                "votable_type": "thread",
+                "votable_id": 1,
+                "value": 1,
+                "created_at": "2026-08-27 09:02:19"
+            },
+            {
+                "id": 17484,
+                "user_id": 1,
+                "votable_type": "post",
+                "votable_id": 5,
+                "value": -1,
+                "created_at": "2026-08-30 11:44:23"
             }
         ],
+        "bookmarks": [],
         "thread_subscriptions": [
             {
                 "id": 17069,
                 "user_id": 1,
                 "thread_id": 1,
                 "created_at": "2026-08-27 09:02:19"
+            },
+            {
+                "id": 17240,
+                "user_id": 8,
+                "thread_id": 30,
+                "created_at": "2026-08-30 11:43:59"
             }
         ],
         "theme_customizations": [
@@ -2996,6 +6446,134 @@
                 "key_name": null,
                 "value_text": null,
                 "tenant_id": null
+            },
+            {
+                "id": 17231,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17232,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17376,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17377,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17378,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17379,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17380,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17381,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17382,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17383,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17384,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17385,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17387,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17479,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17480,
+                "theme_name": null,
+                "section": "typography",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
+            },
+            {
+                "id": 17481,
+                "theme_name": null,
+                "section": "colors",
+                "key_name": null,
+                "value_text": null,
+                "tenant_id": null
             }
         ],
         "page_layouts": [
@@ -3025,6 +6603,54 @@
             },
             {
                 "id": 17022,
+                "name": "Forum Home",
+                "slug": "home",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            },
+            {
+                "id": 17230,
+                "name": "Tenant A Home",
+                "slug": "home",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "tenant-a"
+            },
+            {
+                "id": 17273,
+                "name": "Contract Layout",
+                "slug": "contract-layout",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            },
+            {
+                "id": 17335,
+                "name": "Test Layout",
+                "slug": "test-layout",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            },
+            {
+                "id": 17336,
+                "name": "GraphQL Test",
+                "slug": "gql-test",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            },
+            {
+                "id": 17386,
+                "name": "Custom Page",
+                "slug": "custom-page",
+                "route_pattern": null,
+                "layout_data": null,
+                "tenant_id": "default"
+            },
+            {
+                "id": 17388,
                 "name": "Forum Home",
                 "slug": "home",
                 "route_pattern": null,
@@ -3063,7 +6689,266 @@
             }
         ],
         "password_resets": [],
-        "system_settings": []
+        "system_settings": [
+            {
+                "id": 17243,
+                "key_name": "maintenance_mode",
+                "value_text": "1",
+                "updated_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17244,
+                "key_name": "forum_title",
+                "value_text": "Ultra Forum",
+                "updated_at": "2026-08-30 11:43:59"
+            },
+            {
+                "id": 17325,
+                "`key`": null,
+                "`value`": null,
+                "`created_at`": null,
+                "`updated_at`": null
+            },
+            {
+                "id": 17326,
+                "`key`": null,
+                "`value`": null,
+                "`created_at`": null,
+                "`updated_at`": null
+            },
+            {
+                "id": 17334,
+                "`key`": null,
+                "`value`": null,
+                "`created_at`": null,
+                "`updated_at`": null
+            }
+        ],
+        "post_revisions": [
+            {
+                "id": 17430,
+                "post_id": 101,
+                "user_id": 1,
+                "old_content": "First line text\nSecond original text\nThird line text",
+                "new_content": "First line text\nSecond MODIFIED text\nThird line text",
+                "edit_reason": "Corrected typo in paragraph 2",
+                "created_at": "2026-08-30 11:44:14"
+            }
+        ],
+        "user_two_factor_auth": [],
+        "thread_seo_metadata": [],
+        "site_seo_settings": [],
+        "oauth_identities": [],
+        "dm_conversations": [],
+        "dm_participants": [
+            {
+                "id": 17327,
+                "conversation_id": null,
+                "user_id": null
+            },
+            {
+                "id": 17328,
+                "conversation_id": null,
+                "user_id": null
+            }
+        ],
+        "dm_messages": [
+            {
+                "id": 17329,
+                "conversation_id": null,
+                "sender_id": null,
+                "body": "Hello from unit test DM!",
+                "is_read": null,
+                "created_at": null
+            }
+        ],
+        "warning_reasons": [
+            {
+                "id": 17347,
+                "title": "Spamming",
+                "points": 25,
+                "duration_days": 15,
+                "is_active": 1,
+                "created_at": "2026-08-30 11:44:02"
+            },
+            {
+                "id": 17418,
+                "title": "Toxicity and Insults",
+                "points": 50,
+                "duration_days": 30,
+                "is_active": 1,
+                "created_at": "2026-08-30 11:44:13"
+            },
+            {
+                "id": 17446,
+                "title": "Portability test reason",
+                "points": 30,
+                "duration_days": 10,
+                "is_active": 1,
+                "created_at": "2026-08-30 11:44:17"
+            }
+        ],
+        "user_warnings": [
+            {
+                "id": 17348,
+                "user_id": 17338,
+                "moderator_id": 17337,
+                "reason_id": 17347,
+                "custom_reason": "Excessive link posting",
+                "points": 25,
+                "expires_at": "2026-09-14 11:44:02",
+                "status": "active",
+                "created_at": "2026-08-30 11:44:02"
+            },
+            {
+                "id": 17419,
+                "user_id": 17390,
+                "moderator_id": 1,
+                "reason_id": 17418,
+                "custom_reason": null,
+                "points": 50,
+                "expires_at": "2026-09-29 11:44:13",
+                "status": "active",
+                "created_at": "2026-08-30 11:44:13"
+            },
+            {
+                "id": 17447,
+                "user_id": 17390,
+                "moderator_id": 1,
+                "reason_id": 17446,
+                "custom_reason": null,
+                "points": 30,
+                "expires_at": "2026-09-09 11:44:17",
+                "status": "active",
+                "created_at": "2026-08-30 11:44:17"
+            }
+        ],
+        "thread_drafts": [
+            {
+                "id": 17427,
+                "user_id": 17389,
+                "category_id": 1,
+                "draft_type": "thread",
+                "title": "Unpublished Topic Ideas",
+                "content": "Draft content stored securely.",
+                "created_at": "2026-08-30 11:44:14",
+                "updated_at": "2026-08-30 11:44:14"
+            }
+        ],
+        "avatar_frames": [
+            {
+                "id": 17361,
+                "name": "Neon Glow",
+                "asset_path": "\/assets\/frames\/neon.png",
+                "css_class": "frame-neon",
+                "min_reputation": 20,
+                "role_id": null,
+                "is_active": 1,
+                "created_at": "2026-08-30 11:44:04"
+            },
+            {
+                "id": 17415,
+                "name": "Golden Sakura Frame",
+                "asset_path": "\/assets\/frames\/golden_sakura.png",
+                "css_class": "frame-golden-sakura",
+                "min_reputation": 50,
+                "role_id": null,
+                "is_active": 1,
+                "created_at": "2026-08-30 11:44:12"
+            }
+        ],
+        "newsletter_campaigns": [
+            {
+                "id": 17368,
+                "subject": "Weekly Digest",
+                "content": "Here are top weekly discussions",
+                "target_audience": "all",
+                "target_role_id": null,
+                "total_recipients": 0,
+                "sent_count": 0,
+                "status": "completed",
+                "created_at": "2026-08-30 11:44:06"
+            },
+            {
+                "id": 17405,
+                "subject": "Monthly Community Digest",
+                "content": "Here are top highlights.",
+                "target_audience": "all",
+                "target_role_id": null,
+                "total_recipients": 100,
+                "sent_count": 100,
+                "status": "completed",
+                "created_at": "2026-08-30 11:44:10"
+            },
+            {
+                "id": 17406,
+                "subject": "Flash Update",
+                "content": "Short update content",
+                "target_audience": "subscribers",
+                "target_role_id": null,
+                "total_recipients": 0,
+                "sent_count": 0,
+                "status": "completed",
+                "created_at": "2026-08-30 11:44:10"
+            }
+        ],
+        "mal_user_profiles": [
+            {
+                "id": 17391,
+                "user_id": 17389,
+                "mal_username": "shinji_ikari",
+                "anime_count": 42,
+                "manga_count": 15,
+                "mean_score": 7.85,
+                "days_watched": 12.4,
+                "stats_json": "{\"anime_count\":42,\"manga_count\":15,\"mean_score\":7.85,\"days_watched\":12.4,\"recent_anime\":[{\"node\":{\"title\":\"Fullmetal Alchemist: Brotherhood\",\"main_picture\":{\"medium\":\"https:\\\/\\\/cdn.myanimelist.net\\\/images\\\/anime\\\/1223\\\/96541.jpg\"}}},{\"node\":{\"title\":\"Steins;Gate\",\"main_picture\":{\"medium\":\"https:\\\/\\\/cdn.myanimelist.net\\\/images\\\/anime\\\/5\\\/73799.jpg\"}}}]}",
+                "favorites_json": null,
+                "last_synced_at": "2026-08-30 11:44:08",
+                "created_at": "2026-08-30 11:44:08"
+            }
+        ],
+        "attachments": [
+            {
+                "id": 17394,
+                "thread_id": 10,
+                "post_id": 20,
+                "user_id": 17389,
+                "file_name": "sample.png",
+                "file_path": "8b8e7245a028e09bf1c7de13f2a23a1c73868b99f11edb6272bbbfa2092220af.png",
+                "file_size": 14,
+                "mime_type": "image\/png",
+                "file_hash": "8b8e7245a028e09bf1c7de13f2a23a1c73868b99f11edb6272bbbfa2092220af",
+                "download_count": 0,
+                "created_at": "2026-08-30 11:44:09"
+            }
+        ],
+        "custom_pages": [
+            {
+                "id": 17399,
+                "title": "About Our Community",
+                "slug": "about-us",
+                "content_json": "Welcome to our high-performance forum.",
+                "layout_data": "[]",
+                "meta_title": "About Us - Forum",
+                "meta_description": "Learn about our community",
+                "meta_keywords": null,
+                "is_published": 1,
+                "created_at": "2026-08-30 11:44:10",
+                "updated_at": "2026-08-30 11:44:10"
+            }
+        ],
+        "newsletter_subscribers": [
+            {
+                "id": 17404,
+                "email": "subscriber@example.com",
+                "name": "Subscriber One",
+                "token": "518f555227ba59048876cb5ed3d646cb",
+                "is_active": 1,
+                "created_at": "2026-08-30 11:44:10"
+            }
+        ],
+        "firewall_bans": [],
+        "announcements": []
     },
-    "lastInsertId": 17074
+    "lastInsertId": 17514
 }

@@ -33,7 +33,10 @@ $tableBuilder = TableBuilder::create()
         $editLabel = htmlspecialchars(__('admin.common.edit'));
         $delLabel = htmlspecialchars(__('admin.common.delete'));
         return "<div class='flex items-center justify-end gap-2'>
-            <a href='{$editRoute}' class='bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-brand-600/30 transition-all'>{$editLabel}</a>
+            <a href='{$editRoute}' class='bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all shadow-sm shadow-brand-600/30 inline-flex items-center gap-1.5 no-underline'>
+                <i class='fa-solid fa-pen-to-square text-[11px]'></i>
+                <span>{$editLabel}</span>
+            </a>
             <form action='{$delRoute}' method='POST' class='inline' data-confirm='{$confirmDeleteText}' " . confirmation_dataset($delRoute, 'DELETE') . ">
                 <button type='submit' class='bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-600/30 transition-all'>{$delLabel}</button>
             </form>

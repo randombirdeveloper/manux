@@ -62,7 +62,10 @@ class AdminTopicController
                 $delRoute = route('admin.topics.delete', ['id' => $row['id']]);
 
                 return "<div class='flex justify-end items-center gap-2'>
-                    <a href='{$editRoute}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all'>{$editLabel}</a>
+                    <a href='{$editRoute}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition-all shadow-sm shadow-brand-600/30 inline-flex items-center gap-1.5 no-underline'>
+                        <i class='fa-solid fa-pen-to-square text-[11px]'></i>
+                        <span>{$editLabel}</span>
+                    </a>
                     <form action='{$toggleRoute}' method='POST' class='inline'>
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>{$toggleText}</button>
                     </form>

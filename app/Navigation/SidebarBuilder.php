@@ -157,7 +157,11 @@ class SidebarBuilder
                 }
                 $isExpanded = $isSelfActive || $isChildActive;
 
-                $itemUrl = function_exists('route') ? route($item['route']) : '#';
+                try {
+                    $itemUrl = function_exists('route') ? route($item['route']) : '#';
+                } catch (\Throwable) {
+                    $itemUrl = '#';
+                }
                 $itemLabel = function_exists('__') ? __($item['label']) : ucfirst($item['key']);
                 $iconClass = htmlspecialchars($item['icon']);
 
@@ -190,7 +194,11 @@ class SidebarBuilder
                     $html .= "<ul id='{$dropdownId}' class='pl-3.5 pt-2 pb-2 my-2 space-y-2 border-l-2 border-brand-600/40 ml-6 transition-all {$hiddenClass}'>";
                     foreach ($item['children'] as $child) {
                         $isSubActive = $this->activeRoute === $child['key'];
-                        $subUrl = function_exists('route') ? route($child['route']) : '#';
+                        try {
+                            $subUrl = function_exists('route') ? route($child['route']) : '#';
+                        } catch (\Throwable) {
+                            $subUrl = '#';
+                        }
                         $subLabel = function_exists('__') ? __($child['label']) : ucfirst($child['key']);
                         $subIcon = htmlspecialchars($child['icon'] ?? 'fa-circle-dot');
 

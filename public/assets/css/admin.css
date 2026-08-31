@@ -62,10 +62,32 @@ html.light .hover\:bg-dark-hover:hover:not(.hover\:bg-brand-600):not(.hover\:bg-
     color: #0f172a !important;
 }
 
+.hover\:text-white:hover,
+a.hover\:text-white:hover,
+button.hover\:text-white:hover,
+.hover\:bg-rose-600:hover,
+.hover\:bg-emerald-600:hover,
+.hover\:bg-brand-600:hover,
+.hover\:bg-brand-700:hover,
+.hover\:bg-indigo-600:hover,
+.hover\:bg-amber-600:hover,
+a.hover\:bg-brand-600:hover,
+a.hover\:bg-brand-700:hover,
+button.hover\:bg-brand-600:hover,
+button.hover\:bg-brand-700:hover,
 html.light .hover\:bg-rose-600:hover,
 html.light .hover\:bg-emerald-600:hover,
 html.light .hover\:bg-brand-600:hover,
 html.light .hover\:bg-brand-700:hover {
+    color: #ffffff !important;
+}
+
+.hover\:bg-brand-600:hover *,
+.hover\:bg-brand-700:hover *,
+.hover\:bg-rose-600:hover *,
+.hover\:bg-emerald-600:hover *,
+.hover\:bg-indigo-600:hover *,
+.hover\:bg-amber-600:hover * {
     color: #ffffff !important;
 }
 

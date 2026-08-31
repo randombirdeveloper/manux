@@ -35,7 +35,8 @@ declare(strict_types=1);
         </div>
     </div>
 
-    
+    <?php if (!empty($showNavMode)): ?>
+    <!-- Navigation Mode (Sidebar vs MyBB Header) -->
     <div class="space-y-2">
         <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted"><?= htmlspecialchars(__('admin.theme_widget.navigation_mode'), ENT_QUOTES, 'UTF-8') ?></label>
         <div class="grid grid-cols-2 gap-2">
@@ -49,6 +50,7 @@ declare(strict_types=1);
             </button>
         </div>
     </div>
+    <?php endif; ?>
 
     
     <div class="space-y-2">

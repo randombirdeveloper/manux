@@ -3,52 +3,50 @@
 declare(strict_types=1);
 
 use App\Database\Migration;
+use App\Database\Schema\Blueprint;
 
 return new class extends Migration
 {
     public function up(object $pdo): void
     {
-        $sql = "CREATE TABLE IF NOT EXISTS `thread_prefixes` (
-            `id` INTEGER PRIMARY KEY AUTOINCREMENT,
-            `name` VARCHAR(100) NOT NULL,
-            `slug` VARCHAR(120) NOT NULL DEFAULT '',
-            `icon` VARCHAR(100) NULL,
-            `bg_color` VARCHAR(50) NOT NULL DEFAULT '#6366F1',
-            `text_color` VARCHAR(50) NOT NULL DEFAULT '#FFFFFF',
-            `css_class` VARCHAR(100) NULL,
-            `is_active` INTEGER NOT NULL DEFAULT 1,
-            `auto_lock` INTEGER NOT NULL DEFAULT 0,
-            `auto_pin` INTEGER NOT NULL DEFAULT 0,
-            `order_num` INTEGER NOT NULL DEFAULT 0,
-            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )";
-        $pdo->exec($sql);
+        $this->createTable($pdo, 'thread_prefixes', function (Blueprint $table) {
+            $table->id();
+            $table->string('name', 100);
+            $table->string('slug', 120)->default('');
+            $table->string('icon', 100)->nullable();
+            $table->string('bg_color', 50)->default('#6366F1');
+            $table->string('text_color', 50)->default('#FFFFFF');
+            $table->string('css_class', 100)->nullable();
+            $table->tinyInteger('is_active')->default(1);
+            $table->tinyInteger('auto_lock')->default(0);
+            $table->tinyInteger('auto_pin')->default(0);
+            $table->integer('order_num')->default(0);
+            $table->dateTime('created_at')->default('CURRENT_TIMESTAMP');
+            $table->dateTime('updated_at')->default('CURRENT_TIMESTAMP');
+        });
 
-        $sqlCat = "CREATE TABLE IF NOT EXISTS `thread_prefix_categories` (
-            `prefix_id` INTEGER NOT NULL,
-            `category_id` INTEGER NOT NULL,
-            PRIMARY KEY (`prefix_id`, `category_id`)
-        )";
-        $pdo->exec($sqlCat);
+        $this->createTable($pdo, 'thread_prefix_categories', function (Blueprint $table) {
+            $table->integer('prefix_id');
+            $table->integer('category_id');
+            $table->primary(['prefix_id', 'category_id']);
+        });
 
-        $sqlRoles = "CREATE TABLE IF NOT EXISTS `thread_prefix_roles` (
-            `prefix_id` INTEGER NOT NULL,
-            `role_id` INTEGER NOT NULL,
-            PRIMARY KEY (`prefix_id`, `role_id`)
-        )";
-        $pdo->exec($sqlRoles);
+        $this->createTable($pdo, 'thread_prefix_roles', function (Blueprint $table) {
+            $table->integer('prefix_id');
+            $table->integer('role_id');
+            $table->primary(['prefix_id', 'role_id']);
+        });
 
         try {
-            $pdo->exec("ALTER TABLE `threads` ADD COLUMN `prefix_id` INTEGER NULL");
+            $pdo->exec("ALTER TABLE `threads` ADD COLUMN `prefix_id` INT NULL");
         } catch (\Throwable $e) {
         }
     }
 
     public function down(object $pdo): void
     {
-        $pdo->exec("DROP TABLE IF EXISTS `thread_prefix_roles`");
-        $pdo->exec("DROP TABLE IF EXISTS `thread_prefix_categories`");
-        $pdo->exec("DROP TABLE IF EXISTS `thread_prefixes`");
+        $this->dropTableIfExists($pdo, 'thread_prefix_roles');
+        $this->dropTableIfExists($pdo, 'thread_prefix_categories');
+        $this->dropTableIfExists($pdo, 'thread_prefixes');
     }
 };

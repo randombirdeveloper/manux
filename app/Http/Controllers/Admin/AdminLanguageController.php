@@ -87,12 +87,15 @@ class AdminLanguageController
 
                 $setDefaultBtn = !$row['is_default']
                     ? "<form action='{$setDefaultUrl}' method='POST' class='inline'>
-                        <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all'>{$setDefaultLabel}</button>
+                        <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition-all shadow-sm shadow-brand-600/30'>{$setDefaultLabel}</button>
                     </form>"
                     : "";
 
                 return "<div class='flex items-center justify-end gap-2'>
-                    <a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all no-underline'>{$editKeysLabel}</a>
+                    <a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition-all shadow-sm shadow-brand-600/30 inline-flex items-center gap-1.5 no-underline'>
+                        <i class='fa-solid fa-pen-to-square text-[11px]'></i>
+                        <span>{$editKeysLabel}</span>
+                    </a>
                     {$setDefaultBtn}
                 </div>";
             }, 'right')

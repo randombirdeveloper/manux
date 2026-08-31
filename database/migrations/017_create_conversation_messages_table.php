@@ -3,24 +3,22 @@
 declare(strict_types=1);
 
 use App\Database\Migration;
+use App\Database\Schema\Blueprint;
 
 return new class extends Migration {
     public function up(object $pdo): void
     {
-        $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        $pk = ($driver === 'sqlite') ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT AUTO_INCREMENT PRIMARY KEY';
-
-        $pdo->exec("CREATE TABLE IF NOT EXISTS conversation_messages (
-            id {$pk},
-            conversation_id INT NOT NULL,
-            user_id INT NOT NULL,
-            content TEXT NOT NULL,
-            created_at VARCHAR(19) NOT NULL
-        )");
+        $this->createTable($pdo, 'conversation_messages', function (Blueprint $table) {
+            $table->id();
+            $table->integer('conversation_id');
+            $table->integer('user_id');
+            $table->text('content');
+            $table->string('created_at', 19);
+        });
     }
 
     public function down(object $pdo): void
     {
-        $pdo->exec("DROP TABLE IF EXISTS conversation_messages");
+        $this->dropTableIfExists($pdo, 'conversation_messages');
     }
 };

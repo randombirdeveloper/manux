@@ -3,20 +3,21 @@
 declare(strict_types=1);
 
 use App\Database\Migration;
+use App\Database\Schema\Blueprint;
 
 return new class extends Migration {
     public function up(object $pdo): void
     {
-        $pdo->exec("CREATE TABLE IF NOT EXISTS password_resets (
-            email VARCHAR(255) NOT NULL,
-            token VARCHAR(255) NOT NULL,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            PRIMARY KEY (email, token)
-        )");
+        $this->createTable($pdo, 'password_resets', function (Blueprint $table) {
+            $table->string('email', 255);
+            $table->string('token', 255);
+            $table->dateTime('created_at')->default('CURRENT_TIMESTAMP');
+            $table->primary(['email', 'token']);
+        });
     }
 
     public function down(object $pdo): void
     {
-        $pdo->exec("DROP TABLE IF EXISTS password_resets");
+        $this->dropTableIfExists($pdo, 'password_resets');
     }
 };

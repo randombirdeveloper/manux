@@ -45,6 +45,18 @@ final class TestDatabaseLifecycle
         $this->sequence++;
         $databasePath = $this->databaseDirectory . DIRECTORY_SEPARATOR . 'database-' . $this->sequence . '.sqlite';
 
+        if (!is_file($this->fixturePath) || filesize($this->fixturePath) === 0) {
+            $dir = dirname($this->fixturePath);
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0775, true);
+            }
+            touch($this->fixturePath);
+            $conn = new Connection(['driver' => 'sqlite', 'database' => $this->fixturePath]);
+            (new \App\Database\MigrationRunner($conn))->runUp();
+            (new \Database\Seeders\DatabaseSeeder())->run(new EntityManager($conn));
+            unset($conn);
+        }
+
         if (!copy($this->fixturePath, $databasePath)) {
             throw new RuntimeException('tests.database.fixture_copy_failed');
         }

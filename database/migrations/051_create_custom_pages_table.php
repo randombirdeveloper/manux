@@ -3,29 +3,29 @@
 declare(strict_types=1);
 
 use App\Database\Migration;
+use App\Database\Schema\Blueprint;
 
 return new class extends Migration
 {
     public function up(object $pdo): void
     {
-        $sql = "CREATE TABLE IF NOT EXISTS `custom_pages` (
-            `id` INTEGER PRIMARY KEY AUTOINCREMENT,
-            `title` VARCHAR(255) NOT NULL,
-            `slug` VARCHAR(150) NOT NULL UNIQUE,
-            `content_json` TEXT NULL,
-            `layout_data` TEXT NULL,
-            `meta_title` VARCHAR(255) NULL,
-            `meta_description` TEXT NULL,
-            `meta_keywords` VARCHAR(255) NULL,
-            `is_published` INTEGER NOT NULL DEFAULT 1,
-            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-            `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )";
-        $pdo->exec($sql);
+        $this->createTable($pdo, 'custom_pages', function (Blueprint $table) {
+            $table->id();
+            $table->string('title', 255);
+            $table->string('slug', 150)->unique();
+            $table->text('content_json')->nullable();
+            $table->text('layout_data')->nullable();
+            $table->string('meta_title', 255)->nullable();
+            $table->text('meta_description')->nullable();
+            $table->string('meta_keywords', 255)->nullable();
+            $table->tinyInteger('is_published')->default(1);
+            $table->dateTime('created_at')->default('CURRENT_TIMESTAMP');
+            $table->dateTime('updated_at')->default('CURRENT_TIMESTAMP');
+        });
     }
 
     public function down(object $pdo): void
     {
-        $pdo->exec("DROP TABLE IF EXISTS `custom_pages`");
+        $this->dropTableIfExists($pdo, 'custom_pages');
     }
 };

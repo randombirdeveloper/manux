@@ -59,13 +59,16 @@ class AdminMemberController
                 return "<span class='text-dark-muted'>" . htmlspecialchars((string)$val) . "</span>";
             })
             ->addColumn('role', $this->translator->trans('admin.modules.members.role'), function($val) use ($rolesMap) {
-                $roleId = (int)$val;
+                $roleId = (int)($val ?? 0);
                 $role = $rolesMap[$roleId] ?? null;
-                $name = $role instanceof Role ? $role->name : $this->translator->trans('admin.modules.roles.member');
-                if ($role !== null && !empty($role->slug)) {
-                    $transKey = 'admin.modules.roles.' . $role->slug;
-                    if ($this->translator->has($transKey)) {
-                        $name = $this->translator->trans($transKey);
+                $name = $role?->name ?? $this->translator->trans('seed.roles.member.name');
+                if ($role !== null) {
+                    $code = !empty($role->code) ? $role->code : $role->slug;
+                    $key = 'seed.roles.' . $code . '.name';
+                    if ($this->translator->has($key)) {
+                        $name = $this->translator->trans($key);
+                    } else {
+                        $name = $this->translator->trans((string)$role->name);
                     }
                 }
                 $badgeInfo = $role?->getBadgeData() ?? ['text' => $name, 'css' => 'bg-slate-500/15 text-slate-400 border-slate-500/30'];
@@ -86,7 +89,10 @@ class AdminMemberController
                 $banText = $isBanned ? $unbanLabel : $banLabel;
 
                 return "<div class='flex justify-end items-center gap-2'>
-                    <a href='{$editRoute}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all'>{$editLabel}</a>
+                    <a href='{$editRoute}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition-all shadow-sm shadow-brand-600/30 inline-flex items-center gap-1.5 no-underline'>
+                        <i class='fa-solid fa-pen-to-square text-[11px]'></i>
+                        <span>{$editLabel}</span>
+                    </a>
                     <form action='{$banRoute}' method='POST' class='inline'>
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white transition-all'>{$banText}</button>
                     </form>

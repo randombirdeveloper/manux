@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 namespace App\Domain\Entities;
+
+use App\Domain\Enums\UserStatus;
+
 class User
 {
     public ?int $id = null;
@@ -11,6 +14,7 @@ class User
     public string $password_hash = '';
     public int $role_id = 2;
     public int $reputation = 0;
+    public int $status = 1;
     public bool $is_active = true;
     public bool $demo_user = false;
     public ?string $two_factor_secret = null;
@@ -25,6 +29,38 @@ class User
     {
         $this->created_at = date('Y-m-d H:i:s');
         $this->updated_at = date('Y-m-d H:i:s');
+        $this->status = UserStatus::ACTIVE->value;
+    }
+
+    public function getStatus(): UserStatus
+    {
+        return UserStatus::fromValue($this->status);
+    }
+
+    public function setStatus(int|UserStatus $status): void
+    {
+        $enum = UserStatus::fromValue($status);
+        $this->status = $enum->value;
+        $this->is_active = $enum->canLogin();
+    }
+
+    public function isActive(): bool
+    {
+        return $this->getStatus() === UserStatus::ACTIVE;
+    }
+
+    public function isPending(): bool
+    {
+        return $this->getStatus() === UserStatus::PENDING;
+    }
+
+    public function isSuspended(): bool
+    {
+        return $this->getStatus() === UserStatus::SUSPENDED;
+    }
+
+    public function isBanned(): bool
+    {
+        return $this->getStatus() === UserStatus::BANNED;
     }
 }
-

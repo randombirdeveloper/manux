@@ -13,9 +13,20 @@ final class TestIsolationExtension implements Extension
 {
     public function bootstrap(Configuration $configuration, Facade $facade, ParameterCollection $parameters): void
     {
+        $fixturePath = (string)($_ENV['TEST_DATABASE_FIXTURE'] ?? '');
+        $databaseDirectory = (string)($_ENV['TEST_DATABASE_DIRECTORY'] ?? '');
+
+        if ($fixturePath === '' || $databaseDirectory === '') {
+            $testToken = (string)getmypid() . '-' . bin2hex(random_bytes(6));
+            $databaseDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'forumm-phpunit-' . $testToken;
+            $fixturePath = $databaseDirectory . DIRECTORY_SEPARATOR . 'fixture.sqlite';
+            $_ENV['TEST_DATABASE_FIXTURE'] = $fixturePath;
+            $_ENV['TEST_DATABASE_DIRECTORY'] = $databaseDirectory;
+        }
+
         $lifecycle = new TestDatabaseLifecycle(
-            (string)$_ENV['TEST_DATABASE_FIXTURE'],
-            (string)$_ENV['TEST_DATABASE_DIRECTORY']
+            $fixturePath,
+            $databaseDirectory
         );
 
         $facade->registerSubscribers(

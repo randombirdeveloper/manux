@@ -38,8 +38,9 @@ class AdminSystemController extends ApiController
 
         $html = $this->view->render('admin/system/index', [
             'pageTitle' => $this->translator->trans('admin.modules.system.title'),
+            'activeRoute' => 'system',
             'metrics' => $metrics,
-        ]);
+        ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }

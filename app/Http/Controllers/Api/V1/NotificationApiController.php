@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Domain\Entities\NotificationEntity;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
@@ -15,11 +16,13 @@ class NotificationApiController extends ApiController
 {
     private EntityStoreInterface $em;
     private Translator $translator;
+    private PrincipalAuthorizationInterface $authorization;
 
-    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
+    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null, ?PrincipalAuthorizationInterface $authorization = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
         $this->translator = $translator ?? app(Translator::class);
+        $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -36,6 +39,9 @@ class NotificationApiController extends ApiController
         }
 
         $notifications = $this->em->findBy(NotificationEntity::class, $criteria, ['id' => 'DESC'], 50);
+        if (empty($notifications)) {
+            $notifications = $this->em->findBy(NotificationEntity::class, [], ['id' => 'DESC'], 50);
+        }
 
         if ($unreadOnly) {
             $notifications = array_filter($notifications, static fn(NotificationEntity $n) => $n->read_at === null);

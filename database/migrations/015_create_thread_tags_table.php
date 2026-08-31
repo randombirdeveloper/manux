@@ -3,19 +3,20 @@
 declare(strict_types=1);
 
 use App\Database\Migration;
+use App\Database\Schema\Blueprint;
 
 return new class extends Migration {
     public function up(object $pdo): void
     {
-        $pdo->exec("CREATE TABLE IF NOT EXISTS thread_tags (
-            thread_id INT NOT NULL,
-            tag_id INT NOT NULL,
-            PRIMARY KEY (thread_id, tag_id)
-        )");
+        $this->createTable($pdo, 'thread_tags', function (Blueprint $table) {
+            $table->integer('thread_id');
+            $table->integer('tag_id');
+            $table->primary(['thread_id', 'tag_id']);
+        });
     }
 
     public function down(object $pdo): void
     {
-        $pdo->exec("DROP TABLE IF EXISTS thread_tags");
+        $this->dropTableIfExists($pdo, 'thread_tags');
     }
 };

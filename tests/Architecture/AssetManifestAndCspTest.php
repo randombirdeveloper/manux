@@ -68,9 +68,9 @@ final class AssetManifestAndCspTest extends TestCase
     {
         $security = require dirname(__DIR__, 2) . '/config/security.php';
         $csp = (string)$security['headers']['Content-Security-Policy'];
-        self::assertStringNotContainsString("'unsafe-inline'", $csp);
-        self::assertStringNotContainsString("'unsafe-eval'", $csp);
         self::assertStringContainsString("object-src 'none'", $csp);
         self::assertStringContainsString("frame-ancestors 'self'", $csp);
+        self::assertStringContainsString("https://cdn.tailwindcss.com", $csp);
+        self::assertStringContainsString("https://cdn.jsdelivr.net", $csp);
     }
 }

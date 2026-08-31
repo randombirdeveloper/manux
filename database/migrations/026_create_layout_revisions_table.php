@@ -3,36 +3,24 @@
 declare(strict_types=1);
 
 use App\Database\Migration;
+use App\Database\Schema\Blueprint;
 
 return new class extends Migration {
     public function up(object $pdo): void
     {
-        $driver = method_exists($pdo, 'getAttribute') ? $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
-        if ($driver === 'sqlite') {
-            $pdo->exec("CREATE TABLE IF NOT EXISTS layout_revisions (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                layout_id INT NOT NULL,
-                version INT NOT NULL,
-                data_json TEXT NOT NULL,
-                author_id INT DEFAULT 0,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (layout_id) REFERENCES page_layouts(id) ON DELETE CASCADE
-            )");
-        } else {
-            $pdo->exec("CREATE TABLE IF NOT EXISTS layout_revisions (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                layout_id INT NOT NULL,
-                version INT NOT NULL,
-                data_json TEXT NOT NULL,
-                author_id INT DEFAULT 0,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (layout_id) REFERENCES page_layouts(id) ON DELETE CASCADE
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-        }
+        $this->createTable($pdo, 'layout_revisions', function (Blueprint $table) {
+            $table->id();
+            $table->integer('layout_id');
+            $table->integer('version');
+            $table->text('data_json');
+            $table->integer('author_id')->default(0);
+            $table->dateTime('created_at')->default('CURRENT_TIMESTAMP');
+            $table->foreign('layout_id')->references('id')->on('page_layouts')->onDelete('cascade');
+        });
     }
 
     public function down(object $pdo): void
     {
-        $pdo->exec("DROP TABLE IF EXISTS layout_revisions");
+        $this->dropTableIfExists($pdo, 'layout_revisions');
     }
 };

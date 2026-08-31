@@ -166,6 +166,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    const resetBtn = document.querySelector('[data-theme-reset]');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            localStorage.removeItem('theme_mode');
+            localStorage.removeItem('theme_accent');
+            const root = document.documentElement;
+            root.classList.remove('light');
+            root.classList.add('dark');
+            updateAccentColors();
+        });
+    }
+
     function updateAccentColors() {
         const mode = document.documentElement.classList.contains('light') ? 'light' : 'dark';
         const accent = localStorage.getItem('theme_accent') || (mode === 'light' ? 'indigo' : 'crimson');
@@ -196,10 +209,18 @@ document.addEventListener('DOMContentLoaded', () => {
         root.style.setProperty('--brand-muted-bg', pal.mutedBg);
         root.style.setProperty('--brand-border', pal.border);
 
+        document.querySelectorAll('[data-theme-mode]').forEach(btn => {
+            const isMatch = btn.dataset.themeMode === mode;
+            btn.classList.toggle('border-brand-600', isMatch);
+            btn.classList.toggle('bg-brand-600/10', isMatch);
+        });
+
         document.querySelectorAll('[data-theme-accent]').forEach(btn => {
             const isMatch = btn.dataset.themeAccent === accent;
             const icon = btn.querySelector('.check-icon');
             if (icon) icon.classList.toggle('opacity-0', !isMatch);
+            btn.classList.toggle('ring-2', isMatch);
+            btn.classList.toggle('ring-white', isMatch);
         });
     }
 

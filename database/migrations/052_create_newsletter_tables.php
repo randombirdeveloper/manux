@@ -3,38 +3,37 @@
 declare(strict_types=1);
 
 use App\Database\Migration;
+use App\Database\Schema\Blueprint;
 
 return new class extends Migration
 {
     public function up(object $pdo): void
     {
-        $sqlSubs = "CREATE TABLE IF NOT EXISTS `newsletter_subscribers` (
-            `id` INTEGER PRIMARY KEY AUTOINCREMENT,
-            `email` VARCHAR(255) NOT NULL UNIQUE,
-            `name` VARCHAR(100) NULL,
-            `token` VARCHAR(64) NOT NULL,
-            `is_active` INTEGER NOT NULL DEFAULT 1,
-            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )";
-        $pdo->exec($sqlSubs);
+        $this->createTable($pdo, 'newsletter_subscribers', function (Blueprint $table) {
+            $table->id();
+            $table->string('email', 255)->unique();
+            $table->string('name', 100)->nullable();
+            $table->string('token', 64);
+            $table->tinyInteger('is_active')->default(1);
+            $table->dateTime('created_at')->default('CURRENT_TIMESTAMP');
+        });
 
-        $sqlCampaigns = "CREATE TABLE IF NOT EXISTS `newsletter_campaigns` (
-            `id` INTEGER PRIMARY KEY AUTOINCREMENT,
-            `subject` VARCHAR(255) NOT NULL,
-            `content` TEXT NOT NULL,
-            `target_audience` VARCHAR(50) NOT NULL DEFAULT 'all',
-            `target_role_id` INTEGER NULL,
-            `total_recipients` INTEGER NOT NULL DEFAULT 0,
-            `sent_count` INTEGER NOT NULL DEFAULT 0,
-            `status` VARCHAR(20) NOT NULL DEFAULT 'completed',
-            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )";
-        $pdo->exec($sqlCampaigns);
+        $this->createTable($pdo, 'newsletter_campaigns', function (Blueprint $table) {
+            $table->id();
+            $table->string('subject', 255);
+            $table->text('content');
+            $table->string('target_audience', 50)->default('all');
+            $table->integer('target_role_id')->nullable();
+            $table->integer('total_recipients')->default(0);
+            $table->integer('sent_count')->default(0);
+            $table->string('status', 20)->default('completed');
+            $table->dateTime('created_at')->default('CURRENT_TIMESTAMP');
+        });
     }
 
     public function down(object $pdo): void
     {
-        $pdo->exec("DROP TABLE IF EXISTS `newsletter_campaigns`");
-        $pdo->exec("DROP TABLE IF EXISTS `newsletter_subscribers`");
+        $this->dropTableIfExists($pdo, 'newsletter_campaigns');
+        $this->dropTableIfExists($pdo, 'newsletter_subscribers');
     }
 };

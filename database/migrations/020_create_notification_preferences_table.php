@@ -3,24 +3,22 @@
 declare(strict_types=1);
 
 use App\Database\Migration;
+use App\Database\Schema\Blueprint;
 
 return new class extends Migration {
     public function up(object $pdo): void
     {
-        $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        $pk = ($driver === 'sqlite') ? 'INTEGER PRIMARY KEY AUTOINCREMENT' : 'INT AUTO_INCREMENT PRIMARY KEY';
-
-        $pdo->exec("CREATE TABLE IF NOT EXISTS notification_preferences (
-            id {$pk},
-            user_id INT NOT NULL,
-            email_notifications TINYINT NOT NULL DEFAULT 1,
-            database_notifications TINYINT NOT NULL DEFAULT 1,
-            broadcast_notifications TINYINT NOT NULL DEFAULT 1
-        )");
+        $this->createTable($pdo, 'notification_preferences', function (Blueprint $table) {
+            $table->id();
+            $table->integer('user_id');
+            $table->tinyInteger('email_notifications')->default(1);
+            $table->tinyInteger('database_notifications')->default(1);
+            $table->tinyInteger('broadcast_notifications')->default(1);
+        });
     }
 
     public function down(object $pdo): void
     {
-        $pdo->exec("DROP TABLE IF EXISTS notification_preferences");
+        $this->dropTableIfExists($pdo, 'notification_preferences');
     }
 };

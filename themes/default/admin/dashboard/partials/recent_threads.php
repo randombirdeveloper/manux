@@ -17,19 +17,31 @@ declare(strict_types=1);
         <?php if (!empty($stats['recent_threads'])): ?>
             <?php foreach ($stats['recent_threads'] as $thread): ?>
                 <div class="flex items-center justify-between p-4 bg-dark-bg/50 rounded-xl border border-dark-border hover:border-brand-600/40 transition-all">
-                    <div class="flex items-center gap-4">
+                    <div class="flex items-center gap-4 min-w-0">
                         <div class="w-10 h-10 rounded-lg bg-brand-600/15 text-brand-600 text-lg flex items-center justify-center flex-shrink-0">
                             <i class="fa-solid fa-comments"></i>
                         </div>
-                        <div>
-                            <h4 class="text-sm font-semibold text-white m-0"><?= htmlspecialchars($thread->title ?? '') ?></h4>
+                        <div class="min-w-0">
+                            <h4 class="text-sm font-semibold text-white m-0 truncate">
+                                <a href="/threads/<?= htmlspecialchars($thread->slug ?? (string)$thread->id) ?>" target="_blank" class="text-white hover:text-brand-400 transition-colors no-underline">
+                                    <?= htmlspecialchars($thread->title ?? '') ?>
+                                </a>
+                            </h4>
                             <p class="text-xs text-dark-muted m-0 mt-0.5"><?= htmlspecialchars(substr($thread->created_at ?? date('Y-m-d H:i'), 0, 16)) ?></p>
                         </div>
                     </div>
-                    <div class="text-right">
+                    <div class="flex items-center gap-3 flex-shrink-0">
                         <span class="px-2.5 py-1 rounded-full text-[10px] font-bold <?= ($thread->is_locked ?? false) ? 'bg-amber-500/15 text-amber-400' : 'bg-emerald-500/15 text-emerald-400' ?>">
                             <?= ($thread->is_locked ?? false) ? __('admin.common.locked') : __('admin.common.open') ?>
                         </span>
+                        <a href="/threads/<?= htmlspecialchars($thread->slug ?? (string)$thread->id) ?>" target="_blank" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-hover text-white border border-dark-border transition-all flex items-center gap-1.5 no-underline">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            <span><?= htmlspecialchars(__('admin.common.view')) ?></span>
+                        </a>
+                        <a href="<?= route('admin.topics.edit', ['id' => $thread->id]) ?>" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white transition-all shadow-sm shadow-brand-600/30 flex items-center gap-1.5 no-underline">
+                            <i class="fa-solid fa-pen-to-square text-[10px]"></i>
+                            <span><?= htmlspecialchars(__('admin.common.edit')) ?></span>
+                        </a>
                     </div>
                 </div>
             <?php endforeach; ?>

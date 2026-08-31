@@ -3,34 +3,23 @@
 declare(strict_types=1);
 
 use App\Database\Migration;
+use App\Database\Schema\Blueprint;
 
 return new class extends Migration {
     public function up(object $pdo): void
     {
-        $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        if ($driver === 'sqlite') {
-            $pdo->exec("CREATE TABLE IF NOT EXISTS webhooks (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                event VARCHAR(100) NOT NULL,
-                target_url TEXT NOT NULL,
-                secret VARCHAR(100) NOT NULL,
-                status VARCHAR(20) NOT NULL DEFAULT 'active',
-                created_at VARCHAR(19) NOT NULL
-            )");
-        } else {
-            $pdo->exec("CREATE TABLE IF NOT EXISTS webhooks (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                event VARCHAR(100) NOT NULL,
-                target_url TEXT NOT NULL,
-                secret VARCHAR(100) NOT NULL,
-                status VARCHAR(20) NOT NULL DEFAULT 'active',
-                created_at VARCHAR(19) NOT NULL
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
-        }
+        $this->createTable($pdo, 'webhooks', function (Blueprint $table) {
+            $table->id();
+            $table->string('event', 100);
+            $table->text('target_url');
+            $table->string('secret', 100);
+            $table->string('status', 20)->default('active');
+            $table->string('created_at', 19);
+        });
     }
 
     public function down(object $pdo): void
     {
-        $pdo->exec("DROP TABLE IF EXISTS webhooks");
+        $this->dropTableIfExists($pdo, 'webhooks');
     }
 };
