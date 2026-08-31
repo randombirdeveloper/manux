@@ -12,6 +12,91 @@ $presets = RoleBadgePreset::options();
 $icons = ThreadPrefixIcon::options();
 ?>
 
+<style>
+/* Custom Sleek Range Sliders */
+.designer-range-input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.designer-range-input:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(99, 102, 241, 0.5);
+}
+
+.designer-range-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.6);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.designer-range-input::-webkit-slider-thumb:hover {
+    transform: scale(1.25);
+    box-shadow: 0 0 14px rgba(99, 102, 241, 0.9);
+}
+
+.designer-range-input::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.6);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.designer-range-input::-moz-range-thumb:hover {
+    transform: scale(1.25);
+    box-shadow: 0 0 14px rgba(99, 102, 241, 0.9);
+}
+
+/* Custom Color Well Pickers */
+.designer-color-well {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.4), 0 3px 8px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.designer-color-well:hover {
+    transform: scale(1.1);
+    border-color: #818cf8;
+    box-shadow: 0 0 12px rgba(99, 102, 241, 0.6);
+}
+
+.designer-color-well input[type="color"] {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    width: 60px;
+    height: 60px;
+    border: none;
+    cursor: pointer;
+    opacity: 0;
+}
+</style>
+
 <div id="role-badge-designer" class="bg-dark-surface border border-dark-border rounded-2xl p-6 shadow-xl space-y-6">
     <!-- Header & Tab Navigation -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-dark-border pb-4 gap-3">
@@ -125,18 +210,25 @@ $icons = ThreadPrefixIcon::options();
                         </button>
                     </div>
 
-                    <!-- Dual Color Pickers Grid -->
+                    <!-- Dual Color Pickers Grid with Glassmorphic Color Wells -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                         <div id="wrapper-start-color" class="p-3 bg-dark-surface border border-dark-border rounded-xl flex items-center justify-between">
-                            <span class="text-xs font-semibold text-white">Ana / Başlangıç Rengi</span>
-                            <div class="flex items-center gap-2">
-                                <input type="color" id="input-color-start" class="w-9 h-9 p-0.5 rounded-lg bg-dark-bg border border-dark-border cursor-pointer" value="<?= htmlspecialchars($badgeDesign->bgColorStart, ENT_QUOTES, 'UTF-8') ?>">
+                            <div>
+                                <span class="block text-xs font-semibold text-white">Ana / Başlangıç Rengi</span>
+                                <span id="hex-start-color" class="font-mono text-[11px] font-bold text-brand-300 uppercase">#4F46E5</span>
+                            </div>
+                            <div class="designer-color-well" id="well-color-start" style="background-color: <?= htmlspecialchars($badgeDesign->bgColorStart, ENT_QUOTES, 'UTF-8') ?>;">
+                                <input type="color" id="input-color-start" value="<?= htmlspecialchars($badgeDesign->bgColorStart, ENT_QUOTES, 'UTF-8') ?>">
                             </div>
                         </div>
+
                         <div id="wrapper-end-color" class="p-3 bg-dark-surface border border-dark-border rounded-xl flex items-center justify-between">
-                            <span class="text-xs font-semibold text-white">İkinci / Bitiş Rengi</span>
-                            <div class="flex items-center gap-2">
-                                <input type="color" id="input-color-end" class="w-9 h-9 p-0.5 rounded-lg bg-dark-bg border border-dark-border cursor-pointer" value="<?= htmlspecialchars($badgeDesign->bgColorEnd, ENT_QUOTES, 'UTF-8') ?>">
+                            <div>
+                                <span class="block text-xs font-semibold text-white">İkinci / Bitiş Rengi</span>
+                                <span id="hex-end-color" class="font-mono text-[11px] font-bold text-purple-300 uppercase">#6366F1</span>
+                            </div>
+                            <div class="designer-color-well" id="well-color-end" style="background-color: <?= htmlspecialchars($badgeDesign->bgColorEnd, ENT_QUOTES, 'UTF-8') ?>;">
+                                <input type="color" id="input-color-end" value="<?= htmlspecialchars($badgeDesign->bgColorEnd, ENT_QUOTES, 'UTF-8') ?>">
                             </div>
                         </div>
                     </div>
@@ -164,18 +256,18 @@ $icons = ThreadPrefixIcon::options();
                     </label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-1">
+                            <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-2">
                                 <span>Yatay Padding (X)</span>
-                                <span id="label-padding-x" class="font-mono text-white font-bold"><?= (int)$badgeDesign->paddingX ?>px</span>
+                                <span id="label-padding-x" class="font-mono text-white font-bold bg-dark-surface px-2 py-0.5 rounded-md border border-dark-border text-[11px]"><?= (int)$badgeDesign->paddingX ?>px</span>
                             </div>
-                            <input type="range" id="input-padding-x" min="4" max="36" value="<?= (int)$badgeDesign->paddingX ?>" class="w-full accent-brand-500 cursor-pointer">
+                            <input type="range" id="input-padding-x" min="4" max="36" value="<?= (int)$badgeDesign->paddingX ?>" class="designer-range-input">
                         </div>
                         <div>
-                            <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-1">
+                            <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-2">
                                 <span>Dikey Padding (Y)</span>
-                                <span id="label-padding-y" class="font-mono text-white font-bold"><?= (int)$badgeDesign->paddingY ?>px</span>
+                                <span id="label-padding-y" class="font-mono text-white font-bold bg-dark-surface px-2 py-0.5 rounded-md border border-dark-border text-[11px]"><?= (int)$badgeDesign->paddingY ?>px</span>
                             </div>
-                            <input type="range" id="input-padding-y" min="1" max="16" value="<?= (int)$badgeDesign->paddingY ?>" class="w-full accent-brand-500 cursor-pointer">
+                            <input type="range" id="input-padding-y" min="1" max="16" value="<?= (int)$badgeDesign->paddingY ?>" class="designer-range-input">
                         </div>
                     </div>
                 </div>
@@ -187,18 +279,18 @@ $icons = ThreadPrefixIcon::options();
                     </label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-1">
+                            <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-2">
                                 <span>Yazı Boyutu (Font Size)</span>
-                                <span id="label-font-size" class="font-mono text-white font-bold"><?= (int)$badgeDesign->fontSize ?>px</span>
+                                <span id="label-font-size" class="font-mono text-white font-bold bg-dark-surface px-2 py-0.5 rounded-md border border-dark-border text-[11px]"><?= (int)$badgeDesign->fontSize ?>px</span>
                             </div>
-                            <input type="range" id="input-font-size" min="9" max="20" value="<?= (int)$badgeDesign->fontSize ?>" class="w-full accent-brand-500 cursor-pointer">
+                            <input type="range" id="input-font-size" min="9" max="20" value="<?= (int)$badgeDesign->fontSize ?>" class="designer-range-input">
                         </div>
                         <div>
-                            <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-1">
+                            <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-2">
                                 <span>Harf Aralığı (Tracking)</span>
-                                <span id="label-letter-spacing" class="font-mono text-white font-bold"><?= (int)$badgeDesign->letterSpacing ?>px</span>
+                                <span id="label-letter-spacing" class="font-mono text-white font-bold bg-dark-surface px-2 py-0.5 rounded-md border border-dark-border text-[11px]"><?= (int)$badgeDesign->letterSpacing ?>px</span>
                             </div>
-                            <input type="range" id="input-letter-spacing" min="0" max="6" value="<?= (int)$badgeDesign->letterSpacing ?>" class="w-full accent-brand-500 cursor-pointer">
+                            <input type="range" id="input-letter-spacing" min="0" max="6" value="<?= (int)$badgeDesign->letterSpacing ?>" class="designer-range-input">
                         </div>
                     </div>
                 </div>
@@ -207,39 +299,43 @@ $icons = ThreadPrefixIcon::options();
             <!-- TAB 3: BORDERS & STYLING -->
             <div id="tab-borders" class="designer-tab-content hidden space-y-5">
                 
-                <!-- Color Helpers -->
+                <!-- Color Helpers with Color Wells -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="p-3 bg-dark-bg border border-dark-border rounded-2xl flex items-center justify-between">
                         <div>
                             <span class="block text-xs font-bold text-white">Metin Rengi</span>
-                            <span class="text-[10px] text-dark-muted">Otomatik Kontrast Seçimli</span>
+                            <span id="hex-text-color" class="font-mono text-[11px] font-bold text-emerald-400 uppercase">#FFFFFF</span>
                         </div>
-                        <input type="color" id="input-text-color" class="w-9 h-9 p-0.5 rounded-lg bg-dark-surface border border-dark-border cursor-pointer" value="<?= htmlspecialchars($badgeDesign->textColor, ENT_QUOTES, 'UTF-8') ?>">
+                        <div class="designer-color-well" id="well-text-color" style="background-color: <?= htmlspecialchars($badgeDesign->textColor, ENT_QUOTES, 'UTF-8') ?>;">
+                            <input type="color" id="input-text-color" value="<?= htmlspecialchars($badgeDesign->textColor, ENT_QUOTES, 'UTF-8') ?>">
+                        </div>
                     </div>
                     <div class="p-3 bg-dark-bg border border-dark-border rounded-2xl flex items-center justify-between">
                         <div>
                             <span class="block text-xs font-bold text-white">Kenarlık Rengi</span>
-                            <span class="text-[10px] text-dark-muted">Rozet Çerçevesi</span>
+                            <span id="hex-border-color" class="font-mono text-[11px] font-bold text-amber-400 uppercase">#818CF8</span>
                         </div>
-                        <input type="color" id="input-border-color" class="w-9 h-9 p-0.5 rounded-lg bg-dark-surface border border-dark-border cursor-pointer" value="<?= htmlspecialchars($badgeDesign->borderColor, ENT_QUOTES, 'UTF-8') ?>">
+                        <div class="designer-color-well" id="well-border-color" style="background-color: <?= htmlspecialchars($badgeDesign->borderColor, ENT_QUOTES, 'UTF-8') ?>;">
+                            <input type="color" id="input-border-color" value="<?= htmlspecialchars($badgeDesign->borderColor, ENT_QUOTES, 'UTF-8') ?>">
+                        </div>
                     </div>
                 </div>
 
                 <!-- Sliders -->
                 <div class="p-4 bg-dark-bg border border-dark-border rounded-2xl space-y-4">
                     <div>
-                        <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-1">
+                        <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-2">
                             <span>Yuvarlatma (Border Radius)</span>
-                            <span id="label-border-radius" class="font-mono text-white font-bold"><?= (int)$badgeDesign->borderRadius ?>px</span>
+                            <span id="label-border-radius" class="font-mono text-white font-bold bg-dark-surface px-2 py-0.5 rounded-md border border-dark-border text-[11px]"><?= (int)$badgeDesign->borderRadius ?>px</span>
                         </div>
-                        <input type="range" id="input-border-radius" min="0" max="30" value="<?= (int)$badgeDesign->borderRadius ?>" class="w-full accent-brand-500 cursor-pointer">
+                        <input type="range" id="input-border-radius" min="0" max="30" value="<?= (int)$badgeDesign->borderRadius ?>" class="designer-range-input">
                     </div>
                     <div>
-                        <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-1">
+                        <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-2">
                             <span>Kenarlık Kalınlığı</span>
-                            <span id="label-border-width" class="font-mono text-white font-bold"><?= (int)$badgeDesign->borderWidth ?>px</span>
+                            <span id="label-border-width" class="font-mono text-white font-bold bg-dark-surface px-2 py-0.5 rounded-md border border-dark-border text-[11px]"><?= (int)$badgeDesign->borderWidth ?>px</span>
                         </div>
-                        <input type="range" id="input-border-width" min="0" max="6" value="<?= (int)$badgeDesign->borderWidth ?>" class="w-full accent-brand-500 cursor-pointer">
+                        <input type="range" id="input-border-width" min="0" max="6" value="<?= (int)$badgeDesign->borderWidth ?>" class="designer-range-input">
                     </div>
                 </div>
 
@@ -285,11 +381,11 @@ $icons = ThreadPrefixIcon::options();
                         <input type="text" id="input-watermark" class="w-full px-3 py-2.5 rounded-xl bg-dark-surface border border-dark-border text-white text-xs font-mono" placeholder="Örn: OFFICIAL / VIP" value="<?= htmlspecialchars($badgeDesign->watermarkText, ENT_QUOTES, 'UTF-8') ?>">
                     </div>
                     <div>
-                        <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-1">
+                        <div class="flex items-center justify-between text-xs font-semibold text-dark-muted mb-2">
                             <span>Filigran Opaklığı</span>
-                            <span id="label-watermark-opacity" class="font-mono text-white font-bold"><?= (int)($badgeDesign->watermarkOpacity * 100) ?>%</span>
+                            <span id="label-watermark-opacity" class="font-mono text-white font-bold bg-dark-surface px-2 py-0.5 rounded-md border border-dark-border text-[11px]"><?= (int)($badgeDesign->watermarkOpacity * 100) ?>%</span>
                         </div>
-                        <input type="range" id="input-watermark-opacity" min="0.05" max="0.8" step="0.05" value="<?= (float)$badgeDesign->watermarkOpacity ?>" class="w-full accent-brand-500 cursor-pointer">
+                        <input type="range" id="input-watermark-opacity" min="0.05" max="0.8" step="0.05" value="<?= (float)$badgeDesign->watermarkOpacity ?>" class="designer-range-input">
                     </div>
                 </div>
 
@@ -406,11 +502,22 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Color Controls
+    // Color Controls & Color Wells
     const colorStart = document.getElementById('input-color-start');
     const colorEnd = document.getElementById('input-color-end');
     const textColorInput = document.getElementById('input-text-color');
     const borderColorInput = document.getElementById('input-border-color');
+
+    const wellStart = document.getElementById('well-color-start');
+    const wellEnd = document.getElementById('well-color-end');
+    const wellText = document.getElementById('well-text-color');
+    const wellBorder = document.getElementById('well-border-color');
+
+    const hexStart = document.getElementById('hex-start-color');
+    const hexEnd = document.getElementById('hex-end-color');
+    const hexText = document.getElementById('hex-text-color');
+    const hexBorder = document.getElementById('hex-border-color');
+
     const radiusInput = document.getElementById('input-border-radius');
     const widthInput = document.getElementById('input-border-width');
     const paddingXInput = document.getElementById('input-padding-x');
@@ -478,6 +585,18 @@ document.addEventListener('DOMContentLoaded', function() {
         return yiq >= 150 ? '#0f172a' : '#ffffff';
     }
 
+    function syncColorWells() {
+        if (wellStart) wellStart.style.backgroundColor = colorStart.value;
+        if (wellEnd) wellEnd.style.backgroundColor = colorEnd.value;
+        if (wellText) wellText.style.backgroundColor = textColorInput.value;
+        if (wellBorder) wellBorder.style.backgroundColor = borderColorInput.value;
+
+        if (hexStart) hexStart.textContent = colorStart.value.toUpperCase();
+        if (hexEnd) hexEnd.textContent = colorEnd.value.toUpperCase();
+        if (hexText) hexText.textContent = textColorInput.value.toUpperCase();
+        if (hexBorder) hexBorder.textContent = borderColorInput.value.toUpperCase();
+    }
+
     function updatePreview() {
         hiddenBgMode.value = currentBgMode;
         hiddenBgStart.value = colorStart.value;
@@ -504,6 +623,8 @@ document.addEventListener('DOMContentLoaded', function() {
         labelFontSize.textContent = fontSizeInput.value + 'px';
         labelLetterSpacing.textContent = letterSpacingInput.value + 'px';
         labelOpacity.textContent = Math.round(watermarkOpacityInput.value * 100) + '%';
+
+        syncColorWells();
 
         let bgCss = '';
         if (currentBgMode === 'linear') {
