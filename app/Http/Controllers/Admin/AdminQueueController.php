@@ -47,7 +47,15 @@ class AdminQueueController extends ApiController
         $confirmRetry = htmlspecialchars($this->translator->trans('admin.modules.queue.confirm_retry'), ENT_QUOTES, 'UTF-8');
         $confirmDelete = htmlspecialchars($this->translator->trans('admin.common.delete'), ENT_QUOTES, 'UTF-8');
 
+        $failedJobsCount = count($failedJobs);
+        $queueStatus = $this->queueService->getStatus();
+        $queueDriver = strtoupper((string)($queueStatus['driver'] ?? 'database'));
+        $pendingJobsCount = (int)($queueStatus['pending_jobs'] ?? 0);
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Kuyruk Sürücüsü', $queueDriver, 'fa-server', 'brand')
+            ->addStatCard('Bekleyen İşler', $pendingJobsCount, 'fa-hourglass-half', 'emerald')
+            ->addStatCard('Başarısız İşler (Failed)', $failedJobsCount, 'fa-circle-xmark', 'rose')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('queue', $this->translator->trans('admin.modules.queue.queue_name'), function ($val) {
                 return "<span class='font-mono text-xs text-brand-400 font-bold'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";

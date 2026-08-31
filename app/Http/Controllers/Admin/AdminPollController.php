@@ -34,7 +34,14 @@ class AdminPollController
         $deleteLabel = htmlspecialchars($this->translator->trans('admin.common.delete'));
         $confirmDel = htmlspecialchars($this->translator->trans('admin.modules.polls.confirm_delete'));
 
+        $totalPolls = count($polls);
+        $openPolls = count(array_filter($polls, fn($p) => empty($p->is_closed)));
+        $closedPolls = $totalPolls - $openPolls;
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Toplam Anket', $totalPolls, 'fa-poll', 'brand')
+            ->addStatCard('Aktif Anketler', $openPolls, 'fa-chart-pie', 'emerald')
+            ->addStatCard('Kapanmış / Süresi Dolan', $closedPolls, 'fa-clock-rotate-left', 'amber')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('question', $this->translator->trans('admin.modules.polls.question'), function($val) {
                 return "<span class='text-white font-bold flex items-center gap-2'><i class='fa-solid fa-square-poll-vertical text-brand-500'></i>" . htmlspecialchars((string)$val) . "</span>";

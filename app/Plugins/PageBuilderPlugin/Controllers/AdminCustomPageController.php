@@ -38,7 +38,14 @@ class AdminCustomPageController
         $viewLabel = htmlspecialchars($this->translator->trans('admin.common.view'));
         $confirmDel = htmlspecialchars($this->translator->trans('plugins.page_builder.confirm_delete'));
 
+        $totalPages = count($pages);
+        $publishedPages = count(array_filter($pages, fn($p) => $p instanceof CustomPage && !empty($p->is_published)));
+        $draftPages = $totalPages - $publishedPages;
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Toplam Özel Sayfa', $totalPages, 'fa-file-lines', 'brand')
+            ->addStatCard('Yayındaki Sayfalar', $publishedPages, 'fa-circle-check', 'emerald')
+            ->addStatCard('Taslak / Gizli', $draftPages, 'fa-file-pen', 'amber')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('title', $this->translator->trans('plugins.page_builder.page_title'), function($val, $row) {
                 return "<span class='text-white font-bold'>" . htmlspecialchars((string)$val) . "</span><br><span class='text-[11px] text-dark-muted font-mono'>/pages/" . htmlspecialchars((string)$row['slug']) . "</span>";

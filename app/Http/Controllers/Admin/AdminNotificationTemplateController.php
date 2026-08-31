@@ -43,7 +43,14 @@ class AdminNotificationTemplateController
         $deleteLabel = htmlspecialchars($this->translator->trans('admin.common.delete'));
         $confirmDel = htmlspecialchars($this->translator->trans('admin.modules.notification_templates.confirm_delete'));
 
+        $totalNotifTpl = count($templates);
+        $mailNotifTpl = count(array_filter($templates, fn($t) => ($t['channel'] ?? '') === 'mail'));
+        $dbNotifTpl = count(array_filter($templates, fn($t) => ($t['channel'] ?? '') === 'database'));
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Bildirim Şablonları', $totalNotifTpl, 'fa-bell', 'brand')
+            ->addStatCard('E-Posta Şablonları', $mailNotifTpl, 'fa-at', 'purple')
+            ->addStatCard('Sistem İçi Şablonlar', $dbNotifTpl, 'fa-inbox', 'emerald')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('event_key', $this->translator->trans('admin.modules.notification_templates.event_key'), function($val) {
                 return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2.5 py-1 rounded border border-brand-600/30 font-bold'>" . htmlspecialchars((string)$val) . "</span>";

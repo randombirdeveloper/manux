@@ -33,7 +33,14 @@ class AdminBadgeController
         $deleteLabel = htmlspecialchars($this->translator->trans('admin.common.delete'));
         $confirmDel = htmlspecialchars($this->translator->trans('admin.modules.badges.confirm_delete'));
 
+        $totalBadges = count($badges);
+        $autoBadges = count(array_filter($badges, fn($b) => ($b->min_reputation ?? 0) > 0));
+        $manualBadges = $totalBadges - $autoBadges;
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Toplam Rozet', $totalBadges, 'fa-award', 'brand')
+            ->addStatCard('Otomatik Kriterli', $autoBadges, 'fa-bolt', 'emerald')
+            ->addStatCard('Özel / Manuel', $manualBadges, 'fa-hand-sparkles', 'purple')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('name', $this->translator->trans('admin.modules.badges.name'), function($val) {
                 return "<span class='text-white font-bold flex items-center gap-2'><i class='fa-solid fa-award text-amber-400'></i>" . htmlspecialchars((string)$val) . "</span>";

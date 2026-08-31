@@ -66,7 +66,14 @@ class AdminPrivateMessageController
 
         $inspectLabel = htmlspecialchars($this->translator->trans('admin.common.inspect'));
 
+        $totalPm = count($messages);
+        $readPm = count(array_filter($dbMessages, fn($m) => !empty($m->read_at)));
+        $unreadPm = $totalPm - $readPm;
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Toplam Özel Mesaj', $totalPm, 'fa-envelope', 'brand')
+            ->addStatCard('Okunmuş İletiler', $readPm, 'fa-envelope-open', 'emerald')
+            ->addStatCard('Okunmamış Mesajlar', $unreadPm, 'fa-envelope-circle-check', 'purple')
             ->addColumn('id', '#', fn($v) => "<span class='text-dark-muted font-mono text-xs'>#" . (int)$v . "</span>")
             ->addColumn('sender', $this->translator->trans('admin.modules.private_messages.sender'), fn($v) => "<span class='text-white font-medium text-xs'>" . htmlspecialchars((string)$v) . "</span>")
             ->addColumn('body', $this->translator->trans('admin.modules.private_messages.content'), fn($v) => "<span class='text-dark-muted text-xs truncate max-w-xs block'>" . htmlspecialchars((string)$v) . "</span>")

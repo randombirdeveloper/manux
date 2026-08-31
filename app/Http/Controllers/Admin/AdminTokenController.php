@@ -33,7 +33,14 @@ class AdminTokenController
         $revokeLabel = htmlspecialchars($this->translator->trans('admin.modules.tokens.revoke'));
         $confirmRevoke = htmlspecialchars($this->translator->trans('admin.modules.tokens.confirm_revoke'));
 
+        $totalTokens = count($tokens);
+        $usedTokens = count(array_filter($tokens, fn($t) => !empty($t->last_used_at)));
+        $activeTokens = count(array_filter($tokens, fn($t) => empty($t->expires_at) || strtotime((string)$t->expires_at) > time()));
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Aktif API Jetonları', $totalTokens, 'fa-key', 'brand')
+            ->addStatCard('Kullanılmış Jetonlar', $usedTokens, 'fa-user-check', 'emerald')
+            ->addStatCard('Süresiz Jetonlar', $activeTokens, 'fa-shield-halved', 'purple')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('user_id', $this->translator->trans('admin.modules.tokens.user'), function($val) {
                 $user = $this->em->find(User::class, (int)$val);

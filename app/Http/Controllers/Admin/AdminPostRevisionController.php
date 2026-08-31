@@ -46,7 +46,14 @@ class AdminPostRevisionController
 
         $inspectLabel = htmlspecialchars($this->translator->trans('admin.common.inspect'));
 
+        $totalRevisions = count($revisions);
+        $uniquePosts = count(array_unique(array_map(fn($r) => $r->post_id, $revisions)));
+        $uniqueEditors = count(array_unique(array_map(fn($r) => $r->user_id, $revisions)));
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Gönderi Revizyonu', $totalRevisions, 'fa-clock-rotate-left', 'brand')
+            ->addStatCard('Revize Edilen Konu', $uniquePosts, 'fa-comments', 'emerald')
+            ->addStatCard('Farklı Editörler', $uniqueEditors, 'fa-user-pen', 'purple')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('post_id', $this->translator->trans('admin.modules.post_revisions.post_id'), function($val) {
                 return "<span class='font-mono text-xs font-bold text-brand-400'>#" . htmlspecialchars((string)$val) . "</span>";

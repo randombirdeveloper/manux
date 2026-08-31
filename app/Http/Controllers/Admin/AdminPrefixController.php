@@ -53,7 +53,16 @@ class AdminPrefixController
         $deleteLabel = htmlspecialchars($this->translator->trans('admin.common.delete'));
         $confirmDel = htmlspecialchars($this->translator->trans('admin.modules.prefixes.confirm_delete'));
 
+        $totalPrefixes = count($prefixes);
+        $activePrefixes = count(array_filter($prefixes, fn($p) => $p instanceof ThreadPrefix && !empty($p->is_active)));
+        $autoPinPrefixes = count(array_filter($prefixes, fn($p) => $p instanceof ThreadPrefix && !empty($p->auto_pin)));
+        $autoLockPrefixes = count(array_filter($prefixes, fn($p) => $p instanceof ThreadPrefix && !empty($p->auto_lock)));
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Konu Ön-Ekleri', $totalPrefixes, 'fa-tags', 'brand')
+            ->addStatCard('Aktif Ön-Ekler', $activePrefixes, 'fa-circle-check', 'emerald')
+            ->addStatCard('Otomatik Sabitleyen', $autoPinPrefixes, 'fa-thumbtack', 'purple')
+            ->addStatCard('Otomatik Kilitleyen', $autoLockPrefixes, 'fa-lock', 'amber')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('name', $this->translator->trans('admin.modules.prefixes.name'), function($val, $row) {
                 $iconHtml = !empty($row['icon']) ? "<i class='fa-solid " . htmlspecialchars((string)$row['icon']) . " mr-1.5'></i>" : "";

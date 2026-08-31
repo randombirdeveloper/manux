@@ -54,7 +54,14 @@ class AdminPluginController
         $perPage = (int)($queryParams['per_page'] ?? 10);
         $page = (int)($queryParams['page'] ?? 1);
 
+        $totalPlugins = count($plugins);
+        $activePlugins = count(array_filter($plugins, fn($p) => !empty($p['is_enabled'])));
+        $disabledPlugins = $totalPlugins - $activePlugins;
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Yüklü Eklentiler', $totalPlugins, 'fa-puzzle-piece', 'brand')
+            ->addStatCard('Aktif Eklenti', $activePlugins, 'fa-circle-check', 'emerald')
+            ->addStatCard('Devre Dışı', $disabledPlugins, 'fa-circle-pause', 'amber')
             ->addColumn('name', $this->translator->trans('admin.modules.plugins.name'), function($val) {
                 return "<div class='flex items-center gap-2.5'>
                     <span class='w-7 h-7 rounded-lg bg-brand-600/15 text-brand-500 flex items-center justify-center text-xs'><i class='fa-solid fa-puzzle-piece'></i></span>

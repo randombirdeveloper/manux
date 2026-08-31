@@ -35,7 +35,14 @@ class AdminWebhookController
         $testLabel = htmlspecialchars($this->translator->trans('admin.modules.webhooks.test_webhook'));
         $confirmDel = htmlspecialchars($this->translator->trans('admin.modules.webhooks.confirm_delete'));
 
+        $totalWebhooks = count($webhooks);
+        $activeWebhooks = count(array_filter($webhooks, fn($w) => ($w->status ?? '') === 'active'));
+        $inactiveWebhooks = $totalWebhooks - $activeWebhooks;
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Tanımlı Webhook', $totalWebhooks, 'fa-network-wired', 'brand')
+            ->addStatCard('Aktif Dinleyiciler', $activeWebhooks, 'fa-satellite-dish', 'emerald')
+            ->addStatCard('Devre Dışı', $inactiveWebhooks, 'fa-pause-circle', 'amber')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('event', $this->translator->trans('admin.modules.webhooks.events'), function($val) {
                 return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2.5 py-1 rounded border border-brand-600/30 font-bold'>" . htmlspecialchars((string)$val) . "</span>";

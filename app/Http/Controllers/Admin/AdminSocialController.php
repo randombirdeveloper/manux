@@ -133,7 +133,14 @@ class AdminSocialController
         $moveUpLabel = htmlspecialchars($this->translator->trans('admin.modules.social.move_up'));
         $moveDownLabel = htmlspecialchars($this->translator->trans('admin.modules.social.move_down'));
 
+        $totalSocial = count($socialLinks);
+        $activeSocial = count(array_filter($socialLinks, fn($l) => !empty($l['url'])));
+        $supportedPlatforms = count(\App\Domain\Enums\SocialPlatform::cases());
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Sosyal Bağlantılar', $totalSocial, 'fa-share-nodes', 'brand')
+            ->addStatCard('Aktif Linkler', $activeSocial, 'fa-link', 'emerald')
+            ->addStatCard('Desteklenen Platform', $supportedPlatforms, 'fa-globe', 'purple')
             ->addColumn('order', $this->translator->trans('admin.modules.social.order'), function($val, $row) use ($moveUpLabel, $moveDownLabel) {
                 $reorderUpUrl = route('admin.social.reorder');
                 $reorderDownUrl = route('admin.social.reorder');

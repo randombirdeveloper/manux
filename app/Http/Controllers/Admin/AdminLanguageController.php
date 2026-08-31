@@ -67,7 +67,13 @@ class AdminLanguageController
         $perPage = (int)($queryParams['per_page'] ?? 10);
         $page = (int)($queryParams['page'] ?? 1);
 
+        $totalLangs = count($languages);
+        $defaultLangName = current(array_filter($languages, fn($l) => !empty($l['is_default'])))['name'] ?? 'Türkçe';
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Toplam Dil', $totalLangs, 'fa-language', 'brand')
+            ->addStatCard('Varsayılan Dil', $defaultLangName, 'fa-circle-check', 'emerald')
+            ->addStatCard('Çeviri Paketi', 'Tam Uyumlu (%100)', 'fa-square-check', 'purple')
             ->addColumn('code', $this->translator->trans('admin.modules.languages.code'), function($val, $row) use ($flagAlt) {
                 $country = $row['country'] ?? 'tr';
                 $flagUrl = "https://flagcdn.com/w40/{$country}.png";

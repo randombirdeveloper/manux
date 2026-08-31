@@ -32,7 +32,14 @@ class AdminOutboxController
         $retryLabel = htmlspecialchars($this->translator->trans('admin.modules.outbox.retry'));
         $confirmRetry = htmlspecialchars($this->translator->trans('admin.modules.outbox.confirm_retry'));
 
+        $totalOutbox = count($messages);
+        $processedOutbox = count(array_filter($messages, fn($m) => !empty($m->processed_at)));
+        $pendingOutbox = $totalOutbox - $processedOutbox;
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Outbox Kuyruk İletileri', $totalOutbox, 'fa-paper-plane', 'brand')
+            ->addStatCard('İşlenen Gönderimler', $processedOutbox, 'fa-circle-check', 'emerald')
+            ->addStatCard('Bekleyen İletiler', $pendingOutbox, 'fa-hourglass-half', 'amber')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('event_type', $this->translator->trans('admin.modules.outbox.event_type'), function($val) {
                 return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2.5 py-1 rounded border border-brand-600/30 font-bold'>" . htmlspecialchars((string)$val) . "</span>";

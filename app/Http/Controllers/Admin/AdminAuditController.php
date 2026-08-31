@@ -49,7 +49,14 @@ class AdminAuditController extends ApiController
 
         $inspectLabel = htmlspecialchars($this->translator->trans('admin.common.inspect'));
 
+        $totalAudit = count($logs);
+        $todayAudit = count(array_filter($logs, fn($l) => str_starts_with((string)$l->created_at, date('Y-m-d'))));
+        $uniqueUsersAudit = count(array_unique(array_filter(array_map(fn($l) => $l->user_id, $logs))));
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Denetim Kayıtları', $totalAudit, 'fa-shield-halved', 'brand')
+            ->addStatCard('Bugünkü İşlemler', $todayAudit, 'fa-calendar-day', 'emerald')
+            ->addStatCard('Aktif Kullanıcılar', $uniqueUsersAudit, 'fa-user-gear', 'purple')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('user_id', $this->translator->trans('admin.modules.members.username'), function($val) {
                 return "<span class='font-mono text-xs text-dark-muted'>User #" . htmlspecialchars((string)($val ?: 'Guest')) . "</span>";

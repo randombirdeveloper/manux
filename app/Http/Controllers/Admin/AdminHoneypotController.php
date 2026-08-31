@@ -38,7 +38,14 @@ class AdminHoneypotController
             }
         }
 
+        $totalAttempts = count($attempts);
+        $uniqueIps = count(array_unique(array_map(fn($a) => $a['ip'] ?? $a['ip_address'] ?? '127.0.0.1', $attempts)));
+        $todayAttempts = count(array_filter($attempts, fn($a) => str_starts_with((string)($a['detected_at'] ?? ''), date('Y-m-d'))));
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Engellenen Bot İsteği', $totalAttempts, 'fa-user-ninja', 'rose')
+            ->addStatCard('Yakalanan İzo-IP', $uniqueIps, 'fa-network-wired', 'amber')
+            ->addStatCard('Bugünkü İhlaller', $todayAttempts, 'fa-calendar-check', 'emerald')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('ip_address', $this->translator->trans('admin.modules.honeypot.ip_address'), function($val) {
                 return "<span class='font-mono text-xs font-bold text-rose-400'><i class='fa-solid fa-bug mr-1.5'></i>" . htmlspecialchars((string)$val) . "</span>";

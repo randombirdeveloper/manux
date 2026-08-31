@@ -46,7 +46,16 @@ class AdminMemberController
         $perPage = (int)($queryParams['per_page'] ?? 10);
         $page = (int)($queryParams['page'] ?? 1);
 
+        $totalMembers = count($users);
+        $activeMembers = count(array_filter($users, fn($u) => empty($u->is_banned)));
+        $bannedMembers = count(array_filter($users, fn($u) => !empty($u->is_banned)));
+        $adminMembers = count(array_filter($users, fn($u) => ($u->role_id ?? 0) === 1));
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Toplam Üye', $totalMembers, 'fa-users', 'brand')
+            ->addStatCard('Aktif Üyeler', $activeMembers, 'fa-user-check', 'emerald')
+            ->addStatCard('Yasaklı / Banlı', $bannedMembers, 'fa-user-slash', 'rose')
+            ->addStatCard('Yöneticiler', $adminMembers, 'fa-user-shield', 'purple')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('username', $this->translator->trans('admin.modules.members.username'), function($val) {
                 $initials = mb_strtoupper(mb_substr((string)$val, 0, 2, 'UTF-8'), 'UTF-8');

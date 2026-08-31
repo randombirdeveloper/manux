@@ -8,6 +8,9 @@ $subBadgeText = htmlspecialchars(__('admin.modules.categories.subcategory'));
 $confirmDeleteText = htmlspecialchars(__('admin.modules.categories.confirm_delete'));
 
 $tableBuilder = TableBuilder::create()
+    ->addStatCard(__('admin.modules.categories.title'), count($categories ?? []), 'fa-folder-tree', 'brand')
+    ->addStatCard(__('admin.modules.categories.parent'), count($categoryTree ?? []), 'fa-folder', 'emerald')
+    ->addStatCard(__('admin.modules.categories.subcategory'), count($categories ?? []) - count($categoryTree ?? []), 'fa-folder-minus', 'amber')
     ->addColumn('icon', __('admin.modules.categories.icon_emoji'), function($val) {
         $iconStr = (string)$val;
         if (str_starts_with($iconStr, 'fa-') || str_contains($iconStr, 'fa-')) {

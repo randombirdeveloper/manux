@@ -44,7 +44,15 @@ class AdminBackupController
 
         $files = $this->backupManager->listBackups();
 
+        $totalBackups = count($files);
+        $totalSizeBytes = array_sum(array_map(fn($f) => (int)($f['size'] ?? 0), $files));
+        $formattedTotalSize = $totalSizeBytes > 1048576 ? round($totalSizeBytes / 1048576, 2) . ' MB' : round($totalSizeBytes / 1024, 2) . ' KB';
+        $latestBackup = !empty($files) ? ($files[0]['created_at'] ?? 'Mevcut') : 'Yok';
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Toplam Yedek', $totalBackups, 'fa-database', 'brand')
+            ->addStatCard('Toplam Boyut', $formattedTotalSize, 'fa-hard-drive', 'emerald')
+            ->addStatCard('Son Yedekleme', $latestBackup, 'fa-clock', 'purple')
             ->addColumn('name', $this->translator->trans('admin.modules.backups.file_name'), function($val) {
                 return "<span class='text-white font-mono text-xs font-bold'><i class='fa-solid fa-file-zipper text-brand-500 mr-2'></i>" . htmlspecialchars((string)$val) . "</span>";
             })

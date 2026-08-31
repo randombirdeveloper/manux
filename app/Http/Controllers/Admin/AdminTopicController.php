@@ -41,7 +41,16 @@ class AdminTopicController
         $perPage = (int)($queryParams['per_page'] ?? 10);
         $page = (int)($queryParams['page'] ?? 1);
 
+        $totalTopics = count($allTopics);
+        $pinnedTopics = count(array_filter($allTopics, fn($t) => !empty($t->is_pinned)));
+        $lockedTopics = count(array_filter($allTopics, fn($t) => !empty($t->is_locked)));
+        $totalReplies = array_sum(array_map(fn($t) => (int)($t->reply_count ?? 0), $allTopics));
+
         $tableBuilder = TableBuilder::create()
+            ->addStatCard('Toplam Konu', $totalTopics, 'fa-comments', 'brand')
+            ->addStatCard('Sabitlenmiş', $pinnedTopics, 'fa-thumbtack', 'emerald')
+            ->addStatCard('Kilitli Konu', $lockedTopics, 'fa-lock', 'amber')
+            ->addStatCard('Toplam Yanıt', $totalReplies, 'fa-reply-all', 'purple')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('title', $this->translator->trans('admin.modules.topics.topic_title'), function($val) {
                 return "<span class='text-white font-bold'>" . htmlspecialchars((string)$val) . "</span>";
