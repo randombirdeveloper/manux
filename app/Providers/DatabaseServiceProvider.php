@@ -25,6 +25,7 @@ use App\Domain\Repositories\RoleRepositoryInterface;
 use App\Domain\Repositories\SettingsRepositoryInterface;
 use App\Domain\Repositories\SubscriptionRepositoryInterface;
 use App\Domain\Repositories\TagRepositoryInterface;
+use App\Domain\Repositories\ThreadPrefixRepositoryInterface;
 use App\Domain\Repositories\ThreadRepositoryInterface;
 use App\Domain\Repositories\TokenRepositoryInterface;
 use App\Domain\Repositories\VoteRepositoryInterface;
@@ -41,6 +42,7 @@ use App\Infrastructure\Persistence\EntityManagerRoleRepository;
 use App\Infrastructure\Persistence\EntityManagerSettingsRepository;
 use App\Infrastructure\Persistence\EntityManagerSubscriptionRepository;
 use App\Infrastructure\Persistence\EntityManagerTagRepository;
+use App\Infrastructure\Persistence\EntityManagerThreadPrefixRepository;
 use App\Infrastructure\Persistence\EntityManagerThreadRepository;
 use App\Infrastructure\Persistence\EntityManagerTokenRepository;
 use App\Infrastructure\Persistence\EntityManagerVoteRepository;
@@ -160,6 +162,10 @@ class DatabaseServiceProvider extends ServiceProvider
 
         $this->container->singleton(NotificationRepositoryInterface::class, function () {
             return new EntityManagerNotificationRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(ThreadPrefixRepositoryInterface::class, function () {
+            return new EntityManagerThreadPrefixRepository($this->container->get(EntityStoreInterface::class));
         });
 
         $this->container->singleton(\App\Application\Contracts\BackupManagerInterface::class, function () {
