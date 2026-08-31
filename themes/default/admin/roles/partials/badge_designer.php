@@ -1078,32 +1078,66 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Drag-and-Drop Positioning
+    // Drag-and-Drop Positioning for Icon & Badge Canvas (Mouse & Touch)
     let isDragging = false;
     let startX = 0;
     let startY = 0;
     let currentX = parseInt(hiddenPosX.value) || 0;
     let currentY = parseInt(hiddenPosY.value) || 0;
 
-    badgeCanvas.addEventListener('mousedown', function(e) {
+    function startDrag(clientX, clientY, e) {
         isDragging = true;
-        startX = e.clientX - currentX;
-        startY = e.clientY - currentY;
-    });
+        startX = clientX - currentX;
+        startY = clientY - currentY;
+        if (e && e.preventDefault) e.preventDefault();
+        if (badgeCanvas) badgeCanvas.classList.add('scale-105', 'ring-2', 'ring-brand-500/50');
+    }
 
-    window.addEventListener('mousemove', function(e) {
+    function doDrag(clientX, clientY, e) {
         if (!isDragging) return;
-        currentX = Math.max(-25, Math.min(25, e.clientX - startX));
-        currentY = Math.max(-25, Math.min(25, e.clientY - startY));
+        if (e && e.preventDefault) e.preventDefault();
+        currentX = Math.max(-40, Math.min(40, clientX - startX));
+        currentY = Math.max(-40, Math.min(40, clientY - startY));
 
         hiddenPosX.value = currentX;
         hiddenPosY.value = currentY;
-        previewIconEl.style.transform = 'translate(' + currentX + 'px, ' + currentY + 'px)';
+        if (previewIconEl) {
+            previewIconEl.style.transform = 'translate(' + currentX + 'px, ' + currentY + 'px)';
+        }
+    }
+
+    function stopDrag() {
+        if (isDragging) {
+            isDragging = false;
+            if (badgeCanvas) badgeCanvas.classList.remove('scale-105', 'ring-2', 'ring-brand-500/50');
+        }
+    }
+
+    if (badgeCanvas) {
+        badgeCanvas.addEventListener('mousedown', function(e) {
+            startDrag(e.clientX, e.clientY, e);
+        });
+        badgeCanvas.addEventListener('touchstart', function(e) {
+            if (e.touches && e.touches[0]) {
+                startDrag(e.touches[0].clientX, e.touches[0].clientY, e);
+            }
+        }, { passive: false });
+    }
+
+    window.addEventListener('mousemove', function(e) {
+        if (isDragging) {
+            doDrag(e.clientX, e.clientY, e);
+        }
     });
 
-    window.addEventListener('mouseup', function() {
-        isDragging = false;
-    });
+    window.addEventListener('touchmove', function(e) {
+        if (isDragging && e.touches && e.touches[0]) {
+            doDrag(e.touches[0].clientX, e.touches[0].clientY, e);
+        }
+    }, { passive: false });
+
+    window.addEventListener('mouseup', stopDrag);
+    window.addEventListener('touchend', stopDrag);
 
     setMode(currentMode);
 });

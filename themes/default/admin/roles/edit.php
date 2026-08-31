@@ -54,6 +54,7 @@ $groupIcons = [
     </div>
 
     <form id="permissions-form" action="<?= route('admin.roles.store') ?>" method="POST" class="space-y-6">
+        <?= \App\Http\Middlewares\CsrfMiddleware::getField() ?>
         <input type="hidden" name="role_id" value="<?= htmlspecialchars((string)($roleId ?? 1)) ?>">
 
         <?php

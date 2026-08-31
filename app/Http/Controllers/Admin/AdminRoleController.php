@@ -128,8 +128,7 @@ class AdminRoleController
     {
         if ($request->getMethod() === 'GET') {
             $createForm = FormBuilder::create(route('admin.roles.create'), 'POST')
-                ->setSubmitLabel($this->translator->trans('admin.modules.roles.create_role'))
-                ->setSubmitClass('w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs py-3 px-4 rounded-xl transition-all shadow-md shadow-brand-600/30 cursor-pointer border-0 mt-4')
+                ->setWrapForm(false)
                 ->text('name', [
                     'label' => $this->translator->trans('admin.modules.roles.role_name'),
                     'placeholder' => $this->translator->trans('admin.modules.roles.name_placeholder'),
@@ -152,10 +151,10 @@ class AdminRoleController
                     'rows' => 3,
                 ]);
 
-            $html = $this->view->render('admin/roles/create', [
+            $html = $this->view->render('admin/roles/add', [
                 'pageTitle' => $this->translator->trans('admin.modules.roles.create_role'),
                 'activeRoute' => 'roles',
-                'formHtml' => $createForm->render(),
+                'formHtml' => $createForm->renderFieldsOnly(),
                 'success' => null,
                 'error' => null,
             ], 'layouts/admin');
