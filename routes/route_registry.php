@@ -54,6 +54,9 @@ use App\Http\Controllers\Web\AuthWebController;
 use App\Http\Controllers\Web\CategoryWebController;
 use App\Http\Controllers\Web\ForumController;
 use App\Http\Controllers\Web\ThreadWebController;
+use App\Http\Controllers\Api\V1\InstantSearchApiController;
+use App\Http\Controllers\Api\V1\AuditApiController;
+use App\Http\Controllers\SwaggerUiController;
 use App\Http\Controllers\Web\UserWebController;
 
 $tree = [
@@ -2650,6 +2653,42 @@ $apiRoutes = [
         'authenticated' => false,
         'permission' => null,
         'plugin' => 'poll',
+    ],
+    'api.v1.get.search.instant' => [
+        'name' => 'api.v1.get.search.instant',
+        'scope' => 'api',
+        'methods' => ['GET'],
+        'path' => '/api/v1/search/instant',
+        'callback' => [InstantSearchApiController::class, 'search'],
+        'authenticated' => false,
+        'permission' => null,
+    ],
+    'api.v1.get.admin.audit_logs' => [
+        'name' => 'api.v1.get.admin.audit_logs',
+        'scope' => 'api',
+        'methods' => ['GET'],
+        'path' => '/api/v1/admin/audit-logs',
+        'callback' => [AuditApiController::class, 'index'],
+        'authenticated' => true,
+        'permission' => 'system.admin_access',
+    ],
+    'docs.index' => [
+        'name' => 'docs.index',
+        'scope' => 'api',
+        'methods' => ['GET'],
+        'path' => '/api/docs',
+        'callback' => [SwaggerUiController::class, 'index'],
+        'authenticated' => false,
+        'permission' => null,
+    ],
+    'docs.spec' => [
+        'name' => 'docs.spec',
+        'scope' => 'api',
+        'methods' => ['GET'],
+        'path' => '/api/docs/spec',
+        'callback' => [SwaggerUiController::class, 'spec'],
+        'authenticated' => false,
+        'permission' => null,
     ],
 ];
 
