@@ -509,7 +509,7 @@ $icons = ThreadPrefixIcon::options();
         </div>
 
         <!-- Right Live Preview & Drag Canvas (5 Cols) -->
-        <div class="lg:col-span-5 bg-dark-bg border border-dark-border rounded-2xl p-5 space-y-5 flex flex-col justify-between shadow-inner">
+        <div class="lg:col-span-5 lg:sticky lg:top-6 lg:h-fit bg-dark-bg border border-dark-border rounded-2xl p-5 space-y-5 flex flex-col justify-between shadow-inner">
             <div class="space-y-4">
                 <div class="flex items-center justify-between border-b border-dark-border pb-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-dark-muted flex items-center gap-1.5">
