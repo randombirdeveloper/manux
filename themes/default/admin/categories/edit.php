@@ -160,9 +160,9 @@ $currentImage = $category->image ?? '';
                         <i class="fa-solid fa-cloud-arrow-up text-brand-400"></i>
                         <span>Cihazdan Görsel Dosyası Yükle</span>
                     </label>
-                    <div class="relative flex items-center bg-dark-bg border border-dark-border/80 rounded-xl p-3 hover:border-brand-500/50 transition-colors">
+                    <div class="relative flex items-center bg-dark-bg border border-dark-border/80 rounded-xl p-2.5 hover:border-brand-500/50 transition-colors">
                         <input type="file" id="inputCatImageFile" name="image_file" accept="image/*"
-                               class="w-full text-xs text-dark-muted file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-600/20 file:text-brand-400 hover:file:bg-brand-600 hover:file:text-white transition-all cursor-pointer">
+                               class="w-full text-xs text-slate-200 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-600 file:text-white hover:file:bg-brand-700 transition-all cursor-pointer shadow-md shadow-brand-600/25">
                     </div>
                 </div>
 
