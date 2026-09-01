@@ -168,6 +168,17 @@ class DatabaseServiceProvider extends ServiceProvider
             return new EntityManagerThreadPrefixRepository($this->container->get(EntityStoreInterface::class));
         });
 
+        $this->container->singleton(\App\Application\Contracts\AuditReaderInterface::class, function () {
+            return new \App\Infrastructure\Services\DefaultAuditReader($this->container->has(EntityStoreInterface::class) ? $this->container->get(EntityStoreInterface::class) : null);
+        });
+
+        $this->container->singleton(\App\Application\Contracts\InstantSearchProviderInterface::class, function () {
+            return new \App\Infrastructure\Services\DefaultInstantSearchProvider(
+                $this->container->has(\App\Search\SearchManager::class) ? $this->container->get(\App\Search\SearchManager::class) : null,
+                $this->container->has(EntityStoreInterface::class) ? $this->container->get(EntityStoreInterface::class) : null
+            );
+        });
+
         $this->container->singleton(\App\Application\Contracts\BackupManagerInterface::class, function () {
             return new \App\Infrastructure\Services\BackupManager();
         });

@@ -186,7 +186,7 @@ class SettingsSchemaManager
             $val = Config::get("settings.{$key}", $metaDefault);
         }
 
-        // Dynamic slug fallback for default role settings if database contains roles
+        
         $roleSlugMap = [
             'default_member_role_id' => 'member',
             'default_guest_role_id' => 'guest',
@@ -200,7 +200,7 @@ class SettingsSchemaManager
                     $targetRole = $em->findOneBy(\App\Domain\Entities\Role::class, ['code' => $slug])
                         ?? $em->findOneBy(\App\Domain\Entities\Role::class, ['slug' => $slug]);
                     if ($targetRole instanceof \App\Domain\Entities\Role && $targetRole->id !== null) {
-                        // Check if current $val matches a role with different slug
+                        
                         $currentRole = $this->findRoleById($em, (int)$val);
                         if ($currentRole === null || ($currentRole->slug !== $slug && $currentRole->code !== $slug && $dbSettings[$key] === null)) {
                             return (int)$targetRole->id;
@@ -208,7 +208,7 @@ class SettingsSchemaManager
                     }
                 }
             } catch (\Throwable $e) {
-                // Fallback to scalar $val
+                $e->getMessage();
             }
         }
 
@@ -228,6 +228,7 @@ class SettingsSchemaManager
         try {
             return $em->find(\App\Domain\Entities\Role::class, $id);
         } catch (\Throwable $e) {
+            $e->getMessage();
             return null;
         }
     }

@@ -39,9 +39,12 @@ class AdminPrefixController
         ?TemplateEngine $view = null,
         ?Translator $translator = null
     ) {
-        $this->prefixes = $prefixes ?? (app()->has(ThreadPrefixRepositoryInterface::class) ? app(ThreadPrefixRepositoryInterface::class) : new \App\Infrastructure\Persistence\EntityManagerThreadPrefixRepository());
-        $this->categories = $categories ?? (app()->has(CategoryRepositoryInterface::class) ? app(CategoryRepositoryInterface::class) : new \App\Infrastructure\Persistence\EntityManagerCategoryRepository());
-        $this->roles = $roles ?? (app()->has(RoleRepositoryInterface::class) ? app(RoleRepositoryInterface::class) : new \App\Infrastructure\Persistence\EntityManagerRoleRepository());
+        if (!app()->has(ThreadPrefixRepositoryInterface::class)) {
+            (new \App\Providers\DatabaseServiceProvider(app()))->register();
+        }
+        $this->prefixes = $prefixes ?? app(ThreadPrefixRepositoryInterface::class);
+        $this->categories = $categories ?? app(CategoryRepositoryInterface::class);
+        $this->roles = $roles ?? app(RoleRepositoryInterface::class);
         $this->view = $view ?? app(TemplateEngine::class);
         $this->translator = $translator ?? app(Translator::class);
     }

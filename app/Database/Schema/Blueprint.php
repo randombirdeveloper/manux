@@ -7,15 +7,15 @@ namespace App\Database\Schema;
 class Blueprint
 {
     private string $table;
-    /** @var ColumnDefinition[] */
+    
     private array $columns = [];
-    /** @var array<string, array<string>> */
+    
     private array $primaryKeys = [];
-    /** @var array<string, array<string>> */
+    
     private array $uniques = [];
-    /** @var array<string, array<string>> */
+    
     private array $indexes = [];
-    /** @var ForeignKeyDefinition[] */
+    
     private array $foreignKeys = [];
     private bool $ifNotExists = true;
     private string $engine = 'InnoDB';
@@ -139,9 +139,7 @@ class Blueprint
         return $column;
     }
 
-    /**
-     * Add column from array configuration format: ["id" => ["type" => "integer", "primary" => true, "autoincrement" => true]]
-     */
+    
     public function addColumns(array $definitions): void
     {
         foreach ($definitions as $name => $config) {
@@ -206,9 +204,7 @@ class Blueprint
         return $fk;
     }
 
-    /**
-     * @return ColumnDefinition[]
-     */
+    
     public function getColumns(): array
     {
         return $this->columns;
@@ -229,9 +225,7 @@ class Blueprint
         return $this->indexes;
     }
 
-    /**
-     * @return ForeignKeyDefinition[]
-     */
+    
     public function getForeignKeys(): array
     {
         return $this->foreignKeys;

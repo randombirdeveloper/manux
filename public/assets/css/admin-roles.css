@@ -180,7 +180,7 @@ html:not(.dark) .perm-tab-btn:not(.active) .perm-tab-count.count-empty {
     font-weight: 800 !important;
 }
 
-/* Responsive Role Designer Side-by-Side Layout */
+
 .role-designer-grid {
     display: flex;
     flex-direction: column;
@@ -207,7 +207,7 @@ html:not(.dark) .perm-tab-btn:not(.active) .perm-tab-count.count-empty {
     }
 }
 
-/* Responsive Button Grids for Designer Controls */
+
 .designer-btn-grid-5 {
     display: flex;
     flex-direction: column;
@@ -259,4 +259,87 @@ html:not(.dark) .perm-tab-btn:not(.active) .perm-tab-count.count-empty {
         flex: 1 1 0%;
         min-width: 0;
     }
+}
+
+
+.designer-range-input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.designer-range-input:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(99, 102, 241, 0.5);
+}
+
+.designer-range-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.6);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.designer-range-input::-webkit-slider-thumb:hover {
+    transform: scale(1.25);
+    box-shadow: 0 0 14px rgba(99, 102, 241, 0.9);
+}
+
+.designer-range-input::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.6);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.designer-range-input::-moz-range-thumb:hover {
+    transform: scale(1.25);
+    box-shadow: 0 0 14px rgba(99, 102, 241, 0.9);
+}
+
+
+.designer-color-well {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.4), 0 3px 8px rgba(0, 0, 0, 0.3);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.designer-color-well:hover {
+    transform: scale(1.1);
+    border-color: #818cf8;
+    box-shadow: 0 0 12px rgba(99, 102, 241, 0.6);
+}
+
+.designer-color-well input[type="color"] {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    width: 60px;
+    height: 60px;
+    border: none;
+    cursor: pointer;
+    opacity: 0;
 }

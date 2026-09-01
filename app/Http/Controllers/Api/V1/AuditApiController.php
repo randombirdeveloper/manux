@@ -4,27 +4,25 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Application\Contracts\AuditReaderInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
-use App\Database\EntityManager;
 
 class AuditApiController extends ApiController
 {
-    private EntityManager $em;
+    private AuditReaderInterface $reader;
 
-    public function __construct(?EntityManager $em = null)
+    public function __construct(?AuditReaderInterface $reader = null)
     {
-        $this->em = $em ?? app(EntityManager::class);
+        $this->reader = $reader ?? app(AuditReaderInterface::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $pdo = $this->em->getConnection()->getPdo();
-        $stmt = $pdo->query("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 50");
-        $logs = $stmt ? $stmt->fetchAll(\PDO::FETCH_ASSOC) : [];
+        $logs = $this->reader->getLatestLogs(50);
 
         return $this->jsonResponse([
-            'logs' => is_array($logs) ? $logs : [],
+            'logs' => $logs,
         ]);
     }
 }

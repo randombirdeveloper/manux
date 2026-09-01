@@ -110,7 +110,7 @@ class AdminTopicController
             ->enableBulkActions(route('admin.topics.bulk'), [
                 'lock' => ['label' => $this->translator->trans('admin.modules.topics.lock'), 'confirm' => false],
                 'unlock' => ['label' => $this->translator->trans('admin.modules.topics.unlock'), 'confirm' => false],
-                'transfer_owner' => ['label' => 'Konu Sahipliği Aktar', 'confirm' => false],
+                'transfer_owner' => ['label' => $this->translator->trans('admin.common.transfer_ownership'), 'confirm' => false],
                 'trash' => ['label' => $this->translator->trans('admin.common.trash'), 'confirm' => false],
                 'delete' => ['label' => $this->translator->trans('admin.common.delete'), 'confirm' => true],
             ])

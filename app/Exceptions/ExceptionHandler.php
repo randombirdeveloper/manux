@@ -25,6 +25,10 @@ final class ExceptionHandler
 
     public function handle(Throwable $exception, ?ServerRequestInterface $request = null): Psr7Response
     {
+        while (ob_get_level() > 0) {
+            @ob_end_clean();
+        }
+
         $statusCode = $this->statusCode($exception);
         $headers = $exception instanceof HttpException ? $exception->getHeaders() : [];
         $isDebug = (bool)Config::get('app.debug', false);

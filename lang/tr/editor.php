@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-return [
-    'bold' => 'Kalın',
-    'italic' => 'İtalik',
-    'code' => 'Kod bloğu',
-    'quote' => 'Alıntı',
-    'preview' => 'Önizleme',
-];
+return array (
+  'bold' => 'Kalın',
+  'code' => 'Kod bloğu',
+  'italic' => 'İtalik',
+  'preview' => 'Önizleme',
+  'quote' => 'Alıntı',
+);

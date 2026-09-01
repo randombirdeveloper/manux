@@ -3,45 +3,117 @@
 declare(strict_types=1);
 
 return array (
-  'roles' => 
+  'badges' => 
   array (
-    'super_admin' => 
+    'pioneer' => 
     array (
-      'name' => 'Superadministrator',
-      'description' => 'Uneingeschränkte Systemverwaltung',
-    ),
-    'administrator' => 
-    array (
-      'name' => 'Administrator',
-      'description' => 'Systemverwaltung und Moderation',
-    ),
-    'moderator' => 
-    array (
-      'name' => 'Moderator',
-      'description' => 'Moderation von Inhalten und Kategorien',
-    ),
-    'member' => 
-    array (
-      'name' => 'Mitglied',
-      'description' => 'Standardmäßige Forenmitgliedschaft',
-    ),
-    'banned' => 
-    array (
-      'name' => 'Gesperrt',
-      'description' => 'Konto ohne Veröffentlichungsrechte',
-    ),
-    'guest' => 
-    array (
-      'name' => 'Gast',
-      'description' => 'Nicht authentifizierter Besucher',
+      'description' => 'Abzeichen für frühe Mitwirkende',
+      'name' => 'Pionier',
     ),
   ),
   'categories' => 
   array (
     'general' => 
     array (
-      'name' => 'Allgemeine Diskussion',
       'description' => 'Diskussionen der Gemeinschaft',
+      'name' => 'Allgemeine Diskussion',
+    ),
+  ),
+  'errors' => 
+  array (
+    'admin_password_required' => 'ADMIN_INITIAL_PASSWORD ist für das erste Seeding erforderlich.',
+    'admin_role_missing' => 'Die anfängliche Administratorrolle fehlt.',
+  ),
+  'permissions' => 
+  array (
+    'admin_access' => 'Administration aufrufen',
+    'admin_builder' => 'Seitenerstellung verwalten',
+    'admin_categories' => 'Kategorien verwalten',
+    'admin_contact' => 'Kontaktinformationen verwalten',
+    'admin_languages' => 'Sprachen verwalten',
+    'admin_members' => 'Mitglieder verwalten',
+    'admin_plugins' => 'Plugins verwalten',
+    'admin_private_messages' => 'Private Nachrichten verwalten',
+    'admin_roles' => 'Rollen verwalten',
+    'admin_settings' => 'Einstellungen verwalten',
+    'admin_social' => 'Soziale Links verwalten',
+    'admin_themes' => 'Themes verwalten',
+    'admin_topics' => 'Themen verwalten',
+    'category_create' => 'Kategorien erstellen',
+    'category_delete' => 'Kategorien löschen',
+    'category_edit' => 'Kategorien bearbeiten',
+    'category_view' => 'Kategorien anzeigen',
+    'language_edit' => 'Sprachen bearbeiten',
+    'language_view' => 'Sprachen anzeigen',
+    'member_create' => 'Mitglieder erstellen',
+    'member_delete' => 'Mitglieder löschen oder sperren',
+    'member_edit' => 'Mitglieder bearbeiten',
+    'member_edit_role' => 'Mitgliederrollen ändern',
+    'member_view' => 'Mitglieder anzeigen',
+    'moderation_act' => 'Moderationsmeldungen bearbeiten',
+    'moderation_view' => 'Moderationswarteschlange anzeigen',
+    'plugin_manage' => 'Plugins verwalten',
+    'plugin_view' => 'Plugins anzeigen',
+    'pm_send' => 'Private Nachrichten senden',
+    'pm_view_all' => 'Private Nachrichten prüfen',
+    'post_create' => 'Beiträge erstellen',
+    'post_delete' => 'Eigene Beiträge löschen',
+    'post_delete_any' => 'Alle Beiträge löschen',
+    'post_edit' => 'Eigene Beiträge bearbeiten',
+    'post_edit_any' => 'Alle Beiträge bearbeiten',
+    'post_view' => 'Beiträge anzeigen',
+    'role_create' => 'Rollen erstellen',
+    'role_delete' => 'Rollen löschen',
+    'role_edit' => 'Rollen bearbeiten',
+    'role_view' => 'Rollen anzeigen',
+    'settings_edit' => 'Einstellungen bearbeiten',
+    'settings_view' => 'Einstellungen anzeigen',
+    'system_admin_access' => 'Auf den Administrationsbereich zugreifen',
+    'system_backups' => 'Sicherungen verwalten',
+    'system_logs' => 'Auditprotokolle anzeigen',
+    'theme_customize' => 'Themes anpassen',
+    'theme_install' => 'Themes installieren',
+    'theme_view' => 'Themes anzeigen',
+    'thread_create' => 'Themen erstellen',
+    'thread_delete' => 'Eigene Themen löschen',
+    'thread_delete_any' => 'Alle Themen löschen',
+    'thread_edit' => 'Eigene Themen bearbeiten',
+    'thread_edit_any' => 'Alle Themen bearbeiten',
+    'thread_lock' => 'Themen sperren',
+    'thread_pin' => 'Themen anheften',
+    'thread_view' => 'Themen anzeigen',
+  ),
+  'roles' => 
+  array (
+    'administrator' => 
+    array (
+      'description' => 'Systemverwaltung und Moderation',
+      'name' => 'Administrator',
+    ),
+    'banned' => 
+    array (
+      'description' => 'Konto ohne Veröffentlichungsrechte',
+      'name' => 'Gesperrt',
+    ),
+    'guest' => 
+    array (
+      'description' => 'Nicht authentifizierter Besucher',
+      'name' => 'Gast',
+    ),
+    'member' => 
+    array (
+      'description' => 'Standardmäßige Forenmitgliedschaft',
+      'name' => 'Mitglied',
+    ),
+    'moderator' => 
+    array (
+      'description' => 'Moderation von Inhalten und Kategorien',
+      'name' => 'Moderator',
+    ),
+    'super_admin' => 
+    array (
+      'description' => 'Uneingeschränkte Systemverwaltung',
+      'name' => 'Superadministrator',
     ),
   ),
   'tags' => 
@@ -50,77 +122,5 @@ return array (
     array (
       'name' => 'Allgemein',
     ),
-  ),
-  'badges' => 
-  array (
-    'pioneer' => 
-    array (
-      'name' => 'Pionier',
-      'description' => 'Abzeichen für frühe Mitwirkende',
-    ),
-  ),
-  'errors' => 
-  array (
-    'admin_role_missing' => 'Die anfängliche Administratorrolle fehlt.',
-    'admin_password_required' => 'ADMIN_INITIAL_PASSWORD ist für das erste Seeding erforderlich.',
-  ),
-  'permissions' => 
-  array (
-    'thread_view' => 'Themen anzeigen',
-    'thread_create' => 'Themen erstellen',
-    'thread_edit' => 'Eigene Themen bearbeiten',
-    'thread_edit_any' => 'Alle Themen bearbeiten',
-    'thread_delete' => 'Eigene Themen löschen',
-    'thread_delete_any' => 'Alle Themen löschen',
-    'thread_lock' => 'Themen sperren',
-    'thread_pin' => 'Themen anheften',
-    'post_view' => 'Beiträge anzeigen',
-    'post_create' => 'Beiträge erstellen',
-    'post_edit' => 'Eigene Beiträge bearbeiten',
-    'post_edit_any' => 'Alle Beiträge bearbeiten',
-    'post_delete' => 'Eigene Beiträge löschen',
-    'post_delete_any' => 'Alle Beiträge löschen',
-    'category_view' => 'Kategorien anzeigen',
-    'category_create' => 'Kategorien erstellen',
-    'category_edit' => 'Kategorien bearbeiten',
-    'category_delete' => 'Kategorien löschen',
-    'member_view' => 'Mitglieder anzeigen',
-    'member_create' => 'Mitglieder erstellen',
-    'member_edit' => 'Mitglieder bearbeiten',
-    'member_delete' => 'Mitglieder löschen oder sperren',
-    'member_edit_role' => 'Mitgliederrollen ändern',
-    'role_view' => 'Rollen anzeigen',
-    'role_create' => 'Rollen erstellen',
-    'role_edit' => 'Rollen bearbeiten',
-    'role_delete' => 'Rollen löschen',
-    'theme_view' => 'Themes anzeigen',
-    'theme_customize' => 'Themes anpassen',
-    'theme_install' => 'Themes installieren',
-    'plugin_view' => 'Plugins anzeigen',
-    'plugin_manage' => 'Plugins verwalten',
-    'language_view' => 'Sprachen anzeigen',
-    'language_edit' => 'Sprachen bearbeiten',
-    'pm_send' => 'Private Nachrichten senden',
-    'pm_view_all' => 'Private Nachrichten prüfen',
-    'moderation_view' => 'Moderationswarteschlange anzeigen',
-    'moderation_act' => 'Moderationsmeldungen bearbeiten',
-    'settings_view' => 'Einstellungen anzeigen',
-    'settings_edit' => 'Einstellungen bearbeiten',
-    'system_logs' => 'Auditprotokolle anzeigen',
-    'system_backups' => 'Sicherungen verwalten',
-    'admin_access' => 'Administration aufrufen',
-    'admin_builder' => 'Seitenerstellung verwalten',
-    'admin_themes' => 'Themes verwalten',
-    'admin_plugins' => 'Plugins verwalten',
-    'admin_languages' => 'Sprachen verwalten',
-    'admin_categories' => 'Kategorien verwalten',
-    'admin_topics' => 'Themen verwalten',
-    'admin_members' => 'Mitglieder verwalten',
-    'admin_roles' => 'Rollen verwalten',
-    'admin_contact' => 'Kontaktinformationen verwalten',
-    'admin_social' => 'Soziale Links verwalten',
-    'admin_private_messages' => 'Private Nachrichten verwalten',
-    'admin_settings' => 'Einstellungen verwalten',
-    'system_admin_access' => 'Auf den Administrationsbereich zugreifen',
   ),
 );

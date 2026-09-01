@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Unit;
 
-
 use PHPUnit\Framework\TestCase;
 use App\Navigation\MybbHeaderBuilder;
 use App\Navigation\MybbHeaderConfig;
@@ -16,10 +15,10 @@ class MybbHeaderBuilderTest extends TestCase
         $config = new MybbHeaderConfig();
         $tabs = $config->getTabs();
 
-        $this->assertTrue(isset($tabs['dashboard']), 'MybbHeaderConfig must contain dashboard tab');
+        $this->assertTrue(isset($tabs['general']) || isset($tabs['dashboard']), 'MybbHeaderConfig must contain general tab');
         $this->assertTrue(isset($tabs['content']), 'MybbHeaderConfig must contain content tab');
-        $this->assertTrue(isset($tabs['users']), 'MybbHeaderConfig must contain users tab');
-        $this->assertTrue(isset($tabs['settings']), 'MybbHeaderConfig must contain settings tab');
+        $this->assertTrue(isset($tabs['members']) || isset($tabs['users']), 'MybbHeaderConfig must contain members tab');
+        $this->assertTrue(isset($tabs['system']) || isset($tabs['settings']), 'MybbHeaderConfig must contain system tab');
         $this->assertTrue(isset($tabs['appearance']), 'MybbHeaderConfig must contain appearance tab');
     }
 

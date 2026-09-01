@@ -3,6 +3,53 @@ info:
   title: Forum API
   version: 2.0.0
 paths:
+  /api/docs:
+    get:
+      operationId: docs.index
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/docs/spec:
+    get:
+      operationId: docs.spec
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/admin/audit-logs:
+    get:
+      operationId: api.v1.get.admin.audit_logs
+      security:
+        - BearerAuth: []
+      x-required-permission: system.admin_access
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
   /api/v1/auth/2fa/verify:
     post:
       operationId: api.v1.post.auth.2fa.verify
@@ -796,6 +843,20 @@ paths:
         '422':
           $ref: "#/components/responses/Problem"
         '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/search/instant:
+    get:
+      operationId: api.v1.get.search.instant
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
           $ref: "#/components/responses/Problem"
   /api/v1/tags:
     get:

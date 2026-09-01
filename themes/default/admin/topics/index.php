@@ -23,7 +23,7 @@ declare(strict_types=1);
 
     <!-- Hidden User Options for Bulk Transfer Action -->
     <select id="bulkUserSelectSource" class="hidden">
-        <option value="">-- Kullanıcı Seçiniz --</option>
+        <option value=""><?= htmlspecialchars(__('admin.modules.topics.select_user'), ENT_QUOTES, 'UTF-8') ?></option>
         <?php foreach ($users ?? [] as $u): ?>
             <option value="<?= $u->id ?>"><?= htmlspecialchars($u->username) ?> (#<?= $u->id ?>)</option>
         <?php endforeach; ?>

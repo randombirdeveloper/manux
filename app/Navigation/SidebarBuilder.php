@@ -52,13 +52,16 @@ class SidebarBuilder
         $dashboardUrl = function_exists('route') ? route('admin.dashboard') : (function_exists('admin_url') ? admin_url() : '/admin');
         $siteName = htmlspecialchars((string)(new \App\Settings\SettingsSchemaManager())->getSetting('site_name', __('admin.common.default_site_name')));
         return "
-    <div class='sidebar-brand-header px-5 py-4 flex items-center justify-center border-b border-dark-border bg-black/20'>
-        <a href='{$dashboardUrl}' class='flex items-center gap-3 font-bold text-xl no-underline tracking-wide'>
+    <div class='sidebar-brand-header px-5 py-4 flex items-center justify-between border-b border-dark-border bg-black/20'>
+        <a href='{$dashboardUrl}' class='flex items-center gap-3 font-bold text-xl no-underline tracking-wide min-w-0'>
             <span class='w-9 h-9 rounded-xl bg-brand-600 border border-brand-600 flex items-center justify-center flex-shrink-0 text-white text-lg shadow-md'>
                 <i class='fa-solid fa-fire'></i>
             </span>
-            <span class='brand-text font-black tracking-wider uppercase text-white'>{$siteName}</span>
+            <span class='brand-text font-black tracking-wider uppercase text-white truncate'>{$siteName}</span>
         </a>
+        <button type='button' id='sidebar-close-mobile' class='md:hidden w-8 h-8 rounded-lg text-dark-muted hover:text-white bg-dark-bg border border-dark-border flex items-center justify-center flex-shrink-0 cursor-pointer p-0 ml-auto' title='Close'>
+            <i class='fa-solid fa-xmark text-sm'></i>
+        </button>
     </div>";
     }
 

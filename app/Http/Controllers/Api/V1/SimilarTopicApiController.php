@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Application\Contracts\SimilarTopicFinderInterface;
-use App\Infrastructure\Services\DefaultSimilarTopicFinder;
-use Psr\Http\Message\ResponseInterface as Psr7Response;
+use App\Http\Psr7Response;
 use Psr\Http\Message\ServerRequestInterface;
 
 final class SimilarTopicApiController extends ApiController
@@ -15,7 +14,7 @@ final class SimilarTopicApiController extends ApiController
 
     public function __construct(?SimilarTopicFinderInterface $finder = null)
     {
-        $this->finder = $finder ?? (function_exists('app') && app()->has(SimilarTopicFinderInterface::class) ? app(SimilarTopicFinderInterface::class) : new DefaultSimilarTopicFinder());
+        $this->finder = $finder ?? app(SimilarTopicFinderInterface::class);
     }
 
     public function search(ServerRequestInterface $request): Psr7Response

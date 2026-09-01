@@ -30,17 +30,12 @@ declare(strict_types=1);
       data-system-sender="<?= htmlspecialchars(__('admin.popover.system_sender')) ?>"
       data-private-message-initials="<?= htmlspecialchars(__('admin.popover.private_message_initials')) ?>">
 <title><?= htmlspecialchars(($pageTitle ?? __('admin.title')) . ' | ' . ($siteName ?? __('admin.common.default_site_name'))) ?></title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💬</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-<?php $isDebugTailwind = (isset($_ENV['APP_DEBUG']) && $_ENV['APP_DEBUG'] === 'true') || (\App\Core\Config::get('app.debug', false)); ?>
-<?php if ($isDebugTailwind): ?>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="<?= htmlspecialchars(asset('js/tailwind-config.js')) ?>"></script>
-<?php else: ?>
 <link rel="stylesheet" href="<?= htmlspecialchars(asset('css/tailwind.css')) ?>">
-<?php endif; ?>
 <link rel="stylesheet" href="<?= htmlspecialchars(asset('css/admin.css')) ?>">
 <link rel="stylesheet" href="<?= htmlspecialchars(asset('css/admin-roles.css')) ?>">
 <link rel="stylesheet" href="<?= htmlspecialchars(asset('css/table-bulk.css')) ?>">

@@ -20,7 +20,7 @@ class SidebarConfig
 
     public function loadDefaultConfig(): void
     {
-        // 1. General
+        
         $this->addSection('general', 'admin.nav.general', [
             [
                 'key' => 'dashboard',
@@ -36,7 +36,7 @@ class SidebarConfig
             ],
         ]);
 
-        // 2. Content Management
+        
         $this->addSection('content', 'admin.nav.content', [
             [
                 'key' => 'categories_parent',
@@ -106,7 +106,7 @@ class SidebarConfig
             ],
         ]);
 
-        // 3. Members & Community
+        
         $this->addSection('members', 'admin.nav.members', [
             [
                 'key' => 'members_group',
@@ -162,7 +162,7 @@ class SidebarConfig
             ],
         ]);
 
-        // 4. Appearance & Extensions
+        
         $this->addSection('appearance', 'admin.nav.appearance', [
             [
                 'key' => 'appearance_group',
@@ -193,7 +193,7 @@ class SidebarConfig
             ],
         ]);
 
-        // 5. Communication & Integrations
+        
         $this->addSection('communication', 'admin.nav.communication', [
             [
                 'key' => 'social',
@@ -259,7 +259,7 @@ class SidebarConfig
             ],
         ]);
 
-        // 6. System & Security
+        
         $this->addSection('system', 'admin.nav.system', [
             [
                 'key' => 'security_group',

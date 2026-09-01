@@ -30,10 +30,10 @@ declare(strict_types=1);
         <!-- Header -->
         <header class="flex flex-wrap items-center justify-between gap-3 border-b border-dark-border pb-4 error-entrance error-entrance-delay-1 relative z-10">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl theme-brand-bg flex items-center justify-center text-white text-xl error-icon-pulse">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                </div>
-                <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-mono mb-4">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            <span><?= htmlspecialchars(__('admin.common.server_status'), ENT_QUOTES, 'UTF-8') ?>: HTTP 500 Internal Error</span>
+        </div>
                     <strong class="block text-white font-bold tracking-wide"><?= htmlspecialchars($siteName) ?></strong>
                     <span class="text-xs theme-brand-text font-medium"><?= htmlspecialchars(__('admin.error_page.handler_tag')) ?></span>
                 </div>
@@ -121,14 +121,14 @@ declare(strict_types=1);
             </div>
 
             <!-- Card 3: Request URI -->
-            <div class="p-3.5 rounded-xl bg-dark-bg border border-dark-border flex items-center gap-3 hover:border-emerald-500/40 transition-all cursor-pointer relative group/card" data-copyable-card data-copy-value="<?= htmlspecialchars($requestUri) ?>" title="Çift tıklayarak kopyalayabilirsiniz">
-                <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm flex-shrink-0 relative">
+            <div class="p-3.5 rounded-xl bg-dark-bg border border-dark-border flex items-center gap-3 hover:border-emerald-500/40 transition-all cursor-pointer relative group/card overflow-hidden min-w-0" data-copyable-card data-copy-value="<?= htmlspecialchars($requestUri) ?>" title="<?= htmlspecialchars(__('admin.common.click_to_copy'), ENT_QUOTES, 'UTF-8') ?>">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-sm flex-shrink-0 relative shrink-0">
                     <i class="card-icon fa-solid fa-link group-hover/card:opacity-0 transition-opacity"></i>
                     <i class="card-copy-icon fa-solid fa-copy absolute inset-0 m-auto flex items-center justify-center opacity-0 group-hover/card:opacity-100 text-emerald-400 transition-opacity"></i>
                 </div>
-                <div class="min-w-0 flex-1">
+                <div class="min-w-0 flex-1 overflow-hidden">
                     <span class="text-[10px] font-bold text-dark-muted uppercase tracking-wider block"><?= htmlspecialchars(__('admin.error_page.request_uri')) ?></span>
-                    <div class="text-[11px] font-semibold text-emerald-400 mt-0.5 leading-snug break-all" title="<?= htmlspecialchars($requestUri) ?>"><?= htmlspecialchars($requestUri) ?></div>
+                    <div class="text-[11px] font-semibold text-emerald-400 mt-0.5 leading-snug truncate font-mono max-w-full" title="<?= htmlspecialchars($requestUri) ?>"><?= htmlspecialchars($requestUri) ?></div>
                 </div>
             </div>
         </div>
@@ -161,7 +161,6 @@ declare(strict_types=1);
                 <a href="<?= htmlspecialchars($url) ?>"
                    class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 no-underline <?= $isActive ? 'theme-brand-muted-bg theme-brand-text theme-brand-border border scale-105' : 'bg-dark-bg/60 text-slate-400 border border-dark-border/80 hover:bg-dark-bg hover:text-white hover:border-slate-600' ?>">
                     <img src="<?= htmlspecialchars($langInfo['flag']) ?>"
-                         onerror="this.onerror=null;this.src='<?= htmlspecialchars($langInfo['fallback']) ?>';"
                          alt="<?= htmlspecialchars($langInfo['name']) ?>"
                          class="w-4 h-3 object-cover rounded-sm opacity-90 transition-opacity" />
                     <span><?= htmlspecialchars($langInfo['code']) ?></span>

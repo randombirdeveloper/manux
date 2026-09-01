@@ -55,7 +55,7 @@ class AdminTagController
                 if (!empty($val)) {
                     return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . htmlspecialchars(__('admin.common.active')) . "</span>";
                 }
-                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'><span class='w-1.5 h-1.5 rounded-full bg-zinc-400'></span>" . htmlspecialchars(__('admin.common.inactive')) . "</span>";
+                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/20'><span class='w-1.5 h-1.5 rounded-full bg-purple-400'></span>" . htmlspecialchars(__('admin.common.inactive')) . "</span>";
             })
             ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.tags.edit', ['id' => $row['id']]);

@@ -27,6 +27,9 @@ class ErrorHandlingMiddleware implements MiddlewareInterface
         try {
             return $handler->handle($request);
         } catch (Throwable $e) {
+            while (ob_get_level() > 0) {
+                @ob_end_clean();
+            }
             $this->logException($request, $e);
             return $this->getExceptionHandler()->handle($e, $request);
         }

@@ -8,15 +8,15 @@ $storeUrl = route('admin.topics.store');
 <div class="space-y-6 max-w-7xl mx-auto">
     <!-- Admin Header -->
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-dark-surface border border-dark-border p-5 rounded-2xl shadow-lg">
-        <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-lg shadow-brand-600/30">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-lg shadow-brand-600/30 shrink-0">
                 <i class="fa-solid fa-plus text-xl"></i>
             </div>
             <div>
                 <h1 class="text-xl font-bold text-white tracking-wide m-0">
                     <?= htmlspecialchars(__('admin.modules.topics.create_topic'), ENT_QUOTES, 'UTF-8') ?>
                 </h1>
-                <p class="text-xs text-dark-muted mt-0.5 m-0">Yönetici paneli üzerinden yeni konu başlığı ve içerik oluşturun.</p>
+                <p class="text-xs text-dark-muted mt-0.5 m-0"><?= htmlspecialchars(__('admin.modules.topics.create_topic_desc'), ENT_QUOTES, 'UTF-8') ?></p>
             </div>
         </div>
         <a href="<?= route('admin.topics') ?>" class="bg-dark-bg hover:bg-dark-elevated text-dark-muted hover:text-white text-xs font-semibold px-4 py-2.5 rounded-xl border border-dark-border transition-all flex items-center gap-2 no-underline">
@@ -25,15 +25,12 @@ $storeUrl = route('admin.topics.store');
         </a>
     </div>
 
-    <!-- Split Screen Layout (Sol: Form & WYSIWYG, Sağ: Canlı Önizleme & Cevaplar) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
-        <!-- SOL TARAF: FORM VE EDITÖR (lg:col-span-7) -->
         <div class="lg:col-span-7 space-y-6">
             <form id="adminTopicForm" action="<?= $storeUrl ?>" method="POST" class="space-y-6">
                 <?= function_exists('csrf_field') ? csrf_field() : '' ?>
 
-                <!-- Başlık ve Kategori Kartı -->
                 <div class="bg-dark-surface border border-dark-border rounded-2xl p-5 shadow-lg space-y-4">
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
@@ -41,11 +38,10 @@ $storeUrl = route('admin.topics.store');
                             <span><?= htmlspecialchars(__('admin.modules.topics.topic_title'), ENT_QUOTES, 'UTF-8') ?></span>
                         </label>
                         <input type="text" id="adminInputTitle" name="title" required 
-                               placeholder="Konu başlığını giriniz..."
+                               placeholder="<?= htmlspecialchars(__('threads.title_placeholder'), ENT_QUOTES, 'UTF-8') ?>"
                                class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition-colors shadow-inner">
                     </div>
 
-                    <!-- Kategori ve Ön Ek Seçimi -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
@@ -63,10 +59,10 @@ $storeUrl = route('admin.topics.store');
                         <div>
                             <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
                                 <i class="fa-solid fa-tags text-indigo-400"></i>
-                                <span>Konu Ön-Eki</span>
+                                <span><?= htmlspecialchars(__('threads.prefix_label'), ENT_QUOTES, 'UTF-8') ?></span>
                             </label>
                             <select id="adminSelectPrefix" name="prefix_id" class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500 transition-colors">
-                                <option value="">(Ön Ek Yok)</option>
+                                <option value=""><?= htmlspecialchars(__('threads.no_prefix'), ENT_QUOTES, 'UTF-8') ?></option>
                                 <?php if (!empty($prefixes)): ?>
                                     <?php foreach ($prefixes as $p): ?>
                                         <option value="<?= $p->id ?>"><?= htmlspecialchars($p->title ?? $p->name ?? '') ?></option>
@@ -76,11 +72,10 @@ $storeUrl = route('admin.topics.store');
                         </div>
                     </div>
 
-                    <!-- Konu Sahibi (Kullanıcı Adına Aç) Kartı -->
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
                             <i class="fa-solid fa-user-gear text-purple-400"></i>
-                            <span>Konu Sahibi (Kullanıcı Adına Konu Aç)</span>
+                            <span><?= htmlspecialchars(__('admin.modules.topics.owner_label'), ENT_QUOTES, 'UTF-8') ?></span>
                         </label>
                         <select id="adminSelectUser" name="user_id" data-searchable="true" class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500 transition-colors">
                             <?php 
@@ -89,20 +84,20 @@ $storeUrl = route('admin.topics.store');
                                 $isCurrent = ($u->id === $currentUserId);
                             ?>
                                 <option value="<?= $u->id ?>" <?= $isCurrent ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($u->username) ?> (ID: #<?= $u->id ?>) <?= $isCurrent ? '- (Ben/Aktif Yetkili)' : '' ?>
+                                    <?= htmlspecialchars($u->username) ?> (ID: #<?= $u->id ?>) <?= $isCurrent ? '- ' . htmlspecialchars(__('admin.modules.topics.me_active'), ENT_QUOTES, 'UTF-8') : '' ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
-                        <p class="text-[11px] text-dark-muted mt-1.5 m-0">Varsayılan olarak kendi hesabınız seçilidir. Başka bir üye adına konu oluşturmak için listeden seçebilirsiniz.</p>
+                        <p class="text-[11px] text-dark-muted mt-1.5 m-0"><?= htmlspecialchars(__('admin.modules.topics.owner_desc'), ENT_QUOTES, 'UTF-8') ?></p>
                     </div>
                 </div>
 
                 <!-- Sabitleme & Kilitleme Kartları -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <!-- Başa Sabitle Kartı -->
-                    <label class="flex items-center justify-between p-4 rounded-2xl bg-dark-surface border border-dark-border hover:border-emerald-500/50 cursor-pointer transition-all group">
+                    <label class="emerald-card-toggle flex items-center justify-between p-4 rounded-2xl bg-dark-surface border border-dark-border/60 hover:border-emerald-500/50 cursor-pointer transition-all group">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform">
+                            <div class="toggle-icon-box w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform shrink-0">
                                 <i class="fa-solid fa-thumbtack text-base"></i>
                             </div>
                             <div>
@@ -110,17 +105,16 @@ $storeUrl = route('admin.topics.store');
                                 <span class="block text-[11px] text-dark-muted">Listenin en başında sabitle</span>
                             </div>
                         </div>
-                        <div class="relative shrink-0 w-11 h-6">
+                        <div class="relative inline-flex items-center shrink-0">
                             <input type="checkbox" id="adminTogglePinned" name="is_pinned" value="1" class="sr-only peer">
-                            <div class="w-11 h-6 bg-dark-bg rounded-full peer-checked:bg-emerald-500 transition-colors pointer-events-none"></div>
-                            <div class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform duration-200 peer-checked:translate-x-5 shadow-md pointer-events-none"></div>
+                            <div class="custom-switch-track switch-emerald"></div>
                         </div>
                     </label>
 
                     <!-- Kilitle Kartı -->
-                    <label class="flex items-center justify-between p-4 rounded-2xl bg-dark-surface border border-dark-border hover:border-amber-500/50 cursor-pointer transition-all group">
+                    <label class="amber-card-toggle flex items-center justify-between p-4 rounded-2xl bg-dark-surface border border-dark-border/60 hover:border-amber-500/50 cursor-pointer transition-all group">
                         <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 group-hover:scale-105 transition-transform">
+                            <div class="toggle-icon-box w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 group-hover:scale-105 transition-transform shrink-0">
                                 <i class="fa-solid fa-lock text-base"></i>
                             </div>
                             <div>
@@ -128,10 +122,9 @@ $storeUrl = route('admin.topics.store');
                                 <span class="block text-[11px] text-dark-muted">Yorum yazılmasına izin verme</span>
                             </div>
                         </div>
-                        <div class="relative shrink-0 w-11 h-6">
+                        <div class="relative inline-flex items-center shrink-0">
                             <input type="checkbox" id="adminToggleLocked" name="is_locked" value="1" class="sr-only peer">
-                            <div class="w-11 h-6 bg-dark-bg rounded-full peer-checked:bg-amber-500 transition-colors pointer-events-none"></div>
-                            <div class="absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform duration-200 peer-checked:translate-x-5 shadow-md pointer-events-none"></div>
+                            <div class="custom-switch-track switch-amber"></div>
                         </div>
                     </label>
                 </div>
@@ -223,43 +216,46 @@ $storeUrl = route('admin.topics.store');
                 <div class="flex items-center justify-between border-b border-dark-border/60 pb-3">
                     <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400">
                         <i class="fa-solid fa-eye text-sm"></i>
-                        <span>Yönetici Önizlemesi & Yanıt Simülasyonu</span>
+                        <span><?= htmlspecialchars(__('admin.modules.topics.admin_sim_title'), ENT_QUOTES, 'UTF-8') ?></span>
                     </div>
-                    <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono border border-emerald-500/20">Canlı</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono border border-emerald-500/20"><?= htmlspecialchars(__('threads.instant_view'), ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
 
                 <!-- Preview Thread Header -->
                 <div class="space-y-3">
                     <div class="flex items-center gap-2 flex-wrap">
+                        <span id="adminPreviewPrefixBadge" class="hidden px-2.5 py-1 rounded-md text-[11px] font-bold bg-brand-600/20 text-brand-400 border border-brand-500/30">
+                            <i class="fa-solid fa-tag mr-1"></i><span id="adminPreviewPrefixText"><?= htmlspecialchars(__('threads.no_prefix'), ENT_QUOTES, 'UTF-8') ?></span>
+                        </span>
                         <span id="adminPreviewCategoryBadge" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-dark-bg text-dark-muted border border-dark-border">
-                            <i class="fa-solid fa-folder mr-1 text-amber-400"></i><span id="adminPreviewCategoryText">Kategori</span>
+                            <i class="fa-solid fa-folder mr-1 text-amber-400"></i><span id="adminPreviewCategoryText"><?= htmlspecialchars(__('messages.default_category'), ENT_QUOTES, 'UTF-8') ?></span>
                         </span>
                         <span id="adminPreviewPinnedBadge" class="hidden px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                            <i class="fa-solid fa-thumbtack mr-1"></i>Sabit Konu
+                            <i class="fa-solid fa-thumbtack mr-1"></i><?= htmlspecialchars(__('threads.pin_label'), ENT_QUOTES, 'UTF-8') ?>
                         </span>
                         <span id="adminPreviewLockedBadge" class="hidden px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                            <i class="fa-solid fa-lock mr-1"></i>Kilitli Konu
+                            <i class="fa-solid fa-lock mr-1"></i><?= htmlspecialchars(__('threads.lock_label'), ENT_QUOTES, 'UTF-8') ?>
                         </span>
                     </div>
 
                     <h2 id="adminPreviewTitle" class="text-lg font-bold text-white leading-snug m-0 break-words">
-                        Konu Başlığı Burada Görünecek...
+                        <?= htmlspecialchars(__('threads.preview_placeholder_title'), ENT_QUOTES, 'UTF-8') ?>
                     </h2>
 
                     <div class="flex items-center gap-3 text-xs text-dark-muted border-b border-dark-border/40 pb-3 pt-1">
-                        <div class="w-7 h-7 rounded-full bg-brand-600 text-white font-bold flex items-center justify-center text-xs shadow-sm shadow-brand-600/50">
+                        <div class="w-7 h-7 rounded-full bg-brand-600/30 text-brand-300 font-bold flex items-center justify-center text-xs">
                             A
                         </div>
                         <div>
-                            <span class="font-bold text-white">Yönetici (Admin)</span>
-                            <span class="text-[10px] text-dark-muted block">Önizleme Modu</span>
+                            <span id="adminPreviewAuthorName" class="font-bold text-white"><?= htmlspecialchars(__('threads.sys_admin'), ENT_QUOTES, 'UTF-8') ?></span>
+                            <span class="text-[10px] text-dark-muted block"><?= htmlspecialchars(__('threads.created_just_now'), ENT_QUOTES, 'UTF-8') ?></span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Preview Content -->
                 <div id="adminPreviewContent" class="text-xs text-dark-muted leading-relaxed space-y-2 min-h-[80px] p-3 rounded-xl bg-dark-bg/60 border border-dark-border/40 break-words">
-                    Konu açıklaması canlı olarak burada görüntülenecektir...
+                    <?= htmlspecialchars(__('admin.modules.topics.preview_admin_desc'), ENT_QUOTES, 'UTF-8') ?>
                 </div>
 
                 <!-- Simulated Replies -->
@@ -299,123 +295,4 @@ $storeUrl = route('admin.topics.store');
     </div>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const inputTitle = document.getElementById('adminInputTitle');
-    const selectCategory = document.getElementById('adminSelectCategory');
-    const togglePinned = document.getElementById('adminTogglePinned');
-    const toggleLocked = document.getElementById('adminToggleLocked');
-    const editorVisual = document.getElementById('adminEditorVisual');
-    const inputContent = document.getElementById('adminInputContent');
-
-    const previewTitle = document.getElementById('adminPreviewTitle');
-    const previewCategoryText = document.getElementById('adminPreviewCategoryText');
-    const previewPinnedBadge = document.getElementById('adminPreviewPinnedBadge');
-    const previewLockedBadge = document.getElementById('adminPreviewLockedBadge');
-    const previewContent = document.getElementById('adminPreviewContent');
-
-    const btnAddSimReply = document.getElementById('adminBtnAddSimReply');
-    const simRepliesContainer = document.getElementById('adminSimRepliesContainer');
-    const simRepliesCount = document.getElementById('adminSimRepliesCount');
-
-    let isCodeMode = false;
-
-    function updateTitle() {
-        const val = inputTitle.value.trim();
-        previewTitle.textContent = val !== '' ? val : 'Konu Başlığı Burada Görünecek...';
-    }
-    inputTitle.addEventListener('input', updateTitle);
-
-    function updateCategory() {
-        if (selectCategory.options.length > 0) {
-            previewCategoryText.textContent = selectCategory.options[selectCategory.selectedIndex].text;
-        }
-    }
-    selectCategory.addEventListener('change', updateCategory);
-    updateCategory();
-
-    togglePinned.addEventListener('change', function() {
-        if (this.checked) previewPinnedBadge.classList.remove('hidden');
-        else previewPinnedBadge.classList.add('hidden');
-    });
-
-    toggleLocked.addEventListener('change', function() {
-        if (this.checked) previewLockedBadge.classList.remove('hidden');
-        else previewLockedBadge.classList.add('hidden');
-    });
-
-    function updateContent() {
-        if (!isCodeMode) {
-            inputContent.value = editorVisual.innerHTML;
-            previewContent.innerHTML = editorVisual.innerHTML.trim() !== '' ? editorVisual.innerHTML : 'Konu açıklaması canlı olarak burada görüntülenecektir...';
-        } else {
-            inputContent.value = editorVisual.textContent;
-            previewContent.innerHTML = editorVisual.textContent.trim() !== '' ? editorVisual.textContent : 'Konu açıklaması canlı olarak burada görüntülenecektir...';
-        }
-    }
-    editorVisual.addEventListener('input', updateContent);
-
-    document.querySelectorAll('.wysiwyg-btn[data-cmd]').forEach(btn => {
-        btn.addEventListener('click', function(e) {
-            e.preventDefault();
-            const cmd = this.getAttribute('data-cmd');
-            const val = this.getAttribute('data-val') || null;
-            document.execCommand(cmd, false, val);
-            updateContent();
-        });
-    });
-
-    document.getElementById('adminBtnInsertLink')?.addEventListener('click', function() {
-        const url = prompt('URL adresini girin:', 'https://');
-        if (url) { document.execCommand('createLink', false, url); updateContent(); }
-    });
-
-    document.getElementById('adminBtnInsertImage')?.addEventListener('click', function() {
-        const url = prompt('Görsel URL adresini girin:', 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600');
-        if (url) { document.execCommand('insertImage', false, url); updateContent(); }
-    });
-
-    document.getElementById('adminBtnInsertEmoji')?.addEventListener('click', function() {
-        const emojis = ['😊', '🚀', '💡', '🔥', '👍', '🎉'];
-        document.execCommand('insertText', false, emojis[Math.floor(Math.random() * emojis.length)]);
-        updateContent();
-    });
-
-    document.getElementById('adminBtnToggleCode')?.addEventListener('click', function() {
-        if (!isCodeMode) {
-            editorVisual.textContent = editorVisual.innerHTML;
-            isCodeMode = true;
-            this.classList.add('bg-brand-600', 'text-white');
-        } else {
-            editorVisual.innerHTML = editorVisual.textContent;
-            isCodeMode = false;
-            this.classList.remove('bg-brand-600', 'text-white');
-        }
-        updateContent();
-    });
-
-    document.getElementById('adminTopicForm').addEventListener('submit', function() {
-        updateContent();
-    });
-
-    btnAddSimReply?.addEventListener('click', function() {
-        const reply = document.createElement('div');
-        reply.className = 'p-3.5 rounded-xl bg-dark-bg/80 border border-dark-border/60 space-y-2 relative transition-all';
-        reply.innerHTML = `
-            <div class="flex items-center justify-between text-xs">
-                <div class="flex items-center gap-2">
-                    <div class="w-6 h-6 rounded-full bg-emerald-600/40 text-emerald-300 font-bold flex items-center justify-center text-[10px]">Ü</div>
-                    <span class="font-bold text-white">Test Üye</span>
-                </div>
-                <span class="text-[10px] text-dark-muted font-mono">Şimdi</span>
-            </div>
-            <p class="text-xs text-dark-muted leading-relaxed m-0">Yeni eklenen test yanıtı önizlemesi.</p>
-        `;
-        simRepliesContainer.appendChild(reply);
-        simRepliesCount.textContent = simRepliesContainer.children.length;
-    });
-
-    updateTitle();
-    updateContent();
-});
-</script>
+<script src="<?= asset('js/admin-topics.js') ?>"></script>

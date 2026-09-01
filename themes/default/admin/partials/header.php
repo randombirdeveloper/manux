@@ -65,7 +65,7 @@ declare(strict_types=1);
             </button>
 
             
-            <div id="header-messages-dropdown" class="hidden absolute right-0 top-12 w-80 sm:w-96 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md transition-all">
+            <div id="header-messages-dropdown" class="hidden absolute right-0 top-12 w-[calc(100vw-2rem)] sm:w-96 max-w-sm z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md transition-all">
                 <div class="flex items-center justify-between px-4 py-3 border-b border-dark-border bg-black/20">
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-envelope text-brand-600 text-xs"></i>
@@ -93,7 +93,7 @@ declare(strict_types=1);
             </button>
 
             
-            <div id="header-notifications-dropdown" class="hidden absolute right-0 top-12 w-80 sm:w-96 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md transition-all">
+            <div id="header-notifications-dropdown" class="hidden absolute right-0 top-12 w-[calc(100vw-2rem)] sm:w-96 max-w-sm z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md transition-all">
                 <div class="flex items-center justify-between px-4 py-3 border-b border-dark-border bg-black/20">
                     <div class="flex items-center gap-2">
                         <i class="fa-solid fa-bell text-brand-600 text-xs"></i>

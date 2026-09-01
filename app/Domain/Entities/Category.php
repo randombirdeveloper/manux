@@ -19,6 +19,7 @@ class Category
     public string $layout_type = 'large';
     public int $order_position = 0;
     public int $sort_order = 0;
+    public int $depth = 0;
     public ?string $color = null;
     public string $access_type = 'whitelist';
     public bool $is_active = true;

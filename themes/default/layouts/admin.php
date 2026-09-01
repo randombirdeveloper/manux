@@ -23,14 +23,14 @@ $scriptsPartial = $themeManager->resolveTemplate('admin/partials/scripts');
 </head>
 <body class="bg-dark-bg text-dark-text font-outfit antialiased">
     
-    <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden md:hidden"></div>
+    <div id="sidebar-overlay" class="hidden"></div>
 
     
     <div id="mybb-nav-wrapper" class="hidden">
         <?php if (file_exists($mybbHeaderPartial)) include $mybbHeaderPartial; ?>
     </div>
 
-    <div id="admin-layout-container" class="flex min-h-screen bg-dark-bg relative">
+    <div id="admin-layout-container" class="flex min-h-screen bg-dark-bg relative overflow-x-hidden">
         
         <div id="sidebar-nav-wrapper" class="contents">
             <?php if (file_exists($sidebarPartial)) include $sidebarPartial; ?>
@@ -44,7 +44,7 @@ $scriptsPartial = $themeManager->resolveTemplate('admin/partials/scripts');
             </div>
 
             
-            <main class="flex-1 p-6 bg-dark-bg">
+            <main class="flex-1 p-3.5 sm:p-6 bg-dark-bg min-w-0">
                 
                 <?php if (!empty($_SESSION['flash_success']) || !empty($_SESSION['success'])): ?>
                     <?php $swalSuccess = $_SESSION['flash_success'] ?? $_SESSION['success']; unset($_SESSION['flash_success'], $_SESSION['success']); ?>

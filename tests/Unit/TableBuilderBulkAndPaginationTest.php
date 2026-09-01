@@ -106,9 +106,10 @@ class TableBuilderBulkAndPaginationTest extends TestCase
 
         $html = $table->render();
 
-        $this->assertStringContainsString("<option value='5'>5</option>", $html);
-        $this->assertStringContainsString("<option value='20' selected>20</option>", $html);
-        $this->assertStringContainsString("<option value='50'>50</option>", $html);
+        $this->assertStringContainsString('data-custom-select', $html);
+        $this->assertStringContainsString('data-select-value=\'[&quot;20&quot;]\'', $html);
+        $this->assertStringContainsString('data-option-value=\'5\'', $html);
+        $this->assertStringContainsString('data-option-value=\'50\'', $html);
     }
 
     public function testUnallowedPerPageValueRejectsExploitAndDefaultsToTen(): void
@@ -120,7 +121,7 @@ class TableBuilderBulkAndPaginationTest extends TestCase
 
         $html = $table->render();
 
-        $this->assertStringContainsString("<option value='10' selected>10</option>", $html);
-        $this->assertStringNotContainsString("value='99999'", $html);
+        $this->assertStringContainsString('data-select-value=\'[&quot;10&quot;]\'', $html);
+        $this->assertStringNotContainsString('data-select-value=\'[&quot;99999&quot;]\'', $html);
     }
 }

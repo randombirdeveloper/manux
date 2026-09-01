@@ -29,15 +29,15 @@ class AdminCategoryController
     {
         $allCategories = $this->em->findAll(Category::class);
 
-        // Sort by order_position ascending
+        
         usort($allCategories, static function (Category $a, Category $b) {
             return $a->order_position <=> $b->order_position;
         });
 
-        // Build parent-child tree with depth
+        
         $treeList = $this->buildTreeList($allCategories);
 
-        // Retrieve role permissions map: [category_id => ['admin', 'moderator', ...]]
+        
         $roleAccessMap = $this->getCategoryRoleAccessMap();
 
         $html = $this->view->render('admin/categories/index', [
@@ -77,7 +77,8 @@ class AdminCategoryController
         $slugCleaned = strtr($slugSource, $tr);
         $category->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $slugCleaned), '-'));
         $category->description = !empty($body['description']) ? (string)$body['description'] : null;
-        $category->parent_id = !empty($body['parent_id']) ? (int)$body['parent_id'] : null;
+        $parentIdRaw = isset($body['parent_id']) ? (int)$body['parent_id'] : 0;
+        $category->parent_id = $parentIdRaw > 0 ? $parentIdRaw : null;
         $category->icon = !empty($body['icon']) ? (string)$body['icon'] : 'fa-folder';
 
         $uploadedPath = $this->handleImageUpload();
@@ -100,6 +101,9 @@ class AdminCategoryController
         if ($category->id !== null) {
             $allowedRoles = (array)($body['allowed_roles'] ?? []);
             $this->syncCategoryRoles((int)$category->id, $allowedRoles);
+
+            $seoService = new \App\Plugins\ThreadSeoPlugin\Services\CategorySeoService();
+            $seoService->saveSeoForCategory((int)$category->id, $body);
         }
 
         $redirectUrl = route('admin.categories');
@@ -143,7 +147,8 @@ class AdminCategoryController
             $category->slug = (string)$body['slug'];
         }
         $category->description = !empty($body['description']) ? (string)$body['description'] : null;
-        $category->parent_id = !empty($body['parent_id']) ? (int)$body['parent_id'] : null;
+        $parentIdRaw = isset($body['parent_id']) ? (int)$body['parent_id'] : 0;
+        $category->parent_id = ($parentIdRaw > 0 && $parentIdRaw !== (int)$category->id) ? $parentIdRaw : null;
         if (isset($body['icon'])) {
             $category->icon = (string)$body['icon'];
         }
@@ -177,6 +182,9 @@ class AdminCategoryController
             $this->syncCategoryRoles($id, (array)$body['allowed_roles']);
         }
 
+        $seoService = new \App\Plugins\ThreadSeoPlugin\Services\CategorySeoService();
+        $seoService->saveSeoForCategory($id, $body);
+
         $redirectUrl = route('admin.categories');
         return new Psr7Response(302, ['Location' => $redirectUrl]);
     }
@@ -196,7 +204,7 @@ class AdminCategoryController
     public function reorderAjax(Psr7Request $request): Psr7Response
     {
         $parsedBody = $request->getParsedBody();
-        if (!is_array($parsedBody) || empty($parsedBody['order'])) {
+        if (!is_array($parsedBody) || (empty($parsedBody['order']) && empty($parsedBody['category_id']))) {
             $raw = (string)$request->getBody();
             if ($raw === '') {
                 $raw = (string)file_get_contents('php://input');
@@ -207,8 +215,25 @@ class AdminCategoryController
             }
         }
 
+        if (isset($parsedBody['category_id'])) {
+            $catId = (int)$parsedBody['category_id'];
+            $cat = $this->em->find(Category::class, $catId);
+            if ($cat instanceof Category) {
+                $pId = isset($parsedBody['parent_id']) ? (int)$parsedBody['parent_id'] : 0;
+                if ($pId !== $catId) {
+                    $cat->parent_id = $pId > 0 ? $pId : null;
+                    $this->em->persist($cat);
+                    $this->em->flush();
+                }
+                return new Psr7Response(200, ['Content-Type' => 'application/json'], (string)json_encode([
+                    'success' => true,
+                    'message' => 'Üst kategori eşleştirmesi başarıyla güncellendi.',
+                ]));
+            }
+        }
+
         $orderIds = $parsedBody['order'] ?? [];
-        $parentMap = $parsedBody['parents'] ?? []; // Optional { id: parent_id } map
+        $parentMap = $parsedBody['parents'] ?? []; 
 
         if (!is_array($orderIds) || empty($orderIds)) {
             return new Psr7Response(400, ['Content-Type' => 'application/json'], (string)json_encode([
@@ -388,7 +413,7 @@ class AdminCategoryController
             $cat->order_position = $other->order_position;
             $other->order_position = $temp;
 
-            // Ensure distinct order_position values if they were identical
+            
             if ($cat->order_position === $other->order_position) {
                 if ($direction === 'up') {
                     $cat->order_position = max(1, $cat->order_position - 1);
@@ -428,7 +453,7 @@ class AdminCategoryController
 
         $traverse(0, 0);
 
-        // Include orphans (categories whose parent_id doesn't exist)
+        
         $visited = array_flip(array_map(static fn($c) => $c->id, $result));
         foreach ($categories as $cat) {
             if (!isset($visited[$cat->id])) {

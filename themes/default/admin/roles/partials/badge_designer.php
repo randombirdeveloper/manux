@@ -6,96 +6,12 @@ use App\Domain\Enums\RoleBadgePreset;
 use App\Domain\Enums\ThreadPrefixIcon;
 use App\Domain\ValueObjects\RoleBadgeDesign;
 
-/** @var RoleBadgeDesign $badgeDesign */
 $badgeDesign = $badgeDesign ?? new RoleBadgeDesign();
 $presets = RoleBadgePreset::options();
 $icons = ThreadPrefixIcon::options();
 ?>
 
-<style>
-/* Custom Sleek Range Sliders */
-.designer-range-input {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 100%;
-    height: 8px;
-    border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    outline: none;
-    transition: all 0.2s ease;
-}
-
-.designer-range-input:hover {
-    background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(99, 102, 241, 0.5);
-}
-
-.designer-range-input::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-    border: 2px solid #ffffff;
-    box-shadow: 0 0 10px rgba(99, 102, 241, 0.6);
-    cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.designer-range-input::-webkit-slider-thumb:hover {
-    transform: scale(1.25);
-    box-shadow: 0 0 14px rgba(99, 102, 241, 0.9);
-}
-
-.designer-range-input::-moz-range-thumb {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
-    border: 2px solid #ffffff;
-    box-shadow: 0 0 10px rgba(99, 102, 241, 0.6);
-    cursor: pointer;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.designer-range-input::-moz-range-thumb:hover {
-    transform: scale(1.25);
-    box-shadow: 0 0 14px rgba(99, 102, 241, 0.9);
-}
-
-/* Custom Color Well Pickers */
-.designer-color-well {
-    position: relative;
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.2);
-    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.4), 0 3px 8px rgba(0, 0, 0, 0.3);
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    cursor: pointer;
-    flex-shrink: 0;
-}
-
-.designer-color-well:hover {
-    transform: scale(1.1);
-    border-color: #818cf8;
-    box-shadow: 0 0 12px rgba(99, 102, 241, 0.6);
-}
-
-.designer-color-well input[type="color"] {
-    position: absolute;
-    top: -10px;
-    left: -10px;
-    width: 60px;
-    height: 60px;
-    border: none;
-    cursor: pointer;
-    opacity: 0;
-}
-</style>
+<link rel="stylesheet" href="<?= asset('css/admin-roles.css') ?>">
 
 <div id="role-badge-designer" class="bg-dark-surface border border-dark-border rounded-2xl p-6 shadow-xl space-y-6">
     <!-- Main Header Mode Switcher Tabs -->
@@ -199,7 +115,7 @@ $icons = ThreadPrefixIcon::options();
                                 <button type="button"
                                         title="<?= htmlspecialchars($preset['name'], ENT_QUOTES, 'UTF-8') ?>"
                                         class="btn-badge-preset w-10 h-10 rounded-full border-2 border-dark-border shadow-md transition-all hover:scale-110 active:scale-95 flex items-center justify-center text-white cursor-pointer relative"
-                                        style="background: <?= htmlspecialchars($preset['styles']['bg_color'], ENT_QUOTES, 'UTF-8') ?>;"
+                                        data-dynamic-bg="<?= htmlspecialchars($preset['styles']['bg_color'], ENT_QUOTES, 'UTF-8') ?>"
                                         data-preset-key="<?= htmlspecialchars($key, ENT_QUOTES, 'UTF-8') ?>"
                                         data-bg="<?= htmlspecialchars($preset['styles']['bg_color'], ENT_QUOTES, 'UTF-8') ?>"
                                         data-text="<?= htmlspecialchars($preset['styles']['text_color'], ENT_QUOTES, 'UTF-8') ?>"
@@ -239,7 +155,7 @@ $icons = ThreadPrefixIcon::options();
                                     <span class="block text-xs font-semibold text-white">Ana / Başlangıç Rengi</span>
                                     <span id="hex-start-color" class="font-mono text-[11px] font-bold text-brand-300 uppercase">#4F46E5</span>
                                 </div>
-                                <div class="designer-color-well" id="well-color-start" style="background-color: <?= htmlspecialchars($badgeDesign->bgColorStart, ENT_QUOTES, 'UTF-8') ?>;">
+                                <div class="designer-color-well" id="well-color-start" data-dynamic-bg="<?= htmlspecialchars($badgeDesign->bgColorStart, ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="color" id="input-color-start" value="<?= htmlspecialchars($badgeDesign->bgColorStart, ENT_QUOTES, 'UTF-8') ?>">
                                 </div>
                             </div>
@@ -249,7 +165,7 @@ $icons = ThreadPrefixIcon::options();
                                     <span class="block text-xs font-semibold text-white">İkinci / Bitiş Rengi</span>
                                     <span id="hex-end-color" class="font-mono text-[11px] font-bold text-purple-300 uppercase">#6366F1</span>
                                 </div>
-                                <div class="designer-color-well" id="well-color-end" style="background-color: <?= htmlspecialchars($badgeDesign->bgColorEnd, ENT_QUOTES, 'UTF-8') ?>;">
+                                <div class="designer-color-well" id="well-color-end" data-dynamic-bg="<?= htmlspecialchars($badgeDesign->bgColorEnd, ENT_QUOTES, 'UTF-8') ?>">
                                     <input type="color" id="input-color-end" value="<?= htmlspecialchars($badgeDesign->bgColorEnd, ENT_QUOTES, 'UTF-8') ?>">
                                 </div>
                             </div>
@@ -327,7 +243,7 @@ $icons = ThreadPrefixIcon::options();
                                 <span class="block text-xs font-bold text-white">Metin Rengi</span>
                                 <span id="hex-text-color" class="font-mono text-[11px] font-bold text-emerald-400 uppercase">#FFFFFF</span>
                             </div>
-                            <div class="designer-color-well" id="well-text-color" style="background-color: <?= htmlspecialchars($badgeDesign->textColor, ENT_QUOTES, 'UTF-8') ?>;">
+                            <div class="designer-color-well" id="well-text-color" data-dynamic-bg="<?= htmlspecialchars($badgeDesign->textColor, ENT_QUOTES, 'UTF-8') ?>">
                                 <input type="color" id="input-text-color" value="<?= htmlspecialchars($badgeDesign->textColor, ENT_QUOTES, 'UTF-8') ?>">
                             </div>
                         </div>
@@ -336,7 +252,7 @@ $icons = ThreadPrefixIcon::options();
                                 <span class="block text-xs font-bold text-white">Kenarlık Rengi</span>
                                 <span id="hex-border-color" class="font-mono text-[11px] font-bold text-amber-400 uppercase">#818CF8</span>
                             </div>
-                            <div class="designer-color-well" id="well-border-color" style="background-color: <?= htmlspecialchars($badgeDesign->borderColor, ENT_QUOTES, 'UTF-8') ?>;">
+                            <div class="designer-color-well" id="well-border-color" data-dynamic-bg="<?= htmlspecialchars($badgeDesign->borderColor, ENT_QUOTES, 'UTF-8') ?>">
                                 <input type="color" id="input-border-color" value="<?= htmlspecialchars($badgeDesign->borderColor, ENT_QUOTES, 'UTF-8') ?>">
                             </div>
                         </div>
@@ -527,9 +443,9 @@ $icons = ThreadPrefixIcon::options();
                     <!-- Visual Designer Canvas -->
                     <div id="preview-badge-canvas"
                          class="font-bold uppercase tracking-wider transition-all relative flex items-center gap-2 cursor-grab active:cursor-grabbing shadow-lg"
-                         style="<?= htmlspecialchars($badgeDesign->toCssInlineStyle(), ENT_QUOTES, 'UTF-8') ?>">
+                         data-initial-style="<?= htmlspecialchars($badgeDesign->toCssInlineStyle(), ENT_QUOTES, 'UTF-8') ?>">
                         <!-- Draggable Icon -->
-                        <span id="preview-icon-el" class="inline-flex items-center justify-center transition-transform" style="transform: translate(<?= (int)$badgeDesign->iconPosX ?>px, <?= (int)$badgeDesign->iconPosY ?>px);">
+                        <span id="preview-icon-el" class="inline-flex items-center justify-center transition-transform" data-pos-x="<?= (int)$badgeDesign->iconPosX ?>" data-pos-y="<?= (int)$badgeDesign->iconPosY ?>">
                             <i class="<?= htmlspecialchars($badgeDesign->getIconClass() ?: 'fa-solid fa-shield-halved', ENT_QUOTES, 'UTF-8') ?>"></i>
                         </span>
 
@@ -539,7 +455,7 @@ $icons = ThreadPrefixIcon::options();
                         <!-- Watermark Overlay -->
                         <span id="preview-watermark-el"
                               class="absolute pointer-events-none text-[9px] font-black uppercase tracking-widest text-white select-none transition-opacity"
-                              style="right: 4px; bottom: 1px; opacity: <?= (float)$badgeDesign->watermarkOpacity ?>;">
+                              data-watermark-opacity="<?= (float)$badgeDesign->watermarkOpacity ?>">
                             <?= htmlspecialchars($badgeDesign->watermarkText, ENT_QUOTES, 'UTF-8') ?>
                         </span>
                     </div>
@@ -560,7 +476,7 @@ $icons = ThreadPrefixIcon::options();
                         <div class="space-y-0.5">
                             <div class="flex items-center gap-2">
                                 <span class="text-xs font-bold text-white">Ahmet Yılmaz</span>
-                                <div id="context-badge-1" class="font-bold uppercase" style="<?= htmlspecialchars($badgeDesign->toCssInlineStyle(), ENT_QUOTES, 'UTF-8') ?>">
+                                <div id="context-badge-1" class="font-bold uppercase" data-initial-style="<?= htmlspecialchars($badgeDesign->toCssInlineStyle(), ENT_QUOTES, 'UTF-8') ?>">
                                     <?= htmlspecialchars($badgeDesign->text ?: 'VIP MODERATÖR', ENT_QUOTES, 'UTF-8') ?>
                                 </div>
                                 <div id="context-html-1" class="hidden"></div>
@@ -577,601 +493,4 @@ $icons = ThreadPrefixIcon::options();
             </div>
         </div>
     </div>
-</div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const designer = document.getElementById('role-badge-designer');
-    if (!designer) return;
-
-    // Mode Switcher Elements
-    const btnModeDesigner = document.getElementById('btn-mode-designer');
-    const btnModeHtml = document.getElementById('btn-mode-html');
-    const btnReset = document.getElementById('btn-reset-designer');
-    const containerVisual = document.getElementById('container-visual-designer');
-    const containerHtml = document.getElementById('container-custom-html');
-    const hiddenMode = document.getElementById('designer-mode');
-
-    const inputRawHtml = document.getElementById('input-raw-html');
-    const btnInsertPlaceholder = document.getElementById('btn-insert-placeholder');
-    const previewHtmlCanvas = document.getElementById('preview-html-canvas');
-    const contextHtml1 = document.getElementById('context-html-1');
-    const canvasStatusText = document.getElementById('canvas-status-text');
-    const canvasHelpText = document.getElementById('canvas-help-text');
-
-    let currentMode = hiddenMode.value || 'designer';
-
-    function setMode(mode) {
-        currentMode = mode;
-        hiddenMode.value = mode;
-
-        if (mode === 'html') {
-            btnModeHtml.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
-            btnModeHtml.classList.remove('text-dark-muted');
-            btnModeDesigner.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
-            btnModeDesigner.classList.add('text-dark-muted');
-
-            containerVisual.classList.add('hidden');
-            containerHtml.classList.remove('hidden');
-
-            badgeCanvas.classList.add('hidden');
-            contextBadge1.classList.add('hidden');
-            previewHtmlCanvas.classList.remove('hidden');
-            contextHtml1.classList.remove('hidden');
-
-            if (canvasStatusText) canvasStatusText.textContent = 'Canlı Custom HTML Tuvali';
-            if (canvasHelpText) canvasHelpText.textContent = 'Özgür HTML modunda girdiğiniz kod anında canlı önizlenir.';
-        } else {
-            btnModeDesigner.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
-            btnModeDesigner.classList.remove('text-dark-muted');
-            btnModeHtml.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
-            btnModeHtml.classList.add('text-dark-muted');
-
-            containerHtml.classList.add('hidden');
-            containerVisual.classList.remove('hidden');
-
-            previewHtmlCanvas.classList.add('hidden');
-            contextHtml1.classList.add('hidden');
-            badgeCanvas.classList.remove('hidden');
-            contextBadge1.classList.remove('hidden');
-
-            if (canvasStatusText) canvasStatusText.textContent = 'Canlı Görsel Tuval';
-            if (canvasHelpText) canvasHelpText.textContent = 'Görsel tasarım modunda ikon ve rozet tuval üzerinde sürüklenebilir.';
-        }
-
-        updatePreview();
-    }
-
-    if (btnModeDesigner) btnModeDesigner.addEventListener('click', () => setMode('designer'));
-    if (btnModeHtml) btnModeHtml.addEventListener('click', () => setMode('html'));
-
-    if (btnInsertPlaceholder && inputRawHtml) {
-        btnInsertPlaceholder.addEventListener('click', function() {
-            const placeholder = '{role_name}';
-            const start = inputRawHtml.selectionStart || 0;
-            const end = inputRawHtml.selectionEnd || 0;
-            const text = inputRawHtml.value;
-            inputRawHtml.value = text.substring(0, start) + placeholder + text.substring(end);
-            inputRawHtml.focus();
-            inputRawHtml.setSelectionRange(start + placeholder.length, start + placeholder.length);
-            updatePreview();
-        });
-    }
-
-    // Reset Button Event with SweetAlert2
-    if (btnReset) {
-        btnReset.addEventListener('click', function() {
-            function performReset() {
-                if (inputRawHtml) inputRawHtml.value = '';
-                if (colorStart) colorStart.value = '#4f46e5';
-                if (colorEnd) colorEnd.value = '#6366f1';
-                if (textColorInput) textColorInput.value = '#ffffff';
-                if (borderColorInput) borderColorInput.value = '#818cf8';
-                if (radiusInput) radiusInput.value = 9999;
-                if (widthInput) widthInput.value = 1;
-                if (paddingXInput) paddingXInput.value = 16;
-                if (paddingYInput) paddingYInput.value = 6;
-                if (fontSizeInput) fontSizeInput.value = 12;
-                if (letterSpacingInput) letterSpacingInput.value = 1;
-                if (iconSelect) iconSelect.value = '';
-                if (hiddenIcon) hiddenIcon.value = '';
-                if (watermarkInput) watermarkInput.value = '';
-                if (effectSelect) effectSelect.value = 'none';
-                currentBgMode = 'solid';
-                currentBorderStyle = 'solid';
-                if (hiddenPosX) hiddenPosX.value = 0;
-                if (hiddenPosY) hiddenPosY.value = 0;
-                setMode('designer');
-            }
-
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    title: 'Tasarımı Sıfırla?',
-                    text: 'Tüm özel renkler, HTML kodları ve rozet konumlandırma ayarları varsayılana sıfırlanacaktır.',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#e11d48',
-                    cancelButtonColor: '#334155',
-                    confirmButtonText: 'Evet, Sıfırla!',
-                    cancelButtonText: 'Vazgeç',
-                    background: '#0f172a',
-                    color: '#ffffff',
-                    customClass: {
-                        popup: 'border border-dark-border rounded-2xl shadow-2xl'
-                    }
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        performReset();
-                        Swal.fire({
-                            title: 'Sıfırlandı!',
-                            text: 'Rozet tasarımı varsayılan ayarlara döndürüldü.',
-                            icon: 'success',
-                            timer: 1500,
-                            showConfirmButton: false,
-                            background: '#0f172a',
-                            color: '#ffffff'
-                        });
-                    }
-                });
-            } else if (confirm('Tüm özelleştirmeler ve HTML kodları varsayılana sıfırlansın mı?')) {
-                performReset();
-            }
-        });
-    }
-
-    // Inner Sub Tabs
-    const tabBtns = document.querySelectorAll('.btn-designer-tab');
-    const tabContents = document.querySelectorAll('.designer-tab-content');
-
-    tabBtns.forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            const targetId = btn.dataset.designerTab;
-            tabBtns.forEach(b => {
-                b.classList.remove('bg-brand-600', 'text-white', 'shadow-sm');
-                b.classList.add('text-dark-muted');
-            });
-            btn.classList.add('bg-brand-600', 'text-white', 'shadow-sm');
-            btn.classList.remove('text-dark-muted');
-
-            tabContents.forEach(c => c.classList.add('hidden'));
-            const target = document.getElementById(targetId);
-            if (target) target.classList.remove('hidden');
-        });
-    });
-
-    // Color Controls & Color Wells
-    const colorStart = document.getElementById('input-color-start');
-    const colorEnd = document.getElementById('input-color-end');
-    const textColorInput = document.getElementById('input-text-color');
-    const borderColorInput = document.getElementById('input-border-color');
-
-    const wellStart = document.getElementById('well-color-start');
-    const wellEnd = document.getElementById('well-color-end');
-    const wellText = document.getElementById('well-text-color');
-    const wellBorder = document.getElementById('well-border-color');
-
-    const hexStart = document.getElementById('hex-start-color');
-    const hexEnd = document.getElementById('hex-end-color');
-    const hexText = document.getElementById('hex-text-color');
-    const hexBorder = document.getElementById('hex-border-color');
-
-    const radiusInput = document.getElementById('input-border-radius');
-    const widthInput = document.getElementById('input-border-width');
-    const paddingXInput = document.getElementById('input-padding-x');
-    const paddingYInput = document.getElementById('input-padding-y');
-    const fontSizeInput = document.getElementById('input-font-size');
-    const letterSpacingInput = document.getElementById('input-letter-spacing');
-    const iconSelect = document.getElementById('select-icon');
-    const watermarkInput = document.getElementById('input-watermark');
-    const watermarkOpacityInput = document.getElementById('input-watermark-opacity');
-    const effectSelect = document.getElementById('select-effect');
-
-    // Hidden Inputs
-    const hiddenBg = document.getElementById('designer-bg-color');
-    const hiddenBgMode = document.getElementById('designer-bg-mode');
-    const hiddenBgStart = document.getElementById('designer-bg-color-start');
-    const hiddenBgEnd = document.getElementById('designer-bg-color-end');
-    const hiddenAngle = document.getElementById('designer-gradient-angle');
-    const hiddenText = document.getElementById('designer-text-color');
-    const hiddenBorder = document.getElementById('designer-border-color');
-    const hiddenWidth = document.getElementById('designer-border-width');
-    const hiddenBorderStyle = document.getElementById('designer-border-style');
-    const hiddenRadius = document.getElementById('designer-border-radius');
-    const hiddenPaddingX = document.getElementById('designer-padding-x');
-    const hiddenPaddingY = document.getElementById('designer-padding-y');
-    const hiddenFontSize = document.getElementById('designer-font-size');
-    const hiddenLetterSpacing = document.getElementById('designer-letter-spacing');
-    const hiddenIcon = document.getElementById('designer-icon');
-    const hiddenWatermark = document.getElementById('designer-watermark');
-    const hiddenOpacity = document.getElementById('designer-watermark-opacity');
-    const hiddenEffect = document.getElementById('designer-effect');
-    const hiddenPosX = document.getElementById('designer-icon-pos-x');
-    const hiddenPosY = document.getElementById('designer-icon-pos-y');
-
-    const badgeCanvas = document.getElementById('preview-badge-canvas');
-    const contextBadge1 = document.getElementById('context-badge-1');
-    const previewIconEl = document.getElementById('preview-icon-el');
-    const previewTextEl = document.getElementById('preview-text-el');
-    const previewWatermarkEl = document.getElementById('preview-watermark-el');
-
-    const labelRadius = document.getElementById('label-border-radius');
-    const labelWidth = document.getElementById('label-border-width');
-    const labelPaddingX = document.getElementById('label-padding-x');
-    const labelPaddingY = document.getElementById('label-padding-y');
-    const labelFontSize = document.getElementById('label-font-size');
-    const labelLetterSpacing = document.getElementById('label-letter-spacing');
-    const labelOpacity = document.getElementById('label-watermark-opacity');
-
-    const nameField = document.querySelector('input[name="name"]');
-    const badgeTextField = document.querySelector('input[name="badge_text"]');
-
-    let currentBgMode = hiddenBgMode.value || 'solid';
-    let currentBorderStyle = hiddenBorderStyle.value || 'solid';
-    let currentAngle = parseInt(hiddenAngle.value) || 135;
-    let manualTextColorOverride = false;
-
-    // Smart Contrast Calculation
-    function getContrastingTextColor(hexColor) {
-        if (!hexColor || !hexColor.startsWith('#')) return '#ffffff';
-        let hex = hexColor.replace('#', '');
-        if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
-        const r = parseInt(hex.substring(0, 2), 16) || 0;
-        const g = parseInt(hex.substring(2, 4), 16) || 0;
-        const b = parseInt(hex.substring(4, 6), 16) || 0;
-        const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-        return yiq >= 150 ? '#0f172a' : '#ffffff';
-    }
-
-    function syncColorWells() {
-        if (wellStart) wellStart.style.backgroundColor = colorStart.value;
-        if (wellEnd) wellEnd.style.backgroundColor = colorEnd.value;
-        if (wellText) wellText.style.backgroundColor = textColorInput.value;
-        if (wellBorder) wellBorder.style.backgroundColor = borderColorInput.value;
-
-        if (hexStart) hexStart.textContent = colorStart.value.toUpperCase();
-        if (hexEnd) hexEnd.textContent = colorEnd.value.toUpperCase();
-        if (hexText) hexText.textContent = textColorInput.value.toUpperCase();
-        if (hexBorder) hexBorder.textContent = borderColorInput.value.toUpperCase();
-    }
-
-    function updatePreview() {
-        const textVal = (badgeTextField && badgeTextField.value) ? badgeTextField.value : ((nameField && nameField.value) ? nameField.value : 'VIP MODERATÖR');
-
-        if (currentMode === 'html') {
-            const rawHtml = inputRawHtml.value;
-            const rendered = rawHtml.replace(/\{role_name\}|\{name\}|\{ROLE_NAME\}/g, textVal);
-            if (previewHtmlCanvas) previewHtmlCanvas.innerHTML = rendered || '<span class="text-dark-muted text-xs italic">HTML Kodu Boş</span>';
-            if (contextHtml1) contextHtml1.innerHTML = rendered || '<span class="text-dark-muted text-xs italic">HTML Kodu Boş</span>';
-            return;
-        }
-
-        hiddenBgMode.value = currentBgMode;
-        hiddenBgStart.value = colorStart.value;
-        hiddenBgEnd.value = colorEnd.value;
-        hiddenAngle.value = currentAngle;
-        hiddenText.value = textColorInput.value;
-        hiddenBorder.value = borderColorInput.value;
-        hiddenWidth.value = widthInput.value;
-        hiddenBorderStyle.value = currentBorderStyle;
-        hiddenRadius.value = radiusInput.value;
-        hiddenPaddingX.value = paddingXInput.value;
-        hiddenPaddingY.value = paddingYInput.value;
-        hiddenFontSize.value = fontSizeInput.value;
-        hiddenLetterSpacing.value = letterSpacingInput.value;
-        hiddenIcon.value = iconSelect.value;
-        hiddenWatermark.value = watermarkInput.value;
-        hiddenOpacity.value = watermarkOpacityInput.value;
-        hiddenEffect.value = effectSelect.value;
-
-        labelRadius.textContent = radiusInput.value + 'px';
-        labelWidth.textContent = widthInput.value + 'px';
-        labelPaddingX.textContent = paddingXInput.value + 'px';
-        labelPaddingY.textContent = paddingYInput.value + 'px';
-        labelFontSize.textContent = fontSizeInput.value + 'px';
-        labelLetterSpacing.textContent = letterSpacingInput.value + 'px';
-        labelOpacity.textContent = Math.round(watermarkOpacityInput.value * 100) + '%';
-
-        syncColorWells();
-
-        let bgCss = '';
-        if (currentBgMode === 'linear') {
-            bgCss = 'linear-gradient(' + currentAngle + 'deg, ' + colorStart.value + ' 0%, ' + colorEnd.value + ' 100%)';
-            hiddenBg.value = bgCss;
-        } else if (currentBgMode === 'radial') {
-            bgCss = 'radial-gradient(circle at center, ' + colorStart.value + ' 0%, ' + colorEnd.value + ' 100%)';
-            hiddenBg.value = bgCss;
-        } else {
-            bgCss = colorStart.value;
-            hiddenBg.value = bgCss;
-        }
-
-        let styleStr = bgCss.includes('gradient') ? ('background: ' + bgCss + '; ') : ('background-color: ' + bgCss + '; ');
-        styleStr += 'color: ' + textColorInput.value + '; ';
-        styleStr += 'padding: ' + paddingYInput.value + 'px ' + paddingXInput.value + 'px; ';
-        styleStr += 'font-size: ' + fontSizeInput.value + 'px; ';
-        styleStr += 'letter-spacing: ' + letterSpacingInput.value + 'px; ';
-        
-        if (parseInt(widthInput.value) > 0) {
-            let borderStyleName = (['solid', 'dashed', 'double'].includes(currentBorderStyle)) ? currentBorderStyle : 'solid';
-            styleStr += 'border: ' + widthInput.value + 'px ' + borderStyleName + ' ' + borderColorInput.value + '; ';
-        } else {
-            styleStr += 'border: none; ';
-        }
-
-        styleStr += 'border-radius: ' + radiusInput.value + 'px; ';
-        styleStr += 'position: relative; overflow: hidden; ';
-
-        if (effectSelect.value === 'glow' || currentBorderStyle === 'glow') {
-            styleStr += 'box-shadow: 0 0 12px ' + borderColorInput.value + '; ';
-        } else if (effectSelect.value === 'neon') {
-            styleStr += 'box-shadow: 0 0 8px ' + colorStart.value + ', 0 0 16px ' + borderColorInput.value + '; ';
-        }
-
-        badgeCanvas.style.cssText = styleStr;
-        if (contextBadge1) contextBadge1.style.cssText = styleStr;
-
-        previewTextEl.textContent = textVal;
-        if (contextBadge1) contextBadge1.textContent = textVal;
-
-        if (iconSelect.value) {
-            previewIconEl.style.display = 'inline-flex';
-            let iconClass = iconSelect.value;
-            if (!iconClass.includes(' ')) {
-                iconClass = 'fa-solid ' + iconClass;
-            }
-            previewIconEl.innerHTML = '<i class="' + iconClass + '"></i>';
-        } else {
-            previewIconEl.style.display = 'none';
-        }
-
-        previewWatermarkEl.textContent = watermarkInput.value;
-        previewWatermarkEl.style.opacity = watermarkOpacityInput.value;
-    }
-
-    if (inputRawHtml) inputRawHtml.addEventListener('input', updatePreview);
-
-    // BG Mode Buttons
-    document.querySelectorAll('.btn-bg-mode').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            currentBgMode = btn.dataset.bgMode;
-            document.querySelectorAll('.btn-bg-mode').forEach(b => {
-                b.classList.remove('text-white', 'bg-brand-600');
-                b.classList.add('text-dark-muted');
-            });
-            btn.classList.add('text-white', 'bg-brand-600');
-            btn.classList.remove('text-dark-muted');
-            updatePreview();
-        });
-    });
-
-    // Gradient Angle Buttons
-    document.querySelectorAll('.btn-gradient-angle').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            currentAngle = parseInt(btn.dataset.angle) || 135;
-            document.querySelectorAll('.btn-gradient-angle').forEach(b => {
-                b.classList.remove('text-white', 'bg-brand-600');
-                b.classList.add('text-dark-muted');
-            });
-            btn.classList.add('text-white', 'bg-brand-600');
-            btn.classList.remove('text-dark-muted');
-            updatePreview();
-        });
-    });
-
-    // Border Style Buttons
-    document.querySelectorAll('.btn-border-style').forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            currentBorderStyle = btn.dataset.borderStyle;
-            document.querySelectorAll('.btn-border-style').forEach(b => {
-                b.classList.remove('text-white', 'bg-brand-600');
-                b.classList.add('text-dark-muted');
-            });
-            btn.classList.add('text-white', 'bg-brand-600');
-            btn.classList.remove('text-dark-muted');
-            updatePreview();
-        });
-    });
-
-    // Color Listeners (with Smart Contrast Calculation)
-    colorStart.addEventListener('input', function() {
-        if (!manualTextColorOverride) {
-            textColorInput.value = getContrastingTextColor(colorStart.value);
-        }
-        updatePreview();
-    });
-    colorEnd.addEventListener('input', updatePreview);
-
-    textColorInput.addEventListener('input', function() {
-        manualTextColorOverride = true;
-        updatePreview();
-    });
-
-    borderColorInput.addEventListener('input', updatePreview);
-    radiusInput.addEventListener('input', updatePreview);
-    widthInput.addEventListener('input', updatePreview);
-    paddingXInput.addEventListener('input', updatePreview);
-    paddingYInput.addEventListener('input', updatePreview);
-    fontSizeInput.addEventListener('input', updatePreview);
-    letterSpacingInput.addEventListener('input', updatePreview);
-    watermarkInput.addEventListener('input', updatePreview);
-    watermarkOpacityInput.addEventListener('input', updatePreview);
-    effectSelect.addEventListener('change', updatePreview);
-
-    if (badgeTextField) badgeTextField.addEventListener('input', updatePreview);
-    if (nameField) nameField.addEventListener('input', updatePreview);
-
-    // Custom Icon Select JS Logic
-    const iconWrapper = document.getElementById('custom-icon-select-wrapper');
-    const iconTrigger = document.getElementById('custom-icon-trigger');
-    const iconTriggerContent = document.getElementById('custom-icon-trigger-content');
-    const iconChevron = document.getElementById('custom-icon-chevron');
-    const iconDropdown = document.getElementById('custom-icon-dropdown');
-    const iconSearch = document.getElementById('custom-icon-search');
-    const iconOptions = document.querySelectorAll('.custom-icon-option');
-
-    if (iconTrigger && iconDropdown) {
-        iconTrigger.addEventListener('click', function(e) {
-            e.stopPropagation();
-            const isHidden = iconDropdown.classList.contains('hidden');
-            if (isHidden) {
-                iconDropdown.classList.remove('hidden');
-                if (iconChevron) iconChevron.classList.add('rotate-180');
-                if (iconSearch) iconSearch.focus();
-            } else {
-                iconDropdown.classList.add('hidden');
-                if (iconChevron) iconChevron.classList.remove('rotate-180');
-            }
-        });
-
-        // Search Filter
-        if (iconSearch) {
-            iconSearch.addEventListener('click', function(e) { e.stopPropagation(); });
-            iconSearch.addEventListener('input', function() {
-                const query = iconSearch.value.toLowerCase().trim();
-                iconOptions.forEach(function(opt) {
-                    const labelText = (opt.dataset.label || '').toLowerCase();
-                    const valText = (opt.dataset.value || '').toLowerCase();
-                    if (labelText.includes(query) || valText.includes(query)) {
-                        opt.classList.remove('hidden');
-                    } else {
-                        opt.classList.add('hidden');
-                    }
-                });
-            });
-        }
-
-        // Option Click
-        iconOptions.forEach(function(opt) {
-            opt.addEventListener('click', function(e) {
-                e.stopPropagation();
-                const val = opt.dataset.value;
-                const label = opt.dataset.label;
-                const iconClass = opt.dataset.iconClass;
-
-                // Sync native select & hidden input
-                iconSelect.value = val;
-                hiddenIcon.value = val;
-
-                // Update Trigger Button Display
-                let iconHtml = val === ''
-                    ? '<i class="fa-solid fa-ban text-dark-muted text-sm"></i>'
-                    : '<i class="' + iconClass + ' text-brand-400 text-sm"></i>';
-                iconTriggerContent.innerHTML = iconHtml + '<span>' + label + '</span>';
-
-                // Update Option Selected Highlight
-                iconOptions.forEach(o => {
-                    o.classList.remove('bg-brand-600/30', 'text-white', 'font-bold');
-                    o.classList.add('text-dark-muted');
-                    const chk = o.querySelector('.icon-option-check');
-                    if (chk) chk.remove();
-                });
-                opt.classList.add('bg-brand-600/30', 'text-white', 'font-bold');
-                opt.classList.remove('text-dark-muted');
-                opt.insertAdjacentHTML('beforeend', '<i class="fa-solid fa-check text-brand-400 text-xs icon-option-check"></i>');
-
-                // Close Dropdown & Trigger Preview Update
-                iconDropdown.classList.add('hidden');
-                if (iconChevron) iconChevron.classList.remove('rotate-180');
-                updatePreview();
-            });
-        });
-
-        // Close dropdown when clicking outside
-        document.addEventListener('click', function(e) {
-            if (iconWrapper && !iconWrapper.contains(e.target)) {
-                iconDropdown.classList.add('hidden');
-                if (iconChevron) iconChevron.classList.remove('rotate-180');
-            }
-        });
-    }
-
-    // Circular Swatch Preset Buttons
-    const presetBtns = document.querySelectorAll('.btn-badge-preset');
-    presetBtns.forEach(function(btn) {
-        btn.addEventListener('click', function() {
-            presetBtns.forEach(b => {
-                b.classList.remove('ring-4', 'ring-brand-500/50');
-                const check = b.querySelector('.preset-check-icon');
-                if (check) check.classList.add('opacity-0');
-            });
-            btn.classList.add('ring-4', 'ring-brand-500/50');
-            const check = btn.querySelector('.preset-check-icon');
-            if (check) check.classList.remove('opacity-0');
-
-            colorStart.value = btn.dataset.text === '#ffffff' ? '#4f46e5' : '#059669';
-            colorEnd.value = btn.dataset.border;
-            currentBgMode = 'linear';
-
-            manualTextColorOverride = false;
-            textColorInput.value = btn.dataset.text || getContrastingTextColor(colorStart.value);
-            borderColorInput.value = btn.dataset.border;
-            radiusInput.value = btn.dataset.radius;
-            effectSelect.value = btn.dataset.effect || 'none';
-            updatePreview();
-        });
-    });
-
-    // Drag-and-Drop Positioning for Icon & Badge Canvas (Mouse & Touch)
-    let isDragging = false;
-    let startX = 0;
-    let startY = 0;
-    let currentX = parseInt(hiddenPosX.value) || 0;
-    let currentY = parseInt(hiddenPosY.value) || 0;
-
-    function startDrag(clientX, clientY, e) {
-        isDragging = true;
-        startX = clientX - currentX;
-        startY = clientY - currentY;
-        if (e && e.preventDefault) e.preventDefault();
-        if (badgeCanvas) badgeCanvas.classList.add('scale-105', 'ring-2', 'ring-brand-500/50');
-    }
-
-    function doDrag(clientX, clientY, e) {
-        if (!isDragging) return;
-        if (e && e.preventDefault) e.preventDefault();
-        currentX = Math.max(-40, Math.min(40, clientX - startX));
-        currentY = Math.max(-40, Math.min(40, clientY - startY));
-
-        hiddenPosX.value = currentX;
-        hiddenPosY.value = currentY;
-        if (previewIconEl) {
-            previewIconEl.style.transform = 'translate(' + currentX + 'px, ' + currentY + 'px)';
-        }
-    }
-
-    function stopDrag() {
-        if (isDragging) {
-            isDragging = false;
-            if (badgeCanvas) badgeCanvas.classList.remove('scale-105', 'ring-2', 'ring-brand-500/50');
-        }
-    }
-
-    if (badgeCanvas) {
-        badgeCanvas.addEventListener('mousedown', function(e) {
-            startDrag(e.clientX, e.clientY, e);
-        });
-        badgeCanvas.addEventListener('touchstart', function(e) {
-            if (e.touches && e.touches[0]) {
-                startDrag(e.touches[0].clientX, e.touches[0].clientY, e);
-            }
-        }, { passive: false });
-    }
-
-    window.addEventListener('mousemove', function(e) {
-        if (isDragging) {
-            doDrag(e.clientX, e.clientY, e);
-        }
-    });
-
-    window.addEventListener('touchmove', function(e) {
-        if (isDragging && e.touches && e.touches[0]) {
-            doDrag(e.touches[0].clientX, e.touches[0].clientY, e);
-        }
-    }, { passive: false });
-
-    window.addEventListener('mouseup', stopDrag);
-    window.addEventListener('touchend', stopDrag);
-
-    setMode(currentMode);
-});
-</script>
+<script src="<?= asset('js/badge-designer.js') ?>"></script>

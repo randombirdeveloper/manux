@@ -68,7 +68,7 @@ declare(strict_types=1);
                 </svg>
             </a>
         </div>
-        <nav class="flex items-center justify-center gap-2 pt-2 border-t border-dark-border/60" aria-label="Language selection">
+        <div class="flex items-center gap-1 bg-dark-surface/60 border border-dark-border/40 rounded-xl p-1 shadow-inner" aria-label="<?= htmlspecialchars(__('admin.common.language_selection'), ENT_QUOTES, 'UTF-8') ?>">
             <?php
             $currentLocale = strtolower((string)($_GET['lang'] ?? $_SESSION['locale'] ?? $_COOKIE['locale'] ?? 'en'));
             $languages = [
@@ -85,7 +85,6 @@ declare(strict_types=1);
                 <a href="<?= htmlspecialchars($url) ?>"
                    class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all duration-200 no-underline <?= $isActive ? 'theme-brand-muted-bg theme-brand-text theme-brand-border border scale-105' : 'bg-dark-bg/60 text-slate-400 border border-dark-border/80 hover:bg-dark-bg hover:text-white hover:border-slate-600' ?>">
                     <img src="<?= htmlspecialchars($langInfo['flag']) ?>"
-                         onerror="this.onerror=null;this.src='<?= htmlspecialchars($langInfo['fallback']) ?>';"
                          alt="<?= htmlspecialchars($langInfo['name']) ?>"
                          class="w-4 h-3 object-cover rounded-sm shadow-sm opacity-90 transition-opacity" />
                     <span><?= htmlspecialchars($langInfo['code']) ?></span>

@@ -2,79 +2,90 @@
 
 declare(strict_types=1);
 
-return [
-    'groups' => [
-        'threads' => 'Thread & Discussion Management',
-        'posts' => 'Post & Reply Management',
-        'categories' => 'Category Management',
-        'members' => 'User & Member Management',
-        'roles' => 'Role & Permission Management',
-        'themes' => 'Theme & Extension Management',
-        'languages' => 'Language & Translation Management',
-        'moderation' => 'Moderation Panel & Reports',
-        'system' => 'System Settings & Security',
-    ],
-    'thread' => [
-        'view' => 'View Threads',
-        'create' => 'Create New Thread',
-        'edit' => 'Edit Own Thread',
-        'edit_any' => 'Edit Any Thread',
-        'delete' => 'Delete Own Thread',
-        'delete_any' => 'Delete Any Thread',
-        'lock' => 'Lock/Unlock Thread',
-        'pin' => 'Pin Sticky Thread',
-    ],
-    'post' => [
-        'view' => 'View Posts',
-        'create' => 'Post Reply',
-        'edit' => 'Edit Own Post',
-        'edit_any' => 'Edit Any Post',
-        'delete' => 'Delete Own Post',
-        'delete_any' => 'Delete Any Post',
-    ],
-    'category' => [
-        'view' => 'View Categories',
-        'create' => 'Create Category',
-        'edit' => 'Edit Category',
-        'delete' => 'Delete Category',
-    ],
-    'member' => [
-        'view' => 'View Members',
-        'create' => 'Add New Member',
-        'edit' => 'Edit Member Profile',
-        'delete' => 'Delete / Ban Member',
-        'edit_role' => 'Change Member Role',
-    ],
-    'role' => [
-        'view' => 'View Roles',
-        'create' => 'Create Role',
-        'edit' => 'Edit Role Permissions',
-        'delete' => 'Delete Role',
-    ],
-    'theme' => [
-        'view' => 'View Themes',
-        'customize' => 'Customize Theme',
-        'install' => 'Install/Uninstall Theme',
-    ],
-    'plugin' => [
-        'view' => 'View Plugins',
-        'manage' => 'Manage Plugins',
-    ],
-    'language' => [
-        'view' => 'View Languages',
-        'edit' => 'Edit Translations',
-    ],
-    'moderation' => [
-        'panel_access' => 'Access Moderation Panel',
-        'view' => 'View Moderation Queue',
-        'act' => 'Resolve / Dismiss Reports',
-        'pm_audit' => 'Audit Private Messages',
-    ],
-    'system' => [
-        'admin_access' => 'Access Admin Panel',
-        'settings_view' => 'View System Settings',
-        'settings_edit' => 'Edit System Settings',
-        'logs' => 'View Security Logs',
-        'backups' => 'Manage System Backups',
-    ],
-];
+return array (
+  'category' => 
+  array (
+    'create' => 'Create Category',
+    'delete' => 'Delete Category',
+    'edit' => 'Edit Category',
+    'view' => 'View Categories',
+  ),
+  'groups' => 
+  array (
+    'categories' => 'Category Management',
+    'languages' => 'Language & Translation Management',
+    'members' => 'User & Member Management',
+    'moderation' => 'Moderation Panel & Reports',
+    'posts' => 'Post & Reply Management',
+    'roles' => 'Role & Permission Management',
+    'system' => 'System Settings & Security',
+    'themes' => 'Theme & Extension Management',
+    'threads' => 'Thread & Discussion Management',
+  ),
+  'language' => 
+  array (
+    'edit' => 'Edit Translations',
+    'view' => 'View Languages',
+  ),
+  'member' => 
+  array (
+    'create' => 'Add New Member',
+    'delete' => 'Delete / Ban Member',
+    'edit' => 'Edit Member Profile',
+    'edit_role' => 'Change Member Role',
+    'view' => 'View Members',
+  ),
+  'moderation' => 
+  array (
+    'act' => 'Resolve / Dismiss Reports',
+    'panel_access' => 'Access Moderation Panel',
+    'pm_audit' => 'Audit Private Messages',
+    'view' => 'View Moderation Queue',
+  ),
+  'plugin' => 
+  array (
+    'manage' => 'Manage Plugins',
+    'view' => 'View Plugins',
+  ),
+  'post' => 
+  array (
+    'create' => 'Post Reply',
+    'delete' => 'Delete Own Post',
+    'delete_any' => 'Delete Any Post',
+    'edit' => 'Edit Own Post',
+    'edit_any' => 'Edit Any Post',
+    'view' => 'View Posts',
+  ),
+  'role' => 
+  array (
+    'create' => 'Create Role',
+    'delete' => 'Delete Role',
+    'edit' => 'Edit Role Permissions',
+    'view' => 'View Roles',
+  ),
+  'system' => 
+  array (
+    'admin_access' => 'Access Admin Panel',
+    'backups' => 'Manage System Backups',
+    'logs' => 'View Security Logs',
+    'settings_edit' => 'Edit System Settings',
+    'settings_view' => 'View System Settings',
+  ),
+  'theme' => 
+  array (
+    'customize' => 'Customize Theme',
+    'install' => 'Install/Uninstall Theme',
+    'view' => 'View Themes',
+  ),
+  'thread' => 
+  array (
+    'create' => 'Create New Thread',
+    'delete' => 'Delete Own Thread',
+    'delete_any' => 'Delete Any Thread',
+    'edit' => 'Edit Own Thread',
+    'edit_any' => 'Edit Any Thread',
+    'lock' => 'Lock/Unlock Thread',
+    'pin' => 'Pin Sticky Thread',
+    'view' => 'View Threads',
+  ),
+);

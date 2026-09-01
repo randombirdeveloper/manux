@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
         })
     })
 
-    /* 3. Syntax Highlighting for Error Message */
+    
     function highlightErrorSyntax() {
         const container = document.querySelector('.error-card-container');
         const errorMsgEl = container ? container.querySelector('[class*="text-rose-300"]') : null;
@@ -21,13 +21,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const children = errorMsgEl.querySelectorAll('div:not(.font-bold)');
         children.forEach(child => {
             let html = child.textContent;
-            // Highlight class/exception names (PascalCase words)
+
             html = html.replace(/\b([A-Z][a-zA-Z]*(?:Exception|Error|Fault|Warning|Notice))\b/g, '<span style="color:#fbbf24;font-weight:600">$1</span>');
-            // Highlight file paths
+
             html = html.replace(/((?:\/[\w.-]+)+(?:\.php|\.js|\.css|\.html|\.json))/g, '<span style="color:var(--brand-primary,#eb1536)">$1</span>');
-            // Highlight line numbers like :123
+
             html = html.replace(/:(\d+)/g, ':<span style="color:#34d399;font-weight:600">$1</span>');
-            // Highlight quoted strings
+
             html = html.replace(/&quot;([^&]*)&quot;/g, '&quot;<span style="color:#38bdf8">$1</span>&quot;');
             html = html.replace(/"([^"]*)"/g, '"<span style="color:#38bdf8">$1</span>"');
             html = html.replace(/'([^']*)'/g, "'<span style='color:#38bdf8'>$1</span>'");
@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 await navigator.clipboard.writeText(text);
                 success = true;
             } catch (err) {
-                // Fallback below
+
             }
         }
 
@@ -339,7 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let width = canvas.width = window.innerWidth;
         let height = canvas.height = window.innerHeight;
 
-        /* 4. Mouse interactivity */
+        
         let mouse = { x: -9999, y: -9999 };
         const MOUSE_RADIUS = 120;
         const REPEL_STRENGTH = 0.8;
@@ -391,7 +391,7 @@ document.addEventListener('DOMContentLoaded', () => {
             for (let i = 0; i < particles.length; i++) {
                 const p = particles[i];
 
-                /* Mouse repulsion */
+                
                 const mdx = p.x - mouse.x;
                 const mdy = p.y - mouse.y;
                 const mDist = Math.sqrt(mdx * mdx + mdy * mdy);
@@ -401,11 +401,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     p.vy += (mdy / mDist) * force;
                 }
 
-                /* Damping to prevent runaway speed */
+                
                 p.vx *= 0.98;
                 p.vy *= 0.98;
 
-                /* Clamp speed */
+                
                 const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
                 if (speed > 3) {
                     p.vx = (p.vx / speed) * 3;

@@ -5,17 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Application\Contracts\RealtimeStreamProviderInterface;
-use App\Infrastructure\Services\DefaultRealtimeStreamProvider;
 use App\Http\Psr7Response;
 use Psr\Http\Message\ServerRequestInterface;
 
 final class RealtimeStreamApiController extends ApiController
 {
-    private RealtimeStreamProviderInterface $streamProvider;
+    private RealtimeStreamProviderInterface $provider;
 
-    public function __construct(?RealtimeStreamProviderInterface $streamProvider = null)
+    public function __construct(?RealtimeStreamProviderInterface $provider = null)
     {
-        $this->streamProvider = $streamProvider ?? (function_exists('app') && app()->has(RealtimeStreamProviderInterface::class) ? app(RealtimeStreamProviderInterface::class) : new DefaultRealtimeStreamProvider());
+        $this->provider = $provider ?? app(RealtimeStreamProviderInterface::class);
     }
 
     public function typing(ServerRequestInterface $request): Psr7Response
@@ -25,20 +24,20 @@ final class RealtimeStreamApiController extends ApiController
         $channel = (string)($body['channel'] ?? 'global');
         $username = (string)($body['username'] ?? 'User');
 
-        $this->streamProvider->recordTyping($channel, $userId, $username);
+        $this->provider->recordTyping($channel, $userId, $username);
 
         return $this->jsonResponse([
             'status' => 'ok',
             'channel' => $channel,
-            'active_typers' => $this->streamProvider->getActiveTypers($channel),
+            'active_typers' => $this->provider->getActiveTypers($channel),
         ]);
     }
 
     public function events(ServerRequestInterface $request, string $channel): Psr7Response
     {
         $cleanChannel = preg_replace('/[^a-zA-Z0-9_\-]/', '', $channel) ?? 'global';
-        $history = $this->streamProvider->getChannelHistory($cleanChannel, 20);
-        $typers = $this->streamProvider->getActiveTypers($cleanChannel);
+        $history = $this->provider->getChannelHistory($cleanChannel, 20);
+        $typers = $this->provider->getActiveTypers($cleanChannel);
 
         return $this->jsonResponse([
             'channel' => $cleanChannel,
@@ -50,7 +49,7 @@ final class RealtimeStreamApiController extends ApiController
     public function stream(ServerRequestInterface $request, string $channel): Psr7Response
     {
         $cleanChannel = preg_replace('/[^a-zA-Z0-9_\-]/', '', $channel) ?? 'global';
-        $history = $this->streamProvider->getChannelHistory($cleanChannel, 10);
+        $history = $this->provider->getChannelHistory($cleanChannel, 10);
 
         $ssePayload = "retry: 3000\n\n";
         foreach ($history as $ev) {

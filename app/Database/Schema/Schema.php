@@ -26,7 +26,7 @@ class Schema
         $sql = $this->grammar->compileCreateTable($blueprint, $driver);
         $this->exec($sql);
 
-        // Standalone index creation for database engines if needed
+        
         foreach ($blueprint->getIndexes() as $name => $columns) {
             $this->createIndex($table, $name, $columns);
         }
@@ -63,8 +63,8 @@ class Schema
             $sql = "ALTER TABLE {$quote}{$table}{$quote} ADD COLUMN `{$col->name}` {$typeSql}";
             try {
                 $this->exec($sql);
-            } catch (\Throwable) {
-                // Column might already exist
+            } catch (\Throwable $e) {
+                $e->getMessage();
             }
         }
     }
@@ -88,7 +88,7 @@ class Schema
     {
         $driver = $this->getDriver();
         if ($driver === 'mysql' || $driver === 'mariadb') {
-            // Mysql already included index inside CREATE TABLE
+            
             return;
         }
 
@@ -96,7 +96,8 @@ class Schema
         $sql = "CREATE INDEX IF NOT EXISTS `{$name}` ON `{$table}` (" . implode(', ', $escapedCols) . ")";
         try {
             $this->exec($sql);
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            $e->getMessage();
         }
     }
 

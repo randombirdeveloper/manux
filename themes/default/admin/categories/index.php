@@ -48,7 +48,7 @@ $tableBuilder = TableBuilder::create()
     ->addColumn('icon', __('admin.modules.categories.icon_emoji'), static function($val) {
         $iconStr = (string)$val;
         if (str_starts_with($iconStr, 'fa-') || str_contains($iconStr, 'fa-')) {
-            return "<span class='w-8 h-8 rounded-lg bg-dark-bg border border-dark-border flex items-center justify-center text-brand-400 text-sm'><i class='fa-solid " . htmlspecialchars($iconStr) . "'></i></span>";
+            return "<span class='w-8 h-8 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 text-sm shadow-sm'><i class='fa-solid " . htmlspecialchars($iconStr) . "'></i></span>";
         }
         return "<span class='text-xl'>" . htmlspecialchars($iconStr) . "</span>";
     }, 'center')
@@ -56,14 +56,36 @@ $tableBuilder = TableBuilder::create()
         $depth = (int)($row['depth'] ?? 0);
         $indentPx = $depth * 28;
         $indentStyle = $indentPx > 0 ? "style='padding-left: {$indentPx}px;'" : "";
-        $connector = $depth > 0 ? "<span class='text-brand-500 font-mono mr-1.5 opacity-80'>└──</span>" : "";
-        $depthBadge = $depth > 0 ? "<span class='px-2 py-0.5 rounded text-[10px] bg-brand-600/10 text-brand-400 border border-brand-500/20 ml-2 font-mono'>Alt Kategori</span>" : "<span class='px-2 py-0.5 rounded text-[10px] bg-dark-bg text-dark-muted border border-dark-border ml-2 font-mono'>Ana Kategori</span>";
+        $connector = $depth > 0 ? "<span class='text-brand-500 font-mono mr-2 opacity-70'>└──</span>" : "";
+        $depthBadge = $depth > 0 
+            ? "<span class='px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 ml-2 font-sans'>Alt Kategori</span>" 
+            : "<span class='px-2 py-0.5 rounded-md text-[10px] font-semibold bg-brand-500/15 text-brand-400 border border-brand-500/30 ml-2 font-sans'>Ana Kategori</span>";
         $nameClass = $depth === 0 ? "text-white font-extrabold text-sm" : "text-slate-200 font-semibold text-sm";
         
-        return "<div class='flex items-center tree-node-cell' {$indentStyle}>
+        return "<div class='flex items-center tree-node-cell py-0.5' {$indentStyle}>
             {$connector}
             <span class='{$nameClass}'>" . htmlspecialchars((string)$val) . "</span>
             {$depthBadge}
+        </div>";
+    })
+    ->addColumn('parent_id', 'ÜST KATEGORİ (HİYERARŞİ)', static function($val, $row) use ($categories) {
+        $catId = (int)$row['id'];
+        $currentParentId = (int)($val ?? 0);
+
+        $optionsHtml = "<option value='0'" . ($currentParentId === 0 ? " selected" : "") . ">-- Ana Kategori (Yok) --</option>";
+        foreach ($categories ?? [] as $c) {
+            $cId = (int)$c->id;
+            if ($cId === $catId) {
+                continue;
+            }
+            $selectedStr = ($currentParentId === $cId) ? " selected" : "";
+            $optionsHtml .= "<option value='{$cId}'{$selectedStr} data-icon='fa-folder'>" . htmlspecialchars($c->name) . "</option>";
+        }
+
+        return "<div class='w-44 max-w-[180px] min-w-0 table-inline-select'>
+            <select name='inline_parent_id_{$catId}' data-searchable='true' class='w-full bg-dark-bg border border-dark-border/60 rounded-xl px-3 py-1 text-xs text-dark-text focus:outline-none focus:border-brand-500 transition-colors' data-inline-parent-select data-cat-id='{$catId}'>
+                {$optionsHtml}
+            </select>
         </div>";
     })
     ->addColumn('roles', 'ERİŞİM İZNİ', static function($val, $row) {
@@ -71,36 +93,40 @@ $tableBuilder = TableBuilder::create()
         $accType = (string)($row['access_type'] ?? 'whitelist');
 
         if (empty($roles)) {
-            return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1'><i class='fa-solid fa-earth-americas'></i>Herkese Açık</span>";
+            return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1.5'><i class='fa-solid fa-earth-americas'></i>Herkese Açık</span>";
         }
 
         $isWhitelist = $accType === 'whitelist';
         $prefixBadge = $isWhitelist
-            ? "<span class='px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1'><i class='fa-solid fa-circle-check'></i>İzinli</span>"
-            : "<span class='px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 inline-flex items-center gap-1'><i class='fa-solid fa-ban'></i>Engelli</span>";
+            ? "<span class='px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1'><i class='fa-solid fa-circle-check'></i>İzinli</span>"
+            : "<span class='px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 inline-flex items-center gap-1'><i class='fa-solid fa-ban'></i>Engelli</span>";
 
         $html = "<div class='flex items-center gap-1 flex-wrap'>{$prefixBadge}";
         foreach ($roles as $r) {
             $badgeColor = match(strtolower((string)$r)) {
-                'admin', 'super_admin' => 'bg-rose-500/10 text-rose-300 border-rose-500/20',
-                'moderator' => 'bg-indigo-500/10 text-indigo-300 border-indigo-500/20',
-                'member' => 'bg-amber-500/10 text-amber-300 border-amber-500/20',
+                'admin', 'super_admin' => 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+                'moderator' => 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+                'member' => 'bg-amber-500/15 text-amber-300 border-amber-500/30',
                 default => 'bg-dark-bg text-slate-300 border-dark-border',
             };
-            $html .= "<span class='px-1.5 py-0.5 rounded text-[10px] font-semibold border {$badgeColor}'>" . htmlspecialchars((string)$r) . "</span>";
+            $html .= "<span class='px-2 py-0.5 rounded-md text-[10px] font-bold border {$badgeColor}'>" . htmlspecialchars((string)$r) . "</span>";
         }
         $html .= "</div>";
         return $html;
     })
     ->addColumn('layout_type', __('admin.modules.categories.layout_mode'), static function($val) {
-        $badgeColor = $val === 'compact' ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30' : 'bg-brand-600/15 text-brand-400 border-brand-500/30';
-        return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border {$badgeColor}'>" . htmlspecialchars((string)($val ?: 'large')) . "</span>";
+        $isCompact = ($val === 'compact');
+        $badgeColor = $isCompact ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30' : 'bg-brand-600/15 text-brand-400 border-brand-500/30';
+        $label = $isCompact 
+            ? __('admin.modules.categories.compact_card')
+            : __('admin.modules.categories.large_card');
+        return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border {$badgeColor}'>" . htmlspecialchars($label) . "</span>";
     })
     ->addColumn('is_active', 'DURUM', static function($val) {
         if (!empty($val)) {
-            return "<span class='px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 w-fit'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse'></span>Aktif</span>";
+            return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5 w-fit'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse'></span>Aktif</span>";
         }
-        return "<span class='px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center gap-1 w-fit'><span class='w-1.5 h-1.5 rounded-full bg-rose-400'></span>Pasif</span>";
+        return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center gap-1.5 w-fit'><span class='w-1.5 h-1.5 rounded-full bg-rose-400'></span>Pasif</span>";
     })
     ->addColumn('actions', __('admin.common.actions'), static function($val, $row) use ($confirmDeleteText) {
         $editRoute = route('admin.categories.edit', ['id' => $row['id']]);
@@ -111,21 +137,21 @@ $tableBuilder = TableBuilder::create()
 
         if ($childCount > 0) {
             return "<div class='flex items-center justify-end gap-2'>
-                <a href='{$editRoute}' class='bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all shadow-sm shadow-brand-600/30 inline-flex items-center gap-1.5 no-underline'>
+                <a href='{$editRoute}' class='bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all shadow-sm shadow-brand-600/30 inline-flex items-center gap-1.5 no-underline'>
                     <i class='fa-solid fa-pen-to-square text-[11px]'></i>
                     <span>{$editLabel}</span>
                 </a>
-                <button type='button' data-category-delete-modal data-cat-id='{$row['id']}' data-cat-name='" . htmlspecialchars((string)$row['name']) . "' data-child-count='{$childCount}' data-del-url='{$delRoute}' class='bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-600/30 transition-all cursor-pointer'>{$delLabel}</button>
+                <button type='button' data-category-delete-modal data-cat-id='{$row['id']}' data-cat-name='" . htmlspecialchars((string)$row['name']) . "' data-child-count='{$childCount}' data-del-url='{$delRoute}' class='bg-rose-600/15 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-rose-600/30 transition-all cursor-pointer'>{$delLabel}</button>
             </div>";
         }
 
         return "<div class='flex items-center justify-end gap-2'>
-            <a href='{$editRoute}' class='bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all shadow-sm shadow-brand-600/30 inline-flex items-center gap-1.5 no-underline'>
+            <a href='{$editRoute}' class='bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all shadow-sm shadow-brand-600/30 inline-flex items-center gap-1.5 no-underline'>
                 <i class='fa-solid fa-pen-to-square text-[11px]'></i>
                 <span>{$editLabel}</span>
             </a>
             <form action='{$delRoute}' method='POST' class='inline' data-confirm='{$confirmDeleteText}' " . confirmation_dataset($delRoute, 'DELETE') . ">
-                <button type='submit' class='bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-600/30 transition-all cursor-pointer'>{$delLabel}</button>
+                <button type='submit' class='bg-rose-600/15 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-rose-600/30 transition-all cursor-pointer'>{$delLabel}</button>
             </form>
         </div>";
     }, 'right');
@@ -160,8 +186,9 @@ if (!empty($treeList)) {
 ?>
 
 <div class="space-y-6 max-w-7xl mx-auto" data-sortable-container data-reorder-url="<?= htmlspecialchars($reorderAjaxUrl, ENT_QUOTES, 'UTF-8') ?>">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-dark-surface border border-dark-border/80 rounded-2xl p-5 shadow-xl">
-        <div class="flex items-center gap-3">
+    <!-- HEADER CARD -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-dark-surface border border-dark-border/60 rounded-2xl p-6 shadow-sm">
+        <div class="flex items-center gap-4">
             <div class="w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white text-xl shadow-lg shadow-brand-600/30 shrink-0">
                 <i class="fa-solid fa-folder-tree"></i>
             </div>
@@ -169,7 +196,7 @@ if (!empty($treeList)) {
                 <h1 class="text-xl font-extrabold text-white tracking-tight m-0 flex items-center gap-2">
                     <span><?= htmlspecialchars(__('admin.modules.categories.title'), ENT_QUOTES, 'UTF-8') ?></span>
                 </h1>
-                <p class="text-xs text-dark-muted m-0 mt-0.5">Sürükle-bırak veya oklar ile sıralayın, tree hiyerarşisini ve erişim izinlerini yönetin</p>
+                <p class="text-xs text-dark-muted m-0 mt-1">Sürükle-bırak sıralaması, hiyerarşi eşleştirme ve erişim izinleri yönetimi</p>
             </div>
         </div>
 
@@ -178,6 +205,17 @@ if (!empty($treeList)) {
                 <i class="fa-solid fa-plus"></i>
                 <span><?= htmlspecialchars(__('admin.common.create'), ENT_QUOTES, 'UTF-8') ?></span>
             </a>
+        </div>
+    </div>
+
+    <!-- HİYERARŞİ REHBERİ İPUCU KARTI -->
+    <div class="bg-dark-surface/60 border border-dark-border/60 rounded-2xl p-4 flex items-center gap-3 text-xs text-dark-muted shadow-inner">
+        <div class="w-8 h-8 rounded-xl bg-brand-500/10 text-brand-400 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-lightbulb"></i>
+        </div>
+        <div class="space-y-0.5">
+            <span class="font-bold text-dark-text block">Kullanım İpucu:</span>
+            <span>Ana kategorileri sürüklediğinizde alt kategorileri ile birlikte taşınır. Alt kategoriler kendi grubu içinde sıralanabilir. Üst kategoriyi değiştirmek için tablodaki <strong>Üst Kategori</strong> menüsünü kullanabilirsiniz.</span>
         </div>
     </div>
 
@@ -191,7 +229,7 @@ if (!empty($treeList)) {
     <option value="0">--- Ana Kategori Yap (Root) ---</option>
     <?php if (!empty($categories)): ?>
         <?php foreach ($categories as $c): ?>
-            <option value="<?= (int)$c->id ?>">📁 <?= htmlspecialchars($c->name) ?></option>
+            <option value="<?= (int)$c->id ?>"><?= htmlspecialchars($c->name) ?></option>
         <?php endforeach; ?>
     <?php endif; ?>
 </template>

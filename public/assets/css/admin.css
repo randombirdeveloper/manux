@@ -34,7 +34,11 @@ html.light .bg-dark-bg { background-color: #f8fafc !important; }
 html.light .bg-dark-surface { background-color: #ffffff !important; }
 html.light .bg-dark-elevated { background-color: #ffffff !important; }
 html.light .bg-dark-hover { background-color: #f1f5f9 !important; }
-html.light .border-dark-border { border-color: #e2e8f0 !important; }
+html.light .border-dark-border,
+html.light [class*="border-dark-border"] { border-color: #e2e8f0 !important; }
+html.light [class*="border-dark-border/"] { border-color: #e2e8f0 !important; }
+html.light [class*="border-slate-800"] { border-color: #cbd5e1 !important; }
+html.light [class*="border-slate-700"] { border-color: #e2e8f0 !important; }
 html.light .text-dark-muted { color: #64748b !important; }
 
 
@@ -276,6 +280,17 @@ html.light table thead {
 html.light table th {
     color: #475569 !important;
     border-color: #e2e8f0 !important;
+}
+
+html.light table th:hover,
+html.light table th.hover\:text-white:hover,
+html.light th.hover\:text-white:hover {
+    color: #0f172a !important;
+}
+
+html.light table th:hover .sort-icon,
+html.light table th:hover i {
+    color: #2563eb !important;
 }
 
 html.light table td {
@@ -786,7 +801,7 @@ input[type="checkbox"]:not(.sr-only):not(.peer):focus,
     box-shadow: 0 0 0 3px var(--brand-ring, rgba(99, 102, 241, 0.3));
 }
 
-/* Universal Custom Radio */
+
 input[type="radio"]:not(.sr-only):not(.peer) {
     appearance: none;
     -webkit-appearance: none;
@@ -1511,9 +1526,56 @@ html.light .swal2-styled.swal2-cancel,
     box-shadow: none !important;
 }
 
+html.light .swal2-popup.swal2-toast,
+[data-theme="light"] .swal2-popup.swal2-toast {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08) !important;
+}
+
 .swal2-timer-progress-bar {
     background: #eb1536 !important;
     height: 3px !important;
+}
+
+
+html.light .custom-toast-card,
+[data-theme="light"] .custom-toast-card {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04) !important;
+}
+
+html.light .custom-toast-card .toast-title,
+html.light .custom-toast-card h4,
+[data-theme="light"] .custom-toast-card .toast-title,
+[data-theme="light"] .custom-toast-card h4 {
+    color: #0f172a !important;
+}
+
+html.light .custom-toast-card .toast-body,
+html.light .custom-toast-card p,
+[data-theme="light"] .custom-toast-card .toast-body,
+[data-theme="light"] .custom-toast-card p {
+    color: #475569 !important;
+}
+
+html.light .custom-toast-card .toast-close-btn,
+[data-theme="light"] .custom-toast-card .toast-close-btn {
+    color: #94a3b8 !important;
+}
+
+html.light .custom-toast-card .toast-close-btn:hover,
+[data-theme="light"] .custom-toast-card .toast-close-btn:hover {
+    color: #0f172a !important;
+}
+
+html.light .custom-toast-card .toast-progress-track,
+[data-theme="light"] .custom-toast-card .toast-progress-track {
+    background-color: #f1f5f9 !important;
 }
 
 
@@ -1541,7 +1603,7 @@ html.light .swal2-styled.swal2-cancel,
     outline: none;
 }
 
-/* Sortable Drag and Drop Rows */
+
 [data-drag-handle] {
     cursor: grab;
     user-select: none;

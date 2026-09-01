@@ -2,10 +2,11 @@
 
 declare(strict_types=1);
 
-return [
-    'documentation' => [
-        'title' => 'Forum-API',
-        'successful_response' => 'Erfolgreiche Antwort',
-        'problem_response' => 'Antwort mit Problemdetails',
-    ],
-];
+return array (
+  'documentation' => 
+  array (
+    'problem_response' => 'Antwort mit Problemdetails',
+    'successful_response' => 'Erfolgreiche Antwort',
+    'title' => 'Forum-API',
+  ),
+);

@@ -1,4 +1,9 @@
 document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-dynamic-bg]').forEach(el => {
+        el.style.backgroundColor = el.dataset.dynamicBg;
+        if (el.dataset.dynamicText) el.style.color = el.dataset.dynamicText;
+    });
+
     const uiText = document.querySelector('[data-swal-config]')?.dataset || {};
     const interpolate = (template, values) => Object.entries(values).reduce(
         (result, [key, value]) => result.replaceAll(`:${key}`, String(value)),
@@ -22,26 +27,50 @@ document.addEventListener('DOMContentLoaded', () => {
     const sidebarToggleHeader = document.getElementById('sidebar-toggle-header');
     const sidebarOverlay = document.getElementById('sidebar-overlay');
 
+    const isMobileDevice = () => window.innerWidth < 768;
+
+    const openMobileSidebar = () => {
+        if (!sidebar) return;
+        sidebar.setAttribute('data-mobile-open', 'true');
+        if (sidebarOverlay) {
+            sidebarOverlay.setAttribute('data-mobile-overlay', 'true');
+        }
+        document.body.style.overflow = 'hidden';
+    };
+
+    const closeMobileSidebar = () => {
+        if (!sidebar) return;
+        sidebar.removeAttribute('data-mobile-open');
+        if (sidebarOverlay) {
+            sidebarOverlay.removeAttribute('data-mobile-overlay');
+        }
+        document.body.style.overflow = '';
+    };
+
     const SIDEBAR_STATES = ['expanded', 'compact', 'hidden'];
 
     const applySidebarState = (state) => {
         if (!sidebar) return;
         sidebar.setAttribute('data-sidebar-state', state);
         localStorage.setItem('sidebar_state', state);
-
-        if (sidebarOverlay) {
-            sidebarOverlay.classList.add('hidden');
-        }
     };
 
     const cycleSidebarState = (e) => {
         if (e) { e.preventDefault(); e.stopPropagation(); }
         if (!sidebar) return;
 
-        const current = sidebar.getAttribute('data-sidebar-state') || 'expanded';
-        const idx = SIDEBAR_STATES.indexOf(current);
-        const next = SIDEBAR_STATES[(idx + 1) % SIDEBAR_STATES.length];
-        applySidebarState(next);
+        if (isMobileDevice()) {
+            if (sidebar.hasAttribute('data-mobile-open')) {
+                closeMobileSidebar();
+            } else {
+                openMobileSidebar();
+            }
+        } else {
+            const current = sidebar.getAttribute('data-sidebar-state') || 'expanded';
+            const idx = SIDEBAR_STATES.indexOf(current);
+            const next = SIDEBAR_STATES[(idx + 1) % SIDEBAR_STATES.length];
+            applySidebarState(next);
+        }
     };
 
     if (sidebarToggleHeader) {
@@ -49,8 +78,29 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (sidebarOverlay) {
-        sidebarOverlay.addEventListener('click', () => applySidebarState('hidden'));
+        sidebarOverlay.addEventListener('click', closeMobileSidebar);
     }
+
+    document.addEventListener('click', (e) => {
+        const closeMobileBtn = e.target.closest('#sidebar-close-mobile');
+        if (closeMobileBtn) {
+            closeMobileSidebar();
+            return;
+        }
+
+        if (isMobileDevice() && sidebar && sidebar.hasAttribute('data-mobile-open')) {
+            const sidebarLink = e.target.closest('#sidebar nav a:not([data-sidebar-dropdown])');
+            if (sidebarLink) {
+                closeMobileSidebar();
+            }
+        }
+    });
+
+    window.addEventListener('resize', () => {
+        if (!isMobileDevice() && sidebar?.hasAttribute('data-mobile-open')) {
+            closeMobileSidebar();
+        }
+    });
 
     const savedSidebarState = localStorage.getItem('sidebar_state');
     if (sidebar) {
@@ -59,16 +109,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.addEventListener('click', (e) => {
         const langBtn = e.target.closest('#header-language-toggle');
-        const langDropdown = document.getElementById('header-language-dropdown');
         if (langBtn) {
             e.preventDefault();
             e.stopPropagation();
+            const container = langBtn.closest('#header-language-container') || langBtn.parentElement;
+            const langDropdown = container?.querySelector('#header-language-dropdown');
+            document.querySelectorAll('#header-messages-dropdown, #header-notifications-dropdown, #header-user-dropdown').forEach(d => d.classList.add('hidden'));
+            document.querySelectorAll('#header-user-chevron').forEach(c => c.classList.remove('rotate-180'));
             if (langDropdown) langDropdown.classList.toggle('hidden');
             return;
         }
-        // close lang dropdown on outside click
-        if (langDropdown && !langDropdown.classList.contains('hidden') && !langDropdown.contains(e.target)) {
-            langDropdown.classList.add('hidden');
+
+        if (!e.target.closest('#header-language-container')) {
+            document.querySelectorAll('#header-language-dropdown').forEach(d => d.classList.add('hidden'));
         }
 
         const sidebarBtn = e.target.closest('[data-sidebar-dropdown]');
@@ -223,6 +276,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const selectName = customSel ? customSel.dataset.selectName : (target.name || '');
         const isPerPageSelect = selectName === 'per_page' || target.hasAttribute('data-per-page-select') || target.classList.contains('data-per-page-select-field');
 
+        if (selectName === 'mobile_card_cols') {
+            let cols = target.value;
+            if (customSel) {
+                const valArr = JSON.parse(customSel.dataset.selectValue || '[]');
+                cols = valArr[0] || cols;
+            }
+            if (!cols) return;
+
+            applyMobileCardCols(cols);
+            localStorage.setItem('mobile_card_cols', cols);
+            return;
+        }
+
         if (selectName === 'table_export') {
             let format = target.value;
             if (customSel) {
@@ -259,6 +325,32 @@ document.addEventListener('DOMContentLoaded', () => {
             window.location.href = url.toString();
         }
     });
+
+    function applyMobileCardCols(cols) {
+        const cardsBodies = document.querySelectorAll('[data-table-body="cards"], [data-table-view="cards"]');
+        cardsBodies.forEach(body => {
+            if (cols === '2') {
+                body.classList.remove('grid-cols-1');
+                body.classList.add('grid-cols-2');
+            } else {
+                body.classList.remove('grid-cols-2');
+                body.classList.add('grid-cols-1');
+            }
+            body.setAttribute('data-mobile-cols', cols);
+        });
+
+        document.querySelectorAll('.data-mobile-card-cols-field').forEach(container => {
+            if (container.hasAttribute('data-custom-select')) {
+                container.dataset.selectValue = JSON.stringify([cols]);
+                if (typeof syncCustomSelect === 'function') {
+                    syncCustomSelect(container);
+                }
+            }
+        });
+    }
+
+    const savedCardCols = localStorage.getItem('mobile_card_cols') || '1';
+    applyMobileCardCols(savedCardCols);
 
     document.addEventListener('click', (e) => {
         const pageBtn = e.target.closest('[data-page-btn]');
@@ -307,6 +399,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!container) return;
 
         const mode = toggleBtn.dataset.tableViewToggle;
+        if (isMobileDevice()) {
+            container.setAttribute('data-user-switched-mobile-view', 'true');
+        } else {
+            container.setAttribute('data-desktop-view', mode);
+        }
+        setTableViewMode(container, mode);
+    });
+
+    function setTableViewMode(container, mode) {
+        if (!container) return;
         const tableView = container.querySelector('[data-table-view="table"]');
         const cardsView = container.querySelector('[data-table-view="cards"]');
 
@@ -318,13 +420,46 @@ document.addEventListener('DOMContentLoaded', () => {
             if (cardsView) cardsView.classList.remove('hidden');
         }
 
+        container.setAttribute('data-table-view-mode', mode);
+
         container.querySelectorAll('[data-table-view-toggle]').forEach(btn => {
             if (btn.dataset.tableViewToggle === mode) {
-                btn.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm flex items-center gap-1.5';
+                btn.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm flex items-center gap-1.5 cursor-pointer border-0';
             } else {
-                btn.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold transition-all text-dark-muted hover:text-white hover:bg-dark-hover flex items-center gap-1.5';
+                btn.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold transition-all text-dark-muted hover:text-white hover:bg-dark-hover flex items-center gap-1.5 cursor-pointer border-0';
             }
         });
+
+        container.querySelectorAll('.data-card-cols-container').forEach(el => {
+            if (mode === 'cards') {
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        });
+    }
+
+    function autoCheckResponsiveTableView() {
+        const isSmallScreen = window.innerWidth < 768;
+        document.querySelectorAll('.data-table-container').forEach(container => {
+            if (isSmallScreen) {
+                if (!container.hasAttribute('data-user-switched-mobile-view')) {
+                    setTableViewMode(container, 'cards');
+                }
+            } else {
+                const desktopViewMode = container.getAttribute('data-desktop-view') || 'table';
+                setTableViewMode(container, desktopViewMode);
+            }
+        });
+    }
+
+    autoCheckResponsiveTableView();
+
+    window.addEventListener('resize', () => {
+        if (!isMobileDevice() && sidebar?.hasAttribute('data-mobile-open')) {
+            closeMobileSidebar();
+        }
+        autoCheckResponsiveTableView();
     });
 
     document.addEventListener('click', (e) => {
@@ -866,7 +1001,7 @@ document.addEventListener('DOMContentLoaded', () => {
             displaySpan.className = 'flex-1 truncate';
             displaySpan.dataset.selectDisplay = '';
             if (selectedOpt) {
-                displaySpan.innerHTML = selectedOpt.iconHtml ? `<span class="flex items-center gap-2">${selectedOpt.iconHtml}<span>${escapeHtml(selectedOpt.label)}</span></span>` : escapeHtml(selectedOpt.label);
+                displaySpan.innerHTML = selectedOpt.iconHtml ? `<span class="flex items-center gap-2 min-w-0 truncate">${selectedOpt.iconHtml}<span class="truncate">${escapeHtml(selectedOpt.label)}</span></span>` : `<span class="truncate">${escapeHtml(selectedOpt.label)}</span>`;
             } else {
                 displaySpan.textContent = placeholder;
             }
@@ -880,7 +1015,7 @@ document.addEventListener('DOMContentLoaded', () => {
             container.appendChild(trigger);
 
             const dropdown = document.createElement('div');
-            dropdown.className = 'custom-select-dropdown hidden absolute z-50 w-full mt-1.5 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/60 overflow-hidden';
+            dropdown.className = 'custom-select-dropdown hidden absolute z-[99999] w-full mt-1.5 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/60 overflow-hidden';
             dropdown.dataset.selectDropdown = '';
 
             if (isSearchable) {
@@ -918,6 +1053,8 @@ document.addEventListener('DOMContentLoaded', () => {
             container.appendChild(dropdown);
 
             nativeSelect.style.display = 'none';
+            nativeSelect.removeAttribute('name');
+            nativeSelect.disabled = true;
             nativeSelect.parentNode.insertBefore(container, nativeSelect);
         });
     }
@@ -1011,7 +1148,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             <a href="${escapeHtml(safeInternalUrl(item.url))}" class="search-result-item flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-xs transition-colors hover:bg-brand-600/10 group" data-index="${index}">
                                 <div class="flex items-center gap-2.5 overflow-hidden flex-1">
                                     <span class="w-7 h-7 rounded-lg bg-brand-600/15 border border-brand-600/30 flex items-center justify-center text-brand-500 text-xs flex-shrink-0 group-hover:bg-brand-600 group-hover:text-white transition-all">
-                                        <i class="fa-solid fa-circle"></i>
+                                        <i class="fa-solid ${escapeHtml(item.icon || 'fa-circle')}"></i>
                                     </span>
                                     <span class="text-white font-medium truncate">${escapeHtml(item.title)}</span>
                                 </div>
@@ -1069,114 +1206,106 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const msgToggle = document.getElementById('header-messages-toggle');
-    const msgDropdown = document.getElementById('header-messages-dropdown');
-    const msgBadge = document.getElementById('header-messages-badge');
-    const msgList = document.getElementById('header-messages-list');
-    const msgUnreadText = document.getElementById('header-messages-unread-count');
-    const msgMarkAll = document.getElementById('header-messages-mark-all');
-
-    const notifToggle = document.getElementById('header-notifications-toggle');
-    const notifDropdown = document.getElementById('header-notifications-dropdown');
-    const notifBadge = document.getElementById('header-notifications-badge');
-    const notifList = document.getElementById('header-notifications-list');
-    const notifUnreadText = document.getElementById('header-notifications-unread-count');
-    const notifMarkAll = document.getElementById('header-notifications-mark-all');
-
     let privateMessages = [];
     let notifications = [];
 
     function renderMessages() {
-        if (!msgList) return;
+        const lists = document.querySelectorAll('#header-messages-list');
+        if (!lists.length) return;
         const unreadCount = privateMessages.filter(m => m.unread).length;
-        if (msgBadge) {
-            msgBadge.textContent = unreadCount;
-            msgBadge.classList.toggle('hidden', unreadCount === 0);
-        }
-        if (msgUnreadText) {
-            msgUnreadText.textContent = interpolate(uiText.unreadTemplate, { count: unreadCount });
-        }
 
-        if (!privateMessages || privateMessages.length === 0) {
-            msgList.innerHTML = `<div class="p-6 text-center text-xs text-dark-muted"><i class="fa-solid fa-envelope-open text-brand-600 block text-lg mb-2 opacity-80"></i>${escapeHtml(uiText.noMessages)}</div>`;
-            return;
-        }
+        document.querySelectorAll('#header-messages-badge').forEach(badge => {
+            badge.textContent = unreadCount;
+            badge.classList.toggle('hidden', unreadCount === 0);
+        });
 
-        msgList.innerHTML = privateMessages.slice(0, 5).map(m => `
-            <div class="p-3.5 flex items-start gap-3 transition-colors cursor-pointer header-popover-item ${m.unread ? 'unread-item bg-brand-600/5' : ''}" data-msg-id="${m.id}">
-                <div class="w-9 h-9 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-sm">
-                    ${escapeHtml(m.initials || uiText.privateMessageInitials)}
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center justify-between gap-2">
-                        <h5 class="text-xs font-semibold text-white m-0 truncate item-title">${escapeHtml(m.sender || uiText.systemSender)}</h5>
-                        <span class="text-[10px] text-dark-muted flex-shrink-0">${escapeHtml(m.time || '')}</span>
+        document.querySelectorAll('#header-messages-unread-count').forEach(txt => {
+            txt.textContent = interpolate(uiText.unreadTemplate, { count: unreadCount });
+        });
+
+        const html = (!privateMessages || privateMessages.length === 0)
+            ? `<div class="p-6 text-center text-xs text-dark-muted"><i class="fa-solid fa-envelope-open text-brand-600 block text-lg mb-2 opacity-80"></i>${escapeHtml(uiText.noMessages)}</div>`
+            : privateMessages.slice(0, 5).map(m => `
+                <div class="p-3.5 flex items-start gap-3 transition-colors cursor-pointer header-popover-item ${m.unread ? 'unread-item bg-brand-600/5' : ''}" data-msg-id="${m.id}">
+                    <div class="w-9 h-9 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-sm">
+                        ${escapeHtml(m.initials || uiText.privateMessageInitials)}
                     </div>
-                    <p class="text-xs text-dark-muted m-0 mt-1 line-clamp-1 item-text">${escapeHtml(m.excerpt || m.title || '')}</p>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <h5 class="text-xs font-semibold text-white m-0 truncate item-title">${escapeHtml(m.sender || uiText.systemSender)}</h5>
+                            <span class="text-[10px] text-dark-muted flex-shrink-0">${escapeHtml(m.time || '')}</span>
+                        </div>
+                        <p class="text-xs text-dark-muted m-0 mt-1 line-clamp-1 item-text">${escapeHtml(m.excerpt || m.title || '')}</p>
+                    </div>
+                    ${m.unread ? '<span class="w-2 h-2 rounded-full bg-brand-600 flex-shrink-0 mt-1.5"></span>' : ''}
                 </div>
-                ${m.unread ? '<span class="w-2 h-2 rounded-full bg-brand-600 flex-shrink-0 mt-1.5"></span>' : ''}
-            </div>
-        `).join('');
+            `).join('');
 
-        msgList.querySelectorAll('[data-msg-id]').forEach(el => {
-            el.addEventListener('click', () => {
-                const id = el.dataset.msgId;
-                if (!id) return;
-                const container = document.getElementById('header-messages-container') || document.getElementById('header-messages-dropdown');
-                const template = container?.dataset?.viewMessageUrl || '/admin/ozel-mesajlar/view/0';
-                const targetUrl = template.includes('/0') ? template.replace(/\/0$/, '/' + id) : (template + '/' + id);
-                window.location.href = targetUrl;
+        lists.forEach(msgList => {
+            msgList.innerHTML = html;
+            msgList.querySelectorAll('[data-msg-id]').forEach(el => {
+                el.addEventListener('click', () => {
+                    const id = el.dataset.msgId;
+                    if (!id) return;
+                    const container = el.closest('#header-messages-container') || el.closest('#header-messages-dropdown');
+                    const template = container?.dataset?.viewMessageUrl || '/admin/ozel-mesajlar/view/0';
+                    const targetUrl = template.includes('/0') ? template.replace(/\/0$/, '/' + id) : (template + '/' + id);
+                    window.location.href = targetUrl;
+                });
             });
         });
     }
 
     function renderNotifications() {
-        if (!notifList) return;
+        const lists = document.querySelectorAll('#header-notifications-list');
+        if (!lists.length) return;
         const unreadCount = notifications.filter(n => n.unread).length;
-        if (notifBadge) {
-            notifBadge.textContent = unreadCount;
-            notifBadge.classList.toggle('hidden', unreadCount === 0);
-        }
-        if (notifUnreadText) {
-            notifUnreadText.textContent = interpolate(uiText.unreadTemplate, { count: unreadCount });
-        }
 
-        if (!notifications || notifications.length === 0) {
-            notifList.innerHTML = `<div class="p-6 text-center text-xs text-dark-muted"><i class="fa-solid fa-bell-slash text-brand-600 block text-lg mb-2 opacity-80"></i>${escapeHtml(uiText.noNotifications)}</div>`;
-            return;
-        }
+        document.querySelectorAll('#header-notifications-badge').forEach(badge => {
+            badge.textContent = unreadCount;
+            badge.classList.toggle('hidden', unreadCount === 0);
+        });
 
-        notifList.innerHTML = notifications.slice(0, 5).map(n => `
-            <div class="p-3.5 flex items-start gap-3 transition-colors cursor-pointer header-popover-item ${n.unread ? 'unread-item bg-brand-600/5' : ''}" data-notif-id="${n.id}">
-                <div class="w-9 h-9 rounded-xl bg-brand-500/15 text-brand-400 text-sm flex items-center justify-center flex-shrink-0">
-                    <i class="fa-solid fa-bell"></i>
-                </div>
-                <div class="flex-1 min-w-0">
-                    <div class="flex items-center justify-between gap-2">
-                        <h5 class="text-xs font-semibold text-white m-0 truncate item-title">${escapeHtml(n.title)}</h5>
-                        <span class="text-[10px] text-dark-muted flex-shrink-0">${escapeHtml(n.time || '')}</span>
+        document.querySelectorAll('#header-notifications-unread-count').forEach(txt => {
+            txt.textContent = interpolate(uiText.unreadTemplate, { count: unreadCount });
+        });
+
+        const html = (!notifications || notifications.length === 0)
+            ? `<div class="p-6 text-center text-xs text-dark-muted"><i class="fa-solid fa-bell-slash text-brand-600 block text-lg mb-2 opacity-80"></i>${escapeHtml(uiText.noNotifications)}</div>`
+            : notifications.slice(0, 5).map(n => `
+                <div class="p-3.5 flex items-start gap-3 transition-colors cursor-pointer header-popover-item ${n.unread ? 'unread-item bg-brand-600/5' : ''}" data-notif-id="${n.id}">
+                    <div class="w-9 h-9 rounded-xl bg-brand-500/15 text-brand-400 text-sm flex items-center justify-center flex-shrink-0">
+                        <i class="fa-solid fa-bell"></i>
                     </div>
-                    <p class="text-xs text-dark-muted m-0 mt-1 line-clamp-2 item-text">${escapeHtml(n.text)}</p>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <h5 class="text-xs font-semibold text-white m-0 truncate item-title">${escapeHtml(n.title)}</h5>
+                            <span class="text-[10px] text-dark-muted flex-shrink-0">${escapeHtml(n.time || '')}</span>
+                        </div>
+                        <p class="text-xs text-dark-muted m-0 mt-1 line-clamp-2 item-text">${escapeHtml(n.text)}</p>
+                    </div>
+                    ${n.unread ? '<span class="w-2 h-2 rounded-full bg-brand-600 flex-shrink-0 mt-1.5"></span>' : ''}
                 </div>
-                ${n.unread ? '<span class="w-2 h-2 rounded-full bg-brand-600 flex-shrink-0 mt-1.5"></span>' : ''}
-            </div>
-        `).join('');
+            `).join('');
 
-        notifList.querySelectorAll('[data-notif-id]').forEach(el => {
-            el.addEventListener('click', () => {
-                const id = parseInt(el.dataset.notifId, 10);
-                const notif = notifications.find(n => n.id === id);
-                if (notif) {
-                    notif.unread = false;
-                    renderNotifications();
-                }
+        lists.forEach(notifList => {
+            notifList.innerHTML = html;
+            notifList.querySelectorAll('[data-notif-id]').forEach(el => {
+                el.addEventListener('click', () => {
+                    const id = parseInt(el.dataset.notifId, 10);
+                    const notif = notifications.find(n => n.id === id);
+                    if (notif) {
+                        notif.unread = false;
+                        renderNotifications();
+                    }
+                });
             });
         });
     }
 
     async function loadPrivateMessagesFromDb() {
         try {
-            const container = document.getElementById('header-messages-container') || document.getElementById('header-messages-dropdown');
+            const container = document.querySelector('#header-messages-container[data-conversations-url]') || document.querySelector('#header-messages-dropdown');
             const url = container?.dataset?.conversationsUrl || '';
             if (!url) return;
             const res = await fetch(url);
@@ -1194,7 +1323,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     async function loadNotificationsFromDb() {
         try {
-            const container = document.getElementById('header-notifications-container') || document.getElementById('header-notifications-dropdown');
+            const container = document.querySelector('#header-notifications-container[data-notifications-url]') || document.querySelector('#header-notifications-dropdown');
             const url = container?.dataset?.notificationsUrl || '';
             if (!url) return;
             const res = await fetch(url);
@@ -1215,40 +1344,50 @@ document.addEventListener('DOMContentLoaded', () => {
     loadPrivateMessagesFromDb();
     loadNotificationsFromDb();
 
-    const userToggle = document.getElementById('header-user-toggle');
-    const userDropdown = document.getElementById('header-user-dropdown');
-    const userChevron = document.getElementById('header-user-chevron');
+    document.addEventListener('click', (e) => {
 
-    if (msgToggle && msgDropdown) {
-        msgToggle.addEventListener('click', (e) => {
+        const msgBtn = e.target.closest('#header-messages-toggle');
+        if (msgBtn) {
+            e.preventDefault();
             e.stopPropagation();
-            if (notifDropdown) notifDropdown.classList.add('hidden');
-            if (userDropdown) userDropdown.classList.add('hidden');
-            msgDropdown.classList.toggle('hidden');
-        });
-    }
+            const container = msgBtn.closest('#header-messages-container') || msgBtn.parentElement;
+            const dropdown = container?.querySelector('#header-messages-dropdown');
+            document.querySelectorAll('#header-notifications-dropdown, #header-user-dropdown, #header-language-dropdown').forEach(d => d.classList.add('hidden'));
+            document.querySelectorAll('#header-user-chevron').forEach(c => c.classList.remove('rotate-180'));
+            if (dropdown) dropdown.classList.toggle('hidden');
+            return;
+        }
 
-    if (notifToggle && notifDropdown) {
-        notifToggle.addEventListener('click', (e) => {
+        const notifBtn = e.target.closest('#header-notifications-toggle');
+        if (notifBtn) {
+            e.preventDefault();
             e.stopPropagation();
-            if (msgDropdown) msgDropdown.classList.add('hidden');
-            if (userDropdown) userDropdown.classList.add('hidden');
-            notifDropdown.classList.toggle('hidden');
-        });
-    }
+            const container = notifBtn.closest('#header-notifications-container') || notifBtn.parentElement;
+            const dropdown = container?.querySelector('#header-notifications-dropdown');
+            document.querySelectorAll('#header-messages-dropdown, #header-user-dropdown, #header-language-dropdown').forEach(d => d.classList.add('hidden'));
+            document.querySelectorAll('#header-user-chevron').forEach(c => c.classList.remove('rotate-180'));
+            if (dropdown) dropdown.classList.toggle('hidden');
+            return;
+        }
 
-    if (userToggle && userDropdown) {
-        userToggle.addEventListener('click', (e) => {
+        const userBtn = e.target.closest('#header-user-toggle');
+        if (userBtn) {
+            e.preventDefault();
             e.stopPropagation();
-            if (msgDropdown) msgDropdown.classList.add('hidden');
-            if (notifDropdown) notifDropdown.classList.add('hidden');
-            const isHidden = userDropdown.classList.toggle('hidden');
-            if (userChevron) userChevron.classList.toggle('rotate-180', !isHidden);
-        });
-    }
+            const container = userBtn.closest('#header-user-container') || userBtn.parentElement;
+            const dropdown = container?.querySelector('#header-user-dropdown');
+            const chevron = container?.querySelector('#header-user-chevron');
+            document.querySelectorAll('#header-messages-dropdown, #header-notifications-dropdown, #header-language-dropdown').forEach(d => d.classList.add('hidden'));
+            if (dropdown) {
+                const isHidden = dropdown.classList.toggle('hidden');
+                if (chevron) chevron.classList.toggle('rotate-180', !isHidden);
+            }
+            return;
+        }
 
-    if (msgMarkAll) {
-        msgMarkAll.addEventListener('click', (e) => {
+        const msgMarkAllBtn = e.target.closest('#header-messages-mark-all');
+        if (msgMarkAllBtn) {
+            e.preventDefault();
             e.stopPropagation();
             privateMessages.forEach(m => m.unread = false);
             renderMessages();
@@ -1261,11 +1400,12 @@ document.addEventListener('DOMContentLoaded', () => {
                     'X-CSRF-TOKEN': csrfToken
                 }
             }).catch(err => console.error('Mark all messages read error:', err));
-        });
-    }
+            return;
+        }
 
-    if (notifMarkAll) {
-        notifMarkAll.addEventListener('click', (e) => {
+        const notifMarkAllBtn = e.target.closest('#header-notifications-mark-all');
+        if (notifMarkAllBtn) {
+            e.preventDefault();
             e.stopPropagation();
             notifications.forEach(n => n.unread = false);
             renderNotifications();
@@ -1278,203 +1418,159 @@ document.addEventListener('DOMContentLoaded', () => {
                     'X-CSRF-TOKEN': csrfToken
                 }
             }).catch(err => console.error('Mark all notifications read error:', err));
-        });
-    }
+            return;
+        }
 
-    document.addEventListener('click', (e) => {
-        if (msgDropdown && !e.target.closest('#header-messages-container')) {
-            msgDropdown.classList.add('hidden');
+        if (!e.target.closest('#header-messages-container')) {
+            document.querySelectorAll('#header-messages-dropdown').forEach(d => d.classList.add('hidden'));
         }
-        if (notifDropdown && !e.target.closest('#header-notifications-container')) {
-            notifDropdown.classList.add('hidden');
+        if (!e.target.closest('#header-notifications-container')) {
+            document.querySelectorAll('#header-notifications-dropdown').forEach(d => d.classList.add('hidden'));
         }
-        if (userDropdown && !e.target.closest('#header-user-container')) {
-            userDropdown.classList.add('hidden');
-            if (userChevron) userChevron.classList.remove('rotate-180');
+        if (!e.target.closest('#header-user-container')) {
+            document.querySelectorAll('#header-user-dropdown').forEach(d => d.classList.add('hidden'));
+            document.querySelectorAll('#header-user-chevron').forEach(c => c.classList.remove('rotate-180'));
         }
     });
 
-    window.getSwalDark = function() {
-        if (typeof Swal === 'undefined') return null;
-        const lang = document.querySelector('[data-swal-config]')?.dataset || {};
-        return Swal.mixin({
-            confirmButtonText: lang.swalOk || '',
-            cancelButtonText: lang.swalCancel || '',
-            customClass: {
-                popup: 'bg-dark-surface border border-dark-border text-white rounded-2xl shadow-2xl backdrop-blur-xl',
-                title: 'text-white font-bold text-lg',
-                htmlContainer: 'text-dark-muted text-sm mt-1',
-                confirmButton: 'px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs shadow-lg shadow-brand-600/30 transition-all mx-1 cursor-pointer border-0 outline-none focus:outline-none focus:ring-0',
-                cancelButton: 'px-5 py-2.5 rounded-xl bg-dark-bg hover:bg-dark-hover border border-dark-border text-dark-muted hover:text-white font-semibold text-xs transition-all mx-1 cursor-pointer outline-none focus:outline-none focus:ring-0'
-            },
-            buttonsStyling: false,
-            background: '#0a0b0e',
-            color: '#ffffff'
-        });
+    window.AppNotify = {
+        getSwal: function(isToast = false) {
+            if (typeof Swal === 'undefined') return null;
+            const lang = document.querySelector('[data-swal-config]')?.dataset || {};
+
+            if (isToast) {
+                return Swal.mixin({
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 3000,
+                    timerProgressBar: true,
+                    customClass: {
+                        popup: 'bg-dark-surface border border-dark-border text-white rounded-2xl shadow-2xl backdrop-blur-xl p-4 font-sans flex items-center gap-3',
+                        title: 'text-white font-bold text-sm m-0',
+                        htmlContainer: 'text-dark-muted text-xs m-0 mt-0.5'
+                    },
+                    buttonsStyling: false,
+                    background: '#0d0e12',
+                    color: '#ffffff'
+                });
+            }
+
+            return Swal.mixin({
+                confirmButtonText: lang.swalOk || 'Tamam',
+                cancelButtonText: lang.swalCancel || 'Vazgeç',
+                customClass: {
+                    popup: 'bg-dark-surface border border-dark-border text-white rounded-2xl shadow-2xl backdrop-blur-xl p-6 font-sans',
+                    title: 'text-white font-extrabold text-xl tracking-tight mb-2',
+                    htmlContainer: 'text-dark-muted text-sm leading-relaxed mb-4',
+                    confirmButton: 'px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-lg shadow-brand-600/30 transition-all mx-1.5 cursor-pointer border-0 outline-none focus:outline-none',
+                    cancelButton: 'px-6 py-2.5 rounded-xl bg-dark-bg hover:bg-dark-hover border border-dark-border text-dark-muted hover:text-white font-bold text-xs transition-all mx-1.5 cursor-pointer border-0 outline-none focus:outline-none'
+                },
+                buttonsStyling: false,
+                background: '#0d0e12',
+                color: '#ffffff'
+            });
+        },
+
+        ['alert']: function(options = {}) {
+            const isToast = !!options.toast;
+            const swal = this.getSwal(isToast);
+            if (!swal) {
+                if (options.text) console.error(options.text);
+                return Promise.resolve({ isConfirmed: true });
+            }
+
+            const lang = document.querySelector('[data-swal-config]')?.dataset || {};
+            const defaults = isToast ? {
+                icon: 'info',
+                title: 'Bilgi',
+                text: '',
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            } : {
+                icon: 'info',
+                title: 'Bilgi',
+                text: '',
+                confirmButtonText: options.confirmButtonText || lang.swalOk || 'Tamam',
+                showConfirmButton: true
+            };
+
+            return swal.fire(Object.assign({}, defaults, options));
+        },
+
+        success: function(text, title = 'Başarılı', options = {}) {
+            return this['alert'](Object.assign({ icon: 'success', title: title, text: text }, options));
+        },
+
+        error: function(text, title = 'Hata', options = {}) {
+            return this['alert'](Object.assign({ icon: 'error', title: title, text: text }, options));
+        },
+
+        warning: function(text, title = 'Uyarı', options = {}) {
+            return this['alert'](Object.assign({ icon: 'warning', title: title, text: text }, options));
+        },
+
+        info: function(text, title = 'Bilgi', options = {}) {
+            return this['alert'](Object.assign({ icon: 'info', title: title, text: text }, options));
+        },
+
+        toast: function(text, icon = 'success', title = '') {
+            return this['alert']({ text, icon, title, toast: true });
+        },
+
+        toastSuccess: function(text, title = 'Başarılı') {
+            return this.toast(text, 'success', title);
+        },
+
+        toastError: function(text, title = 'Hata') {
+            return this.toast(text, 'error', title);
+        },
+
+        toastWarning: function(text, title = 'Uyarı') {
+            return this.toast(text, 'warning', title);
+        },
+
+        toastInfo: function(text, title = 'Bilgi') {
+            return this.toast(text, 'info', title);
+        },
+
+        ['confirm']: function(options = {}) {
+            const swal = this.getSwal(false);
+            if (!swal) return Promise.resolve({ isConfirmed: true });
+
+            const lang = document.querySelector('[data-swal-config]')?.dataset || {};
+            const defaults = {
+                icon: 'warning',
+                title: options.title || lang.swalWarning || 'Emin misiniz?',
+                text: options.text || '',
+                showCancelButton: true,
+                confirmButtonText: options.confirmButtonText || lang.swalConfirmYes || 'Evet, Devam Et',
+                cancelButtonText: options.cancelButtonText || lang.swalConfirmNo || 'Vazgeç'
+            };
+
+            return swal.fire(Object.assign({}, defaults, options));
+        }
     };
 
-    window.SwalDark = window.getSwalDark();
+    window.getSwalDark = function(isToast = false) {
+        return window.AppNotify.getSwal(isToast);
+    };
 
-    // === Custom Premium Toast Notification System ===
+    window.SwalDark = window.AppNotify.getSwal();
+
     window.showToast = function(text, icon = 'success', title = '') {
-        const lang = document.querySelector('[data-swal-config]')?.dataset || {};
-        const defaultTitle = icon === 'success' ? (lang.swalSuccess || 'Başarılı') :
-                             (icon === 'error' ? (lang.swalError || 'Hata') :
-                             (icon === 'warning' ? (lang.swalWarning || 'Uyarı') : (lang.swalInfo || 'Bilgi')));
-        const finalTitle = title || defaultTitle;
-
-        let container = document.getElementById('custom-toast-container');
-        if (!container) {
-            container = document.createElement('div');
-            container.id = 'custom-toast-container';
-            container.className = 'fixed top-5 right-5 z-[999999] flex flex-col gap-3 pointer-events-none max-w-[420px] w-full px-4';
-            document.body.appendChild(container);
-        }
-
-        const existingToasts = container.querySelectorAll('.custom-toast-card');
-        if (existingToasts.length >= 5) {
-            existingToasts[0].remove();
-        }
-
-        const configs = {
-            success: {
-                badgeClass: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-emerald-500/10',
-                barClass: 'bg-emerald-500',
-                borderClass: 'border-l-emerald-500',
-                iconClass: 'fa-solid fa-circle-check',
-                glowColor: 'rgba(16, 185, 129, 0.12)'
-            },
-            error: {
-                badgeClass: 'bg-rose-500/15 text-rose-400 border border-rose-500/30 shadow-rose-500/10',
-                barClass: 'bg-rose-500',
-                borderClass: 'border-l-rose-500',
-                iconClass: 'fa-solid fa-circle-xmark',
-                glowColor: 'rgba(235, 21, 54, 0.12)'
-            },
-            warning: {
-                badgeClass: 'bg-amber-500/15 text-amber-400 border border-amber-500/30 shadow-amber-500/10',
-                barClass: 'bg-amber-500',
-                borderClass: 'border-l-amber-500',
-                iconClass: 'fa-solid fa-triangle-exclamation',
-                glowColor: 'rgba(245, 158, 11, 0.12)'
-            },
-            info: {
-                badgeClass: 'bg-blue-500/15 text-blue-400 border border-blue-500/30 shadow-blue-500/10',
-                barClass: 'bg-blue-500',
-                borderClass: 'border-l-blue-500',
-                iconClass: 'fa-solid fa-circle-info',
-                glowColor: 'rgba(59, 130, 246, 0.12)'
-            }
-        };
-
-        const cfg = configs[icon] || configs.info;
-
-        const toast = document.createElement('div');
-        toast.className = `custom-toast-card pointer-events-auto backdrop-blur-xl bg-[#0a0b0e]/95 text-white border border-white/10 ${cfg.borderClass} border-l-4 shadow-2xl shadow-black/80 rounded-2xl p-4 overflow-hidden relative flex items-start gap-3.5 transition-all transform duration-300 ease-out translate-x-full opacity-0`;
-        toast.style.boxShadow = `0 10px 30px -5px ${cfg.glowColor}, 0 4px 6px -4px rgba(0, 0, 0, 0.5)`;
-
-        toast.innerHTML = `
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center text-base flex-shrink-0 ${cfg.badgeClass}">
-                <i class="${cfg.iconClass}"></i>
-            </div>
-            <div class="flex-1 min-w-0 pt-0.5">
-                ${finalTitle ? `<h4 class="text-sm font-bold text-white leading-tight m-0">${escapeHtml(finalTitle)}</h4>` : ''}
-                <p class="text-xs text-slate-300 ${finalTitle ? 'mt-1' : ''} leading-relaxed m-0">${escapeHtml(text)}</p>
-            </div>
-            <button type="button" class="text-slate-400 hover:text-white transition-colors p-1 -mr-1 -mt-1 cursor-pointer bg-transparent border-0 outline-none flex-shrink-0 toast-close-btn" aria-label="Close">
-                <i class="fa-solid fa-xmark text-sm"></i>
-            </button>
-            <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/5 overflow-hidden">
-                <div class="toast-progress h-full ${cfg.barClass} transition-none" style="width: 100%;"></div>
-            </div>
-        `;
-
-        container.appendChild(toast);
-
-        requestAnimationFrame(() => {
-            toast.classList.remove('translate-x-full', 'opacity-0');
-            toast.classList.add('translate-x-0', 'opacity-100');
-        });
-
-        const duration = 3500;
-        let startTime = Date.now();
-        let remaining = duration;
-        let isPaused = false;
-        let animationFrameId = null;
-
-        const progressBar = toast.querySelector('.toast-progress');
-
-        function updateProgress() {
-            if (!isPaused) {
-                const elapsed = Date.now() - startTime;
-                remaining = Math.max(0, duration - elapsed);
-                const pct = (remaining / duration) * 100;
-                if (progressBar) progressBar.style.width = pct + '%';
-
-                if (remaining <= 0) {
-                    dismissToast();
-                    return;
-                }
-            }
-            animationFrameId = requestAnimationFrame(updateProgress);
-        }
-
-        function dismissToast() {
-            if (animationFrameId) cancelAnimationFrame(animationFrameId);
-            toast.classList.remove('translate-x-0', 'opacity-100');
-            toast.classList.add('translate-x-full', 'opacity-0', 'scale-95');
-            setTimeout(() => {
-                toast.remove();
-                if (container.children.length === 0) {
-                    container.remove();
-                }
-            }, 300);
-        }
-
-        toast.addEventListener('mouseenter', () => {
-            isPaused = true;
-        });
-
-        toast.addEventListener('mouseleave', () => {
-            isPaused = false;
-            startTime = Date.now() - (duration - remaining);
-        });
-
-        toast.querySelector('.toast-close-btn').addEventListener('click', (e) => {
-            e.stopPropagation();
-            dismissToast();
-        });
-
-        animationFrameId = requestAnimationFrame(updateProgress);
-
-        return { dismiss: dismissToast };
+        return window.AppNotify.toast(text, icon, title);
     };
 
     window.showAlert = function(text, icon = 'info', title = '') {
-        const swal = window.getSwalDark() || (typeof Swal !== 'undefined' ? Swal : null);
-        if (!swal) return null;
-        const lang = document.querySelector('[data-swal-config]')?.dataset || {};
-        const defaultTitle = icon === 'error' ? (lang.swalError || '') : (icon === 'warning' ? (lang.swalWarning || '') : (lang.swalInfo || ''));
-        return swal.fire({
-            icon: icon,
-            title: title || defaultTitle,
-            text: text,
-            confirmButtonText: lang.swalOk || ''
-        });
+        return window.AppNotify['alert']({ text, icon, title, confirmButtonText: 'Tamam' });
     };
 
     window.showConfirm = function(text, title = '', confirmBtn = '', cancelBtn = '', icon = 'warning') {
-        const swal = window.getSwalDark() || (typeof Swal !== 'undefined' ? Swal : null);
-        if (!swal) return Promise.resolve({ isConfirmed: false });
-        const lang = document.querySelector('[data-swal-config]')?.dataset || {};
-        return swal.fire({
-            icon: icon,
-            title: title || (lang.swalWarning || ''),
-            text: text,
-            showCancelButton: true,
-            confirmButtonText: confirmBtn || (lang.swalConfirmYes || ''),
-            cancelButtonText: cancelBtn || (lang.swalConfirmNo || '')
-        });
+        return window.AppNotify['confirm']({ text, title, confirmButtonText: confirmBtn, cancelButtonText: cancelBtn, icon });
     };
 
     document.querySelectorAll('[data-swal-type]').forEach(el => {
@@ -1777,77 +1873,174 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 100);
     }
 
-    // === Sortable Pointer-Based Drag Module ===
     function initSortableContainers() {
         const containers = document.querySelectorAll('[data-sortable-container]');
         containers.forEach(container => {
             const reorderUrl = container.dataset.reorderUrl;
-            const tableBody = container.querySelector('[data-table-body="table"]') || container.querySelector('tbody');
-            if (!tableBody) return;
 
             let dragState = null;
+            let rAF = null;
 
-            function getRowId(row) {
-                const el = row.querySelector('[data-sort-id]');
-                if (el) return el.getAttribute('data-sort-id') || '';
-                const inp = row.querySelector('input[name="id"]');
+            function getItemId(item) {
+                if (!item) return '';
+                if (item.dataset.catId) return item.dataset.catId;
+                if (item.dataset.sortId) return item.dataset.sortId;
+                const el = item.querySelector('[data-sort-id]');
+                if (el) return el.getAttribute('data-sort-id') || el.dataset.sortId || '';
+                const inp = item.querySelector('input[name="id"]');
                 if (inp && inp.value) return inp.value;
                 return '';
             }
 
-            function getRows() {
-                return Array.from(tableBody.querySelectorAll('tr[data-table-row]')).filter(r => getRowId(r) !== '');
+            function getTableBody() {
+                return container.querySelector('[data-table-body="table"]') || container.querySelector('tbody');
+            }
+
+            function getCardsBody() {
+                return container.querySelector('[data-table-body="cards"]') || container.querySelector('[data-table-view="cards"]');
+            }
+
+            function getItems(bodyEl, isCardsMode) {
+                if (!bodyEl) return [];
+                const selector = isCardsMode ? 'div[data-table-card]' : 'tr[data-table-row]';
+                return Array.from(bodyEl.querySelectorAll(selector)).filter(r => getItemId(r) !== '');
             }
 
             function updateBadges() {
-                getRows().forEach((row, idx) => {
-                    const badge = row.querySelector('.data-order-badge');
-                    if (badge) badge.textContent = '#' + (idx + 1);
+                const tableBody = getTableBody();
+                if (tableBody) {
+                    getItems(tableBody, false).forEach((item, idx) => {
+                        const badge = item.querySelector('.data-order-badge');
+                        if (badge) badge.textContent = '#' + (idx + 1);
+                    });
+                }
+                const cardsBody = getCardsBody();
+                if (cardsBody) {
+                    getItems(cardsBody, true).forEach((item, idx) => {
+                        const badge = item.querySelector('.data-order-badge');
+                        if (badge) badge.textContent = '#' + (idx + 1);
+                    });
+                }
+            }
+
+            function syncOtherViewOrder(primaryBody, isCardsMode) {
+                const primaryItems = getItems(primaryBody, isCardsMode);
+                const targetBody = isCardsMode ? getTableBody() : getCardsBody();
+                if (!targetBody) return;
+
+                const targetItems = getItems(targetBody, !isCardsMode);
+                const targetMap = new Map();
+                targetItems.forEach(item => {
+                    const id = getItemId(item);
+                    if (id) targetMap.set(id, item);
                 });
+
+                primaryItems.forEach(pItem => {
+                    const id = getItemId(pItem);
+                    const tItem = targetMap.get(id);
+                    if (tItem) {
+                        targetBody.appendChild(tItem);
+                    }
+                });
+            }
+
+            function getFamilyGroup(parentItem, bodyEl, isCardsMode) {
+                const parentDepth = parseInt(parentItem.dataset.depth || '0', 10);
+                const allItems = getItems(bodyEl, isCardsMode);
+                const parentIndex = allItems.indexOf(parentItem);
+                if (parentIndex === -1) return [parentItem];
+
+                const family = [parentItem];
+                for (let i = parentIndex + 1; i < allItems.length; i++) {
+                    const r = allItems[i];
+                    const rDepth = parseInt(r.dataset.depth || '0', 10);
+                    if (rDepth > parentDepth) {
+                        family.push(r);
+                    } else {
+                        break;
+                    }
+                }
+                return family;
             }
 
             function onPointerDown(e) {
                 const handle = e.target.closest('[data-drag-handle]');
                 if (!handle) return;
 
+                const item = handle.closest('tr[data-table-row], div[data-table-card]');
+                if (!item || !getItemId(item)) return;
+
+                if (e.target.closest('button:not([data-drag-handle]), input, select, a, form')) return;
+
                 e.preventDefault();
                 e.stopPropagation();
 
-                const row = handle.closest('tr');
-                if (!row || !getRowId(row)) return;
+                const isCardsMode = item.tagName !== 'TR';
+                const bodyEl = item.parentElement;
+                const familyGroup = getFamilyGroup(item, bodyEl, isCardsMode);
+                const rect = item.getBoundingClientRect();
 
-                const rect = row.getBoundingClientRect();
-                const colCount = row.children.length;
+                bodyEl.classList.add('is-sorting-active');
 
-                // Create placeholder
-                const placeholder = document.createElement('tr');
-                placeholder.className = 'sortable-placeholder';
-                placeholder.innerHTML = '<td colspan="' + colCount + '" style="height:' + rect.height + 'px; background: rgba(235,21,54,0.08); border: 2px dashed rgba(235,21,54,0.4);"></td>';
+                let placeholder;
+                if (isCardsMode) {
+                    placeholder = document.createElement('div');
+                    placeholder.className = 'sortable-placeholder rounded-2xl border-2 border-dashed border-brand-600/80 bg-brand-600/10 shadow-inner flex items-center justify-center p-6 text-xs text-brand-400 font-bold';
+                    placeholder.style.height = rect.height + 'px';
+                    placeholder.style.minHeight = rect.height + 'px';
+                    placeholder.style.transition = 'none';
+                    placeholder.innerHTML = '<span class="flex items-center gap-2"><i class="fa-solid fa-arrows-up-down-left-right animate-pulse"></i>Buraya Bırakın</span>';
+                } else {
+                    const colCount = item.children.length;
+                    placeholder = document.createElement('tr');
+                    placeholder.className = 'sortable-placeholder';
+                    placeholder.innerHTML = '<td colspan="' + colCount + '" style="height:' + (rect.height * familyGroup.length) + 'px; background: rgba(235,21,54,0.1); border: 2px dashed #eb1536; text-align:center; vertical-align:middle;" class="text-brand-400 font-bold text-xs"><i class="fa-solid fa-arrows-up-down-left-right mr-2"></i>Buraya Bırakın</td>';
+                }
 
-                // Float the dragged row
-                row.classList.add('is-dragging');
-                row.style.position = 'fixed';
-                row.style.zIndex = '99999';
-                row.style.left = rect.left + 'px';
-                row.style.top = rect.top + 'px';
-                row.style.width = rect.width + 'px';
-                row.style.pointerEvents = 'none';
-                row.style.boxShadow = '0 8px 32px rgba(0,0,0,0.5)';
-                row.style.background = '#0d0e12';
-                row.style.opacity = '0.95';
+                item.classList.add('is-dragging');
+                item.style.position = 'fixed';
+                item.style.zIndex = '99999';
+                item.style.left = rect.left + 'px';
+                item.style.top = rect.top + 'px';
+                item.style.width = rect.width + 'px';
+                item.style.height = rect.height + 'px';
+                item.style.pointerEvents = 'none';
+                item.style.boxShadow = '0 20px 50px rgba(0,0,0,0.8), 0 0 25px rgba(235,21,54,0.4)';
+                item.style.outline = '2px dashed #eb1536';
+                item.style.outlineOffset = '-2px';
+                item.style.background = '#0d0e12';
+                item.style.borderRadius = isCardsMode ? '1rem' : '0.75rem';
+                item.style.opacity = '0.95';
+                item.style.transform = 'translate3d(0, 0, 0)';
+                item.style.willChange = 'transform';
+                item.style.transition = 'none';
 
-                // Insert placeholder then move row to end
-                tableBody.insertBefore(placeholder, row);
-                tableBody.appendChild(row);
+                if (!isCardsMode) {
+                    familyGroup.slice(1).forEach(child => {
+                        child.style.display = 'none';
+                    });
+                }
 
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                bodyEl.insertBefore(placeholder, item);
+
+                const startX = e.touches ? e.touches[0].clientX : e.clientX;
+                const startY = e.touches ? e.touches[0].clientY : e.clientY;
+
                 dragState = {
-                    row: row,
+                    item: item,
+                    bodyEl: bodyEl,
+                    isCardsMode: isCardsMode,
+                    familyGroup: familyGroup,
                     placeholder: placeholder,
-                    offsetY: clientY - rect.top
+                    currentTarget: null,
+                    startX: startX,
+                    startY: startY,
+                    currentX: startX,
+                    currentY: startY,
+                    rect: rect
                 };
 
-                document.addEventListener('mousemove', onPointerMove);
+                document.addEventListener('mousemove', onPointerMove, { passive: false });
                 document.addEventListener('touchmove', onPointerMove, { passive: false });
                 document.addEventListener('mouseup', onPointerUp);
                 document.addEventListener('touchend', onPointerUp);
@@ -1857,30 +2050,103 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!dragState) return;
                 e.preventDefault();
 
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-                dragState.row.style.top = (clientY - dragState.offsetY) + 'px';
+                dragState.currentX = e.touches ? e.touches[0].clientX : e.clientX;
+                dragState.currentY = e.touches ? e.touches[0].clientY : e.clientY;
 
-                // Find insertion point
-                const siblings = Array.from(tableBody.children).filter(
-                    r => r !== dragState.row && r !== dragState.placeholder && r.tagName === 'TR'
-                );
+                if (!rAF) {
+                    rAF = requestAnimationFrame(updateDragPosition);
+                }
+            }
+
+            function updateDragPosition() {
+                rAF = null;
+                if (!dragState) return;
+
+                const { item, bodyEl, isCardsMode, placeholder, startX, startY, currentX, currentY } = dragState;
+
+                const deltaX = currentX - startX;
+                const deltaY = currentY - startY;
+
+                item.style.transform = `translate3d(${deltaX}px, ${deltaY}px, 0)`;
 
                 let insertBefore = null;
-                for (const r of siblings) {
-                    const rRect = r.getBoundingClientRect();
-                    if (clientY < rRect.top + rRect.height / 2) {
-                        insertBefore = r;
-                        break;
+
+                const elUnderCursor = document.elementFromPoint(currentX, currentY);
+                const selector = isCardsMode ? 'div[data-table-card]' : 'tr[data-table-row]';
+                const targetCard = elUnderCursor ? elUnderCursor.closest(selector) : null;
+
+                if (targetCard && targetCard.parentElement === bodyEl && targetCard !== item && targetCard !== placeholder) {
+                    const tRect = targetCard.getBoundingClientRect();
+                    const midY = tRect.top + tRect.height / 2;
+                    const midX = tRect.left + tRect.width / 2;
+
+                    let isAfter;
+                    if (isCardsMode) {
+                        const inSameRow = currentY >= tRect.top && currentY <= tRect.bottom;
+                        isAfter = inSameRow ? (currentX > midX) : (currentY > midY);
+                    } else {
+                        isAfter = currentY > midY;
+                    }
+
+                    insertBefore = isAfter ? targetCard.nextSibling : targetCard;
+                    if (insertBefore === placeholder) {
+                        insertBefore = dragState.currentTarget;
+                    }
+                } else {
+
+                    const parentId = item.dataset.parentId || '0';
+                    const isSubcategory = parentId !== '0' && parentId !== '';
+
+                    let validSiblings = Array.from(bodyEl.children).filter(
+                        r => r !== item && r !== placeholder && (isCardsMode ? r.matches('div[data-table-card]') : r.tagName === 'TR')
+                    );
+
+                    if (isSubcategory) {
+                        const sameParent = validSiblings.filter(r => (r.dataset.parentId || '0') === parentId);
+                        if (sameParent.length > 0) validSiblings = sameParent;
+                    } else {
+                        const rootOnly = validSiblings.filter(r => (r.dataset.parentId || '0') === '0');
+                        if (rootOnly.length > 0) validSiblings = rootOnly;
+                    }
+
+                    if (validSiblings.length > 0) {
+                        let closestSibling = null;
+                        let minDistance = Infinity;
+
+                        for (const sib of validSiblings) {
+                            const sRect = sib.getBoundingClientRect();
+                            const midX = sRect.left + sRect.width / 2;
+                            const midY = sRect.top + sRect.height / 2;
+                            const dist = Math.hypot(currentX - midX, currentY - midY);
+
+                            if (dist < minDistance) {
+                                minDistance = dist;
+                                closestSibling = { element: sib, rect: sRect, midX, midY };
+                            }
+                        }
+
+                        if (closestSibling) {
+                            let isAfter;
+                            if (isCardsMode) {
+                                const inSameRow = currentY >= closestSibling.rect.top && currentY <= closestSibling.rect.bottom;
+                                isAfter = inSameRow ? (currentX > closestSibling.midX) : (currentY > closestSibling.midY);
+                            } else {
+                                isAfter = currentY > closestSibling.midY;
+                            }
+                            insertBefore = isAfter ? closestSibling.element.nextSibling : closestSibling.element;
+                            if (insertBefore === placeholder) {
+                                insertBefore = dragState.currentTarget;
+                            }
+                        }
                     }
                 }
 
-                if (insertBefore) {
-                    tableBody.insertBefore(dragState.placeholder, insertBefore);
-                } else {
-                    // After last sibling
-                    const last = siblings[siblings.length - 1];
-                    if (last) {
-                        tableBody.insertBefore(dragState.placeholder, last.nextSibling);
+                if (insertBefore !== dragState.currentTarget) {
+                    dragState.currentTarget = insertBefore;
+                    if (insertBefore) {
+                        bodyEl.insertBefore(placeholder, insertBefore);
+                    } else {
+                        bodyEl.appendChild(placeholder);
                     }
                 }
             }
@@ -1888,28 +2154,39 @@ document.addEventListener('DOMContentLoaded', () => {
             function onPointerUp() {
                 if (!dragState) return;
 
+                if (rAF) {
+                    cancelAnimationFrame(rAF);
+                    rAF = null;
+                }
+
                 document.removeEventListener('mousemove', onPointerMove);
                 document.removeEventListener('touchmove', onPointerMove);
                 document.removeEventListener('mouseup', onPointerUp);
                 document.removeEventListener('touchend', onPointerUp);
 
-                const { row, placeholder } = dragState;
+                const { item, bodyEl, isCardsMode, familyGroup, placeholder } = dragState;
 
-                // Reset styles
-                row.classList.remove('is-dragging');
-                row.style.cssText = '';
+                bodyEl.classList.remove('is-sorting-active');
 
-                // Put row where placeholder is
-                tableBody.insertBefore(row, placeholder);
+                familyGroup.forEach(r => {
+                    r.classList.remove('is-dragging');
+                    r.style.cssText = '';
+                    r.style.display = '';
+                });
+
+                familyGroup.forEach(r => {
+                    bodyEl.insertBefore(r, placeholder);
+                });
                 placeholder.remove();
                 dragState = null;
 
+                syncOtherViewOrder(bodyEl, isCardsMode);
                 updateBadges();
-                saveOrder();
+                saveOrder(bodyEl, isCardsMode);
             }
 
-            function saveOrder() {
-                const orderIds = getRows().map(getRowId).filter(Boolean);
+            function saveOrder(bodyEl, isCardsMode) {
+                const orderIds = getItems(bodyEl, isCardsMode).map(getItemId).filter(Boolean);
                 if (!reorderUrl || orderIds.length === 0) return;
 
                 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -1926,20 +2203,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 .then(res => res.json())
                 .then(data => {
                     if (data.success) {
-                        if (typeof window.showToast === 'function') {
-                            window.showToast(data.message || 'Sıralama başarıyla kaydedildi.', 'success');
-                        }
+                        window.AppNotify.success(data.message || 'Sıralama başarıyla kaydedildi.', 'Sıralama Güncellendi');
                     } else {
-                        if (typeof window.showToast === 'function') {
-                            window.showToast(data.error || 'Sıralama kaydedilemedi.', 'error');
-                        }
+                        window.AppNotify.error(data.error || 'Sıralama kaydedilemedi.', 'Hata');
                     }
                 })
                 .catch(err => {
                     console.error('Reorder error:', err);
-                    if (typeof window.showToast === 'function') {
-                        window.showToast('Sıralama güncellenirken bir ağ hatası oluştu.', 'error');
-                    }
+                    window.AppNotify.error('Sıralama güncellenirken bir ağ hatası oluştu.', 'Bağlantı Hatası');
                 });
             }
 
@@ -1950,7 +2221,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     initSortableContainers();
 
-    /* ─── FormBuilder – Premium File Upload Zone JS ─── */
+    
     (function initUploadZones() {
         document.querySelectorAll('.fb-upload-zone').forEach(zone => {
             const input = zone.querySelector('.fb-upload-input');
@@ -1990,7 +2261,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (fileIcon) fileIcon.style.display = 'flex';
                 }
 
-                // hide native input from pointer (still submits)
                 input.style.pointerEvents = 'none';
                 zone.style.cursor = 'default';
                 zone.style.borderStyle = 'solid';
@@ -2023,7 +2293,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
 
-            // drag-and-drop visuals
             let dragCounter = 0;
             zone.addEventListener('dragenter', e => {
                 e.preventDefault();
@@ -2050,6 +2319,66 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     })();
+
+    document.addEventListener('change', function(e) {
+        let select = e.target.closest('[data-inline-parent-select]');
+        let parentId = null;
+        let catId = null;
+
+        if (select) {
+            catId = select.dataset.catId;
+            parentId = select.value;
+        } else {
+            const customContainer = e.target.closest('[data-custom-select]');
+            if (customContainer) {
+                const nativeSel = customContainer.parentElement?.querySelector('select[data-inline-parent-select]') || customContainer.nextElementSibling;
+                if (nativeSel && nativeSel.matches('[data-inline-parent-select]')) {
+                    select = nativeSel;
+                    catId = select.dataset.catId;
+                    const valArray = JSON.parse(customContainer.dataset.selectValue || '[]');
+                    parentId = valArray[0] || '0';
+                }
+            }
+        }
+
+        if (!select || !catId || parentId === null) return;
+
+        const tableContainer = select.closest('[data-sortable-container]');
+        const reorderUrl = (tableContainer && tableContainer.dataset.reorderUrl) || '/admin/categories/reorder-ajax';
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+        if (select.dataset.updating === 'true') return;
+        select.dataset.updating = 'true';
+
+        fetch(reorderUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': csrfToken
+            },
+            body: JSON.stringify({
+                category_id: catId,
+                parent_id: parentId
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                if (typeof window.showToast === 'function') {
+                    window.showToast(data.message || 'Üst kategori güncellendi.', 'success');
+                }
+                setTimeout(() => window.location.reload(), 300);
+            } else {
+                window.AppNotify.error(data.error || 'Üst kategori güncellenemedi.');
+                delete select.dataset.updating;
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            delete select.dataset.updating;
+        });
+    });
 });
 
 

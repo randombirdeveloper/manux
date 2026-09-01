@@ -374,7 +374,7 @@ class FormBuilder
         $html .= "<span class='absolute right-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none transition-transform custom-select-chevron'><i class='fa-solid fa-chevron-down'></i></span>";
         $html .= "</button>";
 
-        $html .= "<div class='custom-select-dropdown hidden absolute z-50 w-full mt-1.5 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/60 overflow-hidden' data-select-dropdown>";
+        $html .= "<div class='custom-select-dropdown hidden absolute z-[99999] w-full mt-1.5 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/60 overflow-hidden' data-select-dropdown>";
 
         if ($isSearchable) {
             $searchPlaceholder = htmlspecialchars(__('admin.common.search'), ENT_QUOTES, 'UTF-8');

@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Application\Contracts\EntityStoreInterface;
+use App\Domain\Entities\Category;
 use App\Domain\Entities\Post;
+use App\Domain\Entities\Role;
 use App\Domain\Entities\Thread;
+use App\Domain\Entities\User;
 use App\Http\Controllers\Api\V1\ApiController;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Navigation\SidebarConfig;
 use App\Search\SearchManager;
 use App\View\TemplateEngine;
 
@@ -115,104 +119,138 @@ class AdminSearchController extends ApiController
         }
 
         $results = [];
-        foreach ($this->search->search('threads', $q, 10) as $thread) {
-            $results[] = [
-                'type' => 'thread',
-                'type_label' => $this->translator->trans('admin.nav.topics'),
-                'title' => (string)($thread['title'] ?? ''),
-                'url' => route('admin.topics'),
-                'icon' => 'fa-comments',
-            ];
-        }
 
-        $moduleLabel = $this->translator->trans('admin.common.module');
-        $settingLabel = $this->translator->trans('admin.common.setting');
+        
+        try {
+            $sidebarConfig = new SidebarConfig();
+            $sections = $sidebarConfig->getSections();
 
-        $modules = [
-            [
-                'type' => 'module',
-                'type_label' => $moduleLabel,
-                'title' => $this->translator->trans('admin.nav.categories') ?: 'Categories',
-                'url' => function_exists('route') ? route('admin.categories') : (function_exists('admin_url') ? admin_url('categories') : '/admin/categories'),
-                'icon' => 'fa-folder-tree',
-                'keywords' => ['category', 'categories', 'kategori', 'kategoriler'],
-            ],
-            [
-                'type' => 'module',
-                'type_label' => $moduleLabel,
-                'title' => $this->translator->trans('admin.nav.members') ?: 'Members',
-                'url' => function_exists('route') ? route('admin.members') : (function_exists('admin_url') ? admin_url('members') : '/admin/members'),
-                'icon' => 'fa-users',
-                'keywords' => ['member', 'members', 'user', 'users', 'Ã¼ye', 'Ã¼yeler', 'kullanÄ±cÄ±'],
-            ],
-            [
-                'type' => 'module',
-                'type_label' => $moduleLabel,
-                'title' => $this->translator->trans('admin.nav.roles') ?: 'Roles & Permissions',
-                'url' => function_exists('route') ? route('admin.roles') : (function_exists('admin_url') ? admin_url('roles') : '/admin/roles'),
-                'icon' => 'fa-shield-halved',
-                'keywords' => ['role', 'roles', 'permission', 'permissions', 'rol', 'roller', 'yetki'],
-            ],
-            [
-                'type' => 'module',
-                'type_label' => $moduleLabel,
-                'title' => $this->translator->trans('admin.nav.plugins') ?: 'Plugins',
-                'url' => function_exists('route') ? route('admin.plugins') : (function_exists('admin_url') ? admin_url('plugins') : '/admin/plugins'),
-                'icon' => 'fa-plug',
-                'keywords' => ['plugin', 'plugins', 'eklenti', 'eklentiler'],
-            ],
-            [
-                'type' => 'module',
-                'type_label' => $moduleLabel,
-                'title' => $this->translator->trans('admin.nav.themes') ?: 'Themes',
-                'url' => function_exists('route') ? route('admin.themes') : (function_exists('admin_url') ? admin_url('themes') : '/admin/themes'),
-                'icon' => 'fa-paint-roller',
-                'keywords' => ['theme', 'themes', 'tema', 'temalar'],
-            ],
-            [
-                'type' => 'setting',
-                'type_label' => $settingLabel,
-                'title' => $this->translator->trans('admin.theme_widget.title') ?: 'Theme Customizer',
-                'url' => '#theme-customizer',
-                'icon' => 'fa-palette',
-                'keywords' => ['theme', 'customizer', 'color', 'accent', 'dark', 'light', 'renk', 'stil', 'gece', 'gÃ¼ndÃ¼z'],
-            ],
-            [
-                'type' => 'setting',
-                'type_label' => $settingLabel,
-                'title' => $this->translator->trans('admin.nav.settings') ?: 'General Settings',
-                'url' => function_exists('route') ? route('admin.settings') : (function_exists('admin_url') ? admin_url('settings') : '/admin/settings'),
-                'icon' => 'fa-gear',
-                'keywords' => ['setting', 'settings', 'ayarlar', 'genel', 'site'],
-            ],
-        ];
+            foreach ($sections as $section) {
+                $sectionTitle = function_exists('__') ? __($section['title']) : $section['title'];
+                foreach ($section['items'] as $item) {
+                    $itemLabel = function_exists('__') ? __($item['label']) : $item['label'];
+                    $isMatch = (mb_stripos($itemLabel, $q) !== false) || (mb_stripos($sectionTitle, $q) !== false);
 
-        foreach ($modules as $m) {
-            $isMatch = false;
-            if (mb_stripos($m['title'], $q) !== false) {
-                $isMatch = true;
-            } else {
-                foreach ($m['keywords'] as $kw) {
-                    if (mb_stripos($kw, $q) !== false) {
-                        $isMatch = true;
-                        break;
+                    if ($isMatch && !empty($item['route'])) {
+                        try {
+                            $results[] = [
+                                'type' => 'module',
+                                'type_label' => $sectionTitle,
+                                'title' => $itemLabel,
+                                'url' => route($item['route']),
+                                'icon' => $item['icon'] ?? 'fa-link',
+                            ];
+                        } catch (\Throwable $e) {
+                            $e->getMessage();
+                        }
+                    }
+
+                    if (!empty($item['children']) && is_array($item['children'])) {
+                        foreach ($item['children'] as $child) {
+                            $childLabel = function_exists('__') ? __($child['label']) : $child['label'];
+                            if (mb_stripos($childLabel, $q) !== false && !empty($child['route'])) {
+                                try {
+                                    $results[] = [
+                                        'type' => 'module',
+                                        'type_label' => $itemLabel,
+                                        'title' => $childLabel,
+                                        'url' => route($child['route']),
+                                        'icon' => $child['icon'] ?? 'fa-link',
+                                    ];
+                                } catch (\Throwable $e) {
+                                    $e->getMessage();
+                                }
+                            }
+                        }
                     }
                 }
             }
-
-            if ($isMatch) {
-                $results[] = [
-                    'type' => $m['type'],
-                    'type_label' => $m['type_label'],
-                    'title' => $m['title'],
-                    'url' => $m['url'],
-                    'icon' => $m['icon'],
-                ];
-            }
+        } catch (\Throwable $e) {
+            $e->getMessage();
         }
 
+        
+        try {
+            $categories = $this->em->findAll(Category::class);
+            foreach ($categories as $cat) {
+                if ($cat instanceof Category) {
+                    if (mb_stripos($cat->name, $q) !== false || mb_stripos((string)($cat->description ?? ''), $q) !== false) {
+                        $results[] = [
+                            'type' => 'category',
+                            'type_label' => function_exists('__') ? __('admin.nav.categories_list') : 'Kategori',
+                            'title' => $cat->name,
+                            'url' => route('admin.categories.edit', ['id' => $cat->id]),
+                            'icon' => $cat->icon ?? 'fa-folder-tree',
+                        ];
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            $e->getMessage();
+        }
+
+        
+        try {
+            $threads = $this->em->findAll(Thread::class);
+            foreach ($threads as $t) {
+                if ($t instanceof Thread && mb_stripos($t->title, $q) !== false) {
+                    $results[] = [
+                        'type' => 'thread',
+                        'type_label' => function_exists('__') ? __('admin.nav.topics') : 'Konu',
+                        'title' => $t->title,
+                        'url' => route('admin.topics'),
+                        'icon' => 'fa-comments',
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {
+            $e->getMessage();
+        }
+
+        
+        try {
+            $users = $this->em->findAll(User::class);
+            foreach ($users as $u) {
+                if ($u instanceof User) {
+                    if (mb_stripos($u->username, $q) !== false || mb_stripos((string)($u->email ?? ''), $q) !== false) {
+                        $results[] = [
+                            'type' => 'user',
+                            'type_label' => function_exists('__') ? __('admin.nav.members_list') : 'Üye',
+                            'title' => $u->username . ($u->email ? " ({$u->email})" : ''),
+                            'url' => route('admin.members.edit', ['id' => $u->id]),
+                            'icon' => 'fa-user',
+                        ];
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            $e->getMessage();
+        }
+
+        
+        try {
+            $roles = $this->em->findAll(Role::class);
+            foreach ($roles as $r) {
+                if ($r instanceof Role) {
+                    if (mb_stripos($r->name, $q) !== false || mb_stripos((string)($r->display_name ?? ''), $q) !== false) {
+                        $results[] = [
+                            'type' => 'role',
+                            'type_label' => function_exists('__') ? __('admin.nav.roles') : 'Rol',
+                            'title' => $r->display_name ?: $r->name,
+                            'url' => route('admin.roles.edit', ['id' => $r->id]),
+                            'icon' => 'fa-user-shield',
+                        ];
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            $e->getMessage();
+        }
+
+        $results = array_slice(array_values(array_unique($results, SORT_REGULAR)), 0, 15);
+
         return $this->jsonResponse([
-            'results' => array_values(array_unique($results, SORT_REGULAR)),
+            'results' => $results,
             'query' => $q,
         ]);
     }

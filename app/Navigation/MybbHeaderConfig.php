@@ -20,50 +20,72 @@ class MybbHeaderConfig
 
     public function loadDefaultConfig(): void
     {
+        
         $this->addTab('dashboard', [
+            'key' => 'dashboard',
             'label' => 'admin.nav.dashboard',
             'icon' => 'fa-gauge',
             'route' => 'admin.dashboard',
-            'key' => 'dashboard',
         ]);
 
-        $this->addTab('content', [
-            'label' => 'admin.nav.content',
-            'icon' => 'fa-comments',
-            'children' => [
-                ['key' => 'topics', 'route' => 'admin.topics', 'label' => 'admin.nav.topics', 'icon' => 'fa-comments'],
-                ['key' => 'categories', 'route' => 'admin.categories', 'label' => 'admin.nav.categories', 'icon' => 'fa-folder-tree'],
-            ]
-        ]);
+        
+        $sidebarConfig = new SidebarConfig();
+        $sections = $sidebarConfig->getSections();
 
-        $this->addTab('users', [
-            'label' => 'admin.nav.members',
-            'icon' => 'fa-users',
-            'children' => [
-                ['key' => 'members', 'route' => 'admin.members', 'label' => 'admin.nav.members_list', 'icon' => 'fa-users'],
-                ['key' => 'roles', 'route' => 'admin.roles', 'label' => 'admin.nav.roles', 'icon' => 'fa-user-shield'],
-            ]
-        ]);
+        foreach ($sections as $secKey => $section) {
+            $flatChildren = [];
+            foreach ($section['items'] as $item) {
+                if ($item['key'] === 'dashboard' || ($item['route'] ?? '') === 'admin.dashboard') {
+                    continue;
+                }
 
-        $this->addTab('settings', [
-            'label' => 'admin.nav.settings',
-            'icon' => 'fa-sliders',
-            'children' => [
-                ['key' => 'settings', 'route' => 'admin.settings', 'label' => 'admin.nav.settings_general', 'icon' => 'fa-gear'],
-                ['key' => 'languages', 'route' => 'admin.languages', 'label' => 'admin.nav.languages', 'icon' => 'fa-language'],
-                ['key' => 'social', 'route' => 'admin.social', 'label' => 'admin.nav.social', 'icon' => 'fa-share-nodes'],
-            ]
-        ]);
+                if (!empty($item['children']) && is_array($item['children'])) {
+                    foreach ($item['children'] as $child) {
+                        $flatChildren[] = $child;
+                    }
+                } else {
+                    $flatChildren[] = $item;
+                }
+            }
 
-        $this->addTab('appearance', [
-            'label' => 'admin.nav.appearance',
-            'icon' => 'fa-palette',
-            'children' => [
-                ['key' => 'themes', 'route' => 'admin.themes', 'label' => 'admin.nav.themes', 'icon' => 'fa-masks-theater'],
-                ['key' => 'plugins', 'route' => 'admin.plugins', 'label' => 'admin.nav.plugins', 'icon' => 'fa-puzzle-piece'],
-                ['key' => 'ui_showcase', 'route' => 'admin.ui_showcase', 'label' => 'admin.nav.ui_showcase', 'icon' => 'fa-wand-magic-sparkles'],
-            ]
-        ]);
+            if (empty($flatChildren)) {
+                continue;
+            }
+
+            $tabData = [
+                'key' => $secKey,
+                'label' => $section['title'],
+                'icon' => $this->getSectionIcon($secKey),
+                'children' => [],
+            ];
+
+            if (count($flatChildren) === 1 && empty($flatChildren[0]['children'])) {
+                $single = $flatChildren[0];
+                $tabData['route'] = $single['route'];
+                $tabData['icon'] = $single['icon'];
+                if (isset($single['plugin'])) {
+                    $tabData['plugin'] = $single['plugin'];
+                }
+                unset($tabData['children']);
+            } else {
+                $tabData['children'] = $flatChildren;
+            }
+
+            $this->addTab($secKey, $tabData);
+        }
+    }
+
+    private function getSectionIcon(string $secKey): string
+    {
+        return match ($secKey) {
+            'general' => 'fa-chart-line',
+            'content' => 'fa-folder-tree',
+            'members' => 'fa-users-gear',
+            'appearance' => 'fa-masks-theater',
+            'communication' => 'fa-satellite-dish',
+            'system' => 'fa-server',
+            default => 'fa-circle',
+        };
     }
 
     public function addTab(string $key, array $tabData): self

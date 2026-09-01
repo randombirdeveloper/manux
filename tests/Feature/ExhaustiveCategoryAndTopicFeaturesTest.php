@@ -85,7 +85,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
     {
         $controller = new AdminCategoryController($this->em);
 
-        // Simulated malicious upload attempt (.php extension)
+        
         $_FILES['image_file'] = [
             'name' => 'exploit.php',
             'type' => 'application/x-php',
@@ -107,10 +107,10 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $categories = $this->em->findBy(Category::class, ['slug' => 'sec-test-cat']);
         $this->assertNotEmpty($categories);
         $cat = reset($categories);
-        // Security assertion: Malicious .php upload must be rejected (image path remains null)
+        
         $this->assertNull($cat->image);
 
-        // Cleanup
+        
         if (isset($_FILES['image_file'])) {
             @unlink($_FILES['image_file']['tmp_name']);
             unset($_FILES['image_file']);
@@ -119,7 +119,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
 
     public function testTopicStoreWithCustomAuthorAndPrefix(): void
     {
-        // 1. Create target user & prefix
+        
         $user = new User();
         $user->username = 'CustomAuthor_' . uniqid();
         $user->email = 'author_' . uniqid() . '@example.com';
@@ -156,13 +156,13 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $thread = reset($threads);
         $this->assertSame($userId, (int)$thread->user_id);
         $this->assertSame($prefixId, (int)$thread->prefix_id);
-        // Auto-pin rule from prefix
+        
         $this->assertTrue((bool)$thread->is_pinned);
     }
 
     public function testTopicBulkOwnershipTransfer(): void
     {
-        // Create 2 threads with unique slugs
+        
         $t1 = new Thread();
         $t1->title = 'Bulk Transfer Thread 1';
         $t1->slug = 'bulk-1-' . uniqid();
@@ -183,7 +183,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $id1 = (int)$t1->id;
         $id2 = (int)$t2->id;
 
-        // Perform bulk ownership transfer to user_id = 42
+        
         $controller = new AdminTopicController($this->em);
         $data = [
             'bulk_action' => 'transfer_owner',
@@ -212,7 +212,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $this->assertSame(200, $response->getStatusCode());
         $html = (string)$response->getBody();
 
-        // Check if table contains Author column header and avatar badges
+        
         $this->assertStringContainsString('YAZAR', mb_strtoupper($html, 'UTF-8'));
     }
 
@@ -255,7 +255,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $this->assertNotEmpty($threads);
         $thread = reset($threads);
 
-        // Verify title escaping when formatted or stored
+        
         $this->assertNotNull($thread->id);
     }
 
@@ -330,7 +330,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
 
         $controller = new AdminCategoryController($this->em);
 
-        // Bulk set parent
+        
         $reqParent = (new Psr7Request('POST', '/admin/categories/bulk'))->withParsedBody([
             'bulk_action' => 'set_parent',
             'target_parent_id' => (string)$parentId,
@@ -341,7 +341,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $refreshedChild = $this->em->find(Category::class, $childId);
         $this->assertSame($parentId, (int)$refreshedChild->parent_id);
 
-        // Bulk set roles
+        
         $reqRoles = (new Psr7Request('POST', '/admin/categories/bulk'))->withParsedBody([
             'bulk_action' => 'set_roles',
             'target_roles' => ['moderator', 'member'],
@@ -378,7 +378,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
 
     public function testCategoryCascadeAndDeleteReassignModes(): void
     {
-        // 1. Reassign mode test
+        
         $p1 = new Category();
         $p1->name = 'Parent 1';
         $p1->slug = 'p1-' . uniqid();
@@ -398,16 +398,14 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
 
         $controller = new AdminCategoryController($this->em);
 
-        // Delete parent in reassign mode (default)
         $reqReassign = (new Psr7Request('POST', '/admin/categories/delete/' . $p1Id))->withParsedBody(['delete_mode' => 'reassign']);
         $controller->destroy($reqReassign, $p1Id);
 
         $this->assertNull($this->em->find(Category::class, $p1Id));
         $refreshedC1 = $this->em->find(Category::class, $c1Id);
         $this->assertNotNull($refreshedC1);
-        $this->assertNull($refreshedC1->parent_id); // Reassigned to root
+        $this->assertNull($refreshedC1->parent_id);
 
-        // 2. Cascade mode test
         $p2 = new Category();
         $p2->name = 'Parent 2';
         $p2->slug = 'p2-' . uniqid();
@@ -425,11 +423,10 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $this->em->persist($c2);
         $this->em->flush();
 
-        // Delete parent in cascade mode
         $reqCascade = (new Psr7Request('POST', '/admin/categories/delete/' . $p2Id))->withParsedBody(['delete_mode' => 'cascade']);
         $controller->destroy($reqCascade, $p2Id);
 
         $this->assertNull($this->em->find(Category::class, $p2Id));
-        $this->assertNull($this->em->find(Category::class, $c2Id)); // Child also deleted!
+        $this->assertNull($this->em->find(Category::class, $c2Id));
     }
 }

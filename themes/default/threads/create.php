@@ -14,7 +14,7 @@ declare(strict_types=1);
                 <h1 class="text-xl font-bold text-white tracking-wide m-0">
                     <?= htmlspecialchars(__('messages.create_thread'), ENT_QUOTES, 'UTF-8') ?>
                 </h1>
-                <p class="text-xs text-dark-muted mt-0.5 m-0">Toplulukla yeni bir fikir, soru veya tartışma paylaşın.</p>
+                <p class="text-xs text-dark-muted mt-0.5 m-0"><?= htmlspecialchars(__('threads.create_desc'), ENT_QUOTES, 'UTF-8') ?></p>
             </div>
         </div>
         <a href="<?= function_exists('route') ? route('forum.index') : '/' ?>" class="bg-dark-bg hover:bg-dark-elevated text-dark-muted hover:text-white text-xs font-semibold px-4 py-2.5 rounded-xl border border-dark-border/80 transition-all flex items-center gap-2 no-underline">
@@ -46,7 +46,7 @@ declare(strict_types=1);
                         </label>
                         <div class="relative">
                             <input type="text" id="inputTitle" name="title" required 
-                                   placeholder="Örn: Laravel & React ile forum mimarisi nasıl kurulur?"
+                                   placeholder="<?= htmlspecialchars(__('threads.title_placeholder'), ENT_QUOTES, 'UTF-8') ?>"
                                    class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition-colors shadow-inner">
                         </div>
                     </div>
@@ -67,10 +67,10 @@ declare(strict_types=1);
                         <div>
                             <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
                                 <i class="fa-solid fa-tags text-indigo-400"></i>
-                                <span>Konu Ön-Eki</span>
+                                <span><?= htmlspecialchars(__('threads.prefix_label'), ENT_QUOTES, 'UTF-8') ?></span>
                             </label>
                             <select id="selectPrefix" name="prefix_id" class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500 transition-colors">
-                                <option value="">(Ön Ek Yok)</option>
+                                <option value=""><?= htmlspecialchars(__('threads.no_prefix'), ENT_QUOTES, 'UTF-8') ?></option>
                                 <?php foreach ($prefixes ?? [] as $prefix): ?>
                                     <option value="<?= $prefix->id ?>"><?= htmlspecialchars($prefix->title ?? $prefix->name ?? '') ?></option>
                                 <?php endforeach; ?>
@@ -88,8 +88,8 @@ declare(strict_types=1);
                                 <i class="fa-solid fa-thumbtack text-base"></i>
                             </div>
                             <div>
-                                <span class="block text-xs font-bold text-white group-hover:text-emerald-400 transition-colors">Başa Sabitle</span>
-                                <span class="block text-[11px] text-dark-muted">Konu listede en üste sabitlenir</span>
+                                <span class="block text-xs font-bold text-white group-hover:text-emerald-400 transition-colors"><?= htmlspecialchars(__('threads.pin_label'), ENT_QUOTES, 'UTF-8') ?></span>
+                                <span class="block text-[11px] text-dark-muted"><?= htmlspecialchars(__('threads.pin_desc'), ENT_QUOTES, 'UTF-8') ?></span>
                             </div>
                         </div>
                         <div class="relative shrink-0 w-11 h-6">
@@ -106,8 +106,8 @@ declare(strict_types=1);
                                 <i class="fa-solid fa-lock text-base"></i>
                             </div>
                             <div>
-                                <span class="block text-xs font-bold text-white group-hover:text-amber-400 transition-colors">Konuyu Kilitle</span>
-                                <span class="block text-[11px] text-dark-muted">Yeni cevap yazılması engellenir</span>
+                                <span class="block text-xs font-bold text-white group-hover:text-amber-400 transition-colors"><?= htmlspecialchars(__('threads.lock_label'), ENT_QUOTES, 'UTF-8') ?></span>
+                                <span class="block text-[11px] text-dark-muted"><?= htmlspecialchars(__('threads.lock_desc'), ENT_QUOTES, 'UTF-8') ?></span>
                             </div>
                         </div>
                         <div class="relative shrink-0 w-11 h-6">
@@ -127,52 +127,52 @@ declare(strict_types=1);
                         </label>
                         <button type="button" id="btnToggleCode" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-dark-bg hover:bg-dark-elevated text-dark-muted hover:text-white transition-all flex items-center gap-1.5 border border-dark-border">
                             <i class="fa-solid fa-code"></i>
-                            <span>Kod / Zengin Metin</span>
+                            <span><?= htmlspecialchars(__('threads.mode_toggle'), ENT_QUOTES, 'UTF-8') ?></span>
                         </button>
                     </div>
 
                     <!-- WYSIWYG Toolbar -->
                     <div class="flex flex-wrap items-center gap-1 p-2 rounded-xl bg-dark-bg border border-dark-border/70 text-xs">
-                        <button type="button" data-cmd="bold" title="Kalın (Bold)" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="bold" title="<?= htmlspecialchars(__('threads.bold'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-bold"></i>
                         </button>
-                        <button type="button" data-cmd="italic" title="İtalik (Italic)" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="italic" title="<?= htmlspecialchars(__('threads.italic'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-italic"></i>
                         </button>
-                        <button type="button" data-cmd="underline" title="Altı Çizili" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="underline" title="<?= htmlspecialchars(__('threads.underline'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-underline"></i>
                         </button>
-                        <button type="button" data-cmd="strikeThrough" title="Üstü Çizili" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="strikeThrough" title="<?= htmlspecialchars(__('threads.strike'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-strikethrough"></i>
                         </button>
                         <div class="h-4 w-px bg-dark-border/80 mx-1"></div>
-                        <button type="button" data-cmd="formatBlock" data-val="h2" title="Başlık 2" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all font-bold">
+                        <button type="button" data-cmd="formatBlock" data-val="h2" title="<?= htmlspecialchars(__('threads.heading2'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all font-bold">
                             H2
                         </button>
-                        <button type="button" data-cmd="formatBlock" data-val="blockquote" title="Alıntı" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="formatBlock" data-val="blockquote" title="<?= htmlspecialchars(__('threads.quote'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-quote-left"></i>
                         </button>
-                        <button type="button" data-cmd="formatBlock" data-val="pre" title="Kod Bloğu" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="formatBlock" data-val="pre" title="<?= htmlspecialchars(__('threads.code'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-terminal"></i>
                         </button>
                         <div class="h-4 w-px bg-dark-border/80 mx-1"></div>
-                        <button type="button" data-cmd="insertUnorderedList" title="Maddeli Liste" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="insertUnorderedList" title="<?= htmlspecialchars(__('threads.bullet_list'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-list-ul"></i>
                         </button>
-                        <button type="button" data-cmd="insertOrderedList" title="Numaralı Liste" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="insertOrderedList" title="<?= htmlspecialchars(__('threads.number_list'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-list-ol"></i>
                         </button>
                         <div class="h-4 w-px bg-dark-border/80 mx-1"></div>
-                        <button type="button" id="btnInsertLink" title="Bağlantı Ekle" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" id="btnInsertLink" title="<?= htmlspecialchars(__('threads.link'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-link"></i>
                         </button>
-                        <button type="button" id="btnInsertImage" title="Görsel Ekle" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" id="btnInsertImage" title="<?= htmlspecialchars(__('threads.image'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-image"></i>
                         </button>
-                        <button type="button" id="btnInsertEmoji" title="Emoji Ekle" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" id="btnInsertEmoji" title="<?= htmlspecialchars(__('threads.emoji'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-face-smile"></i>
                         </button>
-                        <button type="button" data-cmd="removeFormat" title="Biçimi Temizle" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-rose-400 hover:text-rose-300 transition-all ml-auto">
+                        <button type="button" data-cmd="removeFormat" title="<?= htmlspecialchars(__('threads.clear_format'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-rose-400 hover:text-rose-300 transition-all ml-auto">
                             <i class="fa-solid fa-eraser"></i>
                         </button>
                     </div>
@@ -180,7 +180,6 @@ declare(strict_types=1);
                     <!-- Rich Editable Area -->
                     <div id="editorVisual" contenteditable="true" 
                          class="min-h-[220px] max-h-[400px] overflow-y-auto bg-dark-bg border border-dark-border/80 rounded-xl p-4 text-sm text-white focus:outline-none focus:border-brand-500 leading-relaxed shadow-inner">
-                        <p>Konunuzun detaylı açıklamasını buraya girin...</p>
                     </div>
 
                     <!-- Hidden Real Textarea -->
@@ -207,30 +206,30 @@ declare(strict_types=1);
                 <div class="flex items-center justify-between border-b border-dark-border/60 pb-3">
                     <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400">
                         <i class="fa-solid fa-eye text-sm"></i>
-                        <span>Canlı Konu & Cevaplar Önizlemesi</span>
+                        <span><?= htmlspecialchars(__('threads.preview_title'), ENT_QUOTES, 'UTF-8') ?></span>
                     </div>
-                    <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono border border-emerald-500/20">Anlık Görünüm</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono border border-emerald-500/20"><?= htmlspecialchars(__('threads.instant_view'), ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
 
                 <!-- Preview Thread Header -->
                 <div class="space-y-3">
                     <div class="flex items-center gap-2 flex-wrap">
                         <span id="previewPrefixBadge" class="hidden px-2.5 py-1 rounded-md text-[11px] font-bold bg-brand-600/20 text-brand-400 border border-brand-500/30">
-                            <i class="fa-solid fa-tag mr-1"></i><span id="previewPrefixText">Ön-Ek</span>
+                            <i class="fa-solid fa-tag mr-1"></i><span id="previewPrefixText"><?= htmlspecialchars(__('threads.no_prefix'), ENT_QUOTES, 'UTF-8') ?></span>
                         </span>
                         <span id="previewCategoryBadge" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-dark-bg text-dark-muted border border-dark-border">
-                            <i class="fa-solid fa-folder mr-1 text-amber-400"></i><span id="previewCategoryText">Genel</span>
+                            <i class="fa-solid fa-folder mr-1 text-amber-400"></i><span id="previewCategoryText"><?= htmlspecialchars(__('messages.default_category'), ENT_QUOTES, 'UTF-8') ?></span>
                         </span>
                         <span id="previewPinnedBadge" class="hidden px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                            <i class="fa-solid fa-thumbtack mr-1"></i>Sabit Konu
+                            <i class="fa-solid fa-thumbtack mr-1"></i><?= htmlspecialchars(__('threads.pin_label'), ENT_QUOTES, 'UTF-8') ?>
                         </span>
                         <span id="previewLockedBadge" class="hidden px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                            <i class="fa-solid fa-lock mr-1"></i>Kilitli Konu
+                            <i class="fa-solid fa-lock mr-1"></i><?= htmlspecialchars(__('threads.lock_label'), ENT_QUOTES, 'UTF-8') ?>
                         </span>
                     </div>
 
                     <h2 id="previewTitle" class="text-lg font-bold text-white leading-snug m-0 break-words">
-                        Konu Başlığınız Burada Görünecek...
+                        <?= htmlspecialchars(__('threads.preview_placeholder_title'), ENT_QUOTES, 'UTF-8') ?>
                     </h2>
 
                     <!-- Author Info bar -->
@@ -239,15 +238,15 @@ declare(strict_types=1);
                             S
                         </div>
                         <div>
-                            <span class="font-bold text-white">Siz (Konu Sahibi)</span>
-                            <span class="text-[10px] text-dark-muted block">Az önce oluşturuldu • 1 Görüntülenme</span>
+                            <span class="font-bold text-white"><?= htmlspecialchars(__('threads.you_editor'), ENT_QUOTES, 'UTF-8') ?></span>
+                            <span class="text-[10px] text-dark-muted block"><?= htmlspecialchars(__('threads.created_just_now'), ENT_QUOTES, 'UTF-8') ?></span>
                         </div>
                     </div>
                 </div>
 
                 <!-- Preview Formatted Body -->
                 <div id="previewContent" class="text-xs text-dark-muted leading-relaxed space-y-2 min-h-[80px] p-3 rounded-xl bg-dark-bg/60 border border-dark-border/40 break-words">
-                    Konunuzun içeriği canlı olarak burada biçimlendirilmiş şekilde görüntülenecek...
+                    <?= htmlspecialchars(__('threads.preview_placeholder_content'), ENT_QUOTES, 'UTF-8') ?>
                 </div>
 
                 <!-- Canlandırılmış Cevaplar Bölümü (Simulated Replies) -->
@@ -255,11 +254,11 @@ declare(strict_types=1);
                     <div class="flex items-center justify-between">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-white m-0 flex items-center gap-2">
                             <i class="fa-solid fa-comments text-brand-400"></i>
-                            <span>Canlandırılmış Cevaplar (<span id="simRepliesCount">2</span>)</span>
+                            <span><?= htmlspecialchars(__('threads.animated_replies'), ENT_QUOTES, 'UTF-8') ?> (<span id="simRepliesCount">2</span>)</span>
                         </h4>
                         <button type="button" id="btnAddSimReply" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-brand-600/20 hover:bg-brand-600 text-brand-300 hover:text-white transition-all border border-brand-500/30 flex items-center gap-1">
                             <i class="fa-solid fa-plus text-[10px]"></i>
-                            <span>Örnek Cevap Ekle</span>
+                            <span><?= htmlspecialchars(__('threads.add_sample_reply'), ENT_QUOTES, 'UTF-8') ?></span>
                         </button>
                     </div>
 
@@ -273,13 +272,13 @@ declare(strict_types=1);
                                     <div class="w-6 h-6 rounded-full bg-indigo-600/40 text-indigo-300 font-bold flex items-center justify-center text-[10px]">
                                         A
                                     </div>
-                                    <span class="font-bold text-white">Sistem Yöneticisi</span>
-                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Moderatör</span>
+                                    <span class="font-bold text-white"><?= htmlspecialchars(__('threads.sys_admin'), ENT_QUOTES, 'UTF-8') ?></span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30"><?= htmlspecialchars(__('threads.moderator'), ENT_QUOTES, 'UTF-8') ?></span>
                                 </div>
-                                <span class="text-[10px] text-dark-muted font-mono">10dk önce</span>
+                                <span class="text-[10px] text-dark-muted font-mono"><?= htmlspecialchars(__('threads.time_10m_ago'), ENT_QUOTES, 'UTF-8') ?></span>
                             </div>
                             <p class="text-xs text-dark-muted leading-relaxed m-0">
-                                Harika bir konu başlığı! Topluluk kurallarına uygun olarak oluşturuldu. Detaylı paylaşımlarınızın devamını bekliyoruz. 👍
+                                <?= htmlspecialchars(__('threads.sample_reply_1'), ENT_QUOTES, 'UTF-8') ?>
                             </p>
                         </div>
 
@@ -291,12 +290,12 @@ declare(strict_types=1);
                                         M
                                     </div>
                                     <span class="font-bold text-white">MehmetYilmaz</span>
-                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Usta Üye</span>
+                                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"><?= htmlspecialchars(__('threads.master_member'), ENT_QUOTES, 'UTF-8') ?></span>
                                 </div>
-                                <span class="text-[10px] text-dark-muted font-mono">5dk önce</span>
+                                <span class="text-[10px] text-dark-muted font-mono"><?= htmlspecialchars(__('threads.time_5m_ago'), ENT_QUOTES, 'UTF-8') ?></span>
                             </div>
                             <p class="text-xs text-dark-muted leading-relaxed m-0">
-                                Çok faydalı bir tartışma konusu olmuş, ben de bu konuyu yakından takip edeceğim!
+                                <?= htmlspecialchars(__('threads.sample_reply_2'), ENT_QUOTES, 'UTF-8') ?>
                             </p>
                         </div>
                     </div>
@@ -308,178 +307,4 @@ declare(strict_types=1);
     </div>
 </div>
 
-<!-- Interactive JS Script for WYSIWYG & Live Preview -->
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const inputTitle = document.getElementById('inputTitle');
-    const selectCategory = document.getElementById('selectCategory');
-    const selectPrefix = document.getElementById('selectPrefix');
-    const togglePinned = document.getElementById('togglePinned');
-    const toggleLocked = document.getElementById('toggleLocked');
-    const editorVisual = document.getElementById('editorVisual');
-    const inputContent = document.getElementById('inputContent');
-
-    const previewTitle = document.getElementById('previewTitle');
-    const previewCategoryText = document.getElementById('previewCategoryText');
-    const previewPrefixBadge = document.getElementById('previewPrefixBadge');
-    const previewPrefixText = document.getElementById('previewPrefixText');
-    const previewPinnedBadge = document.getElementById('previewPinnedBadge');
-    const previewLockedBadge = document.getElementById('previewLockedBadge');
-    const previewContent = document.getElementById('previewContent');
-
-    const btnAddSimReply = document.getElementById('btnAddSimReply');
-    const simRepliesContainer = document.getElementById('simRepliesContainer');
-    const simRepliesCount = document.getElementById('simRepliesCount');
-
-    let isCodeMode = false;
-
-    // Sync title
-    function updateTitle() {
-        const val = inputTitle.value.trim();
-        previewTitle.textContent = val !== '' ? val : 'Konu Başlığınız Burada Görünecek...';
-    }
-    inputTitle.addEventListener('input', updateTitle);
-
-    // Sync Category
-    function updateCategory() {
-        if (selectCategory.options.length > 0) {
-            const selectedText = selectCategory.options[selectCategory.selectedIndex].text;
-            previewCategoryText.textContent = selectedText;
-        }
-    }
-    selectCategory.addEventListener('change', updateCategory);
-    updateCategory();
-
-    // Sync Prefix
-    function updatePrefix() {
-        if (selectPrefix.value !== '') {
-            const selectedText = selectPrefix.options[selectPrefix.selectedIndex].text;
-            previewPrefixText.textContent = selectedText;
-            previewPrefixBadge.classList.remove('hidden');
-        } else {
-            previewPrefixBadge.classList.add('hidden');
-        }
-    }
-    selectPrefix.addEventListener('change', updatePrefix);
-
-    // Sync Pinned & Locked toggles
-    togglePinned.addEventListener('change', function() {
-        if (this.checked) {
-            previewPinnedBadge.classList.remove('hidden');
-        } else {
-            previewPinnedBadge.classList.add('hidden');
-        }
-    });
-
-    toggleLocked.addEventListener('change', function() {
-        if (this.checked) {
-            previewLockedBadge.classList.remove('hidden');
-        } else {
-            previewLockedBadge.classList.add('hidden');
-        }
-    });
-
-    // WYSIWYG syncing
-    function updateContent() {
-        if (!isCodeMode) {
-            inputContent.value = editorVisual.innerHTML;
-            previewContent.innerHTML = editorVisual.innerHTML.trim() !== '' ? editorVisual.innerHTML : 'Konunuzun içeriği canlı olarak burada biçimlendirilmiş şekilde görüntülenecek...';
-        } else {
-            inputContent.value = editorVisual.textContent;
-            previewContent.innerHTML = editorVisual.textContent.trim() !== '' ? editorVisual.textContent : 'Konunuzun içeriği canlı olarak burada biçimlendirilmiş şekilde görüntülenecek...';
-        }
-    }
-    editorVisual.addEventListener('input', updateContent);
-
-    // Toolbar Command handlers
-    document.querySelectorAll('.wysiwyg-btn[data-cmd]').forEach(btn => {
-        btn.addEventListener('click', function(e) {
-            e.preventDefault();
-            const cmd = this.getAttribute('data-cmd');
-            const val = this.getAttribute('data-val') || null;
-            document.execCommand(cmd, false, val);
-            updateContent();
-        });
-    });
-
-    // Link insertion
-    document.getElementById('btnInsertLink')?.addEventListener('click', function() {
-        const url = prompt('Bağlantı Adresini Girin (URL):', 'https://');
-        if (url) {
-            document.execCommand('createLink', false, url);
-            updateContent();
-        }
-    });
-
-    // Image insertion
-    document.getElementById('btnInsertImage')?.addEventListener('click', function() {
-        const url = prompt('Görsel URL adresini girin:', 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600');
-        if (url) {
-            document.execCommand('insertImage', false, url);
-            updateContent();
-        }
-    });
-
-    // Emoji insertion
-    document.getElementById('btnInsertEmoji')?.addEventListener('click', function() {
-        const emojis = ['😊', '🚀', '💡', '🔥', '👍', '🎉', '💻', '⚡'];
-        const chosen = emojis[Math.floor(Math.random() * emojis.length)];
-        document.execCommand('insertText', false, chosen);
-        updateContent();
-    });
-
-    // Code vs Visual Mode Toggle
-    document.getElementById('btnToggleCode')?.addEventListener('click', function() {
-        if (!isCodeMode) {
-            editorVisual.textContent = editorVisual.innerHTML;
-            isCodeMode = true;
-            this.classList.add('bg-brand-600', 'text-white');
-        } else {
-            editorVisual.innerHTML = editorVisual.textContent;
-            isCodeMode = false;
-            this.classList.remove('bg-brand-600', 'text-white');
-        }
-        updateContent();
-    });
-
-    // Form submit listener sync
-    document.getElementById('threadForm').addEventListener('submit', function() {
-        updateContent();
-    });
-
-    // Simulated Replies functionality
-    const sampleAvatars = [
-        { name: 'CanerKaya', role: 'Topluluk Üyesi', color: 'bg-purple-600/40 text-purple-300', text: 'Konudaki açıklama oldukça anlaşılır olmuş, elinize sağlık!' },
-        { name: 'ZeynepDev', role: 'Yazılım Geliştirici', color: 'bg-rose-600/40 text-rose-300', text: 'Ben de projelerimde benzer bir yaklaşım izliyordum, harika paylaşım.' },
-        { name: 'Kullanici42', role: 'Yeni Üye', color: 'bg-cyan-600/40 text-cyan-300', text: 'Çok teşekkürler, tam da aradığım çözümdü!' }
-    ];
-
-    let simReplyIndex = 0;
-    btnAddSimReply.addEventListener('click', function() {
-        const sample = sampleAvatars[simReplyIndex % sampleAvatars.length];
-        simReplyIndex++;
-
-        const newReply = document.createElement('div');
-        newReply.className = 'p-3.5 rounded-xl bg-dark-bg/80 border border-dark-border/60 space-y-2 relative transition-all animate-fadeIn';
-        newReply.innerHTML = `
-            <div class="flex items-center justify-between text-xs">
-                <div class="flex items-center gap-2">
-                    <div class="w-6 h-6 rounded-full ${sample.color} font-bold flex items-center justify-center text-[10px]">
-                        ${sample.name.charAt(0)}
-                    </div>
-                    <span class="font-bold text-white">${sample.name}</span>
-                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-dark-surface text-dark-muted border border-dark-border">${sample.role}</span>
-                </div>
-                <span class="text-[10px] text-dark-muted font-mono">Şimdi</span>
-            </div>
-            <p class="text-xs text-dark-muted leading-relaxed m-0">${sample.text}</p>
-        `;
-        simRepliesContainer.appendChild(newReply);
-        simRepliesCount.textContent = simRepliesContainer.children.length;
-    });
-
-    // Initial sync
-    updateTitle();
-    updateContent();
-});
-</script>
+<script src="<?= asset('js/threads-form.js') ?>"></script>

@@ -203,26 +203,45 @@ class TableBuilder
             $icon = htmlspecialchars((string)($c['icon'] ?? 'fa-chart-simple'), ENT_QUOTES, 'UTF-8');
             $subtitle = !empty($c['subtitle']) ? htmlspecialchars((string)$c['subtitle'], ENT_QUOTES, 'UTF-8') : null;
 
-            $colorClasses = match($c['color'] ?? 'brand') {
-                'emerald' => 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30',
-                'amber' => 'bg-amber-500/15 text-amber-400 border-amber-500/30',
-                'rose', 'red' => 'bg-rose-500/15 text-rose-400 border-rose-500/30',
-                'purple' => 'bg-purple-500/15 text-purple-400 border-purple-500/30',
-                'blue' => 'bg-blue-500/15 text-blue-400 border-blue-500/30',
-                default => 'bg-brand-600/15 text-brand-400 border-brand-600/30',
+            $color = $c['color'] ?? 'brand';
+            $iconBgClass = match($color) {
+                'emerald' => 'bg-emerald-500/15 text-emerald-400',
+                'amber' => 'bg-amber-500/15 text-amber-400',
+                'rose', 'red' => 'bg-rose-500/15 text-rose-400',
+                'purple' => 'bg-purple-500/15 text-purple-400',
+                'blue' => 'bg-blue-500/15 text-blue-400',
+                default => 'bg-brand-600/15 text-brand-400',
             };
 
-            $html .= "<div class='bg-dark-surface border border-dark-border rounded-2xl p-4 shadow-sm flex items-center justify-between hover:border-brand-600/40 transition-all group'>";
+            $hoverBorderClass = match($color) {
+                'emerald' => 'hover:border-emerald-500/40',
+                'amber' => 'hover:border-amber-500/40',
+                'rose', 'red' => 'hover:border-rose-500/40',
+                'purple' => 'hover:border-purple-500/40',
+                'blue' => 'hover:border-blue-500/40',
+                default => 'hover:border-brand-600/40',
+            };
+
+            $hoverTextClass = match($color) {
+                'emerald' => 'group-hover:text-emerald-400',
+                'amber' => 'group-hover:text-amber-400',
+                'rose', 'red' => 'group-hover:text-rose-400',
+                'purple' => 'group-hover:text-purple-400',
+                'blue' => 'group-hover:text-blue-400',
+                default => 'group-hover:text-brand-400',
+            };
+
+            $html .= "<div class='bg-dark-surface border border-dark-border/60 rounded-2xl p-4 shadow-sm flex items-center justify-between {$hoverBorderClass} transition-all group'>";
             $html .= "<div>";
             $html .= "<span class='text-[11px] font-bold text-dark-muted block uppercase tracking-wider'>{$title}</span>";
-            $html .= "<div class='text-2xl font-extrabold text-white mt-1 group-hover:text-brand-400 transition-colors'>{$val}</div>";
+            $html .= "<div class='text-2xl font-extrabold text-white mt-1 {$hoverTextClass} transition-colors'>{$val}</div>";
             if ($subtitle !== null) {
                 $html .= "<span class='text-[11px] text-emerald-400 font-semibold mt-1 flex items-center gap-1'>";
                 $html .= "<i class='fa-solid fa-arrow-trend-up text-[10px]'></i><span>{$subtitle}</span>";
                 $html .= "</span>";
             }
             $html .= "</div>";
-            $html .= "<div class='w-11 h-11 rounded-2xl border flex items-center justify-center text-lg flex-shrink-0 transition-transform group-hover:scale-110 {$colorClasses}'>";
+            $html .= "<div class='w-11 h-11 rounded-2xl flex items-center justify-center text-lg shrink-0 transition-transform group-hover:scale-110 {$iconBgClass}'>";
             $html .= "<i class='fa-solid {$icon}'></i>";
             $html .= "</div>";
             $html .= "</div>";
@@ -238,9 +257,12 @@ class TableBuilder
             return '';
         }
 
-        $html = "<div class='p-4 bg-dark-bg/40 border-b border-dark-border flex flex-col md:flex-row md:items-center justify-between gap-3 select-none'>";
+        $html = "<div class='p-3.5 sm:p-4 bg-dark-bg/40 border-b border-dark-border flex flex-col gap-3 select-none'>";
 
-        $html .= "<div class='flex-1 max-w-md'>";
+        
+        $html .= "<div class='flex items-center gap-2.5 sm:gap-3'>";
+
+        $html .= "<div class='flex-1 min-w-0'>";
         if ($this->enableSearchWidget) {
             $html .= FormBuilder::create('#', 'GET')
                 ->setWrapForm(false)
@@ -248,13 +270,11 @@ class TableBuilder
                     'label' => '',
                     'placeholder' => __('admin.common.search'),
                     'icon' => 'fa-magnifying-glass',
-                    'class' => 'py-2 rounded-xl text-sm data-table-search',
+                    'class' => 'w-full py-2 rounded-xl text-sm data-table-search',
                 ])
                 ->renderFieldsOnly();
         }
         $html .= "</div>";
-
-        $html .= "<div class='flex items-center gap-3 flex-wrap md:flex-nowrap justify-end'>";
 
         if ($this->enableSortWidget) {
             $sortOptions = ['' => __('admin.common.sort_by')];
@@ -265,7 +285,7 @@ class TableBuilder
                 }
             }
 
-            $html .= "<div class='w-52'>";
+            $html .= "<div class='flex-shrink-0' style='width: 192px; min-width: 192px;'>";
             $html .= FormBuilder::create('#', 'GET')
                 ->setWrapForm(false)
                 ->select('table_sort', $sortOptions, [
@@ -277,45 +297,79 @@ class TableBuilder
             $html .= "</div>";
         }
 
-        if ($this->enableViewToggle) {
-            $tableViewTitle = htmlspecialchars(__('admin.common.table_view'), ENT_QUOTES, 'UTF-8');
-            $cardViewTitle = htmlspecialchars(__('admin.common.card_view'), ENT_QUOTES, 'UTF-8');
-            $tableLabel = htmlspecialchars(__('admin.common.table'), ENT_QUOTES, 'UTF-8');
-            $cardsLabel = htmlspecialchars(__('admin.common.cards'), ENT_QUOTES, 'UTF-8');
+        $html .= "</div>";
 
-            $html .= "<div class='flex items-center bg-dark-bg border border-dark-border rounded-xl p-1 gap-1'>";
-            $html .= "<button type='button' data-table-view-toggle='table' title='{$tableViewTitle}' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm flex items-center gap-1.5 cursor-pointer border-0'>";
-            $html .= "<i class='fa-solid fa-table-cells-large text-xs'></i><span class='hidden sm:inline'>{$tableLabel}</span>";
-            $html .= "</button>";
-            $html .= "<button type='button' data-table-view-toggle='cards' title='{$cardViewTitle}' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all text-dark-muted hover:text-white hover:bg-dark-hover flex items-center gap-1.5 cursor-pointer border-0'>";
-            $html .= "<i class='fa-solid fa-border-all text-xs'></i><span class='hidden sm:inline'>{$cardsLabel}</span>";
-            $html .= "</button>";
+        
+        $hasRow2 = $this->enableViewToggle || $this->enableExport;
+        if ($hasRow2) {
+            $html .= "<div class='flex items-center justify-between gap-2.5'>";
+
+            
+            if ($this->enableViewToggle) {
+                $tableViewTitle = htmlspecialchars(__('admin.common.table_view'), ENT_QUOTES, 'UTF-8');
+                $cardViewTitle = htmlspecialchars(__('admin.common.card_view'), ENT_QUOTES, 'UTF-8');
+                $tableLabel = htmlspecialchars(__('admin.common.table'), ENT_QUOTES, 'UTF-8');
+                $cardsLabel = htmlspecialchars(__('admin.common.cards'), ENT_QUOTES, 'UTF-8');
+
+                $html .= "<div class='flex items-center bg-dark-bg border border-dark-border rounded-xl p-1 gap-1 flex-shrink-0'>";
+                $html .= "<button type='button' data-table-view-toggle='table' title='{$tableViewTitle}' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm flex items-center gap-1.5 cursor-pointer border-0'>";
+                $html .= "<i class='fa-solid fa-table-cells-large text-xs'></i><span class='inline'>{$tableLabel}</span>";
+                $html .= "</button>";
+                $html .= "<button type='button' data-table-view-toggle='cards' title='{$cardViewTitle}' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all text-dark-muted hover:text-white hover:bg-dark-hover flex items-center gap-1.5 cursor-pointer border-0'>";
+                $html .= "<i class='fa-solid fa-border-all text-xs'></i><span class='inline'>{$cardsLabel}</span>";
+                $html .= "</button>";
+                $html .= "</div>";
+            }
+
+            
+            $html .= "<div class='flex items-center gap-2.5 flex-shrink-0'>";
+
+            if ($this->enableExport) {
+                $exportLabel = __('admin.common.export') !== 'admin.common.export' ? __('admin.common.export') : 'Dışa Aktar';
+                $exportCustomSelectHtml = FormBuilder::create('#', 'GET')
+                    ->setWrapForm(false)
+                    ->select('table_export', [
+                        '' => $exportLabel,
+                        'excel' => 'Excel / CSV (.csv)',
+                        'docx' => 'Word Belgesi (.docx)',
+                        'pdf' => 'PDF Raporu (.pdf)',
+                        'txt' => 'Metin Belgesi (.txt)',
+                    ], [
+                        'custom' => true,
+                        'label' => '',
+                        'icon' => 'fa-file-export',
+                        'placeholder' => $exportLabel,
+                        'class' => 'w-full data-table-export-select-field',
+                    ])
+                    ->renderFieldsOnly();
+
+                $html .= "<div class='w-auto min-w-0 data-table-export-container'>{$exportCustomSelectHtml}</div>";
+            }
+
+            if ($this->enableViewToggle) {
+                $cardColsCustomSelectHtml = FormBuilder::create('#', 'GET')
+                    ->setWrapForm(false)
+                    ->select('mobile_card_cols', [
+                        '1' => __('admin.common.column_single'),
+                        '2' => __('admin.common.column_double'),
+                    ], [
+                        'custom' => true,
+                        'label' => '',
+                        'icon' => 'fa-table-columns',
+                        'value' => '1',
+                        'placeholder' => __('admin.common.card_layout'),
+                        'class' => 'w-full data-mobile-card-cols-field',
+                    ])
+                    ->renderFieldsOnly();
+
+                $cardTitle = htmlspecialchars(__('admin.common.card_layout'), ENT_QUOTES, 'UTF-8');
+                $html .= "<div class='w-auto min-w-0 data-card-cols-container hidden' title='{$cardTitle}'>{$cardColsCustomSelectHtml}</div>";
+            }
+
+            $html .= "</div>";
             $html .= "</div>";
         }
 
-        if ($this->enableExport) {
-            $exportLabel = __('admin.common.export') !== 'admin.common.export' ? __('admin.common.export') : 'Dışa Aktar';
-            $exportCustomSelectHtml = FormBuilder::create('#', 'GET')
-                ->setWrapForm(false)
-                ->select('table_export', [
-                    '' => $exportLabel,
-                    'excel' => 'Excel / CSV (.csv)',
-                    'docx' => 'Word Belgesi (.docx)',
-                    'pdf' => 'PDF Raporu (.pdf)',
-                    'txt' => 'Metin Belgesi (.txt)',
-                ], [
-                    'custom' => true,
-                    'label' => '',
-                    'icon' => 'fa-file-export',
-                    'placeholder' => $exportLabel,
-                    'class' => 'w-48 data-table-export-select-field',
-                ])
-                ->renderFieldsOnly();
-
-            $html .= "<div class='w-48 data-table-export-container'>{$exportCustomSelectHtml}</div>";
-        }
-
-        $html .= "</div>";
         $html .= "</div>";
 
         return $html;
@@ -364,10 +418,10 @@ class TableBuilder
         $html .= "<span>{$bulkTitle} (<span data-bulk-counter class='text-brand-400 font-extrabold'>0</span>)</span>";
         $html .= "</div>";
 
-        $html .= "<div class='flex items-center gap-2 w-full sm:w-auto'>";
-        $html .= "<div class='w-52'>{$customSelectHtml}</div>";
+        $html .= "<div class='flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto'>";
+        $html .= "<div class='w-full sm:w-52'>{$customSelectHtml}</div>";
 
-        $html .= "<button type='button' data-bulk-apply class='bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all shadow-md shadow-brand-600/30 cursor-pointer border-0 flex items-center gap-1.5 flex-shrink-0'>";
+        $html .= "<button type='button' data-bulk-apply class='w-full sm:w-auto justify-center bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all shadow-md shadow-brand-600/30 cursor-pointer border-0 flex items-center gap-1.5 flex-shrink-0'>";
         $html .= "<i class='fa-solid fa-play text-[10px]'></i><span>{$applyLabel}</span>";
         $html .= "</button>";
         $html .= "</div>";
@@ -400,9 +454,9 @@ class TableBuilder
             'total' => "<span data-pagination-total>{$totalItems}</span>",
         ]);
 
-        $html = "<div class='px-6 py-4 bg-dark-bg/40 border-t border-dark-border flex flex-col md:flex-row md:items-center justify-between gap-4 select-none' data-pagination-container>";
+        $html = "<div class='px-4 sm:px-6 py-4 bg-dark-bg/40 border-t border-dark-border flex flex-col md:flex-row md:items-center justify-between gap-4 select-none' data-pagination-container>";
 
-        $html .= "<div class='flex items-center gap-4 text-xs text-dark-muted font-medium'>";
+        $html .= "<div class='flex flex-wrap items-center justify-between sm:justify-start gap-3 sm:gap-4 text-xs text-dark-muted font-medium'>";
         $html .= "<div>{$showingText}</div>";
 
         $perPageSelectOptions = [];
@@ -416,13 +470,13 @@ class TableBuilder
                 'custom' => true,
                 'label' => '',
                 'value' => (string)$perPage,
-                'class' => 'w-24 data-per-page-select-field',
+                'class' => 'w-20 sm:w-24 data-per-page-select-field',
             ])
             ->renderFieldsOnly();
 
         $html .= "<div class='flex items-center gap-2'>";
         $html .= "<span>" . htmlspecialchars(__('admin.common.per_page')) . ":</span>";
-        $html .= "<div class='w-24'>{$perPageCustomSelectHtml}</div>";
+        $html .= "<div class='w-20 sm:w-24'>{$perPageCustomSelectHtml}</div>";
         $html .= "</div>";
         $html .= "</div>";
 
@@ -520,7 +574,9 @@ class TableBuilder
             $searchData = htmlspecialchars(strtolower(implode(' ', array_map('strip_tags', $strValues))));
             $rowId = htmlspecialchars((string)($row[$this->bulkIdKey] ?? ($row['id'] ?? '')));
 
-            $html .= "<tr class='hover:bg-dark-hover/50 transition-colors' data-table-row data-search-text='{$searchData}'>";
+            $parentId = htmlspecialchars((string)($row['parent_id'] ?? 0));
+            $depth = htmlspecialchars((string)($row['depth'] ?? 0));
+            $html .= "<tr class='hover:bg-dark-hover/50 transition-colors' data-table-row data-cat-id='{$rowId}' data-parent-id='{$parentId}' data-depth='{$depth}' data-search-text='{$searchData}'>";
 
             if ($this->enableBulk) {
                 $html .= "<td class='px-4 py-4 text-center select-none w-10'>";
@@ -542,7 +598,7 @@ class TableBuilder
         }
         $html .= "</tbody></table></div>";
 
-        $html .= "<div class='hidden p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5' data-table-view='cards' data-table-body='cards'>";
+        $html .= "<div class='hidden p-3 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5' data-table-view='cards' data-table-body='cards'>";
         foreach ($displayRows as $row) {
             $strValues = array_map(function($v) {
                 if (is_array($v) || is_object($v)) {
@@ -553,8 +609,10 @@ class TableBuilder
             }, $row);
             $searchData = htmlspecialchars(strtolower(implode(' ', array_map('strip_tags', $strValues))));
             $rowId = htmlspecialchars((string)($row[$this->bulkIdKey] ?? ($row['id'] ?? '')));
+            $parentId = htmlspecialchars((string)($row['parent_id'] ?? 0));
+            $depth = htmlspecialchars((string)($row['depth'] ?? 0));
 
-            $html .= "<div class='bg-dark-bg border border-dark-border rounded-xl p-5 space-y-3.5 hover:border-brand-600/50 transition-all flex flex-col justify-between shadow-sm' data-table-card data-search-text='{$searchData}'>";
+            $html .= "<div class='bg-dark-bg border border-dark-border rounded-xl p-4 sm:p-5 space-y-3.5 hover:border-brand-600/50 transition-all flex flex-col justify-between shadow-sm' data-table-card data-cat-id='{$rowId}' data-sort-id='{$rowId}' data-parent-id='{$parentId}' data-depth='{$depth}' data-search-text='{$searchData}'>";
             $html .= "<div class='space-y-3'>";
 
             if ($this->enableBulk) {
@@ -573,9 +631,9 @@ class TableBuilder
                 } else {
                     $formattedVal = htmlspecialchars((string)$val);
                 }
-                $html .= "<div class='flex items-center justify-between text-sm'>
-                    <span class='text-xs font-bold uppercase tracking-wider text-dark-muted'>{$label}</span>
-                    <div class='font-medium text-white text-right'>{$formattedVal}</div>
+                $html .= "<div class='flex items-center justify-between text-sm gap-2 min-w-0 overflow-hidden'>
+                    <span class='text-xs font-bold uppercase tracking-wider text-dark-muted shrink-0'>{$label}</span>
+                    <div class='font-medium text-white text-right truncate min-w-0 flex-1 ml-auto overflow-hidden'>{$formattedVal}</div>
                 </div>";
             }
             $html .= "</div>";

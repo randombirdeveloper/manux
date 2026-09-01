@@ -2,65 +2,73 @@
 
 declare(strict_types=1);
 
-return [
-    'alert_default_message' => 'Uyarı mesajı',
-    'hero' => [
-        'name' => 'Ana Karşılama Afişi',
-        'title' => (defined('APP_NAME') ? APP_NAME : 'Manux') . ' Platformuna Hoş Geldiniz',
-        'subtitle' => 'Modern, ölçeklenebilir ve olay odaklı topluluk platformu',
-        'cta_primary' => 'Tartışmaları İncele',
-        'cta_secondary' => 'Topluluğa Katıl',
-    ],
-    'card' => [
-        'name' => 'İçerik Kartı',
-        'title' => 'Kart Başlığı',
-        'content' => 'Kart açıklama metni buraya gelecek.',
-    ],
-    'navbar' => [
-        'name' => 'Navigasyon Çubuğu',
-        'brand' => (defined('APP_NAME') ? APP_NAME : 'Manux'),
-        'home' => 'Ana Sayfa',
-        'threads' => 'Tartışmalar',
-        'categories' => 'Kategoriler',
-        'members' => 'Üyeler',
-        'login' => 'Giriş Yap',
-        'register' => 'Kayıt Ol',
-    ],
-    'footer' => [
-        'name' => 'Alt Bilgi',
-        'copyright' => 'Tüm hakları saklıdır.',
-        'about' => 'Hakkımızda',
-        'privacy' => 'Gizlilik Politikası',
-        'terms' => 'Kullanım Koşulları',
-    ],
-    'sidebar' => [
-        'name' => 'Yan Menü',
-    ],
-    'seo' => [
-        'name' => 'SEO Meta Enjektörü',
-        'meta_description' => (defined('APP_NAME') ? APP_NAME : 'Manux') . ' Platformu',
-    ],
-    'form' => [
-        'input_label' => 'Girdi Alanı',
-        'submit_button' => 'Formu Gönder',
-    ],
-    'forum' => [
-        'thread_list' => 'Tartışma Listesi',
-        'thread_card' => 'Tartışma Kartı',
-        'post' => 'Forum Mesajı',
-        'categories' => 'Kategori Listesi',
-        'user_profile' => 'Kullanıcı Profil Kartı',
-        'recent_activity' => 'Son Aktiviteler',
-        'online_users' => 'Çevrimiçi Üyeler',
-        'tag_cloud' => 'Popüler Etiketler',
-        'leaderboard' => 'Liderlik Tablosu',
-        'poll' => 'Topluluk Anketi',
-        'search_box' => 'Forumda Ara',
-        'new_thread_form' => 'Yeni Tartışma Formu',
-        'no_threads' => 'Bu bölümde henüz tartışma bulunmuyor.',
-        'replies' => 'Yanıtlar',
-        'views' => 'Görüntüleme',
-        'author' => 'Yazar',
-        'created_at' => 'Tarih',
-    ],
-];
+return array (
+  'alert_default_message' => 'Uyarı mesajı',
+  'card' => 
+  array (
+    'content' => 'Kart açıklama metni buraya gelecek.',
+    'name' => 'İçerik Kartı',
+    'title' => 'Kart Başlığı',
+  ),
+  'footer' => 
+  array (
+    'about' => 'Hakkımızda',
+    'copyright' => 'Tüm hakları saklıdır.',
+    'name' => 'Alt Bilgi',
+    'privacy' => 'Gizlilik Politikası',
+    'terms' => 'Kullanım Koşulları',
+  ),
+  'form' => 
+  array (
+    'input_label' => 'Girdi Alanı',
+    'submit_button' => 'Formu Gönder',
+  ),
+  'forum' => 
+  array (
+    'author' => 'Yazar',
+    'categories' => 'Kategori Listesi',
+    'created_at' => 'Tarih',
+    'leaderboard' => 'Liderlik Tablosu',
+    'new_thread_form' => 'Yeni Tartışma Formu',
+    'no_threads' => 'Bu bölümde henüz tartışma bulunmuyor.',
+    'online_users' => 'Çevrimiçi Üyeler',
+    'poll' => 'Topluluk Anketi',
+    'post' => 'Forum Mesajı',
+    'recent_activity' => 'Son Aktiviteler',
+    'replies' => 'Yanıtlar',
+    'search_box' => 'Forumda Ara',
+    'tag_cloud' => 'Popüler Etiketler',
+    'thread_card' => 'Tartışma Kartı',
+    'thread_list' => 'Tartışma Listesi',
+    'user_profile' => 'Kullanıcı Profil Kartı',
+    'views' => 'Görüntüleme',
+  ),
+  'hero' => 
+  array (
+    'cta_primary' => 'Tartışmaları İncele',
+    'cta_secondary' => 'Topluluğa Katıl',
+    'name' => 'Ana Karşılama Afişi',
+    'subtitle' => 'Modern, ölçeklenebilir ve olay odaklı topluluk platformu',
+    'title' => 'Manux Platformuna Hoş Geldiniz',
+  ),
+  'navbar' => 
+  array (
+    'brand' => 'Manux',
+    'categories' => 'Kategoriler',
+    'home' => 'Ana Sayfa',
+    'login' => 'Giriş Yap',
+    'members' => 'Üyeler',
+    'name' => 'Navigasyon Çubuğu',
+    'register' => 'Kayıt Ol',
+    'threads' => 'Tartışmalar',
+  ),
+  'seo' => 
+  array (
+    'meta_description' => 'Manux Platformu',
+    'name' => 'SEO Meta Enjektörü',
+  ),
+  'sidebar' => 
+  array (
+    'name' => 'Yan Menü',
+  ),
+);

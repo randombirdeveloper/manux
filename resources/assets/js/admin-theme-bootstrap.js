@@ -1,7 +1,7 @@
 (() => {
-    const mode = localStorage.getItem('theme_mode') || 'dark'
-    const accent = localStorage.getItem('theme_accent') || (mode === 'light' ? 'indigo' : 'crimson')
-    const root = document.documentElement
+    const mode = localStorage.getItem('theme_mode') || 'dark';
+    const accent = localStorage.getItem('theme_accent') || (mode === 'light' ? 'indigo' : 'crimson');
+    const root = document.documentElement;
     const palettes = {
         crimson: {
             dark: ['#eb1536', '#d0102d', 'rgba(235, 21, 54, 0.15)', 'rgba(235, 21, 54, 0.4)', 'rgba(235, 21, 54, 0.3)', 'rgba(235, 21, 54, 0.2)'],
@@ -19,11 +19,42 @@
             dark: ['#f59e0b', '#d97706', 'rgba(245, 158, 11, 0.15)', 'rgba(245, 158, 11, 0.4)', 'rgba(245, 158, 11, 0.3)', 'rgba(245, 158, 11, 0.2)'],
             light: ['#d97706', '#b45309', 'rgba(217, 119, 6, 0.12)', 'rgba(217, 119, 6, 0.35)', 'rgba(217, 119, 6, 0.25)', 'rgba(217, 119, 6, 0.2)']
         }
-    }
-    const palette = (palettes[accent] || palettes.crimson)[mode]
-    const variables = ['--brand-primary', '--brand-hover', '--brand-muted-bg', '--brand-border', '--brand-shadow', '--brand-ring']
+    };
+    const palette = (palettes[accent] || palettes.crimson)[mode];
+    const variables = ['--brand-primary', '--brand-hover', '--brand-muted-bg', '--brand-border', '--brand-shadow', '--brand-ring'];
 
-    root.classList.toggle('light', mode === 'light')
-    root.classList.toggle('dark', mode !== 'light')
-    variables.forEach((variable, index) => root.style.setProperty(variable, palette[index]))
-})()
+    root.classList.toggle('light', mode === 'light');
+    root.classList.toggle('dark', mode !== 'light');
+    variables.forEach((variable, index) => root.style.setProperty(variable, palette[index]));
+
+    window.applyNavMode = function(navMode) {
+        const mybbWrapper = document.getElementById('mybb-nav-wrapper');
+        const sidebarNavWrapper = document.getElementById('sidebar-nav-wrapper');
+        const sidebarHeaderWrapper = document.getElementById('sidebar-header-wrapper');
+
+        if (navMode === 'header') {
+            if (mybbWrapper) mybbWrapper.classList.remove('hidden');
+            if (sidebarNavWrapper) {
+                sidebarNavWrapper.classList.add('hidden');
+                sidebarNavWrapper.classList.remove('contents');
+            }
+            if (sidebarHeaderWrapper) sidebarHeaderWrapper.classList.add('hidden');
+        } else {
+            if (mybbWrapper) mybbWrapper.classList.add('hidden');
+            if (sidebarNavWrapper) {
+                sidebarNavWrapper.classList.remove('hidden');
+                sidebarNavWrapper.classList.add('contents');
+            }
+            if (sidebarHeaderWrapper) sidebarHeaderWrapper.classList.remove('hidden');
+        }
+    };
+
+    const savedNavMode = localStorage.getItem('admin_nav_mode') || 'sidebar';
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            window.applyNavMode(savedNavMode);
+        });
+    } else {
+        window.applyNavMode(savedNavMode);
+    }
+})();

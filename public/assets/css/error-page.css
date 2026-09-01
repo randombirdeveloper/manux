@@ -60,7 +60,7 @@ body {
     box-shadow: none !important;
 }
 
-/* Card Hover Icon Transition */
+
 [data-copyable-card] .card-icon {
     transition: opacity 0.2s ease-in-out;
 }
@@ -104,7 +104,7 @@ body {
     transform: translateY(0);
 }
 
-/* 7. Primary Button Inner Glow */
+
 .action-btn-primary {
     transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), filter 0.25s ease;
 }
@@ -117,7 +117,7 @@ body {
     filter: brightness(0.95);
 }
 
-/* 1. Hero Watermark */
+
 .error-hero-watermark {
     position: absolute;
     top: -20px;
@@ -133,7 +133,7 @@ body {
     color: currentColor;
 }
 
-/* 2. Warning Icon Pulse Animation */
+
 @keyframes error-pulse {
     0%, 100% { transform: scale(1); opacity: 1; }
     50% { transform: scale(1.08); opacity: 0.85; }
@@ -142,7 +142,7 @@ body {
     animation: error-pulse 2.5s ease-in-out infinite;
 }
 
-/* 5. Staggered Entrance Animations */
+
 @keyframes error-fade-in-up {
     from {
         opacity: 0;
@@ -163,7 +163,7 @@ body {
 .error-entrance-delay-5 { animation-delay: 0.40s; }
 .error-entrance-delay-6 { animation-delay: 0.48s; }
 
-/* 6. Metadata Card Micro-Interactions */
+
 [data-copyable-card] {
     transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease;
 }

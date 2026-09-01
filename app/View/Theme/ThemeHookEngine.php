@@ -29,11 +29,20 @@ final class ThemeHookEngine
 
         foreach ($this->hooks[$hookName] as $callbacks) {
             foreach ($callbacks as $callback) {
-                $output .= (string)call_user_func_array($callback, $positionalArgs);
+                try {
+                    $output .= (string)call_user_func_array($callback, $positionalArgs);
+                } catch (\Throwable $e) {
+                    $e->getMessage();
+                }
             }
         }
 
         return $output;
+    }
+
+    public function dispatchHook(string $hookName, mixed $args = []): string
+    {
+        return $this->renderHook($hookName, $args);
     }
 
     public function clear(): void

@@ -272,7 +272,6 @@
 
                     const actionOption = nativeSelect ? nativeSelect.options[nativeSelect.selectedIndex] : null;
                     const requiresConfirm = (actionOption && actionOption.getAttribute('data-confirm') === 'true') || confirmActions.includes(selectedAction);
-                    const targetUrl = container.getAttribute('data-bulk-url') || '#';
 
                     if (requiresConfirm && swal) {
                         swal.fire({
@@ -427,7 +426,6 @@
         });
     }
 
-    // Interactive Single Category Delete Modal (Cascade vs Reassign)
     document.addEventListener('click', function(e) {
         const btn = e.target.closest('[data-category-delete-modal]');
         if (!btn) return;

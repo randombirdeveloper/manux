@@ -2,8 +2,15 @@
 
 declare(strict_types=1);
 
-return [
-    'title' => 'Komut Paleti',
-    'placeholder' => 'Komut veya sayfa ara... (Ctrl+K)',
-    'no_results' => 'Hiçbir komut bulunamadı.',
-];
+return array (
+  'actions' => 'Eylemler',
+  'admin' => 'Yönetim',
+  'admin_dashboard' => 'Yönetim Paneli',
+  'admin_members' => 'Üye Yönetimi',
+  'admin_settings' => 'Sistem Ayarları',
+  'home' => 'Ana Sayfa',
+  'navigation' => 'Navigasyon',
+  'new_thread' => 'Yeni Konu Aç',
+  'placeholder' => 'Bir komut yazın veya arayın...',
+  'search' => 'Arama',
+);
