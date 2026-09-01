@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
-class TwoFactorManager
+class TwoFactorManager implements TwoFactorAuthInterface
 {
     public function generateSecret(int $length = 16): string
     {
