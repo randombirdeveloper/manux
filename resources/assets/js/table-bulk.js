@@ -166,21 +166,33 @@
                         if (swal) {
                             swal.fire({
                                 title: 'Rol Erişim İznini Güncelle',
-                                text: 'Seçilen kategorilere atanacak erişim izinlerini belirleyin:',
+                                text: 'Seçilen kategorilere atanacak erişim izinlerini ve mantığını belirleyin:',
                                 html: `
-                                    <div class="mt-3 text-left space-y-2">
-                                        <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
-                                            <input type="checkbox" id="role_admin" class="w-4 h-4 text-brand-600 rounded">
-                                            <span>Yöneticiler (Admin)</span>
-                                        </label>
-                                        <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
-                                            <input type="checkbox" id="role_moderator" class="w-4 h-4 text-brand-600 rounded">
-                                            <span>Moderatörler</span>
-                                        </label>
-                                        <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
-                                            <input type="checkbox" id="role_member" class="w-4 h-4 text-brand-600 rounded">
-                                            <span>Kayıtlı Üyeler</span>
-                                        </label>
+                                    <div class="mt-3 text-left space-y-3">
+                                        <div class="flex items-center gap-4 p-2 bg-dark-bg rounded-xl border border-dark-border">
+                                            <label class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 cursor-pointer">
+                                                <input type="radio" name="swal_access_type" value="whitelist" checked class="accent-emerald-500">
+                                                <span>Whitelist (İzin Ver)</span>
+                                            </label>
+                                            <label class="flex items-center gap-1.5 text-xs font-bold text-rose-400 cursor-pointer">
+                                                <input type="radio" name="swal_access_type" value="blacklist" class="accent-rose-500">
+                                                <span>Blacklist (Engelle)</span>
+                                            </label>
+                                        </div>
+                                        <div class="space-y-2 pt-1">
+                                            <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
+                                                <input type="checkbox" id="role_admin" class="w-4 h-4 text-brand-600 rounded">
+                                                <span>Yöneticiler (Admin)</span>
+                                            </label>
+                                            <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
+                                                <input type="checkbox" id="role_moderator" class="w-4 h-4 text-brand-600 rounded">
+                                                <span>Moderatörler</span>
+                                            </label>
+                                            <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
+                                                <input type="checkbox" id="role_member" class="w-4 h-4 text-brand-600 rounded">
+                                                <span>Kayıtlı Üyeler</span>
+                                            </label>
+                                        </div>
                                         <p class="text-[11px] text-dark-muted mt-2">Hiçbiri seçilmezse kategoriler herkese açık olur.</p>
                                     </div>
                                 `,
@@ -192,11 +204,59 @@
                                     if (document.getElementById('role_admin')?.checked) roles.push('admin');
                                     if (document.getElementById('role_moderator')?.checked) roles.push('moderator');
                                     if (document.getElementById('role_member')?.checked) roles.push('member');
-                                    return roles;
+                                    const accessTypeEl = document.querySelector('input[name="swal_access_type"]:checked');
+                                    return {
+                                        roles: roles,
+                                        access_type: accessTypeEl ? accessTypeEl.value : 'whitelist'
+                                    };
+                                }
+                            }).then(function (result) {
+                                if (result.isConfirmed && result.value) {
+                                    submitBulkForm(targetUrl, selectedAction, checkedIds, {
+                                        'target_roles[]': result.value.roles,
+                                        target_access_type: result.value.access_type
+                                    });
+                                }
+                            });
+                            return;
+                        }
+                    }
+
+                    if (selectedAction === 'delete') {
+                        if (swal) {
+                            swal.fire({
+                                icon: 'warning',
+                                title: 'Kategorileri Silme Modu',
+                                text: 'Seçilen kategoriler silindiğinde alt kategorilerine ne yapılsın?',
+                                html: `
+                                    <div class="mt-4 text-left space-y-2">
+                                        <label class="flex items-start gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border cursor-pointer hover:border-brand-500/40">
+                                            <input type="radio" name="swal_delete_mode" value="reassign" checked class="mt-0.5 accent-brand-500">
+                                            <div>
+                                                <span class="block text-xs font-bold text-white">Alt Kategorileri Üste Taşı (Önerilen)</span>
+                                                <span class="block text-[11px] text-dark-muted">Silinen kategorinin alt kategorileri silinmez, bir üst kategoriye veya root seviyesine taşınır.</span>
+                                            </div>
+                                        </label>
+                                        <label class="flex items-start gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border cursor-pointer hover:border-rose-500/40">
+                                            <input type="radio" name="swal_delete_mode" value="cascade" class="mt-0.5 accent-rose-500">
+                                            <div>
+                                                <span class="block text-xs font-bold text-rose-400">Tüm Alt Kategorileri de Sil (Cascade)</span>
+                                                <span class="block text-[11px] text-dark-muted">Silinen kategoriye bağlı tüm alt kategoriler de kalıcı olarak silinir.</span>
+                                            </div>
+                                        </label>
+                                    </div>
+                                `,
+                                showCancelButton: true,
+                                confirmButtonText: 'Kategorileri Sil',
+                                confirmButtonColor: '#ef4444',
+                                cancelButtonText: 'İptal',
+                                preConfirm: function() {
+                                    const modeEl = document.querySelector('input[name="swal_delete_mode"]:checked');
+                                    return modeEl ? modeEl.value : 'reassign';
                                 }
                             }).then(function (result) {
                                 if (result.isConfirmed) {
-                                    submitBulkForm(targetUrl, selectedAction, checkedIds, { 'target_roles[]': result.value });
+                                    submitBulkForm(targetUrl, selectedAction, checkedIds, { delete_mode: result.value });
                                 }
                             });
                             return;
@@ -366,4 +426,56 @@
             }
         });
     }
+
+    // Interactive Single Category Delete Modal (Cascade vs Reassign)
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('[data-category-delete-modal]');
+        if (!btn) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        const catName = btn.getAttribute('data-cat-name') || '';
+        const childCount = btn.getAttribute('data-child-count') || '1';
+        const delUrl = btn.getAttribute('data-del-url') || '';
+
+        const swal = window.Swal || window.swal;
+        if (swal) {
+            swal.fire({
+                icon: 'warning',
+                title: '"' + catName + '" Kategorisini Sil',
+                text: 'Bu kategorinin ' + childCount + ' adet alt kategorisi bulunuyor. Alt kategorilere ne yapılsın?',
+                html: `
+                    <div class="mt-4 text-left space-y-2">
+                        <label class="flex items-start gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border cursor-pointer hover:border-brand-500/40">
+                            <input type="radio" name="swal_single_delete_mode" value="reassign" checked class="mt-0.5 accent-brand-500">
+                            <div>
+                                <span class="block text-xs font-bold text-white">Alt Kategorileri Üste Taşı (Önerilen)</span>
+                                <span class="block text-[11px] text-dark-muted">Alt kategoriler silinmez, bir üst kategoriye veya root seviyesine aktarılır.</span>
+                            </div>
+                        </label>
+                        <label class="flex items-start gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border cursor-pointer hover:border-rose-500/40">
+                            <input type="radio" name="swal_single_delete_mode" value="cascade" class="mt-0.5 accent-rose-500">
+                            <div>
+                                <span class="block text-xs font-bold text-rose-400">Tüm Alt Kategorileri de Sil (Cascade)</span>
+                                <span class="block text-[11px] text-dark-muted">Kategori ile birlikte ona bağlı tüm alt kategoriler de kalıcı olarak silinir.</span>
+                            </div>
+                        </label>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Kategoriyi Sil',
+                confirmButtonColor: '#ef4444',
+                cancelButtonText: 'İptal',
+                preConfirm: function() {
+                    const modeEl = document.querySelector('input[name="swal_single_delete_mode"]:checked');
+                    return modeEl ? modeEl.value : 'reassign';
+                }
+            }).then(function (result) {
+                if (result.isConfirmed && result.value) {
+                    submitBulkForm(delUrl, 'delete', [btn.getAttribute('data-cat-id')], { delete_mode: result.value });
+                }
+            });
+        }
+    });
 })();

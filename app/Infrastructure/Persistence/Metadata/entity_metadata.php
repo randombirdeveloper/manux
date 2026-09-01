@@ -209,6 +209,12 @@ return array (
         'type' => 'integer',
         'nullable' => false,
       ),
+      'access_type' => 
+      array (
+        'name' => 'access_type',
+        'type' => 'string',
+        'nullable' => false,
+      ),
       'is_active' => 
       array (
         'name' => 'is_active',

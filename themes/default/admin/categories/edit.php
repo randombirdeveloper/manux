@@ -257,18 +257,31 @@ $currentImage = $category->image ?? '';
                            class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500 transition-colors">
                 </div>
         <!-- KATEGORİ ERİŞİM İZİNLERİ KARTI -->
-        <?php $roles = $selectedRoles ?? []; ?>
-        <div class="bg-dark-surface border border-dark-border rounded-2xl p-6 shadow-lg space-y-3">
-            <div class="flex items-center justify-between">
+        <?php $roles = $selectedRoles ?? []; $accType = $category->access_type ?? 'whitelist'; ?>
+        <div class="bg-dark-surface border border-dark-border rounded-2xl p-6 shadow-lg space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-dark-border/60">
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-1 flex items-center gap-2">
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-0.5 flex items-center gap-2">
                         <i class="fa-solid fa-user-shield text-amber-400"></i>
                         <span>Kategori Erişim İzinleri (Roller)</span>
                     </label>
-                    <p class="text-[11px] text-dark-muted m-0">Bu kategoriye yalnızca seçilen role sahip kullanıcılar erişebilir. Hiçbiri seçilmezse herkese açıktır.</p>
+                    <p class="text-[11px] text-dark-muted m-0">Rollerin kategoriye erişimini Whitelist (İzin Ver) veya Blacklist (Engelle) mantığıyla yönetin.</p>
+                </div>
+                <!-- ACCESS MODE TOGGLE -->
+                <div class="flex items-center gap-2 bg-dark-bg p-1 rounded-xl border border-dark-border shrink-0">
+                    <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg cursor-pointer text-xs font-bold transition-all <?= $accType === 'whitelist' ? 'text-emerald-400 bg-emerald-500/15 border border-emerald-500/30' : 'text-dark-muted hover:text-emerald-400' ?>">
+                        <input type="radio" name="access_type" value="whitelist" <?= $accType === 'whitelist' ? 'checked' : '' ?> class="accent-emerald-500">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Whitelist (İzin Ver)</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg cursor-pointer text-xs font-bold transition-all <?= $accType === 'blacklist' ? 'text-rose-400 bg-rose-500/15 border border-rose-500/30' : 'text-dark-muted hover:text-rose-400' ?>">
+                        <input type="radio" name="access_type" value="blacklist" <?= $accType === 'blacklist' ? 'checked' : '' ?> class="accent-rose-500">
+                        <i class="fa-solid fa-ban"></i>
+                        <span>Blacklist (Engelle)</span>
+                    </label>
                 </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                 <label class="flex items-center gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border hover:border-brand-500/40 cursor-pointer transition-all">
                     <input type="checkbox" name="allowed_roles[]" value="admin" <?= in_array('admin', $roles, true) ? 'checked' : '' ?> class="w-4 h-4 text-brand-600 rounded border-dark-border focus:ring-brand-600 bg-dark-surface">
                     <div class="flex items-center gap-2">

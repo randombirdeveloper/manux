@@ -19,6 +19,7 @@ return new class extends Migration {
             $table->string('icon_type', 20)->default('emoji');
             $table->string('layout_type', 20)->default('large');
             $table->integer('order_position')->default(0);
+            $table->string('access_type', 20)->default('whitelist');
             $table->boolean('is_active')->default(true);
             $table->string('created_at', 19);
             $table->string('updated_at', 19);

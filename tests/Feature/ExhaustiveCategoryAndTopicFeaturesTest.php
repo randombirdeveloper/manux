@@ -355,4 +355,81 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $this->assertContains('moderator', $roles);
         $this->assertContains('member', $roles);
     }
+
+    public function testCategoryBlacklistRoleAccess(): void
+    {
+        $controller = new AdminCategoryController($this->em);
+        $data = [
+            'name' => 'Yasaklı Kategori',
+            'slug' => 'yasakli-cat-' . uniqid(),
+            'access_type' => 'blacklist',
+            'allowed_roles' => ['member'],
+        ];
+        $request = (new Psr7Request('POST', '/admin/categories/store'))->withParsedBody($data);
+
+        $response = $controller->store($request);
+        $this->assertSame(302, $response->getStatusCode());
+
+        $categories = $this->em->findBy(Category::class, ['slug' => $data['slug']]);
+        $this->assertNotEmpty($categories);
+        $cat = reset($categories);
+        $this->assertSame('blacklist', $cat->access_type);
+    }
+
+    public function testCategoryCascadeAndDeleteReassignModes(): void
+    {
+        // 1. Reassign mode test
+        $p1 = new Category();
+        $p1->name = 'Parent 1';
+        $p1->slug = 'p1-' . uniqid();
+        $this->em->persist($p1);
+
+        $c1 = new Category();
+        $c1->name = 'Child 1';
+        $c1->slug = 'c1-' . uniqid();
+        $this->em->persist($c1);
+        $this->em->flush();
+
+        $p1Id = (int)$p1->id;
+        $c1Id = (int)$c1->id;
+        $c1->parent_id = $p1Id;
+        $this->em->persist($c1);
+        $this->em->flush();
+
+        $controller = new AdminCategoryController($this->em);
+
+        // Delete parent in reassign mode (default)
+        $reqReassign = (new Psr7Request('POST', '/admin/categories/delete/' . $p1Id))->withParsedBody(['delete_mode' => 'reassign']);
+        $controller->destroy($reqReassign, $p1Id);
+
+        $this->assertNull($this->em->find(Category::class, $p1Id));
+        $refreshedC1 = $this->em->find(Category::class, $c1Id);
+        $this->assertNotNull($refreshedC1);
+        $this->assertNull($refreshedC1->parent_id); // Reassigned to root
+
+        // 2. Cascade mode test
+        $p2 = new Category();
+        $p2->name = 'Parent 2';
+        $p2->slug = 'p2-' . uniqid();
+        $this->em->persist($p2);
+
+        $c2 = new Category();
+        $c2->name = 'Child 2';
+        $c2->slug = 'c2-' . uniqid();
+        $this->em->persist($c2);
+        $this->em->flush();
+
+        $p2Id = (int)$p2->id;
+        $c2Id = (int)$c2->id;
+        $c2->parent_id = $p2Id;
+        $this->em->persist($c2);
+        $this->em->flush();
+
+        // Delete parent in cascade mode
+        $reqCascade = (new Psr7Request('POST', '/admin/categories/delete/' . $p2Id))->withParsedBody(['delete_mode' => 'cascade']);
+        $controller->destroy($reqCascade, $p2Id);
+
+        $this->assertNull($this->em->find(Category::class, $p2Id));
+        $this->assertNull($this->em->find(Category::class, $c2Id)); // Child also deleted!
+    }
 }

@@ -68,19 +68,26 @@ $tableBuilder = TableBuilder::create()
     })
     ->addColumn('roles', 'ERİŞİM İZNİ', static function($val, $row) {
         $roles = (array)($row['roles'] ?? []);
+        $accType = (string)($row['access_type'] ?? 'whitelist');
+
         if (empty($roles)) {
-            return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'><i class='fa-solid fa-earth-americas mr-1'></i>Herkese Açık</span>";
+            return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1'><i class='fa-solid fa-earth-americas'></i>Herkese Açık</span>";
         }
 
-        $html = "<div class='flex items-center gap-1 flex-wrap'>";
+        $isWhitelist = $accType === 'whitelist';
+        $prefixBadge = $isWhitelist
+            ? "<span class='px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1'><i class='fa-solid fa-circle-check'></i>İzinli</span>"
+            : "<span class='px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 inline-flex items-center gap-1'><i class='fa-solid fa-ban'></i>Engelli</span>";
+
+        $html = "<div class='flex items-center gap-1 flex-wrap'>{$prefixBadge}";
         foreach ($roles as $r) {
             $badgeColor = match(strtolower((string)$r)) {
-                'admin', 'super_admin' => 'bg-rose-500/15 text-rose-400 border-rose-500/30',
-                'moderator' => 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30',
-                'member' => 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+                'admin', 'super_admin' => 'bg-rose-500/10 text-rose-300 border-rose-500/20',
+                'moderator' => 'bg-indigo-500/10 text-indigo-300 border-indigo-500/20',
+                'member' => 'bg-amber-500/10 text-amber-300 border-amber-500/20',
                 default => 'bg-dark-bg text-slate-300 border-dark-border',
             };
-            $html .= "<span class='px-2 py-0.5 rounded-full text-[10px] font-bold border {$badgeColor}'>" . htmlspecialchars((string)$r) . "</span>";
+            $html .= "<span class='px-1.5 py-0.5 rounded text-[10px] font-semibold border {$badgeColor}'>" . htmlspecialchars((string)$r) . "</span>";
         }
         $html .= "</div>";
         return $html;
@@ -100,6 +107,18 @@ $tableBuilder = TableBuilder::create()
         $delRoute = route('admin.categories.delete', ['id' => $row['id']]);
         $editLabel = htmlspecialchars(__('admin.common.edit'));
         $delLabel = htmlspecialchars(__('admin.common.delete'));
+        $childCount = (int)($row['child_count'] ?? 0);
+
+        if ($childCount > 0) {
+            return "<div class='flex items-center justify-end gap-2'>
+                <a href='{$editRoute}' class='bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all shadow-sm shadow-brand-600/30 inline-flex items-center gap-1.5 no-underline'>
+                    <i class='fa-solid fa-pen-to-square text-[11px]'></i>
+                    <span>{$editLabel}</span>
+                </a>
+                <button type='button' data-category-delete-modal data-cat-id='{$row['id']}' data-cat-name='" . htmlspecialchars((string)$row['name']) . "' data-child-count='{$childCount}' data-del-url='{$delRoute}' class='bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-600/30 transition-all cursor-pointer'>{$delLabel}</button>
+            </div>";
+        }
+
         return "<div class='flex items-center justify-end gap-2'>
             <a href='{$editRoute}' class='bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-all shadow-sm shadow-brand-600/30 inline-flex items-center gap-1.5 no-underline'>
                 <i class='fa-solid fa-pen-to-square text-[11px]'></i>
@@ -112,6 +131,14 @@ $tableBuilder = TableBuilder::create()
     }, 'right');
 
 if (!empty($treeList)) {
+    $childCountMap = [];
+    foreach ($treeList as $c) {
+        if (!empty($c->parent_id)) {
+            $p = (int)$c->parent_id;
+            $childCountMap[$p] = ($childCountMap[$p] ?? 0) + 1;
+        }
+    }
+
     foreach ($treeList as $idx => $cat) {
         $catId = (int)$cat->id;
         $tableBuilder->addRow([
@@ -123,7 +150,9 @@ if (!empty($treeList)) {
             'layout_type' => $cat->layout_type ?? 'large',
             'depth' => $cat->depth ?? 0,
             'parent_id' => $cat->parent_id ?? 0,
+            'child_count' => $childCountMap[$catId] ?? 0,
             'is_active' => $cat->is_active ?? true,
+            'access_type' => $cat->access_type ?? 'whitelist',
             'roles' => $roleAccessMap[$catId] ?? [],
         ]);
     }

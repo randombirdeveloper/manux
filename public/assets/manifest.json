@@ -80,10 +80,10 @@
             "bytes": 1824
         },
         "js/table-bulk.js": {
-            "file": "dist/js/table-bulk.bac449f8a2ea.js",
-            "integrity": "sha384-MtaIlhw7UGQy3yAz8mDwsm5ONih8wv8Q3LLhRcD9GNBR/3C4Ib+/YTT/Co1l6/Zd",
-            "sha256": "bac449f8a2ea4dd6cae7a310eec30b67731a92b716c0ce8c906288f94ea35ac4",
-            "bytes": 18128
+            "file": "dist/js/table-bulk.0878ca0a1763.js",
+            "integrity": "sha384-QXDydDC3tIEOF3fdVfxgJWxl4BtiC3NojO6CIm0aUBirJg/TqJiRCPzmf2LbH2Lf",
+            "sha256": "0878ca0a1763606fa179c10d7dd010bddb89a37d776f7f98dd5ceb8f66ddb898",
+            "bytes": 25852
         },
         "js/tailwind-config.js": {
             "file": "dist/js/tailwind-config.4e86327f2967.js",

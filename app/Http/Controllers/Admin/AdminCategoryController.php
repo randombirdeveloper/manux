@@ -91,6 +91,7 @@ class AdminCategoryController
         $category->icon_type = !empty($body['icon_type']) ? (string)$body['icon_type'] : 'emoji';
         $category->layout_type = !empty($body['layout_type']) ? (string)$body['layout_type'] : 'large';
         $category->order_position = isset($body['order_position']) ? (int)$body['order_position'] : 0;
+        $category->access_type = in_array(($body['access_type'] ?? ''), ['whitelist', 'blacklist'], true) ? (string)$body['access_type'] : 'whitelist';
         $category->is_active = array_key_exists('is_active', $body) ? !empty($body['is_active']) : true;
 
         $this->em->persist($category);
@@ -163,6 +164,9 @@ class AdminCategoryController
         }
         if (isset($body['order_position'])) {
             $category->order_position = (int)$body['order_position'];
+        }
+        if (!empty($body['access_type']) && in_array($body['access_type'], ['whitelist', 'blacklist'], true)) {
+            $category->access_type = (string)$body['access_type'];
         }
         $category->is_active = !empty($body['is_active']);
 
@@ -261,13 +265,17 @@ class AdminCategoryController
                         break;
 
                     case 'delete':
-                        // If category is deleted, reset children's parent_id to null (cascade root)
-                        $children = $this->em->findBy(Category::class, ['parent_id' => $id]);
-                        foreach ($children as $child) {
-                            $child->parent_id = null;
-                            $this->em->persist($child);
+                        $deleteMode = (string)($body['delete_mode'] ?? 'reassign');
+                        if ($deleteMode === 'cascade') {
+                            $this->cascadeDeleteCategory($id);
+                        } else {
+                            $children = $this->em->findBy(Category::class, ['parent_id' => $id]);
+                            foreach ($children as $child) {
+                                $child->parent_id = $cat->parent_id;
+                                $this->em->persist($child);
+                            }
+                            $this->em->remove($cat);
                         }
-                        $this->em->remove($cat);
                         break;
 
                     case 'set_parent':
@@ -280,6 +288,11 @@ class AdminCategoryController
 
                     case 'set_roles':
                         $roles = (array)($body['target_roles'] ?? []);
+                        $accessType = (string)($body['target_access_type'] ?? 'whitelist');
+                        if (in_array($accessType, ['whitelist', 'blacklist'], true)) {
+                            $cat->access_type = $accessType;
+                            $this->em->persist($cat);
+                        }
                         $this->syncCategoryRoles($id, $roles);
                         break;
                 }
@@ -297,21 +310,41 @@ class AdminCategoryController
 
     public function destroy(Psr7Request $request, int $id): Psr7Response
     {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $deleteMode = (string)($body['delete_mode'] ?? $_GET['delete_mode'] ?? 'reassign');
+
         $category = $this->em->find(Category::class, $id);
         if ($category !== null) {
-            // Re-assign subcategories to parent or root before removing
-            $children = $this->em->findBy(Category::class, ['parent_id' => $id]);
-            foreach ($children as $child) {
-                $child->parent_id = $category->parent_id;
-                $this->em->persist($child);
+            if ($deleteMode === 'cascade') {
+                $this->cascadeDeleteCategory($id);
+            } else {
+                $children = $this->em->findBy(Category::class, ['parent_id' => $id]);
+                foreach ($children as $child) {
+                    $child->parent_id = $category->parent_id;
+                    $this->em->persist($child);
+                }
+                $this->em->remove($category);
             }
-
-            $this->em->remove($category);
             $this->em->flush();
         }
 
         $redirectUrl = route('admin.categories');
         return new Psr7Response(302, ['Location' => $redirectUrl]);
+    }
+
+    private function cascadeDeleteCategory(int $id): void
+    {
+        $category = $this->em->find(Category::class, $id);
+        if (!$category instanceof Category) {
+            return;
+        }
+
+        $children = $this->em->findBy(Category::class, ['parent_id' => $id]);
+        foreach ($children as $child) {
+            $this->cascadeDeleteCategory((int)$child->id);
+        }
+
+        $this->em->remove($category);
     }
 
     private function swapOrder(int $id, string $direction): void
