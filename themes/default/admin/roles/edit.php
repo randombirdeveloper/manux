@@ -82,7 +82,17 @@ $groupIcons = [
                 'value' => $role?->description ?? '',
                 'rows' => 2,
             ]);
+        ?>
 
+        <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md space-y-4">
+            <h3 class="text-sm font-bold text-white m-0 flex items-center gap-2 border-b border-dark-border/60 pb-3">
+                <i class="fa-solid fa-sliders text-brand-600"></i>
+                <span><?= htmlspecialchars(__('admin.modules.roles.role_name'), ENT_QUOTES, 'UTF-8') ?> &amp; <?= htmlspecialchars(__('admin.modules.roles.badge_settings'), ENT_QUOTES, 'UTF-8') ?></span>
+            </h3>
+            <?= $roleDetailsForm->renderFieldsOnly() ?>
+        </div>
+
+        <?php
         $badgeDesign = isset($role) && method_exists($role, 'getBadgeDesign') ? $role->getBadgeDesign() : new \App\Domain\ValueObjects\RoleBadgeDesign();
         require __DIR__ . '/partials/badge_designer.php';
         ?>

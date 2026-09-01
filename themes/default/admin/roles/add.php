@@ -29,6 +29,10 @@ use App\Form\FormBuilder;
     <form action="<?= route('admin.roles.create') ?>" method="POST" class="space-y-6">
         <?= \App\Http\Middlewares\CsrfMiddleware::getField() ?>
 
+        <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md">
+            <?= $formHtml ?>
+        </div>
+
         <?php require __DIR__ . '/partials/badge_designer.php'; ?>
 
         <div class="flex justify-end gap-3 pt-2">
