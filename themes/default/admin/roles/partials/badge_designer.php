@@ -154,9 +154,9 @@ $icons = ThreadPrefixIcon::options();
     <input type="hidden" name="badge_icon_pos_x" id="designer-icon-pos-x" value="<?= (int)$badgeDesign->iconPosX ?>">
     <input type="hidden" name="badge_icon_pos_y" id="designer-icon-pos-y" value="<?= (int)$badgeDesign->iconPosY ?>">
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
         <!-- Left Controls Column (7 Cols) -->
-        <div class="lg:col-span-7 space-y-5">
+        <div class="md:col-span-7 space-y-5">
             
             <!-- MODE 1: VISUAL DESIGNER CONTROLS -->
             <div id="container-visual-designer" class="<?= $badgeDesign->mode === 'html' ? 'hidden' : '' ?> space-y-5">
@@ -509,7 +509,7 @@ $icons = ThreadPrefixIcon::options();
         </div>
 
         <!-- Right Live Preview & Drag Canvas (5 Cols) -->
-        <div class="lg:col-span-5 lg:sticky lg:top-6 lg:h-fit bg-dark-bg border border-dark-border rounded-2xl p-5 space-y-5 flex flex-col justify-between shadow-inner">
+        <div class="md:col-span-5 md:sticky md:top-6 md:h-fit bg-dark-bg border border-dark-border rounded-2xl p-5 space-y-5 flex flex-col justify-between shadow-inner">
             <div class="space-y-4">
                 <div class="flex items-center justify-between border-b border-dark-border pb-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-dark-muted flex items-center gap-1.5">
