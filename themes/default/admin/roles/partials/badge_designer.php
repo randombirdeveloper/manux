@@ -154,9 +154,9 @@ $icons = ThreadPrefixIcon::options();
     <input type="hidden" name="badge_icon_pos_x" id="designer-icon-pos-x" value="<?= (int)$badgeDesign->iconPosX ?>">
     <input type="hidden" name="badge_icon_pos_y" id="designer-icon-pos-y" value="<?= (int)$badgeDesign->iconPosY ?>">
 
-    <div class="flex flex-col lg:flex-row gap-6 items-start">
-        <!-- Left Controls Column (7 Cols) -->
-        <div class="w-full lg:w-7/12 flex-1 min-w-0 space-y-5">
+    <div class="role-designer-grid">
+        <!-- Left Controls Column (Form & Controls) -->
+        <div class="role-designer-left space-y-5">
             <?php if (isset($roleDetailsForm)): ?>
                 <div class="bg-dark-bg border border-dark-border rounded-2xl p-5 space-y-4 shadow-sm">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-dark-muted m-0 flex items-center gap-2 border-b border-dark-border/60 pb-3">
@@ -521,8 +521,8 @@ $icons = ThreadPrefixIcon::options();
             </div>
         </div>
 
-        <!-- Right Live Preview & Drag Canvas (5 Cols) -->
-        <div class="w-full lg:w-5/12 shrink-0 lg:sticky lg:top-6 lg:h-fit bg-dark-bg border border-dark-border rounded-2xl p-5 space-y-5 flex flex-col justify-between shadow-inner">
+        <!-- Right Live Preview & Drag Canvas (Sticky Canvas) -->
+        <div class="role-designer-right bg-dark-bg border border-dark-border rounded-2xl p-5 space-y-5 flex flex-col justify-between shadow-inner">
             <div class="space-y-4">
                 <div class="flex items-center justify-between border-b border-dark-border pb-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-dark-muted flex items-center gap-1.5">

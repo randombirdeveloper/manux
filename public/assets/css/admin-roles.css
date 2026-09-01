@@ -179,3 +179,30 @@ html:not(.dark) .perm-tab-btn:not(.active) .perm-tab-count.count-empty {
     border-color: #ffffff !important;
     font-weight: 800 !important;
 }
+
+/* Responsive Role Designer Side-by-Side Layout */
+.role-designer-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: flex-start;
+    width: 100%;
+}
+
+@media (min-width: 992px) {
+    .role-designer-grid {
+        flex-direction: row;
+    }
+    .role-designer-left {
+        flex: 1 1 0%;
+        width: 58%;
+        min-width: 0;
+    }
+    .role-designer-right {
+        width: 40%;
+        flex-shrink: 0;
+        position: sticky;
+        top: 1.5rem;
+        height: fit-content;
+    }
+}

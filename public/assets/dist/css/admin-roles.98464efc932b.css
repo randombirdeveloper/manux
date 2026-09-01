@@ -1,0 +1,208 @@
+.roles-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s linear;
+}
+
+.roles-modal-backdrop.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.roles-modal-content {
+    background-color: var(--color-dark-surface, #1e293b);
+    border: 1px solid var(--color-dark-border, rgba(255, 255, 255, 0.1));
+    border-radius: 1rem;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+    width: 100%;
+    max-width: 32rem;
+    overflow: hidden;
+    transform: scale(0.98);
+    transition: transform 0.15s ease-out;
+}
+
+.roles-modal-backdrop.active .roles-modal-content {
+    transform: scale(1);
+}
+
+.roles-permission-card {
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.roles-accordion-header {
+    transition: background-color 0.1s linear;
+}
+
+.roles-accordion-chevron {
+    transition: transform 0.15s ease;
+}
+
+.roles-accordion-chevron.collapsed {
+    transform: rotate(-90deg);
+}
+
+.roles-stat-badge {
+    background-color: var(--color-dark-surface, #1e293b);
+    border: 1px solid var(--color-dark-border, rgba(255, 255, 255, 0.1));
+}
+
+.perm-tab-btn {
+    transition: background-color 0.12s ease-in-out, border-color 0.12s ease-in-out, color 0.12s ease-in-out !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    outline: none !important;
+    -webkit-tap-highlight-color: transparent !important;
+    user-select: none;
+}
+
+html.light .perm-tab-btn.active,
+html.light .perm-tab-btn.active:hover,
+html.light .perm-tab-btn.active:focus,
+html.light .perm-tab-btn.active:active,
+html:not(.dark) .perm-tab-btn.active,
+html:not(.dark) .perm-tab-btn.active:hover,
+html:not(.dark) .perm-tab-btn.active:focus,
+html:not(.dark) .perm-tab-btn.active:active,
+.perm-tab-btn.active,
+.perm-tab-btn.active:hover,
+.perm-tab-btn.active:focus,
+.perm-tab-btn.active:active {
+    background-color: var(--brand-primary, #4f46e5) !important;
+    border-color: var(--brand-primary, #4f46e5) !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    opacity: 0.96;
+}
+
+html.light .perm-tab-btn.active *,
+html.light .perm-tab-btn.active:hover *,
+html.light .perm-tab-btn.active span,
+html.light .perm-tab-btn.active i,
+html.light .perm-tab-btn.active i[class*="text-"],
+html:not(.dark) .perm-tab-btn.active *,
+html:not(.dark) .perm-tab-btn.active:hover *,
+html:not(.dark) .perm-tab-btn.active span,
+html:not(.dark) .perm-tab-btn.active i,
+html:not(.dark) .perm-tab-btn.active i[class*="text-"],
+.perm-tab-btn.active *,
+.perm-tab-btn.active:hover *,
+.perm-tab-btn.active span,
+.perm-tab-btn.active i,
+.perm-tab-btn.active i[class*="text-"] {
+    color: #ffffff !important;
+    text-shadow: none !important;
+}
+
+html.light .perm-tab-btn:not(.active),
+html:not(.dark) .perm-tab-btn:not(.active) {
+    background-color: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+html.light .perm-tab-btn:not(.active):hover,
+html:not(.dark) .perm-tab-btn:not(.active):hover {
+    background-color: #f1f5f9 !important;
+    border-color: #94a3b8 !important;
+}
+
+html.light .perm-tab-btn:not(.active) span,
+html:not(.dark) .perm-tab-btn:not(.active) span {
+    color: #0f172a !important;
+}
+
+html.light .perm-tab-btn:not(.active) i,
+html.light .perm-tab-btn:not(.active) .perm-tab-icon,
+html:not(.dark) .perm-tab-btn:not(.active) i,
+html:not(.dark) .perm-tab-btn:not(.active) .perm-tab-icon {
+    color: var(--brand-primary, #2563eb) !important;
+}
+
+.perm-tab-count {
+    font-weight: 700 !important;
+    transition: background-color 0.12s ease-in-out, border-color 0.12s ease-in-out, color 0.12s ease-in-out !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+}
+
+.perm-tab-count.count-empty {
+    background-color: var(--color-dark-bg, #0f172a) !important;
+    color: var(--color-dark-muted, #94a3b8) !important;
+    border-color: var(--color-dark-border, rgba(255, 255, 255, 0.1)) !important;
+}
+
+html.light .perm-tab-btn:not(.active) .perm-tab-count.count-empty,
+html:not(.dark) .perm-tab-btn:not(.active) .perm-tab-count.count-empty {
+    background-color: #f1f5f9 !important;
+    color: #475569 !important;
+    border-color: #cbd5e1 !important;
+}
+
+.perm-tab-count.count-partial {
+    background-color: var(--color-brand-600, #4f46e5) !important;
+    color: #ffffff !important;
+    border-color: var(--color-brand-500, #6366f1) !important;
+}
+
+.perm-tab-count.count-full {
+    background-color: var(--color-rose-600, #e11d48) !important;
+    color: #ffffff !important;
+    border-color: var(--color-rose-500, #f43f5e) !important;
+}
+
+.perm-tab-btn.active .perm-tab-count.count-empty {
+    background-color: rgba(255, 255, 255, 0.25) !important;
+    color: #ffffff !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
+    font-weight: 800 !important;
+}
+
+.perm-tab-btn.active .perm-tab-count.count-partial {
+    background-color: #ffffff !important;
+    color: var(--brand-primary, #4f46e5) !important;
+    border-color: #ffffff !important;
+    font-weight: 800 !important;
+}
+
+.perm-tab-btn.active .perm-tab-count.count-full {
+    background-color: var(--color-rose-500, #f43f5e) !important;
+    color: #ffffff !important;
+    border-color: #ffffff !important;
+    font-weight: 800 !important;
+}
+
+
+.role-designer-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    align-items: flex-start;
+    width: 100%;
+}
+
+@media (min-width: 992px) {
+    .role-designer-grid {
+        flex-direction: row;
+    }
+    .role-designer-left {
+        flex: 1 1 0%;
+        width: 58%;
+        min-width: 0;
+    }
+    .role-designer-right {
+        width: 40%;
+        flex-shrink: 0;
+        position: sticky;
+        top: 1.5rem;
+        height: fit-content;
+    }
+}
