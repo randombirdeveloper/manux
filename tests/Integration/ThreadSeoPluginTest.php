@@ -43,7 +43,7 @@ final class ThreadSeoPluginTest extends TestCase
         $this->assertNotEmpty($this->plugin->getName());
         $this->assertNotEmpty($this->plugin->getAuthor());
         $this->assertNotEmpty($this->plugin->getDescription());
-        $this->assertCount(1, $this->plugin->getMigrations());
+        $this->assertCount(2, $this->plugin->getMigrations());
 
         $container = Container::getInstance();
         $this->plugin->register($container);

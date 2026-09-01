@@ -6,6 +6,7 @@ namespace App\Plugins\ThreadSeoPlugin;
 
 use App\Core\Container;
 use App\Plugins\PluginInterface;
+use App\Plugins\ThreadSeoPlugin\Services\CategorySeoService;
 use App\Plugins\ThreadSeoPlugin\Services\ThreadSeoService;
 use App\View\Theme\ThemeHookEngine;
 
@@ -44,17 +45,27 @@ class ThreadSeoPlugin implements PluginInterface
             $conn = $container->has(\App\Database\Connection::class) ? $container->get(\App\Database\Connection::class) : null;
             return new ThreadSeoService($conn);
         });
+
+        $container->singleton(CategorySeoService::class, function () use ($container) {
+            $conn = $container->has(\App\Database\Connection::class) ? $container->get(\App\Database\Connection::class) : null;
+            return new CategorySeoService($conn);
+        });
     }
 
     public function boot(Container $container): void
     {
         self::$attached = true;
 
-        $service = $container->has(ThreadSeoService::class)
+        $threadService = $container->has(ThreadSeoService::class)
             ? $container->get(ThreadSeoService::class)
             : new ThreadSeoService();
 
-        ThemeHookEngine::getInstance()->addHook('thread_head_seo', function (mixed $thread = null) use ($service): string {
+        $catService = $container->has(CategorySeoService::class)
+            ? $container->get(CategorySeoService::class)
+            : new CategorySeoService();
+
+        // Thread Head & Form Hooks
+        ThemeHookEngine::getInstance()->addHook('thread_head_seo', function (mixed $thread = null) use ($threadService): string {
             if (!self::$attached || $thread === null) {
                 return '';
             }
@@ -62,15 +73,35 @@ class ThreadSeoPlugin implements PluginInterface
             if ($threadId <= 0) {
                 return '';
             }
-            return $service->renderHeadMeta($threadId);
+            return $threadService->renderHeadMeta($threadId);
         });
 
-        ThemeHookEngine::getInstance()->addHook('thread_form_seo', function (mixed $threadId = null) use ($service): string {
+        ThemeHookEngine::getInstance()->addHook('thread_form_seo', function (mixed $threadId = null) use ($threadService): string {
             if (!self::$attached) {
                 return '';
             }
             $id = $threadId !== null ? (int)$threadId : null;
-            return $service->renderFormFields($id);
+            return $threadService->renderFormFields($id);
+        });
+
+        // Category Head & Form Hooks
+        ThemeHookEngine::getInstance()->addHook('category_head_seo', function (mixed $category = null) use ($catService): string {
+            if (!self::$attached || $category === null) {
+                return '';
+            }
+            $catId = is_array($category) ? (int)($category['id'] ?? 0) : (is_object($category) && isset($category->id) ? (int)$category->id : (int)$category);
+            if ($catId <= 0) {
+                return '';
+            }
+            return $catService->renderHeadMeta($catId);
+        });
+
+        ThemeHookEngine::getInstance()->addHook('category_form_seo', function (mixed $categoryId = null) use ($catService): string {
+            if (!self::$attached) {
+                return '';
+            }
+            $id = $categoryId !== null ? (int)$categoryId : null;
+            return $catService->renderFormFields($id);
         });
     }
 
@@ -88,6 +119,7 @@ class ThreadSeoPlugin implements PluginInterface
     {
         return [
             \App\Plugins\ThreadSeoPlugin\Migrations\CreateThreadSeoMetadataTable::class,
+            \App\Plugins\ThreadSeoPlugin\Migrations\CreateCategorySeoMetadataTable::class,
         ];
     }
 }
