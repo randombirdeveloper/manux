@@ -259,9 +259,34 @@ class FormBuilder
                 break;
 
             case 'file':
-                $accept = !empty($field['accept']) ? "accept='" . htmlspecialchars((string)$field['accept']) . "'" : "";
-                $html .= "<div class='relative flex items-center bg-dark-bg border border-dark-border/80 rounded-xl p-2.5 hover:border-brand-500/50 transition-colors'>
-                    <input type='file' name='{$name}' {$idAttr} {$accept} {$required} class='w-full text-xs text-slate-200 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-600 file:text-white hover:file:bg-brand-700 transition-all cursor-pointer shadow-md shadow-brand-600/25 " . htmlspecialchars((string)($field['class'] ?? '')) . "'>
+                $accept = !empty($field['accept']) ? htmlspecialchars((string)$field['accept']) : '';
+                $acceptAttr = $accept ? "accept='{$accept}'" : '';
+                $fieldId = !empty($field['id']) ? htmlspecialchars((string)$field['id']) : 'file_' . $name;
+                $extraClass = htmlspecialchars((string)($field['class'] ?? ''));
+
+                $html .= "
+                <div class='fb-upload-zone {$extraClass}' id='zone_{$fieldId}'>
+                    <input type='file' name='{$name}' id='{$fieldId}' {$acceptAttr} {$required} class='fb-upload-input' tabindex='-1'>
+                    <!-- idle state -->
+                    <div class='fb-upload-idle'>
+                        <div class='fb-upload-icon-ring'>
+                            <i class='fa-solid fa-cloud-arrow-up'></i>
+                        </div>
+                        <p class='fb-upload-title'>Dosya yüklemek için <span>göz atın</span> veya sürükleyin</p>
+                        <p class='fb-upload-hint'>" . ($accept ? htmlspecialchars(str_replace(',', ', ', $accept)) : 'Tüm dosya türleri') . " &middot; maks. 5 MB</p>
+                    </div>
+                    <!-- filled state (hidden by default) -->
+                    <div class='fb-upload-filled' style='display:none'>
+                        <div class='fb-upload-thumb-wrap'>
+                            <img class='fb-upload-thumb' src='' alt=''>
+                            <div class='fb-upload-file-icon' style='display:none'><i class='fa-solid fa-file'></i></div>
+                        </div>
+                        <div class='fb-upload-meta'>
+                            <span class='fb-upload-fname'></span>
+                            <span class='fb-upload-fsize'></span>
+                        </div>
+                        <button type='button' class='fb-upload-remove' title='Kaldır'><i class='fa-solid fa-xmark'></i></button>
+                    </div>
                 </div>";
                 break;
 

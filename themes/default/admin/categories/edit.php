@@ -160,9 +160,26 @@ $currentImage = $category->image ?? '';
                         <i class="fa-solid fa-cloud-arrow-up text-brand-400"></i>
                         <span>Cihazdan Görsel Dosyası Yükle</span>
                     </label>
-                    <div class="relative flex items-center bg-dark-bg border border-dark-border/80 rounded-xl p-2.5 hover:border-brand-500/50 transition-colors">
-                        <input type="file" id="inputCatImageFile" name="image_file" accept="image/*"
-                               class="w-full text-xs text-slate-200 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-brand-600 file:text-white hover:file:bg-brand-700 transition-all cursor-pointer shadow-md shadow-brand-600/25">
+                    <div class="fb-upload-zone" id="zone_inputCatImageFile">
+                        <input type="file" id="inputCatImageFile" name="image_file" accept="image/*" class="fb-upload-input" tabindex="-1">
+                        <div class="fb-upload-idle">
+                            <div class="fb-upload-icon-ring">
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
+                            </div>
+                            <p class="fb-upload-title">Görsel yüklemek için <span>göz atın</span> veya sürükleyin</p>
+                            <p class="fb-upload-hint">JPG, PNG, GIF, WebP, SVG &middot; maks. 5 MB</p>
+                        </div>
+                        <div class="fb-upload-filled" style="display:none">
+                            <div class="fb-upload-thumb-wrap">
+                                <img class="fb-upload-thumb" src="" alt="">
+                                <div class="fb-upload-file-icon" style="display:none"><i class="fa-solid fa-file-image"></i></div>
+                            </div>
+                            <div class="fb-upload-meta">
+                                <span class="fb-upload-fname"></span>
+                                <span class="fb-upload-fsize"></span>
+                            </div>
+                            <button type="button" class="fb-upload-remove" title="Kaldır"><i class="fa-solid fa-xmark"></i></button>
+                        </div>
                     </div>
                 </div>
 

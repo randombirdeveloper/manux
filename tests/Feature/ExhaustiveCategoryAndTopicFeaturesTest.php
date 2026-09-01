@@ -226,12 +226,15 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $this->assertStringContainsString('enctype=\'multipart/form-data\'', $rendered);
         $this->assertStringContainsString('type=\'file\'', $rendered);
         $this->assertStringContainsString('accept=\'image/*\'', $rendered);
+        $this->assertStringContainsString('fb-upload-zone', $rendered);
+        $this->assertStringContainsString('fb-upload-icon-ring', $rendered);
 
         $formWithoutFile = FormBuilder::create('/submit', 'POST')
             ->text('title', ['label' => 'Başlık']);
 
         $renderedNoFile = $formWithoutFile->render();
         $this->assertStringNotContainsString('enctype=\'multipart/form-data\'', $renderedNoFile);
+        $this->assertStringNotContainsString('fb-upload-zone', $renderedNoFile);
     }
 
     public function testCategoryAndTopicXssEscaping(): void

@@ -1945,6 +1945,107 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     initSortableContainers();
+
+    /* ─── FormBuilder – Premium File Upload Zone JS ─── */
+    (function initUploadZones() {
+        document.querySelectorAll('.fb-upload-zone').forEach(zone => {
+            const input = zone.querySelector('.fb-upload-input');
+            const idle  = zone.querySelector('.fb-upload-idle');
+            const filled = zone.querySelector('.fb-upload-filled');
+            if (!input || !idle || !filled) return;
+
+            const thumb     = filled.querySelector('.fb-upload-thumb');
+            const fileIcon  = filled.querySelector('.fb-upload-file-icon');
+            const fname     = filled.querySelector('.fb-upload-fname');
+            const fsize     = filled.querySelector('.fb-upload-fsize');
+            const removeBtn = filled.querySelector('.fb-upload-remove');
+
+            function formatSize(bytes) {
+                if (bytes < 1024) return bytes + ' B';
+                if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+                return (bytes / 1048576).toFixed(2) + ' MB';
+            }
+
+            function showFilled(file) {
+                idle.style.display = 'none';
+                filled.style.display = 'flex';
+                fname.textContent = file.name;
+                fsize.textContent = formatSize(file.size);
+
+                const isImage = file.type.startsWith('image/');
+                if (isImage && thumb) {
+                    const reader = new FileReader();
+                    reader.onload = e => {
+                        thumb.src = e.target.result;
+                        thumb.style.display = 'block';
+                        if (fileIcon) fileIcon.style.display = 'none';
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    if (thumb) thumb.style.display = 'none';
+                    if (fileIcon) fileIcon.style.display = 'flex';
+                }
+
+                // hide native input from pointer (still submits)
+                input.style.pointerEvents = 'none';
+                zone.style.cursor = 'default';
+                zone.style.borderStyle = 'solid';
+                zone.style.borderColor = 'var(--brand-border)';
+            }
+
+            function reset() {
+                input.value = '';
+                idle.style.display = 'flex';
+                filled.style.display = 'none';
+                if (thumb) { thumb.src = ''; thumb.style.display = 'block'; }
+                if (fileIcon) fileIcon.style.display = 'none';
+                input.style.pointerEvents = '';
+                zone.style.cursor = '';
+                zone.style.borderStyle = '';
+                zone.style.borderColor = '';
+            }
+
+            input.addEventListener('change', () => {
+                if (input.files && input.files[0]) {
+                    showFilled(input.files[0]);
+                }
+            });
+
+            if (removeBtn) {
+                removeBtn.addEventListener('click', e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    reset();
+                });
+            }
+
+            // drag-and-drop visuals
+            let dragCounter = 0;
+            zone.addEventListener('dragenter', e => {
+                e.preventDefault();
+                dragCounter++;
+                zone.classList.add('is-dragover');
+            });
+            zone.addEventListener('dragleave', e => {
+                e.preventDefault();
+                dragCounter--;
+                if (dragCounter <= 0) {
+                    dragCounter = 0;
+                    zone.classList.remove('is-dragover');
+                }
+            });
+            zone.addEventListener('dragover', e => e.preventDefault());
+            zone.addEventListener('drop', e => {
+                e.preventDefault();
+                dragCounter = 0;
+                zone.classList.remove('is-dragover');
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    input.files = e.dataTransfer.files;
+                    showFilled(e.dataTransfer.files[0]);
+                }
+            });
+        });
+    })();
 });
 
 

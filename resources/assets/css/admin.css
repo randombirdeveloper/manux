@@ -1563,3 +1563,231 @@ tr.drop-target-below {
     border-bottom: 2px dashed #eb1536 !important;
     background-color: rgba(235, 21, 54, 0.05) !important;
 }
+
+/* ═══════════════════════════════════════════════════════
+   FormBuilder – Premium File Upload Zone
+   ═══════════════════════════════════════════════════════ */
+.fb-upload-zone {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 140px;
+    border: 2px dashed rgba(255,255,255,.12);
+    border-radius: 16px;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(235,21,54,.06) 0%, transparent 70%),
+        linear-gradient(180deg, rgba(255,255,255,.02) 0%, transparent 100%);
+    cursor: pointer;
+    transition: border-color .25s, background .25s, box-shadow .25s, transform .15s;
+    overflow: hidden;
+}
+.fb-upload-zone:hover {
+    border-color: var(--brand-border);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(235,21,54,.10) 0%, transparent 70%),
+        linear-gradient(180deg, rgba(255,255,255,.03) 0%, transparent 100%);
+    box-shadow: 0 0 24px -6px var(--brand-shadow);
+}
+.fb-upload-zone.is-dragover {
+    border-color: var(--brand-primary);
+    border-style: solid;
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(235,21,54,.16) 0%, transparent 65%),
+        linear-gradient(180deg, rgba(255,255,255,.04) 0%, transparent 100%);
+    box-shadow: 0 0 32px -4px var(--brand-shadow), inset 0 0 60px -20px rgba(235,21,54,.08);
+    transform: scale(1.01);
+}
+
+/* hidden native input */
+.fb-upload-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+}
+
+/* idle state */
+.fb-upload-idle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 24px 16px;
+    pointer-events: none;
+    z-index: 1;
+}
+.fb-upload-icon-ring {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(235,21,54,.15) 0%, rgba(235,21,54,.06) 100%);
+    border: 1.5px solid rgba(235,21,54,.25);
+    color: var(--brand-primary);
+    font-size: 20px;
+    transition: transform .3s, box-shadow .3s;
+}
+.fb-upload-zone:hover .fb-upload-icon-ring {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px -6px var(--brand-shadow);
+}
+.fb-upload-zone.is-dragover .fb-upload-icon-ring {
+    transform: translateY(-4px) scale(1.08);
+    box-shadow: 0 10px 28px -6px var(--brand-shadow);
+    animation: upload-pulse 1.2s ease-in-out infinite;
+}
+@keyframes upload-pulse {
+    0%, 100% { box-shadow: 0 10px 28px -6px var(--brand-shadow); }
+    50%      { box-shadow: 0 10px 36px -4px var(--brand-shadow); }
+}
+.fb-upload-title {
+    font-size: .8125rem;
+    font-weight: 600;
+    color: rgba(255,255,255,.7);
+    text-align: center;
+    line-height: 1.4;
+    margin: 0;
+}
+.fb-upload-title span {
+    color: var(--brand-primary);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    pointer-events: auto;
+    position: relative;
+    z-index: 3;
+}
+.fb-upload-title span:hover {
+    color: var(--brand-hover);
+}
+.fb-upload-hint {
+    font-size: .6875rem;
+    color: rgba(255,255,255,.35);
+    margin: 0;
+}
+
+/* filled state */
+.fb-upload-filled {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    width: 100%;
+    z-index: 3;
+    position: relative;
+}
+.fb-upload-thumb-wrap {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.fb-upload-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.fb-upload-file-icon {
+    font-size: 22px;
+    color: var(--brand-primary);
+}
+.fb-upload-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.fb-upload-fname {
+    font-size: .8125rem;
+    font-weight: 600;
+    color: rgba(255,255,255,.85);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.fb-upload-fsize {
+    font-size: .6875rem;
+    color: rgba(255,255,255,.4);
+}
+.fb-upload-remove {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,.1);
+    background: rgba(255,255,255,.04);
+    color: rgba(255,255,255,.45);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .2s;
+    flex-shrink: 0;
+}
+.fb-upload-remove:hover {
+    background: rgba(239,68,68,.15);
+    border-color: rgba(239,68,68,.4);
+    color: #f87171;
+}
+
+/* light mode overrides */
+html.light .fb-upload-zone {
+    border-color: rgba(0,0,0,.12);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(37,99,235,.04) 0%, transparent 70%),
+        linear-gradient(180deg, rgba(0,0,0,.01) 0%, transparent 100%);
+}
+html.light .fb-upload-zone:hover {
+    border-color: var(--brand-border);
+    background:
+        radial-gradient(ellipse at 50% 0%, rgba(37,99,235,.08) 0%, transparent 70%),
+        linear-gradient(180deg, rgba(0,0,0,.02) 0%, transparent 100%);
+}
+html.light .fb-upload-zone.is-dragover {
+    border-color: var(--brand-primary);
+}
+html.light .fb-upload-icon-ring {
+    background: linear-gradient(135deg, rgba(37,99,235,.12) 0%, rgba(37,99,235,.04) 100%);
+    border-color: rgba(37,99,235,.2);
+}
+html.light .fb-upload-title {
+    color: rgba(0,0,0,.6);
+}
+html.light .fb-upload-hint {
+    color: rgba(0,0,0,.35);
+}
+html.light .fb-upload-fname {
+    color: rgba(0,0,0,.8);
+}
+html.light .fb-upload-fsize {
+    color: rgba(0,0,0,.4);
+}
+html.light .fb-upload-thumb-wrap {
+    background: rgba(0,0,0,.04);
+    border-color: rgba(0,0,0,.08);
+}
+html.light .fb-upload-remove {
+    border-color: rgba(0,0,0,.1);
+    background: rgba(0,0,0,.03);
+    color: rgba(0,0,0,.4);
+}
+html.light .fb-upload-remove:hover {
+    background: rgba(239,68,68,.1);
+    border-color: rgba(239,68,68,.3);
+    color: #ef4444;
+}
