@@ -72,11 +72,6 @@ $groupIcons = [
                 'value' => $badgeInfo['text'] ?? '',
                 'icon' => 'fa-id-badge',
             ])
-            ->text('badge_css', [
-                'label' => __('admin.modules.roles.badge_css'),
-                'value' => $badgeInfo['css'] ?? '',
-                'icon' => 'fa-code',
-            ])
             ->textarea('description', [
                 'label' => __('admin.modules.roles.role_description'),
                 'value' => $role?->description ?? '',

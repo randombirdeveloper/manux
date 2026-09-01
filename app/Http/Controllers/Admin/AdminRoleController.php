@@ -165,11 +165,6 @@ class AdminRoleController
                     'placeholder' => $this->translator->trans('admin.modules.roles.badge_text_placeholder'),
                     'icon' => 'fa-id-badge',
                 ])
-                ->text('badge_css', [
-                    'label' => $this->translator->trans('admin.modules.roles.badge_css'),
-                    'placeholder' => 'bg-brand-600/15 text-brand-400 border-brand-600/30',
-                    'icon' => 'fa-code',
-                ])
                 ->textarea('description', [
                     'label' => $this->translator->trans('admin.modules.roles.role_description'),
                     'placeholder' => $this->translator->trans('admin.modules.roles.description_placeholder'),
@@ -485,7 +480,6 @@ class AdminRoleController
     private function parseBadgeDesignFromRequest(array $body, string $roleName): \App\Domain\ValueObjects\RoleBadgeDesign
     {
         $badgeText = trim((string)($body['badge_text'] ?? ($roleName !== '' ? mb_strtoupper($roleName, 'UTF-8') : '')));
-        $badgeCss = trim((string)($body['badge_css'] ?? 'bg-brand-600/15 text-brand-400 border-brand-600/30'));
 
         return new \App\Domain\ValueObjects\RoleBadgeDesign(
             text: $badgeText,
@@ -509,7 +503,7 @@ class AdminRoleController
             watermarkText: (string)($body['badge_watermark'] ?? ''),
             watermarkOpacity: (float)($body['badge_watermark_opacity'] ?? 0.2),
             effect: (string)($body['badge_effect'] ?? 'none'),
-            css: $badgeCss,
+            css: (string)($body['badge_css'] ?? 'bg-brand-600/15 text-brand-400 border-brand-600/30'),
             mode: (string)($body['badge_mode'] ?? 'designer'),
             rawHtml: (string)($body['badge_raw_html'] ?? '')
         );
