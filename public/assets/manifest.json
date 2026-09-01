@@ -62,10 +62,10 @@
             "bytes": 1954
         },
         "js/admin.js": {
-            "file": "dist/js/admin.0b1cee132e91.js",
-            "integrity": "sha384-GA8PjfIBpAeCk1/XXi6Q2oUPSC2aAJXXNdEX8AbB8vjYCIJoykjJysEXf04a6URX",
-            "sha256": "0b1cee132e91ca17f94f51249a084f7182f9e5f1d8308bd61c3857a85c8d1d83",
-            "bytes": 93282
+            "file": "dist/js/admin.4a6ed419b4fc.js",
+            "integrity": "sha384-MpSc5T+cPE2EjMdU3gTxVEfQgs71SdJehiF+wg4LBickymLj3geOqk5+T2Om3SMx",
+            "sha256": "4a6ed419b4fcf5d11052b1595c556080672ba04b9f062c515350631bf7c0ffd8",
+            "bytes": 93496
         },
         "js/error-page.js": {
             "file": "dist/js/error-page.6092d7ea5dc4.js",

@@ -59,12 +59,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.addEventListener('click', (e) => {
         const langBtn = e.target.closest('#header-language-toggle');
+        const langDropdown = document.getElementById('header-language-dropdown');
         if (langBtn) {
             e.preventDefault();
             e.stopPropagation();
-            const langDropdown = document.getElementById('header-language-dropdown');
             if (langDropdown) langDropdown.classList.toggle('hidden');
             return;
+        }
+        // close lang dropdown on outside click
+        if (langDropdown && !langDropdown.classList.contains('hidden') && !langDropdown.contains(e.target)) {
+            langDropdown.classList.add('hidden');
         }
 
         const sidebarBtn = e.target.closest('[data-sidebar-dropdown]');
