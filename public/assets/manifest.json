@@ -8,10 +8,10 @@
             "bytes": 5484
         },
         "css/admin.css": {
-            "file": "dist/css/admin.132baedc6f82.css",
-            "integrity": "sha384-+n08B1m2gz6UHOOu7J/AcZ1SuO0GexnnNHBBLkc/yd+Xbsa8ygehunzPK2QuuwEz",
-            "sha256": "132baedc6f8202b761d0081b63a61ef2f046439b635723dbf39a34438a465704",
-            "bytes": 39552
+            "file": "dist/css/admin.8a220b462a32.css",
+            "integrity": "sha384-fBHSA2Uzg7HT2ifpBmIHmjVKHfRdxBF8FnQQvLMEdLzOGPL0lYJ5V5HW+W9loVTa",
+            "sha256": "8a220b462a323817b4344a811cb7d75e89cf7c6cd6987d4e51032fe79571af03",
+            "bytes": 40771
         },
         "css/error-page.css": {
             "file": "dist/css/error-page.fa12cd878c39.css",
@@ -62,10 +62,10 @@
             "bytes": 1954
         },
         "js/admin.js": {
-            "file": "dist/js/admin.0feee7ffda20.js",
-            "integrity": "sha384-SmP6CZKN45xeTXrAhN277Mqk+EfMo7Go+CB1KkwaQ1KLfHbH7z2npTdir4pNCanl",
-            "sha256": "0feee7ffda201260b8eef7afad1232a974e8335d0b145d491ddd6439139f0808",
-            "bytes": 86881
+            "file": "dist/js/admin.266cc9e6e027.js",
+            "integrity": "sha384-nCzyXkIGbbMWJiNy6NEPIAHOB38msUXlgUpIbVwvsCu2xxcTzTB99fBABjO4ylNg",
+            "sha256": "266cc9e6e027d3207bac831cf8941406a97ffa15eccf80da3c91a0290553879a",
+            "bytes": 89133
         },
         "js/error-page.js": {
             "file": "dist/js/error-page.6092d7ea5dc4.js",
@@ -80,10 +80,10 @@
             "bytes": 1824
         },
         "js/table-bulk.js": {
-            "file": "dist/js/table-bulk.e306f6cbbd46.js",
-            "integrity": "sha384-i3i9os9OkdDcPfb3VjBdV9WIKZLALnj+QEbxPm6SthtKeAzKhErNDecyf4b7ET/m",
-            "sha256": "e306f6cbbd46f8ff4f790dfadc4576b203531263009c53f84f75e3392ea7a2ef",
-            "bytes": 9885
+            "file": "dist/js/table-bulk.f069962ed798.js",
+            "integrity": "sha384-MhG/HJZ1XhrxVowVQvGoaMjymjnxe2gXjZnpm1LCMGjLwpIAr9THEkrxI/7qruLe",
+            "sha256": "f069962ed798275b22c629fe729a29fe5b4520a2196bbc8150572fae8332e8ca",
+            "bytes": 12649
         },
         "js/tailwind-config.js": {
             "file": "dist/js/tailwind-config.4e86327f2967.js",

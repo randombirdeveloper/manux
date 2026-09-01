@@ -81,10 +81,22 @@ class AdminCategoryController
 
         $category = new Category();
         $category->name = (string)($body['name'] ?? $this->translator->trans('admin.modules.categories.new_category'));
-        $category->slug = !empty($body['slug']) ? (string)$body['slug'] : strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $category->name), '-'));
+        $slugSource = !empty($body['slug']) ? (string)$body['slug'] : $category->name;
+        $tr = ['İ'=>'i', 'I'=>'i', 'ı'=>'i', 'Ğ'=>'g', 'ğ'=>'g', 'Ü'=>'u', 'ü'=>'u', 'Ş'=>'s', 'ş'=>'s', 'Ö'=>'o', 'ö'=>'o', 'Ç'=>'c', 'ç'=>'c'];
+        $slugCleaned = strtr($slugSource, $tr);
+        $category->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $slugCleaned), '-'));
         $category->description = !empty($body['description']) ? (string)$body['description'] : null;
         $category->parent_id = !empty($body['parent_id']) ? (int)$body['parent_id'] : null;
         $category->icon = !empty($body['icon']) ? (string)$body['icon'] : 'fa-folder';
+
+        $uploadedPath = $this->handleImageUpload();
+        if ($uploadedPath !== null) {
+            $category->image = $uploadedPath;
+        } else {
+            $imgVal = trim((string)($body['image'] ?? $body['image_url'] ?? ''));
+            $category->image = $imgVal !== '' ? $imgVal : null;
+        }
+
         $category->icon_type = !empty($body['icon_type']) ? (string)$body['icon_type'] : 'emoji';
         $category->layout_type = !empty($body['layout_type']) ? (string)$body['layout_type'] : 'large';
         $category->order_position = isset($body['order_position']) ? (int)$body['order_position'] : 0;
@@ -133,9 +145,18 @@ class AdminCategoryController
         }
         $category->description = !empty($body['description']) ? (string)$body['description'] : null;
         $category->parent_id = !empty($body['parent_id']) ? (int)$body['parent_id'] : null;
-        if (!empty($body['icon'])) {
+        if (isset($body['icon'])) {
             $category->icon = (string)$body['icon'];
         }
+
+        $uploadedPath = $this->handleImageUpload();
+        if ($uploadedPath !== null) {
+            $category->image = $uploadedPath;
+        } elseif (array_key_exists('image', $body) || array_key_exists('image_url', $body)) {
+            $imgVal = trim((string)($body['image'] ?? $body['image_url'] ?? ''));
+            $category->image = $imgVal !== '' ? $imgVal : null;
+        }
+
         if (!empty($body['icon_type'])) {
             $category->icon_type = (string)$body['icon_type'];
         }
@@ -152,6 +173,28 @@ class AdminCategoryController
 
         $redirectUrl = route('admin.categories');
         return new Psr7Response(302, ['Location' => $redirectUrl]);
+    }
+
+    private function handleImageUpload(): ?string
+    {
+        $file = $_FILES['image_file'] ?? null;
+        if (is_array($file) && !empty($file['tmp_name']) && $file['error'] === UPLOAD_ERR_OK && is_uploaded_file($file['tmp_name'])) {
+            $ext = strtolower(pathinfo((string)$file['name'], PATHINFO_EXTENSION));
+            $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'];
+            if (in_array($ext, $allowed, true)) {
+                $rootDir = defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 3);
+                $uploadDir = $rootDir . '/public/uploads/categories';
+                if (!is_dir($uploadDir)) {
+                    @mkdir($uploadDir, 0755, true);
+                }
+                $filename = 'cat_' . time() . '_' . substr(md5(uniqid()), 0, 8) . '.' . $ext;
+                $targetPath = $uploadDir . '/' . $filename;
+                if (@move_uploaded_file($file['tmp_name'], $targetPath)) {
+                    return '/uploads/categories/' . $filename;
+                }
+            }
+        }
+        return null;
     }
 
     public function delete(Psr7Request $request, int $id): Psr7Response

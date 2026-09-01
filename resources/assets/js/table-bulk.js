@@ -92,6 +92,42 @@
 
                     if (checkedIds.length === 0) return;
 
+                    if (selectedAction === 'transfer_owner') {
+                        const userSelectElem = document.getElementById('bulkUserSelectSource');
+                        let userOptionsHtml = userSelectElem ? userSelectElem.innerHTML : '';
+
+                        if (swal) {
+                            swal.fire({
+                                title: 'Konu Sahipliği Aktar',
+                                text: 'Seçilen konuları aktarmak istediğiniz yeni kullanıcıyı seçin:',
+                                html: `
+                                    <div class="mt-3 text-left">
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted mb-1">Yeni Konu Sahibi</label>
+                                        <select id="swalTargetUserId" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-600">
+                                            ${userOptionsHtml}
+                                        </select>
+                                    </div>
+                                `,
+                                showCancelButton: true,
+                                confirmButtonText: 'Sahipliği Aktar',
+                                cancelButtonText: 'İptal',
+                                preConfirm: function() {
+                                    const sel = document.getElementById('swalTargetUserId');
+                                    if (!sel || !sel.value) {
+                                        swal.showValidationMessage('Lütfen bir kullanıcı seçin.');
+                                        return false;
+                                    }
+                                    return sel.value;
+                                }
+                            }).then(function (result) {
+                                if (result.isConfirmed && result.value) {
+                                    submitBulkForm(targetUrl, selectedAction, checkedIds, { target_user_id: result.value });
+                                }
+                            });
+                            return;
+                        }
+                    }
+
                     const confirmActionsAttr = bulkBar ? bulkBar.getAttribute('data-confirm-actions') : null;
                     let confirmActions = [];
                     try {
@@ -103,7 +139,6 @@
                     const requiresConfirm = (actionOption && actionOption.getAttribute('data-confirm') === 'true') || confirmActions.includes(selectedAction);
                     const targetUrl = container.getAttribute('data-bulk-url') || '#';
 
-                    const swal = window.getSwalDark ? window.getSwalDark() : (typeof Swal !== 'undefined' ? Swal : null);
                     if (requiresConfirm && swal) {
                         swal.fire({
                             icon: 'warning',
@@ -125,7 +160,7 @@
         });
     }
 
-    function submitBulkForm(url, action, ids) {
+    function submitBulkForm(url, action, ids, extraParams) {
         const form = document.createElement('form');
         form.method = 'POST';
         form.action = url;
@@ -148,10 +183,25 @@
         ids.forEach(function (id) {
             const idInput = document.createElement('input');
             idInput.type = 'hidden';
-            idInput.name = 'ids[]';
+            idInput.name = 'selected_ids[]';
             idInput.value = id;
             form.appendChild(idInput);
+            const idInputAlt = document.createElement('input');
+            idInputAlt.type = 'hidden';
+            idInputAlt.name = 'ids[]';
+            idInputAlt.value = id;
+            form.appendChild(idInputAlt);
         });
+
+        if (extraParams && typeof extraParams === 'object') {
+            Object.keys(extraParams).forEach(function (key) {
+                const extraInput = document.createElement('input');
+                extraInput.type = 'hidden';
+                extraInput.name = key;
+                extraInput.value = extraParams[key];
+                form.appendChild(extraInput);
+            });
+        }
 
         document.body.appendChild(form);
         form.submit();

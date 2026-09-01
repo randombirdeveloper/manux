@@ -61,7 +61,7 @@ class FormBuilder
             'icon' => $options['icon'] ?? null,
             'id' => $options['id'] ?? null,
             'multiple' => $options['multiple'] ?? false,
-            'searchable' => $options['searchable'] ?? false,
+            'searchable' => $options['searchable'] ?? true,
         ], $options);
 
         return $this;
@@ -95,6 +95,9 @@ class FormBuilder
     public function select(string $name, array $choices, array $options = []): self
     {
         $options['options'] = $choices;
+        if (!isset($options['searchable'])) {
+            $options['searchable'] = true;
+        }
         return $this->add('select', $name, $options);
     }
 
@@ -253,6 +256,13 @@ class FormBuilder
                     </label>";
                 }
                 $html .= "</div>";
+                break;
+
+            case 'file':
+                $accept = !empty($field['accept']) ? "accept='" . htmlspecialchars((string)$field['accept']) . "'" : "";
+                $html .= "<div class='relative flex items-center bg-dark-bg border border-dark-border/80 rounded-xl p-2'>
+                    <input type='file' name='{$name}' {$idAttr} {$accept} {$required} class='w-full text-xs text-dark-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-brand-600/20 file:text-brand-400 hover:file:bg-brand-600 hover:file:text-white transition-all cursor-pointer " . htmlspecialchars((string)($field['class'] ?? '')) . "'>
+                </div>";
                 break;
 
             default:
@@ -416,12 +426,21 @@ class FormBuilder
         $action = htmlspecialchars($this->action);
         $method = htmlspecialchars($this->method);
 
+        $hasFileField = false;
+        foreach ($this->fields as $f) {
+            if (($f['type'] ?? '') === 'file') {
+                $hasFileField = true;
+                break;
+            }
+        }
+        $enctypeAttr = $hasFileField ? " enctype='multipart/form-data'" : '';
+
         $attrHtml = '';
         foreach ($this->attributes as $attrKey => $attrVal) {
             $attrHtml .= ' ' . htmlspecialchars((string)$attrKey, ENT_QUOTES, 'UTF-8') . "='" . htmlspecialchars((string)$attrVal, ENT_QUOTES, 'UTF-8') . "'";
         }
 
-        $html = "<form action='{$action}' method='{$method}' class='space-y-4'{$attrHtml}>";
+        $html = "<form action='{$action}' method='{$method}'{$enctypeAttr} class='space-y-4'{$attrHtml}>";
         if (strtoupper($this->method) !== 'GET' && class_exists(\App\Http\Middlewares\CsrfMiddleware::class)) {
             $html .= \App\Http\Middlewares\CsrfMiddleware::getField();
         }

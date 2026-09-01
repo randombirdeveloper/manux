@@ -185,6 +185,12 @@ return array (
         'type' => 'string',
         'nullable' => true,
       ),
+      'image' => 
+      array (
+        'name' => 'image',
+        'type' => 'string',
+        'nullable' => true,
+      ),
       'icon_type' => 
       array (
         'name' => 'icon_type',

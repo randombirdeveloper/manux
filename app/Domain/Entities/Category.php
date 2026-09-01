@@ -14,6 +14,7 @@ class Category
     public ?string $description = null;
     public ?int $parent_id = null;
     public ?string $icon = 'fa-folder';
+    public ?string $image = null;
     public string $icon_type = 'emoji';
     public string $layout_type = 'large';
     public int $order_position = 0;

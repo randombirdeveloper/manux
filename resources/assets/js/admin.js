@@ -688,6 +688,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 container.classList.add('custom-select-open');
                 const searchInput = dropdown.querySelector('[data-select-search]');
                 if (searchInput) {
+                    searchInput.value = '';
+                    filterCustomSelectOptions(searchInput);
                     setTimeout(() => searchInput.focus(), 50);
                 }
             }
@@ -736,21 +738,40 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    document.addEventListener('input', (e) => {
-        const searchInput = e.target.closest('[data-select-search]');
+    const trNormalize = (str) => String(str || '')
+        .toLowerCase()
+        .replace(/İ/g, 'i')
+        .replace(/I/g, 'ı')
+        .toLocaleLowerCase('tr-TR')
+        .replace(/ı/g, 'i')
+        .replace(/ğ/g, 'g')
+        .replace(/ü/g, 'u')
+        .replace(/ş/g, 's')
+        .replace(/ö/g, 'o')
+        .replace(/ç/g, 'c')
+        .trim();
+
+    function filterCustomSelectOptions(searchInput) {
         if (!searchInput) return;
         const container = searchInput.closest('[data-custom-select]');
         if (!container) return;
 
-        const q = searchInput.value.toLowerCase().trim();
+        const rawQ = searchInput.value || '';
+        const qNorm = trNormalize(rawQ);
         let visibleCount = 0;
+
         container.querySelectorAll('[data-select-option]').forEach(opt => {
-            const label = (opt.dataset.optionLabel || '').toLowerCase();
-            if (q === '' || label.includes(q)) {
+            const rawLabel = opt.dataset.optionLabel || opt.textContent || '';
+            const labelNorm = trNormalize(rawLabel);
+
+            const matches = qNorm === '' || labelNorm.includes(qNorm);
+            if (matches) {
                 opt.classList.remove('custom-select-option-hidden');
+                opt.style.setProperty('display', '', 'important');
                 visibleCount++;
             } else {
                 opt.classList.add('custom-select-option-hidden');
+                opt.style.setProperty('display', 'none', 'important');
             }
         });
 
@@ -758,15 +779,26 @@ document.addEventListener('DOMContentLoaded', () => {
         if (visibleCount === 0) {
             if (!noResults) {
                 noResults = document.createElement('div');
-                noResults.className = 'custom-select-no-results';
-                noResults.textContent = uiText.noOptions || '';
+                noResults.className = 'custom-select-no-results p-3 text-center text-xs text-dark-muted font-medium';
+                noResults.textContent = (typeof uiText !== 'undefined' && uiText.noOptions) ? uiText.noOptions : 'Sonuç bulunamadı';
                 const list = container.querySelector('[data-select-options-list]');
                 if (list) list.appendChild(noResults);
             }
             noResults.classList.remove('hidden');
+            noResults.style.display = 'block';
         } else if (noResults) {
             noResults.classList.add('hidden');
+            noResults.style.display = 'none';
         }
+    }
+
+    ['input', 'keyup', 'change', 'search'].forEach(evtType => {
+        document.addEventListener(evtType, (e) => {
+            const searchInput = e.target.closest('[data-select-search]');
+            if (searchInput) {
+                filterCustomSelectOptions(searchInput);
+            }
+        });
     });
 
     function convertNativeSelectsToCustomSelects() {
@@ -796,7 +828,8 @@ document.addEventListener('DOMContentLoaded', () => {
             container.className = 'custom-select-container relative ' + (nativeSelect.className || '');
             container.dataset.customSelect = '';
             container.dataset.selectMultiple = isMultiple ? 'true' : 'false';
-            container.dataset.selectSearchable = options.length > 8 ? 'true' : 'false';
+            const isSearchable = nativeSelect.dataset.searchable === 'true' || nativeSelect.hasAttribute('data-searchable') || options.length >= 2;
+            container.dataset.selectSearchable = isSearchable ? 'true' : 'false';
             container.dataset.selectOptions = JSON.stringify(options.map(o => ({ value: o.value, label: o.label })));
             container.dataset.selectValue = JSON.stringify(selectedValues);
             container.dataset.selectName = selectName;
@@ -845,6 +878,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const dropdown = document.createElement('div');
             dropdown.className = 'custom-select-dropdown hidden absolute z-50 w-full mt-1.5 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/60 overflow-hidden';
             dropdown.dataset.selectDropdown = '';
+
+            if (isSearchable) {
+                const searchBox = document.createElement('div');
+                searchBox.className = 'p-2.5 border-b border-dark-border';
+                searchBox.innerHTML = `
+                    <div class="relative">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" class="w-full bg-dark-bg border border-dark-border rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all" placeholder="${(typeof uiText !== 'undefined' && uiText.searchPlaceholder) || 'Kategori / Seçenek Ara...'}" data-select-search autocomplete="off">
+                    </div>
+                `;
+                dropdown.appendChild(searchBox);
+            }
 
             const ul = document.createElement('ul');
             ul.className = 'custom-select-options max-h-52 overflow-y-auto py-1';

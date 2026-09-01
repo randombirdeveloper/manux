@@ -14,6 +14,12 @@ return new class extends Migration {
             $table->string('slug', 150)->unique();
             $table->text('description')->nullable();
             $table->integer('parent_id')->nullable();
+            $table->string('icon', 100)->nullable();
+            $table->string('image', 255)->nullable();
+            $table->string('icon_type', 20)->default('emoji');
+            $table->string('layout_type', 20)->default('large');
+            $table->integer('order_position')->default(0);
+            $table->boolean('is_active')->default(true);
             $table->string('created_at', 19);
             $table->string('updated_at', 19);
             $table->string('deleted_at', 19)->nullable();

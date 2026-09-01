@@ -20,4 +20,12 @@ declare(strict_types=1);
     <div>
         <?= $tableHtml ?>
     </div>
+
+    <!-- Hidden User Options for Bulk Transfer Action -->
+    <select id="bulkUserSelectSource" class="hidden">
+        <option value="">-- Kullanıcı Seçiniz --</option>
+        <?php foreach ($users ?? [] as $u): ?>
+            <option value="<?= $u->id ?>"><?= htmlspecialchars($u->username) ?> (#<?= $u->id ?>)</option>
+        <?php endforeach; ?>
+    </select>
 </div>

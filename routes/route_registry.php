@@ -86,6 +86,20 @@ $tree = [
             'href' => 'routes.threads_store',
             'slug' => '/threads/create',
         ],
+        'threads.edit' => [
+            'name' => 'threads.edit',
+            'callback' => [ThreadWebController::class, 'edit'],
+            'methods' => ['GET'],
+            'href' => 'routes.threads_edit',
+            'slug' => '/threads/{id}/edit',
+        ],
+        'threads.update' => [
+            'name' => 'threads.update',
+            'callback' => [ThreadWebController::class, 'update'],
+            'methods' => ['POST'],
+            'href' => 'routes.threads_update',
+            'slug' => '/threads/{id}/edit',
+        ],
         'posts.store' => [
             'name' => 'posts.store',
             'callback' => [ThreadWebController::class, 'storeReply'],
