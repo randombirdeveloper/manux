@@ -92,6 +92,8 @@
 
                     if (checkedIds.length === 0) return;
 
+                    const targetUrl = container.getAttribute('data-bulk-url') || '#';
+
                     if (selectedAction === 'transfer_owner') {
                         const userSelectElem = document.getElementById('bulkUserSelectSource');
                         let userOptionsHtml = userSelectElem ? userSelectElem.innerHTML : '';
@@ -122,6 +124,79 @@
                             }).then(function (result) {
                                 if (result.isConfirmed && result.value) {
                                     submitBulkForm(targetUrl, selectedAction, checkedIds, { target_user_id: result.value });
+                                }
+                            });
+                            return;
+                        }
+                    }
+
+                    if (selectedAction === 'set_parent') {
+                        const catTpl = document.getElementById('categoryTreeOptionsTemplate');
+                        let catOptionsHtml = catTpl ? catTpl.innerHTML : '<option value="0">--- Ana Kategori (Root) ---</option>';
+
+                        if (swal) {
+                            swal.fire({
+                                title: 'Üst Kategori Ata (Parent)',
+                                text: 'Seçilen kategorilerin bağlanacağı yeni üst kategoriyi belirleyin:',
+                                html: `
+                                    <div class="mt-3 text-left">
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted mb-1">Hedef Üst Kategori</label>
+                                        <select id="swalTargetParentId" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-600">
+                                            ${catOptionsHtml}
+                                        </select>
+                                    </div>
+                                `,
+                                showCancelButton: true,
+                                confirmButtonText: 'Kategorileri Bağla',
+                                cancelButtonText: 'İptal',
+                                preConfirm: function() {
+                                    const sel = document.getElementById('swalTargetParentId');
+                                    return sel ? sel.value : '0';
+                                }
+                            }).then(function (result) {
+                                if (result.isConfirmed) {
+                                    submitBulkForm(targetUrl, selectedAction, checkedIds, { target_parent_id: result.value });
+                                }
+                            });
+                            return;
+                        }
+                    }
+
+                    if (selectedAction === 'set_roles') {
+                        if (swal) {
+                            swal.fire({
+                                title: 'Rol Erişim İznini Güncelle',
+                                text: 'Seçilen kategorilere atanacak erişim izinlerini belirleyin:',
+                                html: `
+                                    <div class="mt-3 text-left space-y-2">
+                                        <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
+                                            <input type="checkbox" id="role_admin" class="w-4 h-4 text-brand-600 rounded">
+                                            <span>Yöneticiler (Admin)</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
+                                            <input type="checkbox" id="role_moderator" class="w-4 h-4 text-brand-600 rounded">
+                                            <span>Moderatörler</span>
+                                        </label>
+                                        <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
+                                            <input type="checkbox" id="role_member" class="w-4 h-4 text-brand-600 rounded">
+                                            <span>Kayıtlı Üyeler</span>
+                                        </label>
+                                        <p class="text-[11px] text-dark-muted mt-2">Hiçbiri seçilmezse kategoriler herkese açık olur.</p>
+                                    </div>
+                                `,
+                                showCancelButton: true,
+                                confirmButtonText: 'İzinleri Kaydet',
+                                cancelButtonText: 'İptal',
+                                preConfirm: function() {
+                                    const roles = [];
+                                    if (document.getElementById('role_admin')?.checked) roles.push('admin');
+                                    if (document.getElementById('role_moderator')?.checked) roles.push('moderator');
+                                    if (document.getElementById('role_member')?.checked) roles.push('member');
+                                    return roles;
+                                }
+                            }).then(function (result) {
+                                if (result.isConfirmed) {
+                                    submitBulkForm(targetUrl, selectedAction, checkedIds, { 'target_roles[]': result.value });
                                 }
                             });
                             return;
@@ -195,11 +270,22 @@
 
         if (extraParams && typeof extraParams === 'object') {
             Object.keys(extraParams).forEach(function (key) {
-                const extraInput = document.createElement('input');
-                extraInput.type = 'hidden';
-                extraInput.name = key;
-                extraInput.value = extraParams[key];
-                form.appendChild(extraInput);
+                const val = extraParams[key];
+                if (Array.isArray(val)) {
+                    val.forEach(function (v) {
+                        const extraInput = document.createElement('input');
+                        extraInput.type = 'hidden';
+                        extraInput.name = key.endsWith('[]') ? key : key + '[]';
+                        extraInput.value = v;
+                        form.appendChild(extraInput);
+                    });
+                } else {
+                    const extraInput = document.createElement('input');
+                    extraInput.type = 'hidden';
+                    extraInput.name = key;
+                    extraInput.value = val;
+                    form.appendChild(extraInput);
+                }
             });
         }
 

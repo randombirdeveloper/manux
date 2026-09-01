@@ -235,6 +235,40 @@ return array (
       ),
     ),
   ),
+  'App\\Domain\\Entities\\CategoryRoleAccess' => 
+  array (
+    'table' => 'category_role_access',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'category_id' => 
+      array (
+        'name' => 'category_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'role' => 
+      array (
+        'name' => 'role',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
   'App\\Domain\\Entities\\Conversation' => 
   array (
     'table' => 'conversations',

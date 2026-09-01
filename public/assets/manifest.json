@@ -8,10 +8,10 @@
             "bytes": 5484
         },
         "css/admin.css": {
-            "file": "dist/css/admin.fffe8cb9cadd.css",
-            "integrity": "sha384-rQZRBnQsUzyKvhcFVnLWJpKeIlm5DEXR9qcaSbzZb8laeQ3MXtRCAh2+4z9C8L3Z",
-            "sha256": "fffe8cb9cadd22d6c6533e2a0c55171a908aee20ea65e84dfa2b075cdc3602b6",
-            "bytes": 45779
+            "file": "dist/css/admin.bf79af5775a9.css",
+            "integrity": "sha384-Yi/k7FE2atzqOOoP7yrY2Tr/cVfP78fMVohwBIkbyXOz2FSgW8FATiQRiS4KFq31",
+            "sha256": "bf79af5775a9f8c736df4ab85b957b97c6e53ce872151da5c0857cc12db79361",
+            "bytes": 46053
         },
         "css/error-page.css": {
             "file": "dist/css/error-page.fa12cd878c39.css",
@@ -80,10 +80,10 @@
             "bytes": 1824
         },
         "js/table-bulk.js": {
-            "file": "dist/js/table-bulk.f069962ed798.js",
-            "integrity": "sha384-MhG/HJZ1XhrxVowVQvGoaMjymjnxe2gXjZnpm1LCMGjLwpIAr9THEkrxI/7qruLe",
-            "sha256": "f069962ed798275b22c629fe729a29fe5b4520a2196bbc8150572fae8332e8ca",
-            "bytes": 12649
+            "file": "dist/js/table-bulk.bac449f8a2ea.js",
+            "integrity": "sha384-MtaIlhw7UGQy3yAz8mDwsm5ONih8wv8Q3LLhRcD9GNBR/3C4Ib+/YTT/Co1l6/Zd",
+            "sha256": "bac449f8a2ea4dd6cae7a310eec30b67731a92b716c0ce8c906288f94ea35ac4",
+            "bytes": 18128
         },
         "js/tailwind-config.js": {
             "file": "dist/js/tailwind-config.4e86327f2967.js",

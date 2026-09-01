@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Category;
+use App\Domain\Entities\CategoryRoleAccess;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
@@ -28,34 +29,23 @@ class AdminCategoryController
     {
         $allCategories = $this->em->findAll(Category::class);
 
-        $categoryTree = [];
-        $categoryMap = [];
+        // Sort by order_position ascending
+        usort($allCategories, static function (Category $a, Category $b) {
+            return $a->order_position <=> $b->order_position;
+        });
 
-        foreach ($allCategories as $cat) {
-            $catId = $cat->id ?? 0;
-            $categoryMap[$catId] = $cat;
-        }
+        // Build parent-child tree with depth
+        $treeList = $this->buildTreeList($allCategories);
 
-        foreach ($allCategories as $cat) {
-            if ($cat->parent_id === null || $cat->parent_id === 0 || !isset($categoryMap[$cat->parent_id])) {
-                $categoryTree[$cat->id] = [
-                    'category' => $cat,
-                    'children' => [],
-                ];
-            }
-        }
-
-        foreach ($allCategories as $cat) {
-            if ($cat->parent_id !== null && $cat->parent_id > 0 && isset($categoryTree[$cat->parent_id])) {
-                $categoryTree[$cat->parent_id]['children'][] = $cat;
-            }
-        }
+        // Retrieve role permissions map: [category_id => ['admin', 'moderator', ...]]
+        $roleAccessMap = $this->getCategoryRoleAccessMap();
 
         $html = $this->view->render('admin/categories/index', [
             'pageTitle' => $this->translator->trans('admin.modules.categories.title'),
             'activeRoute' => 'categories',
             'categories' => $allCategories,
-            'categoryTree' => $categoryTree,
+            'treeList' => $treeList,
+            'roleAccessMap' => $roleAccessMap,
             'successMessage' => null,
         ], 'layouts/admin');
 
@@ -70,6 +60,7 @@ class AdminCategoryController
             'pageTitle' => $this->translator->trans('admin.modules.categories.new_category'),
             'activeRoute' => 'categories',
             'categories' => $allCategories,
+            'selectedRoles' => [],
         ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
@@ -105,6 +96,11 @@ class AdminCategoryController
         $this->em->persist($category);
         $this->em->flush();
 
+        if ($category->id !== null) {
+            $allowedRoles = (array)($body['allowed_roles'] ?? []);
+            $this->syncCategoryRoles((int)$category->id, $allowedRoles);
+        }
+
         $redirectUrl = route('admin.categories');
         return new Psr7Response(302, ['Location' => $redirectUrl]);
     }
@@ -117,12 +113,14 @@ class AdminCategoryController
         }
 
         $allCategories = $this->em->findAll(Category::class);
+        $selectedRoles = $this->getRolesForCategory($id);
 
         $html = $this->view->render('admin/categories/edit', [
             'pageTitle' => $this->translator->trans('admin.modules.categories.edit_category'),
             'activeRoute' => 'categories',
             'category' => $category,
             'categories' => $allCategories,
+            'selectedRoles' => $selectedRoles,
         ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
@@ -171,8 +169,277 @@ class AdminCategoryController
         $this->em->persist($category);
         $this->em->flush();
 
+        if (array_key_exists('allowed_roles', $body)) {
+            $this->syncCategoryRoles($id, (array)$body['allowed_roles']);
+        }
+
         $redirectUrl = route('admin.categories');
         return new Psr7Response(302, ['Location' => $redirectUrl]);
+    }
+
+    public function moveUp(Psr7Request $request, int $id): Psr7Response
+    {
+        $this->swapOrder($id, 'up');
+        return new Psr7Response(302, ['Location' => route('admin.categories')]);
+    }
+
+    public function moveDown(Psr7Request $request, int $id): Psr7Response
+    {
+        $this->swapOrder($id, 'down');
+        return new Psr7Response(302, ['Location' => route('admin.categories')]);
+    }
+
+    public function reorderAjax(Psr7Request $request): Psr7Response
+    {
+        $parsedBody = $request->getParsedBody();
+        if (!is_array($parsedBody) || empty($parsedBody['order'])) {
+            $raw = (string)$request->getBody();
+            if ($raw === '') {
+                $raw = (string)file_get_contents('php://input');
+            }
+            $decoded = json_decode($raw, true);
+            if (is_array($decoded)) {
+                $parsedBody = $decoded;
+            }
+        }
+
+        $orderIds = $parsedBody['order'] ?? [];
+        $parentMap = $parsedBody['parents'] ?? []; // Optional { id: parent_id } map
+
+        if (!is_array($orderIds) || empty($orderIds)) {
+            return new Psr7Response(400, ['Content-Type' => 'application/json'], (string)json_encode([
+                'success' => false,
+                'error' => 'Invalid order data',
+            ]));
+        }
+
+        $pos = 1;
+        foreach ($orderIds as $rawId) {
+            $catId = (int)$rawId;
+            $cat = $this->em->find(Category::class, $catId);
+            if ($cat instanceof Category) {
+                $cat->order_position = $pos++;
+                if (isset($parentMap[$catId])) {
+                    $newParent = (int)$parentMap[$catId];
+                    if ($newParent !== $catId) {
+                        $cat->parent_id = $newParent > 0 ? $newParent : null;
+                    }
+                }
+                $this->em->persist($cat);
+            }
+        }
+        $this->em->flush();
+
+        return new Psr7Response(200, ['Content-Type' => 'application/json'], (string)json_encode([
+            'success' => true,
+            'message' => 'Kategori sıralaması güncellendi.',
+        ]));
+    }
+
+    public function bulkAction(Psr7Request $request): Psr7Response
+    {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $action = (string)($body['bulk_action'] ?? '');
+        $ids = array_map('intval', (array)($body['selected_ids'] ?? $body['ids'] ?? []));
+
+        if (!empty($ids) && !empty($action)) {
+            foreach ($ids as $id) {
+                $cat = $this->em->find(Category::class, $id);
+                if (!$cat instanceof Category) {
+                    continue;
+                }
+
+                switch ($action) {
+                    case 'activate':
+                        $cat->is_active = true;
+                        $this->em->persist($cat);
+                        break;
+
+                    case 'deactivate':
+                        $cat->is_active = false;
+                        $this->em->persist($cat);
+                        break;
+
+                    case 'delete':
+                        // If category is deleted, reset children's parent_id to null (cascade root)
+                        $children = $this->em->findBy(Category::class, ['parent_id' => $id]);
+                        foreach ($children as $child) {
+                            $child->parent_id = null;
+                            $this->em->persist($child);
+                        }
+                        $this->em->remove($cat);
+                        break;
+
+                    case 'set_parent':
+                        $targetParentId = isset($body['target_parent_id']) ? (int)$body['target_parent_id'] : 0;
+                        if ($targetParentId !== $id) {
+                            $cat->parent_id = $targetParentId > 0 ? $targetParentId : null;
+                            $this->em->persist($cat);
+                        }
+                        break;
+
+                    case 'set_roles':
+                        $roles = (array)($body['target_roles'] ?? []);
+                        $this->syncCategoryRoles($id, $roles);
+                        break;
+                }
+            }
+            $this->em->flush();
+        }
+
+        return new Psr7Response(302, ['Location' => route('admin.categories')]);
+    }
+
+    public function delete(Psr7Request $request, int $id): Psr7Response
+    {
+        return $this->destroy($request, $id);
+    }
+
+    public function destroy(Psr7Request $request, int $id): Psr7Response
+    {
+        $category = $this->em->find(Category::class, $id);
+        if ($category !== null) {
+            // Re-assign subcategories to parent or root before removing
+            $children = $this->em->findBy(Category::class, ['parent_id' => $id]);
+            foreach ($children as $child) {
+                $child->parent_id = $category->parent_id;
+                $this->em->persist($child);
+            }
+
+            $this->em->remove($category);
+            $this->em->flush();
+        }
+
+        $redirectUrl = route('admin.categories');
+        return new Psr7Response(302, ['Location' => $redirectUrl]);
+    }
+
+    private function swapOrder(int $id, string $direction): void
+    {
+        $cat = $this->em->find(Category::class, $id);
+        if (!$cat instanceof Category) {
+            return;
+        }
+
+        $all = $this->em->findAll(Category::class);
+        $targetParent = $cat->parent_id;
+
+        $siblings = array_filter($all, static function (Category $c) use ($targetParent) {
+            if ($targetParent === null || $targetParent === 0) {
+                return empty($c->parent_id);
+            }
+            return (int)$c->parent_id === (int)$targetParent;
+        });
+
+        usort($siblings, static function (Category $a, Category $b) {
+            return $a->order_position <=> $b->order_position;
+        });
+        $siblings = array_values($siblings);
+
+        $index = -1;
+        foreach ($siblings as $i => $s) {
+            if ($s->id === $id) {
+                $index = $i;
+                break;
+            }
+        }
+
+        if ($index === -1) {
+            return;
+        }
+
+        $targetIndex = $direction === 'up' ? $index - 1 : $index + 1;
+        if (isset($siblings[$targetIndex])) {
+            $other = $siblings[$targetIndex];
+            $temp = $cat->order_position;
+            $cat->order_position = $other->order_position;
+            $other->order_position = $temp;
+
+            // Ensure distinct order_position values if they were identical
+            if ($cat->order_position === $other->order_position) {
+                if ($direction === 'up') {
+                    $cat->order_position = max(1, $cat->order_position - 1);
+                } else {
+                    $other->order_position = $cat->order_position + 1;
+                }
+            }
+
+            $this->em->persist($cat);
+            $this->em->persist($other);
+            $this->em->flush();
+        }
+    }
+
+    private function buildTreeList(array $categories): array
+    {
+        $childrenMap = [];
+        $byParent = [];
+
+        foreach ($categories as $cat) {
+            $pId = $cat->parent_id ?? 0;
+            $byParent[$pId][] = $cat;
+        }
+
+        $result = [];
+        $traverse = function ($parentId, $depth) use (&$traverse, &$byParent, &$result) {
+            if (empty($byParent[$parentId])) {
+                return;
+            }
+
+            foreach ($byParent[$parentId] as $cat) {
+                $cat->depth = $depth;
+                $result[] = $cat;
+                $traverse($cat->id, $depth + 1);
+            }
+        };
+
+        $traverse(0, 0);
+
+        // Include orphans (categories whose parent_id doesn't exist)
+        $visited = array_flip(array_map(static fn($c) => $c->id, $result));
+        foreach ($categories as $cat) {
+            if (!isset($visited[$cat->id])) {
+                $cat->depth = 0;
+                $result[] = $cat;
+            }
+        }
+
+        return $result;
+    }
+
+    private function getCategoryRoleAccessMap(): array
+    {
+        $all = $this->em->findAll(CategoryRoleAccess::class);
+        $map = [];
+        foreach ($all as $access) {
+            $map[$access->category_id][] = $access->role;
+        }
+        return $map;
+    }
+
+    private function getRolesForCategory(int $categoryId): array
+    {
+        $accesses = $this->em->findBy(CategoryRoleAccess::class, ['category_id' => $categoryId]);
+        return array_map(static fn($a) => $a->role, $accesses);
+    }
+
+    private function syncCategoryRoles(int $categoryId, array $roles): void
+    {
+        $existing = $this->em->findBy(CategoryRoleAccess::class, ['category_id' => $categoryId]);
+        foreach ($existing as $old) {
+            $this->em->remove($old);
+        }
+
+        foreach (array_unique($roles) as $roleName) {
+            $roleName = trim((string)$roleName);
+            if ($roleName !== '') {
+                $access = new CategoryRoleAccess();
+                $access->category_id = $categoryId;
+                $access->role = $roleName;
+                $this->em->persist($access);
+            }
+        }
+        $this->em->flush();
     }
 
     private function handleImageUpload(): ?string
@@ -195,23 +462,5 @@ class AdminCategoryController
             }
         }
         return null;
-    }
-
-    public function delete(Psr7Request $request, int $id): Psr7Response
-    {
-        return $this->destroy($request, $id);
-    }
-
-    public function destroy(Psr7Request $request, int $id): Psr7Response
-    {
-        
-        $category = $this->em->find(Category::class, $id);
-        if ($category !== null) {
-            $this->em->remove($category);
-            $this->em->flush();
-        }
-
-        $redirectUrl = route('admin.categories');
-        return new Psr7Response(302, ['Location' => $redirectUrl]);
     }
 }

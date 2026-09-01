@@ -6,31 +6,96 @@ use App\Table\TableBuilder;
 
 $subBadgeText = htmlspecialchars(__('admin.modules.categories.subcategory'));
 $confirmDeleteText = htmlspecialchars(__('admin.modules.categories.confirm_delete'));
+$reorderAjaxUrl = route('admin.categories.reorder_ajax');
+$bulkUrl = route('admin.categories.bulk');
 
 $tableBuilder = TableBuilder::create()
+    ->enableBulkActions($bulkUrl, [
+        'activate' => ['label' => 'Aktif Yap', 'icon' => 'fa-circle-check', 'color' => 'emerald', 'confirm' => false],
+        'deactivate' => ['label' => 'Pasif Yap', 'icon' => 'fa-ban', 'color' => 'amber', 'confirm' => false],
+        'set_parent' => ['label' => 'Üst Kategori Ata (Parent)', 'icon' => 'fa-sitemap', 'color' => 'indigo', 'confirm' => false],
+        'set_roles' => ['label' => 'Erişim İzni Ata (Rol)', 'icon' => 'fa-user-shield', 'color' => 'purple', 'confirm' => false],
+        'delete' => ['label' => 'Sil', 'icon' => 'fa-trash', 'color' => 'rose', 'confirm' => true],
+    ])
     ->addStatCard(__('admin.modules.categories.title'), count($categories ?? []), 'fa-folder-tree', 'brand')
-    ->addStatCard(__('admin.modules.categories.parent'), count($categoryTree ?? []), 'fa-folder', 'emerald')
-    ->addStatCard(__('admin.modules.categories.subcategory'), count($categories ?? []) - count($categoryTree ?? []), 'fa-folder-minus', 'amber')
-    ->addColumn('icon', __('admin.modules.categories.icon_emoji'), function($val) {
+    ->addStatCard(__('admin.modules.categories.parent'), count(array_filter($categories ?? [], static fn($c) => empty($c->parent_id))), 'fa-folder', 'emerald')
+    ->addStatCard(__('admin.modules.categories.subcategory'), count(array_filter($categories ?? [], static fn($c) => !empty($c->parent_id))), 'fa-folder-minus', 'amber')
+    ->addColumn('order', 'SIRA', static function($val, $row) {
+        $id = (int)$row['id'];
+        $upUrl = route('admin.categories.move_up', ['id' => $id]);
+        $downUrl = route('admin.categories.move_down', ['id' => $id]);
+        $csrfToken = csrf_field();
+
+        return "<div class='flex items-center gap-1.5' data-sort-id='{$id}'>
+            <button type='button' class='p-1 text-dark-muted hover:text-white cursor-grab active:cursor-grabbing transition-colors' data-drag-handle title='Sürükleyerek yer değiştirin'>
+                <i class='fa-solid fa-grip-vertical text-sm'></i>
+            </button>
+            <span class='font-mono text-[11px] font-bold text-dark-muted px-1.5 py-0.5 bg-dark-bg rounded border border-dark-border data-order-badge'>#{$val}</span>
+            <div class='flex flex-col gap-0.5 ml-1 opacity-60 hover:opacity-100 transition-opacity'>
+                <form action='{$upUrl}' method='POST' class='inline m-0 p-0'>{$csrfToken}
+                    <button type='submit' title='Yukarı Taşı' class='px-1.5 py-0.5 text-[9px] bg-dark-bg hover:bg-brand-600/30 text-dark-muted hover:text-white rounded border border-dark-border cursor-pointer transition-all leading-none'>
+                        <i class='fa-solid fa-chevron-up'></i>
+                    </button>
+                </form>
+                <form action='{$downUrl}' method='POST' class='inline m-0 p-0'>{$csrfToken}
+                    <button type='submit' title='Aşağı Taşı' class='px-1.5 py-0.5 text-[9px] bg-dark-bg hover:bg-brand-600/30 text-dark-muted hover:text-white rounded border border-dark-border cursor-pointer transition-all leading-none'>
+                        <i class='fa-solid fa-chevron-down'></i>
+                    </button>
+                </form>
+            </div>
+        </div>";
+    }, 'left')
+    ->addColumn('icon', __('admin.modules.categories.icon_emoji'), static function($val) {
         $iconStr = (string)$val;
         if (str_starts_with($iconStr, 'fa-') || str_contains($iconStr, 'fa-')) {
-            return "<span class='text-brand-400 text-base'><i class='fa-solid " . htmlspecialchars($iconStr) . "'></i></span>";
+            return "<span class='w-8 h-8 rounded-lg bg-dark-bg border border-dark-border flex items-center justify-center text-brand-400 text-sm'><i class='fa-solid " . htmlspecialchars($iconStr) . "'></i></span>";
         }
         return "<span class='text-xl'>" . htmlspecialchars($iconStr) . "</span>";
     }, 'center')
-    ->addColumn('name', __('admin.modules.categories.name'), function($val, $row) use ($subBadgeText) {
-        $prefix = !empty($row['is_sub']) ? "<span class='text-brand-500 mr-1'>└──</span>" : "";
-        $subBadge = !empty($row['is_sub']) ? "<span class='px-2 py-0.5 rounded text-[10px] bg-dark-elevated text-dark-muted ml-2'>{$subBadgeText}</span>" : "<span class='px-2 py-0.5 rounded text-[10px] bg-dark-bg text-dark-muted border border-dark-border ml-2 font-mono'>ID: {$row['id']}</span>";
-        return "{$prefix}<span class='text-white font-bold text-sm'>" . htmlspecialchars((string)$val) . "</span>{$subBadge}";
+    ->addColumn('name', __('admin.modules.categories.name'), static function($val, $row) {
+        $depth = (int)($row['depth'] ?? 0);
+        $indentPx = $depth * 28;
+        $indentStyle = $indentPx > 0 ? "style='padding-left: {$indentPx}px;'" : "";
+        $connector = $depth > 0 ? "<span class='text-brand-500 font-mono mr-1.5 opacity-80'>└──</span>" : "";
+        $depthBadge = $depth > 0 ? "<span class='px-2 py-0.5 rounded text-[10px] bg-brand-600/10 text-brand-400 border border-brand-500/20 ml-2 font-mono'>Alt Kategori</span>" : "<span class='px-2 py-0.5 rounded text-[10px] bg-dark-bg text-dark-muted border border-dark-border ml-2 font-mono'>Ana Kategori</span>";
+        $nameClass = $depth === 0 ? "text-white font-extrabold text-sm" : "text-slate-200 font-semibold text-sm";
+        
+        return "<div class='flex items-center tree-node-cell' {$indentStyle}>
+            {$connector}
+            <span class='{$nameClass}'>" . htmlspecialchars((string)$val) . "</span>
+            {$depthBadge}
+        </div>";
     })
-    ->addColumn('description', __('admin.modules.categories.description'), function($val) {
-        return "<span class='text-dark-muted'>" . htmlspecialchars((string)($val ?: '-')) . "</span>";
+    ->addColumn('roles', 'ERİŞİM İZNİ', static function($val, $row) {
+        $roles = (array)($row['roles'] ?? []);
+        if (empty($roles)) {
+            return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30'><i class='fa-solid fa-earth-americas mr-1'></i>Herkese Açık</span>";
+        }
+
+        $html = "<div class='flex items-center gap-1 flex-wrap'>";
+        foreach ($roles as $r) {
+            $badgeColor = match(strtolower((string)$r)) {
+                'admin', 'super_admin' => 'bg-rose-500/15 text-rose-400 border-rose-500/30',
+                'moderator' => 'bg-indigo-500/15 text-indigo-400 border-indigo-500/30',
+                'member' => 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+                default => 'bg-dark-bg text-slate-300 border-dark-border',
+            };
+            $html .= "<span class='px-2 py-0.5 rounded-full text-[10px] font-bold border {$badgeColor}'>" . htmlspecialchars((string)$r) . "</span>";
+        }
+        $html .= "</div>";
+        return $html;
     })
-    ->addColumn('layout_type', __('admin.modules.categories.layout_mode'), function($val) {
-        $badgeColor = $val === 'compact' ? 'bg-cyan-500/15 text-cyan-400' : 'bg-brand-600/15 text-brand-500';
-        return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold uppercase {$badgeColor}'>" . htmlspecialchars((string)($val ?: 'large')) . "</span>";
+    ->addColumn('layout_type', __('admin.modules.categories.layout_mode'), static function($val) {
+        $badgeColor = $val === 'compact' ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30' : 'bg-brand-600/15 text-brand-400 border-brand-500/30';
+        return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border {$badgeColor}'>" . htmlspecialchars((string)($val ?: 'large')) . "</span>";
     })
-    ->addColumn('actions', __('admin.common.actions'), function($val, $row) use ($confirmDeleteText) {
+    ->addColumn('is_active', 'DURUM', static function($val) {
+        if (!empty($val)) {
+            return "<span class='px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 w-fit'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse'></span>Aktif</span>";
+        }
+        return "<span class='px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center gap-1 w-fit'><span class='w-1.5 h-1.5 rounded-full bg-rose-400'></span>Pasif</span>";
+    })
+    ->addColumn('actions', __('admin.common.actions'), static function($val, $row) use ($confirmDeleteText) {
         $editRoute = route('admin.categories.edit', ['id' => $row['id']]);
         $delRoute = route('admin.categories.delete', ['id' => $row['id']]);
         $editLabel = htmlspecialchars(__('admin.common.edit'));
@@ -41,54 +106,63 @@ $tableBuilder = TableBuilder::create()
                 <span>{$editLabel}</span>
             </a>
             <form action='{$delRoute}' method='POST' class='inline' data-confirm='{$confirmDeleteText}' " . confirmation_dataset($delRoute, 'DELETE') . ">
-                <button type='submit' class='bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-600/30 transition-all'>{$delLabel}</button>
+                <button type='submit' class='bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-600/30 transition-all cursor-pointer'>{$delLabel}</button>
             </form>
         </div>";
     }, 'right');
 
-if (!empty($categoryTree)) {
-    foreach ($categoryTree as $treeNode) {
-        $cat = $treeNode['category'];
+if (!empty($treeList)) {
+    foreach ($treeList as $idx => $cat) {
+        $catId = (int)$cat->id;
         $tableBuilder->addRow([
-            'id' => $cat->id,
+            'id' => $catId,
+            'order' => $cat->order_position ?: ($idx + 1),
             'icon' => $cat->icon ?? 'fa-folder',
             'name' => $cat->name,
             'description' => $cat->description,
             'layout_type' => $cat->layout_type ?? 'large',
-            'is_sub' => false,
+            'depth' => $cat->depth ?? 0,
+            'parent_id' => $cat->parent_id ?? 0,
+            'is_active' => $cat->is_active ?? true,
+            'roles' => $roleAccessMap[$catId] ?? [],
         ]);
-        if (!empty($treeNode['children'])) {
-            foreach ($treeNode['children'] as $child) {
-                $tableBuilder->addRow([
-                    'id' => $child->id,
-                    'icon' => $child->icon ?? 'fa-folder',
-                    'name' => $child->name,
-                    'description' => $child->description,
-                    'layout_type' => $child->layout_type ?? 'large',
-                    'is_sub' => true,
-                ]);
-            }
-        }
     }
 }
 ?>
 
-<div class="space-y-6">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
-                <i class="fa-solid fa-folder-tree text-brand-600"></i>
-                <span><?= htmlspecialchars(__('admin.modules.categories.title'), ENT_QUOTES, 'UTF-8') ?></span>
-            </h1>
-            <p class="text-xs text-dark-muted m-0 mt-1"><?= htmlspecialchars(__('admin.modules.categories.subtitle'), ENT_QUOTES, 'UTF-8') ?></p>
+<div class="space-y-6 max-w-7xl mx-auto" data-sortable-container data-reorder-url="<?= htmlspecialchars($reorderAjaxUrl, ENT_QUOTES, 'UTF-8') ?>">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-dark-surface border border-dark-border/80 rounded-2xl p-5 shadow-xl">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white text-xl shadow-lg shadow-brand-600/30 shrink-0">
+                <i class="fa-solid fa-folder-tree"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-extrabold text-white tracking-tight m-0 flex items-center gap-2">
+                    <span><?= htmlspecialchars(__('admin.modules.categories.title'), ENT_QUOTES, 'UTF-8') ?></span>
+                </h1>
+                <p class="text-xs text-dark-muted m-0 mt-0.5">Sürükle-bırak veya oklar ile sıralayın, tree hiyerarşisini ve erişim izinlerini yönetin</p>
+            </div>
         </div>
-        <a href="<?= route('admin.categories.add') ?>" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-4 py-2 rounded-full flex items-center gap-2 transition-all">
-            <i class="fa-solid fa-plus"></i>
-            <span><?= htmlspecialchars(__('admin.common.create'), ENT_QUOTES, 'UTF-8') ?></span>
-        </a>
+
+        <div class="flex items-center gap-3">
+            <a href="<?= route('admin.categories.add') ?>" class="bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all shadow-md shadow-brand-600/30 no-underline">
+                <i class="fa-solid fa-plus"></i>
+                <span><?= htmlspecialchars(__('admin.common.create'), ENT_QUOTES, 'UTF-8') ?></span>
+            </a>
+        </div>
     </div>
 
     <div>
         <?= $tableBuilder->render() ?>
     </div>
 </div>
+
+<!-- Category Tree Options Template for Bulk Set Parent -->
+<template id="categoryTreeOptionsTemplate">
+    <option value="0">--- Ana Kategori Yap (Root) ---</option>
+    <?php if (!empty($categories)): ?>
+        <?php foreach ($categories as $c): ?>
+            <option value="<?= (int)$c->id ?>">📁 <?= htmlspecialchars($c->name) ?></option>
+        <?php endforeach; ?>
+    <?php endif; ?>
+</template>

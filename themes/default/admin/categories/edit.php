@@ -256,6 +256,40 @@ $currentImage = $category->image ?? '';
                     <input type="number" name="order_position" value="<?= (int)($category->order_position ?? 0) ?>" min="0"
                            class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-4 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500 transition-colors">
                 </div>
+        <!-- KATEGORİ ERİŞİM İZİNLERİ KARTI -->
+        <?php $roles = $selectedRoles ?? []; ?>
+        <div class="bg-dark-surface border border-dark-border rounded-2xl p-6 shadow-lg space-y-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-user-shield text-amber-400"></i>
+                        <span>Kategori Erişim İzinleri (Roller)</span>
+                    </label>
+                    <p class="text-[11px] text-dark-muted m-0">Bu kategoriye yalnızca seçilen role sahip kullanıcılar erişebilir. Hiçbiri seçilmezse herkese açıktır.</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <label class="flex items-center gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border hover:border-brand-500/40 cursor-pointer transition-all">
+                    <input type="checkbox" name="allowed_roles[]" value="admin" <?= in_array('admin', $roles, true) ? 'checked' : '' ?> class="w-4 h-4 text-brand-600 rounded border-dark-border focus:ring-brand-600 bg-dark-surface">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                        <span class="text-xs font-bold text-white">Yöneticiler (Admin)</span>
+                    </div>
+                </label>
+                <label class="flex items-center gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border hover:border-brand-500/40 cursor-pointer transition-all">
+                    <input type="checkbox" name="allowed_roles[]" value="moderator" <?= in_array('moderator', $roles, true) ? 'checked' : '' ?> class="w-4 h-4 text-brand-600 rounded border-dark-border focus:ring-brand-600 bg-dark-surface">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                        <span class="text-xs font-bold text-white">Moderatörler</span>
+                    </div>
+                </label>
+                <label class="flex items-center gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border hover:border-brand-500/40 cursor-pointer transition-all">
+                    <input type="checkbox" name="allowed_roles[]" value="member" <?= in_array('member', $roles, true) ? 'checked' : '' ?> class="w-4 h-4 text-brand-600 rounded border-dark-border focus:ring-brand-600 bg-dark-surface">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span class="text-xs font-bold text-white">Kayıtlı Üyeler</span>
+                    </div>
+                </label>
             </div>
         </div>
 

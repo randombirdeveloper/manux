@@ -258,4 +258,101 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         // Verify title escaping when formatted or stored
         $this->assertNotNull($thread->id);
     }
+
+    public function testCategoryRoleAccessStoreAndRetrieve(): void
+    {
+        $controller = new AdminCategoryController($this->em);
+        $data = [
+            'name' => 'Gizli Moderatör Kategorisi',
+            'slug' => 'gizli-mod-cat',
+            'allowed_roles' => ['admin', 'moderator'],
+        ];
+        $request = (new Psr7Request('POST', '/admin/categories/store'))->withParsedBody($data);
+
+        $response = $controller->store($request);
+        $this->assertSame(302, $response->getStatusCode());
+
+        $categories = $this->em->findBy(Category::class, ['slug' => 'gizli-mod-cat']);
+        $this->assertNotEmpty($categories);
+        $cat = reset($categories);
+        $catId = (int)$cat->id;
+
+        $accesses = $this->em->findBy(\App\Domain\Entities\CategoryRoleAccess::class, ['category_id' => $catId]);
+        $roles = array_map(fn($a) => $a->role, $accesses);
+        $this->assertCount(2, $roles);
+        $this->assertContains('admin', $roles);
+        $this->assertContains('moderator', $roles);
+    }
+
+    public function testCategoryMoveUpAndMoveDown(): void
+    {
+        $c1 = new Category();
+        $c1->name = 'Cat Order 1';
+        $c1->slug = 'cat-ord-1-' . uniqid();
+        $c1->order_position = 10;
+        $this->em->persist($c1);
+
+        $c2 = new Category();
+        $c2->name = 'Cat Order 2';
+        $c2->slug = 'cat-ord-2-' . uniqid();
+        $c2->order_position = 20;
+        $this->em->persist($c2);
+        $this->em->flush();
+
+        $id1 = (int)$c1->id;
+        $id2 = (int)$c2->id;
+
+        $controller = new AdminCategoryController($this->em);
+        $reqUp = new Psr7Request('POST', '/admin/categories/move-up/' . $id2);
+        $controller->moveUp($reqUp, $id2);
+
+        $refreshed1 = $this->em->find(Category::class, $id1);
+        $refreshed2 = $this->em->find(Category::class, $id2);
+
+        $this->assertLessThan($refreshed1->order_position, $refreshed2->order_position);
+    }
+
+    public function testCategoryBulkSetParentAndSetRoles(): void
+    {
+        $parentCat = new Category();
+        $parentCat->name = 'Ana Parent Kategori';
+        $parentCat->slug = 'ana-parent-' . uniqid();
+        $this->em->persist($parentCat);
+
+        $childCat = new Category();
+        $childCat->name = 'Bağlanacak Kategori';
+        $childCat->slug = 'baglanacak-' . uniqid();
+        $this->em->persist($childCat);
+        $this->em->flush();
+
+        $parentId = (int)$parentCat->id;
+        $childId = (int)$childCat->id;
+
+        $controller = new AdminCategoryController($this->em);
+
+        // Bulk set parent
+        $reqParent = (new Psr7Request('POST', '/admin/categories/bulk'))->withParsedBody([
+            'bulk_action' => 'set_parent',
+            'target_parent_id' => (string)$parentId,
+            'selected_ids' => [$childId],
+        ]);
+        $controller->bulkAction($reqParent);
+
+        $refreshedChild = $this->em->find(Category::class, $childId);
+        $this->assertSame($parentId, (int)$refreshedChild->parent_id);
+
+        // Bulk set roles
+        $reqRoles = (new Psr7Request('POST', '/admin/categories/bulk'))->withParsedBody([
+            'bulk_action' => 'set_roles',
+            'target_roles' => ['moderator', 'member'],
+            'selected_ids' => [$childId],
+        ]);
+        $controller->bulkAction($reqRoles);
+
+        $accesses = $this->em->findBy(\App\Domain\Entities\CategoryRoleAccess::class, ['category_id' => $childId]);
+        $roles = array_map(fn($a) => $a->role, $accesses);
+        $this->assertCount(2, $roles);
+        $this->assertContains('moderator', $roles);
+        $this->assertContains('member', $roles);
+    }
 }
