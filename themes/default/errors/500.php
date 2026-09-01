@@ -139,7 +139,7 @@ declare(strict_types=1);
                 <i class="fa-solid fa-rotate-right text-brand-400"></i> <?= htmlspecialchars(__('admin.error_page.refresh')) ?>
             </button>
             <a href="<?= htmlspecialchars($homeUrl) ?>" class="action-btn-primary py-3 px-4 rounded-xl theme-brand-bg text-white text-xs font-bold text-center no-underline transition-all flex items-center justify-center gap-2">
-                <i class="fa-solid fa-house"></i> <?= htmlspecialchars(__('admin.error_page.back_to_home')) ?>
+                <i class="fa-solid fa-house text-white"></i> <span class="text-white font-bold"><?= htmlspecialchars(__('admin.error_page.back_to_home')) ?></span>
             </a>
             <button type="button" data-error-action="back" class="action-btn-retouched py-3 px-4 rounded-xl bg-dark-bg border border-dark-border text-white text-xs font-bold hover:bg-dark-hover transition-all flex items-center justify-center gap-2 cursor-pointer">
                 <i class="fa-solid fa-arrow-left text-brand-400"></i> <?= htmlspecialchars(__('admin.error_page.previous_page')) ?>

@@ -205,11 +205,11 @@ html.light .bg-black\/20 {
 }
 
 
-html.light .error-card-container *:not(.theme-brand-bg):not(.theme-brand-bg *):not(#theme-customizer-toggle):not(#theme-customizer-toggle *):not(.theme-brand-text) {
+html.light .error-card-container *:not(.theme-brand-bg):not(.theme-brand-bg *):not(#theme-customizer-toggle):not(#theme-customizer-toggle *):not(.theme-brand-text):not(.action-btn-primary):not(.action-btn-primary *) {
     color: #0f172a;
 }
 
-html.light .error-card-container .text-white {
+html.light .error-card-container .text-white:not(.theme-brand-bg):not(.theme-brand-bg *):not(.action-btn-primary):not(.action-btn-primary *) {
     color: #0f172a !important;
 }
 
@@ -281,16 +281,26 @@ html.light #btn-copy-error:hover {
 .theme-brand-bg *,
 .theme-brand-bg span,
 .theme-brand-bg i,
+.action-btn-primary,
+.action-btn-primary *,
+.action-btn-primary span,
+.action-btn-primary i,
 #theme-customizer-toggle,
 #theme-customizer-toggle i,
 html.light .theme-brand-bg,
 html.light .theme-brand-bg *,
 html.light .theme-brand-bg span,
 html.light .theme-brand-bg i,
+html.light .action-btn-primary,
+html.light .action-btn-primary *,
+html.light .action-btn-primary span,
+html.light .action-btn-primary i,
 html.light #theme-customizer-toggle,
 html.light #theme-customizer-toggle i,
 html.light a.theme-brand-bg,
-html.light a.theme-brand-bg * {
+html.light a.theme-brand-bg *,
+html.light a.action-btn-primary,
+html.light a.action-btn-primary * {
     color: #ffffff !important;
 }
 

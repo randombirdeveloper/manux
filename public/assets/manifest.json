@@ -14,10 +14,10 @@
             "bytes": 46053
         },
         "css/error-page.css": {
-            "file": "dist/css/error-page.fa12cd878c39.css",
-            "integrity": "sha384-bNAKZ42zUsq4mdL3L5oHm2ab8xnimHr4FYzGHeq6iVfrvDWLshiIC1srmpP/cCLA",
-            "sha256": "fa12cd878c3918926c51dc724dc5d103d95613cee4970d3231f5a004c1a7de35",
-            "bytes": 7363
+            "file": "dist/css/error-page.22958cd0c3d1.css",
+            "integrity": "sha384-Ee/tCaQt7SVkMJ182eNRu4eq9rUaQxa1Pwz7qs+jIrgScU1uYR5Q94ho3OJ/3ebh",
+            "sha256": "22958cd0c3d18c702b9447e989f45307328cd633b5fce1277c7420730ce40beb",
+            "bytes": 7809
         },
         "css/table-bulk.css": {
             "file": "dist/css/table-bulk.e77233254eed.css",
