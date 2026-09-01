@@ -4,46 +4,48 @@ declare(strict_types=1);
 
 namespace App\Security;
 
+use Psr\SimpleCache\CacheInterface;
 use App\Cache\Cache;
 
-class SlidingWindowRateLimiter implements RateLimiterInterface
+class SlidingWindowRateLimiter
 {
-    private Cache $cache;
+    private CacheInterface $cache;
 
-    public function __construct(?Cache $cache = null)
+    public function __construct(?CacheInterface $cache = null)
     {
         $this->cache = $cache ?? new Cache();
     }
 
-    public function tooManyAttempts(string $key, int $maxAttempts): bool
+    public function attempt(string $key, int $maxAttempts, int $decaySeconds): array
     {
-        return $this->attempts($key) >= $maxAttempts;
-    }
+        $now = time();
+        $cacheKey = 'sliding_rate_' . md5($key);
+        $timestamps = $this->cache->get($cacheKey, []);
 
-    public function hit(string $key, int $decaySeconds = 60): int
-    {
-        $hits = $this->attempts($key) + 1;
-        $this->cache->set('rl_' . md5($key), $hits, $decaySeconds);
-        $this->cache->set('rl_timer_' . md5($key), time() + $decaySeconds, $decaySeconds);
-        return $hits;
-    }
-
-    public function attempts(string $key): int
-    {
-        return (int)$this->cache->get('rl_' . md5($key), 0);
-    }
-
-    public function resetAttempts(string $key): bool
-    {
-        return $this->cache->delete('rl_' . md5($key)) && $this->cache->delete('rl_timer_' . md5($key));
-    }
-
-    public function availableIn(string $key, int $decaySeconds = 60): int
-    {
-        $timer = (int)$this->cache->get('rl_timer_' . md5($key), 0);
-        if ($timer === 0) {
-            return 0;
+        if (!is_array($timestamps)) {
+            $timestamps = [];
         }
-        return max(0, $timer - time());
+
+        $cutoff = $now - $decaySeconds;
+        $validTimestamps = array_filter($timestamps, fn($ts) => is_numeric($ts) && (int)$ts > $cutoff);
+
+        $currentAttempts = count($validTimestamps);
+        $allowed = $currentAttempts < $maxAttempts;
+
+        if ($allowed) {
+            $validTimestamps[] = $now;
+            $currentAttempts++;
+            $this->cache->set($cacheKey, array_values($validTimestamps), $decaySeconds);
+        }
+
+        $remaining = max(0, $maxAttempts - $currentAttempts);
+        $resetTime = $now + $decaySeconds;
+
+        return [
+            'allowed' => $allowed,
+            'limit' => $maxAttempts,
+            'remaining' => $remaining,
+            'reset' => $resetTime,
+        ];
     }
 }
