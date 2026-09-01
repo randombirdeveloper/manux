@@ -7,7 +7,7 @@ namespace App\Security;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\AuditLog;
 
-class AuditLogger
+class AuditLogger implements AuditLoggerInterface
 {
     private EntityStoreInterface $em;
 
