@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit\Search;
+
+use PHPUnit\Framework\TestCase;
+use App\Search\SearchNormalizer;
+use App\Http\Controllers\Api\V1\InstantSearchApiController;
+use App\Search\SearchManager;
+use App\Application\Contracts\SearchEngineInterface;
+use App\Database\EntityManager;
+use App\Http\Psr7Request;
+
+class InstantSearchEngineTest extends TestCase
+{
+    public function testSearchNormalizerTurkishCharacters(): void
+    {
+        $input = 'İstanbul ve Çanakkale Çok Güzeldir! ĞIÖŞÜçğıöşü';
+        $normalized = SearchNormalizer::normalize($input);
+
+        $this->assertEquals('istanbul ve canakkale cok guzeldir giosucgiosu', $normalized);
+
+        $tokens = SearchNormalizer::tokenize('Şampiyonluk Yarışı');
+        $this->assertContains('sampiyonluk', $tokens);
+        $this->assertContains('yarisi', $tokens);
+    }
+
+    public function testInstantSearchApiControllerMeilisearchPath(): void
+    {
+        $driver = $this->createMock(SearchEngineInterface::class);
+        $driver->method('isEnabled')->willReturn(true);
+        $driver->method('search')->willReturn([
+            ['id' => '1', 'title' => 'Test Thread']
+        ]);
+
+        $searchManager = new SearchManager($driver);
+        $em = $this->createMock(EntityManager::class);
+
+        $controller = new InstantSearchApiController($searchManager, $em);
+        $request = new Psr7Request('GET', '/api/v1/search/instant?q=Test');
+
+        $response = $controller->search($request);
+        $this->assertEquals(200, $response->getStatusCode());
+
+        $body = json_decode((string)$response->getBody(), true);
+        $this->assertEquals('meilisearch', $body['data']['engine']);
+        $this->assertCount(1, $body['data']['results']);
+    }
+}
