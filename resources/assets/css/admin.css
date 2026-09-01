@@ -1575,27 +1575,21 @@ tr.drop-target-below {
     min-height: 140px;
     border: 2px dashed rgba(255,255,255,.12);
     border-radius: 16px;
-    background:
-        radial-gradient(ellipse at 50% 0%, rgba(235,21,54,.06) 0%, transparent 70%),
-        linear-gradient(180deg, rgba(255,255,255,.02) 0%, transparent 100%);
+    background: rgba(255,255,255,.02);
     cursor: pointer;
-    transition: border-color .25s, background .25s, box-shadow .25s, transform .15s;
+    transition: border-color .25s, background-color .25s, box-shadow .25s, transform .15s;
     overflow: hidden;
 }
 .fb-upload-zone:hover {
     border-color: var(--brand-border);
-    background:
-        radial-gradient(ellipse at 50% 0%, rgba(235,21,54,.10) 0%, transparent 70%),
-        linear-gradient(180deg, rgba(255,255,255,.03) 0%, transparent 100%);
+    background: rgba(255,255,255,.04);
     box-shadow: 0 0 24px -6px var(--brand-shadow);
 }
 .fb-upload-zone.is-dragover {
     border-color: var(--brand-primary);
     border-style: solid;
-    background:
-        radial-gradient(ellipse at 50% 0%, rgba(235,21,54,.16) 0%, transparent 65%),
-        linear-gradient(180deg, rgba(255,255,255,.04) 0%, transparent 100%);
-    box-shadow: 0 0 32px -4px var(--brand-shadow), inset 0 0 60px -20px rgba(235,21,54,.08);
+    background: rgba(235,21,54,.06);
+    box-shadow: 0 0 28px -4px var(--brand-shadow);
     transform: scale(1.01);
 }
 
@@ -1627,7 +1621,7 @@ tr.drop-target-below {
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: linear-gradient(135deg, rgba(235,21,54,.15) 0%, rgba(235,21,54,.06) 100%);
+    background: rgba(235,21,54,.10);
     border: 1.5px solid rgba(235,21,54,.25);
     color: var(--brand-primary);
     font-size: 20px;
@@ -1748,21 +1742,18 @@ tr.drop-target-below {
 /* light mode overrides */
 html.light .fb-upload-zone {
     border-color: rgba(0,0,0,.12);
-    background:
-        radial-gradient(ellipse at 50% 0%, rgba(37,99,235,.04) 0%, transparent 70%),
-        linear-gradient(180deg, rgba(0,0,0,.01) 0%, transparent 100%);
+    background: rgba(0,0,0,.015);
 }
 html.light .fb-upload-zone:hover {
     border-color: var(--brand-border);
-    background:
-        radial-gradient(ellipse at 50% 0%, rgba(37,99,235,.08) 0%, transparent 70%),
-        linear-gradient(180deg, rgba(0,0,0,.02) 0%, transparent 100%);
+    background: rgba(0,0,0,.03);
 }
 html.light .fb-upload-zone.is-dragover {
     border-color: var(--brand-primary);
+    background: rgba(37,99,235,.05);
 }
 html.light .fb-upload-icon-ring {
-    background: linear-gradient(135deg, rgba(37,99,235,.12) 0%, rgba(37,99,235,.04) 100%);
+    background: rgba(37,99,235,.08);
     border-color: rgba(37,99,235,.2);
 }
 html.light .fb-upload-title {

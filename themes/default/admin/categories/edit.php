@@ -25,7 +25,7 @@ $currentImage = $category->image ?? '';
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-dark-surface border border-dark-border/80 rounded-2xl p-5 shadow-xl">
         <div class="flex items-center gap-3">
             <div class="w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white text-xl shadow-lg shadow-brand-600/30 shrink-0">
-                <i class="fa-solid fa-folder-pen"></i>
+                <i class="fa-solid fa-pen-to-square"></i>
             </div>
             <div>
                 <h1 class="text-xl font-extrabold text-white tracking-tight m-0 flex items-center gap-2">

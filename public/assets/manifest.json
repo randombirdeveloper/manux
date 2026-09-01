@@ -8,10 +8,10 @@
             "bytes": 5484
         },
         "css/admin.css": {
-            "file": "dist/css/admin.30f6d21c00e2.css",
-            "integrity": "sha384-J6LgutOKoY/1oohZL8+OImTrO1Ny81SfERJIkt3Jc/zdy+adwOsnHj6WH/dW1i3C",
-            "sha256": "30f6d21c00e2cce8b19134ea6aa0684b69c7ff031194efe01ece3e255ed389e6",
-            "bytes": 46582
+            "file": "dist/css/admin.fffe8cb9cadd.css",
+            "integrity": "sha384-rQZRBnQsUzyKvhcFVnLWJpKeIlm5DEXR9qcaSbzZb8laeQ3MXtRCAh2+4z9C8L3Z",
+            "sha256": "fffe8cb9cadd22d6c6533e2a0c55171a908aee20ea65e84dfa2b075cdc3602b6",
+            "bytes": 45779
         },
         "css/error-page.css": {
             "file": "dist/css/error-page.fa12cd878c39.css",
