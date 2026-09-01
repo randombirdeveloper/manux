@@ -217,7 +217,7 @@ $icons = ThreadPrefixIcon::options();
                         <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted">
                             Arka Plan Modu &amp; Renk Oluşturucu
                         </label>
-                        <div class="grid grid-cols-3 gap-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                             <button type="button" data-bg-mode="solid" class="btn-bg-mode px-3 py-2 rounded-xl border border-dark-border text-xs font-semibold text-white bg-brand-600 transition-all flex items-center justify-center gap-2 cursor-pointer">
                                 <i class="fa-solid fa-fill text-white"></i>
                                 <span>Tek Düz Renk</span>
@@ -258,7 +258,7 @@ $icons = ThreadPrefixIcon::options();
                         <!-- Gradient Angle Quick Swatches -->
                         <div id="wrapper-gradient-angle" class="space-y-2 pt-1">
                             <label class="block text-xs font-semibold text-dark-muted">Gradient Açısı</label>
-                            <div class="grid grid-cols-5 gap-1.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 sm:gap-1.5">
                                 <?php foreach ([0 => '0° Top', 45 => '45° Diag', 90 => '90° Right', 135 => '135° Def', 180 => '180° Down'] as $ang => $angLabel): ?>
                                     <button type="button" data-angle="<?= $ang ?>" class="btn-gradient-angle px-2 py-1.5 rounded-lg border border-dark-border text-[11px] font-semibold text-dark-muted hover:text-white transition-all text-center cursor-pointer">
                                         <?= $angLabel ?>
@@ -363,7 +363,7 @@ $icons = ThreadPrefixIcon::options();
                     <!-- Border Style Custom Cards -->
                     <div class="p-4 bg-dark-bg border border-dark-border rounded-2xl space-y-2">
                         <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted">Kenarlık Çizgi Stili</label>
-                        <div class="grid grid-cols-4 gap-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
                             <button type="button" data-border-style="solid" class="btn-border-style px-3 py-2 rounded-xl border border-dark-border text-xs font-bold text-white bg-brand-600 transition-all cursor-pointer">Düz (Solid)</button>
                             <button type="button" data-border-style="dashed" class="btn-border-style px-3 py-2 rounded-xl border border-dark-border text-xs font-bold text-dark-muted hover:text-white transition-all cursor-pointer">Kesikli (Dashed)</button>
                             <button type="button" data-border-style="double" class="btn-border-style px-3 py-2 rounded-xl border border-dark-border text-xs font-bold text-dark-muted hover:text-white transition-all cursor-pointer">Çift (Double)</button>
