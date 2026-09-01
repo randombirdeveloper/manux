@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Form\FormBuilder;
 ?>
 
-<div class="space-y-6 max-w-3xl">
+<div class="space-y-6 w-full">
     <?php if (!empty($success)): ?>
         <div data-swal-type="success" data-swal-toast="true" data-swal-title="<?= htmlspecialchars(__('admin.common.success')) ?>" data-swal-text="<?= htmlspecialchars($success) ?>" class="hidden"></div>
     <?php endif; ?>
@@ -28,10 +28,6 @@ use App\Form\FormBuilder;
 
     <form action="<?= route('admin.roles.create') ?>" method="POST" class="space-y-6">
         <?= \App\Http\Middlewares\CsrfMiddleware::getField() ?>
-
-        <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md">
-            <?= $formHtml ?>
-        </div>
 
         <?php require __DIR__ . '/partials/badge_designer.php'; ?>
 

@@ -154,9 +154,22 @@ $icons = ThreadPrefixIcon::options();
     <input type="hidden" name="badge_icon_pos_x" id="designer-icon-pos-x" value="<?= (int)$badgeDesign->iconPosX ?>">
     <input type="hidden" name="badge_icon_pos_y" id="designer-icon-pos-y" value="<?= (int)$badgeDesign->iconPosY ?>">
 
-    <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
         <!-- Left Controls Column (7 Cols) -->
-        <div class="md:col-span-7 space-y-5">
+        <div class="w-full lg:w-7/12 flex-1 min-w-0 space-y-5">
+            <?php if (isset($roleDetailsForm)): ?>
+                <div class="bg-dark-bg border border-dark-border rounded-2xl p-5 space-y-4 shadow-sm">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-dark-muted m-0 flex items-center gap-2 border-b border-dark-border/60 pb-3">
+                        <i class="fa-solid fa-sliders text-brand-500"></i>
+                        <span><?= htmlspecialchars(__('admin.modules.roles.role_name'), ENT_QUOTES, 'UTF-8') ?> &amp; <?= htmlspecialchars(__('admin.modules.roles.badge_settings'), ENT_QUOTES, 'UTF-8') ?></span>
+                    </h3>
+                    <?= $roleDetailsForm->renderFieldsOnly() ?>
+                </div>
+            <?php elseif (isset($formHtml)): ?>
+                <div class="bg-dark-bg border border-dark-border rounded-2xl p-5 space-y-4 shadow-sm">
+                    <?= $formHtml ?>
+                </div>
+            <?php endif; ?>
             
             <!-- MODE 1: VISUAL DESIGNER CONTROLS -->
             <div id="container-visual-designer" class="<?= $badgeDesign->mode === 'html' ? 'hidden' : '' ?> space-y-5">
@@ -509,7 +522,7 @@ $icons = ThreadPrefixIcon::options();
         </div>
 
         <!-- Right Live Preview & Drag Canvas (5 Cols) -->
-        <div class="md:col-span-5 md:sticky md:top-6 md:h-fit bg-dark-bg border border-dark-border rounded-2xl p-5 space-y-5 flex flex-col justify-between shadow-inner">
+        <div class="w-full lg:w-5/12 shrink-0 lg:sticky lg:top-6 lg:h-fit bg-dark-bg border border-dark-border rounded-2xl p-5 space-y-5 flex flex-col justify-between shadow-inner">
             <div class="space-y-4">
                 <div class="flex items-center justify-between border-b border-dark-border pb-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-dark-muted flex items-center gap-1.5">
