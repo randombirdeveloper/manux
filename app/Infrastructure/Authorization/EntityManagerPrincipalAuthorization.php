@@ -7,6 +7,7 @@ namespace App\Infrastructure\Authorization;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Auth\Contracts\PermissionCheckerInterface;
 use App\Application\Contracts\EntityStoreInterface;
+use App\Domain\Entities\Role;
 use App\Domain\Entities\User;
 
 final class EntityManagerPrincipalAuthorization implements PrincipalAuthorizationInterface

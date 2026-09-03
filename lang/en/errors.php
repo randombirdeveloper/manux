@@ -3,12 +3,15 @@
 declare(strict_types=1);
 
 return array (
+  'ai_configuration_missing' => 'The AI provider configuration is incomplete.',
+  'ai_request_failed' => 'The AI provider could not complete the request.',
   'bad_request' => 'The request is invalid.',
   'captcha_secret_missing' => 'The CAPTCHA verification secret is missing.',
   'captcha_url_invalid' => 'The CAPTCHA verification endpoint is invalid.',
   'class_not_found' => 'class not found.',
   'csrf_token_mismatch' => 'The security token is invalid or expired.',
   'database_locked' => 'Database operation timed out due to high concurrency lock',
+  'slow_query' => 'Slow database query detected.',
   'entity_metadata_missing' => 'Persistence metadata is missing for :entity.',
   'fatal_error' => 'A fatal system error was encountered',
   'forbidden' => 'You do not have permission to perform this operation',
@@ -50,6 +53,7 @@ return array (
   'search_index_invalid' => 'The search index name is invalid.',
   'search_lookup_failed' => 'Search lookup failed.',
   'security_secret_missing' => 'A security secret of at least 32 bytes must be configured.',
+  'signed_url_invalid' => 'The signed media link is invalid or has expired.',
   'storage_configuration_missing' => 'The object storage configuration is incomplete.',
   'storage_endpoint_invalid' => 'The object storage endpoint is invalid.',
   'storage_path_invalid' => 'The object storage path is invalid.',

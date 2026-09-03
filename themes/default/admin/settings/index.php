@@ -58,6 +58,7 @@ $tabs = [
 
     
     <form action="<?= route('admin.settings.store') ?>" method="POST" class="flex flex-col md:flex-row gap-6">
+        <?= csrf_field() ?>
         
         <aside class="w-full md:w-64 flex-shrink-0">
             <div class="bg-dark-surface border border-dark-border rounded-xl p-3 shadow-md space-y-1 sticky top-6">
@@ -168,4 +169,3 @@ $tabs = [
         </main>
     </form>
 </div>
-

@@ -23,7 +23,7 @@ class SearchIndexerTest extends TestCase
 
         $mockStore = $this->createMock(EntityStoreInterface::class);
         $mockStore->expects($this->once())
-            ->method('findAll')
+            ->method('findBy')
             ->willReturn([$thread1, $thread2]);
 
         $searchManager = new SearchManager(null, $mockStore, null, true);
@@ -31,6 +31,7 @@ class SearchIndexerTest extends TestCase
 
         $this->assertCount(1, $results);
         $this->assertEquals('PHP 8.3 Features', $results[0]['title']);
+        $this->assertSame('PHP 8.3 Features', $results[0]['highlight']['title']);
     }
 
     public function testSearchManagerHealthCheck(): void

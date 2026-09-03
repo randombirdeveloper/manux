@@ -25,10 +25,11 @@ class Worker
         private readonly ?QueueWorkerHeartbeatInterface $heartbeat = null
     )
     {
+        $container = \App\Core\Container::getInstance();
         $this->queueDriver = $queueDriver;
-        $this->failedJobs = $failedJobs ?? app(FailedJobRepositoryInterface::class);
-        $this->serializer = $serializer ?? app(JobSerializerInterface::class);
-        $this->logger = $logger ?? app(Logger::class);
+        $this->failedJobs = $failedJobs ?? ($container->has(FailedJobRepositoryInterface::class) ? $container->get(FailedJobRepositoryInterface::class) : new \App\Infrastructure\Persistence\EntityFailedJobRepository(new \App\Database\EntityManager()));
+        $this->serializer = $serializer ?? ($container->has(JobSerializerInterface::class) ? $container->get(JobSerializerInterface::class) : new PhpJobSerializer());
+        $this->logger = $logger ?? ($container->has(Logger::class) ? $container->get(Logger::class) : new Logger());
 
         if (extension_loaded('pcntl')) {
             pcntl_signal(SIGTERM, function () {
@@ -82,7 +83,21 @@ class Worker
 
     public function processNextJob(string $queue = 'default'): bool
     {
-        $job = $this->queueDriver->pop($queue);
+        $queues = array_filter(array_map('trim', explode(',', $queue)));
+        if (empty($queues)) {
+            $queues = ['default'];
+        }
+
+        $job = null;
+        $targetQueue = 'default';
+        foreach ($queues as $q) {
+            $job = $this->queueDriver->pop($q);
+            if ($job !== null) {
+                $targetQueue = $q;
+                break;
+            }
+        }
+
         if ($job === null) {
             return false;
         }
@@ -91,9 +106,15 @@ class Worker
 
         try {
             $job->handle();
+            if (class_exists(\App\Metrics\MetricsCollector::class)) {
+                \App\Metrics\MetricsCollector::incrementCounter('queue_jobs_processed_total');
+            }
             $this->logger->info(__('queue.job_processed'));
             return true;
         } catch (\Throwable $e) {
+            if (class_exists(\App\Metrics\MetricsCollector::class)) {
+                \App\Metrics\MetricsCollector::incrementCounter('queue_jobs_failed_total');
+            }
             $this->logger->error(__('errors.job_failed'), [
                 'job' => get_class($job),
                 'attempts' => $job->attempts,
@@ -104,10 +125,10 @@ class Worker
             if ($job->attempts < $job->maxTries) {
                 $backoffSeconds = max(0, $job->backoffSeconds * (int)pow(2, max(0, $job->attempts - 1)));
                 $job->releaseAfter($backoffSeconds);
-                $this->queueDriver->push($job, $queue);
+                $this->queueDriver->push($job, $targetQueue);
             } else {
                 $job->failed($e);
-                $this->recordFailedJob($queue, $job, $e);
+                $this->recordFailedJob($targetQueue, $job, $e);
             }
 
             return false;

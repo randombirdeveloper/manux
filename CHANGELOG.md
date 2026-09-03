@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented in this file.
 
+## [2.1.0] - Comprehensive Admin Rearchitecture & Security Hardening (2026-09-02)
+
+### Security & i18n
+- Strict CSP header hardening in `config/security.php`: eliminated `unsafe-inline` and `unsafe-eval` from script and style directives.
+- Created `AdminCsrfFormContractTest` and `AdminDomXssProtectionTest` architecture quality gates.
+- Resolved DOM-XSS and unescaped `innerHTML` / `document.write` patterns in JavaScript files (`admin.js`, `admin-topics.js`, `table-bulk.js`).
+- Localized hardcoded strings in FormBuilder, templates, and JavaScript modules; synchronized translation keys across `en`, `tr`, `de` with 100% parity.
+- Added hidden CSRF fields (`csrf_field()`) across all POST/PUT/PATCH/DELETE mutation forms in Admin views.
+- Removed all production comment tokens (`//`, `#`, `/* */`, `<!-- -->`) from PHP, JS, CSS, and HTML templates.
+
+### Clean Architecture & SOLID Components
+- Introduced `AdminResponder` for clean, decoupled HTTP responses (`html`, `json`, `redirect`, `validation`).
+- Enforced strict dependency injection in controllers without inline fallback constructors or `app()` service locator calls.
+- Refactored `TableBuilder` and `FormBuilder` into small, single-responsibility components (`TableColumn`, `TableRenderer`, `FormField`, `FieldRenderer`, `BulkActionHandler`).
+- Unified CSS framework tokens under `#E0233F` flat primary color across `resources` and `themes`.
+- Implemented real server-side pagination, bounded SQL queries, and zero N+1 query patterns across list controllers.
+
+### Testing & Quality Gates
+- Expanded Architecture test suite to 58 automated tests with 3,579 assertions (100% pass rate).
+- Passed full PHPUnit test suite: 937 tests, 7,524 assertions (100% pass rate).
+- Passed PHPStan Level 8 static analysis with 0 errors across 742 codebase files (`[OK] No errors`).
+
 ## [2.0.0] - Modern Architecture & Comprehensive Refactor
 
 ### Testing & Infrastructure

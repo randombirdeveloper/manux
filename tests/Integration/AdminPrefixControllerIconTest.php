@@ -12,7 +12,7 @@ final class AdminPrefixControllerIconTest extends TestCase
 {
     public function testAddFormRendersIconSelectDropdown(): void
     {
-        $controller = new AdminPrefixController();
+        $controller = app(AdminPrefixController::class);
         $request = new Psr7Request('GET', '/admin/prefixes/add');
         $response = $controller->add($request);
 

@@ -15,6 +15,9 @@ $siteAuthor = (string)$settingsMgr->getSetting('site_author', '');
     <meta name="description" content="<?= htmlspecialchars($siteDesc) ?>">
     <meta name="keywords" content="<?= htmlspecialchars($siteKeywords) ?>">
     <meta name="author" content="<?= htmlspecialchars($siteAuthor) ?>">
+    <meta name="csrf-token" content="<?= htmlspecialchars(\App\Http\Middlewares\CsrfMiddleware::getToken(), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="manifest" href="/manifest.json" data-plugin="pwa">
+    <meta name="theme-color" content="#6366F1" data-plugin="pwa">
     <title><?= htmlspecialchars(($title ?? __('components.hero.title')) . ' | ' . $siteName) ?></title>
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('site_head_meta') ?>
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('thread_head_seo', isset($thread) ? [$thread] : []) ?>
@@ -39,7 +42,16 @@ $siteAuthor = (string)$settingsMgr->getSetting('site_author', '');
           data-no-messages="<?= htmlspecialchars(__('admin.popover.no_messages')) ?>"
           data-no-notifications="<?= htmlspecialchars(__('admin.popover.no_notifications')) ?>"
           data-system-sender="<?= htmlspecialchars(__('admin.popover.system_sender')) ?>"
-          data-private-message-initials="<?= htmlspecialchars(__('admin.popover.private_message_initials')) ?>"></head>
+          data-private-message-initials="<?= htmlspecialchars(__('admin.popover.private_message_initials')) ?>">
+    <?php $broadcastingConfig = require dirname(__DIR__, 3) . '/config/broadcasting.php'; $mercureConfig = $broadcastingConfig['connections']['mercure'] ?? []; ?>
+    <meta data-live-config
+          data-mercure-hub="<?= htmlspecialchars((string)($mercureConfig['public_url'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+          data-topic-base="<?= htmlspecialchars((string)($_ENV['APP_URL'] ?? 'http://localhost:8080'), ENT_QUOTES, 'UTF-8') ?>"
+          data-readers-label="<?= htmlspecialchars(__('plugins.live_interactions.readers'), ENT_QUOTES, 'UTF-8') ?>"
+          data-typing-label="<?= htmlspecialchars(__('plugins.live_interactions.typing'), ENT_QUOTES, 'UTF-8') ?>"
+          data-error-title="<?= htmlspecialchars(__('admin.common.error'), ENT_QUOTES, 'UTF-8') ?>"
+          data-request-failed="<?= htmlspecialchars(__('errors.bad_request'), ENT_QUOTES, 'UTF-8') ?>">
+</head>
 <body class="bg-bg text-main">
     <nav class="navbar card--glass p-4 mb-6 flex justify--between items--center">
         <div class="flex gap--md items--center">
@@ -70,5 +82,9 @@ $siteAuthor = (string)$settingsMgr->getSetting('site_author', '');
         <p class="mb-0">&copy; <?= date('Y') ?> <?= htmlspecialchars($siteName) ?>. <?= htmlspecialchars(__('components.footer.copyright'), ENT_QUOTES, 'UTF-8') ?></p>
     </footer>
     <?= \App\View\Theme\StyleLoader::getInstance()->renderScripts(true) ?>
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js" integrity="sha384-HGfztofotfshcF7+8n44JQL2oJmowVChPTg48S+jvZoztPfvwD79OC/LTtG6dMp+" crossorigin="anonymous"></script>
+    <script src="<?= htmlspecialchars(asset('js/htmx-extensions.js'), ENT_QUOTES, 'UTF-8') ?>" integrity="<?= htmlspecialchars(asset_integrity('js/htmx-extensions.js'), ENT_QUOTES, 'UTF-8') ?>" crossorigin="anonymous"></script>
+    <script src="<?= htmlspecialchars(asset('js/live-interactions.js'), ENT_QUOTES, 'UTF-8') ?>" integrity="<?= htmlspecialchars(asset_integrity('js/live-interactions.js'), ENT_QUOTES, 'UTF-8') ?>" crossorigin="anonymous"></script>
+    <script src="<?= htmlspecialchars(asset('js/pwa.js'), ENT_QUOTES, 'UTF-8') ?>" integrity="<?= htmlspecialchars(asset_integrity('js/pwa.js'), ENT_QUOTES, 'UTF-8') ?>" crossorigin="anonymous" data-plugin="pwa"></script>
 </body>
 </html>

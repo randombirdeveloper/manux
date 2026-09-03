@@ -13,7 +13,7 @@ class AdminRoleManagementTest extends TestCase
 {
     public function testIndexRendersRolesTableAndCreateModalButton(): void
     {
-        $controller = new AdminRoleController();
+        $controller = app(AdminRoleController::class);
         $request = new Psr7Request('GET', '/admin/roles');
         $response = $controller->index($request);
 
@@ -26,7 +26,7 @@ class AdminRoleManagementTest extends TestCase
 
     public function testCreateRoleWithValidInput(): void
     {
-        $controller = new AdminRoleController();
+        $controller = app(AdminRoleController::class);
         $request = new Psr7Request('POST', '/admin/roles/create', [], json_encode(['name' => 'Test Community Moderator', 'description' => 'Handles forum moderation']));
         $response = $controller->create($request);
 
@@ -36,7 +36,7 @@ class AdminRoleManagementTest extends TestCase
 
     public function testCreateRoleWithEmptyNameShowsValidationError(): void
     {
-        $controller = new AdminRoleController();
+        $controller = app(AdminRoleController::class);
         $request = new Psr7Request('POST', '/admin/roles/create', [], json_encode(['name' => '   ', 'description' => 'Test']));
         $response = $controller->create($request);
 
@@ -46,7 +46,7 @@ class AdminRoleManagementTest extends TestCase
 
     public function testUpdateRoleSuccessfully(): void
     {
-        $controller = new AdminRoleController();
+        $controller = app(AdminRoleController::class);
         $request = new Psr7Request('POST', '/admin/roles/update', [], json_encode(['role_id' => 3, 'name' => 'Lead Moderator', 'description' => 'Updated desc']));
         $response = $controller->update($request);
 
@@ -56,7 +56,7 @@ class AdminRoleManagementTest extends TestCase
 
     public function testUpdateRoleWithInvalidData(): void
     {
-        $controller = new AdminRoleController();
+        $controller = app(AdminRoleController::class);
         $request = new Psr7Request('POST', '/admin/roles/update', [], json_encode(['role_id' => 0, 'name' => '']));
         $response = $controller->update($request);
 
@@ -66,7 +66,7 @@ class AdminRoleManagementTest extends TestCase
 
     public function testDeleteMissingRoleReturnsValidationError(): void
     {
-        $controller = new AdminRoleController();
+        $controller = app(AdminRoleController::class);
         $request = new Psr7Request('POST', '/admin/roles/delete/999');
         $response = $controller->delete($request);
 
@@ -76,7 +76,7 @@ class AdminRoleManagementTest extends TestCase
 
     public function testDeleteSystemRoleFailsWithProtectionMessage(): void
     {
-        $controller = new AdminRoleController();
+        $controller = app(AdminRoleController::class);
         $request = new Psr7Request('POST', '/admin/roles/delete/1');
         $response = $controller->delete($request);
 
@@ -86,7 +86,7 @@ class AdminRoleManagementTest extends TestCase
 
     public function testEditPermissionsViewRendersAllPermissionGroups(): void
     {
-        $controller = new AdminRoleController();
+        $controller = app(AdminRoleController::class);
         $request = new Psr7Request('GET', '/admin/roles/edit/2');
         $response = $controller->edit($request);
 
@@ -100,7 +100,7 @@ class AdminRoleManagementTest extends TestCase
 
     public function testStorePermissionsSavesSuccessfully(): void
     {
-        $controller = new AdminRoleController();
+        $controller = app(AdminRoleController::class);
         $request = new Psr7Request('POST', '/admin/roles/permissions', [], json_encode(['role_id' => 2, 'permissions' => ['thread.view', 'thread.create']]));
         $response = $controller->store($request);
 
@@ -110,7 +110,7 @@ class AdminRoleManagementTest extends TestCase
 
     public function testDeleteGuestSystemRoleFailsWithProtectionMessage(): void
     {
-        $controller = new AdminRoleController();
+        $controller = app(AdminRoleController::class);
         $request = new Psr7Request('POST', '/admin/roles/delete/7');
         $response = $controller->delete($request);
 

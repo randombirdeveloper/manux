@@ -6,9 +6,46 @@ namespace Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use App\Form\FormBuilder;
+use App\Form\FormField;
 
 class FormBuilderTest extends TestCase
 {
+    public function testCustomSelectDoesNotRenderRawOptionMarkup(): void
+    {
+        $html = FormBuilder::create()
+            ->select('status', [
+                'active' => [
+                    'label' => 'Active',
+                    'icon' => 'fa-circle-check',
+                    'icon_html' => '<img src=x onerror=alert(1)>',
+                    'svg' => '<svg onload=alert(1)></svg>',
+                ],
+            ])
+            ->render();
+
+        self::assertStringContainsString("data-option-icon='fa-circle-check'", $html);
+        self::assertStringNotContainsString('onerror=', $html);
+        self::assertStringNotContainsString('onload=', $html);
+        self::assertStringNotContainsString('data-option-icon-html', $html);
+        self::assertStringContainsString("role='combobox'", $html);
+        self::assertStringContainsString("aria-expanded='false'", $html);
+        self::assertStringContainsString("aria-controls='custom-select-status-", $html);
+        self::assertStringContainsString("role='listbox'", $html);
+        self::assertStringContainsString("role='option'", $html);
+        self::assertStringContainsString("aria-selected='false'", $html);
+    }
+
+    public function testFormFieldContractCanBeAddedToBuilder(): void
+    {
+        $html = FormBuilder::create('/submit', 'POST')
+            ->addField(new FormField('display_name', 'text', 'Display Name', 'Ada'))
+            ->render();
+
+        self::assertStringContainsString("name='display_name'", $html);
+        self::assertStringContainsString('Display Name', $html);
+        self::assertStringContainsString("value='Ada'", $html);
+    }
+
     public function testFormBuilderFluentApiAndRendering(): void
     {
         $form = FormBuilder::create('/submit', 'POST')

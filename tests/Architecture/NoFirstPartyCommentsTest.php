@@ -33,7 +33,7 @@ final class NoFirstPartyCommentsTest extends TestCase
             $pattern = match ($extension) {
                 'js' => '/^\s*\/\/|\/\*|\*\//m',
                 'css' => '/\/\*|\*\//',
-                'html' => '/<!--|-->/',
+                'html', 'php' => '/<!--|-->/',
                 'sh' => '/^(?!#!)\s*#/m',
                 default => '/(?!) /',
             };
@@ -63,7 +63,7 @@ final class NoFirstPartyCommentsTest extends TestCase
     private function sourceFiles(): array
     {
         $files = [];
-        foreach (['app', 'bootstrap', 'config', 'database', 'public', 'routes', 'themes'] as $root) {
+        foreach (['app', 'bootstrap', 'config', 'database', 'public', 'resources', 'routes', 'themes'] as $root) {
             $directory = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../../' . $root));
             foreach ($directory as $file) {
                 if ($file->isFile() && in_array(strtolower($file->getExtension()), ['js', 'css', 'html', 'sh'], true)) {

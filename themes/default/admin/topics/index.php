@@ -21,7 +21,7 @@ declare(strict_types=1);
         <?= $tableHtml ?>
     </div>
 
-    <!-- Hidden User Options for Bulk Transfer Action -->
+    
     <select id="bulkUserSelectSource" class="hidden">
         <option value=""><?= htmlspecialchars(__('admin.modules.topics.select_user'), ENT_QUOTES, 'UTF-8') ?></option>
         <?php foreach ($users ?? [] as $u): ?>

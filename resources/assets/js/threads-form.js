@@ -76,18 +76,36 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
+    const isSafeEditorUrl = (value, allowDataImage) => window.AdminUtils?.isSafeEditorUrl(value, allowDataImage) ?? false;
+    const sanitizeEditorMarkup = (markup) => window.AdminUtils?.sanitizeEditorMarkup(markup) ?? String(markup || '');
+
+    function renderEditorPreview(markup) {
+        if (!previewContent) return;
+        if (markup.trim() === '') {
+            previewContent.textContent = '...';
+            return;
+        }
+        const previewDocument = new DOMParser().parseFromString(markup, 'text/html');
+        previewContent.replaceChildren(...Array.from(previewDocument.body.childNodes).map(node => document.importNode(node, true)));
+    }
+
     function updateContent() {
         if (!editorVisual || !inputContent || !previewContent) return;
         if (!isCodeMode) {
-            inputContent.value = editorVisual.innerHTML;
-            previewContent.innerHTML = editorVisual.innerHTML.trim() !== '' ? editorVisual.innerHTML : '...';
+            const markup = sanitizeEditorMarkup(editorVisual.innerHTML);
+            inputContent.value = markup;
+            renderEditorPreview(markup);
         } else {
             inputContent.value = editorVisual.textContent;
-            previewContent.innerHTML = editorVisual.textContent.trim() !== '' ? editorVisual.textContent : '...';
+            previewContent.textContent = editorVisual.textContent.trim() !== '' ? editorVisual.textContent : '...';
         }
     }
+    let inputDebounceTimer = null;
     if (editorVisual) {
-        editorVisual.addEventListener('input', updateContent);
+        editorVisual.addEventListener('input', function() {
+            clearTimeout(inputDebounceTimer);
+            inputDebounceTimer = setTimeout(updateContent, 150);
+        });
     }
 
     document.querySelectorAll('.wysiwyg-btn[data-cmd]').forEach(btn => {
@@ -103,8 +121,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const btnInsertLink = document.getElementById('btnInsertLink');
     if (btnInsertLink) {
         btnInsertLink.addEventListener('click', function() {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
+            const swal = window.AppNotify?.getSwal(false);
+            if (swal) {
+                swal.fire({
                     title: 'URL',
                     input: 'url',
                     inputPlaceholder: 'https://',
@@ -125,8 +144,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const btnInsertImage = document.getElementById('btnInsertImage');
     if (btnInsertImage) {
         btnInsertImage.addEventListener('click', function() {
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
+            const swal = window.AppNotify?.getSwal(false);
+            if (swal) {
+                swal.fire({
                     title: 'Image URL',
                     input: 'url',
                     inputPlaceholder: 'https://',
@@ -162,7 +182,9 @@ document.addEventListener('DOMContentLoaded', function() {
                 isCodeMode = true;
                 this.classList.add('bg-brand-600', 'text-white');
             } else {
-                editorVisual.innerHTML = editorVisual.textContent;
+                const markup = sanitizeEditorMarkup(editorVisual.textContent);
+                const editorDocument = new DOMParser().parseFromString(markup, 'text/html');
+                editorVisual.replaceChildren(...Array.from(editorDocument.body.childNodes).map(node => document.importNode(node, true)));
                 isCodeMode = false;
                 this.classList.remove('bg-brand-600', 'text-white');
             }
@@ -191,18 +213,25 @@ document.addEventListener('DOMContentLoaded', function() {
 
             const newReply = document.createElement('div');
             newReply.className = 'p-3.5 rounded-xl bg-dark-bg/80 border border-dark-border/60 space-y-2 relative transition-all animate-fadeIn';
-            newReply.innerHTML = `
-                <div class="flex items-center justify-between text-xs">
-                    <div class="flex items-center gap-2">
-                        <div class="w-6 h-6 rounded-full ${sample.color} font-bold flex items-center justify-center text-[10px]">
-                            ${sample.name.charAt(0)}
-                        </div>
-                        <span class="font-bold text-white">${sample.name}</span>
-                        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-dark-surface text-dark-muted border border-dark-border">${sample.role}</span>
-                    </div>
-                </div>
-                <p class="text-xs text-dark-muted leading-relaxed m-0">${sample.text}</p>
-            `;
+            const header = document.createElement('div');
+            header.className = 'flex items-center justify-between text-xs';
+            const author = document.createElement('div');
+            author.className = 'flex items-center gap-2';
+            const avatar = document.createElement('div');
+            avatar.className = `w-6 h-6 rounded-full ${sample.color} font-bold flex items-center justify-center text-[10px]`;
+            avatar.textContent = sample.name.charAt(0);
+            const name = document.createElement('span');
+            name.className = 'font-bold text-white';
+            name.textContent = sample.name;
+            const role = document.createElement('span');
+            role.className = 'px-1.5 py-0.5 rounded text-[9px] font-bold bg-dark-surface text-dark-muted border border-dark-border';
+            role.textContent = sample.role;
+            author.append(avatar, name, role);
+            header.appendChild(author);
+            const message = document.createElement('p');
+            message.className = 'text-xs text-dark-muted leading-relaxed m-0';
+            message.textContent = sample.text;
+            newReply.append(header, message);
             simRepliesContainer.appendChild(newReply);
             simRepliesCount.textContent = simRepliesContainer.children.length;
         });

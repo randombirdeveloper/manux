@@ -34,7 +34,11 @@ class CommandBus
     {
         $commandClass = get_class($command);
         if (!isset($this->handlers[$commandClass])) {
-            $handlerClass = str_replace('Command', 'Handler', $commandClass);
+            $handlerClass = (string)preg_replace('/Command$/', 'Handler', $commandClass);
+            if (!class_exists($handlerClass)) {
+                $handlerClass = str_replace('Command', 'Handler', $commandClass);
+            }
+
             if (class_exists($handlerClass)) {
                 $this->handlers[$commandClass] = $handlerClass;
             } else {

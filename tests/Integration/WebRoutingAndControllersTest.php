@@ -7,6 +7,23 @@ namespace Tests\Integration;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;
+use App\Application\Contracts\PrincipalAuthorizationInterface;
+use App\Cqrs\CommandBus;
+use App\Cqrs\Commands\CreatePostCommand;
+use App\Cqrs\Commands\CreatePostHandler;
+use App\Cqrs\Commands\CreateThreadCommand;
+use App\Cqrs\Commands\CreateThreadHandler;
+use App\Cqrs\Commands\DeleteThreadCommand;
+use App\Cqrs\Commands\DeleteThreadHandler;
+use App\Cqrs\Commands\LoginUserCommand;
+use App\Cqrs\Commands\LoginUserHandler;
+use App\Cqrs\Commands\RegisterUserCommand;
+use App\Cqrs\Commands\RegisterUserHandler;
+use App\Cqrs\Commands\RecordThreadViewCommand;
+use App\Cqrs\Commands\RecordThreadViewHandler;
+use App\Cqrs\Commands\UpdateThreadCommand;
+use App\Cqrs\Commands\UpdateThreadHandler;
+use App\Cqrs\Outbox\OutboxDispatcher;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
@@ -15,6 +32,11 @@ use App\Http\Controllers\Web\CategoryWebController;
 use App\Http\Controllers\Web\ThreadWebController;
 use App\Http\Controllers\Web\UserWebController;
 use App\Http\Psr7Request;
+use App\Infrastructure\Http\PhpSessionAuthenticator;
+use App\I18n\Translator;
+use App\Settings\SettingsSchemaManager;
+use App\Validation\Validator;
+use App\View\TemplateEngine;
 use PHPUnit\Framework\TestCase;
 
 class WebRoutingAndControllersTest extends TestCase
@@ -32,7 +54,7 @@ class WebRoutingAndControllersTest extends TestCase
 
     public function testThreadWebControllerIndexAndShow(): void
     {
-        $controller = new ThreadWebController($this->em);
+        $controller = $this->createThreadController();
 
         $reqIndex = new Psr7Request('GET', '/threads');
         $resIndex = $controller->index($reqIndex);
@@ -46,7 +68,8 @@ class WebRoutingAndControllersTest extends TestCase
 
     public function testThreadWebControllerStoreAndReply(): void
     {
-        $controller = new ThreadWebController($this->em);
+        $controller = $this->createThreadController();
+        $this->authenticateAs(1);
 
         $reqCreate = new Psr7Request('GET', '/threads/create');
         $resCreate = $controller->create($reqCreate);
@@ -78,7 +101,7 @@ class WebRoutingAndControllersTest extends TestCase
 
     public function testAuthWebControllerLoginAndRegister(): void
     {
-        $controller = new AuthWebController($this->em);
+        $controller = $this->createAuthController();
 
         $level = ob_get_level();
         try {
@@ -132,5 +155,53 @@ class WebRoutingAndControllersTest extends TestCase
         $req = new Psr7Request('GET', '/u/admin');
         $res = $controller->profile($req, 'admin');
         $this->assertContains($res->getStatusCode(), [200, 404]);
+    }
+
+    private function createThreadController(): ThreadWebController
+    {
+        return new ThreadWebController($this->em, new Translator(), new TemplateEngine(), $this->createCommandBus());
+    }
+
+    private function createAuthController(): AuthWebController
+    {
+        return new AuthWebController(new Translator(), new TemplateEngine(), $this->createCommandBus(), new PhpSessionAuthenticator());
+    }
+
+    private function createCommandBus(): CommandBus
+    {
+        $translator = new Translator();
+        $validator = new Validator($this->em);
+        $outbox = new OutboxDispatcher($this->em);
+        $session = new PhpSessionAuthenticator();
+        $authorization = new class implements PrincipalAuthorizationInterface {
+            public function allows(int $userId, string $permission): bool
+            {
+                return true;
+            }
+
+            public function roleId(int $userId): ?int
+            {
+                return 1;
+            }
+        };
+        $bus = new CommandBus(null, $this->em);
+        $bus->register(CreateThreadCommand::class, new CreateThreadHandler($this->em, $validator, $outbox));
+        $bus->register(CreatePostCommand::class, new CreatePostHandler($this->em, $validator));
+        $bus->register(UpdateThreadCommand::class, new UpdateThreadHandler($this->em, $validator, $authorization, $outbox, $translator));
+        $bus->register(DeleteThreadCommand::class, new DeleteThreadHandler($this->em, $authorization, $outbox, $translator));
+        $bus->register(RegisterUserCommand::class, new RegisterUserHandler($this->em, $validator, new SettingsSchemaManager(), $session, $outbox, $translator));
+        $bus->register(LoginUserCommand::class, new LoginUserHandler($this->em, $validator, $session));
+        $bus->register(RecordThreadViewCommand::class, new RecordThreadViewHandler($this->em, $translator));
+
+        return $bus;
+    }
+
+    private function authenticateAs(int $userId): void
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        $_SESSION['user_id'] = $userId;
     }
 }

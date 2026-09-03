@@ -27,9 +27,13 @@ class CachedForumStatsService
             return $cached;
         }
 
-        $threadCount = (int)$this->em->getConnection()->query("SELECT COUNT(*) FROM threads")->fetchColumn();
-        $postCount = (int)$this->em->getConnection()->query("SELECT COUNT(*) FROM posts")->fetchColumn();
-        $userCount = (int)$this->em->getConnection()->query("SELECT COUNT(*) FROM users")->fetchColumn();
+        $pdo = $this->em->getConnection()->getPdo();
+        $stmt1 = $pdo->query("SELECT COUNT(*) FROM threads");
+        $threadCount = $stmt1 !== false ? (int)$stmt1->fetchColumn() : 0;
+        $stmt2 = $pdo->query("SELECT COUNT(*) FROM posts");
+        $postCount = $stmt2 !== false ? (int)$stmt2->fetchColumn() : 0;
+        $stmt3 = $pdo->query("SELECT COUNT(*) FROM users");
+        $userCount = $stmt3 !== false ? (int)$stmt3->fetchColumn() : 0;
 
         $stats = [
             'total_threads' => $threadCount,

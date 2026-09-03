@@ -1,11 +1,61 @@
 document.addEventListener('DOMContentLoaded', function() {
+    const applyCspStyles = (element, rules) => window.CspStyleRegistry?.apply(element, rules);
+    const colorRules = (backgroundColor, textColor) => ({
+        'background-color': backgroundColor,
+        ...(textColor ? { color: textColor } : {})
+    });
+
     document.querySelectorAll('[data-dynamic-bg]').forEach(el => {
-        el.style.backgroundColor = el.dataset.dynamicBg;
-        if (el.dataset.dynamicText) el.style.color = el.dataset.dynamicText;
+        applyCspStyles(el, colorRules(el.dataset.dynamicBg, el.dataset.dynamicText));
     });
 
     const designer = document.getElementById('role-badge-designer');
     if (!designer) return;
+
+    function createSafeIcon(classNames, extraClasses = []) {
+        const icon = document.createElement('i');
+        String(classNames || '').split(/\s+/).forEach(token => {
+            if (/^fa-[a-z0-9-]+$/.test(token)) {
+                icon.classList.add(token);
+            }
+        });
+        extraClasses.forEach(token => icon.classList.add(token));
+        return icon;
+    }
+
+    function renderSanitizedBadgeMarkup(target, rawHtml, roleName) {
+        if (!target) return;
+        const parsed = new DOMParser().parseFromString(String(rawHtml || ''), 'text/html');
+        const allowedTags = new Set(['SPAN', 'I', 'STRONG', 'EM', 'B', 'SMALL']);
+        const blockedTags = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'SVG', 'MATH', 'LINK', 'META']);
+
+        Array.from(parsed.body.querySelectorAll('*')).forEach(element => {
+            if (blockedTags.has(element.tagName)) {
+                element.remove();
+                return;
+            }
+            if (!allowedTags.has(element.tagName)) {
+                element.replaceWith(...Array.from(element.childNodes));
+                return;
+            }
+
+            const classValue = element.getAttribute('class') || '';
+            Array.from(element.attributes).forEach(attribute => element.removeAttribute(attribute.name));
+            const safeClasses = classValue.split(/\s+/).filter(token => /^[a-zA-Z0-9_:/\[\].%-]+$/.test(token));
+            if (safeClasses.length > 0) {
+                element.className = safeClasses.join(' ');
+            }
+        });
+
+        const walker = parsed.createTreeWalker(parsed.body, NodeFilter.SHOW_TEXT);
+        let textNode = walker.nextNode();
+        while (textNode) {
+            textNode.nodeValue = String(textNode.nodeValue || '').replace(/\{role_name\}|\{name\}|\{ROLE_NAME\}/g, roleName);
+            textNode = walker.nextNode();
+        }
+
+        target.replaceChildren(...Array.from(parsed.body.childNodes).map(node => document.importNode(node, true)));
+    }
 
     const btnModeDesigner = document.getElementById('btn-mode-designer');
     const btnModeHtml = document.getElementById('btn-mode-html');
@@ -107,15 +157,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 setMode('designer');
             }
 
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    title: 'Reset',
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#e11d48',
-                    cancelButtonColor: '#334155'
+            if (window.AppNotify?.['confirm']) {
+                window.AppNotify['confirm']({
+                    title: designer.dataset.resetTitle || '',
+                    confirmButtonText: designer.dataset.confirmButton || '',
+                    cancelButtonText: designer.dataset.cancelButton || ''
                 }).then((result) => {
-                    if (result.isConfirmed) {
+                    if (result && result.isConfirmed) {
                         performReset();
                     }
                 });
@@ -225,10 +273,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function syncColorWells() {
-        if (wellStart && colorStart) wellStart.style.backgroundColor = colorStart.value;
-        if (wellEnd && colorEnd) wellEnd.style.backgroundColor = colorEnd.value;
-        if (wellText && textColorInput) wellText.style.backgroundColor = textColorInput.value;
-        if (wellBorder && borderColorInput) wellBorder.style.backgroundColor = borderColorInput.value;
+        if (wellStart && colorStart) applyCspStyles(wellStart, colorRules(colorStart.value));
+        if (wellEnd && colorEnd) applyCspStyles(wellEnd, colorRules(colorEnd.value));
+        if (wellText && textColorInput) applyCspStyles(wellText, colorRules(textColorInput.value));
+        if (wellBorder && borderColorInput) applyCspStyles(wellBorder, colorRules(borderColorInput.value));
 
         if (hexStart && colorStart) hexStart.textContent = colorStart.value.toUpperCase();
         if (hexEnd && colorEnd) hexEnd.textContent = colorEnd.value.toUpperCase();
@@ -237,13 +285,12 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     function updatePreview() {
-        const textVal = (badgeTextField && badgeTextField.value) ? badgeTextField.value : ((nameField && nameField.value) ? nameField.value : 'VIP');
+        const textVal = (badgeTextField && badgeTextField.value) ? badgeTextField.value : ((nameField && nameField.value) ? nameField.value : (designer.dataset.previewFallback || ''));
 
         if (currentMode === 'html') {
             const rawHtml = inputRawHtml ? inputRawHtml.value : '';
-            const rendered = rawHtml.replace(/\{role_name\}|\{name\}|\{ROLE_NAME\}/g, textVal);
-            if (previewHtmlCanvas) previewHtmlCanvas.innerHTML = rendered || '';
-            if (contextHtml1) contextHtml1.innerHTML = rendered || '';
+            renderSanitizedBadgeMarkup(previewHtmlCanvas, rawHtml, textVal);
+            renderSanitizedBadgeMarkup(contextHtml1, rawHtml, textVal);
             return;
         }
 
@@ -292,56 +339,71 @@ document.addEventListener('DOMContentLoaded', function() {
             if (hiddenBg) hiddenBg.value = bgCss;
         }
 
-        let styleStr = bgCss.includes('gradient') ? ('background: ' + bgCss + '; ') : ('background-color: ' + bgCss + '; ');
-        styleStr += 'color: ' + textValColor + '; ';
-        styleStr += 'padding: ' + (paddingYInput ? paddingYInput.value : 6) + 'px ' + (paddingXInput ? paddingXInput.value : 16) + 'px; ';
-        styleStr += 'font-size: ' + (fontSizeInput ? fontSizeInput.value : 12) + 'px; ';
-        styleStr += 'letter-spacing: ' + (letterSpacingInput ? letterSpacingInput.value : 1) + 'px; ';
+        const previewRules = {
+            ...(bgCss.includes('gradient') ? { background: bgCss } : { 'background-color': bgCss }),
+            color: textValColor,
+            padding: (paddingYInput ? paddingYInput.value : 6) + 'px ' + (paddingXInput ? paddingXInput.value : 16) + 'px',
+            'font-size': (fontSizeInput ? fontSizeInput.value : 12) + 'px',
+            'letter-spacing': (letterSpacingInput ? letterSpacingInput.value : 1) + 'px',
+            position: 'relative',
+            overflow: 'hidden'
+        };
         
         const wVal = widthInput ? parseInt(widthInput.value) : 1;
         if (wVal > 0) {
             let borderStyleName = (['solid', 'dashed', 'double'].includes(currentBorderStyle)) ? currentBorderStyle : 'solid';
-            styleStr += 'border: ' + wVal + 'px ' + borderStyleName + ' ' + borderValColor + '; ';
+            previewRules.border = wVal + 'px ' + borderStyleName + ' ' + borderValColor;
         } else {
-            styleStr += 'border: none; ';
+            previewRules.border = 'none';
         }
 
-        styleStr += 'border-radius: ' + (radiusInput ? radiusInput.value : 9999) + 'px; ';
-        styleStr += 'position: relative; overflow: hidden; ';
+        previewRules['border-radius'] = (radiusInput ? radiusInput.value : 9999) + 'px';
 
         const effVal = effectSelect ? effectSelect.value : 'none';
         if (effVal === 'glow' || currentBorderStyle === 'glow') {
-            styleStr += 'box-shadow: 0 0 12px ' + borderValColor + '; ';
+            previewRules['box-shadow'] = '0 0 12px ' + borderValColor;
         } else if (effVal === 'neon') {
-            styleStr += 'box-shadow: 0 0 8px ' + startVal + ', 0 0 16px ' + borderValColor + '; ';
+            previewRules['box-shadow'] = '0 0 8px ' + startVal + ', 0 0 16px ' + borderValColor;
         }
 
-        if (badgeCanvas) badgeCanvas.style.cssText = styleStr;
-        if (contextBadge1) contextBadge1.style.cssText = styleStr;
+        if (badgeCanvas) applyCspStyles(badgeCanvas, previewRules);
+        if (contextBadge1) applyCspStyles(contextBadge1, previewRules);
 
         if (previewTextEl) previewTextEl.textContent = textVal;
         if (contextBadge1) contextBadge1.textContent = textVal;
 
         if (iconSelect && iconSelect.value) {
             if (previewIconEl) {
-                previewIconEl.style.display = 'inline-flex';
+                previewIconEl.classList.remove('hidden');
+                previewIconEl.classList.add('inline-flex');
                 let iconClass = iconSelect.value;
                 if (!iconClass.includes(' ')) {
                     iconClass = 'fa-solid ' + iconClass;
                 }
-                previewIconEl.innerHTML = '<i class="' + iconClass + '"></i>';
+                previewIconEl.replaceChildren(createSafeIcon(iconClass));
             }
         } else {
-            if (previewIconEl) previewIconEl.style.display = 'none';
+            if (previewIconEl) {
+                previewIconEl.classList.add('hidden');
+                previewIconEl.classList.remove('inline-flex');
+            }
         }
 
         if (previewWatermarkEl && watermarkInput && watermarkOpacityInput) {
             previewWatermarkEl.textContent = watermarkInput.value;
-            previewWatermarkEl.style.opacity = watermarkOpacityInput.value;
+            applyCspStyles(previewWatermarkEl, { opacity: watermarkOpacityInput.value });
         }
     }
 
-    if (inputRawHtml) inputRawHtml.addEventListener('input', updatePreview);
+    const debouncedUpdatePreview = (function() {
+        let timer = null;
+        return function() {
+            clearTimeout(timer);
+            timer = setTimeout(updatePreview, 150);
+        };
+    })();
+
+    if (inputRawHtml) inputRawHtml.addEventListener('input', debouncedUpdatePreview);
 
     document.querySelectorAll('.btn-bg-mode').forEach(function(btn) {
         btn.addEventListener('click', function() {
@@ -387,31 +449,31 @@ document.addEventListener('DOMContentLoaded', function() {
             if (!manualTextColorOverride && textColorInput) {
                 textColorInput.value = getContrastingTextColor(colorStart.value);
             }
-            updatePreview();
+            debouncedUpdatePreview();
         });
     }
-    if (colorEnd) colorEnd.addEventListener('input', updatePreview);
+    if (colorEnd) colorEnd.addEventListener('input', debouncedUpdatePreview);
 
     if (textColorInput) {
         textColorInput.addEventListener('input', function() {
             manualTextColorOverride = true;
-            updatePreview();
+            debouncedUpdatePreview();
         });
     }
 
-    if (borderColorInput) borderColorInput.addEventListener('input', updatePreview);
-    if (radiusInput) radiusInput.addEventListener('input', updatePreview);
-    if (widthInput) widthInput.addEventListener('input', updatePreview);
-    if (paddingXInput) paddingXInput.addEventListener('input', updatePreview);
-    if (paddingYInput) paddingYInput.addEventListener('input', updatePreview);
-    if (fontSizeInput) fontSizeInput.addEventListener('input', updatePreview);
-    if (letterSpacingInput) letterSpacingInput.addEventListener('input', updatePreview);
-    if (watermarkInput) watermarkInput.addEventListener('input', updatePreview);
-    if (watermarkOpacityInput) watermarkOpacityInput.addEventListener('input', updatePreview);
+    if (borderColorInput) borderColorInput.addEventListener('input', debouncedUpdatePreview);
+    if (radiusInput) radiusInput.addEventListener('input', debouncedUpdatePreview);
+    if (widthInput) widthInput.addEventListener('input', debouncedUpdatePreview);
+    if (paddingXInput) paddingXInput.addEventListener('input', debouncedUpdatePreview);
+    if (paddingYInput) paddingYInput.addEventListener('input', debouncedUpdatePreview);
+    if (fontSizeInput) fontSizeInput.addEventListener('input', debouncedUpdatePreview);
+    if (letterSpacingInput) letterSpacingInput.addEventListener('input', debouncedUpdatePreview);
+    if (watermarkInput) watermarkInput.addEventListener('input', debouncedUpdatePreview);
+    if (watermarkOpacityInput) watermarkOpacityInput.addEventListener('input', debouncedUpdatePreview);
     if (effectSelect) effectSelect.addEventListener('change', updatePreview);
 
-    if (badgeTextField) badgeTextField.addEventListener('input', updatePreview);
-    if (nameField) nameField.addEventListener('input', updatePreview);
+    if (badgeTextField) badgeTextField.addEventListener('input', debouncedUpdatePreview);
+    if (nameField) nameField.addEventListener('input', debouncedUpdatePreview);
 
     const iconWrapper = document.getElementById('custom-icon-select-wrapper');
     const iconTrigger = document.getElementById('custom-icon-trigger');
@@ -461,10 +523,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 if (iconSelect) iconSelect.value = val;
                 if (hiddenIcon) hiddenIcon.value = val;
 
-                let iconHtml = val === ''
-                    ? '<i class="fa-solid fa-ban text-dark-muted text-sm"></i>'
-                    : '<i class="' + iconClass + ' text-brand-400 text-sm"></i>';
-                if (iconTriggerContent) iconTriggerContent.innerHTML = iconHtml + '<span>' + label + '</span>';
+                if (iconTriggerContent) {
+                    const icon = val === ''
+                        ? createSafeIcon('fa-solid fa-ban', ['text-dark-muted', 'text-sm'])
+                        : createSafeIcon(iconClass, ['text-brand-400', 'text-sm']);
+                    const labelElement = document.createElement('span');
+                    labelElement.textContent = label || '';
+                    iconTriggerContent.replaceChildren(icon, labelElement);
+                }
 
                 iconOptions.forEach(o => {
                     o.classList.remove('bg-brand-600/30', 'text-white', 'font-bold');
@@ -474,7 +540,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
                 opt.classList.add('bg-brand-600/30', 'text-white', 'font-bold');
                 opt.classList.remove('text-dark-muted');
-                opt.insertAdjacentHTML('beforeend', '<i class="fa-solid fa-check text-brand-400 text-xs icon-option-check"></i>');
+                opt.appendChild(createSafeIcon('fa-solid fa-check', ['text-brand-400', 'text-xs', 'icon-option-check']));
 
                 iconDropdown.classList.add('hidden');
                 if (iconChevron) iconChevron.classList.remove('rotate-180');
@@ -521,12 +587,36 @@ document.addEventListener('DOMContentLoaded', function() {
     let currentX = (hiddenPosX && hiddenPosX.value) ? parseInt(hiddenPosX.value) : 0;
     let currentY = (hiddenPosY && hiddenPosY.value) ? parseInt(hiddenPosY.value) : 0;
 
+    function onMouseMove(e) {
+        if (isDragging) {
+            doDrag(e.clientX, e.clientY, e);
+        }
+    }
+
+    function onTouchMove(e) {
+        if (isDragging && e.touches && e.touches[0]) {
+            doDrag(e.touches[0].clientX, e.touches[0].clientY, e);
+        }
+    }
+
+    function onDragEnd() {
+        stopDrag();
+        window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('touchmove', onTouchMove);
+        window.removeEventListener('mouseup', onDragEnd);
+        window.removeEventListener('touchend', onDragEnd);
+    }
+
     function startDrag(clientX, clientY, e) {
         isDragging = true;
         startX = clientX - currentX;
         startY = clientY - currentY;
         if (e && e.preventDefault) e.preventDefault();
         if (badgeCanvas) badgeCanvas.classList.add('scale-105', 'ring-2', 'ring-brand-500/50');
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('touchmove', onTouchMove, { passive: false });
+        window.addEventListener('mouseup', onDragEnd);
+        window.addEventListener('touchend', onDragEnd);
     }
 
     function doDrag(clientX, clientY, e) {
@@ -538,7 +628,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (hiddenPosX) hiddenPosX.value = currentX;
         if (hiddenPosY) hiddenPosY.value = currentY;
         if (previewIconEl) {
-            previewIconEl.style.transform = 'translate(' + currentX + 'px, ' + currentY + 'px)';
+            applyCspStyles(previewIconEl, { transform: 'translate(' + currentX + 'px,' + currentY + 'px)' });
         }
     }
 
@@ -559,21 +649,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         }, { passive: false });
     }
-
-    window.addEventListener('mousemove', function(e) {
-        if (isDragging) {
-            doDrag(e.clientX, e.clientY, e);
-        }
-    });
-
-    window.addEventListener('touchmove', function(e) {
-        if (isDragging && e.touches && e.touches[0]) {
-            doDrag(e.touches[0].clientX, e.touches[0].clientY, e);
-        }
-    }, { passive: false });
-
-    window.addEventListener('mouseup', stopDrag);
-    window.addEventListener('touchend', stopDrag);
 
     setMode(currentMode);
 });

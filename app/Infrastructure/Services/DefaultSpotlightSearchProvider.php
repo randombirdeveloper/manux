@@ -11,16 +11,19 @@ use App\Plugins\PluginManager;
 use PDO;
 use Throwable;
 use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 
 class DefaultSpotlightSearchProvider implements SpotlightSearchProviderInterface
 {
     private Connection $connection;
     private Translator $translator;
+    private LoggerInterface $logger;
 
-    public function __construct(?Connection $connection = null, ?Translator $translator = null)
+    public function __construct(?Connection $connection = null, ?Translator $translator = null, ?LoggerInterface $logger = null)
     {
         $this->connection = $connection ?? app(Connection::class);
         $this->translator = $translator ?? app(Translator::class);
+        $this->logger = $logger ?? new NullLogger();
     }
 
     public function search(string $query): array
@@ -29,6 +32,8 @@ class DefaultSpotlightSearchProvider implements SpotlightSearchProviderInterface
         $toolsCategory = $this->translator->trans('admin.header.search_category_tools');
         $membersCategory = $this->translator->trans('admin.header.search_category_members');
         $topicsCategory = $this->translator->trans('admin.header.search_category_topics');
+        $categoriesCategory = $this->translator->trans('admin.nav.categories_list');
+        $rolesCategory = $this->translator->trans('admin.nav.roles');
 
         $tools = array_values(array_filter([
             ['title' => $this->translator->trans('admin.nav.dashboard'), 'url' => route('admin.dashboard'), 'icon' => 'fa-gauge-high', 'category' => $toolsCategory],
@@ -65,9 +70,9 @@ class DefaultSpotlightSearchProvider implements SpotlightSearchProviderInterface
 
         try {
             $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare('SELECT id, username FROM users WHERE username LIKE :q LIMIT 5');
+            $stmt = $pdo->prepare('SELECT id, username, email FROM users WHERE username LIKE :username_query OR email LIKE :email_query LIMIT 5');
             if ($stmt !== false) {
-                $stmt->execute(['q' => "%{$query}%"]);
+                $stmt->execute(['username_query' => "%{$query}%", 'email_query' => "%{$query}%"]);
                 while ($row = $stmt->fetch()) {
                     $uname = (string)$row['username'];
                     $results[] = [
@@ -75,6 +80,7 @@ class DefaultSpotlightSearchProvider implements SpotlightSearchProviderInterface
                         'url' => route('admin.members.edit', ['id' => (int)$row['id']]),
                         'icon' => 'fa-user',
                         'category' => $membersCategory,
+                        'type' => 'user',
                     ];
                 }
             }
@@ -88,11 +94,40 @@ class DefaultSpotlightSearchProvider implements SpotlightSearchProviderInterface
                         'url' => route('admin.topics.edit', ['id' => (int)$row['id']]),
                         'icon' => 'fa-comment',
                         'category' => $topicsCategory,
+                        'type' => 'thread',
+                    ];
+                }
+            }
+
+            $stmt3 = $pdo->prepare('SELECT id, name, icon FROM categories WHERE name LIKE :name_query OR description LIKE :description_query LIMIT 5');
+            if ($stmt3 !== false) {
+                $stmt3->execute(['name_query' => "%{$query}%", 'description_query' => "%{$query}%"]);
+                while ($row = $stmt3->fetch()) {
+                    $results[] = [
+                        'title' => (string)$row['name'],
+                        'url' => route('admin.categories.edit', ['id' => (int)$row['id']]),
+                        'icon' => (string)($row['icon'] ?? 'fa-folder-tree'),
+                        'category' => $categoriesCategory,
+                        'type' => 'category',
+                    ];
+                }
+            }
+
+            $stmt4 = $pdo->prepare('SELECT id, name, display_name FROM roles WHERE name LIKE :name_query OR display_name LIKE :display_name_query LIMIT 5');
+            if ($stmt4 !== false) {
+                $stmt4->execute(['name_query' => "%{$query}%", 'display_name_query' => "%{$query}%"]);
+                while ($row = $stmt4->fetch()) {
+                    $results[] = [
+                        'title' => (string)($row['display_name'] ?: $row['name']),
+                        'url' => route('admin.roles.edit', ['id' => (int)$row['id']]),
+                        'icon' => 'fa-user-shield',
+                        'category' => $rolesCategory,
+                        'type' => 'role',
                     ];
                 }
             }
         } catch (Throwable $e) {
-            app(LoggerInterface::class)->warning($this->translator->trans('errors.search_lookup_failed'), ['exception' => $e::class]);
+            $this->logger->warning($this->translator->trans('errors.search_lookup_failed'), ['exception' => $e::class]);
         }
 
         return $results;

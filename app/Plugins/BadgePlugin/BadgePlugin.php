@@ -41,9 +41,7 @@ class BadgePlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(AdminBadgeController::class, function () {
-            return new AdminBadgeController();
-        });
+        $container->singleton(AdminBadgeController::class);
     }
 
     public function boot(Container $container): void

@@ -7,6 +7,7 @@ namespace App\Plugins\AttachmentPlugin\Components;
 use App\Plugins\AttachmentPlugin\Entities\Attachment;
 use App\Plugins\AttachmentPlugin\Services\AttachmentService;
 use App\View\Components\AbstractComponent;
+use App\View\ResponsivePicture;
 
 class AttachmentDisplayComponent extends AbstractComponent
 {
@@ -75,6 +76,11 @@ class AttachmentDisplayComponent extends AbstractComponent
                 $sizeKb = round($att->file_size / 1024, 1);
                 $downCount = (int)$att->download_count;
                 $downUrl = route('api.attachments.download', ['id' => $att->id]);
+
+                if (str_starts_with($att->mime_type, 'image/')) {
+                    $fallback = '/attachments/' . (int)$att->id . '/image/original';
+                    $html .= ResponsivePicture::render($fallback, $this->service->getImageUrls($att), $att->file_name, 'w-full max-h-80 object-contain rounded-xl border border-dark-border/60');
+                }
 
                 $html .= "<a href='{$downUrl}' class='flex items-center justify-between p-2.5 rounded-xl bg-dark-bg/80 hover:bg-dark-bg border border-dark-border/60 hover:border-brand-500/50 transition-all text-xs no-underline group shadow-sm'>";
                 $html .= "<div class='flex items-center gap-2 truncate'>";

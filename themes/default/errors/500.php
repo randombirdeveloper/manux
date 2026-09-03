@@ -2,6 +2,18 @@
 
 declare(strict_types=1);
 
+$rawErrorPayload = implode(PHP_EOL, [
+    __('admin.error_page.status_code') . ': ' . $statusCode,
+    __('admin.error_page.title_label') . ': ' . $title,
+    __('admin.error_page.message_label') . ': ' . $message,
+    __('admin.error_page.timestamp') . ': ' . $timestamp,
+    __('admin.error_page.request_uri') . ': ' . $requestUri,
+    __('admin.common.correlation_id') . ': ' . $correlationId,
+]);
+$rawTracePayload = $debugDetails !== null
+    ? __('admin.error_page.file') . ': ' . $debugDetails['file'] . ':' . $debugDetails['line']
+        . PHP_EOL . PHP_EOL . __('admin.error_page.technical_details') . ':' . PHP_EOL . $debugDetails['raw']
+    : '';
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($locale) ?>" class="dark">
@@ -19,9 +31,9 @@ declare(strict_types=1);
 </head>
 <body class="bg-dark-bg text-white font-outfit min-h-screen flex items-center justify-center p-4 selection:bg-brand-600 selection:text-white relative overflow-x-hidden">
     <canvas id="particles-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
-    <div id="raw-error-payload" class="hidden"><?= htmlspecialchars("Status Code: {$statusCode}\nTitle: {$title}\nMessage: {$message}\nTimestamp: {$timestamp}\nRequest URI: {$requestUri}\nCorrelation ID: {$correlationId}") ?></div>
+    <div id="raw-error-payload" class="hidden"><?= htmlspecialchars($rawErrorPayload) ?></div>
     <?php if ($debugDetails !== null): ?>
-        <div id="raw-trace-payload" class="hidden"><?= htmlspecialchars("File: {$debugDetails['file']}:{$debugDetails['line']}\n\nStack Trace:\n{$debugDetails['raw']}") ?></div>
+        <div id="raw-trace-payload" class="hidden"><?= htmlspecialchars($rawTracePayload) ?></div>
     <?php endif; ?>
 
     <section class="error-card-container w-full max-w-2xl bg-dark-surface/90 border border-dark-border rounded-2xl p-6 sm:p-8 backdrop-blur-xl relative z-10 space-y-6 overflow-hidden">
@@ -32,7 +44,7 @@ declare(strict_types=1);
             <div class="flex items-center gap-3">
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-mono mb-4">
             <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
-            <span><?= htmlspecialchars(__('admin.common.server_status'), ENT_QUOTES, 'UTF-8') ?>: HTTP 500 Internal Error</span>
+            <span><?= htmlspecialchars(__('admin.common.server_status'), ENT_QUOTES, 'UTF-8') ?>: <?= htmlspecialchars(__('admin.error_page.status_server', ['status' => 500]), ENT_QUOTES, 'UTF-8') ?></span>
         </div>
                     <strong class="block text-white font-bold tracking-wide"><?= htmlspecialchars($siteName) ?></strong>
                     <span class="text-xs theme-brand-text font-medium"><?= htmlspecialchars(__('admin.error_page.handler_tag')) ?></span>
@@ -51,7 +63,7 @@ declare(strict_types=1);
                     <i class="fa-solid fa-bug text-rose-400 text-lg"></i>
                     <span><?= htmlspecialchars($title) ?></span>
                 </h1>
-                <span class="text-xs font-mono text-dark-muted bg-dark-bg px-2.5 py-1 rounded-lg border border-dark-border" title="Correlation ID">
+                <span class="text-xs font-mono text-dark-muted bg-dark-bg px-2.5 py-1 rounded-lg border border-dark-border" title="<?= htmlspecialchars(__('admin.common.correlation_id'), ENT_QUOTES, 'UTF-8') ?>">
                     <i class="fa-solid fa-fingerprint text-[10px] text-brand-400 mr-1"></i><?= htmlspecialchars($correlationId) ?>
                 </span>
             </div>
@@ -97,7 +109,7 @@ declare(strict_types=1);
         <!-- 3 Separate Metadata Containers (Placed Right Above Action Buttons) -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono select-none error-entrance error-entrance-delay-4 relative z-10">
             <!-- Card 1: Timestamp -->
-            <div class="p-3.5 rounded-xl bg-dark-bg border border-dark-border flex items-center gap-3 hover:border-brand-600/40 transition-all cursor-pointer relative group/card" data-copyable-card data-copy-value="<?= htmlspecialchars($timestamp) ?>" title="Çift tıklayarak kopyalayabilirsiniz">
+            <div class="p-3.5 rounded-xl bg-dark-bg border border-dark-border flex items-center gap-3 hover:border-brand-600/40 transition-all cursor-pointer relative group/card" data-copyable-card data-copy-value="<?= htmlspecialchars($timestamp) ?>" title="<?= htmlspecialchars(__('admin.common.click_to_copy'), ENT_QUOTES, 'UTF-8') ?>">
                 <div class="w-8 h-8 rounded-lg bg-brand-600/15 text-brand-400 border border-brand-600/30 flex items-center justify-center text-sm flex-shrink-0 relative">
                     <i class="card-icon fa-solid fa-clock group-hover/card:opacity-0 transition-opacity"></i>
                     <i class="card-copy-icon fa-solid fa-copy absolute inset-0 m-auto flex items-center justify-center opacity-0 group-hover/card:opacity-100 text-brand-400 transition-opacity"></i>
@@ -109,14 +121,14 @@ declare(strict_types=1);
             </div>
 
             <!-- Card 2: Status Code -->
-            <div class="p-3.5 rounded-xl bg-dark-bg border border-dark-border flex items-center gap-3 hover:border-amber-500/40 transition-all cursor-pointer relative group/card" data-copyable-card data-copy-value="<?= $statusCode ?> Server Status" title="Çift tıklayarak kopyalayabilirsiniz">
+            <div class="p-3.5 rounded-xl bg-dark-bg border border-dark-border flex items-center gap-3 hover:border-amber-500/40 transition-all cursor-pointer relative group/card" data-copyable-card data-copy-value="<?= $statusCode ?> <?= htmlspecialchars(__('admin.common.server_status'), ENT_QUOTES, 'UTF-8') ?>" title="<?= htmlspecialchars(__('admin.common.click_to_copy'), ENT_QUOTES, 'UTF-8') ?>">
                 <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 flex items-center justify-center text-sm flex-shrink-0 relative">
                     <i class="card-icon fa-solid fa-shield-cat group-hover/card:opacity-0 transition-opacity"></i>
                     <i class="card-copy-icon fa-solid fa-copy absolute inset-0 m-auto flex items-center justify-center opacity-0 group-hover/card:opacity-100 text-amber-400 transition-opacity"></i>
                 </div>
                 <div class="min-w-0 flex-1">
                     <span class="text-[10px] font-bold text-dark-muted uppercase tracking-wider block"><?= htmlspecialchars(__('admin.error_page.status_code')) ?></span>
-                    <div class="text-xs font-bold text-rose-400 mt-0.5"><?= $statusCode ?> Server Status</div>
+                    <div class="text-xs font-bold text-rose-400 mt-0.5"><?= $statusCode ?> <?= htmlspecialchars(__('admin.common.server_status'), ENT_QUOTES, 'UTF-8') ?></div>
                 </div>
             </div>
 

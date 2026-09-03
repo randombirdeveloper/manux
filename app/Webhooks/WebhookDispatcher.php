@@ -71,8 +71,6 @@ class WebhookDispatcher
             $errno = curl_errno($ch);
             $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
             $durationMs = (int)round((microtime(true) - $startTime) * 1000);
-            curl_close($ch);
-
             $this->recordDelivery($targetUrl, (string)($eventData['event'] ?? 'general'), $httpCode, $durationMs, $payload, $responseBody);
 
             if ($errno !== 0) {

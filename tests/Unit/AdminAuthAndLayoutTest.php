@@ -14,7 +14,7 @@ class AdminAuthAndLayoutTest extends TestCase
 {
     public function testAdminAuthFormRendering(): void
     {
-        $controller = new AdminAuthController();
+        $controller = app(AdminAuthController::class);
         $request = new Psr7Request('GET', '/admin/login');
         $response = $controller->showLogin($request);
 
@@ -26,7 +26,7 @@ class AdminAuthAndLayoutTest extends TestCase
 
     public function testAdminAuthInvalidCredentials(): void
     {
-        $controller = new AdminAuthController();
+        $controller = app(AdminAuthController::class);
         $request = (new Psr7Request('POST', '/admin/login'))->withParsedBody([
             'username' => 'invalid_admin',
             'password' => 'wrong_password',

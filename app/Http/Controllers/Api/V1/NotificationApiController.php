@@ -16,13 +16,11 @@ class NotificationApiController extends ApiController
 {
     private EntityStoreInterface $em;
     private Translator $translator;
-    private PrincipalAuthorizationInterface $authorization;
 
-    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null, ?PrincipalAuthorizationInterface $authorization = null)
+    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
         $this->translator = $translator ?? app(Translator::class);
-        $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
     }
 
     public function index(Psr7Request $request): Psr7Response

@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 ?>
 
-<button type="button" id="theme-customizer-toggle" data-theme-customizer-toggle title="<?= htmlspecialchars(__('admin.theme_widget.title'), ENT_QUOTES, 'UTF-8') ?>" class="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center text-xl transition-all hover:scale-110 active:scale-95 border border-brand-600/50">
+<button type="button" id="theme-customizer-toggle" data-theme-customizer-toggle aria-label="<?= htmlspecialchars(__('admin.theme_widget.title'), ENT_QUOTES, 'UTF-8') ?>" aria-expanded="false" aria-controls="theme-customizer-panel" title="<?= htmlspecialchars(__('admin.theme_widget.title'), ENT_QUOTES, 'UTF-8') ?>" class="fixed bottom-6 right-6 z-50 w-12 h-12 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white flex items-center justify-center text-xl transition-all hover:scale-110 active:scale-95 border border-brand-600/50">
     <i class="fa-solid fa-palette"></i>
 </button>
 
 
-<div id="theme-customizer-panel" data-theme-customizer-panel class="hidden fixed bottom-20 right-6 z-50 w-80 bg-dark-surface border border-dark-border rounded-2xl p-5 space-y-5">
+<div id="theme-customizer-panel" data-theme-customizer-panel role="dialog" aria-modal="false" aria-labelledby="theme-customizer-title" class="hidden fixed bottom-20 right-6 z-50 w-80 bg-dark-surface border border-dark-border rounded-2xl p-5 space-y-5">
     <div class="flex items-center justify-between border-b border-dark-border pb-3">
-        <h3 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2 m-0">
+        <h3 id="theme-customizer-title" class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2 m-0">
             <i class="fa-solid fa-sliders text-brand-600"></i>
             <span><?= htmlspecialchars(__('admin.theme_widget.title'), ENT_QUOTES, 'UTF-8') ?></span>
         </h3>
-        <button type="button" data-theme-customizer-close class="text-dark-muted hover:text-white text-sm p-1 transition-colors">
+        <button type="button" data-theme-customizer-close aria-label="<?= htmlspecialchars(__('admin.common.close'), ENT_QUOTES, 'UTF-8') ?>" class="text-dark-muted hover:text-white text-sm p-1 transition-colors">
             <i class="fa-solid fa-xmark"></i>
         </button>
     </div>
@@ -36,7 +36,7 @@ declare(strict_types=1);
     </div>
 
     <?php if (!empty($showNavMode)): ?>
-    <!-- Navigation Mode (Sidebar vs MyBB Header) -->
+    
     <div class="space-y-2">
         <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted"><?= htmlspecialchars(__('admin.theme_widget.navigation_mode'), ENT_QUOTES, 'UTF-8') ?></label>
         <div class="grid grid-cols-2 gap-2">

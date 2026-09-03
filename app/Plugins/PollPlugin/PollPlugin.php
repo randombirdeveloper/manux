@@ -43,8 +43,17 @@ class PollPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(AdminPollController::class, function () {
-            return new AdminPollController();
+        $container->singleton(AdminPollController::class, function (Container $c) {
+            $entities = $c->get(\App\Application\Contracts\EntityStoreInterface::class);
+            $translator = $c->get(\App\I18n\Translator::class);
+            $responder = $c->get(\App\Http\Responders\AdminResponder::class);
+
+            return new AdminPollController(
+                new \App\Application\Admin\Polls\PollCommandService($entities),
+                new \App\Application\Admin\Polls\PollQueryService($entities),
+                $responder,
+                $translator
+            );
         });
         $container->singleton(PollApiController::class, function () {
             return new PollApiController();

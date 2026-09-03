@@ -6,6 +6,8 @@ namespace App\Search;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\SearchEngineInterface;
+use App\Application\Contracts\SearchFallbackInterface;
+use App\Application\Contracts\SearchQueryRecorderInterface;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
@@ -23,7 +25,9 @@ final class SearchManager
         SearchEngineInterface|EntityStoreInterface|null $driver = null,
         EntityStoreInterface|string|null $store = null,
         private readonly ?Logger $logger = null,
-        ?bool $fallbackToSql = null
+        ?bool $fallbackToSql = null,
+        private readonly ?SearchFallbackInterface $databaseFallback = null,
+        private readonly ?SearchQueryRecorderInterface $queryRecorder = null
     ) {
         if ($driver instanceof EntityStoreInterface) {
             $this->store = $driver;
@@ -60,27 +64,57 @@ final class SearchManager
         return $this->index('threads', [$document]);
     }
 
+    public function indexBatch(string $indexName, array $documents, int $batchSize = 100): bool
+    {
+        if ($this->driver === null || !$this->driver->isEnabled()) {
+            return false;
+        }
+
+        $chunks = array_chunk($documents, max(1, $batchSize));
+        $success = true;
+        foreach ($chunks as $chunk) {
+            if (!$this->driver->bulkIndex($indexName, $chunk)) {
+                $success = false;
+            }
+        }
+
+        return $success;
+    }
+
     public function search(string $indexName, string $query, int $limit = 20): array
     {
         MetricsCollector::incrementCounter('search_requests_total');
         if ($this->driver !== null && $this->driver->isEnabled() && $this->driver->isHealthy()) {
             $results = $this->driver->search($indexName, $query, $limit);
             if ($results !== []) {
+                $this->queryRecorder?->record($indexName, $query, count($results));
                 return $results;
             }
         }
 
         if ($this->fallbackToSql) {
             MetricsCollector::incrementCounter('search_sql_fallback_total');
-            return $this->searchSqlFallback($indexName, $query, $limit);
+            $results = $this->searchSqlFallback($indexName, $query, $limit);
+            $this->queryRecorder?->record($indexName, $query, count($results));
+            return $results;
         }
 
         $this->logger?->warning(__('errors.search_lookup_failed'), ['index' => $indexName]);
+        $this->queryRecorder?->record($indexName, $query, 0);
         return [];
     }
 
     private function searchSqlFallback(string $indexName, string $query, int $limit): array
     {
+        $query = trim($query);
+        if ($query === '') {
+            return [];
+        }
+
+        if ($this->databaseFallback !== null) {
+            return $this->databaseFallback->search($indexName, $query, $limit);
+        }
+
         $definitions = [
             'threads' => [Thread::class, ['title']],
             'posts' => [Post::class, ['content']],
@@ -89,13 +123,17 @@ final class SearchManager
         ];
         [$entityClass, $fields] = $definitions[$indexName] ?? $definitions['threads'];
         $results = [];
+        $candidates = $this->store->findBy($entityClass, [], ['id' => 'DESC'], max(100, min($limit * 5, 500)));
 
-        foreach ($this->store->findAll($entityClass, [], ['id' => 'DESC']) as $entity) {
+        foreach ($candidates as $entity) {
             foreach ($fields as $field) {
-                if (mb_stripos((string)($entity->{$field} ?? ''), $query) === false) {
+                $value = (string)($entity->{$field} ?? '');
+                if (mb_stripos($value, $query) === false) {
                     continue;
                 }
-                $results[] = get_object_vars($entity);
+                $result = get_object_vars($entity);
+                $result['highlight'] = [$field => $this->createHighlight($value, $query)];
+                $results[] = $result;
                 break;
             }
             if (count($results) >= max(1, min($limit, 100))) {
@@ -104,5 +142,18 @@ final class SearchManager
         }
 
         return $results;
+    }
+
+    private function createHighlight(string $value, string $query): string
+    {
+        $position = mb_stripos($value, $query);
+        if ($position === false) {
+            return '';
+        }
+
+        $start = max(0, $position - 60);
+        $length = min(180, mb_strlen($value) - $start);
+
+        return mb_substr($value, $start, $length);
     }
 }

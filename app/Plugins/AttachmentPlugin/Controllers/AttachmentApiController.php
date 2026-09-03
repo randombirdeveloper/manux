@@ -21,7 +21,7 @@ class AttachmentApiController extends ApiController
 
     public function upload(Psr7Request $request): Psr7Response
     {
-        $userId = (int)($_SESSION['user_id'] ?? 1);
+        $userId = $this->authenticatedUserId($request);
         $files = $request->getUploadedFiles();
 
         if (empty($files['file'])) {
@@ -76,5 +76,32 @@ class AttachmentApiController extends ApiController
         }
 
         return $this->jsonResponse(['message' => __('plugins.attachment.deleted_success')]);
+    }
+
+    public function image(Psr7Request $request, int $id, string $variant): Psr7Response
+    {
+        $attachment = $this->service->getAttachment($id);
+        if (!$attachment instanceof Attachment) {
+            return $this->jsonError('plugins.attachment.not_found', 404);
+        }
+        if ($variant === 'original') {
+            $width = 'original';
+            $format = strtolower(pathinfo($attachment->file_path, PATHINFO_EXTENSION));
+        } elseif (preg_match('/^(320|640|1280)\.(webp|avif)$/', $variant, $matches) === 1) {
+            $width = (int)$matches[1];
+            $format = $matches[2];
+        } else {
+            return $this->jsonError('plugins.attachment.not_found', 404);
+        }
+        $path = $this->service->getImagePath($attachment, $width, $format);
+        if ($path === null) {
+            return $this->jsonError('plugins.attachment.file_missing', 404);
+        }
+        $mime = $width === 'original' ? $attachment->mime_type : 'image/' . $format;
+        return new Psr7Response(200, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'inline; filename="' . basename($path) . '"',
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+        ], (string)file_get_contents($path));
     }
 }

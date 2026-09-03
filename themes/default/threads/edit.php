@@ -287,7 +287,7 @@ $updateAction = function_exists('route') ? route('threads.update', ['id' => $thr
                                     <div class="w-6 h-6 rounded-full bg-emerald-600/40 text-emerald-300 font-bold flex items-center justify-center text-[10px]">
                                         M
                                     </div>
-                                    <span class="font-bold text-white">MehmetYilmaz</span>
+                                    <span class="font-bold text-white"><?= htmlspecialchars($user->username ?? __('messages.default_user'), ENT_QUOTES, 'UTF-8') ?></span>
     </div>
 </div>
 

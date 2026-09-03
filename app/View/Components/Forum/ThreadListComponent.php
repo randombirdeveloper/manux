@@ -47,6 +47,8 @@ class ThreadListComponent extends AbstractComponent
 
         $title = $this->sanitize($p['title']);
         $threads = $slots['threads'] ?? [];
+        $page = max(1, (int)($slots['thread_page'] ?? 1));
+        $hasMore = (bool)($slots['has_more_threads'] ?? false);
         $noThreadsMsg = __('components.forum.no_threads');
 
         $html = "<div class='card mb-6'>
@@ -75,6 +77,11 @@ class ThreadListComponent extends AbstractComponent
                     <span class='badge badge--primary'>{$viewsText}: {$views}</span>
                 </div>";
             }
+            if ($hasMore) {
+                $nextPage = $page + 1;
+                $url = function_exists('route') ? route('forum.index') . '?page=' . $nextPage : '/?page=' . $nextPage;
+                $html .= "<div class='py-3 text-center text-xs text-muted' hx-get='{$url}' hx-trigger='revealed' hx-swap='outerHTML' hx-indicator='this' aria-live='polite'><span class='htmx-indicator'>" . $this->sanitize(__('messages.loading')) . "</span></div>";
+            }
             $html .= "</div>";
         }
 
@@ -82,4 +89,3 @@ class ThreadListComponent extends AbstractComponent
         return $html;
     }
 }
-

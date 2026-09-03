@@ -6,12 +6,14 @@ namespace App\Plugins\AttachmentPlugin;
 
 use App\Core\Container;
 use App\Http\Router;
+use App\Http\Middlewares\SignedUrlMiddleware;
 use App\Plugins\AttachmentPlugin\Components\AttachmentDisplayComponent;
 use App\Plugins\AttachmentPlugin\Controllers\AdminAttachmentSettingsController;
 use App\Plugins\AttachmentPlugin\Controllers\AttachmentApiController;
 use App\Plugins\AttachmentPlugin\Services\AttachmentService;
 use App\Plugins\PluginInterface;
 use App\View\SlotRegistry;
+use App\Queue\QueueInterface;
 
 class AttachmentPlugin implements PluginInterface
 {
@@ -44,8 +46,8 @@ class AttachmentPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(AttachmentService::class, function () {
-            return new AttachmentService();
+        $container->singleton(AttachmentService::class, function () use ($container) {
+            return new AttachmentService(queue: $container->get(QueueInterface::class));
         });
         $container->singleton(AdminAttachmentSettingsController::class, function () {
             return new AdminAttachmentSettingsController();
@@ -79,6 +81,8 @@ class AttachmentPlugin implements PluginInterface
 
         $router->post('/api/v1/attachments/upload', [AttachmentApiController::class, 'upload']);
         $router->get('/attachments/{id}/download', [AttachmentApiController::class, 'download']);
+        $router->get('/attachments/private/{id}/download', [AttachmentApiController::class, 'download'], [SignedUrlMiddleware::class]);
+        $router->get('/attachments/{id}/image/{variant}', [AttachmentApiController::class, 'image']);
         $router->post('/api/v1/attachments/delete/{id}', [AttachmentApiController::class, 'delete']);
     }
 

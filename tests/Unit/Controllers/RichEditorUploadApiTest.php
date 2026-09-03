@@ -25,12 +25,7 @@ class RichEditorUploadApiTest extends TestCase
             'content_base64' => base64_encode('<?php echo "evil";')
         ]));
 
-        ob_start();
-        ob_start();
         $response = $controller->upload($request);
-        if (ob_get_level() > 0) {
-            @ob_end_clean();
-        }
 
         $this->assertEquals(422, $response->getStatusCode());
     }

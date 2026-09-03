@@ -143,7 +143,58 @@ class DefaultWebPushManager implements WebPushManagerInterface
         $defaultTitle = json_encode(__('plugins.web_push.default_title'), JSON_THROW_ON_ERROR);
         $defaultBody = json_encode(__('plugins.web_push.default_body'), JSON_THROW_ON_ERROR);
 
-        return "self.addEventListener('push', function(event) {
+        return "var CACHE_PREFIX = 'forum-pwa-';
+var CACHE_NAME = CACHE_PREFIX + 'v2';
+var APP_SHELL = ['/', '/favicon.ico'];
+
+self.addEventListener('install', function(event) {
+    event.waitUntil(caches.open(CACHE_NAME).then(function(cache) { return cache.addAll(APP_SHELL); }));
+    self.skipWaiting();
+});
+
+self.addEventListener('activate', function(event) {
+    event.waitUntil(caches.keys().then(function(keys) {
+        return Promise.all(keys.filter(function(key) { return key.indexOf(CACHE_PREFIX) === 0 && key !== CACHE_NAME; }).map(function(key) { return caches.delete(key); }));
+    }));
+    self.clients.claim();
+});
+
+self.addEventListener('fetch', function(event) {
+    if (event.request.method !== 'GET') {
+        return;
+    }
+    var url = new URL(event.request.url);
+    if (url.origin !== self.location.origin) {
+        return;
+    }
+    if (url.pathname.indexOf('/assets/') === 0 || url.pathname === '/favicon.ico') {
+        event.respondWith(caches.match(event.request).then(function(cached) {
+            var refreshed = fetch(event.request).then(function(response) {
+                if (response.ok) {
+                    caches.open(CACHE_NAME).then(function(cache) { cache.put(event.request, response.clone()); });
+                }
+                return response;
+            });
+            return cached || refreshed;
+        }));
+        return;
+    }
+    if (url.pathname.indexOf('/api/') === 0) {
+        event.respondWith(fetch(event.request).catch(function() { return caches.match(event.request); }));
+        return;
+    }
+    if (url.pathname === '/' || url.pathname.indexOf('/threads/') === 0) {
+        event.respondWith(fetch(event.request).then(function(response) {
+            var cacheControl = response.headers.get('Cache-Control') || '';
+            if (response.ok && cacheControl.indexOf('private') === -1 && cacheControl.indexOf('no-store') === -1) {
+                caches.open(CACHE_NAME).then(function(cache) { cache.put(event.request, response.clone()); });
+            }
+            return response;
+        }).catch(function() { return caches.match(event.request).then(function(cached) { return cached || caches.match('/'); }); }));
+    }
+});
+
+self.addEventListener('push', function(event) {
     if (!(self.Notification && self.Notification.permission === 'granted')) {
         return;
     }

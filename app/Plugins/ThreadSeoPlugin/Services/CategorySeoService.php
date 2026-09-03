@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Plugins\ThreadSeoPlugin\Services;
 
+use App\Application\Admin\Categories\CategorySeoWriterInterface;
 use App\Database\Connection;
 
-class CategorySeoService
+class CategorySeoService implements CategorySeoWriterInterface
 {
     private Connection $connection;
 
@@ -152,116 +153,55 @@ class CategorySeoService
         $ogImage = (string)($seo['og_image'] ?? '');
         $robots = (string)($seo['robots_control'] ?? 'index, follow');
 
-        $html = "
-<div class='bg-dark-surface border border-dark-border/60 rounded-2xl p-6 sm:p-7 shadow-sm space-y-6'>
-    <div class='flex items-center justify-between pb-4 border-b border-dark-border/60'>
-        <div class='flex items-center gap-3'>
-            <div class='w-9 h-9 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center text-base shrink-0'>
-                <i class='fa-solid fa-magnifying-glass-chart'></i>
-            </div>
-            <div>
-                <h3 class='text-sm font-bold text-dark-text m-0'>SEO & Arama Motoru Optimizasyonu</h3>
-                <p class='text-[11px] text-dark-muted m-0 mt-0.5'>Kategorinizin Google arama sonuçları ve sosyal medya görünümünü yönetin</p>
-            </div>
-        </div>
-        <span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-brand-500/15 text-brand-400 border border-brand-500/30'>SEO Modülü</span>
-    </div>
+        $escape = static fn(string $value): string => htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
+        $titleInput = \App\View\Form\ThemeInputRenderer::text('seo_meta_title', $title, [
+            'id' => 'inputSeoMetaTitle',
+            'placeholder' => __('plugins.thread_seo.meta_title_placeholder'),
+            'maxlength' => 60,
+        ]);
+        $descriptionInput = \App\View\Form\ThemeInputRenderer::textarea('seo_meta_description', $desc, 2, [
+            'id' => 'inputSeoMetaDesc',
+            'placeholder' => __('plugins.thread_seo.meta_description_placeholder'),
+        ]);
+        $keywordsInput = \App\View\Form\ThemeInputRenderer::text('seo_meta_keywords', $keywords, [
+            'placeholder' => __('plugins.thread_seo.meta_keywords_placeholder'),
+        ]);
+        $canonicalInput = \App\View\Form\ThemeInputRenderer::url('seo_canonical_url', $canonical, ['placeholder' => __('plugins.thread_seo.category_url_placeholder')]);
+        $ogImageInput = \App\View\Form\ThemeInputRenderer::url('seo_og_image', $ogImage, ['placeholder' => __('plugins.thread_seo.category_url_placeholder')]);
+        $robotsInput = \App\View\Form\ThemeInputRenderer::select('seo_robots_control', [
+            'index, follow' => __('plugins.thread_seo.category_robots_index_follow'),
+            'noindex, follow' => __('plugins.thread_seo.category_robots_noindex_follow'),
+            'noindex, nofollow' => __('plugins.thread_seo.category_robots_noindex_nofollow'),
+        ], $robots);
 
-    <!-- LIVE GOOGLE SERP PREVIEW -->
-    <div class='bg-dark-bg/80 border border-dark-border/60 rounded-xl p-4 space-y-1 font-sans shadow-inner'>
-        <span class='text-[10px] uppercase font-bold text-dark-muted tracking-wider block mb-1'>Google Arama Sonucu Önizlemesi</span>
-        <div class='text-emerald-400 text-xs truncate font-mono' id='seoSerpUrl'>https://site.com/kategori/cat-slug</div>
-        <div class='text-brand-400 font-bold text-sm truncate hover:underline cursor-pointer' id='seoSerpTitle'>" . htmlspecialchars($title ?: 'Kategori Başlığı | Site Adı') . "</div>
-        <div class='text-dark-muted text-xs line-clamp-2 leading-relaxed' id='seoSerpDesc'>" . htmlspecialchars($desc ?: 'Bu kategoride açılan konular ve tartışmalar listelenir...') . "</div>
-    </div>
+        $titleFallback = $escape(__('plugins.thread_seo.category_preview_title'));
+        $descriptionFallback = $escape(__('plugins.thread_seo.category_preview_description'));
+        $previewTitle = $escape($title !== '' ? $title : __('plugins.thread_seo.category_preview_title'));
+        $previewDescription = $escape($desc !== '' ? $desc : __('plugins.thread_seo.category_preview_description'));
+        $preview = '<div class="bg-dark-bg/80 border border-dark-border/60 rounded-xl p-4 space-y-1 font-sans shadow-inner" data-category-seo-preview data-title-fallback="' . $titleFallback . '" data-description-fallback="' . $descriptionFallback . '">'
+            . '<span class="text-[10px] uppercase font-bold text-dark-muted tracking-wider block mb-1">' . $escape(__('plugins.thread_seo.category_preview_label')) . '</span>'
+            . '<div class="text-emerald-400 text-xs truncate font-mono">' . $escape(__('plugins.thread_seo.category_preview_url')) . '</div>'
+            . '<div class="text-brand-400 font-bold text-sm truncate" id="seoSerpTitle">' . $previewTitle . '</div>'
+            . '<div class="text-dark-muted text-xs line-clamp-2 leading-relaxed" id="seoSerpDesc">' . $previewDescription . '</div>'
+            . '</div>';
 
-    <div class='grid grid-cols-1 md:grid-cols-2 gap-6'>
-        <!-- Meta Title -->
-        <div>
-            <label class='block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center justify-between'>
-                <span>SEO Meta Başlığı</span>
-                <span class='text-[10px] text-dark-muted font-normal' id='seoTitleCount'>0 / 60</span>
-            </label>
-            <input type='text' name='seo_meta_title' id='inputSeoMetaTitle' value='" . htmlspecialchars($title) . "' placeholder='Örn: En Yeni Yazılım ve Kodlama Forum Konuları'
-                   class='w-full bg-dark-bg border border-dark-border/60 rounded-xl px-4 py-2.5 text-xs text-dark-text placeholder:text-dark-muted focus:outline-none focus:border-brand-500 transition-colors shadow-inner'>
-        </div>
+        $fields = '<p class="text-[11px] text-dark-muted m-0">' . $escape(__('plugins.thread_seo.category_section_subtitle')) . '</p>'
+            . $preview
+            . '<div class="grid grid-cols-1 md:grid-cols-2 gap-6">'
+            . \App\View\Form\ThemeInputRenderer::group(__('plugins.thread_seo.meta_title'), $titleInput . '<span class="text-[10px] text-dark-muted" id="seoTitleCount"></span>')
+            . \App\View\Form\ThemeInputRenderer::group(__('plugins.thread_seo.meta_keywords'), $keywordsInput)
+            . '</div>'
+            . \App\View\Form\ThemeInputRenderer::group(__('plugins.thread_seo.meta_description'), $descriptionInput . '<span class="text-[10px] text-dark-muted" id="seoDescCount"></span>')
+            . '<div class="grid grid-cols-1 md:grid-cols-3 gap-4">'
+            . \App\View\Form\ThemeInputRenderer::group(__('plugins.thread_seo.category_canonical_url'), $canonicalInput)
+            . \App\View\Form\ThemeInputRenderer::group(__('plugins.thread_seo.category_og_image'), $ogImageInput)
+            . \App\View\Form\ThemeInputRenderer::group(__('plugins.thread_seo.category_robots_control'), $robotsInput)
+            . '</div>';
 
-        <!-- Meta Keywords -->
-        <div>
-            <label class='block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2'>
-                <span>SEO Anahtar Kelimeler (Virgülle Ayırın)</span>
-            </label>
-            <input type='text' name='seo_meta_keywords' id='inputSeoMetaKeywords' value='" . htmlspecialchars($keywords) . "' placeholder='Örn: forum, yazilim, kodlama, python, php'
-                   class='w-full bg-dark-bg border border-dark-border/60 rounded-xl px-4 py-2.5 text-xs text-dark-text placeholder:text-dark-muted focus:outline-none focus:border-brand-500 transition-colors shadow-inner'>
-        </div>
-    </div>
-
-    <!-- Meta Description -->
-    <div>
-        <label class='block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center justify-between'>
-            <span>SEO Meta Açıklaması</span>
-            <span class='text-[10px] text-dark-muted font-normal' id='seoDescCount'>0 / 160</span>
-        </label>
-        <textarea name='seo_meta_description' id='inputSeoMetaDesc' rows='2' placeholder='Örn: Yazılım ve teknoloji dünyasındaki en güncel gelişmeleri, eğitim videolarını ve soru-cevap konularını keşfedin.'
-                  class='w-full bg-dark-bg border border-dark-border/60 rounded-xl px-4 py-2.5 text-xs text-dark-text placeholder:text-dark-muted focus:outline-none focus:border-brand-500 transition-colors shadow-inner'>" . htmlspecialchars($desc) . "</textarea>
-    </div>
-
-    <!-- Advanced Fields Toggle / Grid -->
-    <div class='grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-dark-border/40'>
-        <!-- Canonical URL -->
-        <div>
-            <label class='block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2'>Canonical (Kanonik) URL</label>
-            <input type='url' name='seo_canonical_url' value='" . htmlspecialchars($canonical) . "' placeholder='https://...'
-                   class='w-full bg-dark-bg border border-dark-border/60 rounded-xl px-3.5 py-2 text-xs text-dark-text placeholder:text-dark-muted focus:outline-none focus:border-brand-500 transition-colors'>
-        </div>
-
-        <!-- OG Image -->
-        <div>
-            <label class='block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2'>Social OpenGraph Görseli</label>
-            <input type='text' name='seo_og_image' value='" . htmlspecialchars($ogImage) . "' placeholder='https://.../og-banner.jpg'
-                   class='w-full bg-dark-bg border border-dark-border/60 rounded-xl px-3.5 py-2 text-xs text-dark-text placeholder:text-dark-muted focus:outline-none focus:border-brand-500 transition-colors'>
-        </div>
-
-        <!-- Robots Index Control -->
-        <div>
-            <label class='block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2'>Robots İndeks Durumu</label>
-            <select name='seo_robots_control' class='w-full bg-dark-bg border border-dark-border/60 rounded-xl px-3.5 py-2 text-xs text-dark-text focus:outline-none focus:border-brand-500 transition-colors'>
-                <option value='index, follow'" . ($robots === 'index, follow' ? " selected" : "") . ">Index, Follow (İndekslensin)</option>
-                <option value='noindex, follow'" . ($robots === 'noindex, follow' ? " selected" : "") . ">Noindex, Follow (Aramada Çıkmasın)</option>
-                <option value='noindex, nofollow'" . ($robots === 'noindex, nofollow' ? " selected" : "") . ">Noindex, Nofollow (Tam Gizli)</option>
-            </select>
-        </div>
-    </div>
-</div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const titleInp = document.getElementById('inputSeoMetaTitle');
-    const descInp = document.getElementById('inputSeoMetaDesc');
-    const serpTitle = document.getElementById('seoSerpTitle');
-    const serpDesc = document.getElementById('seoSerpDesc');
-    const titleCount = document.getElementById('seoTitleCount');
-    const descCount = document.getElementById('seoDescCount');
-
-    function updateSerp() {
-        if (titleInp && serpTitle) {
-            const val = titleInp.value.trim();
-            serpTitle.textContent = val || 'Kategori Başlığı | Site Adı';
-            if (titleCount) titleCount.textContent = val.length + ' / 60';
-        }
-        if (descInp && serpDesc) {
-            const val = descInp.value.trim();
-            serpDesc.textContent = val || 'Bu kategoride açılan konular ve tartışmalar listelenir...';
-            if (descCount) descCount.textContent = val.length + ' / 160';
-        }
-    }
-
-    if (titleInp) titleInp.addEventListener('input', updateSerp);
-    if (descInp) descInp.addEventListener('input', updateSerp);
-    updateSerp();
-});
-</script>
-";
-        return $html;
+        return \App\View\Form\ThemeInputRenderer::card(
+            __('plugins.thread_seo.category_section_title'),
+            'fa-solid fa-magnifying-glass-chart',
+            $fields
+        );
     }
 }

@@ -44,8 +44,16 @@ class SocialMediaPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(AdminSocialController::class, function () {
-            return new AdminSocialController();
+        $container->singleton(AdminSocialController::class, function (Container $c) {
+            $settingsManager = $c->get(\App\Settings\SettingsSchemaManager::class);
+            $translator = $c->get(\App\I18n\Translator::class);
+            $responder = $c->get(\App\Http\Responders\AdminResponder::class);
+
+            return new AdminSocialController(
+                new \App\Application\Admin\Social\SocialLinkService($settingsManager),
+                $responder,
+                $translator
+            );
         });
     }
 

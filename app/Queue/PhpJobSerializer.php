@@ -6,7 +6,7 @@ namespace App\Queue;
 
 final class PhpJobSerializer implements JobSerializerInterface
 {
-    public function __construct(private array $allowedJobClasses)
+    public function __construct(private array $allowedJobClasses = [])
     {
     }
 

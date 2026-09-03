@@ -55,6 +55,105 @@ class ImageProcessor
         return $saved;
     }
 
+    public function convertToWebp(string $sourcePath, string $targetPath, int $quality = 85): bool
+    {
+        $image = $this->load($sourcePath);
+        if ($image === null) {
+            return false;
+        }
+
+        $dir = dirname($targetPath);
+        if (!is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
+
+        if (function_exists('imagewebp')) {
+            $saved = imagewebp($image, $targetPath, max(1, min($quality, 100)));
+            imagedestroy($image);
+            return $saved;
+        }
+
+        imagedestroy($image);
+        return false;
+    }
+
+    public function convertToAvif(string $sourcePath, string $targetPath, int $quality = 75): bool
+    {
+        $image = $this->load($sourcePath);
+        if ($image === null || !function_exists('imageavif')) {
+            return false;
+        }
+
+        $dir = dirname($targetPath);
+        if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
+            imagedestroy($image);
+            return false;
+        }
+
+        $saved = imageavif($image, $targetPath, max(1, min($quality, 100)));
+        imagedestroy($image);
+        return $saved;
+    }
+
+    public static function getCdnUrl(string $relativePath, ?string $cdnDomain = null): string
+    {
+        $domain = $cdnDomain ?? ($_ENV['CDN_DOMAIN'] ?? '');
+        $path = ltrim($relativePath, '/');
+        if (!empty($domain)) {
+            $base = rtrim($domain, '/');
+            return "{$base}/{$path}";
+        }
+
+        return "/{$path}";
+    }
+
+    public static function generateSignedUrl(string $relativePath, int $ttlSeconds = 3600, ?string $secretKey = null): string
+    {
+        $key = $secretKey ?? ($_ENV['JWT_SECRET'] ?? 'default-signed-url-secret');
+        $expires = time() + $ttlSeconds;
+        $path = '/' . ltrim($relativePath, '/');
+        $signature = hash_hmac('sha256', "{$path}:{$expires}", $key);
+
+        return "{$path}?expires={$expires}&signature={$signature}";
+    }
+
+    public static function verifySignedUrl(string $relativePath, int $expires, string $signature, ?string $secretKey = null): bool
+    {
+        if (time() > $expires) {
+            return false;
+        }
+
+        $key = $secretKey ?? ($_ENV['JWT_SECRET'] ?? 'default-signed-url-secret');
+        $path = '/' . ltrim($relativePath, '/');
+        $expected = hash_hmac('sha256', "{$path}:{$expires}", $key);
+
+        return hash_equals($expected, $signature);
+    }
+
+    public function generateVariantSizes(string $sourcePath, string $targetDir): array
+    {
+        $variants = ['webp' => [], 'avif' => []];
+        $baseName = pathinfo($sourcePath, PATHINFO_FILENAME);
+
+        foreach ([320, 640, 1280] as $width) {
+            $webpPath = "{$targetDir}/{$baseName}-{$width}.webp";
+            if ($this->generateThumbnail($sourcePath, $webpPath, $width, $width)) {
+                $variants['webp'][$width] = $webpPath;
+            }
+
+            $avifPath = "{$targetDir}/{$baseName}-{$width}.avif";
+            $resizedPath = "{$targetDir}/{$baseName}-{$width}.png";
+            if ($this->generateThumbnail($sourcePath, $resizedPath, $width, $width) && $this->convertToAvif($resizedPath, $avifPath)) {
+                $variants['avif'][$width] = $avifPath;
+            }
+            if (is_file($resizedPath)) {
+                unlink($resizedPath);
+            }
+        }
+
+        return $variants;
+    }
+
     public function optimize(string $filePath): bool
     {
         return file_exists($filePath);
@@ -114,6 +213,7 @@ class ImageProcessor
             'png' => imagepng($image, $filePath),
             'gif' => imagegif($image, $filePath),
             'webp' => imagewebp($image, $filePath, 85),
+            'avif' => function_exists('imageavif') && imageavif($image, $filePath, 75),
             default => imagejpeg($image, $filePath, 88),
         };
     }

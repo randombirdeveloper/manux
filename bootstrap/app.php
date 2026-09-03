@@ -16,6 +16,9 @@ use App\Http\Middlewares\ErrorHandlingMiddleware;
 use App\Http\Middlewares\LocaleMiddleware;
 use App\Http\Middlewares\SecurityHeadersMiddleware;
 use App\Http\Middlewares\CorsMiddleware;
+use App\Http\Middlewares\HtmxMiddleware;
+use App\Application\Contracts\LoginSecurityInterface;
+use App\Http\Middlewares\SecuritySessionMiddleware;
 
 if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
     require_once __DIR__ . '/../vendor/autoload.php';
@@ -68,6 +71,10 @@ $pipeline = new Pipeline();
 $pipeline->pipe(new ErrorHandlingMiddleware($container));
 $pipeline->pipe(new RequestIdMiddleware());
 $pipeline->pipe(new LocaleMiddleware());
+$pipeline->pipe(new HtmxMiddleware());
+if ($container->has(LoginSecurityInterface::class)) {
+    $pipeline->pipe(new SecuritySessionMiddleware($container->get(LoginSecurityInterface::class)));
+}
 $pipeline->pipe(new SecurityHeadersMiddleware());
 $pipeline->pipe(new \App\Http\Middlewares\DemoModeMiddleware());
 $pipeline->pipe(new CsrfMiddleware());

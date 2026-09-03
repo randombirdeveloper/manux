@@ -60,7 +60,12 @@ class RestApiAdminTest extends TestCase
 
     public function testAdminDashboardControllerStats(): void
     {
-        $controller = new AdminDashboardController($this->em);
+        $translator = new Translator();
+        $controller = new AdminDashboardController(
+            new \App\Application\Admin\Dashboard\DashboardQueryService($this->em),
+            new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
+            $translator
+        );
         $request = new Psr7Request('GET', '/admin/stats');
         $response = $controller->stats($request);
 

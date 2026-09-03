@@ -12,7 +12,7 @@ class WebAuthControllerTest extends TestCase
 {
     public function testLoginFormRendering(): void
     {
-        $controller = new AuthController();
+        $controller = app(AuthController::class);
         $request = new Psr7Request('GET', '/login');
         $response = $controller->loginForm($request);
 

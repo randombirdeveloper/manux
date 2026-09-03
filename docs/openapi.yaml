@@ -844,6 +844,38 @@ paths:
           $ref: "#/components/responses/Problem"
         '401':
           $ref: "#/components/responses/Problem"
+  /api/v1/reputation-store:
+    get:
+      operationId: api.v1.get.reputation_store
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/reputation-store/items/{id}/purchase:
+    post:
+      operationId: api.v1.post.reputation_store.purchase
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
   /api/v1/search/instant:
     get:
       operationId: api.v1.get.search.instant
@@ -857,6 +889,38 @@ paths:
         '404':
           $ref: "#/components/responses/Problem"
         '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/security/sessions:
+    get:
+      operationId: api.v1.get.security.sessions
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/security/sessions/{hash}:
+    delete:
+      operationId: api.v1.delete.security.sessions.hash
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
           $ref: "#/components/responses/Problem"
   /api/v1/tags:
     get:
@@ -1156,6 +1220,22 @@ paths:
           $ref: "#/components/responses/Problem"
         '401':
           $ref: "#/components/responses/Problem"
+  /api/v1/threads/{id}/live-vote:
+    post:
+      operationId: api.v1.post.threads.id.live_vote
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
   /api/v1/threads/{id}/lock:
     post:
       operationId: api.v1.post.threads.id.lock
@@ -1193,6 +1273,53 @@ paths:
         '401':
           $ref: "#/components/responses/Problem"
         '403':
+          $ref: "#/components/responses/Problem"
+  /api/v1/threads/{id}/presence:
+    delete:
+      operationId: api.v1.delete.threads.id.presence
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: api.v1.post.threads.id.presence
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+  /api/v1/threads/{id}/typing:
+    post:
+      operationId: api.v1.post.threads.id.typing
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
           $ref: "#/components/responses/Problem"
   /api/v1/threads/{threadId}/bookmark:
     post:

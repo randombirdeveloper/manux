@@ -1,0 +1,33 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Forum API Documentation",
+        "version": "3.0.0",
+        "description": "Enterprise Forum Platform API Specification"
+    },
+    "paths": {
+        "/api/v3/threads": {
+            "get": {
+                "summary": "List forum threads (API V3)",
+                "responses": {
+                    "200": {
+                        "description": "Success"
+                    }
+                }
+            }
+        },
+        "/api/health": {
+            "get": {
+                "summary": "System Health & Diagnostics",
+                "responses": {
+                    "200": {
+                        "description": "Healthy"
+                    },
+                    "503": {
+                        "description": "Unhealthy"
+                    }
+                }
+            }
+        }
+    }
+}

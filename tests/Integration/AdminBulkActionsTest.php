@@ -18,7 +18,7 @@ final class AdminBulkActionsTest extends TestCase
 {
     public function testTagBulkActionRedirectsSuccessfully(): void
     {
-        $controller = new AdminTagController();
+        $controller = app(AdminTagController::class);
         $request = (new Psr7Request('POST', '/admin/tags/bulk'))->withParsedBody([
             'bulk_action' => 'deactivate',
             'selected_ids' => [1],
@@ -30,7 +30,7 @@ final class AdminBulkActionsTest extends TestCase
 
     public function testBadgeBulkActionRedirectsSuccessfully(): void
     {
-        $controller = new AdminBadgeController();
+        $controller = app(AdminBadgeController::class);
         $request = (new Psr7Request('POST', '/admin/badges/bulk'))->withParsedBody([
             'bulk_action' => 'deactivate',
             'selected_ids' => [1],
@@ -42,7 +42,7 @@ final class AdminBulkActionsTest extends TestCase
 
     public function testPrefixBulkActionRedirectsSuccessfully(): void
     {
-        $controller = new AdminPrefixController();
+        $controller = app(AdminPrefixController::class);
         $request = (new Psr7Request('POST', '/admin/prefixes/bulk'))->withParsedBody([
             'bulk_action' => 'activate',
             'selected_ids' => [1],
@@ -54,7 +54,7 @@ final class AdminBulkActionsTest extends TestCase
 
     public function testWebhookBulkActionRedirectsSuccessfully(): void
     {
-        $controller = new AdminWebhookController();
+        $controller = app(AdminWebhookController::class);
         $request = (new Psr7Request('POST', '/admin/webhooks/bulk'))->withParsedBody([
             'bulk_action' => 'deactivate',
             'selected_ids' => [1],
@@ -66,7 +66,7 @@ final class AdminBulkActionsTest extends TestCase
 
     public function testAnnouncementBulkActionRedirectsSuccessfully(): void
     {
-        $controller = new AdminAnnouncementController();
+        $controller = app(AdminAnnouncementController::class);
         $request = (new Psr7Request('POST', '/admin/announcements/bulk'))->withParsedBody([
             'bulk_action' => 'activate',
             'selected_ids' => [1],
@@ -78,7 +78,7 @@ final class AdminBulkActionsTest extends TestCase
 
     public function testSocialBulkActionRedirectsSuccessfully(): void
     {
-        $controller = new AdminSocialController();
+        $controller = app(AdminSocialController::class);
         $request = (new Psr7Request('POST', '/admin/social/bulk'))->withParsedBody([
             'bulk_action' => 'deactivate',
             'selected_ids' => ['soc_github'],

@@ -68,12 +68,12 @@ class Connection
                 $username = !empty($this->config['username']) ? $this->config['username'] : ($_ENV['DB_USERNAME'] ?? getenv('DB_USERNAME') ?: 'forum_user');
                 $password = !empty($this->config['password']) ? $this->config['password'] : ($_ENV['DB_PASSWORD'] ?? getenv('DB_PASSWORD') ?: 'forum_secret');
 
-                $hostsToTry = array_values(array_unique(array_filter([
+                $hostsToTry = array_values(array_unique([
                     $primaryHost,
                     '127.0.0.1',
                     'mariadb',
                     'localhost',
-                ])));
+                ]));
 
                 $connected = false;
                 $lastException = null;

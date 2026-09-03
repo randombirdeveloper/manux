@@ -355,6 +355,19 @@ return array (
   array (
     'author' => 'SEO Team',
     'description' => 'Automatically optimizes search engine metadata for forum threads.',
+    'category_canonical_url' => 'Canonical URL',
+    'category_og_image' => 'Social OpenGraph Image',
+    'category_preview_description' => 'Topics and discussions in this category are listed here.',
+    'category_preview_label' => 'Search Result Preview',
+    'category_preview_title' => 'Category Title | Site Name',
+    'category_preview_url' => 'https://example.com/category/category-slug',
+    'category_robots_control' => 'Robots Index Status',
+    'category_robots_index_follow' => 'Index, Follow',
+    'category_robots_noindex_follow' => 'Noindex, Follow',
+    'category_robots_noindex_nofollow' => 'Noindex, Nofollow',
+    'category_section_subtitle' => 'Manage how the category appears in search results and social media.',
+    'category_section_title' => 'Category Search Optimization',
+    'category_url_placeholder' => 'https://example.com/path',
     'meta_description' => 'SEO Meta Description',
     'meta_description_placeholder' => 'Custom SEO description',
     'meta_keywords' => 'SEO Meta Keywords',
@@ -417,6 +430,38 @@ return array (
     'not_found' => 'Warning record not found.',
     'revoked_success' => 'Warning revoked successfully.',
   ),
+  'ai_assistant' =>
+  array (
+    'api_key' => 'API key',
+    'api_key_saved' => 'A key is already stored',
+    'author' => 'AI Platform Team',
+    'auto_tag_enabled' => 'Suggest tags automatically for new discussions',
+    'description' => 'Provider-neutral thread summaries, tag suggestions, and semantic assistance.',
+    'enabled' => 'Enable AI assistant',
+    'endpoint' => 'Provider endpoint',
+    'model' => 'Model',
+    'name' => 'AI Forum Assistant',
+    'provider' => 'Provider',
+    'provider_claude' => 'Claude',
+    'provider_ollama' => 'Ollama',
+    'provider_openai' => 'OpenAI',
+    'settings_description' => 'Configure the active provider, model and automated tagging behavior.',
+    'settings_saved' => 'AI assistant settings were saved.',
+    'settings_title' => 'AI Assistant Settings',
+    'summarize' => 'Summarize discussion',
+    'summary_created' => 'The discussion summary was created.',
+    'summary_prompt' => 'Summarize this forum discussion accurately and concisely:\n\n:content',
+    'summary_title' => 'AI discussion summary',
+    'tag_prompt' => 'Return only comma-separated matching tags from this list: :tags. Content: :content',
+  ),
+  'live_interactions' =>
+  array (
+    'author' => 'Realtime Platform Team',
+    'description' => 'Live typing, presence, notification, and vote updates powered by Mercure.',
+    'name' => 'Live Interactions',
+    'readers' => ':count active readers',
+    'typing' => ':user is typing…',
+  ),
   'web_push' => 
   array (
     'author' => 'Mobile Core Team',
@@ -438,5 +483,33 @@ return array (
     'author' => 'Integration Team',
     'description' => 'Dispatch automated real-time event payloads to external HTTP endpoints.',
     'name' => 'Outgoing Webhooks',
+  ),
+  'reputation_store' => 
+  array (
+    'author' => 'Gamification Lab',
+    'description' => 'Daily quests, reputation shop, and streak rewards.',
+    'name' => 'Reputation Store & Daily Quests',
+    'insufficient_points' => 'Insufficient reputation points.',
+    'item_not_found' => 'Item not found in reputation store.',
+  ),
+  'pwa' => 
+  array (
+    'author' => 'Mobile Lab',
+    'description' => 'Progressive Web App support and offline caching.',
+    'name' => 'PWA Offline Support',
+  ),
+  'analytics_dashboard' => 
+  array (
+    'author' => 'Analytics Lab',
+    'description' => 'Advanced analytics, search trends, and export capabilities.',
+    'name' => 'Analytics Dashboard V2',
+  ),
+  'security_enhancements' => 
+  array (
+    'author' => 'Security Lab',
+    'captcha_required' => 'Complete CAPTCHA verification before trying again.',
+    'description' => 'Geolocation logging, progressive rate limiting, and session security.',
+    'name' => 'Security Enhancements',
+    'too_many_attempts' => 'Please wait before trying to sign in again.',
   ),
 );

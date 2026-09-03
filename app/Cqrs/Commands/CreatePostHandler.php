@@ -12,6 +12,7 @@ use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Validation\Validator;
+use App\Events\Hook;
 
 class CreatePostHandler implements CommandHandlerInterface
 {
@@ -57,8 +58,8 @@ class CreatePostHandler implements CommandHandlerInterface
         $post->updated_at = date('Y-m-d H:i:s');
 
         $this->em->save($post);
+        Hook::doAction('post.created', $post);
 
         return $post;
     }
 }
-

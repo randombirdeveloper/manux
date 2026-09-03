@@ -21,11 +21,17 @@ class EntityManager implements EntityStoreInterface
     private array $pendingInserts = [];
     private array $pendingUpdates = [];
     private array $pendingDeletes = [];
+    private array $identityMap = [];
 
     public function __construct(?Connection $connection = null, ?EntityMetadataRegistry $metadataRegistry = null)
     {
         $this->connection = $connection ?? new Connection();
         $this->metadataRegistry = $metadataRegistry ?? new EntityMetadataRegistry();
+    }
+
+    public function clearIdentityMap(): void
+    {
+        $this->identityMap = [];
     }
 
     public function getConnection(): Connection
@@ -107,6 +113,10 @@ class EntityManager implements EntityStoreInterface
 
     public function find(string $entityClass, mixed $id): ?object
     {
+        if ($id !== null && isset($this->identityMap[$entityClass][$id])) {
+            return $this->identityMap[$entityClass][$id];
+        }
+
         $metadata = $this->metadataFor($entityClass);
         $pk = $metadata->primaryKey ?? 'id';
         return $this->findOneBy($entityClass, [$pk => $id]);
@@ -138,15 +148,25 @@ class EntityManager implements EntityStoreInterface
         }
 
         foreach ($criteria as $field => $value) {
+            $safeField = SqlInjectionGuard::escapeIdentifier((string)$field);
+            $paramName = 'p_' . preg_replace('/[^a-zA-Z0-9_]/', '', (string)$field);
             if (is_array($value) && isset($value['operator'], $value['value'])) {
                 $op = in_array($value['operator'], ['>=', '<=', '>', '<', '!=', '='], true) ? $value['operator'] : '=';
-                $safeField = SqlInjectionGuard::escapeIdentifier((string)$field);
-                $paramName = 'p_' . preg_replace('/[^a-zA-Z0-9_]/', '', (string)$field);
                 $sql .= " AND {$safeField} {$op} :{$paramName}";
                 $params[$paramName] = $value['value'];
+            } elseif (is_array($value)) {
+                if (empty($value)) {
+                    $sql .= " AND 1=0";
+                } else {
+                    $inKeys = [];
+                    foreach (array_values($value) as $idx => $inVal) {
+                        $inKey = "{$paramName}_{$idx}";
+                        $inKeys[] = ":{$inKey}";
+                        $params[$inKey] = is_scalar($inVal) || $inVal === null ? $inVal : json_encode($inVal);
+                    }
+                    $sql .= " AND {$safeField} IN (" . implode(', ', $inKeys) . ")";
+                }
             } else {
-                $safeField = SqlInjectionGuard::escapeIdentifier((string)$field);
-                $paramName = 'p_' . preg_replace('/[^a-zA-Z0-9_]/', '', (string)$field);
                 $sql .= " AND {$safeField} = :{$paramName}";
                 $params[$paramName] = $value;
             }
@@ -218,8 +238,27 @@ class EntityManager implements EntityStoreInterface
 
         foreach ($criteria as $field => $value) {
             $safeField = SqlInjectionGuard::escapeIdentifier((string)$field);
-            $sql .= " AND {$safeField} = :{$safeField}";
-            $params[$safeField] = $value;
+            $paramName = 'p_' . preg_replace('/[^a-zA-Z0-9_]/', '', (string)$field);
+            if (is_array($value) && isset($value['operator'], $value['value'])) {
+                $op = in_array($value['operator'], ['>=', '<=', '>', '<', '!=', '='], true) ? $value['operator'] : '=';
+                $sql .= " AND {$safeField} {$op} :{$paramName}";
+                $params[$paramName] = $value['value'];
+            } elseif (is_array($value)) {
+                if (empty($value)) {
+                    $sql .= " AND 1=0";
+                } else {
+                    $inKeys = [];
+                    foreach (array_values($value) as $idx => $inVal) {
+                        $inKey = "{$paramName}_{$idx}";
+                        $inKeys[] = ":{$inKey}";
+                        $params[$inKey] = is_scalar($inVal) || $inVal === null ? $inVal : json_encode($inVal);
+                    }
+                    $sql .= " AND {$safeField} IN (" . implode(', ', $inKeys) . ")";
+                }
+            } else {
+                $sql .= " AND {$safeField} = :{$paramName}";
+                $params[$paramName] = $value;
+            }
         }
 
         if (!empty($orderBy)) {
@@ -240,12 +279,27 @@ class EntityManager implements EntityStoreInterface
             }
         }
 
+        $startTime = microtime(true);
         $stmt = $this->connection->getPdo()->prepare($sql);
         if ($stmt !== false) {
             $stmt->execute($params);
             $rows = (array)$stmt->fetchAll(PDO::FETCH_ASSOC);
         } else {
             $rows = [];
+        }
+
+        $elapsedMs = (microtime(true) - $startTime) * 1000;
+        if ($elapsedMs >= 100.0) {
+            $container = \App\Core\Container::getInstance();
+            if ($container->has(\App\Logging\Logger::class)) {
+                $logger = $container->get(\App\Logging\Logger::class);
+                if ($logger instanceof \App\Logging\Logger) {
+                    $logger->warning(__('errors.slow_query'), [
+                        'sql' => $sql,
+                        'elapsed_ms' => round($elapsedMs, 2),
+                    ]);
+                }
+            }
         }
 
         $entities = [];
@@ -297,6 +351,10 @@ class EntityManager implements EntityStoreInterface
             if ($lastId > 0) {
                 $pkProp->setValue($entity, $lastId);
             }
+        }
+
+        if ($pkProp && $pkProp->getValue($entity) !== null) {
+            $this->identityMap[$entity::class][$pkProp->getValue($entity)] = $entity;
         }
     }
 
@@ -374,6 +432,9 @@ class EntityManager implements EntityStoreInterface
 
         if ($pkProp) {
             $id = $pkProp->getValue($entity);
+            if ($id !== null) {
+                unset($this->identityMap[$entity::class][$id]);
+            }
             $primaryKeyColumn = $metadata->columnForProperty($pkProp->getName());
 
             if ($softCol !== null) {
@@ -416,7 +477,16 @@ class EntityManager implements EntityStoreInterface
     {
         $ref = $this->getReflectionByClass($entityClass);
         $metadata = $this->metadataFor($entityClass);
-        $instance = $ref->newInstanceWithoutConstructor();
+        $pkProp = $this->getPrimaryKeyProperty($ref, $metadata);
+        $pkColumn = $pkProp ? $metadata->columnForProperty($pkProp->getName()) : null;
+
+        $idVal = ($pkColumn !== null && array_key_exists($pkColumn, $row)) ? $row[$pkColumn] : null;
+
+        if ($idVal !== null && isset($this->identityMap[$entityClass][$idVal])) {
+            $instance = $this->identityMap[$entityClass][$idVal];
+        } else {
+            $instance = $ref->newInstanceWithoutConstructor();
+        }
 
         foreach ($metadata->columns as $propertyName => $definition) {
             $prop = $ref->getProperty((string)$propertyName);
@@ -431,6 +501,10 @@ class EntityManager implements EntityStoreInterface
                 }
                 $prop->setValue($instance, $val);
             }
+        }
+
+        if ($idVal !== null) {
+            $this->identityMap[$entityClass][$idVal] = $instance;
         }
 
         return $instance;

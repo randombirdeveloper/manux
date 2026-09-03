@@ -17,6 +17,7 @@ declare(strict_types=1);
 
     <div class="bg-dark-surface border border-dark-border rounded-2xl p-6 shadow-xl space-y-6">
         <form action="<?= route('admin.blocks.settings.update') ?>" method="POST" class="space-y-6">
+            <?= csrf_field() ?>
             <div class="space-y-4">
                 <h3 class="text-sm font-bold text-brand-400 m-0 flex items-center gap-2 border-b border-dark-border/60 pb-3">
                     <i class="fa-solid fa-sliders"></i>

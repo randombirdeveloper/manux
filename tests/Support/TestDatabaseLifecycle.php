@@ -12,11 +12,13 @@ use App\Application\Contracts\OAuthIdentityRepositoryInterface;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Application\Contracts\ReportRepositoryInterface;
 use App\Application\Contracts\ThemeCustomizationRepositoryInterface;
+use App\Application\Contracts\SessionAuthenticatorInterface;
 use App\Auth\Contracts\PermissionCheckerInterface;
 use App\Auth\RbacEngine;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Infrastructure\Authorization\EntityManagerPrincipalAuthorization;
+use App\Infrastructure\Http\PhpSessionAuthenticator;
 use App\Infrastructure\Persistence\EntityFailedJobRepository;
 use App\Infrastructure\Persistence\EntityOAuthIdentityRepository;
 use App\Infrastructure\Persistence\EntityReportRepository;
@@ -86,6 +88,7 @@ final class TestDatabaseLifecycle
         $container->instance(RbacEngine::class, $permissions);
         $container->instance(PermissionCheckerInterface::class, $permissions);
         $container->instance(PrincipalAuthorizationInterface::class, $authorization);
+        $container->instance(SessionAuthenticatorInterface::class, new PhpSessionAuthenticator());
         $httpClient = new \App\Infrastructure\Http\CurlHttpClient();
         $container->instance(\App\Application\Contracts\HttpClientInterface::class, $httpClient);
         $container->instance(\App\Auth\Contracts\OAuthProviderResolverInterface::class, new \App\Infrastructure\OAuth\DefaultOAuthProviderResolver($httpClient));
@@ -96,6 +99,8 @@ final class TestDatabaseLifecycle
         $container->instance(\App\Application\Contracts\MediaManagerInterface::class, new \App\Infrastructure\Services\DefaultMediaManager($connection));
         $container->instance(\App\Application\Contracts\AnnouncementRepositoryInterface::class, new \App\Infrastructure\Services\DefaultAnnouncementRepository($connection));
         $container->instance(\App\Application\Contracts\SpotlightSearchProviderInterface::class, new \App\Infrastructure\Services\DefaultSpotlightSearchProvider($connection));
+        (new \App\Providers\DatabaseServiceProvider($container))->register();
+        (new \App\Providers\CqrsServiceProvider($container))->register();
 
         return $databasePath;
     }

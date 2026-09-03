@@ -6,6 +6,8 @@ namespace Tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use App\Table\TableBuilder;
+use App\Table\TableColumn;
+use App\Table\Contracts\TableDefinitionInterface;
 
 class TableBuilderTest extends TestCase
 {
@@ -52,5 +54,37 @@ class TableBuilderTest extends TestCase
         $this->assertTrue(str_contains($html, 'data-table-sort-select'), 'TableBuilder must render sort select widget dropdown');
         $this->assertTrue(str_contains($html, "data-table-view-toggle='cards'"), 'TableBuilder must render card view toggle button');
         $this->assertTrue(str_contains($html, "data-table-view='cards'"), 'TableBuilder must render cards view container');
+        $this->assertTrue(str_contains($html, "aria-sort='none'"), 'Sortable headers must expose their current sort state');
+        $this->assertTrue(str_contains($html, "tabindex='0'"), 'Sortable headers must be keyboard focusable');
+    }
+
+    public function testTableDefinitionAndColumnObjectsDriveRendering(): void
+    {
+        $definition = new class implements TableDefinitionInterface {
+            public function getColumns(): array
+            {
+                return [
+                    new TableColumn('name', 'Name'),
+                    new TableColumn('status', 'Status', static fn(mixed $value): string => '<strong>' . htmlspecialchars((string)$value) . '</strong>', 'center', false),
+                ];
+            }
+
+            public function getRows(): array
+            {
+                return [['name' => '<Unsafe>', 'status' => 'Active']];
+            }
+
+            public function getEmptyMessage(): string
+            {
+                return 'Empty';
+            }
+        };
+
+        $html = TableBuilder::create()->setDefinition($definition)->render();
+
+        self::assertStringContainsString('&lt;Unsafe&gt;', $html);
+        self::assertStringContainsString('<strong>Active</strong>', $html);
+        self::assertStringContainsString('text-center', $html);
+        self::assertStringNotContainsString("data-sort-key='status'", $html);
     }
 }

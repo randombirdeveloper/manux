@@ -1,13 +1,11 @@
 <?php
 
 declare(strict_types=1);
-use App\View\ThemeManager;
 
-$themeManager = new ThemeManager();
+$themeManager = $themeManager ?? ($this instanceof \App\View\TemplateEngine ? $this->getThemeManager() : throw new \RuntimeException('ThemeManager not provided to template'));
 $headPartial = $themeManager->resolveTemplate('admin/partials/head');
 $customizerPartial = $themeManager->resolveTemplate('admin/partials/theme-customizer');
-$settingsManager = new \App\Settings\SettingsSchemaManager();
-$siteName = (string)$settingsManager->getSetting('site_name', __('admin.common.default_site_name'));
+$siteName = (string)($siteName ?? __('admin.common.default_site_name'));
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($_SESSION['locale'] ?? 'tr') ?>" class="dark">

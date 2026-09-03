@@ -3,12 +3,15 @@
 declare(strict_types=1);
 
 return array (
+  'ai_configuration_missing' => 'AI sağlayıcı yapılandırması eksik.',
+  'ai_request_failed' => 'AI sağlayıcısı isteği tamamlayamadı.',
   'bad_request' => 'İstek geçersiz.',
   'captcha_secret_missing' => 'CAPTCHA doğrulama anahtarı eksik.',
   'captcha_url_invalid' => 'CAPTCHA doğrulama uç noktası geçersiz.',
   'class_not_found' => 'sınıf bulunamadı.',
   'csrf_token_mismatch' => 'Güvenlik belirteci geçersiz veya süresi dolmuş.',
   'database_locked' => 'Veritabanı yoğun eşzamanlılık kilidi nedeniyle zaman aşımına uğradı',
+  'slow_query' => 'Yavaş veritabanı sorgusu tespit edildi.',
   'entity_metadata_missing' => ':entity için kalıcılık metaverisi bulunamadı.',
   'fatal_error' => 'Kritik bir sistem hatası ile karşılaşıldı',
   'forbidden' => 'Bu işlemi gerçekleştirmek için yetkiniz bulunmamaktadır',
@@ -50,6 +53,7 @@ return array (
   'search_index_invalid' => 'Arama dizini adı geçersiz.',
   'search_lookup_failed' => 'Arama sorgusu başarısız oldu.',
   'security_secret_missing' => 'En az 32 baytl?k bir g?venlik anahtar? yap?land?r?lmal?d?r.',
+  'signed_url_invalid' => 'İmzalı medya bağlantısı geçersiz veya süresi dolmuş.',
   'storage_configuration_missing' => 'Nesne depolama yapılandırması eksik.',
   'storage_endpoint_invalid' => 'Nesne depolama uç noktası geçersiz.',
   'storage_path_invalid' => 'Nesne depolama yolu geçersiz.',

@@ -9,12 +9,18 @@ use App\Api\resources\ThreadResource;
 use App\Cqrs\CommandBus;
 use App\Cqrs\Commands\CreateThreadCommand;
 use App\Cqrs\Commands\CreateThreadHandler;
+use App\Cqrs\Commands\DeleteThreadCommand;
+use App\Cqrs\Commands\DeleteThreadHandler;
+use App\Cqrs\Commands\UpdateThreadCommand;
+use App\Cqrs\Commands\UpdateThreadHandler;
 use App\Application\Contracts\EntityStoreInterface;
+use App\Cqrs\Outbox\OutboxDispatcher;
 use App\Domain\Entities\Thread;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 
 use App\I18n\Translator;
+use App\Validation\Validator;
 
 class ThreadApiController extends ApiController
 {
@@ -32,7 +38,11 @@ class ThreadApiController extends ApiController
             public function allows(int $userId, string $permission): bool { return true; }
             public function roleId(int $userId): int { return 1; }
         });
-        $this->commandBus->register(CreateThreadCommand::class, new CreateThreadHandler($this->em));
+        $validator = new Validator($this->em);
+        $outbox = new OutboxDispatcher($this->em);
+        $this->commandBus->register(CreateThreadCommand::class, new CreateThreadHandler($this->em, $validator, $outbox));
+        $this->commandBus->register(UpdateThreadCommand::class, new UpdateThreadHandler($this->em, $validator, $this->authorization, $outbox, $this->translator));
+        $this->commandBus->register(DeleteThreadCommand::class, new DeleteThreadHandler($this->em, $this->authorization, $outbox, $this->translator));
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -78,39 +88,27 @@ class ThreadApiController extends ApiController
             return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
 
-        $currentUserId = $this->authenticatedUserId($request);
-        if ($thread->user_id !== $currentUserId && !$this->authorization->allows($currentUserId, 'thread.edit_any')) {
-            return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
-        }
-
         $body = json_decode((string)$request->getBody(), true);
-        if (is_array($body)) {
-            if (isset($body['title'])) {
-                $thread->title = (string)$body['title'];
-            }
-            if (isset($body['content'])) {
-                $thread->content = (string)$body['content'];
-            }
-            if (array_key_exists('prefix_id', $body)) {
-                $prefixId = $body['prefix_id'] !== null ? (int)$body['prefix_id'] : null;
-                $thread->prefix_id = $prefixId;
-                if ($prefixId !== null && $prefixId > 0) {
-                    $prefix = $this->em->find(\App\Domain\Entities\ThreadPrefix::class, $prefixId);
-                    if ($prefix instanceof \App\Domain\Entities\ThreadPrefix) {
-                        if (!empty($prefix->auto_lock)) {
-                            $thread->is_locked = true;
-                        }
-                        if (!empty($prefix->auto_pin)) {
-                            $thread->is_pinned = true;
-                        }
-                    }
-                }
-            }
+        if (!is_array($body)) {
+            $body = [];
         }
-        $thread->updated_at = date('Y-m-d H:i:s');
-        $this->em->save($thread);
 
-        return $this->jsonResponse(ThreadResource::toArray($thread));
+        $prefixId = array_key_exists('prefix_id', $body)
+            ? ($body['prefix_id'] !== null ? (int)$body['prefix_id'] : null)
+            : $thread->prefix_id;
+        $updated = $this->commandBus->dispatch(new UpdateThreadCommand(
+            $id,
+            $this->authenticatedUserId($request),
+            (int)($body['category_id'] ?? $thread->category_id),
+            (string)($body['title'] ?? $thread->title),
+            (string)($body['content'] ?? $thread->content),
+            $prefixId,
+            (bool)($body['is_pinned'] ?? $thread->is_pinned),
+            (bool)($body['is_locked'] ?? $thread->is_locked)
+        ));
+        assert($updated instanceof Thread);
+
+        return $this->jsonResponse(ThreadResource::toArray($updated));
     }
 
     public function delete(Psr7Request $request, int $id): Psr7Response
@@ -120,12 +118,7 @@ class ThreadApiController extends ApiController
             return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
 
-        $currentUserId = $this->authenticatedUserId($request);
-        if ($thread->user_id !== $currentUserId && !$this->authorization->allows($currentUserId, 'thread.delete_any')) {
-            return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
-        }
-
-        $this->em->delete($thread);
+        $this->commandBus->dispatch(new DeleteThreadCommand($id, $this->authenticatedUserId($request)));
         return $this->jsonResponse(['message' => $this->translator->trans('messages.thread_deleted')]);
     }
 

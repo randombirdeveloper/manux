@@ -17,6 +17,10 @@ final class ProcessMediaUploadJob extends Job
 
     public function handle(): void
     {
+        if (is_file($this->filePath)) {
+            $this->processLocalFile();
+            return;
+        }
         $filesystem = app(FilesystemInterface::class);
         $content = $filesystem->get($this->filePath);
         if ($content === null) {
@@ -45,6 +49,8 @@ final class ProcessMediaUploadJob extends Job
                 throw new RuntimeException(__('errors.media_optimization_failed'));
             }
 
+            $variants = $processor->generateVariantSizes($sourcePath, dirname($sourcePath));
+
             $optimized = file_get_contents($sourcePath);
             $thumbnail = file_get_contents($thumbnailPath);
             if ($optimized === false || $thumbnail === false) {
@@ -53,6 +59,18 @@ final class ProcessMediaUploadJob extends Job
 
             if (!$filesystem->put($this->filePath, $optimized) || !$filesystem->put($this->thumbnailStoragePath(), $thumbnail)) {
                 throw new RuntimeException(__('errors.media_optimization_failed'));
+            }
+
+            foreach ($variants as $format => $formatVariants) {
+                foreach ($formatVariants as $width => $variantPath) {
+                    $variantContent = file_get_contents($variantPath);
+                    if ($variantContent === false || !$filesystem->put($this->variantStoragePath((int)$width, (string)$format), $variantContent)) {
+                        throw new RuntimeException(__('errors.media_optimization_failed'));
+                    }
+                    if (is_file($variantPath)) {
+                        unlink($variantPath);
+                    }
+                }
             }
         } finally {
             if (is_file($temporaryBase)) {
@@ -67,6 +85,17 @@ final class ProcessMediaUploadJob extends Job
         }
     }
 
+    private function processLocalFile(): void
+    {
+        $processor = app(ImageProcessor::class);
+        $extension = strtolower(pathinfo($this->filePath, PATHINFO_EXTENSION));
+        $suffix = $extension !== '' ? '.' . $extension : '';
+        $base = $extension !== '' ? substr($this->filePath, 0, -strlen($suffix)) : $this->filePath;
+        $processor->optimize($this->filePath);
+        $processor->generateThumbnail($this->filePath, $base . '_thumb' . $suffix, 200, 200);
+        $processor->generateVariantSizes($this->filePath, dirname($this->filePath));
+    }
+
     private function thumbnailStoragePath(): string
     {
         $extension = pathinfo($this->filePath, PATHINFO_EXTENSION);
@@ -74,5 +103,14 @@ final class ProcessMediaUploadJob extends Job
         $base = $extension !== '' ? substr($this->filePath, 0, -strlen($suffix)) : $this->filePath;
 
         return $base . '_thumb' . $suffix;
+    }
+
+    private function variantStoragePath(int $width, string $format): string
+    {
+        $extension = pathinfo($this->filePath, PATHINFO_EXTENSION);
+        $suffix = $extension !== '' ? '.' . $extension : '';
+        $base = $extension !== '' ? substr($this->filePath, 0, -strlen($suffix)) : $this->filePath;
+
+        return $base . '-' . $width . '.' . $format;
     }
 }

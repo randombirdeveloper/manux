@@ -10,7 +10,19 @@ $filteredThreadContent = class_exists(Hook::class)
 
 $threadAttachmentsHtml = render_slot('thread.attachments', ['thread_id' => (int)($thread->id ?? 0)]);
 ?>
-<div class="space-y-6 max-w-4xl mx-auto">
+<div class="space-y-6 max-w-4xl mx-auto" data-live-thread="<?= (int)($thread->id ?? 0) ?>">
+    <div class="flex items-center gap-3" data-live-presence aria-live="polite"></div>
+    <?php if (($aiSummary ?? null) instanceof \App\Plugins\AiAssistantPlugin\Entities\AiSummary): ?>
+        <section class="card p-6 border border-violet-500/40 bg-violet-500/10" aria-label="<?= htmlspecialchars(__('plugins.ai_assistant.summary_title'), ENT_QUOTES, 'UTF-8') ?>">
+            <h2 class="text-lg font-bold text-violet-300 m-0 mb-3"><?= htmlspecialchars(__('plugins.ai_assistant.summary_title'), ENT_QUOTES, 'UTF-8') ?></h2>
+            <p class="text-sm text-dark-muted leading-relaxed m-0"><?= nl2br(htmlspecialchars($aiSummary->summary, ENT_QUOTES, 'UTF-8')) ?></p>
+        </section>
+    <?php elseif (($aiEnabled ?? false) && count($posts) >= 50 && (int)($_SESSION['user_id'] ?? 0) > 0): ?>
+        <form action="<?= htmlspecialchars(route('threads.summarize', ['id' => $thread->id]), ENT_QUOTES, 'UTF-8') ?>" method="POST">
+            <?= csrf_field() ?>
+            <button type="submit" class="btn bg-violet-600 hover:bg-violet-700 text-white text-xs px-4 py-2 rounded-lg"><?= htmlspecialchars(__('plugins.ai_assistant.summarize'), ENT_QUOTES, 'UTF-8') ?></button>
+        </form>
+    <?php endif; ?>
     <div class="card extracted-style-002dc26c478b p-6">
         <div class="flex items-center gap-3 flex-wrap mb-2">
             <?php if (!empty($thread->prefix_id)): ?>
@@ -53,7 +65,10 @@ $threadAttachmentsHtml = render_slot('thread.attachments', ['thread_id' => (int)
                         : $post->content;
                     $postAttachmentsHtml = render_slot('post.attachments', ['post_id' => (int)($post->id ?? 0)]);
                     ?>
-                    <div class="extracted-style-ecec27930918 p-4 rounded-xl bg-dark-surface border border-dark-border/60 space-y-2">
+                    <div class="extracted-style-ecec27930918 p-4 rounded-xl <?= $post->is_solution ? 'bg-emerald-500/10 border border-emerald-500/40' : 'bg-dark-surface border border-dark-border/60' ?> space-y-2" data-post-id="<?= (int)($post->id ?? 0) ?>">
+                        <?php if ($post->is_solution): ?>
+                            <span class="badge px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✓ <?= htmlspecialchars(__('threads.solution_badge'), ENT_QUOTES, 'UTF-8') ?></span>
+                        <?php endif; ?>
                         <div class="text-sm text-dark-muted leading-relaxed">
                             <?= nl2br((string)$filteredPostContent) ?>
                         </div>
@@ -63,6 +78,13 @@ $threadAttachmentsHtml = render_slot('thread.attachments', ['thread_id' => (int)
                         <div class="text-[11px] text-dark-muted font-mono pt-2 border-t border-dark-border/30">
                             <?= htmlspecialchars($post->created_at) ?>
                         </div>
+                        <?php if ((int)($_SESSION['user_id'] ?? 0) === (int)$thread->user_id && !$post->is_solution): ?>
+                            <?php $solutionUrl = route('posts.accept_solution', ['threadId' => $thread->id, 'postId' => $post->id]); ?>
+                            <form action="<?= htmlspecialchars($solutionUrl, ENT_QUOTES, 'UTF-8') ?>" method="POST" data-confirm="<?= htmlspecialchars(__('threads.solution_confirm'), ENT_QUOTES, 'UTF-8') ?>" <?= confirmation_dataset($solutionUrl) ?>>
+                                <?= csrf_field() ?>
+                                <button type="submit" class="btn bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-2 rounded-lg"><?= htmlspecialchars(__('threads.solution_mark'), ENT_QUOTES, 'UTF-8') ?></button>
+                            </form>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             </div>
@@ -81,4 +103,3 @@ $threadAttachmentsHtml = render_slot('thread.attachments', ['thread_id' => (int)
     </div>
     <?php endif; ?>
 </div>
-

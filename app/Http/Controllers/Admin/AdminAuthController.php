@@ -4,24 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Application\Contracts\PrincipalAuthorizationInterface;
-use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Admin\Auth\AdminAuthService;
 use App\Domain\Entities\User;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
-use App\View\TemplateEngine;
+use App\Http\Responders\AdminResponder;
+use App\I18n\Translator;
 
-class AdminAuthController
+class AdminAuthController extends AbstractAdminController
 {
-    private EntityStoreInterface $em;
-    private TemplateEngine $view;
-    private PrincipalAuthorizationInterface $authorization;
-
-    public function __construct(?EntityStoreInterface $em = null, ?TemplateEngine $view = null, ?PrincipalAuthorizationInterface $authorization = null)
-    {
-        $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->view = $view ?? app(TemplateEngine::class);
-        $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
+    public function __construct(
+        private readonly AdminAuthService $authService,
+        AdminResponder $responder,
+        Translator $translator
+    ) {
+        parent::__construct($responder, $translator);
     }
 
     public function showLogin(Psr7Request $request): Psr7Response
@@ -31,66 +28,54 @@ class AdminAuthController
         }
 
         $userId = (int)($_SESSION['user_id'] ?? 0);
-        $isAuthenticated = $this->authorization->allows($userId, 'system.admin_access');
+        $isAuthenticated = $this->authService->isAuthorized($userId);
 
         if ($isAuthenticated) {
-            $html = $this->view->render('admin/login/already_logged_in', [
-                'pageTitle' => __('admin.login.already_logged_in_title'),
+            return $this->responder->html('admin/login/already_logged_in', [
+                'pageTitle' => $this->trans('admin.login.already_logged_in_title'),
                 'redirectUrl' => route('admin.dashboard'),
-                'userName' => $_SESSION['user_name'] ?? __('admin.common.admin_user'),
-            ], null);
-
-            return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+                'userName' => $_SESSION['user_name'] ?? $this->trans('admin.common.admin_user'),
+            ], 200, '');
         }
 
-        $html = $this->view->render('admin/login/index', [
-            'pageTitle' => __('admin.login.title'),
+        return $this->responder->html('admin/login/index', [
+            'pageTitle' => $this->trans('admin.login.title'),
             'error' => null,
-        ], null);
-
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        ], 200, '');
     }
 
     public function login(Psr7Request $request): Psr7Response
     {
-        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $body = $this->getRequestBody($request);
         $usernameOrEmail = trim((string)($body['username'] ?? ''));
         $password = (string)($body['password'] ?? '');
 
         if ($usernameOrEmail === '' || $password === '') {
-            $html = $this->view->render('admin/login/index', [
-                'pageTitle' => __('admin.login.title'),
-                'error' => __('admin.login.validation_required'),
-            ], null);
-            return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+            return $this->responder->html('admin/login/index', [
+                'pageTitle' => $this->trans('admin.login.title'),
+                'error' => $this->trans('admin.login.validation_required'),
+            ], 400, '');
         }
 
-        $user = $this->em->findOneBy(User::class, ['email' => $usernameOrEmail])
-            ?? $this->em->findOneBy(User::class, ['username' => $usernameOrEmail]);
+        $user = $this->authService->authenticate($usernameOrEmail, $password);
 
-        if ($user instanceof User && password_verify($password, (string)$user->password_hash)) {
-            $hasAdminAccess = $this->authorization->allows((int)$user->id, 'system.admin_access');
-
-            if ($hasAdminAccess) {
-                if (session_status() === PHP_SESSION_NONE) {
-                    session_start();
-                }
-                session_regenerate_id(true);
-                $_SESSION['user_id'] = $user->id;
-                $_SESSION['user_name'] = $user->username;
-                $_SESSION['role_id'] = $user->role_id;
-                $_SESSION['demo_user'] = $user->demo_user;
-
-                return new Psr7Response(302, ['Location' => route('admin.dashboard')]);
+        if ($user instanceof User) {
+            if (session_status() === PHP_SESSION_NONE) {
+                session_start();
             }
+            session_regenerate_id(true);
+            $_SESSION['user_id'] = $user->id;
+            $_SESSION['user_name'] = $user->username;
+            $_SESSION['role_id'] = $user->role_id;
+            $_SESSION['demo_user'] = $user->demo_user;
+
+            return $this->redirect(route('admin.dashboard'));
         }
 
-        $html = $this->view->render('admin/login/index', [
-            'pageTitle' => __('admin.login.title'),
-            'error' => __('messages.invalid_credentials'),
-        ], null);
-
-        return new Psr7Response(401, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        return $this->responder->html('admin/login/index', [
+            'pageTitle' => $this->trans('admin.login.title'),
+            'error' => $this->trans('messages.invalid_credentials'),
+        ], 401, '');
     }
 
     public function logout(Psr7Request $request): Psr7Response
@@ -100,6 +85,6 @@ class AdminAuthController
         }
         unset($_SESSION['user_id'], $_SESSION['user_name'], $_SESSION['role_id'], $_SESSION['demo_user']);
         session_regenerate_id(true);
-        return new Psr7Response(302, ['Location' => route('admin.login')]);
+        return $this->redirect(route('admin.login'));
     }
 }

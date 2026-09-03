@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Unit;
 
 use App\Table\TableBuilder;
+use App\Table\BulkAction\BulkActionRegistry;
 use PHPUnit\Framework\TestCase;
 
 class TableBuilderBulkAndPaginationTest extends TestCase
@@ -50,6 +51,21 @@ class TableBuilderBulkAndPaginationTest extends TestCase
         $this->assertStringContainsString("data-confirm='true'", $html);
         $this->assertStringContainsString("value='unban'", $html);
         $this->assertStringContainsString("data-confirm='false'", $html);
+    }
+
+    public function testBulkActionRegistryDrivesBulkOptions(): void
+    {
+        $registry = new BulkActionRegistry();
+        $registry->register('archive', 'Archive', 'fa-box-archive', 'purple', true);
+
+        $html = TableBuilder::create()
+            ->addColumn('id', 'ID')
+            ->setRows([['id' => 1]])
+            ->enableBulkActions('/admin/items/bulk', $registry)
+            ->render();
+
+        self::assertStringContainsString("value='archive'", $html);
+        self::assertStringContainsString("data-confirm='true'", $html);
     }
 
     public function testEnablePaginationSlicesRowsAndRendersPaginationControls(): void

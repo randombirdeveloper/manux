@@ -24,6 +24,7 @@ use App\Http\Controllers\Api\V1\SpotlightApiController;
 use App\Http\Middlewares\QueryLoggerMiddleware;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
+use App\Http\Responders\AdminResponder;
 use App\I18n\Translator;
 use App\Infrastructure\Services\DefaultAnnouncementRepository;
 use App\Infrastructure\Services\DefaultFirewallManager;
@@ -70,7 +71,12 @@ final class AdminEnhancedModulesTest extends TestCase
 
     public function testSystemControllerRendersHtmlAndJson(): void
     {
-        $controller = new AdminSystemController();
+        $translator = new Translator(dirname(__DIR__, 2) . '/lang');
+        $controller = new AdminSystemController(
+            new DefaultSystemMetricsProvider($this->connection),
+            new AdminResponder(new TemplateEngine(), $translator),
+            $translator
+        );
 
         $htmlReq = new Psr7Request('GET', '/admin/system', ['Accept' => 'text/html']);
         $htmlRes = $controller->index($htmlReq);
@@ -87,9 +93,35 @@ final class AdminEnhancedModulesTest extends TestCase
         self::assertArrayHasKey('database_driver', $data);
     }
 
+    public function testSpotlightSearchUsesDatabaseFilteringForCategoryDescriptions(): void
+    {
+        $pdo = $this->connection->getPdo();
+        $statement = $pdo->prepare('INSERT INTO categories (name, slug, description, created_at, updated_at) VALUES (:name, :slug, :description, :created_at, :updated_at)');
+        self::assertNotFalse($statement);
+        $statement->execute([
+            'name' => 'Architecture',
+            'slug' => 'architecture-search-contract',
+            'description' => 'bounded-context-search-marker',
+            'created_at' => '2026-09-02 00:00:00',
+            'updated_at' => '2026-09-02 00:00:00',
+        ]);
+
+        $provider = new DefaultSpotlightSearchProvider($this->connection, $this->container->get(Translator::class));
+        $results = $provider->search('bounded-context-search-marker');
+
+        self::assertNotEmpty($results);
+        self::assertSame('category', $results[0]['type']);
+        self::assertSame('Architecture', $results[0]['title']);
+    }
+
     public function testSecurityCenterBanAndUnbanFlow(): void
     {
-        $controller = new AdminSecurityCenterController();
+        $translator = new Translator(dirname(__DIR__, 2) . '/lang');
+        $controller = new AdminSecurityCenterController(
+            new \App\Application\Admin\Security\SecurityService(new \App\Infrastructure\Services\DefaultFirewallManager($this->connection)),
+            new AdminResponder(new TemplateEngine(), $translator),
+            $translator
+        );
 
         $banReq = new Psr7Request('POST', '/admin/security/ban', ['Content-Type' => 'application/x-www-form-urlencoded'], 'ip_address=192.168.10.50&reason=SpamBot');
         $banRes = $controller->ban($banReq);
@@ -110,7 +142,12 @@ final class AdminEnhancedModulesTest extends TestCase
 
     public function testMaintenanceControllerOperations(): void
     {
-        $controller = new AdminMaintenanceController();
+        $translator = new Translator(dirname(__DIR__, 2) . '/lang');
+        $controller = new AdminMaintenanceController(
+            new DefaultMaintenanceManager($this->connection),
+            new AdminResponder(new TemplateEngine(), $translator),
+            $translator
+        );
 
         $cacheReq = new Psr7Request('POST', '/admin/maintenance/cache');
         $cacheRes = $controller->clearCache($cacheReq);
@@ -146,7 +183,12 @@ final class AdminEnhancedModulesTest extends TestCase
         file_put_contents($tmpDir . '/test_sample.png', 'fake_image_content');
 
         $mediaManager = new DefaultMediaManager($this->connection, $tmpDir);
-        $controller = new AdminMediaController(null, null, $mediaManager);
+        $translator = new Translator(dirname(__DIR__, 2) . '/lang');
+        $controller = new AdminMediaController(
+            new \App\Application\Admin\Media\MediaAdminService($mediaManager),
+            new AdminResponder(new TemplateEngine(), $translator),
+            $translator
+        );
 
         $indexReq = new Psr7Request('GET', '/admin/media', ['Accept' => 'application/json']);
         $indexRes = $controller->index($indexReq);
@@ -167,7 +209,12 @@ final class AdminEnhancedModulesTest extends TestCase
 
     public function testAnnouncementControllerCrud(): void
     {
-        $controller = new AdminAnnouncementController();
+        $translator = new Translator(dirname(__DIR__, 2) . '/lang');
+        $controller = new AdminAnnouncementController(
+            new \App\Application\Admin\Announcements\AnnouncementService(new DefaultAnnouncementRepository($this->connection)),
+            new AdminResponder(new TemplateEngine(), $translator),
+            $translator
+        );
 
         $createReq = new Psr7Request('POST', '/admin/announcements/create', ['Content-Type' => 'application/x-www-form-urlencoded'], 'title=ServerMaintenance&content=Tonightatmidnight&type=warning&target_audience=all&is_active=1');
         $createRes = $controller->create($createReq);
@@ -188,7 +235,12 @@ final class AdminEnhancedModulesTest extends TestCase
 
     public function testMailTestControllerDispatch(): void
     {
-        $controller = new AdminMailTestController(null, null, new DisabledMailer());
+        $translator = new Translator(dirname(__DIR__, 2) . '/lang');
+        $controller = new AdminMailTestController(
+            new \App\Application\Admin\Mail\MailTestService(new DisabledMailer()),
+            new AdminResponder(new TemplateEngine(), $translator),
+            $translator
+        );
 
         $indexReq = new Psr7Request('GET', '/admin/mail-test', ['Accept' => 'application/json']);
         $indexRes = $controller->index($indexReq);

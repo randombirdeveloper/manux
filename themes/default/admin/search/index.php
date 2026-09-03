@@ -16,6 +16,7 @@ declare(strict_types=1);
         </div>
         <div>
             <form action="<?= route('admin.search.reindex') ?>" method="POST" class="inline" data-confirm="<?= htmlspecialchars(__('admin.modules.search.confirm_reindex'), ENT_QUOTES, 'UTF-8') ?>" <?= confirmation_dataset(route('admin.search.reindex')) ?>>
+                <?= csrf_field() ?>
                 <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white transition-all flex items-center gap-2 shadow-lg shadow-brand-600/20">
                     <i class="fa-solid fa-arrows-rotate"></i>
                     <span><?= htmlspecialchars(__('admin.modules.search.reindex_all'), ENT_QUOTES, 'UTF-8') ?></span>

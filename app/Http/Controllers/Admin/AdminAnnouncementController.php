@@ -4,46 +4,45 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Application\Contracts\AnnouncementRepositoryInterface;
-use App\Http\Controllers\Api\V1\ApiController;
+use App\Application\Admin\Announcements\AnnouncementService;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
+use App\Http\Responders\AdminResponder;
 use App\I18n\Translator;
 use App\Table\TableBuilder;
-use App\View\TemplateEngine;
 
-class AdminAnnouncementController extends ApiController
+class AdminAnnouncementController extends AbstractAdminController
 {
-    private TemplateEngine $view;
-    private Translator $translator;
-    private AnnouncementRepositoryInterface $announcementRepo;
-
     public function __construct(
-        ?TemplateEngine $view = null,
-        ?Translator $translator = null,
-        ?AnnouncementRepositoryInterface $announcementRepo = null
+        private readonly AnnouncementService $announcementService,
+        AdminResponder $responder,
+        Translator $translator
     ) {
-        $this->view = $view ?? app(TemplateEngine::class);
-        $this->translator = $translator ?? app(Translator::class);
-        $this->announcementRepo = $announcementRepo ?? app(AnnouncementRepositoryInterface::class);
+        parent::__construct($responder, $translator);
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
         $accept = $request->getHeaderLine('Accept');
-        $banners = $this->announcementRepo->getAll();
+        $banners = $this->announcementService->getAll();
 
         if (str_contains($accept, 'application/json')) {
-            return $this->jsonResponse(['announcements' => $banners]);
+            return $this->json([
+                'success' => true,
+                'data' => [
+                    'announcements' => $banners,
+                ],
+                'announcements' => $banners,
+            ]);
         }
 
         $tableBuilder = TableBuilder::create()
             ->enableBulkActions(route('admin.announcements.bulk'))
-            ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
-            ->addColumn('title', $this->translator->trans('admin.modules.announcements.banner_title'), function ($val) {
+            ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
+            ->addColumn('title', $this->trans('admin.modules.announcements.banner_title'), function ($val) {
                 return "<span class='font-bold text-white text-sm'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
             })
-            ->addColumn('type', $this->translator->trans('admin.modules.announcements.banner_type'), function ($val) {
+            ->addColumn('type', $this->trans('admin.modules.announcements.banner_type'), function ($val) {
                 $type = (string)$val;
                 $colors = [
                     'info' => 'bg-blue-500/10 text-blue-400 border-blue-500/20',
@@ -54,22 +53,22 @@ class AdminAnnouncementController extends ApiController
                 $cls = $colors[$type] ?? $colors['info'];
                 return "<span class='px-2.5 py-1 rounded-full text-xs font-semibold border {$cls}'>" . htmlspecialchars(ucfirst($type), ENT_QUOTES, 'UTF-8') . "</span>";
             })
-            ->addColumn('target_audience', $this->translator->trans('admin.modules.announcements.target_audience'), function ($val) {
+            ->addColumn('target_audience', $this->trans('admin.modules.announcements.target_audience'), function ($val) {
                 return "<span class='text-xs text-dark-muted'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
             })
-            ->addColumn('is_active', $this->translator->trans('admin.modules.announcements.is_active'), function ($val) {
+            ->addColumn('is_active', $this->trans('admin.modules.announcements.is_active'), function ($val) {
                 $active = (bool)$val;
                 if ($active) {
-                    return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . htmlspecialchars(__('admin.modules.announcements.active')) . "</span>";
+                    return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . htmlspecialchars($this->trans('admin.modules.announcements.active')) . "</span>";
                 }
-                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'>" . htmlspecialchars(__('admin.modules.announcements.inactive')) . "</span>";
+                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'>" . htmlspecialchars($this->trans('admin.modules.announcements.inactive')) . "</span>";
             })
-            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function ($val, $row) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) {
                 $deleteUrl = route('admin.announcements.delete', ['id' => (int)($row['id'] ?? 0)]);
-                $deleteLabel = htmlspecialchars($this->translator->trans('admin.common.delete'), ENT_QUOTES, 'UTF-8');
-                $confirmMsg = htmlspecialchars($this->translator->trans('admin.modules.announcements.confirm_delete'), ENT_QUOTES, 'UTF-8');
+                $deleteLabel = htmlspecialchars($this->trans('admin.common.delete'), ENT_QUOTES, 'UTF-8');
+                $confirmMsg = htmlspecialchars($this->trans('admin.modules.announcements.confirm_delete'), ENT_QUOTES, 'UTF-8');
 
-                return "<form action='{$deleteUrl}' method='POST' class='inline' data-confirm='{$confirmMsg}' " . confirmation_dataset($deleteUrl, 'DELETE') . ">
+                return "<form action='{$deleteUrl}' method='POST' class='inline' data-confirm='{$confirmMsg}' " . confirmation_dataset($deleteUrl, 'DELETE') . ">" . csrf_field() . "
                     <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all cursor-pointer'>
                         <i class='fa-solid fa-trash mr-1'></i>{$deleteLabel}
                     </button>
@@ -77,62 +76,39 @@ class AdminAnnouncementController extends ApiController
             }, 'right')
             ->setRows($banners);
 
-        $html = $this->view->render('admin/announcements/index', [
-            'pageTitle' => $this->translator->trans('admin.modules.announcements.title'),
+        return $this->render('admin/announcements/index', [
+            'pageTitle' => $this->trans('admin.modules.announcements.title'),
             'activeRoute' => 'announcements',
             'tableHtml' => $tableBuilder->render(),
-        ], 'layouts/admin');
-
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        ]);
     }
 
     public function create(Psr7Request $request): Psr7Response
     {
-        $body = $request->getParsedBody();
-        if (!is_array($body)) {
-            $raw = json_decode((string)$request->getBody(), true);
-            $body = is_array($raw) ? $raw : [];
-        }
+        $body = $this->getRequestBody($request);
+        $this->announcementService->create($body);
+        $this->flashSuccess($this->trans('admin.common.success'));
 
-        $this->announcementRepo->create($body);
-
-        if (session_status() === PHP_SESSION_NONE) {
-            @session_start();
-        }
-        $_SESSION['flash_success'] = $this->translator->trans('admin.common.success');
-
-        return new Psr7Response(302, ['Location' => route('admin.announcements')]);
+        return $this->redirect(route('admin.announcements'));
     }
 
     public function delete(Psr7Request $request, int $id): Psr7Response
     {
-        $this->announcementRepo->delete($id);
+        $this->announcementService->delete($id);
+        $this->flashSuccess($this->trans('admin.common.success'));
 
-        if (session_status() === PHP_SESSION_NONE) {
-            @session_start();
-        }
-        $_SESSION['flash_success'] = $this->translator->trans('admin.common.success');
-
-        return new Psr7Response(302, ['Location' => route('admin.announcements')]);
+        return $this->redirect(route('admin.announcements'));
     }
 
     public function bulkAction(Psr7Request $request): Psr7Response
     {
-        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $body = $this->getRequestBody($request);
         $action = (string)($body['bulk_action'] ?? '');
         $ids = (array)($body['selected_ids'] ?? []);
 
-        foreach ($ids as $rawId) {
-            $id = (int)$rawId;
-            if ($action === 'activate') {
-                $this->announcementRepo->updateStatus($id, true);
-            } elseif ($action === 'deactivate') {
-                $this->announcementRepo->updateStatus($id, false);
-            } elseif ($action === 'trash' || $action === 'delete') {
-                $this->announcementRepo->delete($id);
-            }
-        }
+        $this->announcementService->bulkAction($action, $ids);
+        $this->flashSuccess($this->trans('admin.common.success'));
 
-        return new Psr7Response(302, ['Location' => route('admin.announcements')]);
+        return $this->redirect(route('admin.announcements'));
     }
 }

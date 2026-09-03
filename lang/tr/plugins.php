@@ -355,6 +355,19 @@ return array (
   array (
     'author' => 'SEO Ekibi',
     'description' => 'Forum konuları için arama motoru meta verilerini otomatik olarak optimize eder.',
+    'category_canonical_url' => 'Kanonik URL',
+    'category_og_image' => 'Sosyal OpenGraph Görseli',
+    'category_preview_description' => 'Bu kategoride açılan konular ve tartışmalar burada listelenir.',
+    'category_preview_label' => 'Arama Sonucu Önizlemesi',
+    'category_preview_title' => 'Kategori Başlığı | Site Adı',
+    'category_preview_url' => 'https://example.com/kategori/kategori-adresi',
+    'category_robots_control' => 'Robots İndeks Durumu',
+    'category_robots_index_follow' => 'İndekslensin ve bağlantılar izlensin',
+    'category_robots_noindex_follow' => 'Aramada gösterilmesin, bağlantılar izlensin',
+    'category_robots_noindex_nofollow' => 'Aramada gösterilmesin ve bağlantılar izlenmesin',
+    'category_section_subtitle' => 'Kategorinin arama sonuçları ve sosyal medyadaki görünümünü yönetin.',
+    'category_section_title' => 'Kategori Arama Optimizasyonu',
+    'category_url_placeholder' => 'https://example.com/yol',
     'meta_description' => 'SEO Açıklaması',
     'meta_description_placeholder' => 'Özel SEO açıklaması',
     'meta_keywords' => 'SEO Anahtar Kelimeleri',
@@ -417,6 +430,38 @@ return array (
     'not_found' => 'Uyarı kaydı bulunamadı.',
     'revoked_success' => 'Uyarı başarıyla iptal edildi.',
   ),
+  'ai_assistant' =>
+  array (
+    'api_key' => 'API anahtarı',
+    'api_key_saved' => 'Bir anahtar zaten kayıtlı',
+    'author' => 'AI Platform Ekibi',
+    'auto_tag_enabled' => 'Yeni tartışmalar için otomatik etiket öner',
+    'description' => 'Sağlayıcıdan bağımsız konu özetleri, etiket önerileri ve anlamsal yardım.',
+    'enabled' => 'AI asistanını etkinleştir',
+    'endpoint' => 'Sağlayıcı uç noktası',
+    'model' => 'Model',
+    'name' => 'AI Forum Asistanı',
+    'provider' => 'Sağlayıcı',
+    'provider_claude' => 'Claude',
+    'provider_ollama' => 'Ollama',
+    'provider_openai' => 'OpenAI',
+    'settings_description' => 'Etkin sağlayıcıyı, modeli ve otomatik etiketleme davranışını yapılandırın.',
+    'settings_saved' => 'AI asistanı ayarları kaydedildi.',
+    'settings_title' => 'AI Asistanı Ayarları',
+    'summarize' => 'Tartışmayı özetle',
+    'summary_created' => 'Tartışma özeti oluşturuldu.',
+    'summary_prompt' => 'Bu forum tartışmasını doğru ve kısa biçimde özetle:\n\n:content',
+    'summary_title' => 'AI tartışma özeti',
+    'tag_prompt' => 'Yalnızca bu listedeki eşleşen etiketleri virgülle ayırarak döndür: :tags. İçerik: :content',
+  ),
+  'live_interactions' =>
+  array (
+    'author' => 'Gerçek Zamanlı Platform Ekibi',
+    'description' => 'Mercure destekli canlı yazma, çevrimiçi okur, bildirim ve oy güncellemeleri.',
+    'name' => 'Canlı Etkileşimler',
+    'readers' => ':count aktif okur',
+    'typing' => ':user yazıyor…',
+  ),
   'web_push' => 
   array (
     'author' => 'Mobil Çekirdek Ekibi',
@@ -438,5 +483,33 @@ return array (
     'author' => 'Entegrasyon Ekibi',
     'description' => 'Gerçek zamanlı olay yüklerini harici HTTP uç noktalarına otomatik olarak iletir.',
     'name' => 'Dış Webhook Entegrasyonu',
+  ),
+  'reputation_store' => 
+  array (
+    'author' => 'Oyunlaştırma Laboratuvarı',
+    'description' => 'Günlük görevler, itibar mağazası ve seri ödülleri.',
+    'name' => 'İtibar Mağazası ve Günlük Görevler',
+    'insufficient_points' => 'Yetersiz itibar puanı.',
+    'item_not_found' => 'İtibar mağazasında öge bulunamadı.',
+  ),
+  'pwa' => 
+  array (
+    'author' => 'Mobil Laboratuvar',
+    'description' => 'Progressive Web App desteği ve çevrimdışı önbellekleme.',
+    'name' => 'PWA Çevrimdışı Desteği',
+  ),
+  'analytics_dashboard' => 
+  array (
+    'author' => 'Analitik Laboratuvarı',
+    'description' => 'Gelişmiş analitik, arama trendleri ve dışa aktarma yetenekleri.',
+    'name' => 'Analitik Panosu V2',
+  ),
+  'security_enhancements' => 
+  array (
+    'author' => 'Güvenlik Laboratuvarı',
+    'captcha_required' => 'Yeniden denemeden önce CAPTCHA doğrulamasını tamamlayın.',
+    'description' => 'Coğrafi konum kaydı, kademeli hız sınırlaması ve oturum güvenliği.',
+    'name' => 'Güvenlik İyileştirmeleri',
+    'too_many_attempts' => 'Tekrar giriş yapmayı denemeden önce lütfen bekleyin.',
   ),
 );

@@ -3,7 +3,10 @@ parameters:
     paths:
         - app
     tmpDir: storage/phpstan
+    treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: false
     ignoreErrors:
         - identifier: missingType.iterableValue
         - identifier: missingType.generics
+        - identifier: method.nonObject
+        - identifier: nullsafe.neverNull

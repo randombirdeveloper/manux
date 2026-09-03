@@ -7,23 +7,17 @@ namespace App\Http\Controllers\Admin;
 use App\Application\Contracts\ChatbotNotifierInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
+use App\Http\Responders\AdminResponder;
 use App\I18n\Translator;
-use App\View\TemplateEngine;
 
-final class AdminBotNotificationController
+final class AdminBotNotificationController extends AbstractAdminController
 {
-    private TemplateEngine $view;
-    private Translator $translator;
-    private ChatbotNotifierInterface $notifier;
-
     public function __construct(
-        ?TemplateEngine $view = null,
-        ?Translator $translator = null,
-        ?ChatbotNotifierInterface $notifier = null
+        private readonly ChatbotNotifierInterface $notifier,
+        AdminResponder $responder,
+        Translator $translator
     ) {
-        $this->view = $view ?? app(TemplateEngine::class);
-        $this->translator = $translator ?? app(Translator::class);
-        $this->notifier = $notifier ?? app(ChatbotNotifierInterface::class);
+        parent::__construct($responder, $translator);
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -31,22 +25,22 @@ final class AdminBotNotificationController
         $config = $this->notifier->getConfig();
 
         if (str_contains($request->getHeaderLine('Accept'), 'application/json')) {
-            $payload = json_encode(['success' => true, 'data' => $config], JSON_UNESCAPED_UNICODE);
-            return new Psr7Response(200, ['Content-Type' => 'application/json'], is_string($payload) ? $payload : '{}');
+            return $this->json([
+                'success' => true,
+                'data' => $config,
+            ]);
         }
 
-        $html = $this->view->render('admin/bot-notifications/index', [
-            'pageTitle' => $this->translator->trans('plugins.bot_notifier.title'),
+        return $this->render('admin/bot-notifications/index', [
+            'pageTitle' => $this->trans('plugins.bot_notifier.title'),
             'activeRoute' => 'bot_notifications',
             'config' => $config,
-        ], 'layouts/admin');
-
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        ]);
     }
 
     public function save(Psr7Request $request): Psr7Response
     {
-        $body = (array)$request->getParsedBody();
+        $body = $this->getRequestBody($request);
 
         $settings = [
             'discord_enabled' => !empty($body['discord_enabled']),
@@ -59,8 +53,9 @@ final class AdminBotNotificationController
         ];
 
         $this->notifier->saveConfig($settings);
+        $this->flashSuccess($this->trans('admin.common.success'));
 
-        return new Psr7Response(302, ['Location' => route('admin.bot_notifications')]);
+        return $this->redirect(route('admin.bot_notifications'));
     }
 
     public function testSend(Psr7Request $request): Psr7Response
@@ -71,7 +66,8 @@ final class AdminBotNotificationController
             'Admin',
             'General Discussions'
         );
+        $this->flashSuccess($this->trans('admin.common.success'));
 
-        return new Psr7Response(302, ['Location' => route('admin.bot_notifications')]);
+        return $this->redirect(route('admin.bot_notifications'));
     }
 }

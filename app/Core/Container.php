@@ -13,10 +13,13 @@ class Container implements ContainerInterface
     private array $bindings = [];
     private array $instances = [];
     private array $singletons = [];
+    private array $resolving = [];
 
     public function __construct()
     {
         self::$instance = $this;
+        $this->instances[self::class] = $this;
+        $this->instances[ContainerInterface::class] = $this;
     }
 
     public static function getInstance(): Container
@@ -57,23 +60,33 @@ class Container implements ContainerInterface
             return $this->instances[$id];
         }
 
-        if (!isset($this->bindings[$id])) {
-            $this->bind($id);
+        if (isset($this->resolving[$id])) {
+            throw new Exception("Circular dependency detected: {$id}");
         }
 
-        $concrete = $this->bindings[$id];
+        $this->resolving[$id] = true;
 
-        if ($concrete instanceof \Closure) {
-            $object = $concrete($this);
-        } else {
-            $object = $this->build($concrete);
+        try {
+            if (!isset($this->bindings[$id])) {
+                $this->bind($id);
+            }
+
+            $concrete = $this->bindings[$id];
+
+            if ($concrete instanceof \Closure) {
+                $object = $concrete($this);
+            } else {
+                $object = $this->build($concrete);
+            }
+
+            if (isset($this->singletons[$id])) {
+                $this->instances[$id] = $object;
+            }
+
+            return $object;
+        } finally {
+            unset($this->resolving[$id]);
         }
-
-        if (isset($this->singletons[$id])) {
-            $this->instances[$id] = $object;
-        }
-
-        return $object;
     }
 
     public function has(string $id): bool

@@ -20,7 +20,7 @@ class UserBlockApiController extends ApiController
 
     public function list(Psr7Request $request): Psr7Response
     {
-        $userId = (int)($_SESSION['user_id'] ?? 1);
+        $userId = $this->authenticatedUserId($request);
         $blockedIds = $this->manager->getBlockedUserIds($userId);
 
         return $this->jsonResponse([
@@ -31,7 +31,7 @@ class UserBlockApiController extends ApiController
 
     public function block(Psr7Request $request): Psr7Response
     {
-        $currentUserId = (int)($_SESSION['user_id'] ?? 1);
+        $currentUserId = $this->authenticatedUserId($request);
         $currentUserRole = (int)($_SESSION['role_id'] ?? 2);
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
 
@@ -50,7 +50,7 @@ class UserBlockApiController extends ApiController
 
     public function unblock(Psr7Request $request, int $id): Psr7Response
     {
-        $currentUserId = (int)($_SESSION['user_id'] ?? 1);
+        $currentUserId = $this->authenticatedUserId($request);
         $success = $this->manager->unblockUser($currentUserId, $id);
 
         if (!$success) {

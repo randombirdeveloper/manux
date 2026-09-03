@@ -25,6 +25,7 @@ $backUrl = route('admin.plugins');
 
     <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md">
         <form action="<?= $saveUrl ?>" method="POST" class="space-y-5">
+            <?= csrf_field() ?>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
                 <div>
                     <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">

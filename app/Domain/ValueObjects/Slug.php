@@ -10,6 +10,11 @@ final class Slug
 {
     private string $value;
 
+    public static function fromTitle(string $title): self
+    {
+        return new self($title);
+    }
+
     public function __construct(string $title)
     {
         $slug = self::slugify($title);

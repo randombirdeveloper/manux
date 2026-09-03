@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Form;
 
+use App\Form\Contracts\FormFieldInterface;
+
 class FormBuilder
 {
+    private static int $customSelectSequence = 0;
     private string $action;
     private string $method;
     private array $fields = [];
@@ -46,11 +49,27 @@ class FormBuilder
 
     public function add(string $type, string $name, array $options = []): self
     {
+        $field = new FormField(
+            $name,
+            $type,
+            array_key_exists('label', $options) ? (string)$options['label'] : '',
+            $options['value'] ?? ''
+        );
+        return $this->appendField($field, $options);
+    }
+
+    public function addField(FormFieldInterface $field, array $options = []): self
+    {
+        return $this->appendField($field, $options);
+    }
+
+    private function appendField(FormFieldInterface $field, array $options): self
+    {
         $this->fields[] = array_merge([
-            'type' => $type,
-            'name' => $name,
-            'label' => array_key_exists('label', $options) ? (string)$options['label'] : '',
-            'value' => $options['value'] ?? '',
+            'type' => $field->getType(),
+            'name' => $field->getName(),
+            'label' => $field->getLabel(),
+            'value' => $field->getValue(),
             'placeholder' => $options['placeholder'] ?? '',
             'options' => $options['options'] ?? [],
             'help' => $options['help'] ?? '',
@@ -208,7 +227,7 @@ class FormBuilder
                     <div class='flex items-center gap-2'>
                         <span class='font-mono text-[11px] font-bold text-brand-400 uppercase'>{$value}</span>
                     </div>
-                    <div class='designer-color-well' style='background-color: {$value};'>
+                    <div class='designer-color-well' data-dynamic-bg='{$value}'>
                         <input type='color' name='{$name}' {$idAttr} value='{$value}' class='w-full h-full opacity-0 cursor-pointer'>
                     </div>
                 </div>";
@@ -264,28 +283,32 @@ class FormBuilder
                 $fieldId = !empty($field['id']) ? htmlspecialchars((string)$field['id']) : 'file_' . $name;
                 $extraClass = htmlspecialchars((string)($field['class'] ?? ''));
 
+                $uploadTitle = htmlspecialchars((string)__('admin.common.upload_browse'));
+                $uploadRemove = htmlspecialchars((string)__('admin.common.delete'));
+                $allFilesText = htmlspecialchars((string)__('admin.common.all_files'));
+                $maxSizeText = htmlspecialchars((string)__('admin.common.max_file_size', ['size' => '5 MB']));
+                $hintText = ($accept ? htmlspecialchars(str_replace(',', ', ', $accept)) : $allFilesText) . ' &middot; ' . $maxSizeText;
+
                 $html .= "
                 <div class='fb-upload-zone {$extraClass}' id='zone_{$fieldId}'>
                     <input type='file' name='{$name}' id='{$fieldId}' {$acceptAttr} {$required} class='fb-upload-input' tabindex='-1'>
-                    <!-- idle state -->
                     <div class='fb-upload-idle'>
                         <div class='fb-upload-icon-ring'>
                             <i class='fa-solid fa-cloud-arrow-up'></i>
                         </div>
-                        <p class='fb-upload-title'>Dosya yüklemek için <span>göz atın</span> veya sürükleyin</p>
-                        <p class='fb-upload-hint'>" . ($accept ? htmlspecialchars(str_replace(',', ', ', $accept)) : 'Tüm dosya türleri') . " &middot; maks. 5 MB</p>
+                        <p class='fb-upload-title'>{$uploadTitle}</p>
+                        <p class='fb-upload-hint'>{$hintText}</p>
                     </div>
-                    <!-- filled state (hidden by default) -->
-                    <div class='fb-upload-filled' style='display:none'>
+                    <div class='fb-upload-filled hidden'>
                         <div class='fb-upload-thumb-wrap'>
                             <img class='fb-upload-thumb' src='' alt=''>
-                            <div class='fb-upload-file-icon' style='display:none'><i class='fa-solid fa-file'></i></div>
+                            <div class='fb-upload-file-icon hidden'><i class='fa-solid fa-file'></i></div>
                         </div>
                         <div class='fb-upload-meta'>
                             <span class='fb-upload-fname'></span>
                             <span class='fb-upload-fsize'></span>
                         </div>
-                        <button type='button' class='fb-upload-remove' title='Kaldır'><i class='fa-solid fa-xmark'></i></button>
+                        <button type='button' class='fb-upload-remove' title='{$uploadRemove}'><i class='fa-solid fa-xmark'></i></button>
                     </div>
                 </div>";
                 break;
@@ -332,7 +355,7 @@ class FormBuilder
         $displayParts = [];
         foreach ($field['options'] as $val => $optLabel) {
             if (in_array((string)$val, $selectedValues, true)) {
-                $displayParts[] = htmlspecialchars((string)$optLabel);
+                $displayParts[] = htmlspecialchars($this->getCustomSelectOptionLabel($optLabel), ENT_QUOTES, 'UTF-8');
             }
         }
         $displayText = !empty($displayParts) ? implode(', ', $displayParts) : ($placeholder ?: __('admin.common.select'));
@@ -340,8 +363,17 @@ class FormBuilder
 
         $inputName = $isMultiple ? "{$name}[]" : $name;
         $extraClass = htmlspecialchars((string)($field['class'] ?? ''));
+        $safeName = preg_replace('/[^a-zA-Z0-9_-]/', '-', $name) ?: 'field';
+        $selectId = 'custom-select-' . $safeName . '-' . (++self::$customSelectSequence);
+        $triggerId = $selectId . '-trigger';
+        $listboxId = $selectId . '-listbox';
+        $accessibleLabel = htmlspecialchars(
+            (string)(($field['label'] ?? '') !== '' ? $field['label'] : (($field['placeholder'] ?? '') !== '' ? $field['placeholder'] : __('admin.common.select'))),
+            ENT_QUOTES,
+            'UTF-8'
+        );
 
-        $html = "<div class='custom-select-container relative {$extraClass}' data-custom-select data-select-multiple='" . ($isMultiple ? 'true' : 'false') . "' data-select-searchable='" . ($isSearchable ? 'true' : 'false') . "' data-select-options='{$optionsJson}' data-select-value='{$selectedJson}' data-select-name='{$name}'>";
+        $html = "<div id='{$selectId}' class='custom-select-container relative {$extraClass}' data-custom-select data-select-multiple='" . ($isMultiple ? 'true' : 'false') . "' data-select-searchable='" . ($isSearchable ? 'true' : 'false') . "' data-select-options='{$optionsJson}' data-select-value='{$selectedJson}' data-select-name='{$name}'>";
 
         if ($isMultiple) {
             foreach ($selectedValues as $sv) {
@@ -354,7 +386,7 @@ class FormBuilder
 
         $triggerPadding = $icon !== null ? 'pl-10 pr-10' : 'pl-4 pr-10';
         $textColorClass = $hasSelection ? 'text-white' : 'text-dark-muted';
-        $html .= "<button type='button' class='custom-select-trigger appearance-none w-full bg-dark-bg border border-dark-border rounded-xl {$triggerPadding} py-2.5 text-sm {$textColorClass} text-left cursor-pointer focus:border-brand-600 outline-none transition-all flex items-center gap-2 relative' data-select-trigger>";
+        $html .= "<button type='button' id='{$triggerId}' role='combobox' aria-label='{$accessibleLabel}' aria-haspopup='listbox' aria-expanded='false' aria-controls='{$listboxId}' class='custom-select-trigger appearance-none w-full bg-dark-bg border border-dark-border rounded-xl {$triggerPadding} py-2.5 text-sm {$textColorClass} text-left cursor-pointer focus:border-brand-600 outline-none transition-all flex items-center gap-2 relative' data-select-trigger>";
 
         if ($icon !== null) {
             $html .= "<span class='absolute left-3.5 text-dark-muted text-xs pointer-events-none'><i class='fa-solid {$icon}'></i></span>";
@@ -381,26 +413,23 @@ class FormBuilder
             $html .= "<div class='p-2.5 border-b border-dark-border'>";
             $html .= "<div class='relative'>";
             $html .= "<span class='absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none'><i class='fa-solid fa-magnifying-glass'></i></span>";
-            $html .= "<input type='text' class='w-full bg-dark-bg border border-dark-border rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all' placeholder='{$searchPlaceholder}' data-select-search autocomplete='off'>";
+            $html .= "<input type='text' aria-label='{$searchPlaceholder}' aria-controls='{$listboxId}' class='w-full bg-dark-bg border border-dark-border rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all' placeholder='{$searchPlaceholder}' data-select-search autocomplete='off'>";
             $html .= "</div>";
             $html .= "</div>";
         }
 
-        $html .= "<ul class='custom-select-options max-h-52 overflow-y-auto py-1' data-select-options-list>";
-        foreach ($field['options'] as $val => $optData) {
+        $multipleAttribute = $isMultiple ? " aria-multiselectable='true'" : '';
+        $html .= "<ul id='{$listboxId}' role='listbox'{$multipleAttribute} aria-labelledby='{$triggerId}' class='custom-select-options max-h-52 overflow-y-auto py-1' data-select-options-list>";
+        foreach ($field['options'] as $optionIndex => $optData) {
+            $val = $optionIndex;
             $valStr = htmlspecialchars((string)$val);
-            if (is_array($optData)) {
-                $labelStr = htmlspecialchars((string)($optData['label'] ?? ''));
-                $iconHtml = $optData['icon_html'] ?? ($optData['svg'] ?? (!empty($optData['icon']) ? "<i class='fa-solid " . htmlspecialchars((string)$optData['icon']) . " shrink-0 me-1.5'></i>" : ''));
-            } else {
-                $labelStr = htmlspecialchars((string)$optData);
-                $iconHtml = '';
-            }
+            $labelStr = htmlspecialchars($this->getCustomSelectOptionLabel($optData), ENT_QUOTES, 'UTF-8');
+            $iconName = is_array($optData) ? $this->getCustomSelectIconName($optData['icon'] ?? null) : '';
             $isSelected = in_array((string)$val, $selectedValues, true);
             $selectedClass = $isSelected ? 'custom-select-option-active' : '';
             $optionAttributeHtml = '';
-            if ($iconHtml !== '') {
-                $optionAttributeHtml .= " data-option-icon-html='" . htmlspecialchars($iconHtml, ENT_QUOTES, 'UTF-8') . "'";
+            if ($iconName !== '') {
+                $optionAttributeHtml .= " data-option-icon='" . htmlspecialchars($iconName, ENT_QUOTES, 'UTF-8') . "'";
             }
             foreach (($field['option_attributes'][$val] ?? []) as $attributeName => $attributeValue) {
                 $safeAttributeName = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$attributeName);
@@ -411,8 +440,11 @@ class FormBuilder
                 ? "<span class='custom-select-check " . ($isSelected ? 'opacity-100' : 'opacity-0') . "' data-select-check><i class='fa-solid fa-check text-[10px] text-brand-500'></i></span>"
                 : ($isSelected ? "<span class='custom-select-check' data-select-check><i class='fa-solid fa-check text-[10px] text-brand-500'></i></span>" : "<span class='custom-select-check opacity-0' data-select-check><i class='fa-solid fa-check text-[10px] text-brand-500'></i></span>");
 
-            $html .= "<li class='custom-select-option {$selectedClass} flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs text-white cursor-pointer hover:bg-dark-hover transition-colors' data-select-option data-option-value='{$valStr}' data-option-label='{$labelStr}'{$optionAttributeHtml}>";
-            $html .= "<span class='flex items-center gap-2 truncate'>{$iconHtml}<span>{$labelStr}</span></span>{$checkMark}";
+            $optionId = $listboxId . '-option-' . substr(hash('sha256', (string)$val), 0, 8);
+            $ariaSelected = $isSelected ? 'true' : 'false';
+            $html .= "<li id='{$optionId}' role='option' aria-selected='{$ariaSelected}' class='custom-select-option {$selectedClass} flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs text-white cursor-pointer hover:bg-dark-hover transition-colors' data-select-option data-option-value='{$valStr}' data-option-label='{$labelStr}'{$optionAttributeHtml}>";
+            $optionIcon = $iconName !== '' ? "<i class='fa-solid {$iconName} shrink-0' aria-hidden='true'></i>" : '';
+            $html .= "<span class='flex items-center gap-2 truncate'>{$optionIcon}<span>{$labelStr}</span></span>{$checkMark}";
             $html .= "</li>";
         }
         $html .= "</ul>";
@@ -431,6 +463,32 @@ class FormBuilder
         $html .= "</div>";
 
         return $html;
+    }
+
+    private function getCustomSelectOptionLabel(mixed $option): string
+    {
+        if (!is_array($option)) {
+            return (string)$option;
+        }
+
+        return (string)($option['label'] ?? '');
+    }
+
+    private function getCustomSelectIconName(mixed $icon): string
+    {
+        if (!is_string($icon)) {
+            return '';
+        }
+
+        preg_match_all('/\bfa-[a-z0-9-]+\b/i', $icon, $matches);
+        foreach ($matches[0] as $token) {
+            $normalized = strtolower($token);
+            if (!in_array($normalized, ['fa-solid', 'fa-regular', 'fa-brands'], true)) {
+                return $normalized;
+            }
+        }
+
+        return '';
     }
 
     public function renderFieldsOnly(): string

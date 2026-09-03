@@ -17,6 +17,7 @@ use App\Console\Commands\ImportLayoutCommand;
 use App\Console\Commands\MakeControllerCommand;
 use App\Console\Commands\MakeEntityCommand;
 use App\Console\Commands\MakeMigrationCommand;
+use App\Console\Commands\MakePluginCommand;
 use App\Console\Commands\PluginCommand;
 use App\Console\Commands\QueueRetryCommand;
 use App\Console\Commands\QueueWorkCommand;
@@ -59,6 +60,7 @@ class Kernel
         $this->commands['make:controller'] = new MakeControllerCommand();
         $this->commands['make:migration'] = new MakeMigrationCommand();
         $this->commands['make:entity'] = new MakeEntityCommand();
+        $this->commands['make:plugin'] = new MakePluginCommand();
         $this->commands['plugin:manage'] = new PluginCommand();
         $schemaInspector = new SchemaDriftInspector(new Connection(), new EntityMetadataRegistry());
         $this->commands['db:schema-inspect'] = new DbSchemaInspectCommand($schemaInspector);

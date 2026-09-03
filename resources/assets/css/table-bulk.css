@@ -1,5 +1,5 @@
 .table-bulk-bar {
-    display: none !important;
+    display: none;
     background-color: var(--bg-dark-bg, #0f172a);
     border-bottom: 1px solid var(--bg-dark-border, rgba(255, 255, 255, 0.1));
     color: var(--text-white, #ffffff);
@@ -7,7 +7,7 @@
 }
 
 .table-bulk-bar.active {
-    display: flex !important;
+    display: flex;
 }
 
 .table-bulk-bar select {
@@ -22,20 +22,20 @@
 }
 
 html.light .table-bulk-bar {
-    background-color: #f1f5f9 !important;
-    border-bottom: 1px solid #cbd5e1 !important;
-    color: #0f172a !important;
+    background-color: var(--light-bg-muted, #f1f5f9);
+    border-bottom: 1px solid var(--light-border, #cbd5e1);
+    color: var(--light-text, #0f172a);
 }
 
 html.light .table-bulk-bar select {
-    background-color: #ffffff !important;
-    border-color: #cbd5e1 !important;
-    color: #0f172a !important;
+    background-color: var(--light-bg, #ffffff);
+    border-color: var(--light-border, #cbd5e1);
+    color: var(--light-text, #0f172a);
 }
 
 html.light .table-bulk-bar select option {
-    background-color: #ffffff !important;
-    color: #0f172a !important;
+    background-color: var(--light-bg, #ffffff);
+    color: var(--light-text, #0f172a);
 }
 
 .table-checkbox {
@@ -58,22 +58,22 @@ html.light .table-bulk-bar select option {
 }
 
 html.light .table-checkbox {
-    border-color: #cbd5e1 !important;
-    background-color: #ffffff !important;
+    border-color: var(--light-border, #cbd5e1);
+    background-color: var(--light-bg, #ffffff);
 }
 
 .table-checkbox:checked,
 html.light .table-checkbox:checked {
-    background-color: var(--brand-primary, #e11d48) !important;
-    border-color: var(--brand-primary, #e11d48) !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='white'%3E%3Cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3E%3C/svg%3E") !important;
+    background-color: var(--brand-primary, #e11d48);
+    border-color: var(--brand-primary, #e11d48);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='white'%3E%3Cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3E%3C/svg%3E");
 }
 
 .table-checkbox:indeterminate,
 html.light .table-checkbox:indeterminate {
-    background-color: var(--brand-primary, #e11d48) !important;
-    border-color: var(--brand-primary, #e11d48) !important;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='white'%3E%3Cpath d='M4 8a1 1 0 011-1h6a1 1 0 110 2H5a1 1 0 01-1-1z'/%3E%3C/svg%3E") !important;
+    background-color: var(--brand-primary, #e11d48);
+    border-color: var(--brand-primary, #e11d48);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='white'%3E%3Cpath d='M4 8a1 1 0 011-1h6a1 1 0 110 2H5a1 1 0 01-1-1z'/%3E%3C/svg%3E");
 }
 
 .table-pagination-btn {
@@ -81,7 +81,7 @@ html.light .table-checkbox:indeterminate {
 }
 
 .table-pagination-btn.active {
-    background-color: var(--brand-primary, #e11d48) !important;
-    color: #ffffff !important;
-    border-color: var(--brand-primary, #e11d48) !important;
+    background-color: var(--brand-primary, #e11d48);
+    color: var(--text-white, #ffffff);
+    border-color: var(--brand-primary, #e11d48);
 }

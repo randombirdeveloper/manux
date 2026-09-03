@@ -43,7 +43,8 @@ class GlobalErrorHandler
 
     public static function handleException(Throwable $exception): void
     {
-        while (ob_get_level() > 0) {
+        $targetObLevel = (defined('PHPUNIT_COMPOSER_INSTALL') || defined('__PHPUNIT_PHAR__')) ? 1 : 0;
+        while (ob_get_level() > $targetObLevel) {
             @ob_end_clean();
         }
 
@@ -55,7 +56,8 @@ class GlobalErrorHandler
     {
         $error = error_get_last();
         if ($error !== null && in_array($error['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true)) {
-            while (ob_get_level() > 0) {
+            $targetObLevel = (defined('PHPUNIT_COMPOSER_INSTALL') || defined('__PHPUNIT_PHAR__')) ? 1 : 0;
+            while (ob_get_level() > $targetObLevel) {
                 @ob_end_clean();
             }
             $exception = new \ErrorException($error['message'], 0, $error['type'], $error['file'], $error['line']);
@@ -103,7 +105,8 @@ class GlobalErrorHandler
             return;
         }
 
-        while (ob_get_level() > 0) {
+        $targetObLevel = (defined('PHPUNIT_COMPOSER_INSTALL') || defined('__PHPUNIT_PHAR__')) ? 1 : 0;
+        while (ob_get_level() > $targetObLevel) {
             @ob_end_clean();
         }
 

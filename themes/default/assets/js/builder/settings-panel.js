@@ -15,41 +15,67 @@ export class SettingsPanel {
     const propsSchema = catalogItem ? catalogItem.editable_props : {};
     const currentProps = widget.props || {};
 
-    let html = `
-      <div class="settings-header card p-3 mb-4 flex justify--between items--center">
-        <h4 class="text-md m-0">${widget.component} ${this.labels.settingsSuffix || ''}</h4>
-      </div>
-      <form id="settings-form" class="flex flex--col gap--md">
-    `;
+    const headerDiv = document.createElement('div');
+    headerDiv.className = 'settings-header card p-3 mb-4 flex justify--between items--center';
+    const title = document.createElement('h4');
+    title.className = 'text-md m-0';
+    title.textContent = (widget.component || '') + ' ' + (this.labels.settingsSuffix || '');
+    headerDiv.appendChild(title);
+
+    const form = document.createElement('form');
+    form.id = 'settings-form';
+    form.className = 'flex flex--col gap--md';
 
     Object.keys(propsSchema).forEach(key => {
       const typeDef = propsSchema[key];
-      const val = currentProps[key] !== undefined ? currentProps[key] : '';
+      const val = currentProps[key] !== undefined ? String(currentProps[key]) : '';
 
-      html += `<div class="form-group">
-        <label class="form-label">${key}</label>`;
+      const formGroup = document.createElement('div');
+      formGroup.className = 'form-group';
+
+      const label = document.createElement('label');
+      label.className = 'form-label';
+      label.textContent = key;
+      formGroup.appendChild(label);
 
       if (typeDef === 'wysiwyg') {
-        html += `<div id="editor-field-${key}"></div>`;
-      } else if (typeDef.startsWith('select:')) {
+        const editorDiv = document.createElement('div');
+        editorDiv.id = `editor-field-${key}`;
+        formGroup.appendChild(editorDiv);
+      } else if (typeof typeDef === 'string' && typeDef.startsWith('select:')) {
         const options = typeDef.replace('select:', '').split(',');
-        html += `<select name="${key}" class="select">`;
+        const select = document.createElement('select');
+        select.name = key;
+        select.className = 'select';
         options.forEach(opt => {
-          const sel = (opt === val) ? 'selected' : '';
-          html += `<option value="${opt}" ${sel}>${opt}</option>`;
+          const option = document.createElement('option');
+          option.value = opt;
+          option.textContent = opt;
+          if (opt === val) {
+            option.selected = true;
+          }
+          select.appendChild(option);
         });
-        html += `</select>`;
+        formGroup.appendChild(select);
       } else if (typeDef === 'textarea') {
-        html += `<textarea name="${key}" class="textarea">${val}</textarea>`;
+        const textarea = document.createElement('textarea');
+        textarea.name = key;
+        textarea.className = 'textarea';
+        textarea.value = val;
+        formGroup.appendChild(textarea);
       } else {
-        html += `<input type="${typeDef === 'number' ? 'number' : 'text'}" name="${key}" value="${val}" class="input" />`;
+        const input = document.createElement('input');
+        input.type = typeDef === 'number' ? 'number' : 'text';
+        input.name = key;
+        input.value = val;
+        input.className = 'input';
+        formGroup.appendChild(input);
       }
 
-      html += `</div>`;
+      form.appendChild(formGroup);
     });
 
-    html += `</form>`;
-    this.container.innerHTML = html;
+    this.container.replaceChildren(headerDiv, form);
 
     Object.keys(propsSchema).forEach(key => {
       if (propsSchema[key] === 'wysiwyg') {

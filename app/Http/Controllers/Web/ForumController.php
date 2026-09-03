@@ -28,9 +28,26 @@ class ForumController
 
     public function index(Psr7Request $request): Psr7Response
     {
+        $page = max(1, (int)($request->getQueryParams()['page'] ?? 1));
+        $threads = $this->threadProvider->getData(['limit' => 10, 'offset' => ($page - 1) * 10]);
+        $hasMore = count($threads) === 10;
+        if ($request->getAttribute('is_htmx', false) === true || strtolower($request->getHeaderLine('HX-Request')) === 'true') {
+            $html = (new \App\View\TemplateEngine())->render('threads/page', [
+                'threads' => $threads,
+                'page' => $page,
+                'hasMore' => $hasMore,
+            ]);
+            return new Psr7Response(200, [
+                'Content-Type' => 'text/html; charset=utf-8',
+                'HX-Push-Url' => '/?page=' . $page,
+            ], $html);
+        }
+
         $contextData = [
-            'threads' => $this->threadProvider->getData(['limit' => 10]),
+            'threads' => $threads,
             'categories' => $this->categoryProvider->getData(),
+            'thread_page' => $page,
+            'has_more_threads' => $hasMore,
         ];
 
         $html = $this->renderer->renderLayout('home', $contextData);
@@ -38,4 +55,3 @@ class ForumController
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }
 }
-

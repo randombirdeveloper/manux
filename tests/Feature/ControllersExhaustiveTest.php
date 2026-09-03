@@ -32,7 +32,7 @@ class ControllersExhaustiveTest extends TestCase
 
     public function testThreadController(): void
     {
-        $controller = new ThreadController();
+        $controller = app(ThreadController::class);
         $request = new Psr7Request('GET', '/threads');
         $response = $controller->index($request);
         $this->assertEquals(200, $response->getStatusCode());

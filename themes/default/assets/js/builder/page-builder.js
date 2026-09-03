@@ -101,7 +101,10 @@ export class PageBuilderApp {
     const settingsElement = this.container.querySelector('#settings-container');
     this.settingsPanel = new SettingsPanel(settingsElement, () => this.refreshCanvas(), this.labels);
 
-    this.container.querySelector('#btn-save').addEventListener('click', () => this.saveLayout());
+    const saveBtn = this.container.querySelector('#btn-save');
+    if (saveBtn) {
+      saveBtn.onclick = () => this.saveLayout();
+    }
     this.refreshCanvas();
   }
 
@@ -111,7 +114,24 @@ export class PageBuilderApp {
 
     try {
       const response = await ApiClient.post(this.previewUrl, { layout_data: this.layoutData });
-      canvasElement.innerHTML = response.data.html || `<p class="text-muted text-center">${this.labels.emptyLayout}</p>`;
+      const rawHtml = response?.data?.html;
+      if (rawHtml) {
+        const parsed = new DOMParser().parseFromString(rawHtml, 'text/html');
+        parsed.querySelectorAll('script, iframe, object, embed, style, link, meta, base').forEach(el => el.remove());
+        parsed.querySelectorAll('*').forEach(el => {
+          Array.from(el.attributes).forEach(attr => {
+            if (attr.name.startsWith('on') || attr.value.trim().toLowerCase().startsWith('javascript:')) {
+              el.removeAttribute(attr.name);
+            }
+          });
+        });
+        canvasElement.replaceChildren(...Array.from(parsed.body.childNodes).map(node => document.importNode(node, true)));
+      } else {
+        const emptyParagraph = document.createElement('p');
+        emptyParagraph.className = 'text-muted text-center';
+        emptyParagraph.textContent = this.labels.emptyLayout || '';
+        canvasElement.replaceChildren(emptyParagraph);
+      }
 
       canvasElement.querySelectorAll('.builder-column, .builder-row, .builder-section').forEach(element => {
         element.addEventListener('click', event => {

@@ -42,11 +42,13 @@ declare(strict_types=1);
 
         <div class="flex items-center gap-3 pt-4 border-t border-dark-border">
             <form action="<?= route('admin.moderation.resolve', ['id' => $report->id]) ?>" method="POST">
+                <?= csrf_field() ?>
                 <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-all">
                     <?= htmlspecialchars(__('admin.modules.moderation.resolve'), ENT_QUOTES, 'UTF-8') ?>
                 </button>
             </form>
             <form action="<?= route('admin.moderation.dismiss', ['id' => $report->id]) ?>" method="POST">
+                <?= csrf_field() ?>
                 <button type="submit" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-all">
                     <?= htmlspecialchars(__('admin.modules.moderation.dismiss'), ENT_QUOTES, 'UTF-8') ?>
                 </button>

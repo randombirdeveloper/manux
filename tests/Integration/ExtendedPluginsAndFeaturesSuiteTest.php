@@ -79,6 +79,7 @@ final class ExtendedPluginsAndFeaturesSuiteTest extends TestCase
     public function testHybridCacheManagerLifecycle(): void
     {
         $cache = new HybridCacheManager();
+        $cache->clear();
         $cache->tags(['tag_users'])->set('key1', 'value1', 60);
         $this->assertTrue($cache->has('key1'));
         $this->assertSame('value1', $cache->get('key1'));

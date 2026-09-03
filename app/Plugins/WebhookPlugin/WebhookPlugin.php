@@ -41,12 +41,30 @@ class WebhookPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(AdminWebhookController::class, function () {
-            return new AdminWebhookController();
+        $container->singleton(AdminWebhookController::class, function (Container $c) {
+            $entities = $c->get(\App\Application\Contracts\EntityStoreInterface::class);
+            $dispatcher = $c->get(\App\Webhooks\WebhookDispatcher::class);
+            $translator = $c->get(\App\I18n\Translator::class);
+            $responder = $c->get(\App\Http\Responders\AdminResponder::class);
+
+            return new AdminWebhookController(
+                new \App\Application\Admin\Webhooks\WebhookCommandService($entities, $dispatcher),
+                new \App\Application\Admin\Webhooks\WebhookQueryService($entities),
+                $responder,
+                $translator
+            );
         });
 
-        $container->singleton(AdminWebhookDeliveryController::class, function () {
-            return new AdminWebhookDeliveryController();
+        $container->singleton(AdminWebhookDeliveryController::class, function (Container $c) {
+            $entities = $c->get(\App\Application\Contracts\EntityStoreInterface::class);
+            $translator = $c->get(\App\I18n\Translator::class);
+            $responder = $c->get(\App\Http\Responders\AdminResponder::class);
+
+            return new AdminWebhookDeliveryController(
+                new \App\Application\Admin\Webhooks\WebhookDeliveryQueryService($entities),
+                $responder,
+                $translator
+            );
         });
     }
 

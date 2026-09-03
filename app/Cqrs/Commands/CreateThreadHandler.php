@@ -13,6 +13,7 @@ use App\Domain\Entities\ThreadPrefix;
 use App\Events\ThreadCreatedEvent;
 use App\Exceptions\ValidationException;
 use App\Validation\Validator;
+use App\Events\Hook;
 
 class CreateThreadHandler implements CommandHandlerInterface
 {
@@ -83,8 +84,8 @@ class CreateThreadHandler implements CommandHandlerInterface
         $event->slug = $thread->slug;
 
         $this->outbox->dispatch($event);
+        Hook::doAction('thread.created', $event);
 
         return $thread;
     }
 }
-

@@ -17,14 +17,14 @@ declare(strict_types=1);
                 <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none z-10">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </span>
-                <input type="text" name="q" id="global-search-input" placeholder="<?= htmlspecialchars(__('admin.header.search_placeholder'), ENT_QUOTES, 'UTF-8') ?>" autocomplete="off" class="w-full h-10 bg-dark-bg border border-dark-border rounded-xl pl-10 pr-16 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all box-border flex items-center">
+                <input type="text" name="q" id="global-search-input" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="global-search-results" placeholder="<?= htmlspecialchars(__('admin.header.search_placeholder'), ENT_QUOTES, 'UTF-8') ?>" autocomplete="off" class="w-full h-10 bg-dark-bg border border-dark-border rounded-xl pl-10 pr-16 text-sm text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all box-border flex items-center">
                 <span class="absolute right-3 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-dark-surface border border-dark-border text-[10px] font-mono text-dark-muted pointer-events-none select-none">
                     <?= htmlspecialchars('Ctrl+K', ENT_QUOTES, 'UTF-8') ?>
                 </span>
             </div>
 
             
-            <div id="global-search-results" class="hidden absolute top-12 left-0 right-0 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden max-h-96 overflow-y-auto backdrop-blur-md transition-all">
+            <div id="global-search-results" role="listbox" aria-live="polite" class="hidden absolute top-12 left-0 right-0 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden max-h-96 overflow-y-auto backdrop-blur-md transition-all">
                 
             </div>
         </div>
@@ -33,7 +33,7 @@ declare(strict_types=1);
     <div class="flex items-center gap-2.5 md:gap-3 flex-shrink-0 h-10">
         
         <div class="relative" id="header-language-container">
-            <button type="button" id="header-language-toggle" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0 cursor-pointer" title="<?= htmlspecialchars(__('admin.header.language_select'), ENT_QUOTES, 'UTF-8') ?>">
+            <button type="button" id="header-language-toggle" aria-label="<?= htmlspecialchars(__('admin.header.language_select'), ENT_QUOTES, 'UTF-8') ?>" aria-expanded="false" aria-controls="header-language-dropdown" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0 cursor-pointer" title="<?= htmlspecialchars(__('admin.header.language_select'), ENT_QUOTES, 'UTF-8') ?>">
                 <img src="https://flagcdn.com/w40/<?= strtolower($_SESSION['locale'] ?? 'tr') === 'en' ? 'us' : (strtolower($_SESSION['locale'] ?? 'tr') === 'de' ? 'de' : 'tr') ?>.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="<?= htmlspecialchars(__('admin.header.flag_alt'), ENT_QUOTES, 'UTF-8') ?>" />
             </button>
             <div id="header-language-dropdown" class="hidden absolute right-0 top-12 w-44 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl p-1.5 space-y-1 backdrop-blur-md transition-all">
@@ -59,7 +59,7 @@ declare(strict_types=1);
 
         
         <div class="relative" id="header-messages-container" data-conversations-url="<?= function_exists('url') ? url('/api/v1/conversations') : '/api/v1/conversations' ?>" data-view-message-url="<?= function_exists('route') ? route('admin.private_messages.view', ['id' => 0]) : '/admin/ozel-mesajlar/view/0' ?>">
-            <button type="button" id="header-messages-toggle" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0" title="<?= htmlspecialchars(__('admin.header.messages'), ENT_QUOTES, 'UTF-8') ?>">
+            <button type="button" id="header-messages-toggle" aria-label="<?= htmlspecialchars(__('admin.header.messages'), ENT_QUOTES, 'UTF-8') ?>" aria-expanded="false" aria-controls="header-messages-dropdown" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0" title="<?= htmlspecialchars(__('admin.header.messages'), ENT_QUOTES, 'UTF-8') ?>">
                 <i class="fa-solid fa-envelope text-base"></i>
                 <span id="header-messages-badge" class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1 shadow-md shadow-brand-600/40 <?= $headerUnreadMsgCount === 0 ? 'hidden' : '' ?>"><?= $headerUnreadMsgCount ?></span>
             </button>
@@ -87,7 +87,7 @@ declare(strict_types=1);
 
         
         <div class="relative" id="header-notifications-container" data-notifications-url="<?= function_exists('url') ? url('/api/v1/notifications') : '/api/v1/notifications' ?>">
-            <button type="button" id="header-notifications-toggle" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0" title="<?= htmlspecialchars(__('admin.header.notifications'), ENT_QUOTES, 'UTF-8') ?>">
+            <button type="button" id="header-notifications-toggle" aria-label="<?= htmlspecialchars(__('admin.header.notifications'), ENT_QUOTES, 'UTF-8') ?>" aria-expanded="false" aria-controls="header-notifications-dropdown" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0" title="<?= htmlspecialchars(__('admin.header.notifications'), ENT_QUOTES, 'UTF-8') ?>">
                 <i class="fa-solid fa-bell text-base"></i>
                 <span id="header-notifications-badge" class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1 shadow-md shadow-brand-600/40 <?= $headerUnreadNotifCount === 0 ? 'hidden' : '' ?>"><?= $headerUnreadNotifCount ?></span>
             </button>
@@ -120,7 +120,7 @@ declare(strict_types=1);
         $userInitials = mb_strtoupper(mb_substr($currentUsername, 0, 2, 'UTF-8'), 'UTF-8');
         ?>
         <div class="relative pl-2 border-l border-dark-border h-10 flex items-center" id="header-user-container">
-            <button type="button" id="header-user-toggle" class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover transition-all outline-none cursor-pointer h-10 flex-shrink-0">
+            <button type="button" id="header-user-toggle" aria-label="<?= htmlspecialchars(__('admin.header.user_menu'), ENT_QUOTES, 'UTF-8') ?>" aria-expanded="false" aria-controls="header-user-dropdown" class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover transition-all outline-none cursor-pointer h-10 flex-shrink-0">
                 <div class="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center text-[11px] font-bold text-white shadow-md flex-shrink-0">
                     <?= $userInitials ?>
                 </div>

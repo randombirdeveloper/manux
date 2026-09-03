@@ -53,3 +53,31 @@ $manifest = [
     'assets' => $assets,
 ];
 file_put_contents($publicRoot . '/manifest.json', json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . PHP_EOL);
+
+$isDryRun = in_array('--dry-run', $argv ?? [], true);
+$activeFiles = array_column($assets, 'file');
+$distIterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($distRoot, FilesystemIterator::SKIP_DOTS));
+
+foreach ($distIterator as $distFile) {
+    if (!$distFile->isFile()) {
+        continue;
+    }
+
+    $ext = strtolower($distFile->getExtension());
+    if ($ext !== 'css' && $ext !== 'js') {
+        continue;
+    }
+
+    $fullPath = str_replace('\\', '/', $distFile->getPathname());
+    $distRelPath = str_replace('\\', '/', substr($fullPath, strlen($publicRoot) + 1));
+
+    if (!in_array($distRelPath, $activeFiles, true)) {
+        if ($isDryRun) {
+            echo '[DRY-RUN] Would purge obsolete asset: ' . $distRelPath . PHP_EOL;
+        } else {
+            unlink($fullPath);
+            echo '[PURGED] Obsolete asset: ' . $distRelPath . PHP_EOL;
+        }
+    }
+}
+

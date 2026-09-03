@@ -36,8 +36,8 @@ final class SocialMediaPluginTest extends TestCase
         $runner->runUp();
 
         $settingsManager = new SettingsSchemaManager($connection);
-        $controller = new AdminSocialController(null, null, $settingsManager);
-        $controller->saveLinks([
+        $socialService = new \App\Application\Admin\Social\SocialLinkService($settingsManager);
+        $socialService->saveLinks([
             ['id' => 'soc_test_gh', 'platform' => 'github', 'url' => 'https://github.com/forum', 'sort_order' => 1],
             ['id' => 'soc_test_yt', 'platform' => 'youtube', 'url' => 'https://youtube.com/@forum', 'sort_order' => 2],
         ]);

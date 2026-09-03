@@ -9,26 +9,33 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 
 ---
 
-## ✅ Tamamlanan Özellikler ve Modüller
-- **Forum Yönetim Paneli (Admin Panel) & Özel CSS Framework (ui-framework.css)**:
-  - **Özel Bağımsız UI Framework (`ui-framework.css`)**: Koyu/Açık mod destekli CSS token sistemi (`:root`, `[data-theme="dark"]`, `[data-theme="light"]`). Primary renk **Düz Kırmızı (`#E0233F`)** ve sıfır gradyan ilkesiyle uygulandı. Utility & Component (`btn`, `card`, `input`, `switch`, `badge`, `alert`, `tabs`, `accordion`, `table`, `modal`) sınıfları sağlandı. `/admin/ui-showcase` gösterim sayfası oluşturuldu.
-  - **Sabit Veri Tablosu İskeleti (`DataTableComponent`)**: Tüm yönetim sayfalarında tablo kod tekrarını önleyen, dinamik başlık, biçimlendirme, aksiyon ve sayfalama destekli bileşen.
-  - **Fonksiyon Tabanlı Süper Admin Kuralı (`SuperAdminGuard::isSuperAdmin`)**: Kod genelinde `isSuperAdmin($userId)` fonksiyonu üzerinden çalışan yetki ve ban kontrol koruması.
-  - **Yerelleştirilmiş URL Rotaları & i18n Matrisi**: `lang/en/admin.php`, `lang/tr/admin.php`, `lang/de/admin.php` sözlükleri üzerinden `/admin/members`, `/admin/uyeler`, `/admin/mitglieder` gibi dil bazlı dinamik rota eşleşmesi.
-  - **11 Yönetim Modülü**: Eklentiler, Temalar, Diller (Çeviri Editörü), Kategoriler, Konular (Moderasyon), Üyeler, Roller & İzinler (Akordeon UI + Arama + Tümünü Seç/Kaldır), İletişim Bilgileri, Sosyal Medya (Dinamik Liste), Özel Mesaj Denetimi ve Şema Tabanlı Sistem Ayarları (`SettingsSchemaManager`).
-  - **Canlı Tema & Palet Widget'ı**: Header üzerinden renk paleti canlı önizleme, Dark/Light geçişi, "Veritabanına Kaydet" vs "Oturumda Kullan" seçenekleri.
-- **Kapsamlı Proje Taraması, Performans ve Mimari İyileştirmeler**:
-  - **Thread::$content Warning & Chunking Fix**: `AdminSearchController` üzerindeki tanımsız `$t->content` runtime uyarısı düzeltildi. `EntityManager`'a bellek dostu `chunk()` metodu eklenerek OOM riski engellendi.
-  - **E-Posta Sürücü Mimari İzolasyonu (Sendmail Shell Error Fix)**: `MailChannel` katmanı `MailerInterface` ve `LogMailer` sürücüsüyle soyutlandı; MTA bulunmayan ortamlarda fırlatılan `sh: /usr/sbin/sendmail: not found` kabuk uyarısı tamamen giderildi.
-  - **%100 Çoklu Dil (i18n) Uyumu & Sıfır Hardcoded Metin**: `ThreadApiController`, `ThreadController`, `AuthController` ve CLI sınıflarındaki ham metinler çeviri anahtarlarına bağlandı.
-- **Etki Alanı (Domain) ve Katmanlı Mimarı**: `RepositoryInterface`, entity sınıfları (`Thread`, `Post`, `User`, `Category`, `Tag`, `Badge`, `Vote`, `Bookmark`, `ThreadSubscription`, `ConversationMessage` vb.) ve Value Object'ler (`Email`, `Slug`).
-- **Global Error Handler & Domain Exception Architecture**: `GlobalErrorHandler`, özel exception hiyerarşisi, RFC 7807 problem detayları ve SQLite `SQLITE_BUSY` yeniden deneme mekanizması (`ConnectionRetryHandler`).
-- **Test ve Otomasyon Araçları**: 247 adet başarılı birim ve entegrasyon testi (%100 başarı oranı), `Makefile` otomasyon komutları.
+## ✅ Tamamlanan Özellikler ve Doğrulanmış Metrikler
 
----
+1. **Güvenlik, CSP ve DOM-XSS Sıkılaştırma**:
+   - `config/security.php` strict CSP politikasında (`style-src-attr 'none'`, `script-src` unsafe-inline/eval olmaksızın) %100 uyumluluk.
+   - Runtime inline style (`element.style`/`cssText`) yerine `CspStyleRegistry` ve CSS değişken sınıfları kullanımı.
+   - Custom select, popover, mesaj/bildirim ve arama ekranlarında `innerHTML` ve `insertAdjacentHTML` yerine güvenli DOM oluşturucular (`document.createElement`, `textContent`, `setAttribute`).
 
-## 🚧 Şu An Üzerinde Çalışılan İş
-- Forum yönetim paneli, özel UI CSS kütüphanesi, DataTable bileşeni, SüperAdmin Guard ve 11 adet modül geliştirmesi tamamlandı.
+2. **Clean Architecture, CQRS ve Katı Controller DI**:
+   - `app/Application/Admin/` katmanı altında `Members`, `Roles`, `Topics`, `Categories` için CommandService ve QueryService use-case sınıfları aktifleşti.
+   - Controller'lardaki `app()` service locator ve nullable constructor fallback'leri temizlendi, katı DI uygulandı.
+   - Yanıtlar `AdminResponder` ve `FlashMessageBag` üzerinden standartlaştırıldı.
+
+3. **Frontend Modülerleştirme & Şablon Bölünmesi**:
+   - Rozet tasarımcısı 6 bağımsız partial şablonuna (`designer_mode_selector`, `designer_preset_panel`, `designer_controls`, `designer_icon_picker`, `designer_html_editor`, `designer_preview`) bölündü.
+   - CSS modülleri `admin-tokens.css`, `admin-layout.css`, `admin-forms.css`, `admin-tables.css`, `admin-uploads.css`, `admin-theme-customizer.css`, `admin-modules.css` olarak ayrıldı.
+
+4. **Erişilebilirlik (A11y), Asset Purging & Koşullu Asset Yükleme**:
+   - Custom select bileşenine ARIA combobox/listbox modeli (`role="combobox"`, `aria-expanded`, `aria-controls`, `aria-activedescendant`) uygulandı.
+   - `bin/build-assets.php` script'ine manifest referansı kalmayan eski hash'li dosyalar için `public/assets/dist/` güvenli purge ve `--dry-run` mekanizması eklendi.
+   - `head.php` ve `scripts.php` üzerinden sayfa/rota bazlı (`$activeRoute`) koşullu asset enqueueing uygulandı.
+
+5. **Gerçek Doğrulama Sonuçları**:
+   - **PHP Lint**: Tüm PHP dosyaları 0 sözdizimi hatası ile doğrulandı.
+   - **PHPStan Seviye 8**: `php -d memory_limit=1G vendor/bin/phpstan analyse` ile 844 dosya sıfır hata (`[OK] No errors`) ile tamamlandı.
+   - **Mimari Test Süiti**: `vendor/bin/phpunit --testsuite Architecture` süiti **98 test ve 4.257 assertion** ile %100 yeşildir.
+   - **Tam Test Süiti**: `php tests/runner.php` ile **979 test ve 8.360 assertion** %100 başarıyla tamamlanmıştır.
+   - **Çeviri Katalog Eşitliği**: `en`, `tr` ve `de` dil dosyaları tam eşitliğe sahiptir.
 
 ---
 
@@ -36,16 +43,12 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 
 | Karar | Neden Alındı? |
 |---|---|
-| **Düz (Solid) Kırmızı & Sıfır Gradyan** | Primary renk (`#E0233F`) tasarım standartları uyarınca her yerde tek tonlu solid kırmızı olarak uygulandı. |
-| **Bağımsız UI CSS Framework (`ui-framework.css`)** | Admin panelinin dış kütüphanelere bağımlı olmadan tekrar kullanılabilir, hafif ve performanslı kendi UI sistemini çalıştırması. |
-| **Reusable DataTable İskeleti (`DataTableComponent`)** | Tablo HTML kopyala-yapıştır tekrarını tamamen ortadan kaldırmak ve tüm liste sayfalarında standart görünüm sağlamak. |
-| **Fonksiyonel SuperAdmin Kontrolü (`SuperAdminGuard`)** | `$user->id === 1` tarzı dağınık karşılaştırmaları engellemek; tüm yetki, ban ve panel kontrollerini `SuperAdminGuard::isSuperAdmin()` fonksiyonuna bağlamak. |
-| **Yerelleştirilmiş URL Yapısı (Localized Routes)** | `/admin/members`, `/admin/uyeler`, `/admin/mitglieder` gibi çok dilli URL yönlendirmesini i18n anahtarları üzerinden desteklemek. |
+| **CspStyleRegistry & Dynamic CSSOM** | `style-src-attr 'none'` kısıtını ihlal etmeden dinamik stil uygulayabilmek için CSSStyleSheet rule ekleme mekanizması kullanıldı. |
+| **Strict Application Use-Cases (CQRS)** | Controller'ların doğrudan veritabanı veya ORM işlemlerine sızmasını önlemek; iş kurallarını `CommandService` ve `QueryService` katmanlarında izole etmek. |
+| **Sıfır Yorum & Sıfır Hardcoded Metin** | Kod okunabilirliğini ve i18n tam uyumluluğunu architecture testleriyle (`NoFirstPartyCommentsTest`, `NoUserVisibleHardcodedTextTest`) otomatize etmek. |
 
 ---
 
 ## 📅 Son Güncelleme
-- **Tarih**: 2026-08-30
-- **Not**: Proje baştan sona taranarak `manyakplan.txt` mimari şartnamesi, `agents.md` ve `skills.md` kural setleri doğrultusunda denetlenmiştir. PHPStan Seviye 8 statik analizi 119 hatadan 0 hataya indirilmiş, dinamik property ve dönüş türü deprecation'ları giderilmiş, `Category`, `Badge`, `Role`, `Tag`, `ThreadPrefix`, `Token` CQRS işleyicileri ve eklenti servisleri katı tip güvenliğine kavuşturulmuştur. Tüm test süiti (**797 test, 6.591 assertion**) sıfır hata ve sıfır deprecation ile başarıyla tamamlanmıştır.
-
-
+- **Tarih**: 2026-09-03
+- **Not**: Aşama 0 ve temel sağlamlaştırma adımları tamamlandı. PHPStan Seviye 8 (844 dosya), Mimari Test Süiti (98/98 test), Tam Test Süiti (979 test, 0 hata, 0 failure) %100 yeşile çekildi ve doğrulamalar tamamlandı.

@@ -1,5 +1,5 @@
 <?php
 
 declare(strict_types=1);
-$mybbHeaderBuilder = \App\Navigation\MybbHeaderBuilder::create($activeRoute ?? '');
-echo $mybbHeaderBuilder->render();
+
+echo $mybbHeaderHtml ?? \App\Navigation\MybbHeaderBuilder::create($activeRoute ?? '')->render();

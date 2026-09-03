@@ -8,6 +8,7 @@ use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\Vote;
 use App\Domain\Repositories\VoteRepositoryInterface;
 use App\Exceptions\ValidationException;
+use App\Events\Hook;
 
 class CastVoteHandler implements CommandHandlerInterface
 {
@@ -33,6 +34,7 @@ class CastVoteHandler implements CommandHandlerInterface
             }
             $existing->value = $command->value;
             $this->votes->save($existing);
+            Hook::doAction('vote.cast', $existing);
             return $existing;
         }
 
@@ -43,6 +45,7 @@ class CastVoteHandler implements CommandHandlerInterface
         $vote->value = $command->value;
 
         $this->votes->save($vote);
+        Hook::doAction('vote.cast', $vote);
 
         return $vote;
     }

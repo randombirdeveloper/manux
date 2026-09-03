@@ -114,6 +114,32 @@ class RedisCacheDriver implements CacheInterface
         return true;
     }
 
+    public function remember(string $key, int $ttl, callable $callback): mixed
+    {
+        $cached = $this->get($key);
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        if ($this->redis && $this->redis->isConnected()) {
+            $lockKey = "lock:{$key}";
+            $acquired = $this->redis->set($lockKey, '1', ['nx', 'ex' => 5]);
+            if ($acquired) {
+                try {
+                    $fresh = $callback();
+                    $this->set($key, $fresh, $ttl);
+                    return $fresh;
+                } finally {
+                    $this->redis->del($lockKey);
+                }
+            }
+        }
+
+        $fresh = $callback();
+        $this->set($key, $fresh, $ttl);
+        return $fresh;
+    }
+
     public function getMultiple(iterable $keys, mixed $default = null): iterable
     {
         $res = [];

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Table;
 
 use App\Form\FormBuilder;
+use App\Table\BulkAction\BulkActionRegistry;
+use App\Table\Contracts\TableDefinitionInterface;
 
 class TableBuilder
 {
@@ -63,13 +65,25 @@ class TableBuilder
 
     public function addColumn(string $key, string $label, ?callable $formatter = null, string $align = 'left', bool $sortable = true): self
     {
-        $this->columns[$key] = [
-            'key' => $key,
-            'label' => $label,
-            'formatter' => $formatter,
-            'align' => $align,
-            'sortable' => $sortable,
-        ];
+        return $this->addColumnDefinition(new TableColumn($key, $label, $formatter, $align, $sortable));
+    }
+
+    public function addColumnDefinition(TableColumn $column): self
+    {
+        $this->columns[$column->key] = $column;
+        return $this;
+    }
+
+    public function setDefinition(TableDefinitionInterface $definition): self
+    {
+        $this->columns = [];
+        foreach ($definition->getColumns() as $column) {
+            if ($column instanceof TableColumn) {
+                $this->addColumnDefinition($column);
+            }
+        }
+        $this->rows = $definition->getRows();
+        $this->emptyMessage = $definition->getEmptyMessage();
         return $this;
     }
 
@@ -100,13 +114,21 @@ class TableBuilder
         return $this;
     }
 
-    public function enableBulkActions(string $bulkUrl, array $actions = [], string $idKey = 'id'): self
+    public function enableBulkActions(string $bulkUrl, array|BulkActionRegistry $actions = [], string $idKey = 'id'): self
     {
         $this->enableBulk = true;
         $this->bulkUrl = $bulkUrl;
         $this->bulkIdKey = $idKey;
 
-        if (empty($actions)) {
+        if ($actions instanceof BulkActionRegistry) {
+            $registeredActions = [];
+            foreach ($actions->all() as $action) {
+                $registeredActions[(string)$action['key']] = $action;
+            }
+            $actions = $registeredActions;
+        }
+
+        if ($actions === []) {
             $this->bulkActions = [
                 'activate' => ['label' => __('admin.common.activate'), 'icon' => 'fa-circle-check', 'color' => 'emerald', 'confirm' => false],
                 'deactivate' => ['label' => __('admin.common.deactivate'), 'icon' => 'fa-ban', 'color' => 'amber', 'confirm' => false],
@@ -166,32 +188,32 @@ class TableBuilder
 
             $cards = [
                 [
-                    'title' => 'Toplam Kayıt',
+                    'title' => __('admin.common.total_records'),
                     'value' => $totalCount,
                     'icon' => 'fa-database',
                     'color' => 'brand',
-                    'subtitle' => 'Sistem Veritabanı',
+                    'subtitle' => __('admin.common.database_records'),
                 ],
                 [
-                    'title' => 'Aktif Veriler',
+                    'title' => __('admin.common.active_records'),
                     'value' => $activeCount,
                     'icon' => 'fa-circle-check',
                     'color' => 'emerald',
-                    'subtitle' => 'İşlenebilir Durumda',
+                    'subtitle' => __('admin.common.processable_records'),
                 ],
                 [
-                    'title' => 'Gösterilen Liste',
+                    'title' => __('admin.common.visible_records'),
                     'value' => count($this->rows),
                     'icon' => 'fa-list-check',
                     'color' => 'amber',
-                    'subtitle' => 'Aktif Sayfa',
+                    'subtitle' => __('admin.common.active_page'),
                 ],
                 [
-                    'title' => 'Dışa Aktarma',
-                    'value' => '4 Format',
+                    'title' => __('admin.common.export_formats'),
+                    'value' => __('admin.common.four_formats'),
                     'icon' => 'fa-file-export',
                     'color' => 'purple',
-                    'subtitle' => 'Excel, Word, PDF, TXT',
+                    'subtitle' => __('admin.common.export_formats_help'),
                 ],
             ];
         }
@@ -279,13 +301,13 @@ class TableBuilder
         if ($this->enableSortWidget) {
             $sortOptions = ['' => __('admin.common.sort_by')];
             foreach ($this->columns as $col) {
-                if ($col['sortable']) {
-                    $sortOptions[$col['key'] . '_asc'] = $col['label'] . ' ' . __('admin.common.asc');
-                    $sortOptions[$col['key'] . '_desc'] = $col['label'] . ' ' . __('admin.common.desc');
+                if ($col->sortable) {
+                    $sortOptions[$col->key . '_asc'] = $col->label . ' ' . __('admin.common.asc');
+                    $sortOptions[$col->key . '_desc'] = $col->label . ' ' . __('admin.common.desc');
                 }
             }
 
-            $html .= "<div class='flex-shrink-0' style='width: 192px; min-width: 192px;'>";
+            $html .= "<div class='flex-shrink-0 w-48 min-w-48'>";
             $html .= FormBuilder::create('#', 'GET')
                 ->setWrapForm(false)
                 ->select('table_sort', $sortOptions, [
@@ -312,10 +334,10 @@ class TableBuilder
                 $cardsLabel = htmlspecialchars(__('admin.common.cards'), ENT_QUOTES, 'UTF-8');
 
                 $html .= "<div class='flex items-center bg-dark-bg border border-dark-border rounded-xl p-1 gap-1 flex-shrink-0'>";
-                $html .= "<button type='button' data-table-view-toggle='table' title='{$tableViewTitle}' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm flex items-center gap-1.5 cursor-pointer border-0'>";
+                $html .= "<button type='button' data-table-view-toggle='table' title='{$tableViewTitle}' aria-label='{$tableViewTitle}' aria-pressed='true' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm flex items-center gap-1.5 cursor-pointer border-0'>";
                 $html .= "<i class='fa-solid fa-table-cells-large text-xs'></i><span class='inline'>{$tableLabel}</span>";
                 $html .= "</button>";
-                $html .= "<button type='button' data-table-view-toggle='cards' title='{$cardViewTitle}' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all text-dark-muted hover:text-white hover:bg-dark-hover flex items-center gap-1.5 cursor-pointer border-0'>";
+                $html .= "<button type='button' data-table-view-toggle='cards' title='{$cardViewTitle}' aria-label='{$cardViewTitle}' aria-pressed='false' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all text-dark-muted hover:text-white hover:bg-dark-hover flex items-center gap-1.5 cursor-pointer border-0'>";
                 $html .= "<i class='fa-solid fa-border-all text-xs'></i><span class='inline'>{$cardsLabel}</span>";
                 $html .= "</button>";
                 $html .= "</div>";
@@ -325,15 +347,15 @@ class TableBuilder
             $html .= "<div class='flex items-center gap-2.5 flex-shrink-0'>";
 
             if ($this->enableExport) {
-                $exportLabel = __('admin.common.export') !== 'admin.common.export' ? __('admin.common.export') : 'Dışa Aktar';
+                $exportLabel = __('admin.common.export_formats');
                 $exportCustomSelectHtml = FormBuilder::create('#', 'GET')
                     ->setWrapForm(false)
                     ->select('table_export', [
                         '' => $exportLabel,
-                        'excel' => 'Excel / CSV (.csv)',
-                        'docx' => 'Word Belgesi (.docx)',
-                        'pdf' => 'PDF Raporu (.pdf)',
-                        'txt' => 'Metin Belgesi (.txt)',
+                        'excel' => __('admin.common.export_csv'),
+                        'docx' => __('admin.common.export_docx'),
+                        'pdf' => __('admin.common.export_pdf'),
+                        'txt' => __('admin.common.export_txt'),
                     ], [
                         'custom' => true,
                         'label' => '',
@@ -550,15 +572,17 @@ class TableBuilder
 
         if ($this->enableBulk) {
             $html .= "<th class='px-4 py-4 text-center select-none w-10'>";
-            $html .= "<input type='checkbox' class='table-checkbox' data-bulk-master>";
+            $selectAllLabel = htmlspecialchars(__('admin.common.select_all'), ENT_QUOTES, 'UTF-8');
+            $html .= "<input type='checkbox' class='table-checkbox' data-bulk-master aria-label='{$selectAllLabel}'>";
             $html .= "</th>";
         }
 
         foreach ($this->columns as $col) {
-            $alignClass = $col['align'] === 'right' ? 'text-right' : ($col['align'] === 'center' ? 'text-center' : 'text-left');
-            $sortAttr = $col['sortable'] ? " data-sort-key='" . htmlspecialchars($col['key']) . "' data-sort-dir='none' class='px-6 py-4 {$alignClass} select-none cursor-pointer hover:text-white transition-colors'" : " class='px-6 py-4 {$alignClass}'";
-            $sortIcon = $col['sortable'] ? " <i class='sort-icon fa-solid fa-sort text-dark-muted/40 ml-1 text-xs'></i>" : "";
-            $html .= "<th{$sortAttr}>" . htmlspecialchars($col['label']) . "{$sortIcon}</th>";
+            $alignClass = $col->align === 'right' ? 'text-right' : ($col->align === 'center' ? 'text-center' : 'text-left');
+            $columnKey = htmlspecialchars($col->key, ENT_QUOTES, 'UTF-8');
+            $sortAttr = $col->sortable ? " data-column-key='{$columnKey}' data-sort-key='{$columnKey}' data-sort-dir='none' aria-sort='none' tabindex='0' class='px-6 py-4 {$alignClass} select-none cursor-pointer hover:text-white transition-colors'" : " data-column-key='{$columnKey}' class='px-6 py-4 {$alignClass}'";
+            $sortIcon = $col->sortable ? " <i class='sort-icon fa-solid fa-sort text-dark-muted/40 ml-1 text-xs'></i>" : "";
+            $html .= "<th{$sortAttr}>" . htmlspecialchars($col->label) . "{$sortIcon}</th>";
         }
         $html .= "</tr></thead>";
         $html .= "<tbody class='divide-y divide-dark-border' data-table-body='table'>";
@@ -580,19 +604,17 @@ class TableBuilder
 
             if ($this->enableBulk) {
                 $html .= "<td class='px-4 py-4 text-center select-none w-10'>";
-                $html .= "<input type='checkbox' class='table-checkbox' data-bulk-row value='{$rowId}'>";
+                $selectLabel = htmlspecialchars(__('admin.common.select'), ENT_QUOTES, 'UTF-8');
+                $html .= "<input type='checkbox' class='table-checkbox' data-bulk-row value='{$rowId}' aria-label='{$selectLabel}'>";
                 $html .= "</td>";
             }
 
             foreach ($this->columns as $key => $col) {
-                $alignClass = $col['align'] === 'right' ? 'text-right' : ($col['align'] === 'center' ? 'text-center' : 'text-left');
+                $alignClass = $col->align === 'right' ? 'text-right' : ($col->align === 'center' ? 'text-center' : 'text-left');
                 $val = $row[$key] ?? '';
-                if ($col['formatter'] !== null) {
-                    $formattedVal = call_user_func($col['formatter'], $val, $row);
-                } else {
-                    $formattedVal = htmlspecialchars((string)$val);
-                }
-                $html .= "<td class='px-6 py-4 {$alignClass} text-sm'>{$formattedVal}</td>";
+                $formattedVal = $col->formatValue($val, $row);
+                $columnKey = htmlspecialchars((string)$key, ENT_QUOTES, 'UTF-8');
+                $html .= "<td data-column-key='{$columnKey}' class='px-6 py-4 {$alignClass} text-sm'>{$formattedVal}</td>";
             }
             $html .= "</tr>";
         }
@@ -618,19 +640,16 @@ class TableBuilder
             if ($this->enableBulk) {
                 $html .= "<div class='flex items-center justify-between pb-2 border-b border-dark-border/60'>";
                 $html .= "<span class='text-xs font-bold text-dark-muted'>" . htmlspecialchars(__('admin.common.select')) . "</span>";
-                $html .= "<input type='checkbox' class='table-checkbox' data-bulk-row value='{$rowId}'>";
+                $selectLabel = htmlspecialchars(__('admin.common.select'), ENT_QUOTES, 'UTF-8');
+                $html .= "<input type='checkbox' class='table-checkbox' data-bulk-row value='{$rowId}' aria-label='{$selectLabel}'>";
                 $html .= "</div>";
             }
 
             foreach ($this->columns as $key => $col) {
                 if ($key === 'actions') continue;
-                $label = htmlspecialchars($col['label']);
+                $label = htmlspecialchars($col->label);
                 $val = $row[$key] ?? '';
-                if ($col['formatter'] !== null) {
-                    $formattedVal = call_user_func($col['formatter'], $val, $row);
-                } else {
-                    $formattedVal = htmlspecialchars((string)$val);
-                }
+                $formattedVal = $col->formatValue($val, $row);
                 $html .= "<div class='flex items-center justify-between text-sm gap-2 min-w-0 overflow-hidden'>
                     <span class='text-xs font-bold uppercase tracking-wider text-dark-muted shrink-0'>{$label}</span>
                     <div class='font-medium text-white text-right truncate min-w-0 flex-1 ml-auto overflow-hidden'>{$formattedVal}</div>
@@ -641,7 +660,7 @@ class TableBuilder
             if (isset($this->columns['actions'])) {
                 $val = $row['actions'] ?? '';
                 $col = $this->columns['actions'];
-                $formattedVal = $col['formatter'] !== null ? call_user_func($col['formatter'], $val, $row) : htmlspecialchars((string)$val);
+                $formattedVal = $col->formatValue($val, $row);
                 $html .= "<div class='pt-3.5 border-t border-dark-border/60 flex items-center justify-end'>{$formattedVal}</div>";
             }
             $html .= "</div>";
@@ -668,9 +687,9 @@ class TableBuilder
             if ($key === 'actions') {
                 continue;
             }
-            $headers[] = $col['label'];
+            $headers[] = $col->label;
         }
-        fputcsv($output, $headers);
+        fputcsv($output, $headers, ',', '"', '');
 
         foreach ($this->rows as $row) {
             $line = [];
@@ -686,7 +705,7 @@ class TableBuilder
                     $line[] = (string)$val;
                 }
             }
-            fputcsv($output, $line);
+            fputcsv($output, $line, ',', '"', '');
         }
 
         rewind($output);

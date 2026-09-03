@@ -9,6 +9,7 @@ use App\Auth\PersonalAccessToken;
 use App\Auth\PasswordResetManager;
 use App\Auth\TwoFactorManager;
 use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Contracts\LoginSecurityInterface;
 use App\Domain\Entities\User;
 use App\Domain\Entities\Role;
 use App\Http\Psr7Request;
@@ -24,6 +25,7 @@ class AuthApiController extends ApiController
     private PersonalAccessToken $personalAccessToken;
     private PasswordResetManager $passwordResetManager;
     private MailerInterface $mailer;
+    private ?LoginSecurityInterface $loginSecurity;
 
     public function __construct(
         ?EntityStoreInterface $em = null,
@@ -31,7 +33,8 @@ class AuthApiController extends ApiController
         ?TwoFactorManager $totp = null,
         ?PersonalAccessToken $personalAccessToken = null,
         ?PasswordResetManager $passwordResetManager = null,
-        ?MailerInterface $mailer = null
+        ?MailerInterface $mailer = null,
+        ?LoginSecurityInterface $loginSecurity = null
     )
     {
         $this->em = $em ?? app(EntityStoreInterface::class);
@@ -40,6 +43,7 @@ class AuthApiController extends ApiController
         $this->personalAccessToken = $personalAccessToken ?? app(PersonalAccessToken::class);
         $this->passwordResetManager = $passwordResetManager ?? app(PasswordResetManager::class);
         $this->mailer = $mailer ?? app(MailerInterface::class);
+        $this->loginSecurity = $loginSecurity ?? (app()->has(LoginSecurityInterface::class) ? app(LoginSecurityInterface::class) : null);
     }
 
     public function register(Psr7Request $request): Psr7Response
@@ -87,15 +91,22 @@ class AuthApiController extends ApiController
         }
         $email = trim((string)($body['email'] ?? ''));
         $password = (string)($body['password'] ?? '');
+        $ipAddress = (string)($request->getServerParams()['REMOTE_ADDR'] ?? '0.0.0.0');
+        $decision = $this->loginSecurity?->inspect($email, $ipAddress) ?? ['retry_after' => 0, 'captcha_required' => false];
+        if ((int)$decision['retry_after'] > 0 || ((bool)$decision['captcha_required'] && empty($body['captcha_verified']))) {
+            return $this->jsonError($this->translator->trans((bool)$decision['captcha_required'] ? 'plugins.security_enhancements.captcha_required' : 'plugins.security_enhancements.too_many_attempts'), 429);
+        }
 
         $user = $this->em->findOneBy(User::class, ['email' => $email]);
         if (!$user instanceof User || !password_verify($password, (string)$user->password_hash)) {
+            $this->loginSecurity?->recordAttempt($email, $ipAddress, $request->getHeaderLine('User-Agent'), false, null, $request->getHeaderLine('CF-IPCountry'), $request->getHeaderLine('X-Geo-City'));
             return $this->jsonError($this->translator->trans('messages.invalid_credentials'), 401);
         }
 
         $token = $this->personalAccessToken->issueToken((int)$user->id, 'api');
         $settingsManager = new \App\Settings\SettingsSchemaManager();
         $is2FaRequired = (bool)$settingsManager->getSetting('two_factor_required', false);
+        $this->loginSecurity?->recordAttempt($email, $ipAddress, $request->getHeaderLine('User-Agent'), true, (int)$user->id, $request->getHeaderLine('CF-IPCountry'), $request->getHeaderLine('X-Geo-City'));
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.logged_in'),

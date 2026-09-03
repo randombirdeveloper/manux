@@ -40,7 +40,7 @@ class ProfileDecorationApiController extends ApiController
 
     public function equipFrame(Psr7Request $request): Psr7Response
     {
-        $currentUserId = (int)($_SESSION['user_id'] ?? 1);
+        $currentUserId = $this->authenticatedUserId($request);
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
         $frameId = !empty($body['frame_id']) ? (int)$body['frame_id'] : null;
 
@@ -51,7 +51,7 @@ class ProfileDecorationApiController extends ApiController
 
     public function setBanner(Psr7Request $request): Psr7Response
     {
-        $currentUserId = (int)($_SESSION['user_id'] ?? 1);
+        $currentUserId = $this->authenticatedUserId($request);
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
         $bannerUrl = trim((string)($body['banner_url'] ?? ''));
 

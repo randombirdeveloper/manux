@@ -4,60 +4,58 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Application\Contracts\FirewallManagerInterface;
-use App\Http\Controllers\Api\V1\ApiController;
+use App\Application\Admin\Security\SecurityService;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
+use App\Http\Responders\AdminResponder;
 use App\I18n\Translator;
 use App\Table\TableBuilder;
-use App\View\TemplateEngine;
 
-class AdminSecurityCenterController extends ApiController
+class AdminSecurityCenterController extends AbstractAdminController
 {
-    private TemplateEngine $view;
-    private Translator $translator;
-    private FirewallManagerInterface $firewallManager;
-
     public function __construct(
-        ?TemplateEngine $view = null,
-        ?Translator $translator = null,
-        ?FirewallManagerInterface $firewallManager = null
+        private readonly SecurityService $securityService,
+        AdminResponder $responder,
+        Translator $translator
     ) {
-        $this->view = $view ?? app(TemplateEngine::class);
-        $this->translator = $translator ?? app(Translator::class);
-        $this->firewallManager = $firewallManager ?? app(FirewallManagerInterface::class);
+        parent::__construct($responder, $translator);
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
         $accept = $request->getHeaderLine('Accept');
-        $bannedIps = $this->firewallManager->getBannedIps();
-        $checklist = $this->firewallManager->getSecurityChecklist();
+        $bannedIps = $this->securityService->getBannedIps();
+        $checklist = $this->securityService->getSecurityChecklist();
 
         if (str_contains($accept, 'application/json')) {
-            return $this->jsonResponse([
+            return $this->json([
+                'success' => true,
+                'data' => [
+                    'banned_ips' => $bannedIps,
+                    'checklist' => $checklist,
+                ],
                 'banned_ips' => $bannedIps,
                 'checklist' => $checklist,
             ]);
         }
 
         $tableBuilder = TableBuilder::create()
-            ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
-            ->addColumn('ip_address', $this->translator->trans('admin.modules.security_center.ip_address'), function ($val) {
+            ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
+            ->addColumn('ip_address', $this->trans('admin.modules.security_center.ip_address'), function ($val) {
                 return "<span class='font-mono text-xs text-brand-400 font-bold'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
             })
-            ->addColumn('reason', $this->translator->trans('admin.modules.security_center.reason'), function ($val) {
+            ->addColumn('reason', $this->trans('admin.modules.security_center.reason'), function ($val) {
                 return "<span class='text-xs text-dark-muted'>" . htmlspecialchars((string)($val ?: '-'), ENT_QUOTES, 'UTF-8') . "</span>";
             })
-            ->addColumn('created_at', $this->translator->trans('admin.modules.security_center.banned_at'), function ($val) {
+            ->addColumn('created_at', $this->trans('admin.modules.security_center.banned_at'), function ($val) {
                 return "<span class='font-mono text-xs text-dark-muted'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
             })
-            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function ($val, $row) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) {
                 $unbanUrl = route('admin.security.unban', ['id' => (int)($row['id'] ?? 0)]);
-                $unbanLabel = htmlspecialchars($this->translator->trans('admin.modules.security_center.unban_ip'), ENT_QUOTES, 'UTF-8');
-                $confirmMsg = htmlspecialchars($this->translator->trans('admin.modules.security_center.confirm_unban'), ENT_QUOTES, 'UTF-8');
+                $unbanLabel = htmlspecialchars($this->trans('admin.modules.security_center.unban_ip'), ENT_QUOTES, 'UTF-8');
+                $confirmMsg = htmlspecialchars($this->trans('admin.modules.security_center.confirm_unban'), ENT_QUOTES, 'UTF-8');
 
-                return "<form action='{$unbanUrl}' method='POST' class='inline' data-confirm='{$confirmMsg}' " . confirmation_dataset($unbanUrl, 'POST') . ">
+                return "<form action='{$unbanUrl}' method='POST' class='inline' data-confirm='{$confirmMsg}' " . confirmation_dataset($unbanUrl, 'POST') . ">" . csrf_field() . "
                     <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all cursor-pointer'>
                         <i class='fa-solid fa-unlock mr-1'></i>{$unbanLabel}
                     </button>
@@ -65,48 +63,31 @@ class AdminSecurityCenterController extends ApiController
             }, 'right')
             ->setRows($bannedIps);
 
-        $html = $this->view->render('admin/security-center/index', [
-            'pageTitle' => $this->translator->trans('admin.modules.security_center.title'),
+        return $this->render('admin/security-center/index', [
+            'pageTitle' => $this->trans('admin.modules.security_center.title'),
             'activeRoute' => 'security_center',
             'tableHtml' => $tableBuilder->render(),
             'checklist' => $checklist,
-        ], 'layouts/admin');
-
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        ]);
     }
 
     public function ban(Psr7Request $request): Psr7Response
     {
-        $body = $request->getParsedBody();
-        if (!is_array($body)) {
-            $raw = json_decode((string)$request->getBody(), true);
-            $body = is_array($raw) ? $raw : [];
-        }
-
+        $body = $this->getRequestBody($request);
         $ip = trim((string)($body['ip_address'] ?? ''));
         $reason = trim((string)($body['reason'] ?? ''));
 
-        if ($ip !== '') {
-            $this->firewallManager->banIp($ip, $reason);
-        }
+        $this->securityService->banIp($ip, $reason);
+        $this->flashSuccess($this->trans('admin.common.success'));
 
-        if (session_status() === PHP_SESSION_NONE) {
-            @session_start();
-        }
-        $_SESSION['flash_success'] = $this->translator->trans('admin.common.success');
-
-        return new Psr7Response(302, ['Location' => route('admin.security')]);
+        return $this->redirect(route('admin.security'));
     }
 
     public function unban(Psr7Request $request, int $id): Psr7Response
     {
-        $this->firewallManager->unbanIp($id);
+        $this->securityService->unbanIp($id);
+        $this->flashSuccess($this->trans('admin.common.success'));
 
-        if (session_status() === PHP_SESSION_NONE) {
-            @session_start();
-        }
-        $_SESSION['flash_success'] = $this->translator->trans('admin.common.success');
-
-        return new Psr7Response(302, ['Location' => route('admin.security')]);
+        return $this->redirect(route('admin.security'));
     }
 }

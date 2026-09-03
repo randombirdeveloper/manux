@@ -41,7 +41,7 @@ class MalApiController extends ApiController
 
     public function link(Psr7Request $request): Psr7Response
     {
-        $currentUserId = (int)($_SESSION['user_id'] ?? 1);
+        $currentUserId = $this->authenticatedUserId($request);
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
         $username = trim((string)($body['username'] ?? ''));
 
@@ -60,7 +60,7 @@ class MalApiController extends ApiController
 
     public function sync(Psr7Request $request): Psr7Response
     {
-        $currentUserId = (int)($_SESSION['user_id'] ?? 1);
+        $currentUserId = $this->authenticatedUserId($request);
         $profile = $this->client->syncProfile($currentUserId);
 
         if (!$profile instanceof MalProfile) {

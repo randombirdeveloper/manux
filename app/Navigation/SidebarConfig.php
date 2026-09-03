@@ -307,6 +307,20 @@ class SidebarConfig
                         'icon' => 'fa-layer-group',
                     ],
                     [
+                        'key' => 'analytics',
+                        'route' => 'admin.analytics',
+                        'label' => 'admin.analytics.title',
+                        'icon' => 'fa-chart-column',
+                        'plugin' => 'analytics_dashboard',
+                    ],
+                    [
+                        'key' => 'ai_assistant',
+                        'route' => 'admin.ai_assistant',
+                        'label' => 'plugins.ai_assistant.settings_title',
+                        'icon' => 'fa-wand-magic-sparkles',
+                        'plugin' => 'ai_assistant',
+                    ],
+                    [
                         'key' => 'backups',
                         'route' => 'admin.backups',
                         'label' => 'admin.modules.backups.title',

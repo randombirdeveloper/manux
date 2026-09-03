@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Forum">
+  <rect width="512" height="512" rx="112" fill="#0f172a"/>
+  <path d="M112 128h288a48 48 0 0 1 48 48v144a48 48 0 0 1-48 48H248l-104 72 24-72h-56a48 48 0 0 1-48-48V176a48 48 0 0 1 48-48Z" fill="#6366f1"/>
+  <circle cx="176" cy="248" r="24" fill="#fff"/>
+  <circle cx="256" cy="248" r="24" fill="#fff"/>
+  <circle cx="336" cy="248" r="24" fill="#fff"/>
+</svg>

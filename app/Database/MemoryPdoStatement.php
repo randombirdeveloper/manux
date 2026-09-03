@@ -25,6 +25,16 @@ class MemoryPdoStatement
         return true;
     }
 
+    public function bindValue(string|int $param, mixed $value, int $type = PDO::PARAM_STR): bool
+    {
+        return true;
+    }
+
+    public function bindParam(string|int $param, mixed &$var, int $type = PDO::PARAM_STR, int $maxLength = 0, mixed $driverOptions = null): bool
+    {
+        return true;
+    }
+
     public function fetchAll(int $mode = PDO::FETCH_ASSOC): array
     {
         if ($mode === PDO::FETCH_COLUMN) {

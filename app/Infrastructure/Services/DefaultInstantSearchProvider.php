@@ -39,6 +39,12 @@ final class DefaultInstantSearchProvider implements InstantSearchProviderInterfa
         $pdo = $this->em->getConnection()->getPdo();
 
         $stmt = $pdo->prepare("SELECT id, title, slug, created_at FROM threads WHERE title LIKE :q1 OR title LIKE :q2 LIMIT 10");
+        if ($stmt === false) {
+            return [
+                'results' => [],
+                'engine' => 'sql_fallback',
+            ];
+        }
         $stmt->execute([
             'q1' => '%' . $q . '%',
             'q2' => '%' . $normalized . '%',
@@ -47,7 +53,7 @@ final class DefaultInstantSearchProvider implements InstantSearchProviderInterfa
         $threads = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
         return [
-            'results' => is_array($threads) ? $threads : [],
+            'results' => $threads,
             'engine' => 'sql_fallback',
         ];
     }

@@ -6,7 +6,6 @@ namespace Tests\Integration;
 
 use App\Database\EntityManager;
 use App\Http\Controllers\Admin\AdminAuditController;
-use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminContactController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminLanguageController;
@@ -21,6 +20,10 @@ use App\I18n\Translator;
 use Tests\Fixtures\PrincipalAuthorizationFake;
 use App\Http\Controllers\Admin\AdminRoleController;
 use App\Http\Controllers\Admin\AdminSearchController;
+use App\Application\Contracts\SpotlightSearchProviderInterface;
+use App\Http\Responders\AdminResponder;
+use App\Search\SearchManager;
+use App\View\TemplateEngine;
 use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminSocialController;
 use App\Http\Controllers\Admin\AdminThemeController;
@@ -32,6 +35,7 @@ use App\Http\Controllers\Api\V1\NotificationApiController;
 use App\Http\Controllers\Api\V1\ThreadApiController;
 use App\Http\Psr7Request;
 use PHPUnit\Framework\TestCase;
+use Tests\Support\AdminCategoryControllerFactory;
 
 class ControllersDoubleStitchTest extends TestCase
 {
@@ -44,7 +48,12 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminDashboardControllerStats(): void
     {
-        $controller = new AdminDashboardController($this->em);
+        $translator = new Translator();
+        $controller = new AdminDashboardController(
+            new \App\Application\Admin\Dashboard\DashboardQueryService($this->em),
+            new AdminResponder(new TemplateEngine(), $translator),
+            $translator
+        );
         $request = new Psr7Request('GET', '/admin/stats');
         $response = $controller->stats($request);
 
@@ -54,7 +63,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminMemberControllerRender(): void
     {
-        $controller = new AdminMemberController($this->em);
+        $controller = \Tests\Support\AdminMemberControllerFactory::create($this->em);
         $request = new Psr7Request('GET', '/admin/members');
         $response = $controller->index($request);
 
@@ -63,7 +72,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminTopicControllerRender(): void
     {
-        $controller = new AdminTopicController($this->em);
+        $controller = app(AdminTopicController::class);
         $request = new Psr7Request('GET', '/admin/topics');
         $response = $controller->index($request);
 
@@ -72,7 +81,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminCategoryControllerRender(): void
     {
-        $controller = new AdminCategoryController($this->em);
+        $controller = AdminCategoryControllerFactory::create($this->em);
         $request = new Psr7Request('GET', '/admin/categories');
         $response = $controller->index($request);
 
@@ -81,7 +90,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminRoleControllerRender(): void
     {
-        $controller = new AdminRoleController();
+        $controller = app(AdminRoleController::class);
         $request = new Psr7Request('GET', '/admin/roles');
         $response = $controller->index($request);
 
@@ -90,7 +99,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminSettingsControllerRender(): void
     {
-        $controller = new AdminSettingsController();
+        $controller = app(AdminSettingsController::class);
         $request = new Psr7Request('GET', '/admin/settings');
         $response = $controller->index($request);
 
@@ -99,7 +108,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminLanguageControllerRender(): void
     {
-        $controller = new AdminLanguageController();
+        $controller = app(AdminLanguageController::class);
         $request = new Psr7Request('GET', '/admin/languages');
         $response = $controller->index($request);
 
@@ -108,7 +117,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminPluginControllerRender(): void
     {
-        $controller = new AdminPluginController();
+        $controller = app(AdminPluginController::class);
         $request = new Psr7Request('GET', '/admin/plugins');
         $response = $controller->index($request);
 
@@ -117,7 +126,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminThemeControllerRender(): void
     {
-        $controller = new AdminThemeController();
+        $controller = app(AdminThemeController::class);
         $request = new Psr7Request('GET', '/admin/themes');
         $response = $controller->index($request);
 
@@ -126,7 +135,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminLogControllerLogs(): void
     {
-        $controller = new AdminLogController();
+        $controller = app(AdminLogController::class);
         $request = new Psr7Request('GET', '/admin/logs');
         $response = $controller->logs($request);
 
@@ -135,7 +144,12 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminQueueControllerStats(): void
     {
-        $controller = new AdminQueueController(new EntityFailedJobRepository($this->em));
+        $translator = new Translator();
+        $controller = new AdminQueueController(
+            new \App\Application\Admin\Queue\QueueAdminService(new EntityFailedJobRepository($this->em)),
+            new AdminResponder(new TemplateEngine(), $translator),
+            $translator
+        );
         $request = new Psr7Request('GET', '/admin/queue/stats');
         $response = $controller->stats($request);
 
@@ -144,7 +158,12 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminAuditControllerRender(): void
     {
-        $controller = new AdminAuditController($this->em);
+        $translator = new Translator();
+        $controller = new AdminAuditController(
+            new \App\Application\Admin\Audit\AuditQueryService($this->em),
+            new AdminResponder(new TemplateEngine(), $translator),
+            $translator
+        );
         $request = new Psr7Request('GET', '/admin/audit');
         $response = $controller->index($request);
 
@@ -153,7 +172,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminContactControllerRender(): void
     {
-        $controller = new AdminContactController();
+        $controller = app(AdminContactController::class);
         $request = new Psr7Request('GET', '/admin/contact');
         $response = $controller->index($request);
 
@@ -162,7 +181,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminSocialControllerRender(): void
     {
-        $controller = new AdminSocialController();
+        $controller = app(AdminSocialController::class);
         $request = new Psr7Request('GET', '/admin/social');
         $response = $controller->index($request);
 
@@ -171,7 +190,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminPrivateMessageControllerRender(): void
     {
-        $controller = new AdminPrivateMessageController();
+        $controller = app(AdminPrivateMessageController::class);
         $request = new Psr7Request('GET', '/admin/private-messages');
         $response = $controller->index($request);
 
@@ -180,7 +199,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminUiShowcaseControllerShowcase(): void
     {
-        $controller = new AdminUiShowcaseController();
+        $controller = app(AdminUiShowcaseController::class);
         $request = new Psr7Request('GET', '/admin/ui-showcase');
         $response = $controller->showcase($request);
 
@@ -189,7 +208,23 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testAdminSearchControllerLiveSearch(): void
     {
-        $controller = new AdminSearchController($this->em);
+        $translator = new Translator();
+        $provider = new class implements SpotlightSearchProviderInterface {
+            public function search(string $query): array
+            {
+                return [];
+            }
+        };
+        $searchService = new \App\Application\Admin\Search\AdminSearchService(
+            $this->em,
+            new SearchManager(),
+            $provider
+        );
+        $controller = new AdminSearchController(
+            $searchService,
+            new AdminResponder(new TemplateEngine(), $translator),
+            $translator
+        );
         $request = new Psr7Request('GET', '/admin/search/live?q=test');
         $response = $controller->liveSearch($request);
 

@@ -12,4 +12,5 @@ return [
     App\Providers\MonitoringServiceProvider::class,
     App\Providers\BroadcastServiceProvider::class,
     App\Providers\AuthServiceProvider::class,
+    App\Providers\CqrsServiceProvider::class,
 ];

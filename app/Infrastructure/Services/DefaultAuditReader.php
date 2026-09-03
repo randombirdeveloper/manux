@@ -20,10 +20,11 @@ final class DefaultAuditReader implements AuditReaderInterface
     {
         $pdo = $this->em->getConnection()->getPdo();
         $stmt = $pdo->prepare("SELECT * FROM audit_logs ORDER BY id DESC LIMIT :limit");
+        if ($stmt === false) {
+            return [];
+        }
         $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
         $stmt->execute();
-        $logs = $stmt->fetchAll(\PDO::FETCH_ASSOC);
-
-        return is_array($logs) ? $logs : [];
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 }

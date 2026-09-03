@@ -3,16 +3,14 @@
 declare(strict_types=1);
 
 use App\Form\FormBuilder;
-use App\View\ThemeManager;
 
-$themeManager = new ThemeManager();
+$themeManager = $themeManager ?? ($this instanceof \App\View\TemplateEngine ? $this->getThemeManager() : throw new \RuntimeException('ThemeManager not provided to template'));
 $headPartial = $themeManager->resolveTemplate('admin/partials/head');
 $customizerPartial = $themeManager->resolveTemplate('admin/partials/theme-customizer');
-$settingsManager = new \App\Settings\SettingsSchemaManager();
-$siteName = (string)$settingsManager->getSetting('site_name', __('admin.common.default_site_name'));
-$siteDesc = (string)$settingsManager->getSetting('site_description', '');
-$siteKeywords = (string)$settingsManager->getSetting('site_keywords', '');
-$siteAuthor = (string)$settingsManager->getSetting('site_author', '');
+$siteName = (string)($siteName ?? __('admin.common.default_site_name'));
+$siteDesc = (string)($siteDesc ?? '');
+$siteKeywords = (string)($siteKeywords ?? '');
+$siteAuthor = (string)($siteAuthor ?? '');
 
 $loginForm = FormBuilder::create(route('admin.login.post'), 'POST')
     ->setSubmitLabel(__('admin.login.submit'))

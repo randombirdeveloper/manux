@@ -36,7 +36,7 @@ declare(strict_types=1);
                 <i class="fa-solid fa-fire"></i>
             </div>
             <div class="text-left">
-                <span class="text-lg font-black tracking-wider uppercase block leading-tight text-white">MANUX</span>
+                <span class="text-lg font-black tracking-wider uppercase block leading-tight text-white"><?= htmlspecialchars(strtoupper(defined('APP_NAME') ? APP_NAME : 'Manux'), ENT_QUOTES, 'UTF-8') ?></span>
                 <span class="text-[9px] theme-brand-text font-bold tracking-widest uppercase block"><?= htmlspecialchars(__('messages.forum_platform'), ENT_QUOTES, 'UTF-8') ?></span>
             </div>
         </div>

@@ -16,6 +16,7 @@ class Psr7Request implements ServerRequestInterface
     private array $queryParams = [];
     private array $parsedBody = [];
     private array $serverParams = [];
+    private array $uploadedFiles = [];
     private string $rawBody = '';
 
     public function __construct(string $method = 'GET', string $uri = '/', array $headers = [], string $rawBody = '')
@@ -63,6 +64,7 @@ class Psr7Request implements ServerRequestInterface
         $decodedJson = json_decode($rawBody, true);
         $instance->parsedBody = !empty($_POST) ? $_POST : (is_array($decodedJson) ? $decodedJson : []);
         $instance->serverParams = $_SERVER;
+        $instance->uploadedFiles = self::normalizeUploadedFiles($_FILES);
         return $instance;
     }
 
@@ -109,8 +111,8 @@ class Psr7Request implements ServerRequestInterface
     public function withCookieParams(array $cookies): self { return $this; }
     public function getQueryParams(): array { return $this->queryParams; }
     public function withQueryParams(array $query): self { $this->queryParams = $query; return $this; }
-    public function getUploadedFiles(): array { return []; }
-    public function withUploadedFiles(array $uploadedFiles): self { return $this; }
+    public function getUploadedFiles(): array { return $this->uploadedFiles; }
+    public function withUploadedFiles(array $uploadedFiles): self { $new = clone $this; $new->uploadedFiles = $uploadedFiles; return $new; }
     public function getParsedBody(): mixed { return $this->parsedBody; }
     public function withParsedBody($data): self { $this->parsedBody = (array)$data; return $this; }
     private array $attributes = [];
@@ -119,4 +121,41 @@ class Psr7Request implements ServerRequestInterface
     public function getAttribute(string $name, $default = null): mixed { return $this->attributes[$name] ?? $default; }
     public function withAttribute(string $name, $value): self { $new = clone $this; $new->attributes[$name] = $value; return $new; }
     public function withoutAttribute(string $name): self { $new = clone $this; unset($new->attributes[$name]); return $new; }
+
+    private static function normalizeUploadedFiles(array $files): array
+    {
+        $normalized = [];
+        foreach ($files as $key => $file) {
+            if (!is_array($file) || !array_key_exists('tmp_name', $file)) {
+                continue;
+            }
+            $normalized[$key] = self::normalizeUploadedFile($file);
+        }
+        return $normalized;
+    }
+
+    private static function normalizeUploadedFile(array $file): Psr7UploadedFile|array
+    {
+        if (!is_array($file['tmp_name'])) {
+            return new Psr7UploadedFile(
+                (string)$file['tmp_name'],
+                isset($file['size']) ? (int)$file['size'] : null,
+                isset($file['error']) ? (int)$file['error'] : UPLOAD_ERR_NO_FILE,
+                isset($file['name']) ? (string)$file['name'] : null,
+                isset($file['type']) ? (string)$file['type'] : null
+            );
+        }
+
+        $normalized = [];
+        foreach (array_keys($file['tmp_name']) as $key) {
+            $normalized[$key] = self::normalizeUploadedFile([
+                'tmp_name' => $file['tmp_name'][$key],
+                'size' => $file['size'][$key] ?? null,
+                'error' => $file['error'][$key] ?? UPLOAD_ERR_NO_FILE,
+                'name' => $file['name'][$key] ?? null,
+                'type' => $file['type'][$key] ?? null,
+            ]);
+        }
+        return $normalized;
+    }
 }

@@ -33,7 +33,9 @@ final class RoleBadgeDesign implements JsonSerializable
         public string $css = 'bg-brand-600 text-white border-brand-600',
         public string $mode = 'designer',
         public string $rawHtml = ''
-    ) {}
+    ) {
+        $this->rawHtml = self::sanitizeCustomMarkup($this->rawHtml);
+    }
 
     public function isCustomHtmlMode(): bool
     {
@@ -202,5 +204,38 @@ final class RoleBadgeDesign implements JsonSerializable
             mode: (string)($data['mode'] ?? 'designer'),
             rawHtml: (string)($data['raw_html'] ?? '')
         );
+    }
+
+    private static function sanitizeCustomMarkup(string $markup): string
+    {
+        $allowedMarkup = strip_tags($markup, '<span><i><strong><em><b><small>');
+
+        return (string)preg_replace_callback(
+            '/<(span|i|strong|em|b|small)\\b([^>]*)>/i',
+            static function (array $matches): string {
+                $tagName = strtolower($matches[1]);
+                $classValue = self::extractAllowedClasses($matches[2]);
+
+                return $classValue === ''
+                    ? '<' . $tagName . '>'
+                    : '<' . $tagName . ' class="' . $classValue . '">';
+            },
+            $allowedMarkup
+        );
+    }
+
+    private static function extractAllowedClasses(string $attributes): string
+    {
+        if (preg_match('/\\bclass\\s*=\\s*(["\'])(.*?)\\1/is', $attributes, $matches) !== 1) {
+            return '';
+        }
+
+        $classes = preg_split('/\\s+/', trim($matches[2])) ?: [];
+        $allowedClasses = array_filter(
+            $classes,
+            static fn(string $className): bool => preg_match('~^[a-zA-Z0-9_:/\\[\\].%-]+$~', $className) === 1
+        );
+
+        return implode(' ', $allowedClasses);
     }
 }

@@ -6,10 +6,25 @@ export class DragDropEngine {
   }
 
   init() {
-    document.addEventListener('dragstart', (e) => this.onDragStart(e));
-    document.addEventListener('dragover', (e) => this.onDragOver(e));
-    document.addEventListener('drop', (e) => this.onDrop(e));
-    document.addEventListener('dragend', (e) => this.onDragEnd(e));
+    this.handlers = {
+      dragstart: (e) => this.onDragStart(e),
+      dragover: (e) => this.onDragOver(e),
+      drop: (e) => this.onDrop(e),
+      dragend: (e) => this.onDragEnd(e),
+    };
+    document.addEventListener('dragstart', this.handlers.dragstart);
+    document.addEventListener('dragover', this.handlers.dragover);
+    document.addEventListener('drop', this.handlers.drop);
+    document.addEventListener('dragend', this.handlers.dragend);
+  }
+
+  destroy() {
+    if (!this.handlers) return;
+    document.removeEventListener('dragstart', this.handlers.dragstart);
+    document.removeEventListener('dragover', this.handlers.dragover);
+    document.removeEventListener('drop', this.handlers.drop);
+    document.removeEventListener('dragend', this.handlers.dragend);
+    this.handlers = null;
   }
 
   onDragStart(e) {

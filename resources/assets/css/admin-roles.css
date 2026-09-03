@@ -54,12 +54,13 @@
     border: 1px solid var(--color-dark-border, rgba(255, 255, 255, 0.1));
 }
 
-.perm-tab-btn {
-    transition: background-color 0.12s ease-in-out, border-color 0.12s ease-in-out, color 0.12s ease-in-out !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
-    outline: none !important;
-    -webkit-tap-highlight-color: transparent !important;
+.admin-roles .perm-tab-btn,
+.perm-tab-btn[data-perm-tab] {
+    transition: background-color 0.12s ease-in-out, border-color 0.12s ease-in-out, color 0.12s ease-in-out;
+    box-shadow: none;
+    text-shadow: none;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
     user-select: none;
 }
 
@@ -75,11 +76,11 @@ html:not(.dark) .perm-tab-btn.active:active,
 .perm-tab-btn.active:hover,
 .perm-tab-btn.active:focus,
 .perm-tab-btn.active:active {
-    background-color: var(--brand-primary, #4f46e5) !important;
-    border-color: var(--brand-primary, #4f46e5) !important;
-    color: #ffffff !important;
-    box-shadow: none !important;
-    text-shadow: none !important;
+    background-color: var(--brand-primary, #4f46e5);
+    border-color: var(--brand-primary, #4f46e5);
+    color: var(--color-on-primary, #ffffff);
+    box-shadow: none;
+    text-shadow: none;
     opacity: 0.96;
 }
 
@@ -98,86 +99,86 @@ html:not(.dark) .perm-tab-btn.active i[class*="text-"],
 .perm-tab-btn.active span,
 .perm-tab-btn.active i,
 .perm-tab-btn.active i[class*="text-"] {
-    color: #ffffff !important;
-    text-shadow: none !important;
+    color: var(--color-on-primary, #ffffff);
+    text-shadow: none;
 }
 
 html.light .perm-tab-btn:not(.active),
 html:not(.dark) .perm-tab-btn:not(.active) {
-    background-color: #ffffff !important;
-    border-color: #cbd5e1 !important;
-    color: #0f172a !important;
+    background-color: var(--light-bg, #ffffff);
+    border-color: var(--light-border, #cbd5e1);
+    color: var(--light-text, #0f172a);
 }
 
 html.light .perm-tab-btn:not(.active):hover,
 html:not(.dark) .perm-tab-btn:not(.active):hover {
-    background-color: #f1f5f9 !important;
-    border-color: #94a3b8 !important;
+    background-color: var(--light-bg-muted, #f1f5f9);
+    border-color: var(--light-border-hover, #94a3b8);
 }
 
 html.light .perm-tab-btn:not(.active) span,
 html:not(.dark) .perm-tab-btn:not(.active) span {
-    color: #0f172a !important;
+    color: var(--light-text, #0f172a);
 }
 
 html.light .perm-tab-btn:not(.active) i,
 html.light .perm-tab-btn:not(.active) .perm-tab-icon,
 html:not(.dark) .perm-tab-btn:not(.active) i,
 html:not(.dark) .perm-tab-btn:not(.active) .perm-tab-icon {
-    color: var(--brand-primary, #2563eb) !important;
+    color: var(--brand-primary, #2563eb);
 }
 
 .perm-tab-count {
-    font-weight: 700 !important;
-    transition: background-color 0.12s ease-in-out, border-color 0.12s ease-in-out, color 0.12s ease-in-out !important;
-    text-shadow: none !important;
-    box-shadow: none !important;
+    font-weight: 700;
+    transition: background-color 0.12s ease-in-out, border-color 0.12s ease-in-out, color 0.12s ease-in-out;
+    text-shadow: none;
+    box-shadow: none;
 }
 
 .perm-tab-count.count-empty {
-    background-color: var(--color-dark-bg, #0f172a) !important;
-    color: var(--color-dark-muted, #94a3b8) !important;
-    border-color: var(--color-dark-border, rgba(255, 255, 255, 0.1)) !important;
+    background-color: var(--color-dark-bg, #0f172a);
+    color: var(--color-dark-muted, #94a3b8);
+    border-color: var(--color-dark-border, rgba(255, 255, 255, 0.1));
 }
 
 html.light .perm-tab-btn:not(.active) .perm-tab-count.count-empty,
 html:not(.dark) .perm-tab-btn:not(.active) .perm-tab-count.count-empty {
-    background-color: #f1f5f9 !important;
-    color: #475569 !important;
-    border-color: #cbd5e1 !important;
+    background-color: var(--light-bg-muted, #f1f5f9);
+    color: var(--light-text-muted, #475569);
+    border-color: var(--light-border, #cbd5e1);
 }
 
 .perm-tab-count.count-partial {
-    background-color: var(--color-brand-600, #4f46e5) !important;
-    color: #ffffff !important;
-    border-color: var(--color-brand-500, #6366f1) !important;
+    background-color: var(--color-brand-600, #4f46e5);
+    color: var(--color-on-primary, #ffffff);
+    border-color: var(--color-brand-500, #6366f1);
 }
 
 .perm-tab-count.count-full {
-    background-color: var(--color-rose-600, #e11d48) !important;
-    color: #ffffff !important;
-    border-color: var(--color-rose-500, #f43f5e) !important;
+    background-color: var(--color-rose-600, #e11d48);
+    color: var(--color-on-primary, #ffffff);
+    border-color: var(--color-rose-500, #f43f5e);
 }
 
 .perm-tab-btn.active .perm-tab-count.count-empty {
-    background-color: rgba(255, 255, 255, 0.25) !important;
-    color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.35) !important;
-    font-weight: 800 !important;
+    background-color: rgba(255, 255, 255, 0.25);
+    color: var(--color-on-primary, #ffffff);
+    border-color: rgba(255, 255, 255, 0.35);
+    font-weight: 800;
 }
 
 .perm-tab-btn.active .perm-tab-count.count-partial {
-    background-color: #ffffff !important;
-    color: var(--brand-primary, #4f46e5) !important;
-    border-color: #ffffff !important;
-    font-weight: 800 !important;
+    background-color: var(--color-on-primary, #ffffff);
+    color: var(--brand-primary, #4f46e5);
+    border-color: var(--color-on-primary, #ffffff);
+    font-weight: 800;
 }
 
 .perm-tab-btn.active .perm-tab-count.count-full {
-    background-color: var(--color-rose-500, #f43f5e) !important;
-    color: #ffffff !important;
-    border-color: #ffffff !important;
-    font-weight: 800 !important;
+    background-color: var(--color-rose-500, #f43f5e);
+    color: var(--color-on-primary, #ffffff);
+    border-color: var(--color-on-primary, #ffffff);
+    font-weight: 800;
 }
 
 

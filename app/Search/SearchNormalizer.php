@@ -19,7 +19,7 @@ class SearchNormalizer
     {
         $text = strtr($text, self::$turkishMap);
         $text = mb_strtolower($text, 'UTF-8');
-        return trim(preg_replace('/[^\w\s]/u', '', $text));
+        return trim((string)preg_replace('/[^\w\s]/u', '', $text));
     }
 
     public static function tokenize(string $text): array

@@ -18,6 +18,9 @@ abstract class ApiController
     protected function authenticatedUserId(ServerRequestInterface $request): int
     {
         $userId = (int)$request->getAttribute('auth_user_id', 0);
+        if ($userId <= 0 && isset($_SESSION['user_id']) && (int)$_SESSION['user_id'] > 0) {
+            $userId = (int)$_SESSION['user_id'];
+        }
         if ($userId <= 0) {
             throw new UnauthorizedException(__('errors.unauthorized'));
         }

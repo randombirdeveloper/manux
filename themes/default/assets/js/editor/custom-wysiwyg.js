@@ -34,7 +34,27 @@ export class CustomWysiwygEditor {
 
     this.editorElement = this.container.querySelector('.wysiwyg-content');
     this.toolbarElement = this.container.querySelector('.wysiwyg-toolbar');
+    this.setSafeContent(this.options.initialValue || '<p></p>');
     this.bindEvents();
+  }
+
+  setSafeContent(html) {
+    if (!this.editorElement) return;
+    if (!html) {
+      const p = document.createElement('p');
+      this.editorElement.replaceChildren(p);
+      return;
+    }
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    parsed.querySelectorAll('script, iframe, object, embed, style, link, meta, base').forEach(el => el.remove());
+    parsed.querySelectorAll('*').forEach(el => {
+      Array.from(el.attributes).forEach(attr => {
+        if (attr.name.startsWith('on') || attr.value.trim().toLowerCase().startsWith('javascript:')) {
+          el.removeAttribute(attr.name);
+        }
+      });
+    });
+    this.editorElement.replaceChildren(...Array.from(parsed.body.childNodes).map(node => document.importNode(node, true)));
   }
 
   bindEvents() {
@@ -65,7 +85,11 @@ export class CustomWysiwygEditor {
       this.onChange();
     });
 
-    this.editorElement.addEventListener('input', () => this.onChange());
+    let inputDebounceTimer = null;
+    this.editorElement.addEventListener('input', () => {
+      clearTimeout(inputDebounceTimer);
+      inputDebounceTimer = setTimeout(() => this.onChange(), 150);
+    });
   }
 
   onChange() {
@@ -75,10 +99,10 @@ export class CustomWysiwygEditor {
   }
 
   getContent() {
-    return this.editorElement.innerHTML;
+    return this.editorElement ? this.editorElement.innerHTML : '';
   }
 
   setContent(html) {
-    this.editorElement.innerHTML = html;
+    this.setSafeContent(html);
   }
 }

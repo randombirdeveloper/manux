@@ -10,10 +10,11 @@ use App\Domain\Entities\Thread;
 use App\Domain\Entities\ThreadPrefix;
 use App\Domain\Entities\User;
 use App\Form\FormBuilder;
-use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminTopicController;
 use App\Http\Psr7Request;
+use App\Http\Psr7UploadedFile;
 use PHPUnit\Framework\TestCase;
+use Tests\Support\AdminCategoryControllerFactory;
 
 class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
 {
@@ -34,7 +35,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
 
     public function testCategoryStoreWithFontAwesomeIconAndAutoSlug(): void
     {
-        $controller = new AdminCategoryController($this->em);
+        $controller = AdminCategoryControllerFactory::create($this->em);
         $data = [
             'name' => 'Yazılım & Oyun Geliştirme',
             'slug' => '',
@@ -62,7 +63,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
 
     public function testCategoryStoreWithUrlImage(): void
     {
-        $controller = new AdminCategoryController($this->em);
+        $controller = AdminCategoryControllerFactory::create($this->em);
         $data = [
             'name' => 'Kategori Banner Test',
             'slug' => 'kategori-banner-test',
@@ -81,25 +82,46 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $this->assertSame('https://example.com/banner.png', $cat->image);
     }
 
+    public function testCategoryStoreAcceptsValidatedPsrUploadedImage(): void
+    {
+        $temporaryPath = tempnam(sys_get_temp_dir(), 'category-upload-');
+        self::assertIsString($temporaryPath);
+        $imageBytes = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', true);
+        self::assertIsString($imageBytes);
+        file_put_contents($temporaryPath, $imageBytes);
+
+        $upload = new Psr7UploadedFile($temporaryPath, strlen($imageBytes), UPLOAD_ERR_OK, 'category.png', 'image/png');
+        $request = (new Psr7Request('POST', '/admin/categories/store'))
+            ->withParsedBody(['name' => 'Validated Upload Category', 'slug' => 'validated-upload-category'])
+            ->withUploadedFiles(['image_file' => $upload]);
+
+        $response = AdminCategoryControllerFactory::create($this->em)->store($request);
+        self::assertSame(302, $response->getStatusCode());
+
+        $category = $this->em->findOneBy(Category::class, ['slug' => 'validated-upload-category']);
+        self::assertInstanceOf(Category::class, $category);
+        self::assertNotNull($category->image);
+        $storedPath = (defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 2)) . '/public' . $category->image;
+        self::assertFileExists($storedPath);
+        unlink($storedPath);
+    }
+
     public function testCategoryFileUploadSecurityExtensionFilter(): void
     {
-        $controller = new AdminCategoryController($this->em);
-
-        
-        $_FILES['image_file'] = [
-            'name' => 'exploit.php',
-            'type' => 'application/x-php',
-            'tmp_name' => sys_get_temp_dir() . '/test_exploit.tmp',
-            'error' => UPLOAD_ERR_OK,
-            'size' => 120,
-        ];
-        file_put_contents($_FILES['image_file']['tmp_name'], '<?php echo "evil"; ?>');
+        $controller = AdminCategoryControllerFactory::create($this->em);
+        $temporaryPath = tempnam(sys_get_temp_dir(), 'category-rejected-upload-');
+        self::assertIsString($temporaryPath);
+        $payload = '<?php echo "evil"; ?>';
+        file_put_contents($temporaryPath, $payload);
+        $upload = new Psr7UploadedFile($temporaryPath, strlen($payload), UPLOAD_ERR_OK, 'exploit.php', 'application/x-php');
 
         $data = [
             'name' => 'Security Test Category',
             'slug' => 'sec-test-cat',
         ];
-        $request = (new Psr7Request('POST', '/admin/categories/store'))->withParsedBody($data);
+        $request = (new Psr7Request('POST', '/admin/categories/store'))
+            ->withParsedBody($data)
+            ->withUploadedFiles(['image_file' => $upload]);
 
         $response = $controller->store($request);
         $this->assertSame(302, $response->getStatusCode());
@@ -107,14 +129,8 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $categories = $this->em->findBy(Category::class, ['slug' => 'sec-test-cat']);
         $this->assertNotEmpty($categories);
         $cat = reset($categories);
-        
         $this->assertNull($cat->image);
-
-        
-        if (isset($_FILES['image_file'])) {
-            @unlink($_FILES['image_file']['tmp_name']);
-            unset($_FILES['image_file']);
-        }
+        unlink($temporaryPath);
     }
 
     public function testTopicStoreWithCustomAuthorAndPrefix(): void
@@ -124,13 +140,12 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $user->username = 'CustomAuthor_' . uniqid();
         $user->email = 'author_' . uniqid() . '@example.com';
         $user->password_hash = password_hash('Secret123', PASSWORD_BCRYPT);
-        $user->role = 'member';
+        $user->role_id = 2;
         $this->em->persist($user);
 
         $prefix = new ThreadPrefix();
-        $prefix->title = 'Duyuru';
         $prefix->name = 'duyuru';
-        $prefix->color = '#ef4444';
+        $prefix->bg_color = '#ef4444';
         $prefix->auto_pin = true;
         $this->em->persist($prefix);
         $this->em->flush();
@@ -138,7 +153,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $userId = (int)$user->id;
         $prefixId = (int)$prefix->id;
 
-        $controller = new AdminTopicController($this->em);
+        $controller = app(AdminTopicController::class);
         $data = [
             'title' => 'Özel Kullanıcı Adına Açılan Konu',
             'category_id' => '1',
@@ -184,7 +199,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $id2 = (int)$t2->id;
 
         
-        $controller = new AdminTopicController($this->em);
+        $controller = app(AdminTopicController::class);
         $data = [
             'bulk_action' => 'transfer_owner',
             'target_user_id' => '42',
@@ -205,7 +220,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
 
     public function testAdminTopicIndexRendersAuthorAvatars(): void
     {
-        $controller = new AdminTopicController($this->em);
+        $controller = app(AdminTopicController::class);
         $request = new Psr7Request('GET', '/admin/topics');
         $response = $controller->index($request);
 
@@ -213,7 +228,9 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $html = (string)$response->getBody();
 
         
-        $this->assertStringContainsString('YAZAR', mb_strtoupper($html, 'UTF-8'));
+        $this->assertTrue(
+            str_contains(mb_strtoupper($html, 'UTF-8'), 'AUTHOR') || str_contains(mb_strtoupper($html, 'UTF-8'), 'YAZAR')
+        );
     }
 
     public function testFormBuilderEnctypeDetectionForFiles(): void
@@ -240,7 +257,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
     public function testCategoryAndTopicXssEscaping(): void
     {
         $xssTitle = 'Güvenlik XSS Konusu <script>alert("xss")</script>';
-        $controller = new AdminTopicController($this->em);
+        $controller = app(AdminTopicController::class);
         $data = [
             'title' => $xssTitle,
             'category_id' => '1',
@@ -261,7 +278,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
 
     public function testCategoryRoleAccessStoreAndRetrieve(): void
     {
-        $controller = new AdminCategoryController($this->em);
+        $controller = AdminCategoryControllerFactory::create($this->em);
         $data = [
             'name' => 'Gizli Moderatör Kategorisi',
             'slug' => 'gizli-mod-cat',
@@ -302,7 +319,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $id1 = (int)$c1->id;
         $id2 = (int)$c2->id;
 
-        $controller = new AdminCategoryController($this->em);
+        $controller = AdminCategoryControllerFactory::create($this->em);
         $reqUp = new Psr7Request('POST', '/admin/categories/move-up/' . $id2);
         $controller->moveUp($reqUp, $id2);
 
@@ -328,7 +345,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $parentId = (int)$parentCat->id;
         $childId = (int)$childCat->id;
 
-        $controller = new AdminCategoryController($this->em);
+        $controller = AdminCategoryControllerFactory::create($this->em);
 
         
         $reqParent = (new Psr7Request('POST', '/admin/categories/bulk'))->withParsedBody([
@@ -358,7 +375,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
 
     public function testCategoryBlacklistRoleAccess(): void
     {
-        $controller = new AdminCategoryController($this->em);
+        $controller = AdminCategoryControllerFactory::create($this->em);
         $data = [
             'name' => 'Yasaklı Kategori',
             'slug' => 'yasakli-cat-' . uniqid(),
@@ -396,7 +413,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $this->em->persist($c1);
         $this->em->flush();
 
-        $controller = new AdminCategoryController($this->em);
+        $controller = AdminCategoryControllerFactory::create($this->em);
 
         $reqReassign = (new Psr7Request('POST', '/admin/categories/delete/' . $p1Id))->withParsedBody(['delete_mode' => 'reassign']);
         $controller->destroy($reqReassign, $p1Id);

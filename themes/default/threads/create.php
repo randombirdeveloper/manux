@@ -289,7 +289,7 @@ declare(strict_types=1);
                                     <div class="w-6 h-6 rounded-full bg-emerald-600/40 text-emerald-300 font-bold flex items-center justify-center text-[10px]">
                                         M
                                     </div>
-                                    <span class="font-bold text-white">MehmetYilmaz</span>
+                                    <span class="font-bold text-white"><?= htmlspecialchars($user->username ?? __('messages.default_user'), ENT_QUOTES, 'UTF-8') ?></span>
                                     <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"><?= htmlspecialchars(__('threads.master_member'), ENT_QUOTES, 'UTF-8') ?></span>
                                 </div>
                                 <span class="text-[10px] text-dark-muted font-mono"><?= htmlspecialchars(__('threads.time_5m_ago'), ENT_QUOTES, 'UTF-8') ?></span>

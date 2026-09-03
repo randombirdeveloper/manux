@@ -28,7 +28,7 @@ enum UserStatus: int
         return $this === self::ACTIVE;
     }
 
-    public static function fromValue(int|string|self $value): self
+    public static function fromValue(int|string|bool|self $value): self
     {
         if ($value instanceof self) {
             return $value;

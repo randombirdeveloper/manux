@@ -14,6 +14,7 @@ declare(strict_types=1);
         </div>
         <div class="flex items-center gap-3">
             <form action="<?= htmlspecialchars(route('admin.bot_notifications.test'), ENT_QUOTES, 'UTF-8') ?>" method="POST" class="inline">
+                <?= csrf_field() ?>
                 <button type="submit" class="px-4 py-2.5 rounded-full text-xs font-semibold bg-dark-surface border border-dark-border text-dark-muted hover:text-white hover:border-brand-500/50 transition-all flex items-center gap-2 shadow-sm">
                     <i class="fa-solid fa-paper-plane text-brand-500"></i>
                     <span><?= htmlspecialchars(__('plugins.bot_notifier.test_sent'), ENT_QUOTES, 'UTF-8') ?></span>
@@ -23,6 +24,7 @@ declare(strict_types=1);
     </div>
 
     <form action="<?= htmlspecialchars(route('admin.bot_notifications.save'), ENT_QUOTES, 'UTF-8') ?>" method="POST" class="space-y-6">
+        <?= csrf_field() ?>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div class="bg-dark-surface/60 border border-dark-border/80 rounded-2xl p-5 space-y-4">
                 <div class="flex items-center justify-between">

@@ -64,13 +64,18 @@ final class AssetManifestAndCspTest extends TestCase
         self::assertSame([], $violations);
     }
 
-    public function testCspDisallowsInlineAndEvalExecution(): void
+    public function testScriptCspDisallowsInlineAndEvalExecution(): void
     {
         $security = require dirname(__DIR__, 2) . '/config/security.php';
         $csp = (string)$security['headers']['Content-Security-Policy'];
+        preg_match('/(?:^|;\s*)script-src\s+([^;]+)/', $csp, $matches);
+        $scriptPolicy = (string)($matches[1] ?? '');
         self::assertStringContainsString("object-src 'none'", $csp);
         self::assertStringContainsString("frame-ancestors 'self'", $csp);
-        self::assertStringContainsString("https://cdn.tailwindcss.com", $csp);
-        self::assertStringContainsString("https://cdn.jsdelivr.net", $csp);
+        self::assertStringContainsString("style-src-attr 'none'", $csp);
+        self::assertStringContainsString("https://cdn.jsdelivr.net", $scriptPolicy);
+        self::assertStringNotContainsString("'unsafe-inline'", $csp);
+        self::assertStringNotContainsString("'unsafe-eval'", $csp);
     }
+
 }

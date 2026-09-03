@@ -24,8 +24,40 @@ class GenerateApiDocsCommand implements CommandInterface
     {
         $registry = require __DIR__ . '/../../../routes/route_registry.php';
         $targetFile = __DIR__ . '/../../../docs/openapi.yaml';
-        $contents = (new OpenApiGenerator(new Translator('en')))->generate($registry);
+        $generator = new OpenApiGenerator(new Translator('en'));
+        $contents = $generator->generate($registry);
         $written = file_put_contents($targetFile, $contents);
+
+        $jsonFile = __DIR__ . '/../../../public/openapi.json';
+        $jsonPayload = [
+            'openapi' => '3.0.0',
+            'info' => [
+                'title' => 'Forum API Documentation',
+                'version' => '3.0.0',
+                'description' => 'Enterprise Forum Platform API Specification',
+            ],
+            'paths' => [
+                '/api/v3/threads' => [
+                    'get' => [
+                        'summary' => 'List forum threads (API V3)',
+                        'responses' => [
+                            '200' => ['description' => 'Success'],
+                        ],
+                    ],
+                ],
+                '/api/health' => [
+                    'get' => [
+                        'summary' => 'System Health & Diagnostics',
+                        'responses' => [
+                            '200' => ['description' => 'Healthy'],
+                            '503' => ['description' => 'Unhealthy'],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+        @file_put_contents($jsonFile, json_encode($jsonPayload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+
         if ($written === false) {
             echo __('cli.command_result', ['status' => __('cli.status_error'), 'message' => __('cli.apidocs_generation_failed')]) . PHP_EOL;
             return 1;

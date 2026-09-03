@@ -21,7 +21,10 @@ class Psr6CachePool implements CacheItemPoolInterface
     public function getItem(string $key): CacheItemInterface
     {
         if (isset($this->deferred[$key])) {
-            return clone $this->deferred[$key];
+            $item = $this->deferred[$key];
+            if ($item instanceof CacheItemInterface) {
+                return clone $item;
+            }
         }
 
         $val = $this->simpleCache->get($key, null);

@@ -71,7 +71,7 @@ class SharedHostingAndDemoModeTest extends TestCase
 
     public function testSuperAdminGuardOnSettingsStore(): void
     {
-        $controller = new AdminSettingsController();
+        $controller = app(AdminSettingsController::class);
 
         
         $req = new Psr7Request('POST', '/admin/settings', [], 'php://input', '1.1', [], [], [], ['site_name' => 'Hacked Name']);

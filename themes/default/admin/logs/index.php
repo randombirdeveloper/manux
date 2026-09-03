@@ -31,7 +31,7 @@ $warningCount = count(array_filter($lines, fn($l) => str_contains(strtolower((st
             </div>
             <div>
                 <span class="block text-2xl font-extrabold text-white leading-tight"><?= $totalLines ?></span>
-                <span class="text-xs text-dark-muted font-medium">Toplam Log Satırı</span>
+                <span class="text-xs text-dark-muted font-medium"><?= htmlspecialchars(__('admin.modules.logs.total_lines'), ENT_QUOTES, 'UTF-8') ?></span>
             </div>
         </div>
         <div class="p-4 rounded-xl bg-dark-surface border border-dark-border flex items-center gap-4">
@@ -40,7 +40,7 @@ $warningCount = count(array_filter($lines, fn($l) => str_contains(strtolower((st
             </div>
             <div>
                 <span class="block text-2xl font-extrabold text-white leading-tight"><?= $errorCount ?></span>
-                <span class="text-xs text-dark-muted font-medium">Kritik / Hatalar</span>
+                <span class="text-xs text-dark-muted font-medium"><?= htmlspecialchars(__('admin.modules.logs.critical_errors'), ENT_QUOTES, 'UTF-8') ?></span>
             </div>
         </div>
         <div class="p-4 rounded-xl bg-dark-surface border border-dark-border flex items-center gap-4">
@@ -49,7 +49,7 @@ $warningCount = count(array_filter($lines, fn($l) => str_contains(strtolower((st
             </div>
             <div>
                 <span class="block text-2xl font-extrabold text-white leading-tight"><?= $warningCount ?></span>
-                <span class="text-xs text-dark-muted font-medium">Uyarılar</span>
+                <span class="text-xs text-dark-muted font-medium"><?= htmlspecialchars(__('admin.modules.logs.warnings'), ENT_QUOTES, 'UTF-8') ?></span>
             </div>
         </div>
     </div>

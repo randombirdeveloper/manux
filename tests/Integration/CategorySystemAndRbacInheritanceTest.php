@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use PHPUnit\Framework\TestCase;
+use Tests\Support\AdminCategoryControllerFactory;
 use App\Auth\RbacEngine;
 use App\Domain\Entities\Category;
-use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Psr7Request;
 use App\View\Components\Forum\CategoryListComponent;
 
@@ -65,7 +65,7 @@ class CategorySystemAndRbacInheritanceTest extends TestCase
         
         $inheritedForAdmin = $rbac->getInheritedRoleIds(2);
         $this->assertTrue(in_array(3, $inheritedForAdmin, true), 'Admin (2) must inherit Moderator (3) permissions');
-        $this->assertTrue(in_array(4, $inheritedForAdmin, true), 'Admin (2) must inherit Member (4) permissions');
+        $this->assertTrue(in_array(\App\Domain\Entities\Role::ROLE_MEMBER, $inheritedForAdmin, true), 'Admin (2) must inherit Member permissions');
 
         
         $labelTr = $rbac->getPermissionLabel('thread.view', 'tr');
@@ -82,7 +82,7 @@ class CategorySystemAndRbacInheritanceTest extends TestCase
         $pdo->exec("CREATE TABLE IF NOT EXISTS categories (id INTEGER PRIMARY KEY, name TEXT, slug TEXT, description TEXT, color TEXT, is_active INTEGER DEFAULT 1, display_order INTEGER DEFAULT 0, icon TEXT, layout TEXT, version INTEGER DEFAULT 1, deleted_at TEXT, created_at TEXT)");
         $pdo->exec("CREATE TABLE IF NOT EXISTS category_role_access (id INTEGER PRIMARY KEY, category_id INTEGER, role TEXT)");
         $em = new \App\Database\EntityManager($connection);
-        $controller = new AdminCategoryController($em);
+        $controller = AdminCategoryControllerFactory::create($em);
         $res = $controller->index(new Psr7Request('GET', '/admin/categories'));
 
         $this->assertSame(200, $res->getStatusCode(), 'Admin category controller index must return status 200');

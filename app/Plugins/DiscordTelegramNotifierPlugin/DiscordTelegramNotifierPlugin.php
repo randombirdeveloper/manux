@@ -43,8 +43,12 @@ class DiscordTelegramNotifierPlugin implements PluginInterface
     public function register(Container $container): void
     {
         $container->singleton(ChatbotNotifierInterface::class, DefaultChatbotNotifier::class);
-        $container->singleton(AdminBotNotificationController::class, function () {
-            return new AdminBotNotificationController();
+        $container->singleton(AdminBotNotificationController::class, function (Container $c) {
+            $notifier = $c->get(ChatbotNotifierInterface::class);
+            $translator = $c->get(\App\I18n\Translator::class);
+            $responder = $c->get(\App\Http\Responders\AdminResponder::class);
+
+            return new AdminBotNotificationController($notifier, $responder, $translator);
         });
     }
 

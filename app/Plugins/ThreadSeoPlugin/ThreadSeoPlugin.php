@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\ThreadSeoPlugin;
 
+use App\Application\Admin\Categories\CategorySeoWriterInterface;
 use App\Core\Container;
 use App\Plugins\PluginInterface;
 use App\Plugins\ThreadSeoPlugin\Services\CategorySeoService;
@@ -49,6 +50,10 @@ class ThreadSeoPlugin implements PluginInterface
         $container->singleton(CategorySeoService::class, function () use ($container) {
             $conn = $container->has(\App\Database\Connection::class) ? $container->get(\App\Database\Connection::class) : null;
             return new CategorySeoService($conn);
+        });
+
+        $container->singleton(CategorySeoWriterInterface::class, function () use ($container) {
+            return $container->get(CategorySeoService::class);
         });
     }
 

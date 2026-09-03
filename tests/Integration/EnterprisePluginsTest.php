@@ -11,6 +11,9 @@ use App\Application\Contracts\SimilarTopicFinderInterface;
 use App\Application\Contracts\WebPushManagerInterface;
 use App\Core\Container;
 use App\Http\Controllers\Admin\AdminBotNotificationController;
+use App\Http\Responders\AdminResponder;
+use App\I18n\Translator;
+use App\View\TemplateEngine;
 use App\Http\Controllers\Api\V1\RealtimeStreamApiController;
 use App\Http\Controllers\Api\V1\SimilarTopicApiController;
 use App\Http\Controllers\Api\V1\WebPushApiController;
@@ -119,7 +122,12 @@ final class EnterprisePluginsTest extends TestCase
         $this->assertTrue($updated['discord_enabled']);
         $this->assertEquals('https://discord.com/api/webhooks/test/dummy', $updated['discord_webhook']);
 
-        $controller = new AdminBotNotificationController(null, null, $notifier);
+        $translator = new Translator();
+        $controller = new AdminBotNotificationController(
+            $notifier,
+            new AdminResponder(new TemplateEngine(), $translator),
+            $translator
+        );
         $req = new Psr7Request('GET', '/admin/bot-notifications', ['Accept' => 'application/json']);
         $resp = $controller->index($req);
         $this->assertEquals(200, $resp->getStatusCode());

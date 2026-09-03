@@ -26,7 +26,7 @@ class DraftApiController extends ApiController
 
     public function get(Psr7Request $request): Psr7Response
     {
-        $userId = (int)($_SESSION['user_id'] ?? 1);
+        $userId = $this->authenticatedUserId($request);
         $query = $request->getQueryParams();
         $type = (string)($query['type'] ?? 'thread');
         $categoryId = !empty($query['category_id']) ? (int)$query['category_id'] : null;
@@ -57,7 +57,7 @@ class DraftApiController extends ApiController
 
     public function save(Psr7Request $request): Psr7Response
     {
-        $userId = (int)($_SESSION['user_id'] ?? 1);
+        $userId = $this->authenticatedUserId($request);
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
 
         $type = (string)($body['type'] ?? 'thread');
@@ -94,7 +94,7 @@ class DraftApiController extends ApiController
 
     public function delete(Psr7Request $request): Psr7Response
     {
-        $userId = (int)($_SESSION['user_id'] ?? 1);
+        $userId = $this->authenticatedUserId($request);
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
         $type = (string)($body['type'] ?? 'thread');
         $categoryId = !empty($body['category_id']) ? (int)$body['category_id'] : null;

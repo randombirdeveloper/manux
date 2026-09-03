@@ -228,7 +228,7 @@ class AdminPanelComponentsTest extends TestCase
 
     public function testAdminRoleControllerIndexAndEditResponses(): void
     {
-        $controller = new AdminRoleController();
+        $controller = app(AdminRoleController::class);
 
         $indexReq = new Psr7Request('GET', '/admin/roles');
         $indexRes = $controller->index($indexReq);

@@ -188,9 +188,16 @@ class MemoryPdo
                                         $match = false;
                                         break;
                                     }
+                                } elseif (is_array($val)) {
+                                    $strValArray = array_map(static fn (mixed $v): string => (string)$v, $val);
+                                    if (!in_array($rowVal, $strValArray, true)) {
+                                        $match = false;
+                                        break;
+                                    }
                                 } else {
-                                    $cleanVal = trim((string)$val, '%');
-                                    if ($rowVal !== (string)$val && ($cleanVal === '' || !str_contains($rowVal, $cleanVal))) {
+                                    $valStr = (string)$val;
+                                    $cleanVal = trim($valStr, '%');
+                                    if ($rowVal !== $valStr && ($cleanVal === '' || !str_contains($rowVal, $cleanVal))) {
                                         $match = false;
                                         break;
                                     }

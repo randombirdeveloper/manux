@@ -5,28 +5,31 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Web;
 
 use App\Application\Contracts\EntityStoreInterface;
+use App\Cqrs\CommandBus;
+use App\Cqrs\Commands\CreatePostCommand;
+use App\Cqrs\Commands\CreateThreadCommand;
+use App\Cqrs\Commands\RecordThreadViewCommand;
+use App\Cqrs\Commands\UpdateThreadCommand;
+use App\Cqrs\Commands\AcceptSolutionCommand;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
+use App\Http\Helpers\WebAuthHelper;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
 use App\View\TemplateEngine;
+use App\Plugins\AiAssistantPlugin\Repositories\AiSummaryRepositoryInterface;
 
 class ThreadWebController
 {
-    private EntityStoreInterface $em;
-    private Translator $translator;
-    private TemplateEngine $view;
-
     public function __construct(
-        ?EntityStoreInterface $em = null,
-        ?Translator $translator = null,
-        ?TemplateEngine $view = null
+        private readonly EntityStoreInterface $em,
+        private readonly Translator $translator,
+        private readonly TemplateEngine $view,
+        private readonly CommandBus $commandBus,
+        private readonly ?AiSummaryRepositoryInterface $aiSummaries = null
     ) {
-        $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->translator = $translator ?? app(Translator::class);
-        $this->view = $view ?? app(TemplateEngine::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -49,15 +52,18 @@ class ThreadWebController
             return new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
         }
 
-        $thread->views++;
-        $this->em->save($thread);
+        $thread = $this->commandBus->dispatch(new RecordThreadViewCommand($id));
+        assert($thread instanceof Thread);
 
         $posts = $this->em->findBy(Post::class, ['thread_id' => $id], ['id' => 'ASC']);
+        usort($posts, static fn(object $left, object $right): int => (int)($right->is_solution ?? false) <=> (int)($left->is_solution ?? false));
         $html = $this->view->render('threads/show', [
             'thread' => $thread,
             'posts' => $posts,
+            'aiSummary' => $this->aiSummaries?->findByThreadId($id),
+            'aiEnabled' => (bool)(new \App\Settings\SettingsSchemaManager())->getSetting('ai_enabled', (require dirname(__DIR__, 4) . '/config/ai.php')['enabled'] ?? false),
             'title' => $thread->title,
-        ], 'layouts/main');
+        ], $request->getAttribute('is_htmx', false) === true || strtolower($request->getHeaderLine('HX-Request')) === 'true' ? null : 'layouts/main');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
     }
@@ -81,8 +87,9 @@ class ThreadWebController
         $title = trim((string)($body['title'] ?? ''));
         $content = trim((string)($body['content'] ?? ''));
         $categoryId = (int)($body['category_id'] ?? 1);
+        $prefixId = isset($body['prefix_id']) && $body['prefix_id'] !== '' ? (int)$body['prefix_id'] : null;
 
-        if (empty($title) || empty($content)) {
+        if ($title === '' || $content === '') {
             $categories = $this->em->findAll(Category::class);
             $prefixes = $this->em->findAll(\App\Domain\Entities\ThreadPrefix::class);
             $html = $this->view->render('threads/create', [
@@ -94,33 +101,15 @@ class ThreadWebController
             return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
         }
 
-        $thread = new Thread();
-        $thread->title = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
-        $thread->content = htmlspecialchars($content, ENT_QUOTES, 'UTF-8');
-        $thread->category_id = $categoryId;
-        $thread->user_id = 1;
-        $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $title), '-'));
-        $thread->created_at = date('Y-m-d H:i:s');
-        $thread->is_pinned = !empty($body['is_pinned']);
-        $thread->is_locked = !empty($body['is_locked']);
-
-        $prefixId = isset($body['prefix_id']) && $body['prefix_id'] !== '' ? (int)$body['prefix_id'] : null;
-        if ($prefixId !== null && $prefixId > 0) {
-            $thread->prefix_id = $prefixId;
-            $prefix = $this->em->find(\App\Domain\Entities\ThreadPrefix::class, $prefixId);
-            if ($prefix instanceof \App\Domain\Entities\ThreadPrefix) {
-                if (!empty($prefix->auto_lock)) {
-                    $thread->is_locked = true;
-                }
-                if (!empty($prefix->auto_pin)) {
-                    $thread->is_pinned = true;
-                }
-            }
-        }
-
-        $this->em->persist($thread);
-        $this->em->flush();
-        $threadId = (int)$thread->id;
+        $thread = $this->commandBus->dispatch(new CreateThreadCommand(
+            $categoryId,
+            WebAuthHelper::resolveUserId(),
+            $title,
+            $content,
+            $prefixId
+        ));
+        assert($thread instanceof Thread);
+        $threadId = (int)($thread->id ?? 0);
 
         $redirectUrl = function_exists('route') ? route('threads.show', ['id' => $threadId]) : "/threads/{$threadId}";
         return new Psr7Response(302, ['Location' => $redirectUrl], '');
@@ -149,31 +138,22 @@ class ThreadWebController
 
     public function update(Psr7Request $request, int $id): Psr7Response
     {
-        $thread = $this->em->find(Thread::class, $id);
-        if (!$thread instanceof Thread) {
-            return new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8'], 'Thread not found');
-        }
-
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
         $title = trim((string)($body['title'] ?? ''));
         $content = trim((string)($body['content'] ?? ''));
         $categoryId = (int)($body['category_id'] ?? 1);
+        $prefixId = isset($body['prefix_id']) && $body['prefix_id'] !== '' ? (int)$body['prefix_id'] : null;
 
-        if (!empty($title)) {
-            $thread->title = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
-            $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $title), '-'));
-        }
-        if (!empty($content)) {
-            $thread->content = htmlspecialchars($content, ENT_QUOTES, 'UTF-8');
-        }
-        $thread->category_id = $categoryId;
-        $thread->prefix_id = isset($body['prefix_id']) && $body['prefix_id'] !== '' ? (int)$body['prefix_id'] : null;
-        $thread->is_pinned = !empty($body['is_pinned']);
-        $thread->is_locked = !empty($body['is_locked']);
-        $thread->updated_at = date('Y-m-d H:i:s');
-
-        $this->em->persist($thread);
-        $this->em->flush();
+        $this->commandBus->dispatch(new UpdateThreadCommand(
+            $id,
+            WebAuthHelper::resolveUserId(),
+            $categoryId,
+            $title,
+            $content,
+            $prefixId,
+            !empty($body['is_pinned']),
+            !empty($body['is_locked'])
+        ));
 
         $redirectUrl = function_exists('route') ? route('threads.show', ['id' => $id]) : "/threads/{$id}";
         return new Psr7Response(302, ['Location' => $redirectUrl], '');
@@ -190,16 +170,18 @@ class ThreadWebController
         $content = trim((string)($body['content'] ?? ''));
 
         if (!empty($content)) {
-            $post = new Post();
-            $post->thread_id = $threadId;
-            $post->user_id = 1;
-            $post->content = htmlspecialchars($content, ENT_QUOTES, 'UTF-8');
-            $post->created_at = date('Y-m-d H:i:s');
-            $this->em->persist($post);
-            $this->em->flush();
+            $command = new CreatePostCommand($threadId, WebAuthHelper::resolveUserId(), $content);
+            $this->commandBus->dispatch($command);
         }
 
         $redirectUrl = function_exists('route') ? route('threads.show', ['id' => $threadId]) : "/threads/{$threadId}";
         return new Psr7Response(302, ['Location' => $redirectUrl], '');
+    }
+
+    public function acceptSolution(Psr7Request $request, int $threadId, int $postId): Psr7Response
+    {
+        $this->commandBus->dispatch(new AcceptSolutionCommand($threadId, $postId, WebAuthHelper::resolveUserId()));
+        $_SESSION['flash_success'] = $this->translator->trans('threads.solution_accepted');
+        return new Psr7Response(302, ['Location' => route('threads.show', ['id' => $threadId])], '');
     }
 }

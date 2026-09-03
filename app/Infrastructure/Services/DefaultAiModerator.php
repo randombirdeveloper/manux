@@ -26,7 +26,9 @@ class DefaultAiModerator implements AiModeratorInterface
                 'spam_score' => 0.0,
                 'toxicity_score' => 0.0,
                 'is_flagged' => false,
+                'sentiment_score' => 0.0,
                 'confidence' => 100.0,
+                'moderation_action' => 'allow',
                 'reasons' => [],
             ];
         }
@@ -61,13 +63,24 @@ class DefaultAiModerator implements AiModeratorInterface
 
         $spamScore = min(100.0, max(0.0, $spamScore));
         $toxicityScore = min(100.0, max(0.0, $toxicityScore));
+        $negativeSignals = preg_match_all('/\b(hate|awful|terrible|worst|angry|stupid|useless|fraud)\b/i', $clean);
+        $positiveSignals = preg_match_all('/\b(thanks|helpful|great|excellent|love|solved|useful)\b/i', $clean);
+        $sentimentScore = max(-100.0, min(100.0, (($positiveSignals - $negativeSignals) / max(1, $positiveSignals + $negativeSignals)) * 100.0));
+        if ($sentimentScore <= -60.0) {
+            $toxicityScore = min(100.0, $toxicityScore + 20.0);
+            $reasons[] = 'negative_sentiment';
+        }
         $isFlagged = ($spamScore >= 70.0) || ($toxicityScore >= 60.0);
+        $confidence = min(99.0, 55.0 + count($reasons) * 12.0);
+        $moderationAction = $isFlagged && $confidence >= 79.0 ? 'auto_flag' : (($spamScore >= 40.0 || $toxicityScore >= 35.0) ? 'review' : 'allow');
 
         return [
             'spam_score' => round($spamScore, 2),
             'toxicity_score' => round($toxicityScore, 2),
             'is_flagged' => $isFlagged,
-            'confidence' => 95.0,
+            'sentiment_score' => round($sentimentScore, 2),
+            'confidence' => round($confidence, 2),
+            'moderation_action' => $moderationAction,
             'reasons' => $reasons,
         ];
     }

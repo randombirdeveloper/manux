@@ -15,6 +15,7 @@ class Role
     public ?int $id = null;
     public string $name = '';
     public string $slug = '';
+    public ?string $display_name = null;
     public ?string $code = null;
     public ?string $description = null;
     public bool $is_system = false;

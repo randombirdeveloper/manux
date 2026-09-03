@@ -13,31 +13,6 @@ document.addEventListener('DOMContentLoaded', () => {
         })
     })
 
-    
-    function highlightErrorSyntax() {
-        const container = document.querySelector('.error-card-container');
-        const errorMsgEl = container ? container.querySelector('[class*="text-rose-300"]') : null;
-        if (!errorMsgEl) return;
-        const children = errorMsgEl.querySelectorAll('div:not(.font-bold)');
-        children.forEach(child => {
-            let html = child.textContent;
-
-            html = html.replace(/\b([A-Z][a-zA-Z]*(?:Exception|Error|Fault|Warning|Notice))\b/g, '<span style="color:#fbbf24;font-weight:600">$1</span>');
-
-            html = html.replace(/((?:\/[\w.-]+)+(?:\.php|\.js|\.css|\.html|\.json))/g, '<span style="color:var(--brand-primary,#eb1536)">$1</span>');
-
-            html = html.replace(/:(\d+)/g, ':<span style="color:#34d399;font-weight:600">$1</span>');
-
-            html = html.replace(/&quot;([^&]*)&quot;/g, '&quot;<span style="color:#38bdf8">$1</span>&quot;');
-            html = html.replace(/"([^"]*)"/g, '"<span style="color:#38bdf8">$1</span>"');
-            html = html.replace(/'([^']*)'/g, "'<span style='color:#38bdf8'>$1</span>'");
-            if (html !== child.textContent) {
-                child.innerHTML = html;
-            }
-        });
-    }
-    highlightErrorSyntax();
-
     const toggleTraceBtn = document.getElementById('btn-toggle-trace');
     const traceContainer = document.getElementById('trace-container');
     const traceChevron = document.getElementById('trace-chevron');
@@ -75,17 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const textArea = document.createElement('textarea');
             textArea.value = text;
             textArea.setAttribute('readonly', '');
-            textArea.style.position = 'fixed';
-            textArea.style.top = '0';
-            textArea.style.left = '0';
-            textArea.style.width = '2em';
-            textArea.style.height = '2em';
-            textArea.style.padding = '0';
-            textArea.style.border = 'none';
-            textArea.style.outline = 'none';
-            textArea.style.boxShadow = 'none';
-            textArea.style.background = 'transparent';
-            textArea.style.opacity = '0.01';
+            textArea.className = 'error-clipboard-fallback';
 
             document.body.appendChild(textArea);
             textArea.focus();
@@ -289,32 +254,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateAccentColors() {
         const mode = document.documentElement.classList.contains('light') ? 'light' : 'dark';
         const accent = localStorage.getItem('theme_accent') || (mode === 'light' ? 'indigo' : 'crimson');
-
-        const accentColors = {
-            crimson: {
-                dark: { primary: '#eb1536', hover: '#d0102d', mutedBg: 'rgba(235, 21, 54, 0.15)', border: 'rgba(235, 21, 54, 0.4)' },
-                light: { primary: '#dc2626', hover: '#b91c1c', mutedBg: 'rgba(220, 38, 38, 0.12)', border: 'rgba(220, 38, 38, 0.35)' }
-            },
-            emerald: {
-                dark: { primary: '#10b981', hover: '#059669', mutedBg: 'rgba(16, 185, 129, 0.15)', border: 'rgba(16, 185, 129, 0.4)' },
-                light: { primary: '#059669', hover: '#047857', mutedBg: 'rgba(5, 150, 105, 0.12)', border: 'rgba(5, 150, 105, 0.35)' }
-            },
-            indigo: {
-                dark: { primary: '#6366f1', hover: '#4f46e5', mutedBg: 'rgba(99, 102, 241, 0.15)', border: 'rgba(99, 102, 241, 0.4)' },
-                light: { primary: '#2563eb', hover: '#1d4ed8', mutedBg: 'rgba(37, 99, 235, 0.12)', border: 'rgba(37, 99, 235, 0.35)' }
-            },
-            amber: {
-                dark: { primary: '#f59e0b', hover: '#d97706', mutedBg: 'rgba(245, 158, 11, 0.15)', border: 'rgba(245, 158, 11, 0.4)' },
-                light: { primary: '#d97706', hover: '#b45309', mutedBg: 'rgba(217, 119, 6, 0.12)', border: 'rgba(217, 119, 6, 0.35)' }
-            }
-        };
-
-        const pal = (accentColors[accent] || accentColors.crimson)[mode] || accentColors.crimson.dark;
         const root = document.documentElement;
-        root.style.setProperty('--brand-primary', pal.primary);
-        root.style.setProperty('--brand-hover', pal.hover);
-        root.style.setProperty('--brand-muted-bg', pal.mutedBg);
-        root.style.setProperty('--brand-border', pal.border);
+        const safeAccent = ['crimson', 'emerald', 'indigo', 'amber'].includes(accent) ? accent : 'crimson';
+        root.classList.remove('accent-crimson', 'accent-emerald', 'accent-indigo', 'accent-amber');
+        root.classList.add(`accent-${safeAccent}`);
 
         document.querySelectorAll('[data-theme-mode]').forEach(btn => {
             const isMatch = btn.dataset.themeMode === mode;
@@ -323,7 +266,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         document.querySelectorAll('[data-theme-accent]').forEach(btn => {
-            const isMatch = btn.dataset.themeAccent === accent;
+            const isMatch = btn.dataset.themeAccent === safeAccent;
             const icon = btn.querySelector('.check-icon');
             if (icon) icon.classList.toggle('opacity-0', !isMatch);
             btn.classList.toggle('ring-2', isMatch);

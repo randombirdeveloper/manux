@@ -9,6 +9,9 @@ use App\Database\Connection;
 use App\Exceptions\ValidationException;
 use App\Plugins\AttachmentPlugin\Entities\Attachment;
 use App\Settings\SettingsSchemaManager;
+use App\Queue\Jobs\ProcessMediaUploadJob;
+use App\Queue\QueueInterface;
+use Throwable;
 
 final class AttachmentService
 {
@@ -21,7 +24,8 @@ final class AttachmentService
         ?EntityStoreInterface $em = null,
         ?Connection $connection = null,
         ?SettingsSchemaManager $settings = null,
-        ?string $storageDir = null
+        ?string $storageDir = null,
+        private readonly ?QueueInterface $queue = null
     ) {
         $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
         $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
@@ -80,6 +84,14 @@ final class AttachmentService
         $this->em->persist($attachment);
         $this->em->flush();
 
+        if (str_starts_with($mime, 'image/') && $this->queue !== null) {
+            try {
+                $this->queue->push(new ProcessMediaUploadJob($destination), 'media');
+            } catch (Throwable $exception) {
+                error_log($exception->getMessage());
+            }
+        }
+
         return $attachment;
     }
 
@@ -106,12 +118,47 @@ final class AttachmentService
         if ($stmt !== false) {
             $stmt->execute([$id]);
         }
+        $attachment = $this->em->find(Attachment::class, $id);
+        if ($attachment instanceof Attachment) {
+            $attachment->download_count++;
+        }
     }
 
     public function getAbsolutePath(Attachment $attachment): ?string
     {
         $path = "{$this->storageDir}/{$attachment->file_path}";
         return file_exists($path) ? $path : null;
+    }
+
+    public function getImagePath(Attachment $attachment, int|string $width, string $format): ?string
+    {
+        if (!str_starts_with($attachment->mime_type, 'image/')) {
+            return null;
+        }
+        if ($width === 'original') {
+            return $this->getAbsolutePath($attachment);
+        }
+        if (!in_array((int)$width, [320, 640, 1280], true) || !in_array($format, ['webp', 'avif'], true)) {
+            return null;
+        }
+        $extension = pathinfo($attachment->file_path, PATHINFO_EXTENSION);
+        $suffix = $extension !== '' ? '.' . $extension : '';
+        $base = $extension !== '' ? substr($attachment->file_path, 0, -strlen($suffix)) : $attachment->file_path;
+        $path = $this->storageDir . '/' . $base . '-' . (int)$width . '.' . $format;
+        return is_file($path) ? $path : null;
+    }
+
+    public function getImageUrls(Attachment $attachment): array
+    {
+        $result = ['webp' => [], 'avif' => []];
+        foreach (['webp', 'avif'] as $format) {
+            foreach ([320, 640, 1280] as $width) {
+                if ($this->getImagePath($attachment, $width, $format) !== null) {
+                    $result[$format][$width] = '/attachments/' . (int)$attachment->id . '/image/' . $width . '.' . $format;
+                }
+            }
+        }
+        return $result;
     }
 
     public function deleteAttachment(int $id): bool
@@ -121,6 +168,14 @@ final class AttachmentService
             $path = "{$this->storageDir}/{$attachment->file_path}";
             if (file_exists($path)) {
                 @unlink($path);
+            }
+            foreach (['webp', 'avif'] as $format) {
+                foreach ([320, 640, 1280] as $width) {
+                    $variant = $this->getImagePath($attachment, $width, $format);
+                    if ($variant !== null) {
+                        @unlink($variant);
+                    }
+                }
             }
             $this->em->delete($attachment);
             $this->em->flush();

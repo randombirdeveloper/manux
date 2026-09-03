@@ -36,30 +36,65 @@ document.addEventListener('DOMContentLoaded', function() {
                 inputSlug.readOnly = true;
                 inputSlug.classList.add('readonly:cursor-not-allowed', 'bg-dark-bg/60');
                 inputSlug.classList.remove('bg-dark-bg');
-                if (slugLockIcon) slugLockIcon.innerHTML = '<i class="fa-solid fa-lock text-emerald-500"></i>';
+                if (slugLockIcon) {
+                    const icon = document.createElement('i');
+                    icon.classList.add('fa-solid', 'fa-lock', 'text-emerald-500');
+                    slugLockIcon.replaceChildren(icon);
+                }
                 updateSlug();
             } else {
                 inputSlug.readOnly = false;
                 inputSlug.classList.remove('readonly:cursor-not-allowed', 'bg-dark-bg/60');
                 inputSlug.classList.add('bg-dark-bg');
-                if (slugLockIcon) slugLockIcon.innerHTML = '<i class="fa-solid fa-lock-open text-amber-500"></i>';
+                if (slugLockIcon) {
+                    const icon = document.createElement('i');
+                    icon.classList.add('fa-solid', 'fa-lock-open', 'text-amber-500');
+                    slugLockIcon.replaceChildren(icon);
+                }
             }
         });
     }
 
     const inputCatIcon = document.getElementById('inputCatIcon');
     const inputCatImage = document.getElementById('inputCatImage');
-    const inputCatImageFile = document.getElementById('inputCatImageFile');
-    const iconPreviewContainer = document.getElementById('iconPreviewContainer');
-    const inputIconSearch = document.getElementById('inputIconSearch');
-    const iconItems = document.querySelectorAll('.icon-picker-item');
+    const inputCatImageFile = document.getElementById('image_file');
+    const iconPreviewContainer = document.getElementById('catIconPreviewBox');
+    const inputIconSearch = document.getElementById('searchIconInput');
+    const iconItems = document.querySelectorAll('.btn-icon-select');
+
+    function renderImagePreview(source) {
+        const image = document.createElement('img');
+        image.classList.add('w-full', 'h-full', 'object-cover');
+        image.src = source;
+        iconPreviewContainer.replaceChildren(image);
+    }
+
+    function renderIconPreview(iconName) {
+        const safeIconName = /^fa-[a-z0-9-]+$/.test(iconName) ? iconName : 'fa-folder';
+        const icon = document.createElement('i');
+        icon.id = 'iconPreviewEl';
+        icon.classList.add('fa-solid', safeIconName);
+        iconPreviewContainer.replaceChildren(icon);
+    }
+
+    function resolvePreviewImageUrl(value) {
+        try {
+            const url = new URL(value, window.location.origin);
+            return ['http:', 'https:', 'blob:'].includes(url.protocol) ? url.href : '';
+        } catch {
+            return '';
+        }
+    }
 
     function updatePreview() {
         if (!iconPreviewContainer) return;
         if (inputCatImageFile && inputCatImageFile.files && inputCatImageFile.files[0]) {
             const reader = new FileReader();
             reader.onload = function(e) {
-                iconPreviewContainer.innerHTML = `<img src="${e.target.result}" class="w-full h-full object-cover">`;
+                const source = typeof e.target?.result === 'string' ? e.target.result : '';
+                if (source.startsWith('data:image/')) {
+                    renderImagePreview(source);
+                }
             };
             reader.readAsDataURL(inputCatImageFile.files[0]);
             return;
@@ -67,20 +102,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const imgVal = inputCatImage ? inputCatImage.value.trim() : '';
         if (imgVal !== '') {
-            iconPreviewContainer.innerHTML = `<img src="${imgVal}" class="w-full h-full object-cover">`;
-            return;
+            const safeImageUrl = resolvePreviewImageUrl(imgVal);
+            if (safeImageUrl !== '') {
+                renderImagePreview(safeImageUrl);
+                return;
+            }
         }
 
         const iconVal = inputCatIcon && inputCatIcon.value.trim() ? inputCatIcon.value.trim() : 'fa-folder';
-        iconPreviewContainer.innerHTML = `<i id="iconPreviewEl" class="fa-solid ${iconVal}"></i>`;
+        renderIconPreview(iconVal);
     }
 
     iconItems.forEach(item => {
         item.addEventListener('click', function() {
-            const code = this.getAttribute('data-icon-code');
+            const code = this.getAttribute('data-icon');
             if (inputCatIcon) inputCatIcon.value = code;
-            iconItems.forEach(i => i.classList.remove('border-brand-500', 'bg-brand-600/20', 'text-brand-500', 'font-bold'));
-            this.classList.add('border-brand-500', 'bg-brand-600/20', 'text-brand-500', 'font-bold');
+            iconItems.forEach(i => i.classList.remove('bg-brand-600', 'text-white', 'shadow-md'));
+            this.classList.add('bg-brand-600', 'text-white', 'shadow-md');
             updatePreview();
         });
     });
@@ -99,34 +137,46 @@ document.addEventListener('DOMContentLoaded', function() {
         inputIconSearch.addEventListener('input', function() {
             const q = this.value.toLowerCase().trim();
             iconItems.forEach(item => {
-                const code = item.getAttribute('data-icon-code') || '';
+                const code = item.getAttribute('data-icon') || '';
                 if (q === '' || code.includes(q)) {
-                    item.style.display = 'flex';
+                    item.classList.remove('hidden');
                 } else {
-                    item.style.display = 'none';
+                    item.classList.add('hidden');
                 }
             });
         });
     }
 
-    const tabBtnIcon = document.getElementById('tabBtnIcon');
-    const tabBtnImage = document.getElementById('tabBtnImage');
-    const tabContentIcon = document.getElementById('tabContentIcon');
-    const tabContentImage = document.getElementById('tabContentImage');
+    const seoPreview = document.querySelector('[data-category-seo-preview]');
+    const seoTitleInput = document.getElementById('inputSeoMetaTitle');
+    const seoDescriptionInput = document.getElementById('inputSeoMetaDesc');
+    const seoTitlePreview = document.getElementById('seoSerpTitle');
+    const seoDescriptionPreview = document.getElementById('seoSerpDesc');
+    const seoTitleCount = document.getElementById('seoTitleCount');
+    const seoDescriptionCount = document.getElementById('seoDescCount');
 
-    if (tabBtnIcon && tabBtnImage && tabContentIcon && tabContentImage) {
-        tabBtnIcon.addEventListener('click', function() {
-            tabBtnIcon.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white transition-all cursor-pointer border-0 flex items-center gap-2';
-            tabBtnImage.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-dark-bg text-dark-muted hover:text-brand-600 border border-dark-border/60 transition-all cursor-pointer flex items-center gap-2';
-            tabContentIcon.classList.remove('hidden');
-            tabContentImage.classList.add('hidden');
-        });
-
-        tabBtnImage.addEventListener('click', function() {
-            tabBtnImage.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white transition-all cursor-pointer border-0 flex items-center gap-2';
-            tabBtnIcon.className = 'px-4 py-2 rounded-xl text-xs font-bold bg-dark-bg text-dark-muted hover:text-brand-600 border border-dark-border/60 transition-all cursor-pointer flex items-center gap-2';
-            tabContentImage.classList.remove('hidden');
-            tabContentIcon.classList.add('hidden');
-        });
+    function updateSeoPreview() {
+        const titleValue = seoTitleInput ? seoTitleInput.value.trim() : '';
+        const descriptionValue = seoDescriptionInput ? seoDescriptionInput.value.trim() : '';
+        if (seoTitlePreview && seoPreview) {
+            seoTitlePreview.textContent = titleValue || seoPreview.dataset.titleFallback || '';
+        }
+        if (seoDescriptionPreview && seoPreview) {
+            seoDescriptionPreview.textContent = descriptionValue || seoPreview.dataset.descriptionFallback || '';
+        }
+        if (seoTitleCount) {
+            seoTitleCount.textContent = `${titleValue.length} / 60`;
+        }
+        if (seoDescriptionCount) {
+            seoDescriptionCount.textContent = `${descriptionValue.length} / 160`;
+        }
     }
+
+    if (seoTitleInput) {
+        seoTitleInput.addEventListener('input', updateSeoPreview);
+    }
+    if (seoDescriptionInput) {
+        seoDescriptionInput.addEventListener('input', updateSeoPreview);
+    }
+    updateSeoPreview();
 });

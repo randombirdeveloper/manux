@@ -192,7 +192,7 @@ class SettingsSchemaManager
             'default_guest_role_id' => 'guest',
             'default_banned_role_id' => 'banned',
         ];
-        if (isset($roleSlugMap[$key]) && class_exists(\App\Application\Contracts\EntityStoreInterface::class)) {
+        if (isset($roleSlugMap[$key]) && interface_exists(\App\Application\Contracts\EntityStoreInterface::class)) {
             try {
                 $em = app(\App\Application\Contracts\EntityStoreInterface::class);
                 if ($em !== null) {
@@ -202,7 +202,7 @@ class SettingsSchemaManager
                     if ($targetRole instanceof \App\Domain\Entities\Role && $targetRole->id !== null) {
                         
                         $currentRole = $this->findRoleById($em, (int)$val);
-                        if ($currentRole === null || ($currentRole->slug !== $slug && $currentRole->code !== $slug && $dbSettings[$key] === null)) {
+                        if ($currentRole === null || ($currentRole->slug !== $slug && $currentRole->code !== $slug && ($dbSettings[$key] ?? null) === null)) {
                             return (int)$targetRole->id;
                         }
                     }

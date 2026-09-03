@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Application\Admin\Categories\CategoryCommandService;
+use App\Application\Admin\Categories\CategoryImageUploaderInterface;
+use App\Application\Admin\Categories\CategorySeoWriterInterface;
+use App\Application\Admin\Badges\BadgeCommandService;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\FailedJobRepositoryInterface;
 use App\Application\Contracts\PageLayoutRepositoryInterface;
@@ -11,6 +15,8 @@ use App\Application\Contracts\OAuthIdentityRepositoryInterface;
 use App\Application\Contracts\ReportRepositoryInterface;
 use App\Application\Contracts\ThemeCustomizationRepositoryInterface;
 use App\Core\ServiceProvider;
+use App\Cqrs\Queries\Admin\CategoryQueryService;
+use App\Cqrs\Queries\Admin\BadgeQueryService;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Domain\Repositories\AuditLogRepositoryInterface;
@@ -48,8 +54,11 @@ use App\Infrastructure\Persistence\EntityManagerTokenRepository;
 use App\Infrastructure\Persistence\EntityManagerVoteRepository;
 use App\Infrastructure\Persistence\EntityOAuthIdentityRepository;
 use App\Infrastructure\Persistence\EntityReportRepository;
+use App\Infrastructure\Services\LocalCategoryImageUploader;
+use App\Infrastructure\Services\NullCategorySeoWriter;
 use App\View\PageBuilder\LayoutManager;
 use App\View\ThemeCustomizer;
+use App\Validation\Validator;
 
 class DatabaseServiceProvider extends ServiceProvider
 {
@@ -97,6 +106,39 @@ class DatabaseServiceProvider extends ServiceProvider
 
         $this->container->singleton(OAuthIdentityRepositoryInterface::class, function () {
             return new EntityOAuthIdentityRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(CategoryCommandService::class, function () {
+            return new CategoryCommandService($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(CategoryQueryService::class, function () {
+            return new CategoryQueryService($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(CategoryImageUploaderInterface::class, function () {
+            return new LocalCategoryImageUploader();
+        });
+
+        $this->container->singleton(CategorySeoWriterInterface::class, function () {
+            return new NullCategorySeoWriter();
+        });
+
+        $this->container->singleton(BadgeCommandService::class, function () {
+            $entities = $this->container->get(EntityStoreInterface::class);
+            return new BadgeCommandService($entities, new Validator($entities));
+        });
+
+        $this->container->singleton(BadgeQueryService::class, function () {
+            return new BadgeQueryService($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(\App\Application\Admin\Roles\RoleCommandService::class, function () {
+            return new \App\Application\Admin\Roles\RoleCommandService($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(\App\Application\Admin\Roles\RoleQueryService::class, function () {
+            return new \App\Application\Admin\Roles\RoleQueryService($this->container->get(EntityStoreInterface::class));
         });
 
         $this->registerDomainRepositories();

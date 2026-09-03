@@ -28,7 +28,12 @@ final class AdminSocialControllerTest extends TestCase
         $runner->runUp();
 
         $this->settingsManager = new SettingsSchemaManager($this->connection);
-        $this->controller = new AdminSocialController(null, null, $this->settingsManager);
+        $translator = new \App\I18n\Translator();
+        $this->controller = new AdminSocialController(
+            new \App\Application\Admin\Social\SocialLinkService($this->settingsManager),
+            new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
+            $translator
+        );
 
         $plugin = new SocialMediaPlugin();
         $plugin->boot(\App\Core\Container::getInstance());

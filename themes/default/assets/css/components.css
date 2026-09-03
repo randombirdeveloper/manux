@@ -27,24 +27,24 @@
 
 .btn--primary {
   background-color: var(--color-primary);
-  color: #ffffff;
+  color: var(--color-on-primary, #ffffff);
   box-shadow: 0 2px 4px rgba(2, 132, 199, 0.3);
 }
 
 .btn--primary:hover {
   background-color: var(--color-primary-hover);
-  color: #ffffff;
+  color: var(--color-on-primary, #ffffff);
   box-shadow: var(--shadow-glow);
 }
 
 .btn--secondary {
   background-color: var(--color-secondary);
-  color: #ffffff;
+  color: var(--color-on-primary, #ffffff);
 }
 
 .btn--secondary:hover {
   background-color: var(--color-secondary-hover);
-  color: #ffffff;
+  color: var(--color-on-primary, #ffffff);
 }
 
 .btn--ghost {
@@ -60,12 +60,12 @@
 
 .btn--danger {
   background-color: var(--color-danger);
-  color: #ffffff;
+  color: var(--color-on-primary, #ffffff);
 }
 
 .btn--danger:hover {
-  background-color: #dc2626;
-  color: #ffffff;
+  background-color: var(--color-danger-hover, #dc2626);
+  color: var(--color-on-primary, #ffffff);
 }
 
 .btn--sm {

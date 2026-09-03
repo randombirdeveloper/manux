@@ -263,7 +263,7 @@ class Router implements RequestHandlerInterface
                 $typeName = $type->getName();
             }
 
-            if ($typeName !== '' && (is_a($typeName, ServerRequestInterface::class, true) || is_a($typeName, Psr7Request::class, true) || $typeName === Psr7Request::class || $typeName === ServerRequestInterface::class)) {
+            if ($typeName !== '' && is_a($typeName, ServerRequestInterface::class, true)) {
                 $arguments[] = $request;
                 continue;
             }

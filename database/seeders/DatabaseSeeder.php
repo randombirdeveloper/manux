@@ -34,6 +34,41 @@ class DatabaseSeeder extends Seeder
         $this->seedTestThreadsAndPosts($em, $adminUser, $testUsers, $categories);
         $this->seedTestConversations($em, $adminUser, $testUsers);
         $this->seedTestNotifications($em, $adminUser);
+        $this->seedReputationStore($em);
+    }
+
+    private function seedReputationStore(EntityManager $em): void
+    {
+        $pdo = $em->getConnection()->getPdo();
+        $quests = [
+            ['seed.quests.reply.name', 'seed.quests.reply.description', '{"event":"post_created","target":3}', 10],
+            ['seed.quests.thread.name', 'seed.quests.thread.description', '{"event":"thread_created","target":1}', 8],
+            ['seed.quests.vote.name', 'seed.quests.vote.description', '{"event":"vote_cast","target":5}', 6],
+        ];
+        foreach ($quests as [$name, $description, $criteria, $reward]) {
+            $check = $pdo->prepare('SELECT id FROM daily_quests WHERE name = :name LIMIT 1');
+            $check?->execute(['name' => $name]);
+            if ($check?->fetchColumn() !== false) {
+                continue;
+            }
+            $insert = $pdo->prepare('INSERT INTO daily_quests (name, description, criteria_json, reward_points, is_active, created_at) VALUES (:name, :description, :criteria, :reward, 1, :created_at)');
+            $insert?->execute(['name' => $name, 'description' => $description, 'criteria' => $criteria, 'reward' => $reward, 'created_at' => date('Y-m-d H:i:s')]);
+        }
+        $items = [
+            ['seed.shop.profile_frame', 'profile_frame', 100, '{"frame_id":1}'],
+            ['seed.shop.special_badge', 'badge', 250, '{"badge_id":1}'],
+            ['seed.shop.colored_username', 'username_style', 400, '{"class":"text-brand-400"}'],
+            ['seed.shop.hide_ads', 'hide_ads', 600, '{"days":30}'],
+        ];
+        foreach ($items as [$name, $type, $cost, $config]) {
+            $check = $pdo->prepare('SELECT id FROM reputation_shop_items WHERE name = :name LIMIT 1');
+            $check?->execute(['name' => $name]);
+            if ($check?->fetchColumn() !== false) {
+                continue;
+            }
+            $insert = $pdo->prepare('INSERT INTO reputation_shop_items (name, type, cost, config_json, is_active, created_at) VALUES (:name, :type, :cost, :config, 1, :created_at)');
+            $insert?->execute(['name' => $name, 'type' => $type, 'cost' => $cost, 'config' => $config, 'created_at' => date('Y-m-d H:i:s')]);
+        }
     }
 
     private function seedRoles(EntityManager $em): array
@@ -61,6 +96,14 @@ class DatabaseSeeder extends Seeder
                 'code' => 'moderator',
                 'description' => 'seed.roles.moderator.description',
                 'is_system' => true,
+                'is_default' => false,
+            ],
+            'vip' => [
+                'name' => 'seed.roles.vip.name',
+                'slug' => 'vip',
+                'code' => 'vip',
+                'description' => 'seed.roles.vip.description',
+                'is_system' => false,
                 'is_default' => false,
             ],
             'member' => [

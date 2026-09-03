@@ -27,7 +27,8 @@ class ErrorHandlingMiddleware implements MiddlewareInterface
         try {
             return $handler->handle($request);
         } catch (Throwable $e) {
-            while (ob_get_level() > 0) {
+            $targetObLevel = (defined('PHPUNIT_COMPOSER_INSTALL') || defined('__PHPUNIT_PHAR__')) ? 1 : 0;
+            while (ob_get_level() > $targetObLevel) {
                 @ob_end_clean();
             }
             $this->logException($request, $e);

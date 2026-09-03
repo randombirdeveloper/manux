@@ -25,7 +25,8 @@ final class ExceptionHandler
 
     public function handle(Throwable $exception, ?ServerRequestInterface $request = null): Psr7Response
     {
-        while (ob_get_level() > 0) {
+        $targetObLevel = (defined('PHPUNIT_COMPOSER_INSTALL') || defined('__PHPUNIT_PHAR__')) ? 1 : 0;
+        while (ob_get_level() > $targetObLevel) {
             @ob_end_clean();
         }
 

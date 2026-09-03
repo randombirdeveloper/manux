@@ -4,33 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
-use App\Application\Contracts\FailedJobRepositoryInterface;
+use App\Application\Admin\Queue\QueueAdminService;
 use App\Domain\Entities\FailedJob;
-use App\Http\Controllers\Api\V1\ApiController;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
+use App\Http\Responders\AdminResponder;
 use App\I18n\Translator;
-use App\Queue\Worker;
 use App\Table\TableBuilder;
-use App\View\TemplateEngine;
 
-class AdminQueueController extends ApiController
+class AdminQueueController extends AbstractAdminController
 {
-    private FailedJobRepositoryInterface $failedJobs;
-    private TemplateEngine $view;
-    private Translator $translator;
-    private ?Worker $worker;
-
     public function __construct(
-        ?FailedJobRepositoryInterface $failedJobs = null,
-        ?TemplateEngine $view = null,
-        ?Translator $translator = null,
-        ?Worker $worker = null
+        private readonly QueueAdminService $queueService,
+        AdminResponder $responder,
+        Translator $translator
     ) {
-        $this->failedJobs = $failedJobs ?? app(FailedJobRepositoryInterface::class);
-        $this->view = $view ?? app(TemplateEngine::class);
-        $this->translator = $translator ?? app(Translator::class);
-        $this->worker = $worker;
+        parent::__construct($responder, $translator);
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -40,46 +29,49 @@ class AdminQueueController extends ApiController
             return $this->stats($request);
         }
 
-        $failedJobs = $this->failedJobs->findRecent(50);
+        $failedJobs = $this->queueService->getRecentFailedJobs(50);
+        $stats = $this->queueService->getStats();
 
-        $retryLabel = htmlspecialchars($this->translator->trans('admin.modules.queue.retry'), ENT_QUOTES, 'UTF-8');
-        $deleteLabel = htmlspecialchars($this->translator->trans('admin.common.delete'), ENT_QUOTES, 'UTF-8');
-        $confirmRetry = htmlspecialchars($this->translator->trans('admin.modules.queue.confirm_retry'), ENT_QUOTES, 'UTF-8');
-        $confirmDelete = htmlspecialchars($this->translator->trans('admin.common.delete'), ENT_QUOTES, 'UTF-8');
-
-        $failedJobsCount = count($failedJobs);
-        $queueStatus = $this->queueService->getStatus();
-        $queueDriver = strtoupper((string)($queueStatus['driver'] ?? 'database'));
-        $pendingJobsCount = (int)($queueStatus['pending_jobs'] ?? 0);
+        $retryLabel = htmlspecialchars($this->trans('admin.modules.queue.retry'), ENT_QUOTES, 'UTF-8');
+        $deleteLabel = htmlspecialchars($this->trans('admin.common.delete'), ENT_QUOTES, 'UTF-8');
+        $confirmRetry = htmlspecialchars($this->trans('admin.modules.queue.confirm_retry'), ENT_QUOTES, 'UTF-8');
+        $confirmDelete = htmlspecialchars($this->trans('admin.common.delete'), ENT_QUOTES, 'UTF-8');
 
         $tableBuilder = TableBuilder::create()
-            ->addStatCard('Kuyruk Sürücüsü', $queueDriver, 'fa-server', 'brand')
-            ->addStatCard('Bekleyen İşler', $pendingJobsCount, 'fa-hourglass-half', 'emerald')
-            ->addStatCard('Başarısız İşler (Failed)', $failedJobsCount, 'fa-circle-xmark', 'rose')
-            ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
-            ->addColumn('queue', $this->translator->trans('admin.modules.queue.queue_name'), function ($val) {
+            ->addStatCard($this->trans('admin.modules.queue.queue_driver'), (string)$stats['queue_driver'], 'fa-server', 'brand')
+            ->addStatCard($this->trans('admin.modules.queue.pending_jobs'), (int)$stats['pending_jobs_count'], 'fa-hourglass-half', 'emerald')
+            ->addStatCard($this->trans('admin.modules.queue.failed_jobs'), (int)$stats['failed_jobs_count'], 'fa-circle-xmark', 'rose')
+            ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
+            ->addColumn('queue', $this->trans('admin.modules.queue.queue_name'), function ($val) {
                 return "<span class='font-mono text-xs text-brand-400 font-bold'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
             })
-            ->addColumn('payload', $this->translator->trans('admin.modules.queue.payload'), function ($val) {
+            ->addColumn('payload', $this->trans('admin.modules.queue.payload'), function ($val) {
                 $snippet = mb_strimwidth((string)$val, 0, 80, '...');
                 return "<span class='font-mono text-xs text-dark-muted'>" . htmlspecialchars($snippet, ENT_QUOTES, 'UTF-8') . "</span>";
             })
-            ->addColumn('failed_at', $this->translator->trans('admin.modules.queue.failed_at'), function ($val) {
+            ->addColumn('failed_at', $this->trans('admin.modules.queue.failed_at'), function ($val) {
                 return "<span class='font-mono text-xs text-dark-muted'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
             }, 'center')
-            ->addColumn('actions', $this->translator->trans('admin.common.actions'), function ($val, $row) use ($retryLabel, $deleteLabel, $confirmRetry, $confirmDelete) {
+            ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($retryLabel, $deleteLabel, $confirmRetry, $confirmDelete) {
                 $retryUrl = route('admin.queue.retry', ['id' => $row['id']]);
                 $delUrl = route('admin.queue.delete', ['id' => $row['id']]);
+                $viewUrl = route('admin.queue.view', ['id' => $row['id']]);
+                $viewLabel = htmlspecialchars($this->trans('admin.common.view'), ENT_QUOTES, 'UTF-8');
 
                 return "<div class='flex justify-end items-center gap-2'>
-                    <form action='{$retryUrl}' method='POST' class='inline' data-confirm='{$confirmRetry}' " . confirmation_dataset($retryUrl) . ">
+                    <a href='{$viewUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-600/20 hover:bg-slate-600 text-slate-300 hover:text-white transition-all'>{$viewLabel}</a>
+                    <form action='{$retryUrl}' method='POST' class='inline' data-confirm='{$confirmRetry}' " . confirmation_dataset($retryUrl) . ">" . csrf_field() . "
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all'>{$retryLabel}</button>
                     </form>
-                    <form action='{$delUrl}' method='POST' class='inline' data-confirm='{$confirmDelete}' " . confirmation_dataset($delUrl, 'DELETE') . ">
+                    <form action='{$delUrl}' method='POST' class='inline' data-confirm='{$confirmDelete}' " . confirmation_dataset($delUrl, 'DELETE') . ">" . csrf_field() . "
                         <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$deleteLabel}</button>
                     </form>
                 </div>";
-            }, 'right');
+            }, 'right')
+            ->enableBulkActions(route('admin.queue.bulk'), [
+                'retry' => ['label' => $this->trans('admin.modules.queue.retry'), 'icon' => 'fa-rotate', 'color' => 'brand', 'confirm' => true],
+                'delete' => ['label' => $this->trans('admin.common.delete'), 'icon' => 'fa-trash', 'color' => 'rose', 'confirm' => true],
+            ]);
 
         foreach ($failedJobs as $job) {
             if ($job instanceof FailedJob) {
@@ -92,53 +84,75 @@ class AdminQueueController extends ApiController
             }
         }
 
-        $html = $this->view->render('admin/queue/index', [
-            'pageTitle' => $this->translator->trans('admin.modules.queue.title'),
+        return $this->render('admin/queue/index', [
+            'pageTitle' => $this->trans('admin.modules.queue.title'),
             'activeRoute' => 'queue',
             'tableHtml' => $tableBuilder->render(),
-        ], 'layouts/admin');
+            'thresholdExceeded' => (bool)$stats['threshold_exceeded'],
+        ]);
+    }
 
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    public function view(Psr7Request $request, int $id): Psr7Response
+    {
+        $job = $this->queueService->getFailedJob($id);
+        if (!$job instanceof FailedJob) {
+            return $this->render('errors/404', ['message' => $this->trans('messages.not_found')], 404);
+        }
+        $payload = json_decode($job->payload, true);
+        return $this->render('admin/queue/view', [
+            'pageTitle' => $this->trans('admin.modules.queue.details'),
+            'activeRoute' => 'queue',
+            'job' => $job,
+            'formattedPayload' => json_encode(is_array($payload) ? $payload : $job->payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+        ]);
     }
 
     public function stats(Psr7Request $request): Psr7Response
     {
-        $failedJobs = $this->failedJobs->count();
+        $stats = $this->queueService->getStats();
 
-        return $this->jsonResponse([
-            'queue' => 'default',
-            'failed_jobs_count' => (int)$failedJobs,
-            'status' => 'active',
+        return $this->json([
+            'success' => true,
+            'data' => [
+                'queue' => $stats['queue'],
+                'failed_jobs_count' => $stats['failed_jobs_count'],
+                'status' => $stats['status'],
+            ],
+            'queue' => $stats['queue'],
+            'failed_jobs_count' => $stats['failed_jobs_count'],
+            'status' => $stats['status'],
         ]);
     }
 
     public function retry(Psr7Request $request, int $id): Psr7Response
     {
-        if ($this->worker !== null) {
-            $this->worker->retryFailedJob($id);
-        }
+        $this->queueService->retry($id);
+        $this->flashSuccess($this->trans('admin.common.success'));
 
-        return new Psr7Response(302, ['Location' => route('admin.queue')]);
+        return $this->redirect(route('admin.queue'));
     }
 
     public function delete(Psr7Request $request, int $id): Psr7Response
     {
-        $failedJob = $this->failedJobs->findById($id);
-        if ($failedJob instanceof FailedJob) {
-            $this->failedJobs->delete($failedJob);
-        }
+        $this->queueService->delete($id);
+        $this->flashSuccess($this->trans('admin.common.success'));
 
-        return new Psr7Response(302, ['Location' => route('admin.queue')]);
+        return $this->redirect(route('admin.queue'));
     }
 
     public function purge(Psr7Request $request): Psr7Response
     {
-        if ($this->worker !== null) {
-            $this->worker->purgeFailedJobs();
-        } else {
-            $this->failedJobs->purge();
-        }
+        $this->queueService->purge();
+        $this->flashSuccess($this->trans('admin.common.success'));
 
-        return new Psr7Response(302, ['Location' => route('admin.queue')]);
+        return $this->redirect(route('admin.queue'));
+    }
+
+    public function bulkAction(Psr7Request $request): Psr7Response
+    {
+        $body = $this->getRequestBody($request);
+        $this->queueService->bulk((string)($body['bulk_action'] ?? ''), (array)($body['selected_ids'] ?? []));
+        $this->flashSuccess($this->trans('admin.common.success'));
+        return $this->redirect(route('admin.queue'));
     }
 }

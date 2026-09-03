@@ -76,7 +76,7 @@ final class AdminNewModulesTest extends TestCase
 
     public function testAdminPollControllerLifecycle(): void
     {
-        $controller = new AdminPollController($this->em);
+        $controller = $this->createPollController();
 
         $addResp = $controller->add(new Psr7Request('GET', '/admin/polls/add'));
         $this->assertSame(200, $addResp->getStatusCode());
@@ -123,7 +123,7 @@ final class AdminNewModulesTest extends TestCase
 
     public function testAdminWebhookControllerLifecycle(): void
     {
-        $controller = new AdminWebhookController($this->em);
+        $controller = $this->createWebhookController();
 
         $addResp = $controller->add(new Psr7Request('GET', '/admin/webhooks/add'));
         $this->assertSame(200, $addResp->getStatusCode());
@@ -172,7 +172,7 @@ final class AdminNewModulesTest extends TestCase
 
     public function testAdminNotificationTemplateControllerLifecycle(): void
     {
-        $controller = new AdminNotificationTemplateController($this->em);
+        $controller = $this->createNotificationTemplateController();
 
         $addResp = $controller->add(new Psr7Request('GET', '/admin/notification-templates/add'));
         $this->assertSame(200, $addResp->getStatusCode());
@@ -219,7 +219,7 @@ final class AdminNewModulesTest extends TestCase
         $this->em->persist($outbox);
         $this->em->flush();
 
-        $controller = new AdminOutboxController($this->em);
+        $controller = $this->createOutboxController();
         $indexResp = $controller->index(new Psr7Request('GET', '/admin/outbox'));
         $this->assertSame(200, $indexResp->getStatusCode());
 
@@ -252,7 +252,7 @@ final class AdminNewModulesTest extends TestCase
         $this->em->persist($revision);
         $this->em->flush();
 
-        $controller = new AdminPostRevisionController($this->em);
+        $controller = $this->createPostRevisionController();
         $indexResp = $controller->index(new Psr7Request('GET', '/admin/post-revisions'));
         $this->assertSame(200, $indexResp->getStatusCode());
 
@@ -281,7 +281,7 @@ final class AdminNewModulesTest extends TestCase
         $this->em->persist($setting);
         $this->em->flush();
 
-        $controller = new AdminWebhookDeliveryController($this->em);
+        $controller = $this->createWebhookDeliveryController();
         $resp = $controller->index(new Psr7Request('GET', '/admin/webhook-deliveries'));
         $this->assertSame(200, $resp->getStatusCode());
     }
@@ -299,7 +299,7 @@ final class AdminNewModulesTest extends TestCase
         $this->em->persist($setting);
         $this->em->flush();
 
-        $controller = new AdminHoneypotController($this->em);
+        $controller = $this->createHoneypotController();
         $indexResp = $controller->index(new Psr7Request('GET', '/admin/honeypot'));
         $this->assertSame(200, $indexResp->getStatusCode());
 
@@ -319,7 +319,7 @@ final class AdminNewModulesTest extends TestCase
         $this->em->persist($token);
         $this->em->flush();
 
-        $controller = new AdminTokenController($this->em);
+        $controller = $this->createTokenController();
         $indexResp = $controller->index(new Psr7Request('GET', '/admin/tokens'));
         $this->assertSame(200, $indexResp->getStatusCode());
 
@@ -378,5 +378,89 @@ final class AdminNewModulesTest extends TestCase
         $this->assertSame('http://127.0.0.1:7700', $driver->getHost());
         $this->assertSame('masterKey', $driver->getKey());
         $this->assertTrue($driver->bulkIndex('threads', []));
+    }
+
+    private function createPollController(): AdminPollController
+    {
+        $translator = new \App\I18n\Translator();
+        return new AdminPollController(
+            new \App\Application\Admin\Polls\PollCommandService($this->em),
+            new \App\Application\Admin\Polls\PollQueryService($this->em),
+            new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
+            $translator
+        );
+    }
+
+    private function createWebhookController(): AdminWebhookController
+    {
+        $translator = new \App\I18n\Translator();
+        return new AdminWebhookController(
+            new \App\Application\Admin\Webhooks\WebhookCommandService($this->em, new \App\Webhooks\WebhookDispatcher()),
+            new \App\Application\Admin\Webhooks\WebhookQueryService($this->em),
+            new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
+            $translator
+        );
+    }
+
+    private function createNotificationTemplateController(): AdminNotificationTemplateController
+    {
+        $translator = new \App\I18n\Translator();
+        return new AdminNotificationTemplateController(
+            new \App\Application\Admin\NotificationTemplates\NotificationTemplateService($this->em),
+            new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
+            $translator
+        );
+    }
+
+    private function createOutboxController(): AdminOutboxController
+    {
+        $translator = new \App\I18n\Translator();
+        return new AdminOutboxController(
+            new \App\Application\Admin\Outbox\OutboxCommandService($this->em),
+            new \App\Application\Admin\Outbox\OutboxQueryService($this->em),
+            new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
+            $translator
+        );
+    }
+
+    private function createPostRevisionController(): AdminPostRevisionController
+    {
+        $translator = new \App\I18n\Translator();
+        return new AdminPostRevisionController(
+            new \App\Application\Admin\PostRevisions\PostRevisionService($this->em, $translator),
+            new \App\Infrastructure\Services\DiffRenderer(),
+            new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
+            $translator
+        );
+    }
+
+    private function createWebhookDeliveryController(): AdminWebhookDeliveryController
+    {
+        $translator = new \App\I18n\Translator();
+        return new AdminWebhookDeliveryController(
+            new \App\Application\Admin\Webhooks\WebhookDeliveryQueryService($this->em),
+            new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
+            $translator
+        );
+    }
+
+    private function createHoneypotController(): AdminHoneypotController
+    {
+        $translator = new \App\I18n\Translator();
+        return new AdminHoneypotController(
+            new \App\Application\Admin\Honeypot\HoneypotService($this->em),
+            new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
+            $translator
+        );
+    }
+
+    private function createTokenController(): AdminTokenController
+    {
+        $translator = new \App\I18n\Translator();
+        return new AdminTokenController(
+            new \App\Application\Admin\Tokens\TokenService($this->em),
+            new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
+            $translator
+        );
     }
 }

@@ -355,6 +355,19 @@ return array (
   array (
     'author' => 'SEO-Team',
     'description' => 'Optimiert automatisch Suchmaschinen-Metadaten für Forenthemen.',
+    'category_canonical_url' => 'Kanonische URL',
+    'category_og_image' => 'OpenGraph-Bild für soziale Medien',
+    'category_preview_description' => 'Themen und Diskussionen dieser Kategorie werden hier aufgelistet.',
+    'category_preview_label' => 'Vorschau des Suchergebnisses',
+    'category_preview_title' => 'Kategorietitel | Seitenname',
+    'category_preview_url' => 'https://example.com/kategorie/kategorie-adresse',
+    'category_robots_control' => 'Robots-Indexstatus',
+    'category_robots_index_follow' => 'Indexieren, Links folgen',
+    'category_robots_noindex_follow' => 'Nicht indexieren, Links folgen',
+    'category_robots_noindex_nofollow' => 'Nicht indexieren, Links nicht folgen',
+    'category_section_subtitle' => 'Darstellung der Kategorie in Suchergebnissen und sozialen Medien verwalten.',
+    'category_section_title' => 'Kategorie-Suchoptimierung',
+    'category_url_placeholder' => 'https://example.com/pfad',
     'meta_description' => 'SEO-Beschreibung',
     'meta_description_placeholder' => 'Benutzerdefinierte SEO-Beschreibung',
     'meta_keywords' => 'SEO-Schlüsselwörter',
@@ -417,6 +430,38 @@ return array (
     'not_found' => 'Verwarnungseintrag nicht gefunden.',
     'revoked_success' => 'Verwarnung erfolgreich aufgehoben.',
   ),
+  'ai_assistant' =>
+  array (
+    'api_key' => 'API-Schlüssel',
+    'api_key_saved' => 'Ein Schlüssel ist bereits gespeichert',
+    'author' => 'KI-Plattformteam',
+    'auto_tag_enabled' => 'Tags für neue Diskussionen automatisch vorschlagen',
+    'description' => 'Anbieterneutrale Themenzusammenfassungen, Tag-Vorschläge und semantische Hilfe.',
+    'enabled' => 'KI-Assistent aktivieren',
+    'endpoint' => 'Anbieter-Endpunkt',
+    'model' => 'Modell',
+    'name' => 'KI-Forumassistent',
+    'provider' => 'Anbieter',
+    'provider_claude' => 'Claude',
+    'provider_ollama' => 'Ollama',
+    'provider_openai' => 'OpenAI',
+    'settings_description' => 'Aktiven Anbieter, Modell und automatische Tag-Vorschläge konfigurieren.',
+    'settings_saved' => 'KI-Assistent-Einstellungen wurden gespeichert.',
+    'settings_title' => 'KI-Assistent-Einstellungen',
+    'summarize' => 'Diskussion zusammenfassen',
+    'summary_created' => 'Die Diskussionszusammenfassung wurde erstellt.',
+    'summary_prompt' => 'Fasse diese Forumsdiskussion korrekt und knapp zusammen:\n\n:content',
+    'summary_title' => 'KI-Diskussionszusammenfassung',
+    'tag_prompt' => 'Gib nur passende Tags aus dieser Liste kommasepariert zurück: :tags. Inhalt: :content',
+  ),
+  'live_interactions' =>
+  array (
+    'author' => 'Echtzeit-Plattformteam',
+    'description' => 'Live-Schreibstatus, Anwesenheit, Benachrichtigungen und Abstimmungen über Mercure.',
+    'name' => 'Live-Interaktionen',
+    'readers' => ':count aktive Leser',
+    'typing' => ':user schreibt…',
+  ),
   'web_push' => 
   array (
     'author' => 'Mobiles Kern-Team',
@@ -438,5 +483,33 @@ return array (
     'author' => 'Integrations-Team',
     'description' => 'Automatische Ereignisübertragung an externe HTTP-Endpunkte.',
     'name' => 'Ausgehende Webhooks',
+  ),
+  'reputation_store' => 
+  array (
+    'author' => 'Gamification-Labor',
+    'description' => 'Tägliche Aufgaben, Reputationsshop und Serienbelohnungen.',
+    'name' => 'Reputationsshop & Tägliche Aufgaben',
+    'insufficient_points' => 'Unzureichende Reputationspunkte.',
+    'item_not_found' => 'Artikel im Reputations-Shop nicht gefunden.',
+  ),
+  'pwa' => 
+  array (
+    'author' => 'Mobiles Labor',
+    'description' => 'Progressive Web App-Unterstützung und Offline-Caching.',
+    'name' => 'PWA Offline-Unterstützung',
+  ),
+  'analytics_dashboard' => 
+  array (
+    'author' => 'Analyse-Labor',
+    'description' => 'Erweiterte Analysen, Suchtrends und Exportfunktionen.',
+    'name' => 'Analyse-Dashboard V2',
+  ),
+  'security_enhancements' => 
+  array (
+    'author' => 'Sicherheitslabor',
+    'captcha_required' => 'Schließen Sie die CAPTCHA-Prüfung ab, bevor Sie es erneut versuchen.',
+    'description' => 'Geolocation-Protokollierung, progressive Ratenbegrenzung und Sitzungssicherheit.',
+    'name' => 'Sicherheitsoptimierungen',
+    'too_many_attempts' => 'Bitte warten Sie, bevor Sie die Anmeldung erneut versuchen.',
   ),
 );

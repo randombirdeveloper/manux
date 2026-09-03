@@ -14,8 +14,12 @@ use App\Http\Controllers\Admin\AdminLogController;
 use App\Http\Controllers\Admin\AdminQueueController;
 use App\Infrastructure\Persistence\EntityFailedJobRepository;
 use App\Http\Controllers\Admin\AdminSearchController;
+use App\Application\Contracts\SpotlightSearchProviderInterface;
+use App\Http\Responders\AdminResponder;
+use App\I18n\Translator;
 use App\Http\Psr7Request;
 use App\Search\SearchManager;
+use App\View\TemplateEngine;
 require_once __DIR__ . '/../../database/seeders/DatabaseSeeder.php';
 use Database\Seeders\DatabaseSeeder;
 
@@ -37,7 +41,12 @@ final class AdminControllersTest extends TestCase
 
     public function testAdminQueueControllerStats(): void
     {
-        $controller = new AdminQueueController(new EntityFailedJobRepository($this->em));
+        $translator = new Translator();
+        $controller = new AdminQueueController(
+            new \App\Application\Admin\Queue\QueueAdminService(new EntityFailedJobRepository($this->em)),
+            new AdminResponder(new TemplateEngine(), $translator),
+            $translator
+        );
         $request = new Psr7Request('GET', '/admin/queue/stats');
         $response = $controller->stats($request);
 
@@ -51,47 +60,72 @@ final class AdminControllersTest extends TestCase
     public function testAdminSearchControllerReindex(): void
     {
         $searchManager = new SearchManager();
-        $controller = new AdminSearchController($this->em, $searchManager);
+        $controller = $this->createSearchController($searchManager);
         $request = new Psr7Request('POST', '/admin/search/reindex');
         $response = $controller->reindex($request);
 
         $this->assertTrue($response->getStatusCode() === 200, 'AdminSearchController reindex should return 200 OK');
-        $data = json_decode((string)$response->getBody(), true);
-        $this->assertSame(__('messages.search_reindexed_success'), $data['data']['message']);
-        $this->assertIsInt($data['data']['reindexed_count']);
+        $rawJson = json_decode((string)$response->getBody(), true);
+        $data = $rawJson['data'] ?? $rawJson;
+        $this->assertSame(__('messages.search_reindexed_success'), $data['message']);
+        $this->assertIsInt($data['reindexed_count']);
     }
 
     public function testAdminSearchControllerLiveSearch(): void
     {
         $searchManager = new SearchManager();
-        $controller = new AdminSearchController($this->em, $searchManager);
+        $controller = $this->createSearchController($searchManager);
 
         $request = (new Psr7Request('GET', '/admin/search/live'))->withQueryParams(['q' => 'cat']);
         $response = $controller->liveSearch($request);
 
         $this->assertTrue($response->getStatusCode() === 200, 'AdminSearchController liveSearch should return 200 OK');
-        $data = json_decode((string)$response->getBody(), true);
-        $this->assertArrayHasKey('results', $data['data']);
-        $this->assertIsArray($data['data']['results']);
-        $this->assertNotEmpty($data['data']['results']);
-        $this->assertSame('module', $data['data']['results'][0]['type']);
+        $rawJson = json_decode((string)$response->getBody(), true);
+        $data = $rawJson['data'] ?? $rawJson;
+        $this->assertArrayHasKey('results', $data);
+        $this->assertIsArray($data['results']);
+        $this->assertNotEmpty($data['results']);
+        $this->assertSame('module', $data['results'][0]['type']);
+    }
+
+    private function createSearchController(SearchManager $searchManager): AdminSearchController
+    {
+        $translator = new Translator();
+        $provider = new class implements SpotlightSearchProviderInterface {
+            public function search(string $query): array
+            {
+                return [['type' => 'module', 'category' => '', 'title' => '', 'url' => '', 'icon' => 'fa-link']];
+            }
+        };
+
+        $searchService = new \App\Application\Admin\Search\AdminSearchService(
+            $this->em,
+            $searchManager,
+            $provider
+        );
+
+        return new AdminSearchController(
+            $searchService,
+            new AdminResponder(new TemplateEngine(), $translator),
+            $translator
+        );
     }
 
     public function testAdminLogControllerLogs(): void
     {
-        $controller = new AdminLogController();
+        $controller = app(AdminLogController::class);
         $request = new Psr7Request('GET', '/admin/logs');
         $response = $controller->logs($request);
 
         $this->assertTrue($response->getStatusCode() === 200, 'AdminLogController logs should return 200 OK');
-        $data = json_decode((string)$response->getBody(), true);
-        $this->assertArrayHasKey('logs', $data['data']);
-        $this->assertIsArray($data['data']['logs']);
+        $rawJson = json_decode((string)$response->getBody(), true);
+        $data = $rawJson['data'] ?? $rawJson;
+        $this->assertArrayHasKey('logs', $data);
+        $this->assertIsArray($data['logs']);
     }
 
     public function testAdminAuditControllerIndex(): void
     {
-        
         $log = new AuditLog();
         $log->user_id = 1;
         $log->action = 'USER_ROLE_CHANGED';
@@ -101,14 +135,21 @@ final class AdminControllersTest extends TestCase
         $log->created_at = date('Y-m-d H:i:s');
         $this->em->save($log);
 
-        $controller = new AdminAuditController($this->em);
+        $auditService = new \App\Application\Admin\Audit\AuditQueryService($this->em);
+        $translator = new Translator();
+        $controller = new AdminAuditController(
+            $auditService,
+            new AdminResponder(new TemplateEngine(), $translator),
+            $translator
+        );
         $request = new Psr7Request('GET', '/admin/audit', ['Accept' => 'application/json']);
         $response = $controller->index($request);
 
         $this->assertTrue($response->getStatusCode() === 200, 'AdminAuditController index should return 200 OK');
-        $data = json_decode((string)$response->getBody(), true);
-        $this->assertArrayHasKey('data', $data['data']);
-        $this->assertNotEmpty($data['data']['data']);
-        $this->assertSame('USER_ROLE_CHANGED', $data['data']['data'][0]['action']);
+        $rawJson = json_decode((string)$response->getBody(), true);
+        $data = $rawJson['data'] ?? $rawJson;
+        $this->assertArrayHasKey('data', $data);
+        $this->assertNotEmpty($data['data']);
+        $this->assertSame('USER_ROLE_CHANGED', $data['data'][0]['action']);
     }
 }

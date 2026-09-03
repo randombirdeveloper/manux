@@ -15,6 +15,11 @@ class TemplateEngine
         $this->themeManager = $themeManager ?? new ThemeManager();
     }
 
+    public function getThemeManager(): ThemeManager
+    {
+        return $this->themeManager;
+    }
+
     public function render(string $view, array $data = [], ?string $layout = null): string
     {
         $viewPath = $this->themeManager->resolveTemplate($view);

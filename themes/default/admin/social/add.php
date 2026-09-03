@@ -26,6 +26,7 @@ $backUrl = route('admin.social');
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md">
             <form action="<?= $storeUrl ?>" method="POST" class="space-y-5" id="social-form">
+                <?= csrf_field() ?>
                 <div>
                     <label class="block text-xs font-bold text-dark-muted uppercase tracking-wider mb-2">
                         <?= htmlspecialchars(__('admin.modules.social.platform'), ENT_QUOTES, 'UTF-8') ?> <span class="text-rose-400">*</span>

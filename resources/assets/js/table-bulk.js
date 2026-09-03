@@ -2,6 +2,21 @@
     'use strict';
 
     const ALLOWED_PER_PAGE = [5, 10, 20, 30, 40, 50];
+    const uiText = document.querySelector('[data-swal-config]')?.dataset || {};
+    const swal = window.Swal || window.swal;
+    const interpolate = function(template, values) {
+        return Object.entries(values).reduce(function(result, entry) {
+            return result.replaceAll(':' + entry[0], String(entry[1]));
+        }, template || '');
+    };
+    const escapeHtml = function(value) {
+        return String(value ?? '')
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#039;');
+    };
 
     document.addEventListener('DOMContentLoaded', function () {
         initTableBulkActions();
@@ -28,7 +43,7 @@
                     const tr = cb.closest('tr');
                     const card = cb.closest('[data-table-card]');
                     const rowElem = tr || card;
-                    return rowElem && rowElem.style.display !== 'none';
+                    return rowElem && !rowElem.classList.contains('table-client-hidden');
                 });
 
                 const checkedVisible = visibleCheckboxes.filter(function (cb) { return cb.checked; });
@@ -60,7 +75,7 @@
                     const tr = cb.closest('tr');
                     const card = cb.closest('[data-table-card]');
                     const rowElem = tr || card;
-                    if (rowElem && rowElem.style.display !== 'none') {
+                    if (rowElem && !rowElem.classList.contains('table-client-hidden')) {
                         cb.checked = isChecked;
                     }
                 });
@@ -100,23 +115,23 @@
 
                         if (swal) {
                             swal.fire({
-                                title: 'Konu Sahipliği Aktar',
-                                text: 'Seçilen konuları aktarmak istediğiniz yeni kullanıcıyı seçin:',
+                                title: uiText.bulkTransferTitle,
+                                text: uiText.bulkTransferText,
                                 html: `
                                     <div class="mt-3 text-left">
-                                        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted mb-1">Yeni Konu Sahibi</label>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted mb-1">${escapeHtml(uiText.bulkNewOwner)}</label>
                                         <select id="swalTargetUserId" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-600">
                                             ${userOptionsHtml}
                                         </select>
                                     </div>
                                 `,
                                 showCancelButton: true,
-                                confirmButtonText: 'Sahipliği Aktar',
-                                cancelButtonText: 'İptal',
+                                confirmButtonText: uiText.bulkTransferConfirm,
+                                cancelButtonText: uiText.swalCancel,
                                 preConfirm: function() {
                                     const sel = document.getElementById('swalTargetUserId');
                                     if (!sel || !sel.value) {
-                                        swal.showValidationMessage('Lütfen bir kullanıcı seçin.');
+                                        swal.showValidationMessage(uiText.bulkSelectUserValidation);
                                         return false;
                                     }
                                     return sel.value;
@@ -132,23 +147,23 @@
 
                     if (selectedAction === 'set_parent') {
                         const catTpl = document.getElementById('categoryTreeOptionsTemplate');
-                        let catOptionsHtml = catTpl ? catTpl.innerHTML : '<option value="0">--- Ana Kategori (Root) ---</option>';
+                        let catOptionsHtml = catTpl ? catTpl.innerHTML : '<option value="0">' + escapeHtml(uiText.bulkRootCategory) + '</option>';
 
                         if (swal) {
                             swal.fire({
-                                title: 'Üst Kategori Ata (Parent)',
-                                text: 'Seçilen kategorilerin bağlanacağı yeni üst kategoriyi belirleyin:',
+                                title: uiText.bulkParentTitle,
+                                text: uiText.bulkParentText,
                                 html: `
                                     <div class="mt-3 text-left">
-                                        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted mb-1">Hedef Üst Kategori</label>
+                                        <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted mb-1">${escapeHtml(uiText.bulkParentLabel)}</label>
                                         <select id="swalTargetParentId" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-brand-600">
                                             ${catOptionsHtml}
                                         </select>
                                     </div>
                                 `,
                                 showCancelButton: true,
-                                confirmButtonText: 'Kategorileri Bağla',
-                                cancelButtonText: 'İptal',
+                                confirmButtonText: uiText.bulkParentConfirm,
+                                cancelButtonText: uiText.swalCancel,
                                 preConfirm: function() {
                                     const sel = document.getElementById('swalTargetParentId');
                                     return sel ? sel.value : '0';
@@ -165,40 +180,40 @@
                     if (selectedAction === 'set_roles') {
                         if (swal) {
                             swal.fire({
-                                title: 'Rol Erişim İznini Güncelle',
-                                text: 'Seçilen kategorilere atanacak erişim izinlerini ve mantığını belirleyin:',
+                                title: uiText.bulkRolesTitle,
+                                text: uiText.bulkRolesText,
                                 html: `
                                     <div class="mt-3 text-left space-y-3">
                                         <div class="flex items-center gap-4 p-2 bg-dark-bg rounded-xl border border-dark-border">
                                             <label class="flex items-center gap-1.5 text-xs font-bold text-emerald-400 cursor-pointer">
                                                 <input type="radio" name="swal_access_type" value="whitelist" checked class="accent-emerald-500">
-                                                <span>Whitelist (İzin Ver)</span>
+                                                <span>${escapeHtml(uiText.bulkWhitelist)}</span>
                                             </label>
                                             <label class="flex items-center gap-1.5 text-xs font-bold text-rose-400 cursor-pointer">
                                                 <input type="radio" name="swal_access_type" value="blacklist" class="accent-rose-500">
-                                                <span>Blacklist (Engelle)</span>
+                                                <span>${escapeHtml(uiText.bulkBlacklist)}</span>
                                             </label>
                                         </div>
                                         <div class="space-y-2 pt-1">
                                             <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
                                                 <input type="checkbox" id="role_admin" class="w-4 h-4 text-brand-600 rounded">
-                                                <span>Yöneticiler (Admin)</span>
+                                                <span>${escapeHtml(uiText.bulkAdministratorRole)}</span>
                                             </label>
                                             <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
                                                 <input type="checkbox" id="role_moderator" class="w-4 h-4 text-brand-600 rounded">
-                                                <span>Moderatörler</span>
+                                                <span>${escapeHtml(uiText.bulkModeratorRole)}</span>
                                             </label>
                                             <label class="flex items-center gap-2 text-sm text-white cursor-pointer">
                                                 <input type="checkbox" id="role_member" class="w-4 h-4 text-brand-600 rounded">
-                                                <span>Kayıtlı Üyeler</span>
+                                                <span>${escapeHtml(uiText.bulkMemberRole)}</span>
                                             </label>
                                         </div>
-                                        <p class="text-[11px] text-dark-muted mt-2">Hiçbiri seçilmezse kategoriler herkese açık olur.</p>
+                                        <p class="text-[11px] text-dark-muted mt-2">${escapeHtml(uiText.bulkRolesOpenHelp)}</p>
                                     </div>
                                 `,
                                 showCancelButton: true,
-                                confirmButtonText: 'İzinleri Kaydet',
-                                cancelButtonText: 'İptal',
+                                confirmButtonText: uiText.bulkRolesConfirm,
+                                cancelButtonText: uiText.swalCancel,
                                 preConfirm: function() {
                                     const roles = [];
                                     if (document.getElementById('role_admin')?.checked) roles.push('admin');
@@ -226,30 +241,30 @@
                         if (swal) {
                             swal.fire({
                                 icon: 'warning',
-                                title: 'Kategorileri Silme Modu',
-                                text: 'Seçilen kategoriler silindiğinde alt kategorilerine ne yapılsın?',
+                                title: uiText.bulkDeleteModeTitle,
+                                text: uiText.bulkDeleteModeText,
                                 html: `
                                     <div class="mt-4 text-left space-y-2">
                                         <label class="flex items-start gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border cursor-pointer hover:border-brand-500/40">
                                             <input type="radio" name="swal_delete_mode" value="reassign" checked class="mt-0.5 accent-brand-500">
                                             <div>
-                                                <span class="block text-xs font-bold text-white">Alt Kategorileri Üste Taşı (Önerilen)</span>
-                                                <span class="block text-[11px] text-dark-muted">Silinen kategorinin alt kategorileri silinmez, bir üst kategoriye veya root seviyesine taşınır.</span>
+                                                <span class="block text-xs font-bold text-white">${escapeHtml(uiText.bulkDeleteReassignTitle)}</span>
+                                                <span class="block text-[11px] text-dark-muted">${escapeHtml(uiText.bulkDeleteReassignHelp)}</span>
                                             </div>
                                         </label>
                                         <label class="flex items-start gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border cursor-pointer hover:border-rose-500/40">
                                             <input type="radio" name="swal_delete_mode" value="cascade" class="mt-0.5 accent-rose-500">
                                             <div>
-                                                <span class="block text-xs font-bold text-rose-400">Tüm Alt Kategorileri de Sil (Cascade)</span>
-                                                <span class="block text-[11px] text-dark-muted">Silinen kategoriye bağlı tüm alt kategoriler de kalıcı olarak silinir.</span>
+                                                <span class="block text-xs font-bold text-rose-400">${escapeHtml(uiText.bulkDeleteCascadeTitle)}</span>
+                                                <span class="block text-[11px] text-dark-muted">${escapeHtml(uiText.bulkDeleteCascadeHelp)}</span>
                                             </div>
                                         </label>
                                     </div>
                                 `,
                                 showCancelButton: true,
-                                confirmButtonText: 'Kategorileri Sil',
+                                confirmButtonText: uiText.bulkDeleteCategoriesConfirm,
                                 confirmButtonColor: '#ef4444',
-                                cancelButtonText: 'İptal',
+                                cancelButtonText: uiText.swalCancel,
                                 preConfirm: function() {
                                     const modeEl = document.querySelector('input[name="swal_delete_mode"]:checked');
                                     return modeEl ? modeEl.value : 'reassign';
@@ -267,7 +282,8 @@
                     let confirmActions = [];
                     try {
                         confirmActions = JSON.parse(confirmActionsAttr || '[]');
-                    } catch (e) {
+                    } catch (error) {
+                        console.error(error);
                     }
 
                     const actionOption = nativeSelect ? nativeSelect.options[nativeSelect.selectedIndex] : null;
@@ -276,11 +292,11 @@
                     if (requiresConfirm && swal) {
                         swal.fire({
                             icon: 'warning',
-                            title: container.getAttribute('data-msg-bulk-title') || 'Toplu İşlem Onayı',
-                            text: (container.getAttribute('data-msg-bulk-text') || 'Seçilen :count kayıt için bu işlem uygulanacak.').replace(':count', checkedIds.length),
+                            title: container.getAttribute('data-msg-bulk-title') || uiText.swalWarning,
+                            text: interpolate(container.getAttribute('data-msg-bulk-text'), { count: checkedIds.length }),
                             showCancelButton: true,
-                            confirmButtonText: 'Evet, Uygula',
-                            cancelButtonText: 'İptal'
+                            confirmButtonText: uiText.bulkGenericConfirmApply,
+                            cancelButtonText: uiText.swalCancel
                         }).then(function (result) {
                             if (result.isConfirmed) {
                                 submitBulkForm(targetUrl, selectedAction, checkedIds);
@@ -401,11 +417,11 @@
         const endIndex = Math.min(startIndex + perPage, totalItems);
 
         trs.forEach(function (tr, idx) {
-            tr.style.display = (idx >= startIndex && idx < endIndex) ? '' : 'none';
+            tr.classList.toggle('table-client-hidden', idx < startIndex || idx >= endIndex);
         });
 
         cards.forEach(function (card, idx) {
-            card.style.display = (idx >= startIndex && idx < endIndex) ? '' : 'none';
+            card.classList.toggle('table-client-hidden', idx < startIndex || idx >= endIndex);
         });
 
         const showingFrom = container.querySelector('[data-pagination-from]');
@@ -437,34 +453,33 @@
         const childCount = btn.getAttribute('data-child-count') || '1';
         const delUrl = btn.getAttribute('data-del-url') || '';
 
-        const swal = window.Swal || window.swal;
         if (swal) {
             swal.fire({
                 icon: 'warning',
-                title: '"' + catName + '" Kategorisini Sil',
-                text: 'Bu kategorinin ' + childCount + ' adet alt kategorisi bulunuyor. Alt kategorilere ne yapılsın?',
+                title: interpolate(uiText.bulkCategoryDeleteTitle, { name: catName }),
+                text: interpolate(uiText.bulkSingleDeleteText, { count: childCount }),
                 html: `
                     <div class="mt-4 text-left space-y-2">
                         <label class="flex items-start gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border cursor-pointer hover:border-brand-500/40">
                             <input type="radio" name="swal_single_delete_mode" value="reassign" checked class="mt-0.5 accent-brand-500">
                             <div>
-                                <span class="block text-xs font-bold text-white">Alt Kategorileri Üste Taşı (Önerilen)</span>
-                                <span class="block text-[11px] text-dark-muted">Alt kategoriler silinmez, bir üst kategoriye veya root seviyesine aktarılır.</span>
+                                <span class="block text-xs font-bold text-white">${escapeHtml(uiText.bulkDeleteReassignTitle)}</span>
+                                <span class="block text-[11px] text-dark-muted">${escapeHtml(uiText.bulkSingleReassignHelp)}</span>
                             </div>
                         </label>
                         <label class="flex items-start gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border cursor-pointer hover:border-rose-500/40">
                             <input type="radio" name="swal_single_delete_mode" value="cascade" class="mt-0.5 accent-rose-500">
                             <div>
-                                <span class="block text-xs font-bold text-rose-400">Tüm Alt Kategorileri de Sil (Cascade)</span>
-                                <span class="block text-[11px] text-dark-muted">Kategori ile birlikte ona bağlı tüm alt kategoriler de kalıcı olarak silinir.</span>
+                                <span class="block text-xs font-bold text-rose-400">${escapeHtml(uiText.bulkDeleteCascadeTitle)}</span>
+                                <span class="block text-[11px] text-dark-muted">${escapeHtml(uiText.bulkCategoryDeleteCascadeHelp)}</span>
                             </div>
                         </label>
                     </div>
                 `,
                 showCancelButton: true,
-                confirmButtonText: 'Kategoriyi Sil',
+                confirmButtonText: uiText.bulkCategoryDeleteConfirm,
                 confirmButtonColor: '#ef4444',
-                cancelButtonText: 'İptal',
+                cancelButtonText: uiText.swalCancel,
                 preConfirm: function() {
                     const modeEl = document.querySelector('input[name="swal_single_delete_mode"]:checked');
                     return modeEl ? modeEl.value : 'reassign';

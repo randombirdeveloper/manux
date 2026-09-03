@@ -13,7 +13,6 @@ use App\Database\EntityManager;
 use App\Infrastructure\Authorization\EntityManagerPrincipalAuthorization;
 use App\Http\Psr7Request;
 use App\Http\Router;
-use App\Http\Controllers\Admin\AdminCategoryController;
 use App\Http\Controllers\Admin\AdminContactController;
 use App\Http\Controllers\Admin\AdminLanguageController;
 use App\Http\Controllers\Admin\AdminMemberController;
@@ -29,6 +28,7 @@ use App\Security\SuperAdminGuard;
 use App\Settings\SettingsSchemaManager;
 use App\View\Components\DataTableComponent;
 use PHPUnit\Framework\TestCase;
+use Tests\Support\AdminCategoryControllerFactory;
 
 class SuperAdminAndAdminModulesTest extends TestCase
 {
@@ -107,40 +107,40 @@ class SuperAdminAndAdminModulesTest extends TestCase
         $container->instance(PrincipalAuthorizationInterface::class, $authorization);
         $request = new Psr7Request('GET', '/admin');
 
-        $showcaseController = new AdminUiShowcaseController();
+        $showcaseController = app(AdminUiShowcaseController::class);
         $this->assertEquals(200, $showcaseController->showcase($request)->getStatusCode());
 
-        $pluginController = new AdminPluginController();
+        $pluginController = app(AdminPluginController::class);
         $this->assertEquals(200, $pluginController->index($request)->getStatusCode());
 
-        $themeController = new AdminThemeController();
+        $themeController = app(AdminThemeController::class);
         $this->assertEquals(200, $themeController->index($request)->getStatusCode());
 
-        $langController = new AdminLanguageController();
+        $langController = app(AdminLanguageController::class);
         $this->assertEquals(200, $langController->index($request)->getStatusCode());
 
-        $catController = new AdminCategoryController($entityManager);
+        $catController = AdminCategoryControllerFactory::create($entityManager);
         $this->assertEquals(200, $catController->index($request)->getStatusCode());
 
-        $topicController = new AdminTopicController($entityManager);
+        $topicController = app(AdminTopicController::class);
         $this->assertEquals(200, $topicController->index($request)->getStatusCode());
 
-        $memberController = new AdminMemberController($entityManager);
+        $memberController = \Tests\Support\AdminMemberControllerFactory::create($entityManager);
         $this->assertEquals(200, $memberController->index($request)->getStatusCode());
 
-        $roleController = new AdminRoleController(null, null, $entityManager);
+        $roleController = app(AdminRoleController::class);
         $this->assertEquals(200, $roleController->index($request)->getStatusCode());
 
-        $contactController = new AdminContactController();
+        $contactController = app(AdminContactController::class);
         $this->assertEquals(200, $contactController->index($request)->getStatusCode());
 
-        $socialController = new AdminSocialController();
+        $socialController = app(AdminSocialController::class);
         $this->assertEquals(200, $socialController->index($request)->getStatusCode());
 
-        $pmController = new AdminPrivateMessageController(null, null, $entityManager);
+        $pmController = app(AdminPrivateMessageController::class);
         $this->assertEquals(200, $pmController->index($request)->getStatusCode());
 
-        $settingsController = new AdminSettingsController(null, null, null, $entityManager);
+        $settingsController = app(AdminSettingsController::class);
         $this->assertEquals(200, $settingsController->index($request)->getStatusCode());
     }
 
@@ -153,6 +153,11 @@ class SuperAdminAndAdminModulesTest extends TestCase
             session_start();
         }
         $_SESSION = ['admin_authenticated' => true, 'user_id' => $user?->id, 'role_id' => $role?->id];
+        $container = \App\Core\Container::getInstance();
+        $permissions = new \App\Auth\RbacEngine($entityManager);
+        $authorization = new \App\Infrastructure\Authorization\EntityManagerPrincipalAuthorization($entityManager, $permissions);
+        $container->instance(\App\Auth\Contracts\PermissionCheckerInterface::class, $permissions);
+        $container->instance(\App\Application\Contracts\PrincipalAuthorizationInterface::class, $authorization);
         $router = new Router();
         require __DIR__ . '/../../routes/web.php';
 

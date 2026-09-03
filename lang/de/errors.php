@@ -3,12 +3,15 @@
 declare(strict_types=1);
 
 return array (
+  'ai_configuration_missing' => 'Die Konfiguration des KI-Anbieters ist unvollständig.',
+  'ai_request_failed' => 'Der KI-Anbieter konnte die Anfrage nicht abschließen.',
   'bad_request' => 'Die Anfrage ist ungültig.',
   'captcha_secret_missing' => 'Das CAPTCHA-Verifizierungsgeheimnis fehlt.',
   'captcha_url_invalid' => 'Der CAPTCHA-Verifizierungsendpunkt ist ungültig.',
   'class_not_found' => 'Klasse nicht gefunden.',
   'csrf_token_mismatch' => 'Das Sicherheitstoken ist ungültig oder abgelaufen.',
   'database_locked' => 'Zeitüberschreitung der Datenbankoperation aufgrund hoher Nebenläufigkeit',
+  'slow_query' => 'Langsamer Datenbankabfrage erkannt.',
   'entity_metadata_missing' => 'Persistenzmetadaten für :entity fehlen.',
   'fatal_error' => 'Ein kritischer Systemfehler ist aufgetreten',
   'forbidden' => 'Sie haben keine Berechtigung, diese Aktion auszuführen',
@@ -50,6 +53,7 @@ return array (
   'search_index_invalid' => 'Der Suchindexname ist ungültig.',
   'search_lookup_failed' => 'Die Suchabfrage ist fehlgeschlagen.',
   'security_secret_missing' => 'Ein Sicherheitsschl?ssel mit mindestens 32 Byte muss konfiguriert werden.',
+  'signed_url_invalid' => 'Der signierte Medienlink ist ungültig oder abgelaufen.',
   'storage_configuration_missing' => 'Die Objektspeicherkonfiguration ist unvollständig.',
   'storage_endpoint_invalid' => 'Der Objektspeicher-Endpunkt ist ungültig.',
   'storage_path_invalid' => 'Der Objektspeicherpfad ist ungültig.',
