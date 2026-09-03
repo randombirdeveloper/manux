@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Repositories;
 
-use App\Domain\Entities\Category;
-
-interface CategoryRepositoryInterface extends RepositoryInterface
+interface CategoryRepositoryInterface extends \App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface
 {
-    public function findBySlug(string $slug): ?Category;
 }
-

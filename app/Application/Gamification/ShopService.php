@@ -4,28 +4,8 @@ declare(strict_types=1);
 
 namespace App\Application\Gamification;
 
-use App\Database\Connection;
-use App\Domain\Repositories\ShopRepositoryInterface;
-use App\Infrastructure\Persistence\DatabaseShopRepository;
+use App\Modules\Engagement\Application\Service\ShopService as CanonicalShopService;
 
-final class ShopService
+class ShopService extends CanonicalShopService
 {
-    private ShopRepositoryInterface $repository;
-
-    public function __construct(ShopRepositoryInterface|Connection $repositoryOrConnection)
-    {
-        $this->repository = ($repositoryOrConnection instanceof Connection)
-            ? new DatabaseShopRepository($repositoryOrConnection)
-            : $repositoryOrConnection;
-    }
-
-    public function getActiveItems(): array
-    {
-        return $this->repository->findActiveItems();
-    }
-
-    public function purchaseItem(int $userId, int $itemId): array
-    {
-        return $this->repository->purchaseItem($userId, $itemId);
-    }
 }

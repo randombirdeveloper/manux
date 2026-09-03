@@ -4,15 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Repositories;
 
-use App\Domain\Entities\PollOption;
-
-interface PollOptionRepositoryInterface
+interface PollOptionRepositoryInterface extends \App\Modules\Forum\Domain\Repository\PollOptionRepositoryInterface
 {
-    public function find(int $id): ?PollOption;
-
-    public function findByPollId(int $pollId): array;
-
-    public function save(PollOption $option): void;
-
-    public function delete(PollOption $option): void;
 }

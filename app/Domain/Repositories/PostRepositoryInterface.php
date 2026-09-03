@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Repositories;
 
-use App\Domain\Entities\Post;
-
-interface PostRepositoryInterface extends RepositoryInterface
+interface PostRepositoryInterface extends \App\Modules\Forum\Domain\Repository\PostRepositoryInterface
 {
-    public function findByThread(int $threadId, int $limit = 50, int $offset = 0): array;
-    public function findByUser(int $userId, int $limit = 20): array;
 }
-

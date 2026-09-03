@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Application\Notifications;
 
-interface NotificationQueryPortInterface
+interface NotificationQueryPortInterface extends \App\Modules\Messaging\Application\Port\NotificationQueryPortInterface
 {
-    public function getUserNotifications(int $userId, string $filter = 'all', int $page = 1, int $perPage = 20): array;
 }

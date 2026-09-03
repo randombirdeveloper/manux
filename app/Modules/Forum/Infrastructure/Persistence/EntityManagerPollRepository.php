@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Forum\Infrastructure\Persistence;
+
+use App\Application\Contracts\EntityStoreInterface;
+use App\Domain\Entities\Poll;
+use App\Modules\Forum\Domain\Repository\PollRepositoryInterface;
+
+class EntityManagerPollRepository implements PollRepositoryInterface
+{
+    public function __construct(private EntityStoreInterface $em)
+    {
+    }
+
+    public function find(int $id): ?Poll
+    {
+        $poll = $this->em->find(Poll::class, $id);
+        return $poll instanceof Poll ? $poll : null;
+    }
+
+    public function findByThreadId(int $threadId): ?Poll
+    {
+        $poll = $this->em->findOneBy(Poll::class, ['thread_id' => $threadId]);
+        return $poll instanceof Poll ? $poll : null;
+    }
+
+    public function save(Poll $poll): void
+    {
+        $this->em->save($poll);
+    }
+
+    public function delete(Poll $poll): void
+    {
+        $this->em->delete($poll);
+    }
+}

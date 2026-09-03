@@ -4,22 +4,8 @@ declare(strict_types=1);
 
 namespace App\Application\Notifications;
 
-use App\Database\Connection;
-use App\Infrastructure\Persistence\DatabaseNotificationQueryPort;
+use App\Modules\Messaging\Application\Service\NotificationQueryService as CanonicalNotificationQueryService;
 
-final class NotificationQueryService
+class NotificationQueryService extends CanonicalNotificationQueryService
 {
-    private NotificationQueryPortInterface $port;
-
-    public function __construct(NotificationQueryPortInterface|Connection $portOrConnection)
-    {
-        $this->port = ($portOrConnection instanceof Connection)
-            ? new DatabaseNotificationQueryPort($portOrConnection)
-            : $portOrConnection;
-    }
-
-    public function getUserNotifications(int $userId, string $filter = 'all', int $page = 1, int $perPage = 20): array
-    {
-        return $this->port->getUserNotifications($userId, $filter, $page, $perPage);
-    }
 }

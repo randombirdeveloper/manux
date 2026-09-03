@@ -64,9 +64,9 @@ class CqrsCategoryCommandHandlerTest extends TestCase
 
             public function findBySlug(string $slug): ?Category
             {
-                foreach ($this->items as $cat) {
-                    if ($cat->slug === $slug) {
-                        return $cat;
+                foreach ($this->items as $item) {
+                    if ($item->slug === $slug) {
+                        return $item;
                     }
                 }
                 return null;

@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Application\Notifications;
 
-interface NotificationCommandPortInterface
+interface NotificationCommandPortInterface extends \App\Modules\Messaging\Application\Port\NotificationCommandPortInterface
 {
-    public function markAllRead(int $userId): int;
-
-    public function markRead(int $userId, int $notificationId): bool;
 }

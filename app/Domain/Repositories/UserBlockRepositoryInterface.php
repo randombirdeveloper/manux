@@ -4,13 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Repositories;
 
-interface UserBlockRepositoryInterface
+interface UserBlockRepositoryInterface extends \App\Modules\Moderation\Domain\Repository\UserBlockRepositoryInterface
 {
-    public function isBlocked(int $blockerId, int $blockedId): bool;
-
-    public function findBlocksByUser(int $blockerId): array;
-
-    public function block(int $blockerId, int $blockedId): object;
-
-    public function unblock(int $blockerId, int $blockedId): void;
 }

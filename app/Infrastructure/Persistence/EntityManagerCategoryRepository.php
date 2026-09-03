@@ -55,5 +55,15 @@ class EntityManagerCategoryRepository implements CategoryRepositoryInterface
     {
         return $this->findOneBy(['slug' => $slug]);
     }
+
+    public function findRootCategories(): array
+    {
+        return $this->findBy(['parent_id' => null], ['display_order' => 'ASC']);
+    }
+
+    public function findChildren(int $parentId): array
+    {
+        return $this->findBy(['parent_id' => $parentId], ['display_order' => 'ASC']);
+    }
 }
 

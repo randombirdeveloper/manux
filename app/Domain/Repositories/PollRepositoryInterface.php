@@ -4,15 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Repositories;
 
-use App\Domain\Entities\Poll;
-
-interface PollRepositoryInterface
+interface PollRepositoryInterface extends \App\Modules\Forum\Domain\Repository\PollRepositoryInterface
 {
-    public function find(int $id): ?Poll;
-
-    public function findByThreadId(int $threadId): ?Poll;
-
-    public function save(Poll $poll): void;
-
-    public function delete(Poll $poll): void;
 }
