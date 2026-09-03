@@ -2,13 +2,13 @@
 
 Bu belge, 2026-09-03 tarihli kod tabanı doğrulamasına dayanarak hazırlanmış kapsamlı özellik ve geliştirme planıdır. Plan; `memory.md`, `agents.md`, `skills.md`, `CHANGELOG.md` ve `docs/audit/manyakplan-uygulama-denetimi-ve-eksik-plan.md` belgelerindeki bağlam ile uyumludur.
 
-> **Denetim notu:** 2026-09-03 tarihli uygulama sonrası ikinci doğrulamada dosya ve test iskeletlerinin büyük bölümü mevcut olsa da tüm iş paketlerinin üretim davranışı tamamlanmamıştır. Bölüm 12 ve 15'teki açık maddeler kapanmadan bu belge "tamamlandı" kabul edilmez.
+> **Denetim notu:** 2026-09-03 tarihli uygulama sonrası doğrulamalarda dosya ve test iskeletlerinin büyük bölümü mevcut olsa da tüm iş paketlerinin üretim davranışı tamamlanmamıştır. Bölüm 13 ve 16'daki açık maddeler kapanmadan bu belge "tamamlandı" kabul edilmez.
 
 ---
 
 ## 1. Başlangıçta Doğrulanan Mevcut Durum
 
-Plan, klasör taraması yerine doğrudan hedefli kod doğrulaması ile hazırlanmıştır. Aşağıdaki tablo ilk planlama anındaki baseline'ı gösterir; uygulama sonrası güncel karar Bölüm 12 ve 15'tedir.
+Plan, klasör taraması yerine doğrudan hedefli kod doğrulaması ile hazırlanmıştır. Aşağıdaki tablo ilk planlama anındaki baseline'ı gösterir; uygulama sonrası güncel karar Bölüm 13 ve 16'dadır.
 
 | Alan | Mevcut Yetenekler |
 |---|---|
@@ -22,13 +22,13 @@ Plan, klasör taraması yerine doğrudan hedefli kod doğrulaması ile hazırlan
 | Gerçek Zamanlı | `app/Realtime/`: BroadcastManager, ChannelAuthorizer, MercureDriver, MercureTopicRegistry, PresenceTracker |
 | Kalite Zemini | 979 test / 8.360 assertion %100 yeşil, PHPStan Seviye 8 (844 dosya) 0 hata, en/tr/de katalog eşitliği |
 
-Başlangıç doğrulamasında migration numaralandırması `072`'de son bulmaktaydı. Güncel çalışma ağacında `073`–`079` yanında boş içerikli `2026_08_30_114301_new_migration.php` de vardır; bu dosya kaldırılmalı veya gerçek amacı ve sıralama politikası belgelenmelidir.
+Başlangıç doğrulamasında migration numaralandırması `072`'de son bulmaktaydı. Güncel çalışma ağacında `073`–`085` yanında boş içerikli `2026_08_30_114301_new_migration.php` de vardır; bu dosya kaldırılmalı veya gerçek amacı ve sıralama politikası belgelenmelidir.
 
 ---
 
 ## 2. Başlangıçta Saptanan Gerçek Boşluklar
 
-İlk doğrulama sonucunda aşağıdaki yeteneklerin **hiç olmadığı** veya **stub/eksik** olduğu saptanmıştır. Bugünkü kısmi uygulama durumu Bölüm 12'de tutulur:
+İlk doğrulama sonucunda aşağıdaki yeteneklerin **hiç olmadığı** veya **stub/eksik** olduğu saptanmıştır. Bugünkü kısmi uygulama durumu Bölüm 13'te tutulur:
 
 | Boşluk | Durum |
 |---|---|
@@ -56,9 +56,10 @@ Başlangıç doğrulamasında migration numaralandırması `072`'de son bulmakta
 | 3 | Q&A + Anket Derinleştirme | Kategori Q&A modu, çözüm reputation, anket kuralları | 075–076 | Düşük |
 | 4 | 2FA + Oturum Yönetimi | Recovery codes, rol bazlı zorunluluk, cihaz yönetimi | 077–078 | Orta |
 | 5 | Gamification Genişletme | Leaderboard, seviye sistemi, rozet ilerleme çubukları | 079 | Düşük |
-| 6 | Emoji Reaksiyonları | Reaksiyon veri modeli, CQRS/API/UI, realtime ve kötüye kullanım koruması | 080 | Orta |
+| 6 | Multi-tenant İzolasyon Kapanışı | Tenant kimliği, üyelik, tüm veri erişimlerinde scope ve cross-tenant IDOR kapısı | 080–084 | Yüksek |
+| 7 | Emoji Reaksiyonları | Reaksiyon veri modeli, CQRS/API/UI, realtime ve kötüye kullanım koruması | 085 | Yüksek |
 
-Sprintler ardışık uygulanmalıdır; her sprint bir öncekinin çıkış kapısı yeşil olmadan birleştirilmez.
+Uygulama sırası Bölüm 14'teki bağımlılık grafiğine göre yürütülür. Özellikle Sprint 6 tenant izolasyon kapısı Sprint 0'dan hemen sonra ve tenant-owned özelliklerden önce kapanmalıdır; hiçbir sprint bağımlı çıkış kapısı yeşil olmadan birleştirilmez.
 
 ---
 
@@ -403,41 +404,88 @@ badges.progress, badges.earned_at, badges.earn_rate
 
 ---
 
-## 10. Sprint 6 — Emoji Reaksiyon Sistemi
+## 10. Sprint 6 — Multi-tenant İzolasyon Kapanışı
 
 ### 10.1 Amaç
 
-Bölüm 2'de gerçek boşluk olarak yer almasına rağmen önceki sprint haritasına alınmayan emoji reaksiyonlarını; veri bütünlüğü, yetkilendirme, erişilebilirlik ve realtime davranışıyla birlikte tamamlamak.
+Mevcut slug tabanlı tenant çözümleme ile sayısal veritabanı kimliğini tek sözleşmeye indirmek; kullanıcı üyeliğini doğrulamak ve tenant-owned bütün veri yollarında varsayılan tenant'a sessiz düşüşü ortadan kaldırmak.
 
 ### 10.2 İş Paketleri
 
+**A. Tenant Kimliği ve Üyelik**
+
+1. `TenantContext` value object: `id`, `slug`, `status` ve çözümleme kaynağını taşır; controller ve repository katmanlarında ham `string|int` tenant kullanılmaz.
+2. `TenantRepositoryInterface` ve `TenantMembershipRepositoryInterface` için Infrastructure adapterları ve composition root bindingleri yazılır.
+3. Header, subdomain ve imzalı token önceliği tek policy'de tanımlanır; session/PAT/JWT principal'ın aktif üyeliği doğrulanmadan tenant seçilemez.
+4. Bilinmeyen, pasif veya üyeliği olmayan tenant için varsayılan tenant'a düşmek yerine lokalize `404/403` problem response döner.
+
+**B. Veri Sahipliği ve Sorgu Scope'u**
+
+1. Tenant-owned tablo matrisi hazırlanır; categories, threads, posts yanında poll options/votes, subscriptions, bookmarks, messages, revisions, SEO metadata, queue/outbox, uploads ve plugin tabloları sınıflandırılır.
+2. Repository portları `TenantContext` ister; global `EntityStore::find(id)` ile tenant-owned entity okunması architecture testinde engellenir.
+3. Parent/child tenant tutarlılığı transaction içinde doğrulanır; başka tenant'ın post/thread/category ID'si bilinince veri okunamaz veya değiştirilemez.
+4. Cache key, search index, object storage path, queue payload, outbox event, realtime topic, sitemap/feed ve backup tenant kimliğini taşır.
+
+**C. Migration Sözleşmesi**
+
+1. `080`–`084` expand → backfill → verify → contract akışı hem SQLite hem MariaDB üzerinde eski snapshot ile test edilir.
+2. Contract adımında `tenant_id` alanları gerekli tablolarda `NOT NULL`, FK ve tenant-aware unique/index sözleşmesine geçirilir.
+3. Backfill sabit rol ID'si veya kullanıcıya görünen hardcoded tenant adı kullanmaz; default tenant seed/reconcile üzerinden oluşturulur.
+4. Migration checksum manifesti `080`–`085` dosyalarını kapsar ve rollback veri kaybı sınırları açıkça belgelenir.
+
+### 10.3 Testler
+
+- Header/subdomain/JWT/PAT/session çözümleme ve üyelik matrisi.
+- Her tenant-owned repository için aynı ID/slug kullanan iki tenant contract testi.
+- Cross-tenant read/write/delete, feed, sitemap, search, cache, upload ve realtime IDOR matrisi.
+- Eski snapshot → expand → backfill → verify → contract ve rollback provası.
+- Pasif tenant, silinmiş üyelik ve tenant değişimi sırasında session/token invalidation testi.
+
+### 10.4 Çıkış Kapısı
+
+- Varsayılan tenant'a sessiz fallback: 0.
+- Tenant üyeliği doğrulanmadan erişim: 0.
+- Tenant-owned unscoped repository sorgusu: 0.
+- Cross-tenant IDOR ve cache/search/realtime sızıntısı: 0.
+- SQLite ve MariaDB migration contract testleri skipsiz yeşil.
+
+---
+
+## 11. Sprint 7 — Emoji Reaksiyon Sistemi
+
+### 11.1 Amaç
+
+Bölüm 2'de gerçek boşluk olarak yer almasına rağmen önceki sprint haritasına alınmayan emoji reaksiyonlarını; veri bütünlüğü, yetkilendirme, erişilebilirlik ve realtime davranışıyla birlikte tamamlamak.
+
+### 11.2 İş Paketleri
+
 **A. Domain ve Veri Modeli**
 
-1. `ReactionCode` value object veya enum: yalnız yönetici tarafından izin verilen sabit kodları kabul eder; istemciden gelen serbest HTML, URL veya emoji görseli saklanmaz.
-2. `PostReaction` entity ve repository portu: `post_id`, `user_id`, `reaction_code`, `created_at`, `updated_at`.
+1. `ReactionType` enum/value object: yalnız yönetici tarafından izin verilen sabit kodları kabul eder; istemciden gelen serbest HTML, URL veya emoji görseli saklanmaz.
+2. `PostReaction` entity ve repository portu: `tenant_id`, `post_id`, `user_id`, `reaction_type`, `created_at`.
 3. Kullanıcı + gönderi + reaksiyon için unique constraint; aynı isteğin tekrarında idempotent davranış.
 4. Silinmiş, gizlenmiş, kilitli veya kullanıcının göremediği gönderilerde reaksiyon ekleme engeli.
 
 **B. CQRS, API ve UI**
 
 1. `AddPostReactionCommand`, `RemovePostReactionCommand` ve `GetPostReactionsQuery`; transaction ve outbox aynı atomik sınırda.
-2. `GET /api/v1/posts/{id}/reactions`, `PUT /api/v1/posts/{id}/reactions/{code}`, `DELETE /api/v1/posts/{id}/reactions/{code}`.
+2. `GET /api/v1/posts/{id}/reactions`, `PUT /api/v1/posts/{id}/reactions/{type}`, `DELETE /api/v1/posts/{id}/reactions/{type}`.
 3. Actor yalnız doğrulanmış principal'dan alınır; CSRF, rate limit, tenant ve kategori erişim politikaları uygulanır.
 4. Thread görünümünde klavye ile kullanılabilir reaction picker; seçili durum için `aria-pressed`, sayaç için canlı fakat gürültüsüz erişilebilir metin.
 5. UI aksiyonları HTML5 dataset sözleşmesine bağlanır; optimistic update hata halinde geri alınır.
 
 **C. Realtime, Bildirim ve Moderasyon**
 
-1. `PostReactionChangedEvent` outbox üzerinden yayınlanır; istemci sayaçları tam snapshot veya monoton versiyon ile günceller.
+1. `PostReactionAdded` ve `PostReactionRemoved` eventleri outbox üzerinden yayınlanır; istemci sayaçları tam snapshot veya monoton versiyon ile günceller.
 2. Reaksiyon bildirimi kullanıcı tercihlerine uyar ve aynı gönderide kısa zaman aralığında gruplanır.
 3. Yönetici reaksiyon kataloğu kapatma/sıralama ayarı; kaldırılan kodlar geçmiş veriyi bozmadan salt okunur gösterilebilir.
 4. Kullanıcı başına hız limiti, flood koruması, audit olayı ve metrikler.
 
-### 10.3 Migration
+### 11.3 Migration
 
-- `080_create_post_reactions_table.php`: FK'ler, unique `(post_id, user_id, reaction_code)`, listeleme indexi `(post_id, reaction_code)` ve kullanıcı temizliği indexi `(user_id)`.
+- `085_create_post_reactions.php`: tenant/post/user FK'leri, unique `(tenant_id, post_id, user_id, reaction_type)`, listeleme indexi `(tenant_id, post_id, reaction_type)` ve kullanıcı temizliği indexi `(tenant_id, user_id)`.
 
-### 10.4 Testler
+### 11.4 Testler
 
 - Repository contract: SQLite + MariaDB.
 - Command idempotency ve eşzamanlı çift istek yarışı.
@@ -446,7 +494,7 @@ Bölüm 2'de gerçek boşluk olarak yer almasına rağmen önceki sprint haritas
 - Realtime sıra dışı/tekrarlı event uzlaştırması.
 - Klavye, `aria-pressed`, sayaç ve reduced-motion browser testi.
 
-### 10.5 Çıkış Kapısı
+### 11.5 Çıkış Kapısı
 
 - Yetkisiz veya görünmeyen posta reaksiyon yazımı: 0.
 - Aynı kullanıcı/post/code için mükerrer kayıt: 0.
@@ -455,7 +503,7 @@ Bölüm 2'de gerçek boşluk olarak yer almasına rağmen önceki sprint haritas
 
 ---
 
-## 11. Tüm Sprintlerde Sabit Kurallar
+## 12. Tüm Sprintlerde Sabit Kurallar
 
 `agents.md` KESİN KURALLAR tüm sprintlerde istisnasız geçerlidir:
 
@@ -483,7 +531,7 @@ MariaDB ve tarayıcı testleri ortam eksikliği nedeniyle skip edilmez. `memory.
 
 ---
 
-## 12. Nihai Definition of Done — Güncel Durum
+## 13. Nihai Definition of Done — Güncel Durum
 
 | Kabul Ölçütü | Durum | Kapanması İçin Gereken Kanıt |
 |---|---|---|
@@ -503,38 +551,43 @@ MariaDB ve tarayıcı testleri ortam eksikliği nedeniyle skip edilmez. `memory.
 | Leaderboard doğruluğu ve opt-out | Açık | Gerçek period sorguları, bileşik skor, cache/invalidation, tam hariç tutma, paginator ve profil sırası |
 | Level-up exactly-once | Açık | `LevelEngine`, eşik config'i, event/idempotency, bildirim ve profil ilerleme görünümü |
 | Rozet ilerleme | Açık | Badge progress portu, tüm rozet tipleri, profil ve admin kazanım oranı |
-| Emoji reaksiyonları | Açık | Sprint 6'nın tüm çıkış kapıları |
-| PHPStan Seviye 8 | Doğrulandı | 872 dosya, 0 hata |
-| PHP mimari testleri | Doğrulandı | 100 test, 4.534 assertion |
-| Tam PHP test paketi skipsiz | Kısmi | 1.190 test ve 12.781 assertion geçiyor; 4 MariaDB + 1 WebP testi halen skip |
+| Multi-tenant izolasyon | Açık | Sprint 6'nın kimlik, üyelik, repository scope ve cross-tenant çıkış kapıları |
+| Emoji reaksiyonları | Kısmi | Veri modeli/API iskeleti var; Sprint 7'nin router, tenant, UI, outbox ve eşzamanlılık kapıları açık |
+| PHPStan Seviye 8 | Doğrulandı | 910 dosya, 0 hata |
+| PHP mimari testleri | Doğrulandı | 100 test, 4.567 assertion |
+| Tam PHP test paketi skipsiz ve salt okunur | Kısmi | 1.201 test ve 12.888 assertion geçiyor; 5 skip var ve paket OpenAPI dosyasını değiştiriyor |
 
 Yukarıdaki tabloda `Açık` veya `Kısmi` satır kaldığı sürece nihai Definition of Done tamamlanmış değildir.
 
 ---
 
-## 13. Bağımlılık Grafiği
+## 14. Bağımlılık Grafiği
 
 ```text
-Sprint 0 (zemin)
-   │
-   ├──► Sprint 1 (SEO/RSS)
-   ├──► Sprint 2 (Bildirim/Realtime) ──► Sprint 6 (reaksiyon bildirimi ve realtime)
-   ├──► Sprint 3 (Q&A/Anket)        ──► Sprint 5 (solution skoru)
-   ├──► Sprint 4 (2FA/Oturum)
-   └──► Sprint 5 (Gamification)
+Sprint 0 (zemin) ──► Sprint 6 (tenant izolasyon kapısı)
+                          │
+                          ├──► Sprint 1 (SEO/RSS)
+                          ├──► Sprint 2 (Bildirim/Realtime) ──► Sprint 7 (reaksiyon)
+                          ├──► Sprint 3 (Q&A/Anket) ──────────► Sprint 5 (solution skoru)
+                          ├──► Sprint 4 (2FA/Oturum)
+                          └──► Sprint 5 (Gamification)
 ```
 
-Güncel plan hacmi: **8 numaralı yeni migration** (`073`–`080`), boş tarih formatlı migrationın temizliği, uygulama sonrası kapatma işleri ve bunlara ait PHP/JS/browser testleri. Sınıf, test ve i18n sayıları uygulama tasarımı netleşmeden başarı metriği sayılmaz.
+Güncel plan hacmi: **13 numaralı yeni migration** (`073`–`085`), boş tarih formatlı migrationın temizliği, uygulama sonrası kapatma işleri ve bunlara ait PHP/JS/browser testleri. Sınıf, test ve i18n sayıları uygulama tasarımı netleşmeden başarı metriği sayılmaz.
 
 ---
 
-## 14. 2026-09-03 Doğrulama Kanıtı
+## 15. 2026-09-03 Doğrulama Kanıtı
 
 | Komut/Kontrol | Sonuç | Yorum |
 |---|---|---|
-| `php -d memory_limit=1G vendor/bin/phpstan analyse` | Başarılı | 872 dosya, 0 hata |
-| `php tests/runner.php tests/Architecture` | Başarılı | 100 test, 4.534 assertion |
-| `php tests/runner.php` | Kısmi | 1.190 test, 12.781 assertion, 5 skip |
+| `php -d memory_limit=1G vendor/bin/phpstan analyse` | Başarılı | 910 dosya, 0 hata |
+| `php tests/runner.php tests/Architecture` | Başarılı | 100 test, 4.567 assertion |
+| `php tests/runner.php` | Kısmi | 1.201 test, 12.888 assertion, 5 skip; çalışma sırasında `docs/openapi.yaml` değişiyor |
+| Reaksiyon + tenant hedefli testleri | Başarılı fakat yetersiz kapsam | 15 test, 33 assertion; gerçek router ve üyelik policy'si yok |
+| Reaksiyon gerçek router smoke | Başarısız | `{id}` → `$postId` binding uyuşmazlığı nedeniyle `400 route_parameter_missing` |
+| OpenAPI parity committed baseline üzerinde | Başarısız | Reaksiyon path'leri committed spec'te yok; tam paket daha önce çalışan generator testiyle çalışma ağacındaki dosyayı değiştirerek sonucu maskeliyor |
+| SQLite migration lifecycle hedefli testleri | Başarılı fakat yetersiz kapsam | 5 test, 25 assertion; yeni checksum kayıtları ve MariaDB tenant contract kanıtı yok |
 | MariaDB repository/upgrade sözleşmeleri | Çalışmadı | `tests.mariadb.dsn_missing` nedeniyle 4 skip |
 | WebP entegrasyonu | Çalışmadı | Ortamda GD `imagewebp` desteği yok |
 | `php tests/runner.php --testsuite Performance` | Başarılı fakat yetersiz kapsam | 6 test, 26 assertion; gerçek HTTP akışı ve hedef veri hacmi yok |
@@ -543,9 +596,9 @@ Güncel plan hacmi: **8 numaralı yeni migration** (`073`–`080`), boş tarih f
 
 ---
 
-## 15. Uygulama Sonrası Bulunan Eksikler ve Kapatma Sırası
+## 16. Uygulama Sonrası Bulunan Eksikler ve Kapatma Sırası
 
-### 15.1 Sprint 0 — Teknik Zemin
+### 16.1 Sprint 0 — Teknik Zemin
 
 1. Feature flag dosyası var fakat GraphQL executor, lisans doğrulayıcı ve marketplace adapter seçimlerinin composition root bağları kanıtlı değil. Her `enabled=true` kombinasyonu boot/contract testi almalıdır.
 2. `RemoteLicenseVerifier` hataları sessizce `false` yapıyor; structured/redacted logging ve hata türleri yok. Lisans anahtarı `licenses.json` içinde düz metin saklanıyor; şifreli veya anahtar saklamayan bir model gerekir.
@@ -556,7 +609,7 @@ Güncel plan hacmi: **8 numaralı yeni migration** (`073`–`080`), boş tarih f
 7. Artifact manifest gerçek dosya SHA-256 değerlerini, gerçek commit SHA'sını ve komut çıktılarının provenance bilgisini içermiyor.
 8. Boş `2026_08_30_114301_new_migration.php` migration sıralamasını kirletiyor; kaldırılmalı veya numaralı gerçek migrationa dönüştürülmeli.
 
-### 15.2 Sprint 1 — SEO ve Feed
+### 16.2 Sprint 1 — SEO ve Feed
 
 1. `StructuredDataBuilder` ve `OpenGraphBuilder` yalnız testlerde oluşturuluyor; thread/category controller ve layout render zincirine bağlı değil.
 2. Hreflang testi HTML etiketi üretimini değil yalnız route sözlük anahtarlarını karşılaştırıyor. Canonical, karşılıklı hreflang ve `x-default` gerçek response HTML'inde doğrulanmalıdır.
@@ -566,7 +619,7 @@ Güncel plan hacmi: **8 numaralı yeni migration** (`073`–`080`), boş tarih f
 6. Sitemap gerçek route'larla uyumsuz `/category/` ve `/thread/` yolları üretiyor; public/tenant filtresi, post son aktivitesi ve 50 MB byte sınırı yok.
 7. `GenerateSitemapJob` allowlistte mevcut olsa da günlük scheduler/cron dispatch bağı kanıtlı değil.
 
-### 15.3 Sprint 2 — Bildirim ve Realtime
+### 16.3 Sprint 2 — Bildirim ve Realtime
 
 1. Yeni bildirim/session servisleri Application katmanından doğrudan `App\Database\Connection` kullanıyor. Repository portları Infrastructure adapterlarıyla ayrılmalıdır.
 2. Bildirim merkezinde tip filtresi, `group_key` birleştirmesi ve sayfa navigasyonu yok; ham JSON payload kullanıcıya yazdırılıyor.
@@ -575,7 +628,7 @@ Güncel plan hacmi: **8 numaralı yeni migration** (`073`–`080`), boş tarih f
 5. Sessiz saatte job başarıyla dönüp kayboluyor; kullanıcının timezone/DST bilgisine göre yeniden planlama yok. Retry, bounce, unsubscribe ve gönderim sınırı da tanımlı değil.
 6. Realtime istemcide heartbeat, exponential backoff, jitter, bağlantı durum göstergesi ve teardown yok. Private Mercure topic için subscriber JWT claim üretiminin uçtan uca testi bulunmuyor.
 
-### 15.4 Sprint 3 — Q&A ve Anket
+### 16.4 Sprint 3 — Q&A ve Anket
 
 1. Belgede `qa_mode`, kodda `is_qa_mode` kullanılıyor. Alan adı kanonikleştirilmeli; kategori liste filtresi, çözüldü/çözülmedi rozeti ve admin ayarı gerçek UI akışında eklenmeli.
 2. Çözüm akışı kategori Q&A modunu kontrol etmiyor; notification subscriber, otomatik prefix, ilk/10 çözüm badge tetikleri ve çözüm kaldırma use-case'i yok.
@@ -587,7 +640,7 @@ Güncel plan hacmi: **8 numaralı yeni migration** (`073`–`080`), boş tarih f
 8. Anonim ankette oy `user_id=0` kaydedildiği için mevcut oy araması gerçek kullanıcı ID'siyle eşleşmez; aynı kullanıcı tekrar tekrar oy verebilir. Kimlik gizleme response seviyesinde yapılmalı, veri bütünlüğü için actor hash/ID korunmalıdır.
 9. Sonuç gizleme yalnız sayıları `null` yapıyor; vaat edilen placeholder UI ve admin süre/durum görünümü yok.
 
-### 15.5 Sprint 4 — 2FA ve Oturum
+### 16.5 Sprint 4 — 2FA ve Oturum
 
 1. İki ayrı recovery code modeli vardır: eski `user_two_factor_auth.recovery_codes` akışı kodları düz metin JSON olarak saklıyor; yeni hash'li tabloyu kullanan servis login/setup controllerına bağlı değil.
 2. Kurulum 10 yerine 8 kod üretiyor. Regenerate rotası/UI'ı ve TOTP doğrulama ekranında recovery alternatifi uçtan uca bağlı değil.
@@ -598,7 +651,7 @@ Güncel plan hacmi: **8 numaralı yeni migration** (`073`–`080`), boş tarih f
 7. Oturum UI controllerı doğrudan global session okuyor; auth middleware ve request principal ile korunmalı. Device adları hardcoded İngilizce dönüyor.
 8. 2FA kapatma ve recovery code yenileme hassas işlemleri yakın zamanda parola/TOTP doğrulaması istemeli; TOTP secret'ı şifreli saklanmalı ve setup/recovery response'ları `Cache-Control: no-store` kullanmalıdır.
 
-### 15.6 Sprint 5 — Gamification
+### 16.6 Sprint 5 — Gamification
 
 1. Leaderboard `period` parametresini kabul ediyor fakat SQL'de kullanmıyor; week/month/all-time aynı sonucu döndürüyor.
 2. Bileşik skor yok; yalnız toplam reputation sıralanıyor. Çözüm sayısı, badge ağırlığı ve config doğrulaması uygulanmamış.
@@ -608,7 +661,29 @@ Güncel plan hacmi: **8 numaralı yeni migration** (`073`–`080`), boş tarih f
 6. `config/gamification.php` level eşikleri, `LevelEngine`, `LevelUpEvent`, exactly-once davranışı ve profil seviye ilerlemesi yok.
 7. `BadgeEngine::progress`, kazanılmamış rozet ilerlemesi ve admin kazanım oranı yok.
 
-### 15.7 Yatay Kalite ve Güvenlik Kapanışı
+### 16.7 Sprint 6 — Multi-tenant İzolasyon
+
+1. `TenantResolver` ve middleware string slug üretirken tenant tabloları ve reaksiyon repository'si sayısal ID bekliyor. Reaksiyon controller'ı string değeri `int`e çevirip `0` olduğunda sessizce tenant `1`e düşürüyor.
+2. `TenantRepositoryInterface` ve `TenantMembershipRepositoryInterface` için somut adapter veya provider bindingi yok; üyelik hiçbir requestte doğrulanmıyor.
+3. API pipeline tenant middleware kullanıyor fakat session/PAT isteklerinde kullanıcı kontrollü `X-Tenant-ID` header'ı üyelik kontrolü olmadan kabul ediliyor. Web pipeline tenant context kurmadığı için thread görünümü varsayılan tenantı kullanıyor.
+4. `082` yalnız on tabloya nullable `tenant_id` ekliyor; `084` NOT NULL/FK/composite tenant bütünlüğü uygulamıyor. Poll option, vote, bookmark, subscription, message, revision, SEO ve plugin sahiplik matrisi eksik.
+5. Domain entity ve persistence metadata büyük ölçüde yeni tenant kolonlarını bilmiyor; mevcut repository/controller sorguları tenant filtresi kullanmıyor. `TenantIsolationTest` yalnız reaction repository'sindeki iki sorguyu sınamaktadır.
+6. Default tenant backfill'i kullanıcıya görünen `Default Community` metnini ve `role_id=1` varsayımını migration içine gömüyor. Bu, i18n ve ID'den bağımsız RBAC kurallarıyla çelişiyor.
+7. `080`–`085` migrationları checksum manifestinde yok. MariaDB eski snapshot, FK/orphan, rollback ve tenant-aware unique constraint kanıtları eklenmelidir.
+8. `config/tenancy.php` içindeki domain mapping resolver tarafından kullanılmıyor; keyfi üç parçalı subdomain tenant kabul ediliyor. `TENANCY_ENABLED` değeri `filter_var` yerine doğrudan bool cast edildiği için string `false` açık sayılabilir.
+
+### 16.8 Sprint 7 — Emoji Reaksiyonları
+
+1. Enum, repository, command/query sınıfları, API controller, route ve `085` migrationı eklenmiş; ancak route `{id}` parametresini controller `$postId` olarak beklediği için gerçek router smoke `400` dönüyor.
+2. Controller command/query bus kullanmak yerine handlerları `new` ile oluşturuyor. Query handler hiç bağlanmıyor; `PostReactionAdded/Removed` eventleri publish edilmiyor ve outbox atomikliği yok.
+3. Post yalnız global ID ile bulunuyor; postun tenantı, kategori görünürlüğü, silinmiş/gizli/kilitli durumu ve kullanıcının tenant üyeliği doğrulanmıyor. Public summary endpoint'i post varlığını bile doğrulamıyor. Header spoofing ile cross-tenant okuma/yazma riski vardır.
+4. `addIfAbsent` önce SELECT sonra INSERT yapıyor; eşzamanlı istek unique violation üretebilir. Driver uyumlu upsert veya unique-exception uzlaştırması ve yarış testi gerekir.
+5. Migration FK tanımlamıyor. Tenant/post/user ilişkileri ve parent post ile aynı tenant invariantı veritabanında korunmuyor.
+6. Thread controller reaction özetini view'e iletiyor fakat tema şablonunda reaction picker/sayaç renderı ve frontend davranışı yok. `aria-pressed`, dataset, optimistic rollback ve klavye testi uygulanmamış.
+7. Realtime doğrudan handlerdan yayınlanıyor; tekrar/sıra dışı event uzlaştırması, snapshot/version, notification grouping, rate limit, audit ve moderation kataloğu yok.
+8. Committed OpenAPI dosyası yeni reaction route'larını içermiyor; generator bunları çalışma ağacına sonradan yazıyor. Üretilen DELETE response sözleşmesi de controller'ın `204` yanıtıyla uyuşmuyor.
+
+### 16.9 Yatay Kalite ve Güvenlik Kapanışı
 
 1. Mimari test Domain dış bağımlılıklarını kontrol ediyor fakat Application → Database bağımlılığını yakalamıyor. Feed, notification, session ve leaderboard servisleri için yeni boundary testi eklenmeli.
 2. Hardcoded/comment guard `bin/` dizinini taramıyor. Backup/restore scriptlerindeki kullanıcı/CLI metinleri ve docblock bu yüzden yeşil teste rağmen `agents.md` kuralını ihlal ediyor.
@@ -616,10 +691,12 @@ Güncel plan hacmi: **8 numaralı yeni migration** (`073`–`080`), boş tarih f
 4. Tüm yeni mutasyonlarda tenant/IDOR, CSRF, authorization, rate limit, idempotency ve audit matrisleri ortak kabul kapısı olmalıdır.
 5. Playwright senaryolarındaki koşullu kontroller kritik element yokken testi başarısız kılmalı; forum sunucusu, fixture ve base URL CI içinde deterministik kurulmalıdır.
 6. `routes/web.php` içindeki herkese açık `/test-500` debug rotası ve hardcoded exception metni production kayıt zincirinden kaldırılmalı veya yalnız test ortamında composition root tarafından eklenmelidir.
+7. OpenAPI üreten entegrasyon testi gerçek `docs/openapi.yaml` dosyasını değiştirmemeli; geçici hedef kullanmalı ve parity testi generator testinden önce/sonra aynı sonucu vermelidir. CI test sonunda dirty-worktree kapısı çalıştırmalıdır.
+8. `ApiAuthMiddleware::principalExists()` kullanıcı ID `1` için repository/policy doğrulamasını atlıyor. Sabit ID bypass kaldırılmalı ve tüm principal tipleri tenant üyeliğiyle birlikte doğrulanmalıdır.
 
 ---
 
-## 16. Son Güncelleme
+## 17. Son Güncelleme
 
 - **Tarih**: 2026-09-03
-- **Durum**: Yol haritası uygulama sonrası yeniden denetlendi. PHPStan Seviye 8 ve PHP mimari testleri yeşildir; tam PHP paketi 1.190 test / 12.781 assertion ile geçmekte ancak 5 test atlanmaktadır. Sprint 0–5 kısmi, Sprint 6 başlamamış durumdadır. Bölüm 12 ve 15 kapanmadan tamamlanmış veya production-ready sayılmaz.
+- **Durum**: Yol haritası yeni tenant ve reaksiyon uygulaması sonrasında yeniden denetlendi. PHPStan Seviye 8 ve PHP mimari testleri yeşildir; tam PHP paketi 1.201 test / 12.888 assertion ile geçmekte ancak 5 test atlanmakta ve OpenAPI dosyasını çalışma sırasında değiştirmektedir. Sprint 0–5 kısmi, Sprint 6 açık, Sprint 7 kısmi durumdadır. Bölüm 13 ve 16 kapanmadan tamamlanmış veya production-ready sayılmaz.
