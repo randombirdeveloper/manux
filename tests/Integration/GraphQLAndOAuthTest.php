@@ -60,7 +60,7 @@ class GraphQLAndOAuthTest extends TestCase
         $controller = new GraphQLController();
         $request = new Psr7Request('POST', '/graphql', [], json_encode(['query' => '{ threads { id } }']));
 
-        self::assertSame(403, $controller->handle($request)->getStatusCode());
+        self::assertSame(410, $controller->handle($request)->getStatusCode());
     }
 
     public function testOAuthProviderFlow(): void

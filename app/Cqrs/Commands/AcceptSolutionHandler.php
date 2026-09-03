@@ -34,7 +34,7 @@ final class AcceptSolutionHandler implements CommandHandlerInterface
         if (!$thread instanceof Thread || !$post instanceof Post || $post->thread_id !== $command->thread_id) {
             throw new NotFoundException($this->translator->trans('messages.post_not_found'));
         }
-        if ($thread->user_id !== $command->user_id) {
+        if ($thread->user_id !== $command->user_id && !$command->is_moderator) {
             throw new ForbiddenException($this->translator->trans('errors.forbidden'));
         }
 
@@ -57,6 +57,13 @@ final class AcceptSolutionHandler implements CommandHandlerInterface
                 $author->reputation += $this->rewardPoints;
                 $author->updated_at = date('Y-m-d H:i:s');
                 $this->entities->save($author);
+            }
+
+            $selector = $this->entities->find(User::class, $command->user_id);
+            if ($selector instanceof User && $selector->id !== $post->user_id) {
+                $selector->reputation += 2;
+                $selector->updated_at = date('Y-m-d H:i:s');
+                $this->entities->save($selector);
             }
         }
 

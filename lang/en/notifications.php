@@ -16,4 +16,19 @@ return array (
   'thread_locked' => 'Your thread ":thread" has been locked by a moderator.',
   'title' => 'Notifications',
   'unread_count' => ':count unread notifications',
+  'center' => array (
+    'title' => 'Notification Center',
+    'filter_all' => 'All',
+    'filter_unread' => 'Unread',
+    'mark_all_read' => 'Mark all as read',
+    'empty' => 'No notifications found.',
+  ),
+  'digest' => array (
+    'subject_daily' => 'Daily Forum Digest',
+    'subject_weekly' => 'Weekly Forum Digest',
+  ),
+  'preferences' => array (
+    'digest_frequency' => 'Digest Frequency',
+    'quiet_hours' => 'Quiet Hours',
+  ),
 );

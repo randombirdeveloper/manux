@@ -16,4 +16,19 @@ return array (
   'thread_locked' => 'Ihr Thema ":thread" wurde von einem Moderator gesperrt.',
   'title' => 'Benachrichtigungen',
   'unread_count' => ':count ungelesene Benachrichtigungen',
+  'center' => array (
+    'title' => 'Benachrichtigungszentrum',
+    'filter_all' => 'Alle',
+    'filter_unread' => 'Ungelesen',
+    'mark_all_read' => 'Alle als gelesen markieren',
+    'empty' => 'Keine Benachrichtigungen gefunden.',
+  ),
+  'digest' => array (
+    'subject_daily' => 'Tägliche Forum-Zusammenfassung',
+    'subject_weekly' => 'Wöchentliche Forum-Zusammenfassung',
+  ),
+  'preferences' => array (
+    'digest_frequency' => 'Zusammenfassungshäufigkeit',
+    'quiet_hours' => 'Ruhezeiten',
+  ),
 );

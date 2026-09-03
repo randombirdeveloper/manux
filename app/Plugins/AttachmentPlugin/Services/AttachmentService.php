@@ -15,7 +15,7 @@ use Throwable;
 
 final class AttachmentService
 {
-    private EntityStoreInterface $em;
+    private ?EntityStoreInterface $em = null;
     private Connection $connection;
     private SettingsSchemaManager $settings;
     private string $storageDir;

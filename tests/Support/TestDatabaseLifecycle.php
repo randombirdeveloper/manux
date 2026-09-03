@@ -42,7 +42,15 @@ final class TestDatabaseLifecycle
     {
         Container::setInstance(null);
         $this->resetSession();
+        \App\Events\Hook::clearHooks();
         gc_collect_cycles();
+
+        if ($this->sequence > 0) {
+            $prev = $this->databaseDirectory . DIRECTORY_SEPARATOR . 'database-' . $this->sequence . '.sqlite';
+            if (is_file($prev)) {
+                @unlink($prev);
+            }
+        }
 
         $this->sequence++;
         $databasePath = $this->databaseDirectory . DIRECTORY_SEPARATOR . 'database-' . $this->sequence . '.sqlite';
@@ -107,16 +115,21 @@ final class TestDatabaseLifecycle
 
     public function clean(): void
     {
-        $paths = glob($this->databaseDirectory . DIRECTORY_SEPARATOR . 'database-*.sqlite');
+        Container::setInstance(null);
+        gc_collect_cycles();
 
-        if ($paths === false) {
-            return;
+        $paths = glob($this->databaseDirectory . DIRECTORY_SEPARATOR . '*');
+
+        if ($paths !== false) {
+            foreach ($paths as $path) {
+                if (is_file($path)) {
+                    @unlink($path);
+                }
+            }
         }
 
-        foreach ($paths as $path) {
-            if (is_file($path)) {
-                unlink($path);
-            }
+        if (is_dir($this->databaseDirectory)) {
+            @rmdir($this->databaseDirectory);
         }
     }
 

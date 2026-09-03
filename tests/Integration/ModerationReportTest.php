@@ -18,25 +18,32 @@ class ModerationReportTest extends TestCase
 {
     private EntityManager $em;
 
+    private ?string $dbPath = null;
+    private ?Connection $conn = null;
+
     public function setUp(): void
     {
-        $dbPath = __DIR__ . '/../../storage/test_moderation.sqlite';
-        if (file_exists($dbPath)) {
-            @unlink($dbPath);
-        }
-
-        $conn = new Connection([
+        $this->dbPath = sys_get_temp_dir() . '/test_mod_' . bin2hex(random_bytes(6)) . '.sqlite';
+        $this->conn = new Connection([
             'driver' => 'sqlite',
-            'database' => $dbPath,
+            'database' => $this->dbPath,
         ]);
-        $this->em = new EntityManager($conn);
-        $runner = new MigrationRunner($conn);
+        $this->em = new EntityManager($this->conn);
+        $runner = new MigrationRunner($this->conn);
         $runner->runUp();
+    }
+
+    protected function tearDown(): void
+    {
+        $this->conn = null;
+        gc_collect_cycles();
+        if (isset($this->dbPath) && is_file($this->dbPath)) {
+            @unlink($this->dbPath);
+        }
     }
 
     public function testReportManager(): void
     {
-        $this->setUp();
         $manager = new ReportManager(new EntityReportRepository($this->em));
         $report = $manager->submitReport(1, 'post', 10, 'Inappropriate content');
         self::assertSame('pending', $report->status);
@@ -50,7 +57,6 @@ class ModerationReportTest extends TestCase
 
     public function testProfanityFilterAndModerationEngine(): void
     {
-        $this->setUp();
         $filter = new ProfanityFilter();
         $sanitized = $filter->filter("This is a fuck bad word test", 'en');
         self::assertStringNotContainsString('fuck', $sanitized);

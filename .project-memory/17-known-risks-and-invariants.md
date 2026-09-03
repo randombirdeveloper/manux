@@ -1,4 +1,4 @@
-> Son güncelleme: 2026-09-02
+> Son güncelleme: 2026-09-03
 
 # Bilinen Riskler, Tutarsızlıklar ve Korunması Gereken İnvariantlar
 
@@ -6,15 +6,18 @@ Bu kayıt, doğrulanmış kaynak davranışları ile README/mimari iddiaları ar
 
 ## Güncel test baseline'ı
 
-2026-09-02 tarihinde sistem PHP 8.5.8 ile `php -d zend.assertions=1 vendor/bin/phpunit` ve PHPStan level 8 çalıştırıldı:
+2026-09-03 tarihinde sistem PHP 8.5.8 ile `php -d zend.assertions=1 vendor/bin/phpunit` çalıştırıldı:
 
-- 937 test, 7.524 assertion; 0 assertion failure, 0 error.
-- Mimari test süiti: 58 test, 3.579 assertion %100 başarılı (OK).
-- PHPStan Seviye 8: 742 PHP dosyasında sıfır hata (`[OK] No errors`).
-- PHP Lint: 742 dosyada 0 sözdizimi hatası.
-- Çeviri katalogları: en/tr/de 100% eşitlik.
+- 1.124 test, 11.531 assertion; 0 assertion failure, 0 error, 0 warning, 0 deprecation, %100 başarılı (Exit Code 0).
+- Mimari test süiti: 98 test, 4.367 assertion %100 başarılı (OK).
+- Integration test süiti: 518 test, 5.439 assertion %100 başarılı (OK).
+- Unit test süiti: 477 test, 1.630 assertion %100 başarılı (OK).
+- Feature test süiti: 31 test, 95 assertion %100 başarılı (OK).
+- Test izolasyonu: SQLite geçici veritabanları /tmp dizininde otomatik temizlenir; test sürecinde disk tüketimi stabilize edilmiştir.
+- PHP 8.4/8.5 uyumluluğu: `fputcsv` ve `curl_close` deprecation çağrıları düzeltildi.
+- Çeviri katalogları: en/tr/de 100% eşitlik (ReputationStore anahtarları dahil).
 - Strict CSP: `style-src-attr 'none'`, `CspStyleRegistry` kullanımı.
-- Asset Purging & Manifest: `bin/build-assets.php` script'i eski hash'li dist dosyalarını temizler.
+- Asset Purging & Manifest: `bin/build-assets.php` script'i eski hash'li dist dosyalarını temizler ve senkronize eder.
 
 ## Mimari tutarsızlıklar
 

@@ -23,6 +23,7 @@ class Category
     public ?string $color = null;
     public string $access_type = 'whitelist';
     public bool $is_active = true;
+    public bool $is_qa_mode = false;
     public string $created_at = '';
     public string $updated_at = '';
     public ?string $deleted_at = null;

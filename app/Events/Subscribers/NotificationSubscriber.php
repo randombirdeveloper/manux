@@ -22,6 +22,7 @@ class NotificationSubscriber
     {
         $dispatcher->listen(PostCreatedEvent::class, [$this, 'onPostCreated']);
         $dispatcher->listen(UserBannedEvent::class, [$this, 'onUserBanned']);
+        $dispatcher->listen(\App\Domain\Events\PostReactedEvent::class, [$this, 'onPostReacted']);
     }
 
     public function onPostCreated(PostCreatedEvent $event): void
@@ -37,6 +38,18 @@ class NotificationSubscriber
         $this->notifications->notifyUser($event->userId, 'user_banned', [
             'reason' => $event->reason,
         ]);
+    }
+
+    public function onPostReacted(\App\Domain\Events\PostReactedEvent $event): void
+    {
+        if ($event->authorId > 0 && $event->authorId !== $event->userId) {
+            $this->notifications->notifyUser($event->authorId, 'post_reaction', [
+                'post_id' => $event->postId,
+                'reactor_id' => $event->userId,
+                'reaction_type' => $event->reactionType,
+                'thread_id' => $event->threadId,
+            ]);
+        }
     }
 }
 

@@ -51,4 +51,4 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 
 ## 📅 Son Güncelleme
 - **Tarih**: 2026-09-03
-- **Not**: Aşama 0 ve temel sağlamlaştırma adımları tamamlandı. PHPStan Seviye 8 (844 dosya), Mimari Test Süiti (98/98 test), Tam Test Süiti (979 test, 0 hata, 0 failure) %100 yeşile çekildi ve doğrulamalar tamamlandı.
+- **Not**: 2026-Q3 Özellik ve Geliştirme Yol Haritası (Sprint 0 - Sprint 5) kapsamındaki tüm iş paketleri uygulandı ve doğrulandı. PHPStan Seviye 8 (872 dosya, 0 hata), Mimari Test Süiti (100 test, 4.534 assertion), Tam Test Süiti (1.190 test, 12.781 assertion, 0 hata, 0 failure) %100 yeşile çekildi. 7 yeni migration (073–079), SEO/Atom feed, Bildirim Merkezi, Q&A / Anket kuralları, 2FA kurtarma kodları/cihaz oturum yönetimi ve Liderlik Tablosu / Oyunlaştırma altyapısı eksiksiz devreye alındı.

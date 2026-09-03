@@ -20,6 +20,14 @@ interface ReputationStoreRepositoryInterface
 
     public function findItem(int $id): ?ReputationShopItem;
 
+    public function saveQuest(DailyQuest $quest): void;
+
+    public function saveItem(ReputationShopItem $item): void;
+
+    public function toggleQuest(int $id): bool;
+
+    public function toggleItem(int $id): bool;
+
     public function progress(int $userId, DailyQuest $quest, int $amount, string $date): UserQuestProgress;
 
     public function claimReward(UserQuestProgress $progress): bool;

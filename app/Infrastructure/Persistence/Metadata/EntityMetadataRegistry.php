@@ -28,20 +28,49 @@ final class EntityMetadataRegistry
 
     public function get(string $entityClass): EntityMetadata
     {
-        if (!isset($this->metadata[$entityClass])) {
+        $canonical = $this->resolveCanonicalClass($entityClass);
+        if (!isset($this->metadata[$canonical])) {
             throw new PersistenceException(__('errors.entity_metadata_missing', ['entity' => $entityClass]));
         }
 
-        return $this->metadata[$entityClass];
+        return $this->metadata[$canonical];
     }
 
     public function has(string $entityClass): bool
     {
-        return isset($this->metadata[$entityClass]);
+        $canonical = $this->resolveCanonicalClass($entityClass);
+        return isset($this->metadata[$canonical]);
     }
 
     public function all(): array
     {
         return $this->metadata;
+    }
+
+    private function resolveCanonicalClass(string $entityClass): string
+    {
+        if (isset($this->metadata[$entityClass])) {
+            return $entityClass;
+        }
+
+        if (str_starts_with($entityClass, 'App\\Modules\\')) {
+            $parts = explode('\\', $entityClass);
+            $shortName = end($parts);
+            $legacy = 'App\\Domain\\Entities\\' . $shortName;
+            if (isset($this->metadata[$legacy])) {
+                return $legacy;
+            }
+        }
+
+        if (str_starts_with($entityClass, 'App\\Domain\\Entities\\')) {
+            $shortName = substr($entityClass, strlen('App\\Domain\\Entities\\'));
+            foreach (array_keys($this->metadata) as $mappedClass) {
+                if (str_ends_with($mappedClass, '\\' . $shortName)) {
+                    return $mappedClass;
+                }
+            }
+        }
+
+        return $entityClass;
     }
 }

@@ -10,10 +10,9 @@ final class TestRunnerExitCodeTest extends TestCase
 {
     public function testFailingTestReturnsNonZeroExitCode(): void
     {
-        $phpBinary = dirname(__DIR__, 2) . '/.tools/php83/php.exe';
-        if (!is_file($phpBinary)) {
-            $phpBinary = PHP_BINARY;
-        }
+        $isWindows = PHP_OS_FAMILY === 'Windows';
+        $projectPhpBinary = dirname(__DIR__, 2) . '/.tools/php83/php.exe';
+        $phpBinary = ($isWindows && is_file($projectPhpBinary)) ? $projectPhpBinary : PHP_BINARY;
 
         $command = escapeshellarg($phpBinary)
             . ' ' . escapeshellarg(dirname(__DIR__) . '/runner.php')

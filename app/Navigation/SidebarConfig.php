@@ -321,6 +321,13 @@ class SidebarConfig
                         'plugin' => 'ai_assistant',
                     ],
                     [
+                        'key' => 'reputation_store',
+                        'route' => 'admin.reputation_store',
+                        'label' => 'plugins.reputation_store.admin_title',
+                        'icon' => 'fa-store',
+                        'plugin' => 'reputation_store',
+                    ],
+                    [
                         'key' => 'backups',
                         'route' => 'admin.backups',
                         'label' => 'admin.modules.backups.title',

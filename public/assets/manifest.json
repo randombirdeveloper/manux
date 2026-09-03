@@ -212,10 +212,10 @@
             "bytes": 619
         },
         "js/live-interactions.js": {
-            "file": "dist/js/live-interactions.99ba49f9dfba.js",
-            "integrity": "sha384-ivvF0Xye4cPNZyNWbm6u8jnrz9hblFIK+J/3l0muJMx+KPz01R/fF6AaYWKMPbCD",
-            "sha256": "99ba49f9dfba8d2dd44251a9f7518501ad6002ea56761468f046629a967d921c",
-            "bytes": 3137
+            "file": "dist/js/live-interactions.0bb5a8a10da8.js",
+            "integrity": "sha384-LXMJ5A9FAesPdwCtBqenK95x3q3lZPmZdvTInJXlJtIRULnrquem46Ya2xOX8cnc",
+            "sha256": "0bb5a8a10da8c80c9a2a2b7bcb4130557eb3eec3af6e2df443ee91772163f211",
+            "bytes": 7840
         },
         "js/pwa.js": {
             "file": "dist/js/pwa.7b8dc72f0273.js",

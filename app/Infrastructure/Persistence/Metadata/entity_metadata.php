@@ -2379,4 +2379,96 @@ return array (
       ),
     ),
   ),
+  'App\\Domain\\Entities\\Tenant' => 
+  array (
+    'table' => 'tenants',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'slug' => 
+      array (
+        'name' => 'slug',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'name' => 
+      array (
+        'name' => 'name',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'status' => 
+      array (
+        'name' => 'status',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'updated_at' => 
+      array (
+        'name' => 'updated_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\TenantMembership' => 
+  array (
+    'table' => 'tenant_memberships',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'tenant_id' => 
+      array (
+        'name' => 'tenant_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'role_id' => 
+      array (
+        'name' => 'role_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'status' => 
+      array (
+        'name' => 'status',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+    ),
+  ),
 );

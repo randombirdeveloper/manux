@@ -689,7 +689,7 @@ class TableBuilder
             }
             $headers[] = $col->label;
         }
-        fputcsv($output, $headers, ',', '"', '');
+        fputcsv($output, $headers, ',', '"', "\\");
 
         foreach ($this->rows as $row) {
             $line = [];
@@ -705,7 +705,7 @@ class TableBuilder
                     $line[] = (string)$val;
                 }
             }
-            fputcsv($output, $line, ',', '"', '');
+            fputcsv($output, $line, ',', '"', "\\");
         }
 
         rewind($output);

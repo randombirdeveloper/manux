@@ -368,5 +368,14 @@ if (!function_exists('csrf_field')) {
     }
 }
 
+if (!function_exists('csrf_token')) {
+    function csrf_token(): string
+    {
+        return \App\Http\Middlewares\CsrfMiddleware::getToken();
+    }
+}
+
+require_once __DIR__ . '/Modules/module_aliases.php';
+
 
 

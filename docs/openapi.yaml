@@ -692,6 +692,51 @@ paths:
           $ref: "#/components/responses/Problem"
         '401':
           $ref: "#/components/responses/Problem"
+  /api/v1/posts/{id}/reactions:
+    get:
+      operationId: api.v1.get.posts.id.reactions
+      security:
+        []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/posts/{id}/reactions/{type}:
+    delete:
+      operationId: api.v1.delete.posts.id.reactions.type
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: api.v1.put.posts.id.reactions.type
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '404':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
   /api/v1/posts/{id}/revisions:
     get:
       operationId: api.v1.get.posts.id.revisions

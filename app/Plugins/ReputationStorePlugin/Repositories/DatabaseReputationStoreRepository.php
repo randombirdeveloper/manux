@@ -51,6 +51,30 @@ final class DatabaseReputationStoreRepository implements ReputationStoreReposito
         return is_array($row) ? $this->hydrateItem($row) : null;
     }
 
+    public function saveQuest(DailyQuest $quest): void
+    {
+        $statement = $this->connection->getPdo()->prepare('INSERT INTO daily_quests (name, description, criteria_json, reward_points, is_active, created_at) VALUES (:name, :description, :criteria_json, :reward_points, :is_active, :created_at)');
+        $statement?->execute(['name' => $quest->name, 'description' => $quest->description, 'criteria_json' => $quest->criteria_json, 'reward_points' => $quest->reward_points, 'is_active' => $quest->is_active ? 1 : 0, 'created_at' => $quest->created_at]);
+        $quest->id = (int)$this->connection->getPdo()->lastInsertId();
+    }
+
+    public function saveItem(ReputationShopItem $item): void
+    {
+        $statement = $this->connection->getPdo()->prepare('INSERT INTO reputation_shop_items (name, type, cost, config_json, is_active, created_at) VALUES (:name, :type, :cost, :config_json, :is_active, :created_at)');
+        $statement?->execute(['name' => $item->name, 'type' => $item->type, 'cost' => $item->cost, 'config_json' => $item->config_json, 'is_active' => $item->is_active ? 1 : 0, 'created_at' => $item->created_at]);
+        $item->id = (int)$this->connection->getPdo()->lastInsertId();
+    }
+
+    public function toggleQuest(int $id): bool
+    {
+        return $this->toggle('daily_quests', $id);
+    }
+
+    public function toggleItem(int $id): bool
+    {
+        return $this->toggle('reputation_shop_items', $id);
+    }
+
     public function progress(int $userId, DailyQuest $quest, int $amount, string $date): UserQuestProgress
     {
         $pdo = $this->connection->getPdo();
@@ -214,5 +238,11 @@ final class DatabaseReputationStoreRepository implements ReputationStoreReposito
         $purchase->expires_at = $row['expires_at'] === null ? null : (string)$row['expires_at'];
         $purchase->purchased_at = (string)$row['purchased_at'];
         return $purchase;
+    }
+
+    private function toggle(string $table, int $id): bool
+    {
+        $statement = $this->connection->getPdo()->prepare("UPDATE {$table} SET is_active = CASE WHEN is_active = 1 THEN 0 ELSE 1 END WHERE id = :id");
+        return $statement !== false && $statement->execute(['id' => $id]) && $statement->rowCount() === 1;
     }
 }

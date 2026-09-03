@@ -15,13 +15,22 @@ final class GraphQLController
         private ?GraphQLExecutorInterface $executor = null,
         private ?bool $enabled = null
     ) {
-        $this->enabled ??= (bool)Config::get('graphql.enabled', false);
+        $this->enabled ??= (bool)Config::get('features.graphql.enabled', Config::get('graphql.enabled', false));
     }
 
     public function handle(Psr7Request $request): Psr7Response
     {
         if (!$this->enabled) {
-            return $this->errorResponse(403, __('errors.graphql_disabled'));
+            return new Psr7Response(
+                410,
+                ['Content-Type' => 'application/problem+json'],
+                (string)json_encode([
+                    'type' => 'https://tools.ietf.org/html/rfc7807',
+                    'title' => __('errors.graphql_disabled'),
+                    'status' => 410,
+                    'detail' => __('errors.graphql_disabled_detail'),
+                ], JSON_THROW_ON_ERROR)
+            );
         }
 
         if ($this->executor === null) {

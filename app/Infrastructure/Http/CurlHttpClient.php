@@ -34,7 +34,9 @@ final class CurlHttpClient implements HttpClientInterface
         $responseBody = curl_exec($handle);
         $errorCode = curl_errno($handle);
         $statusCode = (int)curl_getinfo($handle, CURLINFO_HTTP_CODE);
-        curl_close($handle);
+        if (PHP_VERSION_ID < 80500) {
+            curl_close($handle);
+        }
 
         if ($responseBody === false || $errorCode !== 0) {
             throw new RuntimeException(__('errors.http_request_failed', ['code' => $errorCode]));

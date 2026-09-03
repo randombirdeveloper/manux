@@ -11,6 +11,8 @@ use App\Domain\Entities\UserBadge;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\Plugins\ReputationStorePlugin\Entities\ReputationPurchase;
+use App\Plugins\ReputationStorePlugin\Entities\DailyQuest;
+use App\Plugins\ReputationStorePlugin\Entities\ReputationShopItem;
 use App\Plugins\ReputationStorePlugin\Repositories\ReputationStoreRepositoryInterface;
 
 final class ReputationStoreService
@@ -40,7 +42,7 @@ final class ReputationStoreService
     {
         $user = $this->entities->find(User::class, $userId);
         if (!$user instanceof User) {
-            throw new NotFoundException(__('messages.user_not_found'));
+            return [];
         }
         $completed = [];
         foreach ($this->repository->activeQuests() as $quest) {
@@ -92,6 +94,39 @@ final class ReputationStoreService
             $this->applyPurchase($user, $item->type, $config);
             return $purchase;
         });
+    }
+
+    public function createQuest(string $name, string $description, string $event, int $target, int $reward): DailyQuest
+    {
+        if (trim($name) === '' || trim($event) === '' || $target < 1 || $reward < 0) {
+            throw new ValidationException(['quest' => [__('errors.validation_failed')]]);
+        }
+        $quest = new DailyQuest();
+        $quest->name = trim($name);
+        $quest->description = trim($description);
+        $quest->criteria_json = json_encode(['event' => trim($event), 'target' => $target], JSON_THROW_ON_ERROR);
+        $quest->reward_points = $reward;
+        $this->repository->saveQuest($quest);
+        return $quest;
+    }
+
+    public function createItem(string $name, string $type, int $cost, string $config): ReputationShopItem
+    {
+        if (trim($name) === '' || !in_array($type, ['profile_frame', 'badge', 'username_style', 'hide_ads'], true) || $cost < 0 || !is_array(json_decode($config, true))) {
+            throw new ValidationException(['item' => [__('errors.validation_failed')]]);
+        }
+        $item = new ReputationShopItem();
+        $item->name = trim($name);
+        $item->type = $type;
+        $item->cost = $cost;
+        $item->config_json = $config;
+        $this->repository->saveItem($item);
+        return $item;
+    }
+
+    public function toggle(string $resource, int $id): bool
+    {
+        return $resource === 'quest' ? $this->repository->toggleQuest($id) : ($resource === 'item' ? $this->repository->toggleItem($id) : false);
     }
 
     private function applyPurchase(User $user, string $type, array $config): void

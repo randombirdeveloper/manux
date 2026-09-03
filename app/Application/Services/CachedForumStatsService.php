@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace App\Application\Services;
 
+use App\Application\Contracts\EntityStoreInterface;
+use App\Domain\Entities\Post;
+use App\Domain\Entities\Thread;
+use App\Domain\Entities\User;
 use Psr\SimpleCache\CacheInterface;
-use App\Database\EntityManager;
 
 class CachedForumStatsService
 {
     private CacheInterface $cache;
-    private EntityManager $em;
+    private EntityStoreInterface $em;
 
-    public function __construct(CacheInterface $cache, EntityManager $em)
+    public function __construct(CacheInterface $cache, EntityStoreInterface $em)
     {
         $this->cache = $cache;
         $this->em = $em;
@@ -27,13 +30,9 @@ class CachedForumStatsService
             return $cached;
         }
 
-        $pdo = $this->em->getConnection()->getPdo();
-        $stmt1 = $pdo->query("SELECT COUNT(*) FROM threads");
-        $threadCount = $stmt1 !== false ? (int)$stmt1->fetchColumn() : 0;
-        $stmt2 = $pdo->query("SELECT COUNT(*) FROM posts");
-        $postCount = $stmt2 !== false ? (int)$stmt2->fetchColumn() : 0;
-        $stmt3 = $pdo->query("SELECT COUNT(*) FROM users");
-        $userCount = $stmt3 !== false ? (int)$stmt3->fetchColumn() : 0;
+        $threadCount = $this->em->count(Thread::class);
+        $postCount = $this->em->count(Post::class);
+        $userCount = $this->em->count(User::class);
 
         $stats = [
             'total_threads' => $threadCount,

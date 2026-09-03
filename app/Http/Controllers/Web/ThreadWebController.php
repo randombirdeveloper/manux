@@ -28,7 +28,8 @@ class ThreadWebController
         private readonly Translator $translator,
         private readonly TemplateEngine $view,
         private readonly CommandBus $commandBus,
-        private readonly ?AiSummaryRepositoryInterface $aiSummaries = null
+        private readonly ?AiSummaryRepositoryInterface $aiSummaries = null,
+        private readonly ?\App\Domain\Repositories\PostReactionRepositoryInterface $reactions = null
     ) {
     }
 
@@ -57,9 +58,15 @@ class ThreadWebController
 
         $posts = $this->em->findBy(Post::class, ['thread_id' => $id], ['id' => 'ASC']);
         usort($posts, static fn(object $left, object $right): int => (int)($right->is_solution ?? false) <=> (int)($left->is_solution ?? false));
+        $userId = isset($_SESSION['user_id']) && (int)$_SESSION['user_id'] > 0 ? (int)$_SESSION['user_id'] : null;
+        $tenantId = (int)$request->getAttribute('tenant_id', 1);
+        $postIds = array_map(static fn(object $p): int => (int)($p->id ?? 0), $posts);
+        $reactionsMap = $this->reactions?->summariesForPosts($tenantId, $postIds, $userId > 0 ? $userId : null) ?? [];
+
         $html = $this->view->render('threads/show', [
             'thread' => $thread,
             'posts' => $posts,
+            'reactions' => $reactionsMap,
             'aiSummary' => $this->aiSummaries?->findByThreadId($id),
             'aiEnabled' => (bool)(new \App\Settings\SettingsSchemaManager())->getSetting('ai_enabled', (require dirname(__DIR__, 4) . '/config/ai.php')['enabled'] ?? false),
             'title' => $thread->title,

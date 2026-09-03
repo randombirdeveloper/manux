@@ -34,6 +34,14 @@ class EntityManager implements EntityStoreInterface
         $this->identityMap = [];
     }
 
+    public function clear(): void
+    {
+        $this->pendingInserts = [];
+        $this->pendingUpdates = [];
+        $this->pendingDeletes = [];
+        $this->identityMap = [];
+    }
+
     public function getConnection(): Connection
     {
         return $this->connection;
@@ -199,6 +207,7 @@ class EntityManager implements EntityStoreInterface
             if (!$alreadyInTransaction && $this->connection->inTransaction()) {
                 $this->connection->rollBack();
             }
+            $this->clear();
             throw $exception;
         }
     }

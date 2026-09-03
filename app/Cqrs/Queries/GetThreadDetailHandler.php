@@ -8,26 +8,27 @@ use App\Cqrs\QueryHandlerInterface;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
+use App\Domain\Repositories\ThreadRepositoryInterface;
 
 class GetThreadDetailHandler implements QueryHandlerInterface
 {
-    private EntityStoreInterface $em;
+    private ThreadRepositoryInterface|EntityStoreInterface $storage;
 
-    public function __construct(?EntityStoreInterface $em = null)
+    public function __construct(ThreadRepositoryInterface|EntityStoreInterface $storage)
     {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->storage = $storage;
     }
 
     public function handle(object $query): ?array
     {
         assert($query instanceof GetThreadDetailQuery);
 
-        $thread = $this->em->find(Thread::class, $query->threadId);
+        $thread = $this->storage->find(Thread::class, $query->threadId);
         if (!$thread instanceof Thread) {
             return null;
         }
 
-        $posts = $this->em->findBy(Post::class, ['thread_id' => $query->threadId], ['id' => 'ASC']);
+        $posts = $this->storage->findBy(Post::class, ['thread_id' => $query->threadId], ['id' => 'ASC']);
 
         return [
             'thread' => $thread,

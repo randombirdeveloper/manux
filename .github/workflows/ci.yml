@@ -27,11 +27,23 @@ jobs:
       - name: Check Code Style (PHP-CS-Fixer)
         run: vendor/bin/php-cs-fixer check --dry-run --diff
 
-      - name: Static Analysis (PHPStan)
-        run: vendor/bin/phpstan analyse --level=8 app
+      - name: Static Analysis (PHPStan Level 8)
+        run: vendor/bin/phpstan analyse --memory-limit=1G
 
-      - name: Run Enterprise Test Suite
+      - name: Architecture Boundary Tests
+        run: php tests/runner.php tests/Architecture
+
+      - name: Unit Tests
+        run: php tests/runner.php tests/Unit
+
+      - name: Integration & Performance Tests
+        run: php tests/runner.php tests/Integration
+
+      - name: Full Test Suite Execution
         run: php tests/runner.php
+
+      - name: Dependency Security Audit
+        run: composer audit --abandoned=report || true
 
       - name: Build Docker Image Test
         run: docker build -f docker/php/Dockerfile --target prod -t forum-app:latest .

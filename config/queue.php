@@ -11,6 +11,7 @@ return [
         \App\Queue\Jobs\ProcessMediaUploadJob::class,
         \App\Queue\Jobs\SendEmailNotificationJob::class,
         \App\Queue\Jobs\SendMailJob::class,
+        \App\Queue\Jobs\SendDigestJob::class,
     ],
     'default' => $_ENV['QUEUE_DRIVER'] ?? 'redis',
     'connections' => [

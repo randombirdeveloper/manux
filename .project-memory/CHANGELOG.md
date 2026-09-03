@@ -22,3 +22,11 @@
 - Şema doğrulaması: geçici SQLite üzerinde 64 migration başarıyla uygulandı; 52 tablo ve 14 bağımsız indeks kaydedildi.
 - Test doğrulaması: 905 test/7.286 assertion; failure/error yok; 31 risky, 3 warning, 5 deprecation, 4 skipped; exit code 1.
 - Manifest: Kapsamdaki 1.319 dosyanın boyut ve SHA-256 değeri snapshot olarak kaydedildi.
+
+## [2026-09-03 19:10 +03] FAZ 0 SABİTLEME VE MODÜLER MONOLİT BAŞLANGICI
+
+- Çalışma ağacı envanterlendi; tüm yerel değişiklikler, yeni özellikler ve testler korundu.
+- `073-079` ve `080-085` arasındaki migrasyonlar fresh/upgrade/rollback testlerinden geçirilerek `database/migration-checksums.php` manifestosuna kilitlendi.
+- `StreakService` ve `DeterministicClock` saat soyutlaması (`ClockInterface`) ile deterministic ve seviye 8 uyumlu hale getirildi.
+- Test paketi doğrulandı: 299 dosya, 1.201 test, 12.888 assertion, %100 yeşil (Exit Code 0), 5 kasıtlı atlama.
+

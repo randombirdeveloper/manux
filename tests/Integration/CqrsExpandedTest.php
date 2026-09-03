@@ -34,25 +34,24 @@ class CqrsExpandedTest extends TestCase
 
     private User $user;
     private Category $cat;
+    private string $dbPath;
+
+    private ?Connection $conn = null;
 
     public function setUp(): void
     {
-        $dbPath = __DIR__ . '/../../storage/test_cqrs.sqlite';
-        if (file_exists($dbPath)) {
-            @unlink($dbPath);
-        }
-
-        $conn = new Connection([
+        $this->dbPath = sys_get_temp_dir() . '/test_cqrs_' . bin2hex(random_bytes(6)) . '.sqlite';
+        $this->conn = new Connection([
             'driver' => 'sqlite',
-            'database' => $dbPath,
+            'database' => $this->dbPath,
         ]);
-        $this->em = new EntityManager($conn);
-        \App\Core\Container::getInstance()->instance(Connection::class, $conn);
+        $this->em = new EntityManager($this->conn);
+        \App\Core\Container::getInstance()->instance(Connection::class, $this->conn);
         \App\Core\Container::getInstance()->instance(EntityManager::class, $this->em);
         $this->commandBus = new CommandBus(null, $this->em);
         $this->queryBus = new QueryBus();
 
-        $runner = new MigrationRunner($conn);
+        $runner = new MigrationRunner($this->conn);
         $runner->runUp();
 
         $this->user = new User();
@@ -68,7 +67,6 @@ class CqrsExpandedTest extends TestCase
         $this->em->persist($this->cat);
         $this->em->flush();
 
-        
         $this->commandBus->register(CreateThreadCommand::class, new CreateThreadHandler($this->em));
         $this->commandBus->register(CreatePostCommand::class, new CreatePostHandler($this->em));
         $this->commandBus->register(LockThreadCommand::class, new LockThreadHandler($this->em));
@@ -78,9 +76,18 @@ class CqrsExpandedTest extends TestCase
         $this->queryBus->register(GetThreadDetailQuery::class, new GetThreadDetailHandler($this->em));
     }
 
+    protected function tearDown(): void
+    {
+        $this->conn = null;
+        gc_collect_cycles();
+        if ($this->dbPath !== null && is_file($this->dbPath)) {
+            @unlink($this->dbPath);
+        }
+        parent::tearDown();
+    }
+
     public function testCqrsCommandsAndQueries(): void
     {
-        $this->setUp();
 
         
         $thread = $this->commandBus->dispatch(new CreateThreadCommand($this->cat->id, $this->user->id, 'CQRS Thread Title', 'CQRS Initial Content text'));

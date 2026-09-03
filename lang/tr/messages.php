@@ -52,6 +52,7 @@ return array (
   'mail_logged_delivery' => ':recipient alıcısına :subject konulu posta teslimatı kaydedildi.',
   'no_messages' => 'Henüz mesaj yok.',
   'no_replies_yet' => 'Henüz yanıt yok.',
+  'no_results' => 'Sonuç bulunamadı.',
   'no_threads_found' => 'Henüz hiç konu açılmamış.',
   'not_found' => 'İstenen sayfa veya kaynak bulunamadı.',
   'not_found_404' => '404 Bulunamadı',

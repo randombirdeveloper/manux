@@ -19,29 +19,131 @@ class SitemapGenerator
         $this->baseUrl = rtrim($baseUrl, '/');
     }
 
-    public function generate(): string
+    public function generate(int $maxUrlsPerShard = 50000): string
     {
         $categories = $this->em->findAll(Category::class);
         $threads = $this->em->findAll(Thread::class);
 
-        $xml = '<?xml version="1.0" encoding="UTF-8"?>';
-        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">';
-
-        $xml .= '<url><loc>' . $this->baseUrl . '/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>';
+        $urls = [];
+        $urls[] = [
+            'loc' => $this->baseUrl . '/',
+            'changefreq' => 'daily',
+            'priority' => '1.0',
+            'lastmod' => date('Y-m-d'),
+        ];
 
         foreach ($categories as $cat) {
-            $xml .= '<url><loc>' . $this->baseUrl . '/category/' . $cat->slug . '</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>';
+            $urls[] = [
+                'loc' => $this->baseUrl . '/category/' . rawurlencode((string)$cat->slug),
+                'changefreq' => 'weekly',
+                'priority' => '0.8',
+                'lastmod' => date('Y-m-d'),
+            ];
         }
 
         foreach ($threads as $t) {
-            $xml .= '<url><loc>' . $this->baseUrl . '/thread/' . $t->id . '</loc><changefreq>daily</changefreq><priority>0.9</priority></url>';
+            $date = !empty($t->updated_at) ? (string)$t->updated_at : (!empty($t->created_at) ? (string)$t->created_at : date('Y-m-d'));
+            $urls[] = [
+                'loc' => $this->baseUrl . '/thread/' . $t->id,
+                'changefreq' => 'daily',
+                'priority' => '0.9',
+                'lastmod' => date('Y-m-d', strtotime($date) ?: time()),
+            ];
+        }
+
+        if (count($urls) > $maxUrlsPerShard) {
+            return $this->generateIndexWithShards($urls, $maxUrlsPerShard);
+        }
+
+        $xml = $this->buildUrlsetXml($urls);
+        $outputPath = dirname(__DIR__, 2) . '/public/sitemap.xml';
+        if (is_dir(dirname($outputPath))) {
+            file_put_contents($outputPath, $xml);
+        }
+
+        return $xml;
+    }
+
+    public function generateShards(int $maxUrlsPerShard = 50000): array
+    {
+        $categories = $this->em->findAll(Category::class);
+        $threads = $this->em->findAll(Thread::class);
+
+        $urls = [];
+        $urls[] = ['loc' => $this->baseUrl . '/', 'changefreq' => 'daily', 'priority' => '1.0', 'lastmod' => date('Y-m-d')];
+        foreach ($categories as $cat) {
+            $urls[] = ['loc' => $this->baseUrl . '/category/' . rawurlencode((string)$cat->slug), 'changefreq' => 'weekly', 'priority' => '0.8', 'lastmod' => date('Y-m-d')];
+        }
+        foreach ($threads as $t) {
+            $date = !empty($t->updated_at) ? (string)$t->updated_at : (!empty($t->created_at) ? (string)$t->created_at : date('Y-m-d'));
+            $urls[] = ['loc' => $this->baseUrl . '/thread/' . $t->id, 'changefreq' => 'daily', 'priority' => '0.9', 'lastmod' => date('Y-m-d', strtotime($date) ?: time())];
+        }
+
+        $chunks = array_chunk($urls, max(1, $maxUrlsPerShard));
+        $shards = [];
+
+        foreach ($chunks as $index => $chunk) {
+            $shardNum = $index + 1;
+            $shardFilename = "sitemap-threads-{$shardNum}.xml";
+            $shards[$shardFilename] = $this->buildUrlsetXml($chunk);
+        }
+
+        return $shards;
+    }
+
+    private function generateIndexWithShards(array $urls, int $maxUrlsPerShard): string
+    {
+        $chunks = array_chunk($urls, max(1, $maxUrlsPerShard));
+        $indexXml = '<?xml version="1.0" encoding="UTF-8"?>' . PHP_EOL;
+        $indexXml .= '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . PHP_EOL;
+
+        $publicDir = dirname(__DIR__, 2) . '/public';
+
+        foreach ($chunks as $index => $chunk) {
+            $shardNum = $index + 1;
+            $shardFilename = "sitemap-threads-{$shardNum}.xml";
+            $shardXml = $this->buildUrlsetXml($chunk);
+
+            if (is_dir($publicDir)) {
+                file_put_contents($publicDir . '/' . $shardFilename, $shardXml);
+            }
+
+            $lastmod = $chunk[count($chunk) - 1]['lastmod'] ?? date('Y-m-d');
+            $indexXml .= '  <sitemap>' . PHP_EOL;
+            $indexXml .= '    <loc>' . $this->baseUrl . '/' . $shardFilename . '</loc>' . PHP_EOL;
+            $indexXml .= '    <lastmod>' . $lastmod . '</lastmod>' . PHP_EOL;
+            $indexXml .= '  </sitemap>' . PHP_EOL;
+        }
+
+        $indexXml .= '</sitemapindex>';
+        if (is_dir($publicDir)) {
+            file_put_contents($publicDir . '/sitemap-index.xml', $indexXml);
+        }
+
+        return $indexXml;
+    }
+
+    private function buildUrlsetXml(array $urls): string
+    {
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>' . PHP_EOL;
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . PHP_EOL;
+
+        foreach ($urls as $u) {
+            $xml .= '  <url>' . PHP_EOL;
+            $xml .= '    <loc>' . htmlspecialchars($u['loc'], ENT_XML1, 'UTF-8') . '</loc>' . PHP_EOL;
+            if (!empty($u['lastmod'])) {
+                $xml .= '    <lastmod>' . htmlspecialchars($u['lastmod'], ENT_XML1, 'UTF-8') . '</lastmod>' . PHP_EOL;
+            }
+            if (!empty($u['changefreq'])) {
+                $xml .= '    <changefreq>' . htmlspecialchars($u['changefreq'], ENT_XML1, 'UTF-8') . '</changefreq>' . PHP_EOL;
+            }
+            if (!empty($u['priority'])) {
+                $xml .= '    <priority>' . htmlspecialchars($u['priority'], ENT_XML1, 'UTF-8') . '</priority>' . PHP_EOL;
+            }
+            $xml .= '  </url>' . PHP_EOL;
         }
 
         $xml .= '</urlset>';
-
-        $outputPath = __DIR__ . '/../../public/sitemap.xml';
-        file_put_contents($outputPath, $xml);
-
         return $xml;
     }
 }

@@ -28,23 +28,23 @@ class RestApiExpandedTest extends TestCase
     private User $user;
     private Category $cat;
 
+    private ?string $dbPath = null;
+    private ?Connection $conn = null;
+
     public function setUp(): void
     {
-        $dbPath = __DIR__ . '/../../storage/test_rest_api.sqlite';
-        if (file_exists($dbPath)) {
-            @unlink($dbPath);
-        }
+        $this->dbPath = sys_get_temp_dir() . '/test_rest_api_' . bin2hex(random_bytes(6)) . '.sqlite';
 
-        $conn = new Connection([
+        $this->conn = new Connection([
             'driver' => 'sqlite',
-            'database' => $dbPath,
+            'database' => $this->dbPath,
         ]);
-        $this->em = new EntityManager($conn);
-        \App\Core\Container::getInstance()->instance(Connection::class, $conn);
+        $this->em = new EntityManager($this->conn);
+        \App\Core\Container::getInstance()->instance(Connection::class, $this->conn);
         \App\Core\Container::getInstance()->instance(EntityManager::class, $this->em);
         $this->translator = new Translator();
 
-        $runner = new MigrationRunner($conn);
+        $runner = new MigrationRunner($this->conn);
         $runner->runUp();
 
         $this->user = new User();
@@ -61,9 +61,18 @@ class RestApiExpandedTest extends TestCase
         $this->em->flush();
     }
 
+    protected function tearDown(): void
+    {
+        $this->conn = null;
+        gc_collect_cycles();
+        if ($this->dbPath !== null && is_file($this->dbPath)) {
+            @unlink($this->dbPath);
+        }
+        parent::tearDown();
+    }
+
     public function testCategoryCrudApi(): void
     {
-        $this->setUp();
         $authorization = new PrincipalAuthorizationFake(
             [(int)$this->user->id => 1],
             [(int)$this->user->id => ['category.create']]
@@ -90,7 +99,6 @@ class RestApiExpandedTest extends TestCase
 
     public function testThreadAndPostCrudApi(): void
     {
-        $this->setUp();
         $authorization = new PrincipalAuthorizationFake(
             [(int)$this->user->id => 1],
             [(int)$this->user->id => ['thread.lock']]
@@ -126,7 +134,6 @@ class RestApiExpandedTest extends TestCase
 
     public function testAuthAndNotificationApi(): void
     {
-        $this->setUp();
         $authCtrl = new AuthApiController($this->em, $this->translator);
         $notifCtrl = new NotificationApiController($this->em, $this->translator);
 

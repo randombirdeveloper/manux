@@ -28,6 +28,16 @@ abstract class ApiController
         return $userId;
     }
 
+    protected function currentUserId(ServerRequestInterface $request): int
+    {
+        $userId = (int)$request->getAttribute('auth_user_id', 0);
+        if ($userId <= 0 && isset($_SESSION['user_id']) && (int)$_SESSION['user_id'] > 0) {
+            $userId = (int)$_SESSION['user_id'];
+        }
+
+        return max(0, $userId);
+    }
+
     protected function jsonResponse(array $data = [], int $statusCode = 200, array $headers = []): Psr7Response
     {
         $payload = json_encode([

@@ -43,9 +43,9 @@ final class AdminAnalyticsController extends AbstractAdminController
         if ($stream === false) {
             return $this->errorJson('errors.server_error', 500);
         }
-        fputcsv($stream, ['date', 'users', 'threads', 'posts'], ',', '"', '');
+        fputcsv($stream, ['date', 'users', 'threads', 'posts'], ',', '"', "\\");
         foreach ($snapshot['traffic']['timeline'] as $row) {
-            fputcsv($stream, [$row['date'], $row['users'], $row['threads'], $row['posts']], ',', '"', '');
+            fputcsv($stream, [$row['date'], $row['users'], $row['threads'], $row['posts']], ',', '"', "\\");
         }
         rewind($stream);
         $csv = stream_get_contents($stream);

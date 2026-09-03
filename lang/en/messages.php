@@ -52,6 +52,7 @@ return array (
   'mail_logged_delivery' => 'Mail delivery recorded for :recipient with subject :subject.',
   'no_messages' => 'No messages yet.',
   'no_replies_yet' => 'No replies yet.',
+  'no_results' => 'No results found.',
   'no_threads_found' => 'No threads found.',
   'not_found' => 'The requested page or resource could not be found.',
   'not_found_404' => '404 Not Found',

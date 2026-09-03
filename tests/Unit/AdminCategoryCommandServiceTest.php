@@ -195,6 +195,11 @@ final class AdminCategoryCommandServiceTest extends TestCase
                 $this->transactions++;
                 return $operation();
             }
+
+            public function clear(): void
+            {
+                $this->items = [];
+            }
         };
     }
 }

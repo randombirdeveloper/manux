@@ -8,7 +8,7 @@ use App\Application\Contracts\HttpClientInterface;
 use App\Application\Contracts\ThemeMarketplaceProviderInterface;
 use App\Exceptions\AppException;
 
-final class ThemeMarketplaceClient implements ThemeMarketplaceProviderInterface
+final class ThemeMarketplaceClient implements ThemeMarketplaceProviderInterface, MarketplaceCatalogInterface
 {
     private string $repositoryUrl;
     private HttpClientInterface $httpClient;

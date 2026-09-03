@@ -1,0 +1,174 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Feature;
+
+use App\Core\Config;
+use App\Database\Connection;
+use App\Database\MigrationRunner;
+use App\Domain\Entities\Post;
+use App\Domain\Entities\Thread;
+use App\Domain\Repositories\PostReactionRepositoryInterface;
+use App\Http\Controllers\Api\V1\PostReactionApiController;
+use App\Http\Psr7Request;
+use App\I18n\Translator;
+use App\Infrastructure\Persistence\DatabasePostReactionRepository;
+use PHPUnit\Framework\TestCase;
+use Tests\Support\FakeEntityStore;
+
+final class PostReactionTest extends TestCase
+{
+    private Connection $connection;
+    private PostReactionRepositoryInterface $repository;
+    private FakeEntityStore $store;
+    private Translator $translator;
+    private PostReactionApiController $controller;
+
+    protected function setUp(): void
+    {
+        $this->connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
+        $runner = new MigrationRunner($this->connection);
+        $runner->runUp();
+
+        $this->repository = new DatabasePostReactionRepository($this->connection);
+        $this->store = new FakeEntityStore();
+        $this->translator = new Translator('en');
+
+        $thread = new Thread();
+        $thread->id = 1;
+        $this->store->save($thread);
+
+        $post = new Post();
+        $post->id = 10;
+        $post->thread_id = 1;
+        $post->user_id = 5;
+        $this->store->save($post);
+
+        $post2 = new Post();
+        $post2->id = 20;
+        $post2->thread_id = 1;
+        $post2->user_id = 6;
+        $this->store->save($post2);
+
+        $this->controller = new PostReactionApiController(
+            $this->repository,
+            $this->store,
+            $this->translator,
+            null
+        );
+
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            $_SESSION = [];
+        }
+        $_SESSION['user_id'] = 42;
+        Config::set('features.reactions.enabled', true);
+    }
+
+    public function testAddReactionSuccessfully(): void
+    {
+        $request = new Psr7Request('PUT', '/api/v1/posts/10/reactions/like');
+        $response = $this->controller->add($request, 10, 'like');
+
+        self::assertSame(200, $response->getStatusCode());
+        $body = json_decode((string)$response->getBody(), true);
+        self::assertTrue($body['success']);
+        self::assertSame(1, $body['data']['summary']['total']);
+        self::assertSame('like', $body['data']['summary']['reactions'][0]['type']);
+        self::assertTrue($body['data']['summary']['reactions'][0]['reacted_by_me']);
+    }
+
+    public function testAddMultipleDifferentReactionsOnSamePost(): void
+    {
+        $request1 = new Psr7Request('PUT', '/api/v1/posts/10/reactions/like');
+        $this->controller->add($request1, 10, 'like');
+
+        $request2 = new Psr7Request('PUT', '/api/v1/posts/10/reactions/love');
+        $response = $this->controller->add($request2, 10, 'love');
+
+        self::assertSame(200, $response->getStatusCode());
+        $body = json_decode((string)$response->getBody(), true);
+        self::assertSame(2, $body['data']['summary']['total']);
+        self::assertCount(2, $body['data']['summary']['reactions']);
+    }
+
+    public function testAddDuplicateReactionIsIdempotent(): void
+    {
+        $request1 = new Psr7Request('PUT', '/api/v1/posts/10/reactions/funny');
+        $this->controller->add($request1, 10, 'funny');
+
+        $request2 = new Psr7Request('PUT', '/api/v1/posts/10/reactions/funny');
+        $response = $this->controller->add($request2, 10, 'funny');
+
+        self::assertSame(200, $response->getStatusCode());
+        $body = json_decode((string)$response->getBody(), true);
+        self::assertSame(1, $body['data']['summary']['total']);
+    }
+
+    public function testRemoveReactionReturns204(): void
+    {
+        $addRequest = new Psr7Request('PUT', '/api/v1/posts/10/reactions/support');
+        $this->controller->add($addRequest, 10, 'support');
+
+        $delRequest = new Psr7Request('DELETE', '/api/v1/posts/10/reactions/support');
+        $response = $this->controller->remove($delRequest, 10, 'support');
+
+        self::assertSame(204, $response->getStatusCode());
+
+        $summaryRequest = new Psr7Request('GET', '/api/v1/posts/10/reactions');
+        $summaryResponse = $this->controller->summary($summaryRequest, 10);
+        $body = json_decode((string)$summaryResponse->getBody(), true);
+        self::assertSame(0, $body['data']['summary']['total']);
+    }
+
+    public function testRemoveReactionIsIdempotentEvenIfNotFound(): void
+    {
+        $delRequest = new Psr7Request('DELETE', '/api/v1/posts/10/reactions/celebrate');
+        $response = $this->controller->remove($delRequest, 10, 'celebrate');
+
+        self::assertSame(204, $response->getStatusCode());
+    }
+
+    public function testInvalidReactionTypeReturns422(): void
+    {
+        $request = new Psr7Request('PUT', '/api/v1/posts/10/reactions/invalid_type');
+        $response = $this->controller->add($request, 10, 'invalid_type');
+
+        self::assertSame(422, $response->getStatusCode());
+        $body = json_decode((string)$response->getBody(), true);
+        self::assertFalse($body['success']);
+    }
+
+    public function testReactionOnNonExistentPostReturns404(): void
+    {
+        $request = new Psr7Request('PUT', '/api/v1/posts/9999/reactions/like');
+        $response = $this->controller->add($request, 9999, 'like');
+
+        self::assertSame(404, $response->getStatusCode());
+    }
+
+    public function testBatchSummariesForPosts(): void
+    {
+        $this->repository->addIfAbsent(1, 10, 42, 'like');
+        $this->repository->addIfAbsent(1, 10, 99, 'like');
+        $this->repository->addIfAbsent(1, 20, 42, 'love');
+
+        $summaries = $this->repository->summariesForPosts(1, [10, 20], 42);
+
+        self::assertCount(2, $summaries);
+        self::assertSame(2, $summaries[10]['total']);
+        self::assertTrue($summaries[10]['reactions'][0]['reacted_by_me']);
+        self::assertSame(1, $summaries[20]['total']);
+        self::assertTrue($summaries[20]['reactions'][0]['reacted_by_me']);
+    }
+
+    public function testDisabledFeatureFlagReturns410(): void
+    {
+        Config::set('features.reactions.enabled', false);
+
+        $request = new Psr7Request('PUT', '/api/v1/posts/10/reactions/like');
+        $response = $this->controller->add($request, 10, 'like');
+
+        self::assertSame(410, $response->getStatusCode());
+    }
+}

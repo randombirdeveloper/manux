@@ -2,6 +2,82 @@
 
 All notable changes to this project are documented in this file.
 
+## [2.3.0] - Roadmap Implementation & Enterprise Feature Expansion (2026-09-03)
+
+### Quality Gates, Performance & Reliability (Sprint 0)
+- Reached **1,190 tests and 12,781 assertions** with a **100% pass rate** (exit code 0).
+- PHPStan Level 8 verified across **872 files** with zero errors.
+- Architecture test suite expanded to **100 tests and 4,534 assertions**.
+- Implemented feature flag registry in `config/features.php` with safe degradation for GraphQL, Realtime, Theme Marketplace, and Licensing.
+- Created `bin/backup-verify.php` and `bin/ROLLBACK.sh` disaster recovery verification and automated rollback procedures.
+- Established performance query regression guards (`QueryCountRegressionTest`) and benchmark baseline manifest in `docs/performance/baseline-manifest.json`.
+- Added migration idempotency test suite (`MigrationIdempotencyTest`).
+
+### SEO, Social Metadata & Feeds (Sprint 1)
+- Implemented `StructuredDataBuilder` generating JSON-LD `DiscussionForumPosting` with accepted answer annotations.
+- Implemented `OpenGraphBuilder` for OpenGraph and Twitter Card metadata.
+- Implemented `AtomFeedBuilder`, `FeedQueryService`, and `FeedController` with ETag and 304 Not Modified caching for `/feed`, `/feed/category/{slug}`, and `/feed/thread/{id}`.
+- Added sitemap index sharding (`SitemapShardingTest`) and multi-locale hreflang link parity (`HreflangParityTest`).
+
+### Notification Center & Realtime Hardening (Sprint 2)
+- Added dedicated full-page Notification Center (`NotificationCenterController`, `NotificationQueryService`, `NotificationCommandService`) with filtering and batch mark-as-read.
+- Added asynchronous email digest worker `SendDigestJob` with customizable frequencies (daily/weekly) and quiet hours.
+- Applied migrations `073_add_digest_to_notification_preferences.php` and `074_add_group_key_to_notifications_table.php`.
+- Hardened Mercure `ChannelAuthorizer` for private topic isolation and verified broadcast no-op when realtime is disabled.
+
+### Q&A Mode & Advanced Poll Rules (Sprint 3)
+- Added Q&A category mode with migration `075_add_qa_mode_to_categories_table.php`, single-solution invariants in `AcceptSolutionHandler`, and solved/unsolved filter support.
+- Extended poll system via migration `076_extend_polls_table.php` with expiration deadlines, revote permissions, and result visibility controls in `PollApiController`.
+
+### 2FA Recovery Codes & Session Management (Sprint 4)
+- Implemented one-time hashed recovery codes via migration `077_create_two_factor_recovery_codes_table.php` and `RecoveryCodeService`.
+- Added multi-device session tracking and remote revocation via migration `078_extend_user_security_sessions_table.php` and `UserSessionService`.
+
+### Gamification & Public Leaderboard (Sprint 5)
+- Implemented public leaderboard system with period filtering (`all_time`, `monthly`, `weekly`) via `LeaderboardQueryService` and `LeaderboardController`.
+- Added public leaderboard opt-out via migration `079_add_leaderboard_opt_out_to_users_table.php`.
+- Expanded reputation shop purchasing and daily quest progression tracking.
+
+## [2.2.0] - Comprehensive Test Completion & Stability Plan (2026-09-03)
+
+### Quality Gates & Test Infrastructure
+- Reached **1,124 tests and 11,531 assertions** with a **100% pass rate** (0 errors, 0 failures, 0 warnings, 0 deprecations, exit code 0).
+- Expanded Architecture test suite to 98 tests and 4,367 assertions.
+- Fixed `TestExecutionFinishedSubscriber` registration in `TestIsolationExtension` and resolved SQLite temporary database file descriptor lifecycle issues in `TestDatabaseLifecycle`.
+- Fixed PHP 8.4/8.5 deprecation warnings (`fputcsv` escape param and `curl_close` no-op).
+- Built test support fakes in `tests/Support/`: `FakeEntityStore`, `FakeSessionAuthenticator`, `FakeAuthorization`, `FakeHttpClient`, `FakeBroadcastPublisher`, `DeterministicClock`, `RouteFixtureFactory`.
+- CI pipeline in `.github/workflows/ci.yml` expanded with MariaDB, Redis, Meilisearch, Mercure, MinIO services and automated test gates.
+
+### CQRS, Web & Auth Coverage
+- Added unit tests for CQRS handlers: `UpdateThreadHandlerTest`, `DeleteThreadHandlerTest`, `RecordThreadViewHandlerTest`, `AcceptSolutionHandlerTest`, `CommandBusTest`, `UserRegistrationAndLoginHandlerTest`.
+- Added end-to-end web controller flow integration tests in `ThreadWebControllerFlowTest`.
+- Added unit tests for `WebAuthHelperTest`.
+- Added `AdminBadgeCommandAndQueryServiceTest` covering badge CRUD, validation errors, and bulk operations.
+
+### HTTP Middlewares, Domain & Route Matrix
+- Added tests for `HtmxMiddlewareTest`, `SignedUrlMiddlewareTest`, and `TenantContextMiddlewareTest`.
+- Added `DomainSpecificationsAndEventsTest` for composite specifications and domain event payloads.
+- Added exhaustive `ExhaustiveRouteMatrixContractTest` covering all routes, including unreferenced and dynamic endpoints.
+
+### Search, Media & Asynchronous Queue
+- Added `DatabaseSearchFallbackTest` and `SearchManagerFallbackIntegrationTest` verifying search driver fallback to SQLite LIKE / Fulltext with metrics.
+- Added `ImageProcessorIntegrationTest` and `ProcessMediaUploadJobIntegrationTest` for thumbnailing, variants, and signed URLs.
+
+### Skeleton Plugins & Gradual TDD
+- **Analytics Dashboard**: `AnalyticsDashboardIntegrationTest` for DAU/MAU, moderation response time, search miss tracking, and CSV/JSON export.
+- **Reputation Store**: `ReputationStoreTest` covering daily quests, streaks, purchase atomicity, inventory badges/frames, and admin controllers.
+- **PWA Plugin**: `PwaPluginTest` for lifecycle attachment, manifest endpoints, and offline service worker contracts.
+- **Security Enhancements**: `SecurityEnhancementsIntegrationTest` for login anomaly detection, rate limiting, and remote session revocation.
+
+### Disaster Recovery & Performance Quality Gates
+- Built CLI tools `bin/backup.php` and `bin/restore.php` with disaster recovery integration test `DisasterRecoveryBackupRestoreTest` and runbook `docs/runbooks/backup-restore.md`.
+- Added synthetic benchmark regression test `SyntheticDatasetPerformanceRegressionTest` enforcing p95 response time thresholds (Home <50ms, Thread <30ms, Search <100ms, Reply <80ms).
+
+### Frontend & Browser Tests
+- Configured Vitest and Playwright test scaffolding (`vitest.config.js`, `playwright.config.js`, `package.json` scripts).
+- Created unit tests for `htmx-extensions.test.js` and `live-interactions.test.js`.
+- Created Playwright E2E smoke tests in `tests/E2E/forum-flow.spec.js`.
+
 ## [2.1.0] - Comprehensive Admin Rearchitecture & Security Hardening (2026-09-02)
 
 ### Security & i18n

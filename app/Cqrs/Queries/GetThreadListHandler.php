@@ -7,14 +7,15 @@ namespace App\Cqrs\Queries;
 use App\Cqrs\QueryHandlerInterface;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Thread;
+use App\Domain\Repositories\ThreadRepositoryInterface;
 
 class GetThreadListHandler implements QueryHandlerInterface
 {
-    private EntityStoreInterface $em;
+    private ThreadRepositoryInterface|EntityStoreInterface $storage;
 
-    public function __construct(?EntityStoreInterface $em = null)
+    public function __construct(ThreadRepositoryInterface|EntityStoreInterface $storage)
     {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->storage = $storage;
     }
 
     public function handle(object $query): array
@@ -26,7 +27,6 @@ class GetThreadListHandler implements QueryHandlerInterface
             $criteria['category_id'] = $query->category_id;
         }
 
-        return $this->em->findBy(Thread::class, $criteria, ['id' => 'DESC'], $query->limit);
+        return $this->storage->findBy(Thread::class, $criteria, ['id' => 'DESC'], $query->limit);
     }
 }
-

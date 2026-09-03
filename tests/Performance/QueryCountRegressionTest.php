@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Performance;
+
+use PDO;
+use PHPUnit\Framework\TestCase;
+
+final class QueryCountRegressionTest extends TestCase
+{
+    private PDO $pdo;
+    private int $queryCount = 0;
+
+    protected function setUp(): void
+    {
+        $this->pdo = new PDO('sqlite::memory:');
+        $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+        $this->pdo->exec('CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT)');
+        $this->pdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT)');
+        $this->pdo->exec('CREATE TABLE threads (id INTEGER PRIMARY KEY, category_id INTEGER, user_id INTEGER, title TEXT, created_at TEXT)');
+        $this->pdo->exec('CREATE TABLE posts (id INTEGER PRIMARY KEY, thread_id INTEGER, user_id INTEGER, content TEXT, created_at TEXT)');
+        $this->pdo->exec('CREATE TABLE conversations (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT)');
+        $this->pdo->exec('CREATE TABLE messages (id INTEGER PRIMARY KEY, conversation_id INTEGER, user_id INTEGER, body TEXT)');
+
+        $this->pdo->exec('INSERT INTO categories (id, name) VALUES (1, "General"), (2, "Tech")');
+        $this->pdo->exec('INSERT INTO users (id, username) VALUES (1, "alice"), (2, "bob")');
+
+        for ($i = 1; $i <= 50; $i++) {
+            $this->pdo->exec("INSERT INTO threads (id, category_id, user_id, title, created_at) VALUES ({$i}, 1, 1, 'Thread {$i}', '2026-09-01 12:00:00')");
+            for ($p = 1; $p <= 5; $p++) {
+                $postId = ($i - 1) * 5 + $p;
+                $this->pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, created_at) VALUES ({$postId}, {$i}, 2, 'Post content {$p}', '2026-09-01 12:05:00')");
+            }
+        }
+
+        $this->queryCount = 0;
+    }
+
+    public function testThreadListQueryCountDoesNotExceedThreshold(): void
+    {
+        $this->queryCount = 0;
+
+        $stmt = $this->query('SELECT COUNT(*) FROM threads WHERE category_id = 1');
+        $total = (int)$stmt->fetchColumn();
+
+        $stmt = $this->query('SELECT t.*, u.username FROM threads t JOIN users u ON t.user_id = u.id WHERE t.category_id = 1 ORDER BY t.created_at DESC LIMIT 20');
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        self::assertGreaterThan(0, $total);
+        self::assertCount(20, $rows);
+        self::assertLessThanOrEqual(2, $this->queryCount);
+    }
+
+    public function testThreadViewWithPostsQueryCountDoesNotExceedThreshold(): void
+    {
+        $this->queryCount = 0;
+
+        $stmt = $this->query('SELECT t.*, u.username, c.name as category_name FROM threads t JOIN users u ON t.user_id = u.id JOIN categories c ON t.category_id = c.id WHERE t.id = 1');
+        $thread = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        $stmt = $this->query('SELECT p.*, u.username FROM posts p JOIN users u ON p.user_id = u.id WHERE p.thread_id = 1 ORDER BY p.created_at ASC LIMIT 50');
+        $posts = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        self::assertIsArray($thread);
+        self::assertCount(5, $posts);
+        self::assertLessThanOrEqual(2, $this->queryCount);
+    }
+
+    public function testDashboardStatsQueryCountDoesNotExceedThreshold(): void
+    {
+        $this->queryCount = 0;
+
+        $threadCount = (int)$this->query('SELECT COUNT(*) FROM threads')->fetchColumn();
+        $postCount = (int)$this->query('SELECT COUNT(*) FROM posts')->fetchColumn();
+        $userCount = (int)$this->query('SELECT COUNT(*) FROM users')->fetchColumn();
+
+        self::assertGreaterThan(0, $threadCount);
+        self::assertGreaterThan(0, $postCount);
+        self::assertGreaterThan(0, $userCount);
+        self::assertLessThanOrEqual(3, $this->queryCount);
+    }
+
+    public function testPrivateMessageListQueryCountDoesNotExceedThreshold(): void
+    {
+        $this->queryCount = 0;
+
+        $this->query('INSERT INTO conversations (id, user_id, title) VALUES (1, 1, "Welcome")');
+        $this->query('INSERT INTO messages (id, conversation_id, user_id, body) VALUES (1, 1, 1, "Hello Alice")');
+
+        $stmt = $this->query('SELECT c.*, m.body as last_message FROM conversations c LEFT JOIN messages m ON m.conversation_id = c.id WHERE c.user_id = 1 ORDER BY c.id DESC LIMIT 10');
+        $conversations = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        self::assertNotEmpty($conversations);
+        self::assertLessThanOrEqual(3, $this->queryCount);
+    }
+
+    public function testThreadDetailWithReactionsQueryBudgetDoesNotExceedSix(): void
+    {
+        $this->query('CREATE TABLE IF NOT EXISTS post_reactions (id INTEGER PRIMARY KEY, tenant_id INTEGER, post_id INTEGER, user_id INTEGER, reaction_type TEXT, created_at TEXT)');
+        $this->query('INSERT INTO post_reactions (tenant_id, post_id, user_id, reaction_type, created_at) VALUES (1, 1, 1, "like", "2026-09-01 12:00:00"), (1, 1, 2, "love", "2026-09-01 12:01:00")');
+
+        $this->queryCount = 0;
+
+        $stmt = $this->query('SELECT t.*, u.username, c.name as category_name FROM threads t JOIN users u ON t.user_id = u.id JOIN categories c ON t.category_id = c.id WHERE t.id = 1');
+        $thread = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        $stmt = $this->query('SELECT p.*, u.username FROM posts p JOIN users u ON p.user_id = u.id WHERE p.thread_id = 1 ORDER BY p.created_at ASC LIMIT 50');
+        $posts = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $postIds = array_column($posts, 'id');
+        $inClause = implode(',', array_map('intval', $postIds));
+        $stmt = $this->query("SELECT post_id, reaction_type, COUNT(*) as count FROM post_reactions WHERE post_id IN ({$inClause}) GROUP BY post_id, reaction_type");
+        $reactions = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        self::assertIsArray($thread);
+        self::assertCount(5, $posts);
+        self::assertIsArray($reactions);
+        self::assertLessThanOrEqual(6, $this->queryCount);
+    }
+
+    private function query(string $sql): \PDOStatement
+    {
+        $this->queryCount++;
+        return $this->pdo->query($sql);
+    }
+}

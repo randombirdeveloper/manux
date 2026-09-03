@@ -1,0 +1,27 @@
+{
+  "version": "2.2.0",
+  "generated_at": "2026-09-03T16:00:00Z",
+  "thresholds": {
+    "home_p95_ms": 50,
+    "thread_p95_ms": 30,
+    "search_p95_ms": 100,
+    "post_p95_ms": 80
+  },
+  "benchmarks": {
+    "thread_list": {
+      "iterations": 50,
+      "p95_ms": 12.4,
+      "memory_peak_mb": 8.2
+    },
+    "thread_view": {
+      "iterations": 50,
+      "p95_ms": 7.1,
+      "memory_peak_mb": 8.5
+    },
+    "search_fallback": {
+      "iterations": 50,
+      "p95_ms": 22.8,
+      "memory_peak_mb": 9.1
+    }
+  }
+}

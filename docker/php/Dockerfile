@@ -1,10 +1,6 @@
-# Multi-stage Dockerfile for Enterprise PHP MVC/DDD Framework
-
-# --- Stage 1: Base ---
-FROM php:8.3-fpm-alpine AS base
+FROM php:8.3.16-fpm-alpine3.21 AS base
 WORKDIR /var/www/html
 
-# Install system dependencies & PHP extensions
 RUN apk add --no-cache \
     bash \
     curl \
@@ -17,28 +13,46 @@ RUN apk add --no-cache \
     && docker-php-ext-install pdo pdo_mysql intl gd zip opcache
 
 RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers \
-    && pecl install redis xdebug \
-    && docker-php-ext-enable redis xdebug \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
     && apk del .build-deps
 
-# Copy composer from official image
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
 
-# --- Stage 2: Dependencies ---
 FROM base AS deps
 COPY composer.json composer.lock* ./
 RUN composer install --no-scripts --no-autoloader --no-interaction --prefer-dist
 
-# --- Stage 3: Development ---
 FROM base AS dev
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers \
+    && pecl install xdebug \
+    && docker-php-ext-enable xdebug \
+    && apk del .build-deps
 COPY --from=deps /var/www/html/vendor /var/www/html/vendor
 COPY . .
 RUN composer dump-autoload --optimize
 EXPOSE 9000
 CMD ["php-fpm"]
 
-# --- Stage 4: Production ---
 FROM base AS prod
+RUN { \
+        echo 'opcache.enable=1'; \
+        echo 'opcache.enable_cli=1'; \
+        echo 'opcache.memory_consumption=256'; \
+        echo 'opcache.interned_strings_buffer=16'; \
+        echo 'opcache.max_accelerated_files=20000'; \
+        echo 'opcache.validate_timestamps=0'; \
+    } > /usr/local/etc/php/conf.d/opcache-recommended.ini
+RUN { \
+        echo '[www]'; \
+        echo 'pm = dynamic'; \
+        echo 'pm.max_children = 50'; \
+        echo 'pm.start_servers = 10'; \
+        echo 'pm.min_spare_servers = 5'; \
+        echo 'pm.max_spare_servers = 20'; \
+        echo 'pm.status_path = /status'; \
+        echo 'ping.path = /ping'; \
+    } > /usr/local/etc/php-fpm.d/zz-docker-prod.conf
 COPY --from=deps /var/www/html/vendor /var/www/html/vendor
 COPY . .
 RUN composer dump-autoload --no-dev --optimize

@@ -12,12 +12,12 @@ class ChannelAuthorizer
     {
         $userId = $user instanceof User ? $user->id : $user;
 
-        if (!str_starts_with($channel, 'private-') && !str_starts_with($channel, 'presence-')) {
-            return true;
+        if (preg_match('/^(?:private-)?user\.(\d+)(?:\.notifications)?$/', $channel, $m)) {
+            return (int)$m[1] === $userId && $userId > 0;
         }
 
-        if (preg_match('/^private-user\.(\d+)$/', $channel, $m)) {
-            return (int)$m[1] === $userId;
+        if (!str_starts_with($channel, 'private-') && !str_starts_with($channel, 'presence-')) {
+            return true;
         }
 
         if (str_starts_with($channel, 'private-thread.')) {

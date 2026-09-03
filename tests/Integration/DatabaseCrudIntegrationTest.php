@@ -14,10 +14,7 @@ class DatabaseCrudIntegrationTest extends TestCase
 {
     public function testDatabaseCrudAndEntityManagerWithSQLiteMemory(): void
     {
-        $dbPath = __DIR__ . '/../../storage/test_integration.sqlite';
-        if (file_exists($dbPath)) {
-            @unlink($dbPath);
-        }
+        $dbPath = sys_get_temp_dir() . '/test_integration_' . bin2hex(random_bytes(6)) . '.sqlite';
 
         $connection = new Connection([
             'driver' => 'sqlite',
@@ -51,5 +48,11 @@ class DatabaseCrudIntegrationTest extends TestCase
         
         $updated = $em->find(User::class, $user->id);
         $this->assertTrue($updated->username === 'updated_user', 'Updated username should persist');
+
+        unset($em, $connection);
+        gc_collect_cycles();
+        if (is_file($dbPath)) {
+            @unlink($dbPath);
+        }
     }
 }

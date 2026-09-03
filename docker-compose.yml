@@ -39,7 +39,7 @@ services:
       - app
 
   web:
-    image: nginx:alpine
+    image: nginx:1.27-alpine
     container_name: forum_web
     restart: unless-stopped
     ports:
@@ -53,7 +53,7 @@ services:
       - app
 
   mariadb:
-    image: mariadb:11
+    image: mariadb:11.4
     container_name: forum_mariadb
     restart: unless-stopped
     environment:
@@ -75,7 +75,7 @@ services:
       start_period: 10s
 
   phpmyadmin:
-    image: phpmyadmin/phpmyadmin:latest
+    image: phpmyadmin/phpmyadmin:5.2
     container_name: forum_phpmyadmin
     restart: unless-stopped
     ports:
@@ -91,7 +91,7 @@ services:
         condition: service_healthy
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4-alpine
     container_name: forum_redis
     restart: unless-stopped
     ports:
@@ -126,7 +126,7 @@ services:
       retries: 5
 
   minio:
-    image: minio/minio:latest
+    image: minio/minio:RELEASE.2024-11-07T00-52-28Z
     container_name: forum_minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
@@ -142,7 +142,7 @@ services:
       - forum_network
 
   mercure:
-    image: dunglas/mercure
+    image: dunglas/mercure:v0.16
     container_name: forum_mercure
     restart: unless-stopped
     environment:
@@ -155,7 +155,7 @@ services:
       - forum_network
 
   mailpit:
-    image: axllent/mailpit
+    image: axllent/mailpit:v1.20
     container_name: forum_mailpit
     restart: unless-stopped
     ports:

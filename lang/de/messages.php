@@ -52,6 +52,7 @@ return array (
   'mail_logged_delivery' => 'Die E-Mail-Zustellung an :recipient mit dem Betreff :subject wurde protokolliert.',
   'no_messages' => 'Noch keine Nachrichten.',
   'no_replies_yet' => 'Noch keine Antworten.',
+  'no_results' => 'Keine Ergebnisse gefunden.',
   'no_threads_found' => 'Keine Themen gefunden.',
   'not_found' => 'Die angeforderte Seite oder Ressource wurde nicht gefunden.',
   'not_found_404' => '404 Nicht Gefunden',

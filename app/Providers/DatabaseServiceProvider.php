@@ -58,6 +58,14 @@ use App\Infrastructure\Services\LocalCategoryImageUploader;
 use App\Infrastructure\Services\NullCategorySeoWriter;
 use App\View\PageBuilder\LayoutManager;
 use App\View\ThemeCustomizer;
+use App\Domain\Repositories\PostReactionRepositoryInterface;
+use App\Domain\Repositories\TenantMembershipRepositoryInterface;
+use App\Domain\Repositories\TenantRepositoryInterface;
+use App\Http\Controllers\Api\V1\PostReactionApiController;
+use App\I18n\Translator;
+use App\Infrastructure\Persistence\DatabasePostReactionRepository;
+use App\Infrastructure\Persistence\EntityManagerTenantMembershipRepository;
+use App\Infrastructure\Persistence\EntityManagerTenantRepository;
 use App\Validation\Validator;
 
 class DatabaseServiceProvider extends ServiceProvider
@@ -227,6 +235,73 @@ class DatabaseServiceProvider extends ServiceProvider
 
         $this->container->singleton(\App\Application\Contracts\DiffRendererInterface::class, function () {
             return new \App\Infrastructure\Services\DiffRenderer();
+        });
+
+        $this->container->singleton(PostReactionRepositoryInterface::class, function () {
+            return new DatabasePostReactionRepository($this->container->get(Connection::class));
+        });
+
+        $this->container->singleton(TenantRepositoryInterface::class, function () {
+            return new EntityManagerTenantRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(TenantMembershipRepositoryInterface::class, function () {
+            return new EntityManagerTenantMembershipRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(\App\Domain\Repositories\PollRepositoryInterface::class, function () {
+            return new \App\Infrastructure\Persistence\EntityManagerPollRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(\App\Domain\Repositories\PollOptionRepositoryInterface::class, function () {
+            return new \App\Infrastructure\Persistence\EntityManagerPollOptionRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(\App\Domain\Repositories\StreakRepositoryInterface::class, function () {
+            return new \App\Infrastructure\Persistence\DatabaseStreakRepository($this->container->get(Connection::class));
+        });
+
+        $this->container->singleton(\App\Domain\Repositories\ShopRepositoryInterface::class, function () {
+            return new \App\Infrastructure\Persistence\DatabaseShopRepository($this->container->get(Connection::class));
+        });
+
+        $this->container->singleton(\App\Domain\Repositories\PurchaseRepositoryInterface::class, function () {
+            return new \App\Infrastructure\Persistence\DatabasePurchaseRepository($this->container->get(Connection::class));
+        });
+
+        $this->container->singleton(\App\Domain\Repositories\QuestRepositoryInterface::class, function () {
+            return new \App\Infrastructure\Persistence\DatabaseQuestRepository($this->container->get(Connection::class));
+        });
+
+        $this->container->singleton(\App\Domain\Repositories\UserSessionRepositoryInterface::class, function () {
+            return new \App\Infrastructure\Persistence\DatabaseUserSessionRepository($this->container->get(Connection::class));
+        });
+
+        $this->container->singleton(\App\Application\Feed\FeedQueryPortInterface::class, function () {
+            return new \App\Infrastructure\Persistence\DatabaseFeedQueryPort($this->container->get(Connection::class));
+        });
+
+        $this->container->singleton(\App\Application\Gamification\LeaderboardQueryPortInterface::class, function () {
+            return new \App\Infrastructure\Persistence\DatabaseLeaderboardQueryPort($this->container->get(Connection::class));
+        });
+
+        $this->container->singleton(\App\Application\Notifications\NotificationQueryPortInterface::class, function () {
+            return new \App\Infrastructure\Persistence\DatabaseNotificationQueryPort($this->container->get(Connection::class));
+        });
+
+        $this->container->singleton(\App\Application\Notifications\NotificationCommandPortInterface::class, function () {
+            return new \App\Infrastructure\Persistence\DatabaseNotificationCommandPort($this->container->get(Connection::class));
+        });
+
+        $this->container->singleton(PostReactionApiController::class, function () {
+            return new PostReactionApiController(
+                $this->container->get(PostReactionRepositoryInterface::class),
+                $this->container->get(EntityStoreInterface::class),
+                $this->container->get(Translator::class),
+                $this->container->has(\App\Application\Contracts\RealtimeStreamProviderInterface::class)
+                    ? $this->container->get(\App\Application\Contracts\RealtimeStreamProviderInterface::class)
+                    : null
+            );
         });
     }
 

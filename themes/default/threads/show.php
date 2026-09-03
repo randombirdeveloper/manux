@@ -78,6 +78,53 @@ $threadAttachmentsHtml = render_slot('thread.attachments', ['thread_id' => (int)
                         <div class="text-[11px] text-dark-muted font-mono pt-2 border-t border-dark-border/30">
                             <?= htmlspecialchars($post->created_at) ?>
                         </div>
+                        <div class="reactions-bar flex flex-wrap items-center gap-1.5 pt-2" data-post-id="<?= (int)($post->id ?? 0) ?>">
+                            <?php
+                            $pId = (int)($post->id ?? 0);
+                            $postReactionSummary = $reactions[$pId] ?? ['total' => 0, 'reactions' => []];
+                            $activeTypes = [];
+                            foreach ($postReactionSummary['reactions'] ?? [] as $r) {
+                                if (!empty($r['reacted_by_me'])) {
+                                    $activeTypes[$r['type']] = true;
+                                }
+                            }
+                            $emojiIcons = [
+                                'like' => ['emoji' => '👍', 'label' => __('reactions.types.like')],
+                                'love' => ['emoji' => '❤️', 'label' => __('reactions.types.love')],
+                                'insightful' => ['emoji' => '💡', 'label' => __('reactions.types.insightful')],
+                                'funny' => ['emoji' => '😄', 'label' => __('reactions.types.funny')],
+                                'celebrate' => ['emoji' => '🎉', 'label' => __('reactions.types.celebrate')],
+                                'support' => ['emoji' => '🤝', 'label' => __('reactions.types.support')],
+                            ];
+                            ?>
+                            <?php foreach ($emojiIcons as $type => $item): ?>
+                                <?php
+                                $count = 0;
+                                foreach ($postReactionSummary['reactions'] ?? [] as $r) {
+                                    if ($r['type'] === $type) {
+                                        $count = (int)$r['count'];
+                                        break;
+                                    }
+                                }
+                                $isActive = isset($activeTypes[$type]);
+                                $endpoint = "/api/v1/posts/{$pId}/reactions/{$type}";
+                                ?>
+                                <button type="button"
+                                    class="reaction-btn text-xs px-2 py-1 rounded-lg border transition-all flex items-center gap-1 <?= $isActive ? 'bg-brand-500/20 border-brand-500/50 text-brand-300' : 'bg-dark-bg/60 border-dark-border/60 text-dark-muted hover:border-dark-border hover:text-white' ?>"
+                                    data-endpoint="<?= htmlspecialchars($endpoint, ENT_QUOTES, 'UTF-8') ?>"
+                                    data-post-id="<?= $pId ?>"
+                                    data-reaction-type="<?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>"
+                                    data-type="<?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>"
+                                    data-active="<?= $isActive ? 'true' : 'false' ?>"
+                                    data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>"
+                                    data-swal-title="<?= htmlspecialchars(__('reactions.messages.added'), ENT_QUOTES, 'UTF-8') ?>"
+                                    data-swal-icon="success"
+                                    aria-label="<?= htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8') ?>">
+                                    <span><?= $item['emoji'] ?></span>
+                                    <span class="count text-[11px]"><?= $count > 0 ? $count : '' ?></span>
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
                         <?php if ((int)($_SESSION['user_id'] ?? 0) === (int)$thread->user_id && !$post->is_solution): ?>
                             <?php $solutionUrl = route('posts.accept_solution', ['threadId' => $thread->id, 'postId' => $post->id]); ?>
                             <form action="<?= htmlspecialchars($solutionUrl, ENT_QUOTES, 'UTF-8') ?>" method="POST" data-confirm="<?= htmlspecialchars(__('threads.solution_confirm'), ENT_QUOTES, 'UTF-8') ?>" <?= confirmation_dataset($solutionUrl) ?>>

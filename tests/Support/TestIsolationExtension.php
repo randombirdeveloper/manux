@@ -30,7 +30,8 @@ final class TestIsolationExtension implements Extension
         );
 
         $facade->registerSubscribers(
-            new TestPreparationSubscriber($lifecycle)
+            new TestPreparationSubscriber($lifecycle),
+            new TestExecutionFinishedSubscriber($lifecycle)
         );
     }
 }

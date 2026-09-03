@@ -18,6 +18,7 @@ $siteAuthor = (string)$settingsMgr->getSetting('site_author', '');
     <meta name="csrf-token" content="<?= htmlspecialchars(\App\Http\Middlewares\CsrfMiddleware::getToken(), ENT_QUOTES, 'UTF-8') ?>">
     <link rel="manifest" href="/manifest.json" data-plugin="pwa">
     <meta name="theme-color" content="#6366F1" data-plugin="pwa">
+    <link rel="alternate" type="application/atom+xml" title="<?= htmlspecialchars(__('feeds.title.site')) ?>" href="/feed">
     <title><?= htmlspecialchars(($title ?? __('components.hero.title')) . ' | ' . $siteName) ?></title>
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('site_head_meta') ?>
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('thread_head_seo', isset($thread) ? [$thread] : []) ?>
@@ -47,6 +48,7 @@ $siteAuthor = (string)$settingsMgr->getSetting('site_author', '');
     <meta data-live-config
           data-mercure-hub="<?= htmlspecialchars((string)($mercureConfig['public_url'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
           data-topic-base="<?= htmlspecialchars((string)($_ENV['APP_URL'] ?? 'http://localhost:8080'), ENT_QUOTES, 'UTF-8') ?>"
+          data-user-id="<?= (int)($_SESSION['user_id'] ?? 0) ?>"
           data-readers-label="<?= htmlspecialchars(__('plugins.live_interactions.readers'), ENT_QUOTES, 'UTF-8') ?>"
           data-typing-label="<?= htmlspecialchars(__('plugins.live_interactions.typing'), ENT_QUOTES, 'UTF-8') ?>"
           data-error-title="<?= htmlspecialchars(__('admin.common.error'), ENT_QUOTES, 'UTF-8') ?>"

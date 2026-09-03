@@ -9,6 +9,9 @@ use App\Plugins\PluginInterface;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Connection;
 use App\Plugins\ReputationStorePlugin\Controllers\ReputationStoreController;
+use App\Plugins\ReputationStorePlugin\Controllers\AdminReputationStoreController;
+use App\Http\Responders\AdminResponder;
+use App\I18n\Translator;
 use App\Plugins\ReputationStorePlugin\Repositories\DatabaseReputationStoreRepository;
 use App\Plugins\ReputationStorePlugin\Repositories\ReputationStoreRepositoryInterface;
 use App\Plugins\ReputationStorePlugin\Services\ReputationStoreService;
@@ -57,22 +60,27 @@ final class ReputationStorePlugin implements PluginInterface
         $container->singleton(ReputationStoreController::class, function () use ($container) {
             return new ReputationStoreController($container->get(ReputationStoreService::class));
         });
-        Hook::addAction('thread.created', function (object $event) use ($container): void {
+        $container->singleton(AdminReputationStoreController::class, fn() => new AdminReputationStoreController(
+            $container->get(ReputationStoreService::class),
+            $container->get(AdminResponder::class),
+            $container->get(Translator::class)
+        ));
+        Hook::addAction('thread.created', function (object $event): void {
             $userId = (int)($event->user_id ?? 0);
-            if ($userId > 0 && $container->has(EntityStoreInterface::class)) {
-                $container->get(ReputationStoreService::class)->record($userId, 'thread_created');
+            if ($userId > 0 && function_exists('app') && app()->has(ReputationStoreService::class) && app()->has(EntityStoreInterface::class)) {
+                app(ReputationStoreService::class)->record($userId, 'thread_created');
             }
         });
-        Hook::addAction('post.created', function (object $post) use ($container): void {
+        Hook::addAction('post.created', function (object $post): void {
             $userId = (int)($post->user_id ?? 0);
-            if ($userId > 0 && $container->has(EntityStoreInterface::class)) {
-                $container->get(ReputationStoreService::class)->record($userId, 'post_created');
+            if ($userId > 0 && function_exists('app') && app()->has(ReputationStoreService::class) && app()->has(EntityStoreInterface::class)) {
+                app(ReputationStoreService::class)->record($userId, 'post_created');
             }
         });
-        Hook::addAction('vote.cast', function (object $vote) use ($container): void {
+        Hook::addAction('vote.cast', function (object $vote): void {
             $userId = (int)($vote->user_id ?? 0);
-            if ($userId > 0 && $container->has(EntityStoreInterface::class)) {
-                $container->get(ReputationStoreService::class)->record($userId, 'vote_cast');
+            if ($userId > 0 && function_exists('app') && app()->has(ReputationStoreService::class) && app()->has(EntityStoreInterface::class)) {
+                app(ReputationStoreService::class)->record($userId, 'vote_cast');
             }
         });
     }

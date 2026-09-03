@@ -9,6 +9,10 @@ use App\Plugins\LiveInteractionsPlugin\Controllers\LiveInteractionsController;
 use App\Plugins\PluginInterface;
 use App\Realtime\BroadcastManager;
 use App\Realtime\MercureTopicRegistry;
+use App\Application\Contracts\EntityStoreInterface;
+use App\Database\Connection;
+use App\Domain\Entities\Post;
+use App\Events\Hook;
 
 final class LiveInteractionsPlugin implements PluginInterface
 {
@@ -49,6 +53,21 @@ final class LiveInteractionsPlugin implements PluginInterface
             return new LiveInteractionsController(
                 $container->get(BroadcastManager::class),
                 $container->get(MercureTopicRegistry::class)
+            );
+        });
+        Hook::addAction('vote.cast', function (object $vote) use ($container): void {
+            if (($vote->votable_type ?? '') !== 'post') {
+                return;
+            }
+            $post = $container->get(EntityStoreInterface::class)->find(Post::class, (int)($vote->votable_id ?? 0));
+            if (!$post instanceof Post) {
+                return;
+            }
+            $statement = $container->get(Connection::class)->getPdo()->prepare("SELECT COALESCE(SUM(value), 0) FROM votes WHERE votable_type = 'post' AND votable_id = :post_id");
+            $statement?->execute(['post_id' => $post->id]);
+            $container->get(BroadcastManager::class)->publish(
+                $container->get(MercureTopicRegistry::class)->thread($post->thread_id, 'votes'),
+                ['event' => 'vote_updated', 'thread_id' => $post->thread_id, 'post_id' => $post->id, 'score' => (int)($statement?->fetchColumn() ?: 0)]
             );
         });
     }
