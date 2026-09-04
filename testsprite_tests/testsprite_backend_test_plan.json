@@ -1,0 +1,52 @@
+[
+  {
+    "id": "SEC001",
+    "title": "bola idor protection on post modification and deletion",
+    "description": "Verify that a standard user attempting to update or delete a post owned by another user is rejected with HTTP 403 Forbidden and cannot leak or alter private data."
+  },
+  {
+    "id": "SEC002",
+    "title": "mass assignment protection against privilege escalation in thread updates",
+    "description": "Verify that passing administrative flags like is_pinned or is_locked in thread update payloads by unprivileged authors does not escalate privileges without moderator permissions."
+  },
+  {
+    "id": "SEC003",
+    "title": "injection and xss payload sanitization in forum content",
+    "description": "Verify that XSS script vectors and SQL injection syntax sequences in thread and post content are sanitized and safely escaped without triggering database syntax errors."
+  },
+  {
+    "id": "SEC004",
+    "title": "idempotency key enforcement on mutation requests",
+    "description": "Verify that sending duplicate POST or PUT requests with an Idempotency-Key header returns cached responses with X-Cache-Hit header and prevents duplicate database mutations."
+  },
+  {
+    "id": "SEC005",
+    "title": "concurrency and double spending protection on reputation purchases",
+    "description": "Verify that simultaneous parallel purchase requests against finite balances properly lock or serialize transactions to prevent double spending."
+  },
+  {
+    "id": "SEC006",
+    "title": "extreme payload size and numeric boundary handling",
+    "description": "Verify that oversized string payloads exceeding 10000 characters and extreme numeric boundaries like negative IDs and max safe integers are rejected with 422 or 404 without 500 crashes."
+  },
+  {
+    "id": "SEC007",
+    "title": "pagination parameter fuzzing and limit clamping",
+    "description": "Verify that invalid pagination parameters such as negative limits, huge limits (100000), or NaN are safely sanitized without causing database memory exhaustion."
+  },
+  {
+    "id": "SEC008",
+    "title": "file upload validation and dangerous extension rejection",
+    "description": "Verify that file upload endpoints strictly reject dangerous extensions like .php or .sh, multi-extension bypass attempts, and payloads exceeding size limits."
+  },
+  {
+    "id": "SEC009",
+    "title": "conversation privacy and bulk mark read isolation",
+    "description": "Verify that private conversation messages cannot be read by non-participants and that mark-all-read operations only affect the caller's own conversations."
+  },
+  {
+    "id": "SEC010",
+    "title": "revoked session handling and rfc 7807 error format validation",
+    "description": "Verify that revoked user sessions immediately reject subsequent API calls with 401 and that error responses consistently adhere to RFC 7807 problem details JSON."
+  }
+]

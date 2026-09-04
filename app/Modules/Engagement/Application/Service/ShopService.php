@@ -4,19 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modules\Engagement\Application\Service;
 
-use App\Database\Connection;
 use App\Modules\Engagement\Domain\Repository\ShopRepositoryInterface;
-use App\Modules\Engagement\Infrastructure\Persistence\DatabaseShopRepository;
 
 class ShopService
 {
     private ShopRepositoryInterface $repository;
 
-    public function __construct(ShopRepositoryInterface|Connection $repositoryOrConnection)
+    public function __construct(ShopRepositoryInterface $repository)
     {
-        $this->repository = ($repositoryOrConnection instanceof Connection)
-            ? new DatabaseShopRepository($repositoryOrConnection)
-            : $repositoryOrConnection;
+        $this->repository = $repository;
     }
 
     public function getActiveItems(): array

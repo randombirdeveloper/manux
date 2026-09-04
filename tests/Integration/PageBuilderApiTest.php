@@ -44,7 +44,7 @@ class PageBuilderApiTest extends TestCase
 
     public function testSaveAndShowLayoutApi(): void
     {
-        $layoutManager = new LayoutManager($this->connection);
+        $layoutManager = new LayoutManager(new \App\Modules\Experience\Infrastructure\Persistence\DatabasePageLayoutRepository($this->connection));
         $controller = new PageBuilderApiController($layoutManager);
 
         $payload = [
@@ -68,7 +68,7 @@ class PageBuilderApiTest extends TestCase
 
     public function testThemeCustomizerApiEndpoints(): void
     {
-        $customizer = new ThemeCustomizer($this->connection);
+        $customizer = new ThemeCustomizer(new \App\Modules\Experience\Infrastructure\Persistence\DatabaseThemeCustomizationRepository($this->connection));
         $themeManager = new ThemeManager('default');
         $controller = new ThemeCustomizerApiController($customizer, $themeManager);
 

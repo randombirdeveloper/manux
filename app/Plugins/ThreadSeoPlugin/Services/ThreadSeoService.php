@@ -4,95 +4,39 @@ declare(strict_types=1);
 
 namespace App\Plugins\ThreadSeoPlugin\Services;
 
-use App\Database\Connection;
-use PDO;
+use App\Modules\Experience\Domain\Repository\SeoMetadataRepositoryInterface;
 
 class ThreadSeoService
 {
-    private Connection $connection;
+    private ?SeoMetadataRepositoryInterface $repository;
 
-    public function __construct(?Connection $connection = null)
+    public function __construct(mixed $repository = null)
     {
-        $this->connection = $connection ?? new Connection();
+        if ($repository instanceof SeoMetadataRepositoryInterface) {
+            $this->repository = $repository;
+        } elseif (function_exists('app') && app()->has(SeoMetadataRepositoryInterface::class)) {
+            $this->repository = app(SeoMetadataRepositoryInterface::class);
+        } elseif (is_object($repository)) {
+            $repoClass = 'App\Modules\Experience\Infrastructure\Persistence\DatabaseSeoMetadataRepository';
+            $this->repository = class_exists($repoClass) ? new $repoClass($repository) : null;
+        } else {
+            $this->repository = null;
+        }
     }
 
     public function getSeoForThread(int $threadId): ?array
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("SELECT * FROM thread_seo_metadata WHERE thread_id = :thread_id LIMIT 1");
-        if ($stmt === false) {
-            return null;
-        }
-
-        $stmt->execute(['thread_id' => $threadId]);
-        $row = $stmt->fetch();
-
-        if (!is_array($row)) {
-            return null;
-        }
-
-        return [
-            'id' => (int)($row['id'] ?? 0),
-            'thread_id' => (int)($row['thread_id'] ?? 0),
-            'meta_title' => (string)($row['meta_title'] ?? ''),
-            'meta_description' => (string)($row['meta_description'] ?? ''),
-            'meta_keywords' => (string)($row['meta_keywords'] ?? ''),
-            'canonical_url' => (string)($row['canonical_url'] ?? ''),
-            'og_image' => (string)($row['og_image'] ?? ''),
-            'created_at' => $row['created_at'] ?? null,
-            'updated_at' => $row['updated_at'] ?? null,
-        ];
+        return $this->repository->findThreadSeo($threadId);
     }
 
     public function saveSeoForThread(int $threadId, array $data): void
     {
-        $pdo = $this->connection->getPdo();
-        $existing = $this->getSeoForThread($threadId);
-        $now = date('Y-m-d H:i:s');
-
-        $title = trim((string)($data['meta_title'] ?? ''));
-        $desc = trim((string)($data['meta_description'] ?? ''));
-        $keywords = trim((string)($data['meta_keywords'] ?? ''));
-        $canonical = trim((string)($data['canonical_url'] ?? ''));
-        $ogImage = trim((string)($data['og_image'] ?? ''));
-
-        if ($existing !== null) {
-            $stmt = $pdo->prepare("UPDATE thread_seo_metadata SET meta_title = :meta_title, meta_description = :meta_description, meta_keywords = :meta_keywords, canonical_url = :canonical_url, og_image = :og_image, updated_at = :updated_at WHERE thread_id = :thread_id");
-            if ($stmt !== false) {
-                $stmt->execute([
-                    'meta_title' => $title,
-                    'meta_description' => $desc,
-                    'meta_keywords' => $keywords,
-                    'canonical_url' => $canonical,
-                    'og_image' => $ogImage,
-                    'updated_at' => $now,
-                    'thread_id' => $threadId,
-                ]);
-            }
-        } else {
-            $stmt = $pdo->prepare("INSERT INTO thread_seo_metadata (thread_id, meta_title, meta_description, meta_keywords, canonical_url, og_image, created_at, updated_at) VALUES (:thread_id, :meta_title, :meta_description, :meta_keywords, :canonical_url, :og_image, :created_at, :updated_at)");
-            if ($stmt !== false) {
-                $stmt->execute([
-                    'thread_id' => $threadId,
-                    'meta_title' => $title,
-                    'meta_description' => $desc,
-                    'meta_keywords' => $keywords,
-                    'canonical_url' => $canonical,
-                    'og_image' => $ogImage,
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ]);
-            }
-        }
+        $this->repository->saveThreadSeo($threadId, $data);
     }
 
     public function deleteSeoForThread(int $threadId): void
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("DELETE FROM thread_seo_metadata WHERE thread_id = :thread_id");
-        if ($stmt !== false) {
-            $stmt->execute(['thread_id' => $threadId]);
-        }
+        $this->repository->deleteThreadSeo($threadId);
     }
 
     public function renderHeadMeta(int $threadId): string

@@ -52,6 +52,11 @@ class EntityManagerPermissionRepository implements PermissionRepositoryInterface
         return $this->findOneBy(['slug' => $slug]);
     }
 
+    public function findByName(string $name): ?Permission
+    {
+        return $this->findOneBy(['name' => $name]);
+    }
+
     public function findByRole(int $roleId): array
     {
         $rolePermissions = $this->em->findBy(RolePermission::class, ['role_id' => $roleId]);

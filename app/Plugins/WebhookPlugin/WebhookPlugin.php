@@ -42,26 +42,30 @@ class WebhookPlugin implements PluginInterface
     public function register(Container $container): void
     {
         $container->singleton(AdminWebhookController::class, function (Container $c) {
-            $entities = $c->get(\App\Application\Contracts\EntityStoreInterface::class);
             $dispatcher = $c->get(\App\Webhooks\WebhookDispatcher::class);
             $translator = $c->get(\App\I18n\Translator::class);
             $responder = $c->get(\App\Http\Responders\AdminResponder::class);
+            $webhooks = $c->has(\App\Modules\Operations\Domain\Repository\WebhookRepositoryInterface::class)
+                ? $c->get(\App\Modules\Operations\Domain\Repository\WebhookRepositoryInterface::class)
+                : null;
 
             return new AdminWebhookController(
-                new \App\Application\Admin\Webhooks\WebhookCommandService($entities, $dispatcher),
-                new \App\Application\Admin\Webhooks\WebhookQueryService($entities),
+                new \App\Application\Admin\Webhooks\WebhookCommandService($webhooks, $dispatcher),
+                new \App\Application\Admin\Webhooks\WebhookQueryService($webhooks),
                 $responder,
                 $translator
             );
         });
 
         $container->singleton(AdminWebhookDeliveryController::class, function (Container $c) {
-            $entities = $c->get(\App\Application\Contracts\EntityStoreInterface::class);
             $translator = $c->get(\App\I18n\Translator::class);
             $responder = $c->get(\App\Http\Responders\AdminResponder::class);
+            $settings = $c->has(\App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class)
+                ? $c->get(\App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class)
+                : null;
 
             return new AdminWebhookDeliveryController(
-                new \App\Application\Admin\Webhooks\WebhookDeliveryQueryService($entities),
+                new \App\Application\Admin\Webhooks\WebhookDeliveryQueryService($settings),
                 $responder,
                 $translator
             );

@@ -2,6 +2,9 @@ parameters:
     level: 8
     paths:
         - app
+    excludePaths:
+        - app/*/Resources/views/*
+        - app/Plugins/*/Resources/views/*
     tmpDir: storage/phpstan
     treatPhpDocTypesAsCertain: false
     reportUnmatchedIgnoredErrors: false

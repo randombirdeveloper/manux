@@ -19,6 +19,8 @@ class Thread
     public ?string $deleted_at = null;
     public ?int $prefix_id = null;
     public int $version = 1;
+    public bool $is_private = false;
+    public ?string $participants = null;
 
     public function __construct()
     {

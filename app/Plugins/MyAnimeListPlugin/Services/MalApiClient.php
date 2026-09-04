@@ -4,31 +4,30 @@ declare(strict_types=1);
 
 namespace App\Plugins\MyAnimeListPlugin\Services;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\HttpClientInterface;
+use App\Modules\Experience\Domain\Repository\MalProfileRepositoryInterface;
 use App\Plugins\MyAnimeListPlugin\Entities\MalProfile;
 use App\Settings\SettingsSchemaManager;
 
 final class MalApiClient
 {
-    private EntityStoreInterface $em;
+    private MalProfileRepositoryInterface $profiles;
     private ?HttpClientInterface $httpClient;
     private SettingsSchemaManager $settings;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
+        ?MalProfileRepositoryInterface $profiles = null,
         ?HttpClientInterface $httpClient = null,
         ?SettingsSchemaManager $settings = null
     ) {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
-        $this->httpClient = $httpClient ?? (app()->has(HttpClientInterface::class) ? app(HttpClientInterface::class) : null);
-        $this->settings = $settings ?? new SettingsSchemaManager();
+        $this->profiles = $profiles ?? app(MalProfileRepositoryInterface::class);
+        $this->httpClient = $httpClient ?? (function_exists('app') && app()->has(HttpClientInterface::class) ? app(HttpClientInterface::class) : null);
+        $this->settings = $settings ?? (function_exists('app') && app()->has(SettingsSchemaManager::class) ? app(SettingsSchemaManager::class) : new SettingsSchemaManager());
     }
 
     public function getProfile(int $userId): ?MalProfile
     {
-        $res = $this->em->findOneBy(MalProfile::class, ['user_id' => $userId]);
-        return $res instanceof MalProfile ? $res : null;
+        return $this->profiles->findByUserId($userId);
     }
 
     public function linkAccount(int $userId, string $malUsername): MalProfile
@@ -50,8 +49,7 @@ final class MalApiClient
         $encoded = json_encode($stats);
         $profile->stats_json = is_string($encoded) ? $encoded : '{}';
 
-        $this->em->persist($profile);
-        $this->em->flush();
+        $this->profiles->save($profile);
 
         return $profile;
     }

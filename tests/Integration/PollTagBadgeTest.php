@@ -19,6 +19,8 @@ use App\Http\Controllers\Api\V1\PollApiController;
 use App\Http\Controllers\Api\V1\TagApiController;
 use App\Http\Psr7Request;
 use App\I18n\Translator;
+use App\Infrastructure\Persistence\EntityManagerBadgeRepository;
+use App\Infrastructure\Persistence\EntityManagerTagRepository;
 
 class PollTagBadgeTest extends TestCase
 {
@@ -40,7 +42,7 @@ class PollTagBadgeTest extends TestCase
     public function testTagManagementApi(): void
     {
         $this->setUp();
-        $controller = new TagApiController($this->em, $this->translator);
+        $controller = new TagApiController(new EntityManagerTagRepository($this->em), $this->translator);
 
         $reqStore = new Psr7Request('POST', '/api/v1/tags', [], json_encode([
             'name' => 'Architecture',
@@ -71,7 +73,12 @@ class PollTagBadgeTest extends TestCase
         $opt1->option_text = 'PHP 8.2';
         $this->em->save($opt1);
 
-        $controller = new PollApiController($this->em, $this->translator);
+        $controller = new PollApiController(
+            new \App\Infrastructure\Persistence\EntityManagerPollRepository($this->em),
+            new \App\Infrastructure\Persistence\EntityManagerPollOptionRepository($this->em),
+            new \App\Infrastructure\Persistence\EntityManagerVoteRepository($this->em),
+            $this->translator
+        );
 
         $reqShow = new Psr7Request('GET', "/api/v1/polls/{$poll->id}");
         $resShow = $controller->show($reqShow, $poll->id);
@@ -106,7 +113,7 @@ class PollTagBadgeTest extends TestCase
         $this->assertTrue(count($awarded) === 1, 'Should award 1 badge for 600 rep');
         $this->assertTrue($awarded[0]->name === 'Veteran Poster', 'Badge name match');
 
-        $controller = new BadgeApiController($this->em, $this->translator);
+        $controller = new BadgeApiController(new EntityManagerBadgeRepository($this->em), $this->translator);
         $resUserBadges = $controller->userBadges(new Psr7Request('GET', "/api/v1/users/{$user->id}/badges"), $user->id);
         $this->assertTrue($resUserBadges->getStatusCode() === 200, 'User badges endpoint should return 200 OK');
         $userBadgesData = json_decode((string)$resUserBadges->getBody(), true);

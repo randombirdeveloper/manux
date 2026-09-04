@@ -4,27 +4,29 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Categories;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Category;
-use App\Domain\Entities\CategoryRoleAccess;
+use App\Modules\Forum\Domain\Repository\CategoryAccessRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
+use App\Shared\Application\Transaction\TransactionManagerInterface;
 
 final class CategoryCommandService
 {
-    public function __construct(private readonly EntityStoreInterface $entities)
-    {
+    public function __construct(
+        private readonly CategoryRepositoryInterface $categories,
+        private readonly CategoryAccessRepositoryInterface $access,
+        private readonly ?TransactionManagerInterface $transactionManager = null
+    ) {
     }
 
     public function create(CategoryWriteData $data): Category
     {
-        return $this->entities->transactional(function () use ($data): Category {
+        return $this->transactional(function () use ($data): Category {
             $category = new Category();
             $this->applyWriteData($category, $data, true);
-            $this->entities->persist($category);
-            $this->entities->flush();
+            $this->categories->save($category);
 
             if ($category->id !== null) {
-                $this->replaceRoles($category->id, $data->roles);
-                $this->entities->flush();
+                $this->access->syncRoles($category->id, $data->roles);
             }
 
             return $category;
@@ -33,33 +35,31 @@ final class CategoryCommandService
 
     public function update(int $categoryId, CategoryWriteData $data): ?Category
     {
-        return $this->entities->transactional(function () use ($categoryId, $data): ?Category {
-            $category = $this->entities->find(Category::class, $categoryId);
+        return $this->transactional(function () use ($categoryId, $data): ?Category {
+            $category = $this->categories->find($categoryId);
             if (!$category instanceof Category) {
                 return null;
             }
 
             $this->applyWriteData($category, $data, false);
-            $this->entities->persist($category);
+            $this->categories->save($category);
             if ($data->rolesWereProvided) {
-                $this->replaceRoles($categoryId, $data->roles);
+                $this->access->syncRoles($categoryId, $data->roles);
             }
-            $this->entities->flush();
             return $category;
         });
     }
 
     public function updateParent(int $categoryId, ?int $parentId): bool
     {
-        return $this->entities->transactional(function () use ($categoryId, $parentId): bool {
-            $category = $this->entities->find(Category::class, $categoryId);
+        return $this->transactional(function () use ($categoryId, $parentId): bool {
+            $category = $this->categories->find($categoryId);
             if (!$category instanceof Category || !$this->canAssignParent($categoryId, $parentId)) {
                 return false;
             }
 
             $category->parent_id = $parentId;
-            $this->entities->persist($category);
-            $this->entities->flush();
+            $this->categories->save($category);
             return true;
         });
     }
@@ -70,11 +70,11 @@ final class CategoryCommandService
             return false;
         }
 
-        return $this->entities->transactional(function () use ($orderIds, $parentMap): bool {
+        return $this->transactional(function () use ($orderIds, $parentMap): bool {
             $position = 1;
             foreach ($orderIds as $rawId) {
                 $categoryId = (int)$rawId;
-                $category = $this->entities->find(Category::class, $categoryId);
+                $category = $this->categories->find($categoryId);
                 if (!$category instanceof Category) {
                     continue;
                 }
@@ -87,23 +87,22 @@ final class CategoryCommandService
                         $category->parent_id = $normalizedParentId;
                     }
                 }
-                $this->entities->persist($category);
+                $this->categories->save($category);
             }
-            $this->entities->flush();
             return true;
         });
     }
 
     public function move(int $categoryId, string $direction): void
     {
-        $this->entities->transactional(function () use ($categoryId, $direction): void {
-            $category = $this->entities->find(Category::class, $categoryId);
+        $this->transactional(function () use ($categoryId, $direction): void {
+            $category = $this->categories->find($categoryId);
             if (!$category instanceof Category) {
                 return;
             }
 
             $siblings = array_filter(
-                $this->entities->findAll(Category::class),
+                $this->categories->findAll(),
                 static function (Category $candidate) use ($category): bool {
                     if ($category->parent_id === null || $category->parent_id === 0) {
                         return $candidate->parent_id === null || $candidate->parent_id === 0;
@@ -135,24 +134,23 @@ final class CategoryCommandService
                 }
             }
 
-            $this->entities->persist($category);
-            $this->entities->persist($other);
-            $this->entities->flush();
+            $this->categories->save($category);
+            $this->categories->save($other);
         });
     }
 
     public function bulk(string $action, array $ids, array $parameters): void
     {
-        $this->entities->transactional(function () use ($action, $ids, $parameters): void {
+        $this->transactional(function () use ($action, $ids, $parameters): void {
             foreach (array_unique(array_map('intval', $ids)) as $categoryId) {
-                $category = $this->entities->find(Category::class, $categoryId);
+                $category = $this->categories->find($categoryId);
                 if (!$category instanceof Category) {
                     continue;
                 }
 
                 if ($action === 'activate' || $action === 'deactivate') {
                     $category->is_active = $action === 'activate';
-                    $this->entities->persist($category);
+                    $this->categories->save($category);
                     continue;
                 }
 
@@ -166,7 +164,7 @@ final class CategoryCommandService
                     $parentId = $rawParentId > 0 ? $rawParentId : null;
                     if ($this->canAssignParent($categoryId, $parentId)) {
                         $category->parent_id = $parentId;
-                        $this->entities->persist($category);
+                        $this->categories->save($category);
                     }
                     continue;
                 }
@@ -175,25 +173,31 @@ final class CategoryCommandService
                     $accessType = (string)($parameters['target_access_type'] ?? 'whitelist');
                     if (in_array($accessType, ['whitelist', 'blacklist'], true)) {
                         $category->access_type = $accessType;
-                        $this->entities->persist($category);
+                        $this->categories->save($category);
                     }
-                    $this->replaceRoles($categoryId, (array)($parameters['target_roles'] ?? []));
+                    $this->access->syncRoles($categoryId, (array)($parameters['target_roles'] ?? []));
                 }
             }
-            $this->entities->flush();
         });
     }
 
     public function delete(int $categoryId, string $mode): void
     {
-        $this->entities->transactional(function () use ($categoryId, $mode): void {
-            $category = $this->entities->find(Category::class, $categoryId);
+        $this->transactional(function () use ($categoryId, $mode): void {
+            $category = $this->categories->find($categoryId);
             if (!$category instanceof Category) {
                 return;
             }
             $this->deleteWithinTransaction($category, $mode);
-            $this->entities->flush();
         });
+    }
+
+    private function transactional(callable $callback): mixed
+    {
+        if ($this->transactionManager !== null) {
+            return $this->transactionManager->transactional($callback);
+        }
+        return $callback();
     }
 
     private function deleteWithinTransaction(Category $category, string $mode): void
@@ -203,13 +207,13 @@ final class CategoryCommandService
             return;
         }
 
-        foreach ($this->entities->findBy(Category::class, ['parent_id' => $category->id]) as $child) {
+        foreach ($this->categories->findBy(['parent_id' => $category->id]) as $child) {
             if ($child instanceof Category) {
                 $child->parent_id = $category->parent_id;
-                $this->entities->persist($child);
+                $this->categories->save($child);
             }
         }
-        $this->entities->remove($category);
+        $this->categories->delete($category);
     }
 
     private function cascadeDelete(int $categoryId, array $visited): void
@@ -219,32 +223,15 @@ final class CategoryCommandService
         }
         $visited[$categoryId] = true;
 
-        foreach ($this->entities->findBy(Category::class, ['parent_id' => $categoryId]) as $child) {
+        foreach ($this->categories->findBy(['parent_id' => $categoryId]) as $child) {
             if ($child instanceof Category && $child->id !== null) {
                 $this->cascadeDelete($child->id, $visited);
             }
         }
 
-        $category = $this->entities->find(Category::class, $categoryId);
+        $category = $this->categories->find($categoryId);
         if ($category instanceof Category) {
-            $this->entities->remove($category);
-        }
-    }
-
-    private function replaceRoles(int $categoryId, array $roles): void
-    {
-        foreach ($this->entities->findBy(CategoryRoleAccess::class, ['category_id' => $categoryId]) as $access) {
-            $this->entities->remove($access);
-        }
-
-        foreach (array_unique(array_map(static fn(mixed $role): string => trim((string)$role), $roles)) as $role) {
-            if ($role === '') {
-                continue;
-            }
-            $access = new CategoryRoleAccess();
-            $access->category_id = $categoryId;
-            $access->role = $role;
-            $this->entities->persist($access);
+            $this->categories->delete($category);
         }
     }
 
@@ -307,7 +294,7 @@ final class CategoryCommandService
                 return false;
             }
             $visited[$currentId] = true;
-            $parent = $this->entities->find(Category::class, $currentId);
+            $parent = $this->categories->find($currentId);
             if (!$parent instanceof Category) {
                 return false;
             }

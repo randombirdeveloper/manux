@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Services;
 
+use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\WebPushDeliveryInterface;
 use App\Application\Contracts\WebPushManagerInterface;
-use App\Database\Connection;
-use PDO;
+use App\Domain\Entities\SystemSetting;
 use Throwable;
 
 class DefaultWebPushManager implements WebPushManagerInterface
 {
-    private Connection $connection;
+    private ?EntityStoreInterface $entityStore;
     private ?WebPushDeliveryInterface $delivery;
 
-    public function __construct(?Connection $connection = null, ?WebPushDeliveryInterface $delivery = null)
+    public function __construct(?EntityStoreInterface $entityStore = null, ?WebPushDeliveryInterface $delivery = null)
     {
-        $this->connection = $connection ?? app(Connection::class);
+        $this->entityStore = $entityStore ?? (app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
         $this->delivery = $delivery;
     }
 
@@ -33,7 +33,7 @@ class DefaultWebPushManager implements WebPushManagerInterface
 
     public function subscribe(int $userId, array $subscriptionData): bool
     {
-        if (!$this->isEnabled()) {
+        if (!$this->isEnabled() || $this->entityStore === null) {
             return false;
         }
         $endpoint = trim((string)($subscriptionData['endpoint'] ?? ''));
@@ -42,7 +42,6 @@ class DefaultWebPushManager implements WebPushManagerInterface
         }
 
         try {
-            $pdo = $this->connection->getPdo();
             $key = "webpush_sub_{$userId}_" . md5($endpoint);
             $val = json_encode([
                 'user_id' => $userId,
@@ -51,12 +50,16 @@ class DefaultWebPushManager implements WebPushManagerInterface
                 'subscribed_at' => date('Y-m-d H:i:s'),
             ], JSON_UNESCAPED_UNICODE);
 
-            $stmt = $pdo->prepare("INSERT INTO system_settings (`key`, `value`, `created_at`, `updated_at`) VALUES (:k, :v, datetime('now'), datetime('now')) ON CONFLICT(`key`) DO UPDATE SET `value` = :v, `updated_at` = datetime('now')");
-            if ($stmt !== false) {
-                $stmt->execute(['k' => $key, 'v' => $val]);
-                return true;
+            $setting = $this->entityStore->find(SystemSetting::class, $key);
+            if ($setting === null) {
+                $setting = new SystemSetting();
+                $setting->key_name = $key;
             }
-            return false;
+            $setting->value_text = (string)$val;
+            $setting->updated_at = date('Y-m-d H:i:s');
+            $this->entityStore->persist($setting);
+
+            return true;
         } catch (Throwable $e) {
             return false;
         }
@@ -64,18 +67,16 @@ class DefaultWebPushManager implements WebPushManagerInterface
 
     public function unsubscribe(int $userId, string $endpoint): bool
     {
-        if (!$this->isEnabled()) {
+        if (!$this->isEnabled() || $this->entityStore === null) {
             return false;
         }
         try {
-            $pdo = $this->connection->getPdo();
             $key = "webpush_sub_{$userId}_" . md5(trim($endpoint));
-            $stmt = $pdo->prepare("DELETE FROM system_settings WHERE `key` = :k");
-            if ($stmt !== false) {
-                $stmt->execute(['k' => $key]);
-                return true;
+            $setting = $this->entityStore->find(SystemSetting::class, $key);
+            if ($setting !== null) {
+                $this->entityStore->delete($setting);
             }
-            return false;
+            return true;
         } catch (Throwable $e) {
             return false;
         }
@@ -83,32 +84,27 @@ class DefaultWebPushManager implements WebPushManagerInterface
 
     public function sendPushNotification(int $userId, string $title, string $body, string $targetUrl = '/'): bool
     {
-        if (!$this->isEnabled()) {
+        if (!$this->isEnabled() || $this->entityStore === null) {
             return false;
         }
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare("SELECT `value` FROM system_settings WHERE `key` LIKE :prefix");
-            if ($stmt !== false) {
-                $stmt->execute(['prefix' => "webpush_sub_{$userId}_%"]);
-                $hasSent = false;
-                while ($val = $stmt->fetchColumn()) {
-                    $sub = json_decode((string)$val, true);
-                    if (is_array($sub) && !empty($sub['endpoint'])) {
-                        $payload = [
-                            'title' => $title,
-                            'body' => $body,
-                            'icon' => '/assets/icons/icon-192.png',
-                            'badge' => '/assets/icons/badge-72.png',
-                            'data' => ['url' => $targetUrl],
-                        ];
+            $settings = $this->entityStore->findBy(SystemSetting::class, ['key_name' => ['LIKE', "webpush_sub_{$userId}_%"]]);
+            $hasSent = false;
+            foreach ($settings as $setting) {
+                $sub = json_decode($setting->value_text, true);
+                if (is_array($sub) && !empty($sub['endpoint'])) {
+                    $payload = [
+                        'title' => $title,
+                        'body' => $body,
+                        'icon' => '/assets/icons/icon-192.png',
+                        'badge' => '/assets/icons/badge-72.png',
+                        'data' => ['url' => $targetUrl],
+                    ];
 
-                        $hasSent = $this->delivery?->send((string)$sub['endpoint'], (array)($sub['keys'] ?? []), $payload) === true || $hasSent;
-                        }
+                    $hasSent = $this->delivery?->send((string)$sub['endpoint'], (array)($sub['keys'] ?? []), $payload) === true || $hasSent;
                 }
-                return $hasSent;
             }
-            return false;
+            return $hasSent;
         } catch (Throwable $e) {
             return false;
         }

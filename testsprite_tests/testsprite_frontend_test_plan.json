@@ -1,0 +1,638 @@
+[
+  {
+    "id": "TC001",
+    "title": "Sign in and reach the admin dashboard",
+    "description": "Verifies an administrator can log in with valid credentials and land on the protected admin dashboard.",
+    "category": "Admin Authentication",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username or email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the admin dashboard is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the user has access to protected admin content"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC002",
+    "title": "Redirect unauthenticated visitors to login",
+    "description": "Verifies an unauthenticated visitor who opens the admin area is redirected to the login page.",
+    "category": "Admin Authentication",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the login page is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify protected admin content is not displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC003",
+    "title": "Enable or disable a plugin from the list",
+    "description": "Verifies an administrator can toggle a single plugin and see its status update in the list.",
+    "category": "Plugin Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username or email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Click the navigation item for plugin management"
+      },
+      {
+        "type": "action",
+        "description": "Toggle the activation state of one plugin"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the plugin status updates in the list"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the plugin remains visible in the list"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC004",
+    "title": "Review plugin statistics and plugin list",
+    "description": "Verifies an administrator can open plugin management and see installed plugin statistics and the plugin list.",
+    "category": "Plugin Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username or email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Click the navigation item for plugin management"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify plugin statistics are displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the installed plugins list is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC005",
+    "title": "Use the dashboard to reach plugin management",
+    "description": "Verifies a signed-in administrator can use the dashboard navigation to open plugin management.",
+    "category": "Admin Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username or email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Click the navigation item for plugin management"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the plugin management page is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify plugin management content is visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC006",
+    "title": "Select multiple plugins and apply a bulk action",
+    "description": "Verifies an administrator can select multiple plugins and enable or disable them together.",
+    "category": "Plugin Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username or email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Click the navigation item for plugin management"
+      },
+      {
+        "type": "action",
+        "description": "Select multiple plugins from the list"
+      },
+      {
+        "type": "action",
+        "description": "Choose a bulk enable or disable action"
+      },
+      {
+        "type": "action",
+        "description": "Submit the bulk action"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the selected plugins update together"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the plugin list remains visible"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC007",
+    "title": "Save plugin settings successfully",
+    "description": "Verifies an administrator can change plugin settings and see a success confirmation after saving.",
+    "category": "Plugin Configuration",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username or email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Click the navigation item for plugin management"
+      },
+      {
+        "type": "action",
+        "description": "Open the settings for one plugin"
+      },
+      {
+        "type": "action",
+        "description": "Change a plugin setting to a valid value"
+      },
+      {
+        "type": "action",
+        "description": "Save the plugin settings"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a success confirmation is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the updated plugin settings are displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC008",
+    "title": "Open plugin settings from the plugins table",
+    "description": "Verifies an administrator can open a plugin's settings page from the plugins list.",
+    "category": "Plugin Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username or email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Click the navigation item for plugin management"
+      },
+      {
+        "type": "action",
+        "description": "Open the settings for one plugin"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the plugin settings page is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify plugin configuration controls are visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC009",
+    "title": "Open plugin settings from the plugin list",
+    "description": "An administrator can open a plugin’s configuration page from the plugin management list and reach the editable settings form.",
+    "category": "Plugin Configuration",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the admin username field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the admin password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Click the link to view the plugin management list"
+      },
+      {
+        "type": "action",
+        "description": "Open a plugin's settings from the plugins list"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the plugin configuration form is displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC010",
+    "title": "View dashboard overview and navigate to settings, users, and categories",
+    "description": "Verifies a signed-in administrator can view dashboard overview content and reach the main admin sections from the dashboard navigation.",
+    "category": "Admin Dashboard",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username or email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Click the navigation item for settings"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the settings page is displayed"
+      },
+      {
+        "type": "action",
+        "description": "Click the navigation item for users"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the users page is displayed"
+      },
+      {
+        "type": "action",
+        "description": "Click the navigation item for categories"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the categories page is displayed"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC011",
+    "title": "Preserve settings form changes across multiple fields",
+    "description": "An administrator can update more than one plugin setting in a single edit session and save the combined changes successfully.",
+    "category": "Plugin Configuration",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the admin username field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the admin password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open a plugin's settings page"
+      },
+      {
+        "type": "action",
+        "description": "Modify at least two plugin settings"
+      },
+      {
+        "type": "action",
+        "description": "Save the plugin settings"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a success notification is visible"
+      }
+    ],
+    "priority": "Medium"
+  },
+  {
+    "id": "TC012",
+    "title": "Show an authentication error for invalid credentials",
+    "description": "Verifies invalid login details are rejected and an authentication error is shown without granting access.",
+    "category": "Admin Authentication",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username or email field with invalid-user@example.com"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with invalid-password"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify an authentication error message is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the admin dashboard is not displayed"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC013",
+    "title": "Show validation feedback for invalid plugin settings",
+    "description": "An administrator sees validation feedback when required plugin settings are left invalid before saving.",
+    "category": "Plugin Configuration",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the admin username field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the admin password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open a plugin's settings page"
+      },
+      {
+        "type": "action",
+        "description": "Clear or enter an invalid value in a required setting field"
+      },
+      {
+        "type": "action",
+        "description": "Save the plugin settings"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a validation error is visible"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC014",
+    "title": "Keep an invalid plugin setting from being saved",
+    "description": "Verifies invalid plugin configuration input is rejected and validation feedback is shown.",
+    "category": "Plugin Configuration",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username or email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Click the navigation item for plugin management"
+      },
+      {
+        "type": "action",
+        "description": "Open the settings for one plugin"
+      },
+      {
+        "type": "action",
+        "description": "Enter an invalid value into a configurable setting"
+      },
+      {
+        "type": "action",
+        "description": "Save the plugin settings"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a validation error is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the plugin settings page remains displayed"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC015",
+    "title": "Keep existing settings when no changes are made",
+    "description": "An administrator can open a plugin settings page and leave without changes, with the existing configuration remaining available for review.",
+    "category": "Plugin Configuration",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the admin username field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the admin password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Open a plugin's settings page"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the plugin configuration form is displayed"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the existing settings are shown"
+      }
+    ],
+    "priority": "Low"
+  },
+  {
+    "id": "TC016",
+    "title": "Show an empty result when no bulk selection is made",
+    "description": "Verifies bulk plugin actions are not applied when the administrator submits the bulk action without selecting any plugins.",
+    "category": "Plugin Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /admin/login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the username or email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Click the navigation item for plugin management"
+      },
+      {
+        "type": "action",
+        "description": "Submit the bulk action without selecting any plugins"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a bulk action validation message is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the plugin list remains unchanged"
+      }
+    ],
+    "priority": "Low"
+  }
+]

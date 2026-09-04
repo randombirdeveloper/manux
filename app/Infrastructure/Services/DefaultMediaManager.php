@@ -4,19 +4,28 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Services;
 
+use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\MediaManagerInterface;
-use App\Database\Connection;
-use PDO;
+use App\Domain\Entities\Post;
+use App\Domain\Entities\User;
 use Throwable;
 
 class DefaultMediaManager implements MediaManagerInterface
 {
-    private Connection $connection;
+    private ?EntityStoreInterface $entityStore;
     private string $uploadDir;
 
-    public function __construct(?Connection $connection = null, ?string $uploadDir = null)
+    public function __construct(EntityStoreInterface|\App\Database\Connection|null $entityStoreOrConnection = null, ?string $uploadDir = null)
     {
-        $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
+        if ($entityStoreOrConnection instanceof EntityStoreInterface) {
+            $this->entityStore = $entityStoreOrConnection;
+        } elseif ($entityStoreOrConnection instanceof \App\Database\Connection) {
+            $this->entityStore = new \App\Database\EntityManager($entityStoreOrConnection);
+        } elseif (app()->has(EntityStoreInterface::class)) {
+            $this->entityStore = app(EntityStoreInterface::class);
+        } else {
+            $this->entityStore = null;
+        }
         $this->uploadDir = $uploadDir ?? (defined('ROOT_DIR') ? ROOT_DIR . '/storage/uploads' : dirname(__DIR__, 3) . '/storage/uploads');
 
         if (!is_dir($this->uploadDir)) {
@@ -74,13 +83,15 @@ class DefaultMediaManager implements MediaManagerInterface
         $deletedCount = 0;
 
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt1 = $pdo->query('SELECT avatar FROM users WHERE avatar IS NOT NULL');
-            $avatars = $stmt1 !== false ? $stmt1->fetchAll(PDO::FETCH_COLUMN) : [];
+            if ($this->entityStore === null) {
+                return 0;
+            }
 
-            $stmt2 = $pdo->query('SELECT content FROM posts');
-            $postContents = $stmt2 !== false ? $stmt2->fetchAll(PDO::FETCH_COLUMN) : [];
-            $allContent = implode(' ', $postContents);
+            $users = $this->entityStore->findBy(User::class, ['avatar' => ['operator' => 'IS NOT NULL']]);
+            $avatars = array_values(array_filter(array_map(static fn (User $u): ?string => $u->avatar, $users)));
+
+            $posts = $this->entityStore->findAll(Post::class);
+            $allContent = implode(' ', array_map(static fn (Post $p): string => $p->content, $posts));
 
             foreach ($files as $file) {
                 $name = (string)$file['name'];
@@ -100,15 +111,29 @@ class DefaultMediaManager implements MediaManagerInterface
         return $deletedCount;
     }
 
+    public function getStorageStats(): array
+    {
+        $files = $this->getMediaFiles();
+        $totalBytes = 0;
+        foreach ($files as $f) {
+            $totalBytes += (int)$f['bytes'];
+        }
+
+        return [
+            'total_files' => count($files),
+            'total_bytes' => $totalBytes,
+            'formatted_size' => $this->formatBytes($totalBytes),
+            'upload_dir' => $this->uploadDir,
+        ];
+    }
+
     private function formatBytes(int $bytes): string
     {
-        $units = ['B', 'KB', 'MB', 'GB'];
-        $i = 0;
-        $val = (float)$bytes;
-        while ($val >= 1024 && $i < count($units) - 1) {
-            $val /= 1024;
-            $i++;
+        if ($bytes <= 0) {
+            return '0 B';
         }
-        return round($val, 2) . ' ' . $units[$i];
+        $units = ['B', 'KB', 'MB', 'GB'];
+        $power = min((int)floor(log($bytes, 1024)), count($units) - 1);
+        return round($bytes / pow(1024, $power), 2) . ' ' . $units[$power];
     }
 }

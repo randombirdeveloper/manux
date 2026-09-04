@@ -102,6 +102,13 @@ class SidebarConfig
                         'label' => 'admin.modules.media.title',
                         'icon' => 'fa-images',
                     ],
+                    [
+                        'key' => 'forum_overview',
+                        'route' => 'admin.plugins.forum_overview',
+                        'label' => 'plugins.forum_overview.admin_title',
+                        'icon' => 'fa-table-columns',
+                        'plugin' => 'forum_overview',
+                    ],
                 ],
             ],
         ]);

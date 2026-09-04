@@ -20,3 +20,9 @@
 .git_old/
 .tools/
 .phpunit.result.cache
+testsprite_tests/tmp/
+testsprite_tests/tmp/config.json
+__pycache__/
+*.pyc
+/public/uploads/*
+!/public/uploads/.gitkeep

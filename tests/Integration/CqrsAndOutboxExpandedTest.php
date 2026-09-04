@@ -36,7 +36,12 @@ class CqrsAndOutboxExpandedTest extends TestCase
         $this->setUp();
 
         $bus = new CommandBus();
-        $bus->register(CreateThreadCommand::class, new CreateThreadHandler($this->em));
+        $bus->register(CreateThreadCommand::class, new CreateThreadHandler(
+            new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em),
+            null,
+            null,
+            new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em)
+        ));
 
         $cmd = new CreateThreadCommand(1, 1, 'CQRS Test Title', 'cqrs-test-title', 'CQRS Content body text');
         $thread = $bus->dispatch($cmd);
@@ -64,7 +69,7 @@ class CqrsAndOutboxExpandedTest extends TestCase
         $msg->status = 'pending';
         $this->em->save($msg);
 
-        $processor = new OutboxProcessor($this->em);
+        $processor = new OutboxProcessor(new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->em));
         $processedCount = $processor->processPending();
         $this->assertTrue($processedCount === 1, 'OutboxProcessor should process 1 pending message');
 
@@ -75,7 +80,7 @@ class CqrsAndOutboxExpandedTest extends TestCase
     public function testOutboxProcessorEmptyQueue(): void
     {
         $this->setUp();
-        $processor = new OutboxProcessor($this->em);
+        $processor = new OutboxProcessor(new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->em));
         $count = $processor->processPending();
         $this->assertTrue($count === 0, 'OutboxProcessor should process 0 when queue is empty');
     }
@@ -92,7 +97,7 @@ class CqrsAndOutboxExpandedTest extends TestCase
             $this->em->save($msg);
         }
 
-        $processor = new OutboxProcessor($this->em);
+        $processor = new OutboxProcessor(new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->em));
         $processed = $processor->processPending(10);
         $this->assertTrue($processed === 5, 'Should process 5 batch outbox messages');
     }

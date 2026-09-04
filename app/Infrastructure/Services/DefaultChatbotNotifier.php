@@ -5,20 +5,20 @@ declare(strict_types=1);
 namespace App\Infrastructure\Services;
 
 use App\Application\Contracts\ChatbotNotifierInterface;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\HttpClientInterface;
-use App\Database\Connection;
+use App\Domain\Entities\SystemSetting;
 use App\Infrastructure\Http\CurlHttpClient;
-use PDO;
 use Throwable;
 
 class DefaultChatbotNotifier implements ChatbotNotifierInterface
 {
-    private Connection $connection;
+    private ?EntityStoreInterface $entityStore;
     private HttpClientInterface $httpClient;
 
-    public function __construct(?Connection $connection = null, ?HttpClientInterface $httpClient = null)
+    public function __construct(?EntityStoreInterface $entityStore = null, ?HttpClientInterface $httpClient = null)
     {
-        $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
+        $this->entityStore = $entityStore ?? (app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
         $this->httpClient = $httpClient ?? (app()->has(HttpClientInterface::class) ? app(HttpClientInterface::class) : new CurlHttpClient());
     }
 
@@ -141,14 +141,10 @@ class DefaultChatbotNotifier implements ChatbotNotifierInterface
         }
 
         try {
-            $this->ensureTable();
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare("SELECT `value` FROM system_settings WHERE `key` = 'plugin_bot_notifier_config' LIMIT 1");
-            if ($stmt !== false) {
-                $stmt->execute();
-                $val = $stmt->fetchColumn();
-                if (is_string($val) && $val !== '') {
-                    $decoded = json_decode($val, true);
+            if ($this->entityStore !== null) {
+                $setting = $this->entityStore->find(SystemSetting::class, 'plugin_bot_notifier_config');
+                if ($setting !== null && $setting->value_text !== '') {
+                    $decoded = json_decode($setting->value_text, true);
                     if (is_array($decoded)) {
                         self::$inMemoryConfig = array_merge($defaults, $decoded);
                         return self::$inMemoryConfig;
@@ -169,33 +165,20 @@ class DefaultChatbotNotifier implements ChatbotNotifierInterface
         self::$inMemoryConfig = $merged;
 
         try {
-            $this->ensureTable();
-            $json = json_encode($merged, JSON_UNESCAPED_UNICODE);
-
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare("INSERT INTO system_settings (`key`, `value`, `created_at`, `updated_at`) VALUES ('plugin_bot_notifier_config', :val, datetime('now'), datetime('now')) ON CONFLICT(`key`) DO UPDATE SET `value` = :val, `updated_at` = datetime('now')");
-            if ($stmt !== false) {
-                $stmt->execute(['val' => $json]);
-                return true;
+            if ($this->entityStore !== null) {
+                $json = json_encode($merged, JSON_UNESCAPED_UNICODE);
+                $setting = $this->entityStore->find(SystemSetting::class, 'plugin_bot_notifier_config');
+                if ($setting === null) {
+                    $setting = new SystemSetting();
+                    $setting->key_name = 'plugin_bot_notifier_config';
+                }
+                $setting->value_text = (string)$json;
+                $setting->updated_at = date('Y-m-d H:i:s');
+                $this->entityStore->persist($setting);
             }
             return true;
         } catch (Throwable $e) {
             return true;
-        }
-    }
-
-    private function ensureTable(): void
-    {
-        try {
-            $pdo = $this->connection->getPdo();
-            $pdo->exec("CREATE TABLE IF NOT EXISTS system_settings (
-                `key` VARCHAR(255) PRIMARY KEY,
-                `value` TEXT,
-                `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
-                `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP
-            )");
-        } catch (Throwable $e) {
-            $tableCreated = false;
         }
     }
 }

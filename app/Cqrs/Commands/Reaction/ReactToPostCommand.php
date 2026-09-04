@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Reaction;
 
-final class ReactToPostCommand
+use App\Shared\Application\Bus\CommandInterface;
+
+final class ReactToPostCommand implements CommandInterface
 {
     public function __construct(
         public readonly int $postId,

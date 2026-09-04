@@ -65,7 +65,7 @@ class PageBuilderEngineTest extends TestCase
 
     public function testLayoutManagerSaveGetAndDelete(): void
     {
-        $manager = new LayoutManager($this->connection);
+        $manager = new LayoutManager(new \App\Modules\Experience\Infrastructure\Persistence\DatabasePageLayoutRepository($this->connection));
         $defaultLayout = $manager->getDefaultHomeLayout();
 
         $manager->saveLayout('Forum Home', 'home', $defaultLayout, '/');

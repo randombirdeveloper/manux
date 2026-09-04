@@ -12,6 +12,7 @@ use App\Cqrs\Commands\Conversation\StartConversationHandler;
 use App\Domain\Entities\Conversation;
 use App\Domain\Entities\ConversationMessage;
 use App\Domain\Entities\User;
+use App\Modules\Messaging\Domain\Repository\ConversationMessageRepositoryInterface;
 use App\Domain\Repositories\ConversationRepositoryInterface;
 use App\Domain\Repositories\UserRepositoryInterface;
 use App\Exceptions\NotFoundException;
@@ -22,7 +23,7 @@ class CqrsConversationCommandHandlerTest extends TestCase
 {
     private ConversationRepositoryInterface $convRepo;
     private UserRepositoryInterface $userRepo;
-    private EntityStoreInterface $em;
+    private ConversationMessageRepositoryInterface $msgRepo;
 
     protected function setUp(): void
     {
@@ -121,6 +122,11 @@ class CqrsConversationCommandHandlerTest extends TestCase
             {
                 return null;
             }
+
+            public function count(array $criteria = []): int
+            {
+                return count($this->users);
+            }
         };
 
         $user = new User();
@@ -128,12 +134,37 @@ class CqrsConversationCommandHandlerTest extends TestCase
         $user->username = 'alice';
         $this->userRepo->save($user);
 
-        $this->em = $this->createMock(EntityStoreInterface::class);
+        $this->msgRepo = new class implements ConversationMessageRepositoryInterface {
+            public array $messages = [];
+            private int $autoId = 1;
+            public function find(int $id): ?ConversationMessage { return $this->messages[$id] ?? null; }
+            public function findAll(): array { return array_values($this->messages); }
+            public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array {
+                $res = [];
+                foreach ($this->messages as $m) {
+                    $match = true;
+                    foreach ($criteria as $k => $v) {
+                        if (($m->{$k} ?? null) !== $v) { $match = false; break; }
+                    }
+                    if ($match) $res[] = $m;
+                }
+                return $res;
+            }
+            public function findOneBy(array $criteria): ?ConversationMessage { return $this->findBy($criteria)[0] ?? null; }
+            public function save(ConversationMessage $message): void {
+                if (empty($message->id)) { $message->id = $this->autoId++; }
+                $this->messages[$message->id] = $message;
+            }
+            public function findByConversation(int $conversationId, int $limit = 50, int $offset = 0): array {
+                return $this->findBy(['conversation_id' => $conversationId]);
+            }
+            public function markAsRead(int $conversationId, int $userId): void {}
+        };
     }
 
     public function testStartConversationSuccessfully(): void
     {
-        $handler = new StartConversationHandler($this->convRepo, $this->userRepo, $this->em);
+        $handler = new StartConversationHandler($this->convRepo, $this->userRepo, $this->msgRepo);
         $command = new StartConversationCommand(1, 2, 'Project Collaboration', 'Hello Alice!');
 
         $conv = $handler->handle($command);
@@ -145,7 +176,7 @@ class CqrsConversationCommandHandlerTest extends TestCase
 
     public function testStartConversationRecipientNotFound(): void
     {
-        $handler = new StartConversationHandler($this->convRepo, $this->userRepo, $this->em);
+        $handler = new StartConversationHandler($this->convRepo, $this->userRepo, $this->msgRepo);
         $command = new StartConversationCommand(1, 999, 'Hello', 'Message');
 
         $this->expectException(NotFoundException::class);
@@ -154,10 +185,10 @@ class CqrsConversationCommandHandlerTest extends TestCase
 
     public function testSendMessageSuccessfully(): void
     {
-        $startHandler = new StartConversationHandler($this->convRepo, $this->userRepo, $this->em);
+        $startHandler = new StartConversationHandler($this->convRepo, $this->userRepo, $this->msgRepo);
         $conv = $startHandler->handle(new StartConversationCommand(1, 2, 'Chat', 'Initial message'));
 
-        $sendHandler = new SendMessageHandler($this->convRepo, $this->em);
+        $sendHandler = new SendMessageHandler($this->convRepo, $this->msgRepo);
         $msg = $sendHandler->handle(new SendMessageCommand((int)$conv->id, 1, 'Follow-up message'));
 
         $this->assertInstanceOf(ConversationMessage::class, $msg);
@@ -167,7 +198,7 @@ class CqrsConversationCommandHandlerTest extends TestCase
 
     public function testSendMessageValidationFailure(): void
     {
-        $sendHandler = new SendMessageHandler($this->convRepo, $this->em);
+        $sendHandler = new SendMessageHandler($this->convRepo, $this->msgRepo);
 
         $this->expectException(ValidationException::class);
         $sendHandler->handle(new SendMessageCommand(1, 1, ''));

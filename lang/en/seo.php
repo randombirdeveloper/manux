@@ -2,11 +2,6 @@
 
 declare(strict_types=1);
 
-return [
-    'og' => [
-        'site_name' => 'Forum Framework',
-    ],
-    'jsonld' => [
-        'accepted_answer' => 'Accepted Solution',
-    ],
-];
+use App\Core\I18n\TranslationSourceRegistry;
+
+return TranslationSourceRegistry::getDefaultInstance()->getGroup('en', 'seo');

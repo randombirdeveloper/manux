@@ -5,29 +5,34 @@ declare(strict_types=1);
 namespace App\Infrastructure\Services;
 
 use App\Application\Contracts\AnnouncementRepositoryInterface;
+use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Connection;
-use PDO;
+use App\Database\EntityManager;
+use App\Domain\Entities\Announcement;
 use Throwable;
 
 class DefaultAnnouncementRepository implements AnnouncementRepositoryInterface
 {
-    private Connection $connection;
+    private EntityStoreInterface $entityStore;
 
-    public function __construct(?Connection $connection = null)
+    public function __construct(EntityStoreInterface|Connection|null $entityStoreOrConnection = null)
     {
-        $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
-        $this->ensureTable();
+        if ($entityStoreOrConnection instanceof EntityStoreInterface) {
+            $this->entityStore = $entityStoreOrConnection;
+        } elseif ($entityStoreOrConnection instanceof Connection) {
+            $this->entityStore = new EntityManager($entityStoreOrConnection);
+        } elseif (function_exists('app') && app()->has(EntityStoreInterface::class)) {
+            $this->entityStore = app(EntityStoreInterface::class);
+        } else {
+            $this->entityStore = new EntityManager();
+        }
     }
 
     public function getAll(): array
     {
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->query("SELECT * FROM announcements ORDER BY id DESC");
-            if ($stmt === false) {
-                return [];
-            }
-            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            $entities = $this->entityStore->findAll(Announcement::class, [], ['id' => 'DESC']);
+            return array_map(static fn (Announcement $a): array => (array)$a, $entities);
         } catch (Throwable $e) {
             return [];
         }
@@ -47,71 +52,44 @@ class DefaultAnnouncementRepository implements AnnouncementRepositoryInterface
         }
 
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare("INSERT INTO announcements (title, content, type, target_audience, is_dismissable, is_active, created_at) VALUES (:title, :content, :type, :audience, :dismissable, :active, :created)");
-            if ($stmt !== false) {
-                $stmt->execute([
-                    'title' => $title,
-                    'content' => $content,
-                    'type' => $type,
-                    'audience' => $audience,
-                    'dismissable' => $dismissable,
-                    'active' => $active,
-                    'created' => date('Y-m-d H:i:s'),
-                ]);
-            }
+            $announcement = new Announcement();
+            $announcement->title = $title;
+            $announcement->content = $content;
+            $announcement->type = $type;
+            $announcement->target_audience = $audience;
+            $announcement->is_dismissable = $dismissable;
+            $announcement->is_active = $active;
+            $announcement->start_date = isset($data['start_date']) ? (string)$data['start_date'] : null;
+            $announcement->end_date = isset($data['end_date']) ? (string)$data['end_date'] : null;
+            $announcement->created_at = date('Y-m-d H:i:s');
+            $this->entityStore->save($announcement);
         } catch (Throwable $e) {
-            $title = '';
+            $saved = false;
         }
     }
 
     public function delete(int $id): void
     {
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare("DELETE FROM announcements WHERE id = :id");
-            if ($stmt !== false) {
-                $stmt->execute(['id' => $id]);
+            $announcement = $this->entityStore->find(Announcement::class, $id);
+            if ($announcement !== null) {
+                $this->entityStore->delete($announcement);
             }
         } catch (Throwable $e) {
-            $id = 0;
+            $deleted = false;
         }
     }
 
     public function updateStatus(int $id, bool $isActive): void
     {
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare("UPDATE announcements SET is_active = :active WHERE id = :id");
-            if ($stmt !== false) {
-                $stmt->execute([
-                    'active' => $isActive ? 1 : 0,
-                    'id' => $id,
-                ]);
+            $announcement = $this->entityStore->find(Announcement::class, $id);
+            if ($announcement instanceof Announcement) {
+                $announcement->is_active = $isActive ? 1 : 0;
+                $this->entityStore->save($announcement);
             }
         } catch (Throwable $e) {
-            $id = 0;
-        }
-    }
-
-    private function ensureTable(): void
-    {
-        try {
-            $pdo = $this->connection->getPdo();
-            $pdo->exec("CREATE TABLE IF NOT EXISTS announcements (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                title VARCHAR(255) NOT NULL,
-                content TEXT NOT NULL,
-                type VARCHAR(32) DEFAULT 'info',
-                target_audience VARCHAR(64) DEFAULT 'all',
-                is_dismissable INTEGER DEFAULT 1,
-                is_active INTEGER DEFAULT 1,
-                start_date DATETIME DEFAULT NULL,
-                end_date DATETIME DEFAULT NULL,
-                created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-            )");
-        } catch (Throwable $e) {
-            $tableCreated = false;
+            $updated = false;
         }
     }
 }

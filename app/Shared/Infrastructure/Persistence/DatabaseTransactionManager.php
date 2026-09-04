@@ -5,15 +5,21 @@ declare(strict_types=1);
 namespace App\Shared\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Contracts\TransactionPortInterface;
 use App\Database\Connection;
 use App\Shared\Application\Transaction\TransactionManagerInterface;
 
-final class DatabaseTransactionManager implements TransactionManagerInterface
+final class DatabaseTransactionManager implements TransactionManagerInterface, TransactionPortInterface
 {
     public function __construct(
         private Connection $connection,
         private ?EntityStoreInterface $entityStore = null
     ) {
+    }
+
+    public function transactional(callable $operation): mixed
+    {
+        return $this->run($operation);
     }
 
     public function run(callable $operation): mixed

@@ -47,7 +47,7 @@ final class PageBuilderAndDataBindingTest extends TestCase
     public function testPageBuilderRendererRendersDefaultHomeLayout(): void
     {
         $builderEngine = new PageBuilderEngine();
-        $layoutManager = new LayoutManager($this->connection);
+        $layoutManager = new LayoutManager(new \App\Modules\Experience\Infrastructure\Persistence\DatabasePageLayoutRepository($this->connection));
         $templateEngine = new TemplateEngine();
 
         $renderer = new PageBuilderRenderer($builderEngine, $layoutManager, $templateEngine);
@@ -65,7 +65,7 @@ final class PageBuilderAndDataBindingTest extends TestCase
 
     public function testThreadDataProviderFetchesThreads(): void
     {
-        $provider = new ThreadDataProvider($this->connection);
+        $provider = new ThreadDataProvider(new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em));
         $this->assertTrue($provider->getName() === 'threads', 'Provider name should be threads');
 
         $threads = $provider->getData(['limit' => 5]);
@@ -76,7 +76,7 @@ final class PageBuilderAndDataBindingTest extends TestCase
 
     public function testCategoryDataProviderFetchesCategories(): void
     {
-        $provider = new CategoryDataProvider($this->connection);
+        $provider = new CategoryDataProvider(new \App\Infrastructure\Persistence\EntityManagerCategoryRepository($this->em));
         $this->assertTrue($provider->getName() === 'categories', 'Provider name should be categories');
 
         $categories = $provider->getData();

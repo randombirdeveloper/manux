@@ -27,8 +27,11 @@ class CqrsOutboxValidationTest extends TestCase
         $runner = new MigrationRunner($this->connection);
         $runner->runUp();
 
-        $this->commandBus = new CommandBus(null, $this->em);
-        $this->commandBus->register(CreateThreadCommand::class, new CreateThreadHandler($this->em));
+        $threadRepo = new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em);
+        $outboxRepo = new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->em);
+        $dispatcher = new \App\Cqrs\Outbox\OutboxDispatcher($outboxRepo);
+        $this->commandBus = new CommandBus();
+        $this->commandBus->register(CreateThreadCommand::class, new CreateThreadHandler($threadRepo, null, $dispatcher));
     }
 
     public function testCreateThreadCommandViaCommandBusAndOutbox(): void
@@ -39,8 +42,8 @@ class CqrsOutboxValidationTest extends TestCase
         self::assertNotNull($thread->id);
         self::assertSame('Architecture with CQRS & Outbox', $thread->title);
 
-        
-        $processor = new OutboxProcessor($this->em);
+        $outboxRepo = new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->em);
+        $processor = new OutboxProcessor($outboxRepo);
         $processed = $processor->processPending();
 
         self::assertGreaterThanOrEqual(1, $processed);

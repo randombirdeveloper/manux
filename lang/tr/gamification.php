@@ -2,34 +2,6 @@
 
 declare(strict_types=1);
 
-return [
-    'streak' => [
-        'current' => 'Mevcut Seri: :count gün',
-        'best' => 'En İyi Seri: :count gün',
-        'freeze_used' => 'Seri dondurma hakkı kullanıldı.',
-    ],
-    'quests' => [
-        'daily_title' => 'Günlük Görevler',
-        'claim_reward' => 'Ödülü Al',
-        'completed' => 'Tamamlandı',
-    ],
-    'shop' => [
-        'title' => 'Puan Mağazası',
-        'buy' => 'Satın Al',
-        'cost' => 'Puan',
-        'no_results' => 'Ürün bulunamadı.',
-        'insufficient_points' => 'Yetersiz itibar puanı.',
-        'purchased_success' => 'Ürün başarıyla satın alındı.',
-    ],
-    'leaderboard' => [
-        'title' => 'Liderlik Tablosu',
-        'all_time' => 'Tüm Zamanlar',
-        'monthly' => 'Bu Ay',
-        'weekly' => 'Bu Hafta',
-        'member' => 'Üye',
-        'points' => 'İtibar',
-        'no_results' => 'Katılımcı bulunamadı.',
-        'anonymous_user' => 'Gizli Üye',
-        'opt_out' => 'Profilimi genel liderlik tablolarında gizle',
-    ],
-];
+use App\Core\I18n\TranslationSourceRegistry;
+
+return TranslationSourceRegistry::getDefaultInstance()->getGroup('tr', 'gamification');

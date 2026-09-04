@@ -5,26 +5,21 @@ declare(strict_types=1);
 namespace App\Infrastructure\Services;
 
 use App\Application\Contracts\AuditReaderInterface;
-use App\Database\EntityManager;
+use App\Application\Contracts\EntityStoreInterface;
+use App\Domain\Entities\AuditLog;
 
 final class DefaultAuditReader implements AuditReaderInterface
 {
-    private EntityManager $em;
+    private EntityStoreInterface $entityStore;
 
-    public function __construct(?EntityManager $em = null)
+    public function __construct(?EntityStoreInterface $entityStore = null)
     {
-        $this->em = $em ?? app(EntityManager::class);
+        $this->entityStore = $entityStore ?? app(EntityStoreInterface::class);
     }
 
     public function getLatestLogs(int $limit = 50): array
     {
-        $pdo = $this->em->getConnection()->getPdo();
-        $stmt = $pdo->prepare("SELECT * FROM audit_logs ORDER BY id DESC LIMIT :limit");
-        if ($stmt === false) {
-            return [];
-        }
-        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
-        $stmt->execute();
-        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        $logs = $this->entityStore->findBy(AuditLog::class, [], ['id' => 'DESC'], $limit);
+        return array_map(static fn (AuditLog $log): array => (array)$log, $logs);
     }
 }

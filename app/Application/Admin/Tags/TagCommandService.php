@@ -4,34 +4,36 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Tags;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Tag;
+use App\Modules\Forum\Domain\Repository\TagRepositoryInterface;
+use App\Shared\Application\Transaction\TransactionManagerInterface;
 
 final class TagCommandService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities
-    ) {}
+        private readonly TagRepositoryInterface $tags,
+        private readonly ?TransactionManagerInterface $transactionManager = null
+    ) {
+    }
 
     public function createTag(string $name, string $color = '#3b82f6', bool $isActive = true): Tag
     {
-        return $this->entities->transactional(function () use ($name, $color, $isActive): Tag {
+        return $this->transactional(function () use ($name, $color, $isActive): Tag {
             $tag = new Tag();
             $tag->name = $name;
             $tag->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-'));
             $tag->color = $color;
             $tag->is_active = $isActive;
 
-            $this->entities->persist($tag);
-            $this->entities->flush();
+            $this->tags->save($tag);
             return $tag;
         });
     }
 
     public function updateTag(int $id, array $data): ?Tag
     {
-        return $this->entities->transactional(function () use ($id, $data): ?Tag {
-            $tag = $this->entities->find(Tag::class, $id);
+        return $this->transactional(function () use ($id, $data): ?Tag {
+            $tag = $this->tags->find($id);
             if (!$tag instanceof Tag) {
                 return null;
             }
@@ -47,51 +49,56 @@ final class TagCommandService
                 $tag->is_active = !empty($data['is_active']);
             }
 
-            $this->entities->persist($tag);
-            $this->entities->flush();
+            $this->tags->save($tag);
             return $tag;
         });
     }
 
     public function deleteTag(int $id): bool
     {
-        return $this->entities->transactional(function () use ($id): bool {
-            $tag = $this->entities->find(Tag::class, $id);
+        return $this->transactional(function () use ($id): bool {
+            $tag = $this->tags->find($id);
             if (!$tag instanceof Tag) {
                 return false;
             }
 
-            $this->entities->remove($tag);
-            $this->entities->flush();
+            $this->tags->delete($tag);
             return true;
         });
     }
 
     public function bulkAction(string $action, array $ids): int
     {
-        return $this->entities->transactional(function () use ($action, $ids): int {
+        return $this->transactional(function () use ($action, $ids): int {
             $count = 0;
             foreach ($ids as $rawId) {
-                $tag = $this->entities->find(Tag::class, (int)$rawId);
+                $tag = $this->tags->find((int)$rawId);
                 if (!$tag instanceof Tag) {
                     continue;
                 }
 
                 if ($action === 'activate') {
                     $tag->is_active = true;
-                    $this->entities->persist($tag);
+                    $this->tags->save($tag);
                     $count++;
                 } elseif ($action === 'deactivate') {
                     $tag->is_active = false;
-                    $this->entities->persist($tag);
+                    $this->tags->save($tag);
                     $count++;
                 } elseif ($action === 'trash' || $action === 'delete') {
-                    $this->entities->remove($tag);
+                    $this->tags->delete($tag);
                     $count++;
                 }
             }
-            $this->entities->flush();
             return $count;
         });
+    }
+
+    private function transactional(callable $callback): mixed
+    {
+        if ($this->transactionManager !== null) {
+            return $this->transactionManager->transactional($callback);
+        }
+        return $callback();
     }
 }

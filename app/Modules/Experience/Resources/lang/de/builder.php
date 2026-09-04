@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+return array (
+  'add_column' => 'Spalte hinzufügen',
+  'add_row' => 'Zeile hinzufügen',
+  'add_section' => 'Neuen Abschnitt hinzufügen',
+  'add_widget' => 'Widget hinzufügen',
+  'canvas' => 'Arbeitsfläche',
+  'categories' => 
+  array (
+    'content' => 'Inhalt & Medien',
+    'form' => 'Formulare & Eingabe',
+    'forum' => 'Forum-Widgets',
+    'layout' => 'Layout & Struktur',
+    'navigation' => 'Navigation',
+  ),
+  'components' => 'Komponentenbibliothek',
+  'customizer' => 'Theme-Anpasser',
+  'delete_confirm' => 'Möchten Sie diese Komponente wirklich löschen?',
+  'device_desktop' => 'Desktop',
+  'device_mobile' => 'Mobil',
+  'device_tablet' => 'Tablet',
+  'drag_drop_here' => 'Komponenten hierher ziehen und ablegen',
+  'editor' => 
+  array (
+    'bold' => 'Fett',
+    'clear' => 'Formatierung entfernen',
+    'code' => 'Code',
+    'enter_url' => 'Linkadresse eingeben',
+    'heading_three' => 'Überschrift Ebene drei',
+    'heading_two' => 'Überschrift Ebene zwei',
+    'italic' => 'Kursiv',
+    'link' => 'Link',
+    'ordered_list' => 'Nummerierte Liste',
+    'paragraph' => 'Absatz',
+    'quote' => 'Zitat',
+    'strike' => 'Durchgestrichen',
+    'underline' => 'Unterstrichen',
+    'unordered_list' => 'Aufzählungsliste',
+  ),
+  'empty_layout' => 'Das Layout ist leer. Ziehen Sie Komponenten hierher.',
+  'export' => 'JSON exportieren',
+  'import' => 'JSON importieren',
+  'layers' => 'Ebenen-Inspektor',
+  'layout_saved' => 'Layout erfolgreich gespeichert',
+  'loading' => 'Seiten-Builder wird geladen',
+  'preview' => 'Live-Vorschau',
+  'redo' => 'Wiederholen',
+  'revert' => 'Auf Revision zurücksetzen',
+  'save_layout' => 'Layout speichern',
+  'select_component' => 'Wählen Sie eine Komponente aus, um ihre Einstellungen zu konfigurieren.',
+  'settings' => 'Komponenteneinstellungen',
+  'settings_suffix' => 'Einstellungen',
+  'title' => 'Visueller Seiten-Builder',
+  'undo' => 'Rückgängig',
+);

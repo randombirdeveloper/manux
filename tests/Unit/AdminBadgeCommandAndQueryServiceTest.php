@@ -9,6 +9,7 @@ use App\Application\Admin\Badges\BadgeWriteData;
 use App\Cqrs\Queries\Admin\BadgeQueryService;
 use App\Domain\Entities\Badge;
 use App\Exceptions\ValidationException;
+use App\Infrastructure\Persistence\EntityManagerBadgeRepository;
 use App\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\FakeEntityStore;
@@ -24,8 +25,9 @@ final class AdminBadgeCommandAndQueryServiceTest extends TestCase
     {
         $this->store = new FakeEntityStore();
         $this->validator = new Validator($this->store);
-        $this->commandService = new BadgeCommandService($this->store, $this->validator);
-        $this->queryService = new BadgeQueryService($this->store);
+        $badgeRepo = new EntityManagerBadgeRepository($this->store);
+        $this->commandService = new BadgeCommandService($badgeRepo, $this->validator);
+        $this->queryService = new BadgeQueryService($badgeRepo);
     }
 
     public function testCreateBadgeSuccess(): void

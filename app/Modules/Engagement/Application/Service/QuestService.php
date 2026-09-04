@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Engagement\Application\Service;
 
-use App\Database\Connection;
 use App\Modules\Engagement\Domain\Repository\QuestRepositoryInterface;
-use App\Modules\Engagement\Infrastructure\Persistence\DatabaseQuestRepository;
 use App\Shared\Domain\Clock\ClockInterface;
 use App\Shared\Infrastructure\Clock\SystemClock;
 
@@ -16,12 +14,10 @@ class QuestService
     private ClockInterface $clock;
 
     public function __construct(
-        QuestRepositoryInterface|Connection $repositoryOrConnection,
+        QuestRepositoryInterface $repository,
         ?ClockInterface $clock = null
     ) {
-        $this->repository = ($repositoryOrConnection instanceof Connection)
-            ? new DatabaseQuestRepository($repositoryOrConnection)
-            : $repositoryOrConnection;
+        $this->repository = $repository;
         $this->clock = $clock ?? new SystemClock();
     }
 

@@ -26,7 +26,6 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
     {
         $conversations = [];
         try {
-            $this->ensureTables();
             $pdo = $this->connection->getPdo();
             $safeLimit = max(1, min(50, $limit));
             $stmt = $pdo->prepare('SELECT c.id, c.title, c.updated_at, m.body as last_message, m.sender_id as last_sender_id
@@ -61,7 +60,6 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
     {
         $messages = [];
         try {
-            $this->ensureTables();
             $pdo = $this->connection->getPdo();
             $safeLimit = max(1, min(100, $limit));
             $stmt = $pdo->prepare('SELECT id, sender_id, body, created_at, is_read FROM dm_messages WHERE conversation_id = :cid ORDER BY id ASC LIMIT ' . $safeLimit);
@@ -93,7 +91,6 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
         }
 
         try {
-            $this->ensureTables();
             $pdo = $this->connection->getPdo();
 
             if ($conversationId <= 0 && $recipientId > 0) {
@@ -105,18 +102,23 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
             }
 
             $cleanText = XssFilter::sanitize($content);
-            $stmt = $pdo->prepare('INSERT INTO dm_messages (conversation_id, sender_id, body, is_read, created_at) VALUES (:cid, :sid, :body, 0, datetime("now"))');
+            $now = date('Y-m-d H:i:s');
+            $stmt = $pdo->prepare('INSERT INTO dm_messages (conversation_id, sender_id, body, is_read, created_at) VALUES (:cid, :sid, :body, 0, :created_at)');
             if ($stmt !== false) {
                 $stmt->execute([
                     'cid' => $conversationId,
                     'sid' => $senderId,
                     'body' => $cleanText,
+                    'created_at' => $now,
                 ]);
                 $msgId = (int)$pdo->lastInsertId();
 
-                $updateStmt = $pdo->prepare('UPDATE dm_conversations SET updated_at = datetime("now") WHERE id = :cid');
+                $updateStmt = $pdo->prepare('UPDATE dm_conversations SET updated_at = :updated_at WHERE id = :cid');
                 if ($updateStmt !== false) {
-                    $updateStmt->execute(['cid' => $conversationId]);
+                    $updateStmt->execute([
+                        'updated_at' => $now,
+                        'cid' => $conversationId,
+                    ]);
                 }
 
                 if ($this->streamProvider !== null) {
@@ -125,7 +127,7 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
                         'sender_id' => $senderId,
                         'conversation_id' => $conversationId,
                         'body' => $cleanText,
-                        'created_at' => date('Y-m-d H:i:s'),
+                        'created_at' => $now,
                     ]);
                 }
 
@@ -133,7 +135,7 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
                     'message_id' => $msgId,
                     'conversation_id' => $conversationId,
                     'body' => $cleanText,
-                    'created_at' => date('Y-m-d H:i:s'),
+                    'created_at' => $now,
                 ];
             }
         } catch (Throwable $e) {
@@ -146,7 +148,6 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
     public function markAsRead(int $conversationId, int $userId): bool
     {
         try {
-            $this->ensureTables();
             $pdo = $this->connection->getPdo();
             $stmt = $pdo->prepare('UPDATE dm_messages SET is_read = 1 WHERE conversation_id = :cid AND sender_id != :uid');
             if ($stmt !== false) {
@@ -173,7 +174,11 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
             }
         }
 
-        $pdo->exec('INSERT INTO dm_conversations (title, created_at, updated_at) VALUES ("", datetime("now"), datetime("now"))');
+        $now = date('Y-m-d H:i:s');
+        $stmt = $pdo->prepare('INSERT INTO dm_conversations (title, created_at, updated_at) VALUES ("", :created_at, :updated_at)');
+        if ($stmt !== false) {
+            $stmt->execute(['created_at' => $now, 'updated_at' => $now]);
+        }
         $newCid = (int)$pdo->lastInsertId();
 
         $partStmt = $pdo->prepare('INSERT INTO dm_participants (conversation_id, user_id) VALUES (:cid, :uid)');
@@ -220,31 +225,5 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
             return (int)$stmt->fetchColumn();
         }
         return 0;
-    }
-
-    private function ensureTables(): void
-    {
-        $pdo = $this->connection->getPdo();
-        $pdo->exec('CREATE TABLE IF NOT EXISTS dm_conversations (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title VARCHAR(255) DEFAULT "",
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-            updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        )');
-
-        $pdo->exec('CREATE TABLE IF NOT EXISTS dm_participants (
-            conversation_id INTEGER NOT NULL,
-            user_id INTEGER NOT NULL,
-            PRIMARY KEY (conversation_id, user_id)
-        )');
-
-        $pdo->exec('CREATE TABLE IF NOT EXISTS dm_messages (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            conversation_id INTEGER NOT NULL,
-            sender_id INTEGER NOT NULL,
-            body TEXT NOT NULL,
-            is_read INTEGER DEFAULT 0,
-            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-        )');
     }
 }

@@ -41,6 +41,7 @@ final class TestDatabaseLifecycle
     public function reset(): string
     {
         Container::setInstance(null);
+        \App\Plugins\PluginManager::setStaticInstance(null);
         $this->resetSession();
         \App\Events\Hook::clearHooks();
         gc_collect_cycles();
@@ -80,18 +81,31 @@ final class TestDatabaseLifecycle
         $container->instance(Connection::class, $connection);
         $container->instance(EntityManager::class, $entityManager);
         $container->instance(EntityStoreInterface::class, $entityManager);
-        $container->instance(PageLayoutRepositoryInterface::class, new LayoutManager($connection));
-        $container->instance(ThemeCustomizationRepositoryInterface::class, new ThemeCustomizer($connection));
+        $databasePageLayoutRepository = new \App\Modules\Experience\Infrastructure\Persistence\DatabasePageLayoutRepository($connection);
+        $container->instance(PageLayoutRepositoryInterface::class, $databasePageLayoutRepository);
+        $container->instance(\App\Modules\Experience\Domain\Repository\PageLayoutRepositoryInterface::class, $databasePageLayoutRepository);
+        $databaseThemeCustomizationRepository = new \App\Modules\Experience\Infrastructure\Persistence\DatabaseThemeCustomizationRepository($connection);
+        $container->instance(ThemeCustomizationRepositoryInterface::class, $databaseThemeCustomizationRepository);
+        $container->instance(\App\Modules\Experience\Domain\Repository\ThemeCustomizationRepositoryInterface::class, $databaseThemeCustomizationRepository);
+        $container->instance(\App\Storage\FilesystemInterface::class, new \App\Storage\LocalDriver(dirname(__DIR__, 2) . '/public/uploads'));
         $container->instance(ReportRepositoryInterface::class, new EntityReportRepository($entityManager));
         $container->instance(FailedJobRepositoryInterface::class, new EntityFailedJobRepository($entityManager));
         $oauthIdentities = new EntityOAuthIdentityRepository($entityManager);
         $container->instance(OAuthIdentityRepositoryInterface::class, $oauthIdentities);
-        $container->instance(\App\Application\Auth\OAuthAccountLinker::class, new \App\Application\Auth\OAuthAccountLinker($entityManager, $oauthIdentities));
+        $container->instance(\App\Application\Auth\OAuthAccountLinker::class, new \App\Application\Auth\OAuthAccountLinker(
+            new \App\Infrastructure\Persistence\EntityManagerUserRepository($entityManager),
+            new \App\Infrastructure\Persistence\EntityManagerRoleRepository($entityManager),
+            $oauthIdentities,
+            $entityManager
+        ));
         $queueConfig = require dirname(__DIR__, 2) . '/config/queue.php';
         $container->instance(JobSerializerInterface::class, new PhpJobSerializer($queueConfig['allowed_jobs'] ?? []));
         $container->instance(\App\Notifications\MailerInterface::class, new \App\Notifications\Drivers\DisabledMailer());
-        $container->instance(\App\Storage\FilesystemInterface::class, new \App\Storage\LocalDriver());
-        $permissions = new RbacEngine($entityManager);
+        $permissions = new RbacEngine(
+            new \App\Infrastructure\Persistence\EntityManagerRoleRepository($entityManager),
+            new \App\Infrastructure\Persistence\EntityManagerPermissionRepository($entityManager),
+            new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseRolePermissionRepository($entityManager)
+        );
         $authorization = new EntityManagerPrincipalAuthorization($entityManager, $permissions);
         $container->instance(RbacEngine::class, $permissions);
         $container->instance(PermissionCheckerInterface::class, $permissions);
@@ -107,6 +121,12 @@ final class TestDatabaseLifecycle
         $container->instance(\App\Application\Contracts\MediaManagerInterface::class, new \App\Infrastructure\Services\DefaultMediaManager($connection));
         $container->instance(\App\Application\Contracts\AnnouncementRepositoryInterface::class, new \App\Infrastructure\Services\DefaultAnnouncementRepository($connection));
         $container->instance(\App\Application\Contracts\SpotlightSearchProviderInterface::class, new \App\Infrastructure\Services\DefaultSpotlightSearchProvider($connection));
+        $container->singleton(\App\Plugins\PluginManager::class, function () use ($container, $connection) {
+            $pm = new \App\Plugins\PluginManager($container, $connection);
+            $pm->loadPlugins();
+            $pm->bootPlugins();
+            return $pm;
+        });
         (new \App\Providers\DatabaseServiceProvider($container))->register();
         (new \App\Providers\CqrsServiceProvider($container))->register();
 

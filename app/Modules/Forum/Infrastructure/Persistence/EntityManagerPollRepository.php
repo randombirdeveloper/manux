@@ -10,29 +10,37 @@ use App\Modules\Forum\Domain\Repository\PollRepositoryInterface;
 
 class EntityManagerPollRepository implements PollRepositoryInterface
 {
-    public function __construct(private EntityStoreInterface $em)
+    public function __construct(private ?EntityStoreInterface $em = null)
     {
+        if ($this->em === null && function_exists('app') && app()->has(EntityStoreInterface::class)) {
+            $this->em = app(EntityStoreInterface::class);
+        }
     }
 
     public function find(int $id): ?Poll
     {
-        $poll = $this->em->find(Poll::class, $id);
+        $poll = $this->em?->find(Poll::class, $id);
         return $poll instanceof Poll ? $poll : null;
+    }
+
+    public function findAll(): array
+    {
+        return $this->em !== null ? $this->em->findBy(Poll::class, [], ['id' => 'DESC']) : [];
     }
 
     public function findByThreadId(int $threadId): ?Poll
     {
-        $poll = $this->em->findOneBy(Poll::class, ['thread_id' => $threadId]);
+        $poll = $this->em?->findOneBy(Poll::class, ['thread_id' => $threadId]);
         return $poll instanceof Poll ? $poll : null;
     }
 
     public function save(Poll $poll): void
     {
-        $this->em->save($poll);
+        $this->em?->save($poll);
     }
 
     public function delete(Poll $poll): void
     {
-        $this->em->delete($poll);
+        $this->em?->delete($poll);
     }
 }

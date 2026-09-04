@@ -27,7 +27,7 @@ final class AdminSocialControllerTest extends TestCase
         $runner = new MigrationRunner($this->connection);
         $runner->runUp();
 
-        $this->settingsManager = new SettingsSchemaManager($this->connection);
+        $this->settingsManager = new SettingsSchemaManager(new \App\Infrastructure\Persistence\EntityManagerSettingsRepository($em));
         $translator = new \App\I18n\Translator();
         $this->controller = new AdminSocialController(
             new \App\Application\Admin\Social\SocialLinkService($this->settingsManager),

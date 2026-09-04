@@ -4,32 +4,28 @@ declare(strict_types=1);
 
 namespace App\Plugins\ProfileDecorationPlugin\Services;
 
-use App\Application\Contracts\EntityStoreInterface;
-use App\Database\Connection;
-use App\Domain\Entities\User;
+use App\Modules\Experience\Domain\Repository\ProfileDecorationRepositoryInterface;
 use App\Plugins\ProfileDecorationPlugin\Entities\AvatarFrame;
 
 final class DecorationService
 {
-    private EntityStoreInterface $em;
-    private Connection $connection;
+    private ?ProfileDecorationRepositoryInterface $repository;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
-        ?Connection $connection = null
+        ?ProfileDecorationRepositoryInterface $repository = null
     ) {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
-        $this->connection = $connection ?? (function_exists('app') && app()->has(Connection::class) ? app(Connection::class) : new Connection());
-    }
-
-    public function getConnection(): Connection
-    {
-        return $this->connection;
+        if ($repository !== null) {
+            $this->repository = $repository;
+        } elseif (function_exists('app') && app()->has(ProfileDecorationRepositoryInterface::class)) {
+            $this->repository = app(ProfileDecorationRepositoryInterface::class);
+        } else {
+            $this->repository = null;
+        }
     }
 
     public function getAvailableFrames(int $userReputation = 0, ?int $userRoleId = null): array
     {
-        $all = $this->em->findBy(AvatarFrame::class, ['is_active' => 1], ['min_reputation' => 'ASC']);
+        $all = $this->repository->findActiveFrames();
         $available = [];
 
         foreach ($all as $frame) {
@@ -50,33 +46,16 @@ final class DecorationService
 
     public function equipFrame(int $userId, ?int $frameId): bool
     {
-        $user = $this->em->find(User::class, $userId);
-        if (!$user instanceof User) {
-            return false;
-        }
-
-        $user->avatar_frame_id = $frameId;
-        $this->em->save($user);
-
-        return true;
+        return $this->repository->equipFrame($userId, $frameId);
     }
 
     public function setBanner(int $userId, string $bannerUrl): bool
     {
-        $user = $this->em->find(User::class, $userId);
-        if (!$user instanceof User) {
-            return false;
-        }
-
-        $user->banner_url = $bannerUrl;
-        $this->em->save($user);
-
-        return true;
+        return $this->repository->setBanner($userId, $bannerUrl);
     }
 
     public function getFrame(int $id): ?AvatarFrame
     {
-        $frame = $this->em->find(AvatarFrame::class, $id);
-        return $frame instanceof AvatarFrame ? $frame : null;
+        return $this->repository->findFrameById($id);
     }
 }

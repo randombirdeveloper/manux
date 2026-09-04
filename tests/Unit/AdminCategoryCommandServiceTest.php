@@ -8,6 +8,9 @@ use App\Application\Admin\Categories\CategoryCommandService;
 use App\Application\Admin\Categories\CategoryWriteData;
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Category;
+use App\Infrastructure\Persistence\EntityManagerCategoryRepository;
+use App\Modules\Forum\Infrastructure\Persistence\DatabaseCategoryAccessRepository;
+use App\Shared\Application\Transaction\TransactionManagerInterface;
 use PHPUnit\Framework\TestCase;
 
 final class AdminCategoryCommandServiceTest extends TestCase
@@ -17,7 +20,11 @@ final class AdminCategoryCommandServiceTest extends TestCase
         $store = $this->store();
         $parent = $this->category(1, null, 1);
         $store->persist($parent);
-        $service = new CategoryCommandService($store);
+        $service = new CategoryCommandService(
+            new EntityManagerCategoryRepository($store),
+            new DatabaseCategoryAccessRepository($store),
+            $store
+        );
 
         $created = $service->create($this->writeData(
             name: 'Yazılım Geliştirme',
@@ -54,7 +61,11 @@ final class AdminCategoryCommandServiceTest extends TestCase
         $store->persist($child);
         $store->persist($grandchild);
 
-        $service = new CategoryCommandService($store);
+        $service = new CategoryCommandService(
+            new EntityManagerCategoryRepository($store),
+            new DatabaseCategoryAccessRepository($store),
+            $store
+        );
 
         self::assertFalse($service->updateParent(1, 3));
         self::assertNull($root->parent_id);
@@ -72,7 +83,11 @@ final class AdminCategoryCommandServiceTest extends TestCase
         $store->persist($child);
         $store->persist($grandchild);
 
-        $service = new CategoryCommandService($store);
+        $service = new CategoryCommandService(
+            new EntityManagerCategoryRepository($store),
+            new DatabaseCategoryAccessRepository($store),
+            $store
+        );
 
         self::assertTrue($service->reorder([3, 1, 2], [3 => 1]));
         self::assertSame(1, $grandchild->order_position);
@@ -116,7 +131,7 @@ final class AdminCategoryCommandServiceTest extends TestCase
 
     private function store(): EntityStoreInterface
     {
-        return new class implements EntityStoreInterface {
+        return new class implements EntityStoreInterface, TransactionManagerInterface {
             public array $items = [];
             public int $transactions = 0;
 
@@ -188,6 +203,45 @@ final class AdminCategoryCommandServiceTest extends TestCase
             public function count(string $entityClass, array $criteria = []): int
             {
                 return count($this->findBy($entityClass, $criteria));
+            }
+
+            public function exists(string $entityClass, array $criteria = []): bool
+            {
+                return $this->count($entityClass, $criteria) > 0;
+            }
+
+            public function sum(string $entityClass, string $field, array $criteria = []): int|float
+            {
+                $sum = 0;
+                foreach ($this->findBy($entityClass, $criteria) as $item) {
+                    $sum += (float)($item->{$field} ?? 0);
+                }
+                return $sum;
+            }
+
+            public function updateWhere(string $entityClass, array $values, array $criteria = []): int
+            {
+                $items = $this->findBy($entityClass, $criteria);
+                foreach ($items as $item) {
+                    foreach ($values as $k => $v) {
+                        $item->{$k} = $v;
+                    }
+                }
+                return count($items);
+            }
+
+            public function deleteWhere(string $entityClass, array $criteria = []): int
+            {
+                $items = $this->findBy($entityClass, $criteria);
+                foreach ($items as $item) {
+                    $this->delete($item);
+                }
+                return count($items);
+            }
+
+            public function run(callable $operation): mixed
+            {
+                return $this->transactional($operation);
             }
 
             public function transactional(callable $operation): mixed

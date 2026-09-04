@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Tag;
 
-class CreateTagCommand
+use App\Shared\Application\Bus\CommandInterface;
+
+class CreateTagCommand implements CommandInterface
 {
     public function __construct(
         public string $name,

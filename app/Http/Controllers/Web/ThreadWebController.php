@@ -4,38 +4,43 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Cqrs\CommandBus;
 use App\Cqrs\Commands\CreatePostCommand;
 use App\Cqrs\Commands\CreateThreadCommand;
 use App\Cqrs\Commands\RecordThreadViewCommand;
 use App\Cqrs\Commands\UpdateThreadCommand;
 use App\Cqrs\Commands\AcceptSolutionCommand;
-use App\Domain\Entities\Category;
-use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Http\Helpers\WebAuthHelper;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
-use App\View\TemplateEngine;
+use App\Modules\Engagement\Domain\Repository\PostReactionRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Plugins\AiAssistantPlugin\Repositories\AiSummaryRepositoryInterface;
+use App\View\TemplateEngine;
 
 class ThreadWebController
 {
     public function __construct(
-        private readonly EntityStoreInterface $em,
+        private readonly ThreadRepositoryInterface $threads,
         private readonly Translator $translator,
         private readonly TemplateEngine $view,
         private readonly CommandBus $commandBus,
+        private readonly ?PostRepositoryInterface $posts = null,
+        private readonly ?CategoryRepositoryInterface $categories = null,
+        private readonly ?ThreadPrefixRepositoryInterface $prefixes = null,
         private readonly ?AiSummaryRepositoryInterface $aiSummaries = null,
-        private readonly ?\App\Domain\Repositories\PostReactionRepositoryInterface $reactions = null
+        private readonly ?PostReactionRepositoryInterface $reactions = null
     ) {
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $threads = $this->em->findBy(Thread::class, [], ['id' => 'DESC'], 20);
+        $threads = $this->threads->findBy([], ['id' => 'DESC'], 20);
         $html = $this->view->render('threads/index', [
             'threads' => $threads,
             'title' => $this->translator->trans('messages.forum_discussions'),
@@ -46,7 +51,7 @@ class ThreadWebController
 
     public function show(Psr7Request $request, int $id): Psr7Response
     {
-        $thread = $this->em->find(Thread::class, $id);
+        $thread = $this->threads->find($id);
         if (!$thread instanceof Thread) {
             $notFoundMsg = $this->translator->trans('messages.not_found_404');
             $html = $this->view->render('errors/404', ['message' => $notFoundMsg], 'layouts/main');
@@ -56,7 +61,7 @@ class ThreadWebController
         $thread = $this->commandBus->dispatch(new RecordThreadViewCommand($id));
         assert($thread instanceof Thread);
 
-        $posts = $this->em->findBy(Post::class, ['thread_id' => $id], ['id' => 'ASC']);
+        $posts = $this->posts?->findBy(['thread_id' => $id], ['id' => 'ASC']) ?? [];
         usort($posts, static fn(object $left, object $right): int => (int)($right->is_solution ?? false) <=> (int)($left->is_solution ?? false));
         $userId = isset($_SESSION['user_id']) && (int)$_SESSION['user_id'] > 0 ? (int)$_SESSION['user_id'] : null;
         $tenantId = (int)$request->getAttribute('tenant_id', 1);
@@ -77,8 +82,8 @@ class ThreadWebController
 
     public function create(Psr7Request $request): Psr7Response
     {
-        $categories = $this->em->findAll(Category::class);
-        $prefixes = $this->em->findAll(\App\Domain\Entities\ThreadPrefix::class);
+        $categories = $this->categories?->findAll() ?? [];
+        $prefixes = $this->prefixes?->findAll() ?? [];
         $html = $this->view->render('threads/create', [
             'categories' => $categories,
             'prefixes' => $prefixes,
@@ -97,8 +102,8 @@ class ThreadWebController
         $prefixId = isset($body['prefix_id']) && $body['prefix_id'] !== '' ? (int)$body['prefix_id'] : null;
 
         if ($title === '' || $content === '') {
-            $categories = $this->em->findAll(Category::class);
-            $prefixes = $this->em->findAll(\App\Domain\Entities\ThreadPrefix::class);
+            $categories = $this->categories?->findAll() ?? [];
+            $prefixes = $this->prefixes?->findAll() ?? [];
             $html = $this->view->render('threads/create', [
                 'categories' => $categories,
                 'prefixes' => $prefixes,
@@ -124,15 +129,15 @@ class ThreadWebController
 
     public function edit(Psr7Request $request, int $id): Psr7Response
     {
-        $thread = $this->em->find(Thread::class, $id);
+        $thread = $this->threads->find($id);
         if (!$thread instanceof Thread) {
             $notFoundMsg = $this->translator->trans('messages.not_found_404');
             $html = $this->view->render('errors/404', ['message' => $notFoundMsg], 'layouts/main');
             return new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
         }
 
-        $categories = $this->em->findAll(Category::class);
-        $prefixes = $this->em->findAll(\App\Domain\Entities\ThreadPrefix::class);
+        $categories = $this->categories?->findAll() ?? [];
+        $prefixes = $this->prefixes?->findAll() ?? [];
         $html = $this->view->render('threads/edit', [
             'thread' => $thread,
             'categories' => $categories,
@@ -168,7 +173,7 @@ class ThreadWebController
 
     public function storeReply(Psr7Request $request, int $threadId): Psr7Response
     {
-        $thread = $this->em->find(Thread::class, $threadId);
+        $thread = $this->threads->find($threadId);
         if (!$thread instanceof Thread) {
             return new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8'], $this->translator->trans('messages.thread_not_found'));
         }

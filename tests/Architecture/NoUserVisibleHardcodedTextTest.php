@@ -20,7 +20,11 @@ final class NoUserVisibleHardcodedTextTest extends TestCase
     public function testTemplatesContainNoLiteralVisibleTextOrAccessibilityLabels(): void
     {
         $violations = [];
-        foreach ($this->files(dirname(__DIR__, 2) . '/themes', ['php', 'html']) as $file) {
+        $templateFiles = array_merge(
+            $this->files(dirname(__DIR__, 2) . '/themes', ['php', 'html']),
+            array_filter($this->files(dirname(__DIR__, 2) . '/app', ['php']), static fn(string $f): bool => str_contains($f, '/Resources/views/'))
+        );
+        foreach ($templateFiles as $file) {
             $contents = (string)file_get_contents($file);
             $static = (string)preg_replace('/<\?(?:php|=)?[\s\S]*?\?>/', '', $contents);
 
@@ -71,6 +75,9 @@ final class NoUserVisibleHardcodedTextTest extends TestCase
     {
         $violations = [];
         foreach ($this->files(dirname(__DIR__, 2) . '/app', ['php']) as $file) {
+            if (str_contains($file, '/Resources/lang/') || str_contains($file, '/Resources/views/')) {
+                continue;
+            }
             $contents = (string)file_get_contents($file);
             preg_match_all('/["\'](?:label|placeholder)["\']\s*=>\s*(["\'])(.*?)\1/u', $contents, $matches);
             foreach ($matches[2] as $literal) {

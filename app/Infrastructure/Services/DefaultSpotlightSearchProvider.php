@@ -5,24 +5,52 @@ declare(strict_types=1);
 namespace App\Infrastructure\Services;
 
 use App\Application\Contracts\SpotlightSearchProviderInterface;
-use App\Database\Connection;
+use App\Domain\Repositories\CategoryRepositoryInterface;
+use App\Domain\Repositories\RoleRepositoryInterface;
+use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Domain\Repositories\UserRepositoryInterface;
 use App\I18n\Translator;
+use App\Infrastructure\Persistence\EntityManagerCategoryRepository;
+use App\Infrastructure\Persistence\EntityManagerRoleRepository;
+use App\Infrastructure\Persistence\EntityManagerThreadRepository;
+use App\Infrastructure\Persistence\EntityManagerUserRepository;
 use App\Plugins\PluginManager;
-use PDO;
-use Throwable;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use Throwable;
 
 class DefaultSpotlightSearchProvider implements SpotlightSearchProviderInterface
 {
-    private Connection $connection;
+    private UserRepositoryInterface $users;
+    private ThreadRepositoryInterface $threads;
+    private CategoryRepositoryInterface $categories;
+    private RoleRepositoryInterface $roles;
     private Translator $translator;
     private LoggerInterface $logger;
 
-    public function __construct(?Connection $connection = null, ?Translator $translator = null, ?LoggerInterface $logger = null)
-    {
-        $this->connection = $connection ?? app(Connection::class);
-        $this->translator = $translator ?? app(Translator::class);
+    public function __construct(
+        mixed $connectionOrUsers = null,
+        ?Translator $translator = null,
+        ?LoggerInterface $logger = null,
+        ?ThreadRepositoryInterface $threads = null,
+        ?CategoryRepositoryInterface $categories = null,
+        ?RoleRepositoryInterface $roles = null
+    ) {
+        $em = $connectionOrUsers instanceof \App\Database\Connection ? new \App\Database\EntityManager($connectionOrUsers) : null;
+
+        if ($connectionOrUsers instanceof UserRepositoryInterface) {
+            $this->users = $connectionOrUsers;
+        } elseif ($em !== null) {
+            $this->users = new EntityManagerUserRepository($em);
+        } elseif (function_exists('app') && app()->has(UserRepositoryInterface::class)) {
+            $this->users = app(UserRepositoryInterface::class);
+        } else {
+            $this->users = new EntityManagerUserRepository();
+        }
+        $this->threads = $threads ?? ($em !== null ? new EntityManagerThreadRepository($em) : (function_exists('app') && app()->has(ThreadRepositoryInterface::class) ? app(ThreadRepositoryInterface::class) : new EntityManagerThreadRepository()));
+        $this->categories = $categories ?? ($em !== null ? new EntityManagerCategoryRepository($em) : (function_exists('app') && app()->has(CategoryRepositoryInterface::class) ? app(CategoryRepositoryInterface::class) : new EntityManagerCategoryRepository()));
+        $this->roles = $roles ?? ($em !== null ? new EntityManagerRoleRepository($em) : (function_exists('app') && app()->has(RoleRepositoryInterface::class) ? app(RoleRepositoryInterface::class) : new EntityManagerRoleRepository()));
+        $this->translator = $translator ?? (function_exists('app') && app()->has(Translator::class) ? app(Translator::class) : new Translator());
         $this->logger = $logger ?? new NullLogger();
     }
 
@@ -69,62 +97,66 @@ class DefaultSpotlightSearchProvider implements SpotlightSearchProviderInterface
         }
 
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare('SELECT id, username, email FROM users WHERE username LIKE :username_query OR email LIKE :email_query LIMIT 5');
-            if ($stmt !== false) {
-                $stmt->execute(['username_query' => "%{$query}%", 'email_query' => "%{$query}%"]);
-                while ($row = $stmt->fetch()) {
-                    $uname = (string)$row['username'];
-                    $results[] = [
-                        'title' => $uname,
-                        'url' => route('admin.members.edit', ['id' => (int)$row['id']]),
-                        'icon' => 'fa-user',
-                        'category' => $membersCategory,
-                        'type' => 'user',
-                    ];
-                }
+            $users = $this->users->findBy([
+                '$or' => [
+                    ['username' => ['operator' => 'LIKE', 'value' => "%{$query}%"]],
+                    ['email' => ['operator' => 'LIKE', 'value' => "%{$query}%"]],
+                ],
+            ], [], 5);
+            foreach ($users as $u) {
+                $uname = (string)$u->username;
+                $results[] = [
+                    'title' => $uname,
+                    'url' => route('admin.members.edit', ['id' => (int)$u->id]),
+                    'icon' => 'fa-user',
+                    'category' => $membersCategory,
+                    'type' => 'user',
+                ];
             }
 
-            $stmt2 = $pdo->prepare('SELECT id, title FROM threads WHERE title LIKE :q LIMIT 5');
-            if ($stmt2 !== false) {
-                $stmt2->execute(['q' => "%{$query}%"]);
-                while ($row = $stmt2->fetch()) {
-                    $results[] = [
-                        'title' => (string)$row['title'],
-                        'url' => route('admin.topics.edit', ['id' => (int)$row['id']]),
-                        'icon' => 'fa-comment',
-                        'category' => $topicsCategory,
-                        'type' => 'thread',
-                    ];
-                }
+            $threads = $this->threads->findBy([
+                'title' => ['operator' => 'LIKE', 'value' => "%{$query}%"],
+            ], [], 5);
+            foreach ($threads as $t) {
+                $results[] = [
+                    'title' => (string)$t->title,
+                    'url' => route('admin.topics.edit', ['id' => (int)$t->id]),
+                    'icon' => 'fa-comment',
+                    'category' => $topicsCategory,
+                    'type' => 'thread',
+                ];
             }
 
-            $stmt3 = $pdo->prepare('SELECT id, name, icon FROM categories WHERE name LIKE :name_query OR description LIKE :description_query LIMIT 5');
-            if ($stmt3 !== false) {
-                $stmt3->execute(['name_query' => "%{$query}%", 'description_query' => "%{$query}%"]);
-                while ($row = $stmt3->fetch()) {
-                    $results[] = [
-                        'title' => (string)$row['name'],
-                        'url' => route('admin.categories.edit', ['id' => (int)$row['id']]),
-                        'icon' => (string)($row['icon'] ?? 'fa-folder-tree'),
-                        'category' => $categoriesCategory,
-                        'type' => 'category',
-                    ];
-                }
+            $cats = $this->categories->findBy([
+                '$or' => [
+                    ['name' => ['operator' => 'LIKE', 'value' => "%{$query}%"]],
+                    ['description' => ['operator' => 'LIKE', 'value' => "%{$query}%"]],
+                ],
+            ], [], 5);
+            foreach ($cats as $c) {
+                $results[] = [
+                    'title' => (string)$c->name,
+                    'url' => route('admin.categories.edit', ['id' => (int)$c->id]),
+                    'icon' => (string)($c->icon ?? 'fa-folder-tree'),
+                    'category' => $categoriesCategory,
+                    'type' => 'category',
+                ];
             }
 
-            $stmt4 = $pdo->prepare('SELECT id, name, display_name FROM roles WHERE name LIKE :name_query OR display_name LIKE :display_name_query LIMIT 5');
-            if ($stmt4 !== false) {
-                $stmt4->execute(['name_query' => "%{$query}%", 'display_name_query' => "%{$query}%"]);
-                while ($row = $stmt4->fetch()) {
-                    $results[] = [
-                        'title' => (string)($row['display_name'] ?: $row['name']),
-                        'url' => route('admin.roles.edit', ['id' => (int)$row['id']]),
-                        'icon' => 'fa-user-shield',
-                        'category' => $rolesCategory,
-                        'type' => 'role',
-                    ];
-                }
+            $roles = $this->roles->findBy([
+                '$or' => [
+                    ['name' => ['operator' => 'LIKE', 'value' => "%{$query}%"]],
+                    ['description' => ['operator' => 'LIKE', 'value' => "%{$query}%"]],
+                ],
+            ], [], 5);
+            foreach ($roles as $r) {
+                $results[] = [
+                    'title' => (string)($r->display_name ?: $r->name),
+                    'url' => route('admin.roles.edit', ['id' => (int)$r->id]),
+                    'icon' => 'fa-user-shield',
+                    'category' => $rolesCategory,
+                    'type' => 'role',
+                ];
             }
         } catch (Throwable $e) {
             $this->logger->warning($this->translator->trans('errors.search_lookup_failed'), ['exception' => $e::class]);

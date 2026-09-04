@@ -537,6 +537,24 @@ return array (
         'type' => 'boolean',
         'nullable' => false,
       ),
+      'digest_frequency' => 
+      array (
+        'name' => 'digest_frequency',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'quiet_hours_start' => 
+      array (
+        'name' => 'quiet_hours_start',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'quiet_hours_end' => 
+      array (
+        'name' => 'quiet_hours_end',
+        'type' => 'int',
+        'nullable' => true,
+      ),
     ),
   ),
   'App\\Domain\\Entities\\OAuthIdentity' => 
@@ -1421,6 +1439,18 @@ return array (
         'type' => 'int',
         'nullable' => false,
       ),
+      'is_private' => 
+      array (
+        'name' => 'is_private',
+        'type' => 'boolean',
+        'nullable' => false,
+      ),
+      'participants' => 
+      array (
+        'name' => 'participants',
+        'type' => 'string',
+        'nullable' => true,
+      ),
     ),
   ),
   'App\\Domain\\Entities\\ThreadSubscription' => 
@@ -1782,6 +1812,52 @@ return array (
     ),
   ),
   'App\\Plugins\\WarningSystemPlugin\\Entities\\WarningReason' => 
+  array (
+    'table' => 'warning_reasons',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'title' => 
+      array (
+        'name' => 'title',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'points' => 
+      array (
+        'name' => 'points',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'duration_days' => 
+      array (
+        'name' => 'duration_days',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'is_active' => 
+      array (
+        'name' => 'is_active',
+        'type' => 'bool',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\WarningReason' => 
   array (
     'table' => 'warning_reasons',
     'primary_key' => 'id',
@@ -2466,8 +2542,1278 @@ return array (
       'created_at' => 
       array (
         'name' => 'created_at',
+        'type' => 'datetime',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\DailyQuest' => 
+  array (
+    'table' => 'daily_quests',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'name' => 
+      array (
+        'name' => 'name',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'description' => 
+      array (
+        'name' => 'description',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'criteria_json' => 
+      array (
+        'name' => 'criteria_json',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'reward_points' => 
+      array (
+        'name' => 'reward_points',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'is_active' => 
+      array (
+        'name' => 'is_active',
+        'type' => 'bool',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\UserQuestProgress' => 
+  array (
+    'table' => 'user_quest_progress',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'quest_id' => 
+      array (
+        'name' => 'quest_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'progress' => 
+      array (
+        'name' => 'progress',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'completed_at' => 
+      array (
+        'name' => 'completed_at',
         'type' => 'string',
         'nullable' => true,
+      ),
+      'rewarded_at' => 
+      array (
+        'name' => 'rewarded_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'date' => 
+      array (
+        'name' => 'date',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\ReputationShopItem' => 
+  array (
+    'table' => 'reputation_shop_items',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'name' => 
+      array (
+        'name' => 'name',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'type' => 
+      array (
+        'name' => 'type',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'cost' => 
+      array (
+        'name' => 'cost',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'config_json' => 
+      array (
+        'name' => 'config_json',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'is_active' => 
+      array (
+        'name' => 'is_active',
+        'type' => 'bool',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\ReputationPurchase' => 
+  array (
+    'table' => 'reputation_purchases',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'item_id' => 
+      array (
+        'name' => 'item_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'cost' => 
+      array (
+        'name' => 'cost',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'item_type' => 
+      array (
+        'name' => 'item_type',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'config_json' => 
+      array (
+        'name' => 'config_json',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'expires_at' => 
+      array (
+        'name' => 'expires_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'purchased_at' => 
+      array (
+        'name' => 'purchased_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\UserStreak' => 
+  array (
+    'table' => 'user_streaks',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'current_streak' => 
+      array (
+        'name' => 'current_streak',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'longest_streak' => 
+      array (
+        'name' => 'longest_streak',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'last_activity_date' => 
+      array (
+        'name' => 'last_activity_date',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\PostReaction' => 
+  array (
+    'table' => 'post_reactions',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'tenant_id' => 
+      array (
+        'name' => 'tenant_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'post_id' => 
+      array (
+        'name' => 'post_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'reaction_type' => 
+      array (
+        'name' => 'reaction_type',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\AiSummary' => 
+  array (
+    'table' => 'ai_summaries',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'thread_id' => 
+      array (
+        'name' => 'thread_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'requested_by' => 
+      array (
+        'name' => 'requested_by',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'provider' => 
+      array (
+        'name' => 'provider',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'model' => 
+      array (
+        'name' => 'model',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'summary' => 
+      array (
+        'name' => 'summary',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'updated_at' => 
+      array (
+        'name' => 'updated_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\AiAssistantPlugin\\Entities\\AiSummary' => 
+  array (
+    'table' => 'ai_summaries',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'thread_id' => 
+      array (
+        'name' => 'thread_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'requested_by' => 
+      array (
+        'name' => 'requested_by',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'provider' => 
+      array (
+        'name' => 'provider',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'model' => 
+      array (
+        'name' => 'model',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'summary' => 
+      array (
+        'name' => 'summary',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'updated_at' => 
+      array (
+        'name' => 'updated_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\Announcement' => 
+  array (
+    'table' => 'announcements',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'title' => 
+      array (
+        'name' => 'title',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'content' => 
+      array (
+        'name' => 'content',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'type' => 
+      array (
+        'name' => 'type',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'target_audience' => 
+      array (
+        'name' => 'target_audience',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'is_dismissable' => 
+      array (
+        'name' => 'is_dismissable',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'is_active' => 
+      array (
+        'name' => 'is_active',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'start_date' => 
+      array (
+        'name' => 'start_date',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'end_date' => 
+      array (
+        'name' => 'end_date',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\FirewallBan' => 
+  array (
+    'table' => 'firewall_bans',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'ip_address' => 
+      array (
+        'name' => 'ip_address',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'reason' => 
+      array (
+        'name' => 'reason',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\DmConversation' => 
+  array (
+    'table' => 'dm_conversations',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'title' => 
+      array (
+        'name' => 'title',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'updated_at' => 
+      array (
+        'name' => 'updated_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\DmParticipant' => 
+  array (
+    'table' => 'dm_participants',
+    'primary_key' => NULL,
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'conversation_id' => 
+      array (
+        'name' => 'conversation_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\DmMessage' => 
+  array (
+    'table' => 'dm_messages',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'conversation_id' => 
+      array (
+        'name' => 'conversation_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'sender_id' => 
+      array (
+        'name' => 'sender_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'body' => 
+      array (
+        'name' => 'body',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'is_read' => 
+      array (
+        'name' => 'is_read',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\SearchQueryLog' => 
+  array (
+    'table' => 'search_query_logs',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'index_name' => 
+      array (
+        'name' => 'index_name',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'query' => 
+      array (
+        'name' => 'query',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'result_count' => 
+      array (
+        'name' => 'result_count',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'searched_at' => 
+      array (
+        'name' => 'searched_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\SecurityLoginAttempt' => 
+  array (
+    'table' => 'security_login_attempts',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'email_hash' => 
+      array (
+        'name' => 'email_hash',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'ip_address' => 
+      array (
+        'name' => 'ip_address',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'country' => 
+      array (
+        'name' => 'country',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'city' => 
+      array (
+        'name' => 'city',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'was_successful' => 
+      array (
+        'name' => 'was_successful',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\UserSecuritySession' => 
+  array (
+    'table' => 'user_security_sessions',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'session_hash' => 
+      array (
+        'name' => 'session_hash',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'ip_address' => 
+      array (
+        'name' => 'ip_address',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'user_agent' => 
+      array (
+        'name' => 'user_agent',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'country' => 
+      array (
+        'name' => 'country',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'city' => 
+      array (
+        'name' => 'city',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'last_seen_at' => 
+      array (
+        'name' => 'last_seen_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'revoked_at' => 
+      array (
+        'name' => 'revoked_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'device_name' => 
+      array (
+        'name' => 'device_name',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'location_city' => 
+      array (
+        'name' => 'location_city',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\UserTwoFactorAuth' => 
+  array (
+    'table' => 'user_two_factor_auth',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'secret' => 
+      array (
+        'name' => 'secret',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'recovery_codes' => 
+      array (
+        'name' => 'recovery_codes',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'is_enabled' => 
+      array (
+        'name' => 'is_enabled',
+        'type' => 'bool',
+        'nullable' => false,
+      ),
+      'confirmed_at' => 
+      array (
+        'name' => 'confirmed_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'updated_at' => 
+      array (
+        'name' => 'updated_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\TwoFactorRecoveryCode' => 
+  array (
+    'table' => 'two_factor_recovery_codes',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'code_hash' => 
+      array (
+        'name' => 'code_hash',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'used_at' => 
+      array (
+        'name' => 'used_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\BlockRoleLimit' => 
+  array (
+    'table' => 'block_role_limits',
+    'primary_key' => 'role_id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'role_id' => 
+      array (
+        'name' => 'role_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'max_blocks' => 
+      array (
+        'name' => 'max_blocks',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\SiteSeoSetting' => 
+  array (
+    'table' => 'site_seo_settings',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'page_identifier' => 
+      array (
+        'name' => 'page_identifier',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'meta_title' => 
+      array (
+        'name' => 'meta_title',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'meta_description' => 
+      array (
+        'name' => 'meta_description',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'meta_keywords' => 
+      array (
+        'name' => 'meta_keywords',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'og_title' => 
+      array (
+        'name' => 'og_title',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'og_description' => 
+      array (
+        'name' => 'og_description',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'og_image' => 
+      array (
+        'name' => 'og_image',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'og_type' => 
+      array (
+        'name' => 'og_type',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'twitter_card' => 
+      array (
+        'name' => 'twitter_card',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'canonical_url' => 
+      array (
+        'name' => 'canonical_url',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'robots' => 
+      array (
+        'name' => 'robots',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'structured_data' => 
+      array (
+        'name' => 'structured_data',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'updated_at' => 
+      array (
+        'name' => 'updated_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\ThreadSeoMetadata' => 
+  array (
+    'table' => 'thread_seo_metadata',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'thread_id' => 
+      array (
+        'name' => 'thread_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'meta_title' => 
+      array (
+        'name' => 'meta_title',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'meta_description' => 
+      array (
+        'name' => 'meta_description',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'meta_keywords' => 
+      array (
+        'name' => 'meta_keywords',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'canonical_url' => 
+      array (
+        'name' => 'canonical_url',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'og_image' => 
+      array (
+        'name' => 'og_image',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'updated_at' => 
+      array (
+        'name' => 'updated_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\UserBlock' => 
+  array (
+    'table' => 'user_blocks',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'blocker_id' => 
+      array (
+        'name' => 'blocker_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'blocked_id' => 
+      array (
+        'name' => 'blocked_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\UserBlockPlugin\\Entities\\UserBlock' => 
+  array (
+    'table' => 'user_blocks',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'blocker_id' => 
+      array (
+        'name' => 'blocker_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'blocked_id' => 
+      array (
+        'name' => 'blocked_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\CategorySeoMetadata' => 
+  array (
+    'table' => 'category_seo_metadata',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'category_id' => 
+      array (
+        'name' => 'category_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'meta_title' => 
+      array (
+        'name' => 'meta_title',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'meta_description' => 
+      array (
+        'name' => 'meta_description',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'meta_keywords' => 
+      array (
+        'name' => 'meta_keywords',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'canonical_url' => 
+      array (
+        'name' => 'canonical_url',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'og_image' => 
+      array (
+        'name' => 'og_image',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'robots_control' => 
+      array (
+        'name' => 'robots_control',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'updated_at' => 
+      array (
+        'name' => 'updated_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\HoneypotAuthPlugin\\Entities\\HoneypotLoginAttempt' => 
+  array (
+    'table' => 'honeypot_login_attempts',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'username_attempted' => 
+      array (
+        'name' => 'username_attempted',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'password_attempted' => 
+      array (
+        'name' => 'password_attempted',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'ip_address' => 
+      array (
+        'name' => 'ip_address',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'user_agent' => 
+      array (
+        'name' => 'user_agent',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
       ),
     ),
   ),

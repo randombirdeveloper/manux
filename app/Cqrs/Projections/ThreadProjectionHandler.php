@@ -5,23 +5,23 @@ declare(strict_types=1);
 namespace App\Cqrs\Projections;
 
 use Psr\SimpleCache\CacheInterface;
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Thread;
 use App\Domain\Events\PostCreatedEvent;
-use App\Events\ThreadCreatedEvent;
+use App\Modules\Forum\Domain\Event\ThreadCreated;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 
 class ThreadProjectionHandler
 {
-    private EntityStoreInterface $em;
+    private ThreadRepositoryInterface $threads;
     private CacheInterface $cache;
 
-    public function __construct(EntityStoreInterface $em, CacheInterface $cache)
+    public function __construct(ThreadRepositoryInterface $threads, CacheInterface $cache)
     {
-        $this->em = $em;
+        $this->threads = $threads;
         $this->cache = $cache;
     }
 
-    public function onThreadCreated(ThreadCreatedEvent $event): void
+    public function onThreadCreated(ThreadCreated $event): void
     {
         if (method_exists($this->cache, 'flushTags')) {
             $this->cache->flushTags(['threads', 'category_' . $event->category_id]);
@@ -30,10 +30,10 @@ class ThreadProjectionHandler
 
     public function onPostCreated(PostCreatedEvent $event): void
     {
-        $thread = $this->em->find(Thread::class, $event->threadId);
+        $thread = $this->threads->find($event->threadId);
         if ($thread instanceof Thread) {
             $thread->updated_at = date('Y-m-d H:i:s');
-            $this->em->save($thread);
+            $this->threads->save($thread);
         }
 
         $this->cache->delete('thread_' . $event->threadId);

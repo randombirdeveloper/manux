@@ -31,6 +31,8 @@ use App\Cqrs\Commands\RegisterUserHandler;
 use App\Cqrs\Commands\UpdateThreadCommand;
 use App\Cqrs\Commands\UpdateThreadHandler;
 use App\Cqrs\Outbox\OutboxDispatcher;
+use App\Cqrs\Queries\GetConversationMessagesHandler;
+use App\Cqrs\Queries\GetConversationMessagesQuery;
 use App\Cqrs\Queries\GetThreadDetailHandler;
 use App\Cqrs\Queries\GetThreadDetailQuery;
 use App\Cqrs\Queries\GetThreadListHandler;
@@ -42,14 +44,31 @@ use App\Cqrs\Queries\Reaction\ListPostReactorsQuery;
 use App\Cqrs\QueryBus;
 use App\Database\Connection;
 use App\Domain\Repositories\PostReactionRepositoryInterface;
+use App\Domain\Repositories\PostRepositoryInterface;
+use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\ConversationMessageRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\NotificationRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\AuditLogRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\OutboxRepositoryInterface;
 use App\I18n\Translator;
-use App\Infrastructure\Http\PhpSessionAuthenticator;
-use App\Settings\SettingsSchemaManager;
+use App\Cqrs\Commands\BanUserCommand;
+use App\Cqrs\Commands\BanUserHandler;
+use App\Cqrs\Commands\LockThreadCommand;
+use App\Cqrs\Commands\LockThreadHandler;
+use App\Logging\Logger;
 use App\Shared\Application\Bus\CommandBusInterface;
+use App\Shared\Application\Bus\Middleware\AuditMiddleware;
+use App\Shared\Application\Bus\Middleware\IdempotencyMiddleware;
+use App\Shared\Application\Bus\Middleware\MetricsMiddleware;
+use App\Shared\Application\Bus\Middleware\TransactionMiddleware;
 use App\Shared\Application\Bus\QueryBusInterface;
 use App\Shared\Application\Transaction\TransactionManagerInterface;
 use App\Shared\Domain\Clock\ClockInterface;
 use App\Shared\Infrastructure\Clock\SystemClock;
+use App\Infrastructure\Http\PhpSessionAuthenticator;
+use App\Settings\SettingsSchemaManager;
 use App\Shared\Infrastructure\Persistence\DatabaseTransactionManager;
 use App\Validation\Validator;
 
@@ -72,31 +91,49 @@ final class CqrsServiceProvider extends ServiceProvider
         });
 
         $this->container->singleton(CommandBus::class, function () {
-            $entities = $this->container->get(EntityStoreInterface::class);
-            $validator = new Validator($entities);
-            $outbox = new OutboxDispatcher($entities);
+            $threads = $this->container->get(ThreadRepositoryInterface::class);
+            $posts = $this->container->get(PostRepositoryInterface::class);
+            $users = $this->container->get(UserRepositoryInterface::class);
+            $prefixes = $this->container->has(ThreadPrefixRepositoryInterface::class) ? $this->container->get(ThreadPrefixRepositoryInterface::class) : null;
+            $outboxRepo = $this->container->get(OutboxRepositoryInterface::class);
+            $auditLogs = $this->container->get(AuditLogRepositoryInterface::class);
+            $notifications = $this->container->has(NotificationRepositoryInterface::class) ? $this->container->get(NotificationRepositoryInterface::class) : null;
+
+            $validator = $this->container->has(Validator::class) ? $this->container->get(Validator::class) : new Validator();
+            $outbox = new OutboxDispatcher($outboxRepo);
             $translator = $this->container->get(Translator::class);
             $authorization = $this->container->get(PrincipalAuthorizationInterface::class);
             $session = $this->container->get(SessionAuthenticatorInterface::class);
             $txManager = $this->container->get(TransactionManagerInterface::class);
+            $logger = $this->container->has(Logger::class) ? $this->container->get(Logger::class) : null;
+            $clock = $this->container->get(ClockInterface::class);
 
-            $bus = new CommandBus($this->container, $entities, null, $txManager);
-            $bus->register(CreateThreadCommand::class, new CreateThreadHandler($entities, $validator, $outbox));
-            $bus->register(AcceptSolutionCommand::class, new AcceptSolutionHandler($entities, $outbox, $translator));
-            $bus->register(CreatePostCommand::class, new CreatePostHandler($entities, $validator));
-            $bus->register(UpdateThreadCommand::class, new UpdateThreadHandler($entities, $validator, $authorization, $outbox, $translator));
-            $bus->register(DeleteThreadCommand::class, new DeleteThreadHandler($entities, $authorization, $outbox, $translator));
-            $bus->register(RegisterUserCommand::class, new RegisterUserHandler($entities, $validator, new SettingsSchemaManager(), $session, $outbox, $translator));
-            $bus->register(LoginUserCommand::class, new LoginUserHandler($entities, $validator, $session));
-            $bus->register(RecordThreadViewCommand::class, new RecordThreadViewHandler($entities, $translator));
+            $bus = new CommandBus($this->container, null, $logger, $txManager);
+            $bus->pipe(new IdempotencyMiddleware());
+            if ($logger !== null) {
+                $bus->pipe(new MetricsMiddleware($logger));
+            }
+            $bus->pipe(new TransactionMiddleware($txManager));
+            $bus->pipe(new AuditMiddleware($auditLogs, $logger, $clock));
+
+            $bus->register(CreateThreadCommand::class, new CreateThreadHandler($threads, $validator, $outbox, $posts, $prefixes));
+            $bus->register(AcceptSolutionCommand::class, new AcceptSolutionHandler($posts, $threads, $users, $outbox, $translator));
+            $bus->register(CreatePostCommand::class, new CreatePostHandler($posts, $validator, $threads));
+            $bus->register(UpdateThreadCommand::class, new UpdateThreadHandler($threads, $validator, $authorization, $outbox, $translator, $prefixes));
+            $bus->register(DeleteThreadCommand::class, new DeleteThreadHandler($threads, $authorization, $outbox, $translator));
+            $bus->register(RegisterUserCommand::class, new RegisterUserHandler($users, $validator, new SettingsSchemaManager(), $session, $outbox, $translator));
+            $bus->register(LoginUserCommand::class, new LoginUserHandler($users, $validator, $session));
+            $bus->register(RecordThreadViewCommand::class, new RecordThreadViewHandler($threads, $translator));
+            $bus->register(LockThreadCommand::class, new LockThreadHandler($threads));
+            $bus->register(BanUserCommand::class, new BanUserHandler($users));
 
             if ($this->container->has(PostReactionRepositoryInterface::class)) {
                 $reactionRepo = $this->container->get(PostReactionRepositoryInterface::class);
                 $streamProvider = $this->container->has(RealtimeStreamProviderInterface::class)
                     ? $this->container->get(RealtimeStreamProviderInterface::class)
                     : null;
-                $bus->register(AddPostReactionCommand::class, new AddPostReactionHandler($reactionRepo, $entities, $streamProvider));
-                $bus->register(RemovePostReactionCommand::class, new RemovePostReactionHandler($reactionRepo, $entities, $streamProvider));
+                $bus->register(AddPostReactionCommand::class, new AddPostReactionHandler($reactionRepo, $posts, $streamProvider, $notifications));
+                $bus->register(RemovePostReactionCommand::class, new RemovePostReactionHandler($reactionRepo, $posts, $streamProvider));
             }
 
             return $bus;
@@ -107,10 +144,20 @@ final class CqrsServiceProvider extends ServiceProvider
         });
 
         $this->container->singleton(QueryBus::class, function () {
-            $entities = $this->container->get(EntityStoreInterface::class);
+            $threads = $this->container->get(ThreadRepositoryInterface::class);
+            $posts = $this->container->get(PostRepositoryInterface::class);
             $bus = new QueryBus($this->container);
-            $bus->register(GetThreadListQuery::class, new GetThreadListHandler($entities));
-            $bus->register(GetThreadDetailQuery::class, new GetThreadDetailHandler($entities));
+            $bus->register(GetThreadListQuery::class, new GetThreadListHandler($threads));
+
+            $reactionRepo = $this->container->has(PostReactionRepositoryInterface::class)
+                ? $this->container->get(PostReactionRepositoryInterface::class)
+                : null;
+            $bus->register(GetThreadDetailQuery::class, new GetThreadDetailHandler($threads, $posts, $reactionRepo));
+
+            if ($this->container->has(ConversationMessageRepositoryInterface::class)) {
+                $msgRepo = $this->container->get(ConversationMessageRepositoryInterface::class);
+                $bus->register(GetConversationMessagesQuery::class, new GetConversationMessagesHandler($msgRepo));
+            }
 
             if ($this->container->has(PostReactionRepositoryInterface::class)) {
                 $reactionRepo = $this->container->get(PostReactionRepositoryInterface::class);

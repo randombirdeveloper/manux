@@ -17,6 +17,7 @@ class Psr7Request implements ServerRequestInterface
     private array $parsedBody = [];
     private array $serverParams = [];
     private array $uploadedFiles = [];
+    private ?array $cookieParams = null;
     private string $rawBody = '';
 
     public function __construct(string $method = 'GET', string $uri = '/', array $headers = [], string $rawBody = '')
@@ -107,8 +108,8 @@ class Psr7Request implements ServerRequestInterface
     public function getUri(): UriInterface { return new Psr7Uri($this->uri); }
     public function withUri(UriInterface $uri, bool $preserveHost = false): self { return $this; }
     public function getServerParams(): array { return $this->serverParams; }
-    public function getCookieParams(): array { return $_COOKIE; }
-    public function withCookieParams(array $cookies): self { return $this; }
+    public function getCookieParams(): array { return $this->cookieParams !== null ? $this->cookieParams : $_COOKIE; }
+    public function withCookieParams(array $cookies): self { $new = clone $this; $new->cookieParams = $cookies; return $new; }
     public function getQueryParams(): array { return $this->queryParams; }
     public function withQueryParams(array $query): self { $this->queryParams = $query; return $this; }
     public function getUploadedFiles(): array { return $this->uploadedFiles; }

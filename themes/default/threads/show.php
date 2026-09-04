@@ -118,6 +118,7 @@ $threadAttachmentsHtml = render_slot('thread.attachments', ['thread_id' => (int)
                                     data-active="<?= $isActive ? 'true' : 'false' ?>"
                                     data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>"
                                     data-swal-title="<?= htmlspecialchars(__('reactions.messages.added'), ENT_QUOTES, 'UTF-8') ?>"
+                                    data-swal-error-title="<?= htmlspecialchars(__('reactions.errors.failed'), ENT_QUOTES, 'UTF-8') ?>"
                                     data-swal-icon="success"
                                     aria-label="<?= htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8') ?>">
                                     <span><?= $item['emoji'] ?></span>

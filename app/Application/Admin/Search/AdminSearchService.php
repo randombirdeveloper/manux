@@ -4,35 +4,41 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Search;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\SpotlightSearchProviderInterface;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Search\SearchManager;
 
 final class AdminSearchService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities,
+        private readonly ThreadRepositoryInterface $threads,
+        private readonly PostRepositoryInterface $posts,
         private readonly SearchManager $search,
         private readonly SpotlightSearchProviderInterface $liveSearchProvider
     ) {}
 
     public function getTotalThreads(): int
     {
-        return $this->entities->count(Thread::class);
+        return $this->threads->count();
     }
 
     public function reindexThreads(): int
     {
         $count = 0;
-        $this->entities->chunk(Thread::class, 100, function (array $threads) use (&$count) {
-            if (empty($threads)) {
-                return;
+        $offset = 0;
+        $chunkSize = 100;
+
+        while (true) {
+            $chunk = $this->threads->findBy([], ['id' => 'ASC'], $chunkSize, $offset);
+            if (empty($chunk)) {
+                break;
             }
 
             $threadIds = [];
-            foreach ($threads as $t) {
+            foreach ($chunk as $t) {
                 if ($t instanceof Thread && $t->id !== null) {
                     $threadIds[] = $t->id;
                 }
@@ -40,7 +46,7 @@ final class AdminSearchService
 
             $postsByThreadId = [];
             if (!empty($threadIds)) {
-                $posts = $this->entities->findBy(Post::class, ['thread_id' => $threadIds]);
+                $posts = $this->posts->findBy(['thread_id' => $threadIds]);
                 foreach ($posts as $p) {
                     if ($p instanceof Post && !isset($postsByThreadId[$p->thread_id])) {
                         $postsByThreadId[$p->thread_id] = $p;
@@ -49,7 +55,7 @@ final class AdminSearchService
             }
 
             $documents = [];
-            foreach ($threads as $t) {
+            foreach ($chunk as $t) {
                 if (!$t instanceof Thread) {
                     continue;
                 }
@@ -66,7 +72,9 @@ final class AdminSearchService
             if (!empty($documents)) {
                 $this->search->index('threads', $documents);
             }
-        });
+
+            $offset += $chunkSize;
+        }
 
         return $count;
     }

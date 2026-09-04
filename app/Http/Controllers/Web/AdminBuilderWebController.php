@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
-use App\Application\Contracts\EntityStoreInterface;
-use App\Domain\Entities\Post;
-use App\Domain\Entities\Report;
-use App\Domain\Entities\Thread;
-use App\Domain\Entities\User;
+use App\Application\Admin\Dashboard\DashboardQueryService;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\View\TemplateEngine;
 use App\View\ThemeCustomizer;
 use App\View\ThemeManager;
@@ -20,83 +18,39 @@ class AdminBuilderWebController
     private TemplateEngine $templateEngine;
     private ThemeManager $themeManager;
     private ThemeCustomizer $themeCustomizer;
-    private EntityStoreInterface $em;
+    private DashboardQueryService $dashboardService;
+    private UserRepositoryInterface $users;
+    private ThreadRepositoryInterface $threads;
 
     public function __construct(
         ?TemplateEngine $templateEngine = null,
         ?ThemeManager $themeManager = null,
         ?ThemeCustomizer $themeCustomizer = null,
-        ?EntityStoreInterface $em = null
+        ?DashboardQueryService $dashboardService = null,
+        ?UserRepositoryInterface $users = null,
+        ?ThreadRepositoryInterface $threads = null
     ) {
         $this->templateEngine = $templateEngine ?? app(TemplateEngine::class);
         $this->themeManager = $themeManager ?? app(ThemeManager::class);
         $this->themeCustomizer = $themeCustomizer ?? app(ThemeCustomizer::class);
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->dashboardService = $dashboardService ?? app(DashboardQueryService::class);
+        $this->users = $users ?? app(UserRepositoryInterface::class);
+        $this->threads = $threads ?? app(ThreadRepositoryInterface::class);
     }
 
     public function dashboard(Psr7Request $request): Psr7Response
     {
-        $users = $this->em->findBy(User::class);
-        $threads = $this->em->findBy(Thread::class);
-        $posts = $this->em->findBy(Post::class);
-        $reports = $this->em->findBy(Report::class);
+        $metrics = $this->dashboardService->getMetrics();
+        $recentUsers = $this->users->findBy([], ['id' => 'DESC'], 5);
+        $recentThreads = $this->threads->findBy([], ['id' => 'DESC'], 5);
 
-        $userCount = count($users);
-        $threadCount = count($threads);
-        $postCount = count($posts);
-
-        $pendingReports = array_filter($reports, fn($r) => ($r->status ?? 'pending') === 'pending');
-        $reportsCount = count($pendingReports);
-
-        $sevenDaysAgoTs = strtotime('-7 days');
-        $parseTimestamp = function (mixed $val): int {
-            if (empty($val)) return 0;
-            if (is_numeric($val)) return (int)$val;
-            $ts = strtotime((string)$val);
-            return $ts !== false ? $ts : 0;
-        };
-
-        $usersThisWeek = count(array_filter($users, fn($u) => !empty($u->created_at) && $parseTimestamp($u->created_at) >= $sevenDaysAgoTs));
-        $threadsThisWeek = count(array_filter($threads, fn($t) => !empty($t->created_at) && $parseTimestamp($t->created_at) >= $sevenDaysAgoTs));
-        $postsThisWeek = count(array_filter($posts, fn($p) => !empty($p->created_at) && $parseTimestamp($p->created_at) >= $sevenDaysAgoTs));
-
-        $calcGrowthPct = function (int $total, int $weekly): string {
-            if ($total <= 0 || $weekly <= 0) {
-                return "+0%";
-            }
-            if ($total === $weekly) {
-                return "+100%";
-            }
-            $prev = max(1, $total - $weekly);
-            $pct = (int) round(($weekly / $prev) * 100);
-            return ($pct >= 0 ? "+" : "") . $pct . "%";
-        };
-
-        
-        usort($users, fn($a, $b) => ($b->id ?? 0) <=> ($a->id ?? 0));
-        usort($threads, fn($a, $b) => ($b->id ?? 0) <=> ($a->id ?? 0));
-
-        $stats = [
-            'users_count' => $userCount,
-            'total_users' => $userCount,
-            'users_weekly_count' => $usersThisWeek,
-            'users_this_week' => $usersThisWeek,
-            'users_growth_pct' => $calcGrowthPct($userCount, $usersThisWeek),
-            'threads_count' => $threadCount,
-            'total_threads' => $threadCount,
-            'threads_weekly_count' => $threadsThisWeek,
-            'threads_this_week' => $threadsThisWeek,
-            'threads_growth_pct' => $calcGrowthPct($threadCount, $threadsThisWeek),
-            'posts_count' => $postCount,
-            'total_posts' => $postCount,
-            'posts_weekly_count' => $postsThisWeek,
-            'posts_this_week' => $postsThisWeek,
-            'posts_growth_pct' => $calcGrowthPct($postCount, $postsThisWeek),
-            'reports_count' => $reportsCount,
-            'pending_reports' => $reportsCount,
-            'recent_users' => array_slice($users, 0, 5),
-            'recent_threads' => array_slice($threads, 0, 5),
-        ];
+        $stats = array_merge($metrics, [
+            'users_weekly_count' => $metrics['users_this_week'],
+            'threads_weekly_count' => $metrics['threads_this_week'],
+            'posts_weekly_count' => $metrics['posts_this_week'],
+            'recent_users' => $recentUsers,
+            'recent_threads' => $recentThreads,
+        ]);
 
         $html = $this->templateEngine->render('admin/dashboard/index', ['stats' => $stats, 'activeRoute' => 'dashboard'], 'admin');
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);

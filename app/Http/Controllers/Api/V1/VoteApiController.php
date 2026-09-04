@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Vote;
+use App\Modules\Engagement\Domain\Repository\VoteRepositoryInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
 
 class VoteApiController extends ApiController
 {
-    private EntityStoreInterface $em;
+    private VoteRepositoryInterface $votes;
     private Translator $translator;
 
-    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
-    {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+    public function __construct(
+        ?VoteRepositoryInterface $votes = null,
+        ?Translator $translator = null
+    ) {
+        $this->votes = $votes ?? app(VoteRepositoryInterface::class);
         $this->translator = $translator ?? app(Translator::class);
     }
 
@@ -38,22 +40,18 @@ class VoteApiController extends ApiController
         $value = (int)($body['value'] ?? 1);
         $value = $value >= 0 ? 1 : -1;
 
-        $existing = $this->em->findOneBy(Vote::class, [
-            'user_id' => $userId,
-            'votable_type' => $type,
-            'votable_id' => $targetId,
-        ]);
+        $existing = $this->votes->findByUserAndTarget($userId, $type, $targetId);
 
         if ($existing instanceof Vote) {
             $existing->value = $value;
-            $this->em->save($existing);
+            $this->votes->save($existing);
         } else {
             $vote = new Vote();
             $vote->user_id = $userId;
             $vote->votable_type = $type;
             $vote->votable_id = $targetId;
             $vote->value = $value;
-            $this->em->save($vote);
+            $this->votes->save($vote);
         }
 
         return $this->jsonResponse([

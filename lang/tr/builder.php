@@ -2,57 +2,6 @@
 
 declare(strict_types=1);
 
-return array (
-  'add_column' => 'Sütun Ekle',
-  'add_row' => 'Satır Ekle',
-  'add_section' => 'Yeni Bölüm Ekle',
-  'add_widget' => 'Bileşen Ekle',
-  'canvas' => 'Tuval',
-  'categories' => 
-  array (
-    'content' => 'İçerik ve Medya',
-    'form' => 'Formlar ve Girdiler',
-    'forum' => 'Forum Bileşenleri',
-    'layout' => 'Düzen ve Yapı',
-    'navigation' => 'Navigasyon',
-  ),
-  'components' => 'Bileşen Kütüphanesi',
-  'customizer' => 'Tema Özelleştirici',
-  'delete_confirm' => 'Bu bileşeni silmek istediğinizden emin misiniz?',
-  'device_desktop' => 'Masaüstü',
-  'device_mobile' => 'Mobil',
-  'device_tablet' => 'Tablet',
-  'drag_drop_here' => 'Bileşenleri buraya sürükleyip bırakın',
-  'editor' => 
-  array (
-    'bold' => 'Kalın',
-    'clear' => 'Biçimlendirmeyi temizle',
-    'code' => 'Kod',
-    'enter_url' => 'Bağlantı adresini girin',
-    'heading_three' => 'Üçüncü düzey başlık',
-    'heading_two' => 'İkinci düzey başlık',
-    'italic' => 'İtalik',
-    'link' => 'Bağlantı',
-    'ordered_list' => 'Numaralı liste',
-    'paragraph' => 'Paragraf',
-    'quote' => 'Alıntı',
-    'strike' => 'Üstü çizili',
-    'underline' => 'Altı çizili',
-    'unordered_list' => 'Madde işaretli liste',
-  ),
-  'empty_layout' => 'Düzen boş. Bileşenleri buraya sürükleyin.',
-  'export' => 'JSON Dışa Aktar',
-  'import' => 'JSON İçe Aktar',
-  'layers' => 'Katman Yöneticisi',
-  'layout_saved' => 'Sayfa düzeni başarıyla kaydedildi',
-  'loading' => 'Sayfa oluşturucu yükleniyor',
-  'preview' => 'Canlı Önizleme',
-  'redo' => 'Yinele',
-  'revert' => 'Revizyona Geri Dön',
-  'save_layout' => 'Düzeni Kaydet',
-  'select_component' => 'Ayarlarını yapılandırmak için tuvalde bir bileşen seçin.',
-  'settings' => 'Bileşen Ayarları',
-  'settings_suffix' => 'Ayarları',
-  'title' => 'Görsel Sayfa Oluşturucu',
-  'undo' => 'Geri Al',
-);
+use App\Core\I18n\TranslationSourceRegistry;
+
+return TranslationSourceRegistry::getDefaultInstance()->getGroup('tr', 'builder');

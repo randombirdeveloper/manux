@@ -33,6 +33,10 @@ use App\Http\Controllers\Web\ThreadWebController;
 use App\Http\Controllers\Web\UserWebController;
 use App\Http\Psr7Request;
 use App\Infrastructure\Http\PhpSessionAuthenticator;
+use App\Infrastructure\Persistence\EntityManagerPostRepository;
+use App\Infrastructure\Persistence\EntityManagerThreadRepository;
+use App\Infrastructure\Persistence\EntityManagerUserRepository;
+use App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository;
 use App\I18n\Translator;
 use App\Settings\SettingsSchemaManager;
 use App\Validation\Validator;
@@ -143,7 +147,9 @@ class WebRoutingAndControllersTest extends TestCase
 
     public function testCategoryWebControllerShow(): void
     {
-        $controller = new CategoryWebController($this->em);
+        $catRepo = new \App\Infrastructure\Persistence\EntityManagerCategoryRepository($this->em);
+        $threadRepo = new EntityManagerThreadRepository($this->em);
+        $controller = new CategoryWebController($catRepo, $threadRepo);
         $req = new Psr7Request('GET', '/categories/1');
         $res = $controller->show($req, 1);
         $this->assertContains($res->getStatusCode(), [200, 404]);
@@ -151,7 +157,9 @@ class WebRoutingAndControllersTest extends TestCase
 
     public function testUserWebControllerProfile(): void
     {
-        $controller = new UserWebController($this->em);
+        $userRepo = new EntityManagerUserRepository($this->em);
+        $threadRepo = new EntityManagerThreadRepository($this->em);
+        $controller = new UserWebController($userRepo, $threadRepo);
         $req = new Psr7Request('GET', '/u/admin');
         $res = $controller->profile($req, 'admin');
         $this->assertContains($res->getStatusCode(), [200, 404]);
@@ -159,7 +167,8 @@ class WebRoutingAndControllersTest extends TestCase
 
     private function createThreadController(): ThreadWebController
     {
-        return new ThreadWebController($this->em, new Translator(), new TemplateEngine(), $this->createCommandBus());
+        $threadRepo = new EntityManagerThreadRepository($this->em);
+        return new ThreadWebController($threadRepo, new Translator(), new TemplateEngine(), $this->createCommandBus());
     }
 
     private function createAuthController(): AuthWebController
@@ -171,7 +180,11 @@ class WebRoutingAndControllersTest extends TestCase
     {
         $translator = new Translator();
         $validator = new Validator($this->em);
-        $outbox = new OutboxDispatcher($this->em);
+        $threadRepo = new EntityManagerThreadRepository($this->em);
+        $userRepo = new EntityManagerUserRepository($this->em);
+        $postRepo = new EntityManagerPostRepository($this->em);
+        $outboxRepo = new DatabaseOutboxRepository($this->em);
+        $outbox = new OutboxDispatcher($outboxRepo);
         $session = new PhpSessionAuthenticator();
         $authorization = new class implements PrincipalAuthorizationInterface {
             public function allows(int $userId, string $permission): bool
@@ -185,13 +198,13 @@ class WebRoutingAndControllersTest extends TestCase
             }
         };
         $bus = new CommandBus(null, $this->em);
-        $bus->register(CreateThreadCommand::class, new CreateThreadHandler($this->em, $validator, $outbox));
-        $bus->register(CreatePostCommand::class, new CreatePostHandler($this->em, $validator));
-        $bus->register(UpdateThreadCommand::class, new UpdateThreadHandler($this->em, $validator, $authorization, $outbox, $translator));
-        $bus->register(DeleteThreadCommand::class, new DeleteThreadHandler($this->em, $authorization, $outbox, $translator));
-        $bus->register(RegisterUserCommand::class, new RegisterUserHandler($this->em, $validator, new SettingsSchemaManager(), $session, $outbox, $translator));
-        $bus->register(LoginUserCommand::class, new LoginUserHandler($this->em, $validator, $session));
-        $bus->register(RecordThreadViewCommand::class, new RecordThreadViewHandler($this->em, $translator));
+        $bus->register(CreateThreadCommand::class, new CreateThreadHandler($threadRepo, $validator, $outbox, $postRepo));
+        $bus->register(CreatePostCommand::class, new CreatePostHandler($postRepo, $validator, $threadRepo));
+        $bus->register(UpdateThreadCommand::class, new UpdateThreadHandler($threadRepo, $validator, $authorization, $outbox, $translator));
+        $bus->register(DeleteThreadCommand::class, new DeleteThreadHandler($threadRepo, $authorization, $outbox, $translator));
+        $bus->register(RegisterUserCommand::class, new RegisterUserHandler($userRepo, $validator, new SettingsSchemaManager(), $session, $outbox, $translator));
+        $bus->register(LoginUserCommand::class, new LoginUserHandler($userRepo, $validator, $session));
+        $bus->register(RecordThreadViewCommand::class, new RecordThreadViewHandler($threadRepo, $translator));
 
         return $bus;
     }

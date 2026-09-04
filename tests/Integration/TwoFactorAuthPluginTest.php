@@ -28,11 +28,14 @@ final class TwoFactorAuthPluginTest extends TestCase
         $runner = new MigrationRunner($this->connection);
         $runner->runUp();
 
-        $this->service = new TwoFactorAuthService($this->connection);
+        $repo = new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseTwoFactorAuthRepository($em);
+        $this->service = new TwoFactorAuthService($repo);
         $this->controller = new TwoFactorAuthController(null, null, $this->service);
         $this->plugin = new TwoFactorAuthPlugin();
+        $this->plugin->boot(Container::getInstance());
 
         Container::getInstance()->instance(Connection::class, $this->connection);
+        Container::getInstance()->instance(\App\Modules\IdentityAccess\Domain\Repository\TwoFactorAuthRepositoryInterface::class, $repo);
         Container::getInstance()->instance(TwoFactorAuthService::class, $this->service);
 
         $pdo = $this->connection->getPdo();

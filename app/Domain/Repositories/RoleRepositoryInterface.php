@@ -4,13 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Repositories;
 
-use App\Domain\Entities\Role;
+use App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface as CanonicalRoleRepositoryInterface;
 
-interface RoleRepositoryInterface extends RepositoryInterface
+interface RoleRepositoryInterface extends CanonicalRoleRepositoryInterface, RepositoryInterface
 {
-    public function findByCode(string $code): ?Role;
-
-    public function findSystemRoles(): array;
-
-    public function findDefaultRole(): ?Role;
 }

@@ -4,19 +4,23 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Tokens;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\PersonalAccessTokenEntity;
 use App\Domain\Entities\User;
+use App\Domain\Repositories\TokenRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
+use App\Shared\Application\Transaction\TransactionManagerInterface;
 
 final class TokenService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities
+        private readonly TokenRepositoryInterface $tokens,
+        private readonly UserRepositoryInterface $users,
+        private readonly ?TransactionManagerInterface $transactionManager = null
     ) {}
 
     public function getTokens(int $limit = 100): array
     {
-        return $this->entities->findBy(PersonalAccessTokenEntity::class, [], ['id' => 'DESC'], $limit);
+        return $this->tokens->findBy([], ['id' => 'DESC'], $limit);
     }
 
     public function getStats(array $tokens): array
@@ -34,21 +38,29 @@ final class TokenService
 
     public function getUserName(int $userId): string
     {
-        $user = $this->entities->find(User::class, $userId);
+        $user = $this->users->find($userId);
         return $user instanceof User ? $user->username : "User #{$userId}";
     }
 
     public function revoke(int $id): bool
     {
-        return $this->entities->transactional(function () use ($id): bool {
-            $token = $this->entities->find(PersonalAccessTokenEntity::class, $id);
+        return $this->transactional(function () use ($id): bool {
+            $token = $this->tokens->find($id);
             if (!$token instanceof PersonalAccessTokenEntity) {
                 return false;
             }
 
-            $this->entities->remove($token);
-            $this->entities->flush();
+            $this->tokens->delete($token);
             return true;
         });
+    }
+
+    private function transactional(callable $callback): mixed
+    {
+        if ($this->transactionManager !== null) {
+            return $this->transactionManager->transactional($callback);
+        }
+
+        return $callback();
     }
 }

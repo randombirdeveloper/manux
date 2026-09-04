@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Repositories;
 
-interface WarningReasonRepositoryInterface
+interface WarningReasonRepositoryInterface extends \App\Modules\Moderation\Domain\Repository\WarningReasonRepositoryInterface
 {
-    public function findAll(): array;
-
-    public function findById(int $id): ?object;
-
-    public function save(object $reason): void;
 }

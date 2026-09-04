@@ -32,7 +32,8 @@ final class FeedControllerTest extends TestCase
         $pdo->exec('INSERT INTO posts (id, thread_id, user_id, content, created_at, updated_at) VALUES (100, 10, 1, "Welcome to the new forum!", "2026-09-01 12:00:00", "2026-09-01 12:00:00")');
 
         $this->connection = new Connection($pdo);
-        $queryService = new FeedQueryService($this->connection);
+        $port = new \App\Modules\Discovery\Infrastructure\Persistence\DatabaseFeedQueryPort($this->connection);
+        $queryService = new FeedQueryService($port);
         $this->controller = new FeedController($queryService, new \App\Seo\Feed\AtomFeedBuilder(), 'https://forum.test');
     }
 

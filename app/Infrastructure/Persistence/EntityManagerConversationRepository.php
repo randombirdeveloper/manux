@@ -6,9 +6,10 @@ namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Conversation;
-use App\Domain\Repositories\ConversationRepositoryInterface;
+use App\Domain\Repositories\ConversationRepositoryInterface as LegacyConversationRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\ConversationRepositoryInterface;
 
-class EntityManagerConversationRepository implements ConversationRepositoryInterface
+class EntityManagerConversationRepository implements ConversationRepositoryInterface, LegacyConversationRepositoryInterface
 {
     public function __construct(
         private EntityStoreInterface $em

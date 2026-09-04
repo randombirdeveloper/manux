@@ -4,22 +4,21 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Application\Contracts\EntityStoreInterface;
+use App\Modules\Messaging\Domain\Repository\NotificationRepositoryInterface;
 use App\Realtime\BroadcastManager;
 
 class NotificationManager
 {
-    private ?EntityStoreInterface $em;
+    private ?NotificationRepositoryInterface $notifications;
     private BroadcastManager $broadcaster;
     private MailChannel $mailChannel;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
+        ?NotificationRepositoryInterface $notifications = null,
         ?BroadcastManager $broadcaster = null,
         ?MailChannel $mailChannel = null
-    )
-    {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
+    ) {
+        $this->notifications = $notifications ?? (function_exists('app') && app()->has(NotificationRepositoryInterface::class) ? app(NotificationRepositoryInterface::class) : null);
         $this->broadcaster = $broadcaster ?? new BroadcastManager();
         $this->mailChannel = $mailChannel ?? new MailChannel();
     }
@@ -29,8 +28,8 @@ class NotificationManager
         $channels = $notification->via($notifiable);
         $userId = property_exists($notifiable, 'id') ? $notifiable->id : 0;
 
-        if ($this->em !== null && in_array('database', $channels, true) && NotificationPreference::isChannelEnabled($userId, 'database')) {
-            $dbChannel = new DatabaseChannel($this->em);
+        if ($this->notifications !== null && in_array('database', $channels, true) && NotificationPreference::isChannelEnabled($userId, 'database')) {
+            $dbChannel = new DatabaseChannel($this->notifications);
             $dbChannel->send($userId, $notification);
         }
 
@@ -46,7 +45,7 @@ class NotificationManager
 
     public function notifyUser(int $userId, string $type, array $data = []): bool
     {
-        $dbChannel = new DatabaseChannel($this->em);
+        $dbChannel = new DatabaseChannel($this->notifications);
         $dbChannel->send($userId, $type, $data);
         return true;
     }

@@ -46,11 +46,11 @@ class AuthFlowTest extends TestCase
         $this->setUp();
         $mailer = new MailerFake();
         $controller = new AuthApiController(
-            $this->em,
+            new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em),
             $this->translator,
             new TwoFactorManager(),
-            new PersonalAccessToken($this->em),
-            new PasswordResetManager($this->em),
+            new PersonalAccessToken(new \App\Infrastructure\Persistence\EntityManagerTokenRepository($this->em)),
+            new PasswordResetManager(new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabasePasswordResetRepository($this->em), new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em)),
             $mailer
         );
 
@@ -107,7 +107,7 @@ class AuthFlowTest extends TestCase
     public function testForgotPasswordDoesNotRevealWhetherAccountExists(): void
     {
         $mailer = new MailerFake();
-        $controller = new AuthApiController($this->em, $this->translator, null, null, null, $mailer);
+        $controller = new AuthApiController(new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em), $this->translator, null, null, null, $mailer);
         $request = new Psr7Request('POST', '/api/v1/auth/forgot-password', [], json_encode([
             'email' => 'missing-account@example.test',
         ]));
@@ -130,7 +130,7 @@ class AuthFlowTest extends TestCase
         $user->is_active = false;
         $this->em->save($user);
 
-        $mgr = new EmailVerificationManager($this->em);
+        $mgr = new EmailVerificationManager(new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em));
         $token = $mgr->generateVerificationToken($user);
         $this->assertTrue(strlen($token) === 32, 'Verification token length should be 32 hex chars');
 

@@ -31,6 +31,11 @@ final class EntityFailedJobRepository implements FailedJobRepositoryInterface
         return $this->store->count(FailedJob::class);
     }
 
+    public function all(): array
+    {
+        return $this->store->findAll(FailedJob::class);
+    }
+
     public function save(FailedJob $failedJob): void
     {
         $this->store->save($failedJob);

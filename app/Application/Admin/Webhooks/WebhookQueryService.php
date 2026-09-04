@@ -4,23 +4,23 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Webhooks;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Webhook;
+use App\Modules\Operations\Domain\Repository\WebhookRepositoryInterface;
 
 final class WebhookQueryService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities
+        private readonly WebhookRepositoryInterface $webhooks
     ) {}
 
     public function getAllWebhooks(): array
     {
-        return $this->entities->findBy(Webhook::class, [], ['id' => 'DESC']);
+        return $this->webhooks->findAll();
     }
 
     public function getWebhook(int $id): ?Webhook
     {
-        $webhook = $this->entities->find(Webhook::class, $id);
+        $webhook = $this->webhooks->find($id);
         return $webhook instanceof Webhook ? $webhook : null;
     }
 }

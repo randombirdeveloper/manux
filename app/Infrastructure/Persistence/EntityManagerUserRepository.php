@@ -11,24 +11,27 @@ use App\Domain\Repositories\UserRepositoryInterface;
 class EntityManagerUserRepository implements UserRepositoryInterface
 {
     public function __construct(
-        private EntityStoreInterface $em
-    ) {}
+        private ?EntityStoreInterface $em = null
+    ) {
+        if ($this->em === null && function_exists('app') && app()->has(EntityStoreInterface::class)) {
+            $this->em = app(EntityStoreInterface::class);
+        }
+    }
 
     public function find(int $id): ?User
     {
-
-        $result = $this->em->find(User::class, $id);
+        $result = $this->em?->find(User::class, $id);
         return ($result instanceof User) ? $result : null;
     }
 
     public function findAll(): array
     {
-        return $this->em->findAll(User::class);
+        return $this->em !== null ? $this->em->findAll(User::class) : [];
     }
 
     public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
     {
-        return $this->em->findBy(User::class, $criteria, $orderBy ?? [], $limit, $offset);
+        return $this->em !== null ? $this->em->findBy(User::class, $criteria, $orderBy ?? [], $limit, $offset) : [];
     }
 
     public function findOneBy(array $criteria): ?User
@@ -39,12 +42,12 @@ class EntityManagerUserRepository implements UserRepositoryInterface
 
     public function save(object $entity): void
     {
-        $this->em->save($entity);
+        $this->em?->save($entity);
     }
 
     public function delete(object $entity): void
     {
-        $this->em->delete($entity);
+        $this->em?->delete($entity);
     }
 
     public function findByEmail(string $email): ?User
@@ -55,6 +58,11 @@ class EntityManagerUserRepository implements UserRepositoryInterface
     public function findByUsername(string $username): ?User
     {
         return $this->findOneBy(['username' => $username]);
+    }
+
+    public function count(array $criteria = []): int
+    {
+        return $this->em !== null ? $this->em->count(User::class, $criteria) : 0;
     }
 }
 

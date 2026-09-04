@@ -37,7 +37,11 @@ class AuthRbacPolicyTest extends TestCase
 
     public function testRbacEnginePermissions(): void
     {
-        $rbac = new RbacEngine($this->em);
+        $rbac = new RbacEngine(
+            new \App\Infrastructure\Persistence\EntityManagerRoleRepository($this->em),
+            new \App\Infrastructure\Persistence\EntityManagerPermissionRepository($this->em),
+            new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseRolePermissionRepository($this->em)
+        );
         
         $adminRole = $this->em->findOneBy(\App\Domain\Entities\Role::class, ['slug' => 'admin']);
         
@@ -73,7 +77,11 @@ class AuthRbacPolicyTest extends TestCase
         $thread->id = 10;
         $thread->user_id = 2;
 
-        Gate::definePolicy(Thread::class, new ThreadPolicy(new RbacEngine($this->em)));
+        Gate::definePolicy(Thread::class, new ThreadPolicy(new RbacEngine(
+            new \App\Infrastructure\Persistence\EntityManagerRoleRepository($this->em),
+            new \App\Infrastructure\Persistence\EntityManagerPermissionRepository($this->em),
+            new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseRolePermissionRepository($this->em)
+        )));
 
         
         self::assertTrue(Gate::allows($owner, 'update', $thread));

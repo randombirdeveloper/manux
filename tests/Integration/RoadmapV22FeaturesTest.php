@@ -42,7 +42,8 @@ final class RoadmapV22FeaturesTest extends TestCase
         $this->entities->save($user);
 
         $repository = new DatabaseReputationStoreRepository($this->connection);
-        $service = new ReputationStoreService($repository, $this->entities);
+        $userRepo = new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->entities);
+        $service = new ReputationStoreService($repository, $userRepo);
         $completed = $service->record((int)$user->id, 'thread_created');
         self::assertCount(1, $completed);
 
@@ -56,9 +57,9 @@ final class RoadmapV22FeaturesTest extends TestCase
 
     public function testSearchMissesFeedAnalyticsOpportunities(): void
     {
-        $recorder = new SearchQueryRecorder($this->connection);
+        $recorder = new SearchQueryRecorder(new \App\Plugins\AnalyticsDashboardPlugin\Infrastructure\DatabaseSearchQueryLogRepository($this->entities));
         $recorder->record('threads', 'unanswered architecture topic', 0);
-        $snapshot = (new AnalyticsDashboardService($this->connection))->snapshot(7);
+        $snapshot = (new AnalyticsDashboardService(new \App\Plugins\AnalyticsDashboardPlugin\Infrastructure\DatabaseAnalyticsQueryPort($this->connection)))->snapshot(7);
 
         self::assertArrayHasKey('traffic', $snapshot);
         self::assertArrayHasKey('moderation', $snapshot);
@@ -71,7 +72,7 @@ final class RoadmapV22FeaturesTest extends TestCase
             session_start();
         }
         $_SESSION['user_id'] = 1;
-        $security = new LoginSecurityService($this->connection);
+        $security = new LoginSecurityService(new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseLoginSecurityRepository($this->entities));
         $security->recordAttempt('security@example.test', '203.0.113.10', 'PHPUnit', false);
         $decision = $security->inspect('security@example.test', '203.0.113.10');
         self::assertSame(1, $decision['failures']);

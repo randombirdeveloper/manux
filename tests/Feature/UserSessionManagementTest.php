@@ -30,7 +30,7 @@ final class UserSessionManagementTest extends TestCase
         $pdo->exec("INSERT INTO user_security_sessions (id, user_id, session_hash, ip_address, user_agent, last_seen_at, revoked_at, created_at) VALUES (3, 10, 'other_hash', '10.0.0.1', 'Mozilla/5.0 (Macintosh; Intel Mac OS X)', '2026-09-01 10:00:00', NULL, '2026-09-01 10:00:00')");
 
         $this->connection = new Connection($pdo);
-        $this->sessionService = new UserSessionService($this->connection);
+        $this->sessionService = new UserSessionService(new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseUserSessionRepository($this->connection));
 
         $view = new class extends TemplateEngine {
             public function __construct()

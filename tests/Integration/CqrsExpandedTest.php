@@ -67,13 +67,17 @@ class CqrsExpandedTest extends TestCase
         $this->em->persist($this->cat);
         $this->em->flush();
 
-        $this->commandBus->register(CreateThreadCommand::class, new CreateThreadHandler($this->em));
-        $this->commandBus->register(CreatePostCommand::class, new CreatePostHandler($this->em));
-        $this->commandBus->register(LockThreadCommand::class, new LockThreadHandler($this->em));
-        $this->commandBus->register(BanUserCommand::class, new BanUserHandler($this->em));
+        $threadRepo = new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em);
+        $postRepo = new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em);
+        $userRepo = new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em);
 
-        $this->queryBus->register(GetThreadListQuery::class, new GetThreadListHandler($this->em));
-        $this->queryBus->register(GetThreadDetailQuery::class, new GetThreadDetailHandler($this->em));
+        $this->commandBus->register(CreateThreadCommand::class, new CreateThreadHandler($threadRepo, null, null, $postRepo));
+        $this->commandBus->register(CreatePostCommand::class, new CreatePostHandler($postRepo, null, $threadRepo));
+        $this->commandBus->register(LockThreadCommand::class, new LockThreadHandler($threadRepo));
+        $this->commandBus->register(BanUserCommand::class, new BanUserHandler($userRepo));
+
+        $this->queryBus->register(GetThreadListQuery::class, new GetThreadListHandler($threadRepo));
+        $this->queryBus->register(GetThreadDetailQuery::class, new GetThreadDetailHandler($threadRepo, $postRepo));
     }
 
     protected function tearDown(): void

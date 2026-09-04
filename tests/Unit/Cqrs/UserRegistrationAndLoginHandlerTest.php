@@ -16,6 +16,7 @@ use App\Exceptions\ValidationException;
 use App\I18n\Translator;
 use App\Settings\SettingsSchemaManager;
 use App\Validation\Validator;
+use App\Infrastructure\Persistence\EntityManagerUserRepository;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\FakeEntityStore;
 use Tests\Support\FakeSessionAuthenticator;
@@ -36,12 +37,14 @@ final class UserRegistrationAndLoginHandlerTest extends TestCase
         $this->store = new FakeEntityStore();
         $this->validator = new Validator($this->store);
         $this->session = new FakeSessionAuthenticator();
-        $this->outbox = new OutboxDispatcher($this->store);
+        $this->outbox = new OutboxDispatcher(new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->store));
         $this->translator = new Translator();
         $this->settings = new SettingsSchemaManager();
 
+        $userRepo = new EntityManagerUserRepository($this->store);
+
         $this->registerHandler = new RegisterUserHandler(
-            $this->store,
+            $userRepo,
             $this->validator,
             $this->settings,
             $this->session,
@@ -50,7 +53,7 @@ final class UserRegistrationAndLoginHandlerTest extends TestCase
         );
 
         $this->loginHandler = new LoginUserHandler(
-            $this->store,
+            $userRepo,
             $this->validator,
             $this->session
         );

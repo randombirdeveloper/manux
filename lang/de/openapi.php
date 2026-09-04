@@ -2,6 +2,6 @@
 
 declare(strict_types=1);
 
-return array (
-  'swagger_title' => 'OpenAPI-Dokumentation',
-);
+use App\Core\I18n\TranslationSourceRegistry;
+
+return TranslationSourceRegistry::getDefaultInstance()->getGroup('de', 'openapi');

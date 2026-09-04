@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Vote;
 
-class CastVoteCommand
+use App\Shared\Application\Bus\CommandInterface;
+
+class CastVoteCommand implements CommandInterface
 {
     public function __construct(
         public int $userId,

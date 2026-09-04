@@ -301,7 +301,10 @@ final class EnterprisePluginsTest extends TestCase
         $em->save($opt2);
         $opt2Id = (int)$opt2->id;
 
-        $controller = new \App\Http\Controllers\Api\V1\PollApiController($em);
+        $pollRepo = new \App\Infrastructure\Persistence\EntityManagerPollRepository($em);
+        $optRepo = new \App\Infrastructure\Persistence\EntityManagerPollOptionRepository($em);
+        $voteRepo = new \App\Infrastructure\Persistence\EntityManagerVoteRepository($em);
+        $controller = new \App\Http\Controllers\Api\V1\PollApiController($pollRepo, $optRepo, $voteRepo);
 
         $voteReq = (new Psr7Request('POST', "/api/v1/polls/{$pollId}/vote", [], json_encode(['option_id' => $opt1Id])))->withAttribute('auth_user_id', 10);
         $voteResp = $controller->vote($voteReq, $pollId);

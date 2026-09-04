@@ -99,7 +99,8 @@ final class AdminControllersTest extends TestCase
         };
 
         $searchService = new \App\Application\Admin\Search\AdminSearchService(
-            $this->em,
+            new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em),
+            new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em),
             $searchManager,
             $provider
         );
@@ -135,7 +136,7 @@ final class AdminControllersTest extends TestCase
         $log->created_at = date('Y-m-d H:i:s');
         $this->em->save($log);
 
-        $auditService = new \App\Application\Admin\Audit\AuditQueryService($this->em);
+        $auditService = new \App\Application\Admin\Audit\AuditQueryService(new \App\Infrastructure\Persistence\EntityManagerAuditLogRepository($this->em));
         $translator = new Translator();
         $controller = new AdminAuditController(
             $auditService,

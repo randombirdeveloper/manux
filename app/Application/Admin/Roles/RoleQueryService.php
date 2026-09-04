@@ -4,47 +4,49 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Roles;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Permission;
 use App\Domain\Entities\Role;
 use App\Domain\Entities\RolePermission;
-use App\Domain\Entities\User;
+use App\Modules\IdentityAccess\Domain\Repository\PermissionRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\RolePermissionRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 
 final class RoleQueryService
 {
-    private EntityStoreInterface $entities;
-
-    public function __construct(EntityStoreInterface $entities)
-    {
-        $this->entities = $entities;
+    public function __construct(
+        private readonly RoleRepositoryInterface $roles,
+        private readonly RolePermissionRepositoryInterface $rolePermissions,
+        private readonly PermissionRepositoryInterface $permissions,
+        private readonly UserRepositoryInterface $users
+    ) {
     }
 
     public function getAllRoles(): array
     {
-        return $this->entities->findAll(Role::class);
+        return $this->roles->findAll();
     }
 
     public function getRoleById(int $id): ?Role
     {
-        $role = $this->entities->find(Role::class, $id);
-        return $role instanceof Role ? $role : null;
+        return $this->roles->find($id);
     }
 
     public function getUserCountForRole(int $roleId): int
     {
-        return $this->entities->count(User::class, ['role_id' => $roleId]);
+        return $this->users->count(['role_id' => $roleId]);
     }
 
     public function getActivePermissionsForRole(int $roleId): array
     {
-        $rolePerms = $this->entities->findBy(RolePermission::class, ['role_id' => $roleId]);
+        $rolePerms = $this->rolePermissions->findByRole($roleId);
         $activePermissions = [];
         foreach ($rolePerms as $rp) {
             if ($rp instanceof RolePermission) {
                 if ($rp->permission !== '') {
                     $activePermissions[] = $rp->permission;
                 } elseif ($rp->permission_id > 0) {
-                    $p = $this->entities->find(Permission::class, $rp->permission_id);
+                    $p = $this->permissions->find($rp->permission_id);
                     if ($p instanceof Permission && $p->slug !== '') {
                         $activePermissions[] = $p->slug;
                     }
@@ -56,11 +58,11 @@ final class RoleQueryService
 
     public function getRolePermissionsMap(): array
     {
-        $all = $this->entities->findAll(RolePermission::class);
-        $perms = $this->entities->findAll(Permission::class);
+        $all = $this->rolePermissions->findAll();
+        $perms = $this->permissions->findAll();
         $permMap = [];
         foreach ($perms as $p) {
-            if ($p instanceof Permission) {
+            if ($p instanceof Permission && $p->id !== null) {
                 $permMap[$p->id] = $p->name;
             }
         }

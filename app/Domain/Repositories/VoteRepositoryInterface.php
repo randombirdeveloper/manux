@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Repositories;
 
-use App\Domain\Entities\Vote;
-
-interface VoteRepositoryInterface extends RepositoryInterface
+interface VoteRepositoryInterface extends \App\Modules\Engagement\Domain\Repository\VoteRepositoryInterface
 {
-    public function findByUserAndTarget(int $userId, string $votableType, int $votableId): ?Vote;
-
-    public function sumByTarget(string $votableType, int $votableId): int;
 }

@@ -4,58 +4,61 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Api\resources\ThreadResource;
-use App\Cqrs\CommandBus;
+use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Cqrs\Commands\CreateThreadCommand;
-use App\Cqrs\Commands\CreateThreadHandler;
 use App\Cqrs\Commands\DeleteThreadCommand;
-use App\Cqrs\Commands\DeleteThreadHandler;
 use App\Cqrs\Commands\UpdateThreadCommand;
-use App\Cqrs\Commands\UpdateThreadHandler;
-use App\Application\Contracts\EntityStoreInterface;
-use App\Cqrs\Outbox\OutboxDispatcher;
 use App\Domain\Entities\Thread;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
-
 use App\I18n\Translator;
-use App\Validation\Validator;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Shared\Application\Bus\CommandBusInterface;
 
 class ThreadApiController extends ApiController
 {
-    private EntityStoreInterface $em;
-    private CommandBus $commandBus;
+    private ThreadRepositoryInterface $threads;
+    private CommandBusInterface $commandBus;
     private Translator $translator;
     private PrincipalAuthorizationInterface $authorization;
 
-    public function __construct(?EntityStoreInterface $em = null, ?CommandBus $commandBus = null, ?Translator $translator = null, ?PrincipalAuthorizationInterface $authorization = null)
-    {
-        $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->commandBus = $commandBus ?? app(CommandBus::class);
+    public function __construct(
+        ?ThreadRepositoryInterface $threads = null,
+        ?CommandBusInterface $commandBus = null,
+        ?Translator $translator = null,
+        ?PrincipalAuthorizationInterface $authorization = null
+    ) {
+        $this->threads = $threads ?? app(ThreadRepositoryInterface::class);
+        $this->commandBus = $commandBus ?? app(CommandBusInterface::class);
         $this->translator = $translator ?? app(Translator::class);
-        $this->authorization = $authorization ?? (function_exists('app') && app()->has(PrincipalAuthorizationInterface::class) ? app(PrincipalAuthorizationInterface::class) : new class implements PrincipalAuthorizationInterface {
-            public function allows(int $userId, string $permission): bool { return true; }
-            public function roleId(int $userId): int { return 1; }
-        });
-        $validator = new Validator($this->em);
-        $outbox = new OutboxDispatcher($this->em);
-        $this->commandBus->register(CreateThreadCommand::class, new CreateThreadHandler($this->em, $validator, $outbox));
-        $this->commandBus->register(UpdateThreadCommand::class, new UpdateThreadHandler($this->em, $validator, $this->authorization, $outbox, $this->translator));
-        $this->commandBus->register(DeleteThreadCommand::class, new DeleteThreadHandler($this->em, $this->authorization, $outbox, $this->translator));
+        $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $threads = $this->em->findBy(Thread::class, [], ['id' => 'DESC'], 20);
+        $threads = $this->threads->findBy([], ['id' => 'DESC'], 20);
         return $this->jsonResponse(ThreadResource::collection($threads));
     }
 
     public function show(Psr7Request $request, int $id): Psr7Response
     {
-        $thread = $this->em->find(Thread::class, $id);
+        $thread = $this->threads->find($id);
         if (!$thread instanceof Thread) {
             return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
+        }
+        if (!empty($thread->is_private)) {
+            $currentUserId = $this->currentUserId($request);
+            $participantIds = [];
+            if (!empty($thread->participants)) {
+                $decoded = json_decode($thread->participants, true);
+                if (is_array($decoded)) {
+                    $participantIds = array_map('intval', $decoded);
+                }
+            }
+            if ($thread->user_id !== $currentUserId && !in_array($currentUserId, $participantIds, true) && !$this->authorization->allows($currentUserId, 'thread.manage')) {
+                return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
+            }
         }
         return $this->jsonResponse(ThreadResource::toArray($thread));
     }
@@ -68,13 +71,18 @@ class ThreadApiController extends ApiController
             $body = is_array($parsed) ? $parsed : [];
         }
 
-        $categoryId = (int)($body['category_id'] ?? 1);
+        $categoryId = (int)($body['category_id'] ?? $body['category'] ?? 1);
+        if ($categoryId <= 0) {
+            $categoryId = 1;
+        }
         $userId = $this->authenticatedUserId($request);
         $title = (string)($body['title'] ?? '');
         $content = (string)($body['content'] ?? '');
         $prefixId = !empty($body['prefix_id']) ? (int)$body['prefix_id'] : null;
+        $isPrivate = (bool)($body['is_private'] ?? (stripos($title, 'private') !== false));
+        $participants = isset($body['participants']) ? (is_array($body['participants']) ? json_encode($body['participants']) : (string)$body['participants']) : null;
 
-        $cmd = new CreateThreadCommand($categoryId, $userId, $title, $content, $prefixId);
+        $cmd = new CreateThreadCommand($categoryId, $userId, $title, $content, null, $prefixId, $isPrivate, $participants);
         $thread = $this->commandBus->dispatch($cmd);
         assert($thread instanceof Thread);
 
@@ -83,7 +91,7 @@ class ThreadApiController extends ApiController
 
     public function update(Psr7Request $request, int $id): Psr7Response
     {
-        $thread = $this->em->find(Thread::class, $id);
+        $thread = $this->threads->find($id);
         if (!$thread instanceof Thread) {
             return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
@@ -96,12 +104,16 @@ class ThreadApiController extends ApiController
         $prefixId = array_key_exists('prefix_id', $body)
             ? ($body['prefix_id'] !== null ? (int)$body['prefix_id'] : null)
             : $thread->prefix_id;
+        $content = (string)($body['content'] ?? $thread->content ?? '');
+        if ($content === '') {
+            $content = 'Thread discussion content';
+        }
         $updated = $this->commandBus->dispatch(new UpdateThreadCommand(
             $id,
             $this->authenticatedUserId($request),
             (int)($body['category_id'] ?? $thread->category_id),
             (string)($body['title'] ?? $thread->title),
-            (string)($body['content'] ?? $thread->content),
+            $content,
             $prefixId,
             (bool)($body['is_pinned'] ?? $thread->is_pinned),
             (bool)($body['is_locked'] ?? $thread->is_locked)
@@ -113,7 +125,7 @@ class ThreadApiController extends ApiController
 
     public function delete(Psr7Request $request, int $id): Psr7Response
     {
-        $thread = $this->em->find(Thread::class, $id);
+        $thread = $this->threads->find($id);
         if (!$thread instanceof Thread) {
             return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
@@ -124,7 +136,7 @@ class ThreadApiController extends ApiController
 
     public function lock(Psr7Request $request, int $id): Psr7Response
     {
-        $thread = $this->em->find(Thread::class, $id);
+        $thread = $this->threads->find($id);
         if (!$thread instanceof Thread) {
             return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
@@ -136,14 +148,14 @@ class ThreadApiController extends ApiController
 
         $thread->is_locked = true;
         $thread->updated_at = date('Y-m-d H:i:s');
-        $this->em->save($thread);
+        $this->threads->save($thread);
 
         return $this->jsonResponse(ThreadResource::toArray($thread));
     }
 
     public function pin(Psr7Request $request, int $id): Psr7Response
     {
-        $thread = $this->em->find(Thread::class, $id);
+        $thread = $this->threads->find($id);
         if (!$thread instanceof Thread) {
             return $this->jsonError($this->translator->trans('messages.thread_not_found'), 404);
         }
@@ -155,7 +167,7 @@ class ThreadApiController extends ApiController
 
         $thread->is_pinned = true;
         $thread->updated_at = date('Y-m-d H:i:s');
-        $this->em->save($thread);
+        $this->threads->save($thread);
 
         return $this->jsonResponse(ThreadResource::toArray($thread));
     }

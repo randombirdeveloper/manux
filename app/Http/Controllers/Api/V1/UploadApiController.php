@@ -18,8 +18,21 @@ class UploadApiController extends ApiController
 
     public function __construct(?FilesystemInterface $storage = null, ?Translator $translator = null)
     {
-        $this->storage = $storage ?? app(FilesystemInterface::class);
-        $this->translator = $translator ?? app(Translator::class);
+        if ($storage !== null) {
+            $this->storage = $storage;
+        } elseif (function_exists('app') && app()->has(FilesystemInterface::class)) {
+            $this->storage = app(FilesystemInterface::class);
+        } else {
+            $this->storage = new \App\Storage\LocalDriver(__DIR__ . '/../../../../public/uploads');
+        }
+
+        if ($translator !== null) {
+            $this->translator = $translator;
+        } elseif (function_exists('app') && app()->has(Translator::class)) {
+            $this->translator = app(Translator::class);
+        } else {
+            $this->translator = new Translator();
+        }
     }
 
     public function upload(Psr7Request $request): Psr7Response

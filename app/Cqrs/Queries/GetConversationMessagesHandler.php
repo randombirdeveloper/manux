@@ -4,27 +4,24 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Queries;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Cqrs\QueryHandlerInterface;
-use App\Domain\Entities\ConversationMessage;
+use App\Modules\Messaging\Domain\Repository\ConversationMessageRepositoryInterface;
 
 class GetConversationMessagesHandler implements QueryHandlerInterface
 {
-    private EntityStoreInterface $em;
+    private ConversationMessageRepositoryInterface $messages;
 
-    public function __construct(?EntityStoreInterface $em = null)
+    public function __construct(?ConversationMessageRepositoryInterface $messages = null)
     {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->messages = $messages ?? app(ConversationMessageRepositoryInterface::class);
     }
 
     public function handle(object $query): array
     {
         assert($query instanceof GetConversationMessagesQuery);
 
-        return $this->em->findBy(
-            ConversationMessage::class,
-            ['conversation_id' => $query->conversationId],
-            ['created_at' => 'ASC'],
+        return $this->messages->findByConversation(
+            $query->conversationId,
             $query->limit,
             $query->offset
         );

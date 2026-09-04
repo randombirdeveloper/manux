@@ -16,9 +16,14 @@ use App\Domain\Entities\PostRevision;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\ThreadPrefix;
 use App\Domain\Entities\User;
+use App\Infrastructure\Persistence\EntityManagerNotificationRepository;
 use App\Infrastructure\Persistence\EntityManagerThreadPrefixRepository;
+use App\Infrastructure\Persistence\EntityManagerUserRepository;
 use App\Infrastructure\Services\BackupManager;
 use App\Infrastructure\Services\DiffRenderer;
+use App\Modules\Engagement\Infrastructure\Persistence\DatabaseUserBlockRepository;
+use App\Modules\Moderation\Infrastructure\Persistence\DatabaseWarningReasonRepository;
+use App\Modules\Moderation\Infrastructure\Persistence\DatabaseWarningRepository;
 use App\Notifications\NotificationManager;
 use App\Plugins\AntiSpamPlugin\Services\AbuseFingerprintDetector;
 use App\Plugins\AntiSpamPlugin\Services\Gd2CaptchaGenerator;
@@ -106,8 +111,8 @@ final class PlanExhaustiveAuditTest extends TestCase
                 return new HttpResponse(200, '{"data":[{"node":{"id":1,"title":"Cowboy Bebop","main_picture":{"medium":"https://cdn.myanimelist.net/images/anime/4/19644.jpg"}}}]}', ['content-type' => 'application/json']);
             }
         };
-
-        $client = new MalApiClient($this->em, $mockHttp);
+        $malRepo = new \App\Modules\Experience\Infrastructure\Persistence\DatabaseMalProfileRepository($this->em);
+        $client = new MalApiClient($malRepo, $mockHttp);
         $profile = $client->linkAccount((int)$user->id, 'shinji_ikari');
 
         $this->assertSame('shinji_ikari', $profile->mal_username);
@@ -132,7 +137,7 @@ final class PlanExhaustiveAuditTest extends TestCase
         $tmpDir = sys_get_temp_dir() . '/attachment_test_' . uniqid();
         mkdir($tmpDir, 0777, true);
 
-        $service = new AttachmentService($this->em, $this->connection, new SettingsSchemaManager(), $tmpDir);
+        $service = new AttachmentService(new \App\Modules\Experience\Infrastructure\Persistence\DatabaseAttachmentRepository($this->em), new SettingsSchemaManager(), $tmpDir);
 
         $dummyFile = $tmpDir . '/sample.png';
         file_put_contents($dummyFile, 'PNG_DATA_DUMMY');
@@ -253,7 +258,7 @@ final class PlanExhaustiveAuditTest extends TestCase
         $this->assertInstanceOf(NewsletterCampaign::class, $camp);
         $this->assertSame(100, $camp->sent_count);
 
-        $dispatcher = new NewsletterDispatcher($this->em);
+        $dispatcher = new NewsletterDispatcher(new \App\Modules\Messaging\Infrastructure\Persistence\DatabaseNewsletterRepository($this->em));
         $dispatched = $dispatcher->dispatchCampaign('Flash Update', 'Short update content', 'subscribers');
         $this->assertInstanceOf(NewsletterCampaign::class, $dispatched);
         $this->assertSame('subscribers', $dispatched->target_audience);
@@ -365,7 +370,7 @@ final class PlanExhaustiveAuditTest extends TestCase
         $user = $this->em->findOneBy(User::class, ['username' => 'anime_fan']);
         $this->assertInstanceOf(User::class, $user);
 
-        $decorationService = new DecorationService($this->em);
+        $decorationService = new DecorationService(new \App\Modules\Experience\Infrastructure\Persistence\DatabaseProfileDecorationRepository($this->em));
         $equipped = $decorationService->equipFrame((int)$user->id, (int)$persistedFrame->id);
         $this->assertTrue($equipped);
 
@@ -398,7 +403,7 @@ final class PlanExhaustiveAuditTest extends TestCase
         $this->em->persist($reason);
         $this->em->flush();
 
-        $engine = new WarningEngine($this->em, $this->connection);
+        $engine = new WarningEngine(new DatabaseWarningRepository($this->em), new DatabaseWarningReasonRepository($this->em), new EntityManagerUserRepository($this->em));
 
         $w1 = $engine->issueWarning((int)$user->id, 1, (int)$reason->id);
         $this->assertSame(50, $engine->getUserActiveWarningPoints((int)$user->id));
@@ -422,7 +427,7 @@ final class PlanExhaustiveAuditTest extends TestCase
         $this->assertInstanceOf(User::class, $u1);
         $this->assertInstanceOf(User::class, $u2);
 
-        $manager = new UserBlockManager($this->em, $this->connection);
+        $manager = new UserBlockManager(new DatabaseUserBlockRepository($this->em));
         $manager->setMaxBlocksForRole(2, 5);
         $this->assertSame(5, $manager->getMaxBlocksForRole(2));
 
@@ -446,7 +451,7 @@ final class PlanExhaustiveAuditTest extends TestCase
         $this->assertInstanceOf(User::class, $author);
         $this->assertInstanceOf(User::class, $target);
 
-        $service = new MentionNotificationService($this->em);
+        $service = new MentionNotificationService(new EntityManagerUserRepository($this->em));
         $content = 'Hey @anime_fan, check out this recommendation!';
 
         $notified = $service->processMentions($content, (int)$author->id, 'post', 42);
@@ -529,7 +534,7 @@ final class PlanExhaustiveAuditTest extends TestCase
 
     public function testItem17NotificationSystemAndChannels(): void
     {
-        $manager = new NotificationManager($this->em);
+        $manager = new NotificationManager(new EntityManagerNotificationRepository($this->em));
         $user = $this->em->findOneBy(User::class, ['username' => 'anime_fan']);
         $this->assertInstanceOf(User::class, $user);
 
@@ -641,12 +646,12 @@ final class PlanExhaustiveAuditTest extends TestCase
         $this->em->persist($reason);
         $this->em->flush();
 
-        $engine = new WarningEngine($this->em, $this->connection);
+        $engine = new WarningEngine(new DatabaseWarningRepository($this->em), new DatabaseWarningReasonRepository($this->em), new EntityManagerUserRepository($this->em));
         $engine->issueWarning((int)$user->id, 1, (int)$reason->id);
         $points = $engine->getUserActiveWarningPoints((int)$user->id);
         $this->assertSame(30, $points);
 
-        $blockManager = new UserBlockManager($this->em, $this->connection);
+        $blockManager = new UserBlockManager(new DatabaseUserBlockRepository($this->em));
         $blockManager->setMaxBlocksForRole(3, 100);
         $this->assertSame(100, $blockManager->getMaxBlocksForRole(3));
 

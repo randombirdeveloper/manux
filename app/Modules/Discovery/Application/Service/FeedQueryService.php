@@ -4,19 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modules\Discovery\Application\Service;
 
-use App\Database\Connection;
 use App\Modules\Discovery\Application\Port\FeedQueryPortInterface;
-use App\Modules\Discovery\Infrastructure\Persistence\DatabaseFeedQueryPort;
 
 class FeedQueryService
 {
     private FeedQueryPortInterface $port;
 
-    public function __construct(FeedQueryPortInterface|Connection $portOrConnection)
+    public function __construct(?FeedQueryPortInterface $port = null)
     {
-        $this->port = ($portOrConnection instanceof Connection)
-            ? new DatabaseFeedQueryPort($portOrConnection)
-            : $portOrConnection;
+        $this->port = $port ?? (function_exists('app') && app()->has(FeedQueryPortInterface::class) ? app(FeedQueryPortInterface::class) : null);
     }
 
     public function getRecentThreads(int $limit = 20): array

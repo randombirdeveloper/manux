@@ -4,18 +4,21 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Members;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\User;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
+use App\Shared\Application\Transaction\TransactionManagerInterface;
 
 final class MemberCommandService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities
-    ) {}
+        private readonly UserRepositoryInterface $users,
+        private readonly ?TransactionManagerInterface $transactionManager = null
+    ) {
+    }
 
     public function create(array $data): User
     {
-        return $this->entities->transactional(function () use ($data): User {
+        return $this->transactional(function () use ($data): User {
             $user = new User();
             $user->username = (string)($data['username'] ?? '');
             $user->email = (string)($data['email'] ?? '');
@@ -26,17 +29,16 @@ final class MemberCommandService
             if (isset($data['status'])) {
                 $user->setStatus($data['status']);
             }
-            
-            $this->entities->persist($user);
-            $this->entities->flush();
+
+            $this->users->save($user);
             return $user;
         });
     }
 
     public function update(int $id, array $data): ?User
     {
-        return $this->entities->transactional(function () use ($id, $data): ?User {
-            $user = $this->entities->find(User::class, $id);
+        return $this->transactional(function () use ($id, $data): ?User {
+            $user = $this->users->find($id);
             if (!$user instanceof User) {
                 return null;
             }
@@ -57,55 +59,60 @@ final class MemberCommandService
                 $user->setStatus($data['status']);
             }
 
-            $this->entities->persist($user);
-            $this->entities->flush();
+            $this->users->save($user);
             return $user;
         });
     }
 
     public function delete(int $id): bool
     {
-        return $this->entities->transactional(function () use ($id): bool {
-            $user = $this->entities->find(User::class, $id);
+        return $this->transactional(function () use ($id): bool {
+            $user = $this->users->find($id);
             if (!$user instanceof User) {
                 return false;
             }
 
-            $this->entities->remove($user);
-            $this->entities->flush();
+            $this->users->delete($user);
             return true;
         });
     }
 
     public function bulkAction(string $action, array $ids, int $bannedRoleId, int $memberRoleId): int
     {
-        return $this->entities->transactional(function () use ($action, $ids, $bannedRoleId, $memberRoleId): int {
+        return $this->transactional(function () use ($action, $ids, $bannedRoleId, $memberRoleId): int {
             $count = 0;
             foreach ($ids as $rawId) {
                 $id = (int)$rawId;
                 if ($id <= 0) {
                     continue;
                 }
-                $user = $this->entities->find(User::class, $id);
+                $user = $this->users->find($id);
                 if (!$user instanceof User) {
                     continue;
                 }
 
                 if ($action === 'ban') {
                     $user->role_id = $bannedRoleId;
-                    $this->entities->persist($user);
+                    $this->users->save($user);
                     $count++;
                 } elseif ($action === 'unban' || $action === 'activate') {
                     $user->role_id = $memberRoleId;
-                    $this->entities->persist($user);
+                    $this->users->save($user);
                     $count++;
                 } elseif ($action === 'delete') {
-                    $this->entities->remove($user);
+                    $this->users->delete($user);
                     $count++;
                 }
             }
-            $this->entities->flush();
             return $count;
         });
+    }
+
+    private function transactional(callable $callback): mixed
+    {
+        if ($this->transactionManager !== null) {
+            return $this->transactionManager->transactional($callback);
+        }
+        return $callback();
     }
 }

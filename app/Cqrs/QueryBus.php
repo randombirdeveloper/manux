@@ -29,16 +29,11 @@ class QueryBus implements QueryBusInterface
         return isset($this->handlers[$queryClass]);
     }
 
-    public function ask(object $query): mixed
+    public function ask(QueryInterface $query): mixed
     {
         $queryClass = get_class($query);
         if (!isset($this->handlers[$queryClass])) {
-            $handlerClass = str_replace('Query', 'Handler', $queryClass);
-            if (class_exists($handlerClass)) {
-                $this->handlers[$queryClass] = $handlerClass;
-            } else {
-                throw new InvalidArgumentException("No QueryHandler registered for {$queryClass}");
-            }
+            throw new InvalidArgumentException("No QueryHandler registered for {$queryClass}");
         }
 
         $handler = $this->handlers[$queryClass];

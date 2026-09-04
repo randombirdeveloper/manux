@@ -36,7 +36,12 @@ class RestApiAdminTest extends TestCase
 
     public function testThreadApiControllerIndexAndStore(): void
     {
-        $controller = new ThreadApiController($this->em, new CommandBus(null, $this->em), new Translator(), new PrincipalAuthorizationFake());
+        $controller = new ThreadApiController(
+            new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em),
+            app(\App\Shared\Application\Bus\CommandBusInterface::class),
+            new Translator(),
+            new PrincipalAuthorizationFake()
+        );
 
         
         $request = new Psr7Request('GET', '/api/v1/threads');
@@ -62,7 +67,12 @@ class RestApiAdminTest extends TestCase
     {
         $translator = new Translator();
         $controller = new AdminDashboardController(
-            new \App\Application\Admin\Dashboard\DashboardQueryService($this->em),
+            new \App\Application\Admin\Dashboard\DashboardQueryService(
+                new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em),
+                new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em),
+                new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em),
+                new \App\Infrastructure\Persistence\EntityReportRepository($this->em)
+            ),
             new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
             $translator
         );

@@ -38,7 +38,17 @@ class Psr7Response implements ResponseInterface
     public function getHeader(string $name): array { return $this->headers[strtolower($name)] ?? []; }
     public function getHeaderLine(string $name): string { return implode(', ', $this->getHeader($name)); }
     public function withHeader(string $name, $value): self { $this->headers[strtolower($name)] = (array)$value; return $this; }
-    public function withAddedHeader(string $name, $value): self { return $this; }
+    public function withAddedHeader(string $name, $value): self
+    {
+        $key = strtolower($name);
+        $values = is_array($value) ? $value : [$value];
+        if (isset($this->headers[$key])) {
+            $this->headers[$key] = array_merge($this->headers[$key], $values);
+        } else {
+            $this->headers[$key] = $values;
+        }
+        return $this;
+    }
     public function withoutHeader(string $name): self { unset($this->headers[strtolower($name)]); return $this; }
 
     public function getBody(): StreamInterface

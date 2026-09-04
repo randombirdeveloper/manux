@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Webhooks;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Webhook;
+use App\Modules\Operations\Domain\Repository\WebhookRepositoryInterface;
+use App\Shared\Application\Transaction\TransactionManagerInterface;
 use App\Webhooks\WebhookDispatcher;
 
 final class WebhookCommandService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities,
-        private readonly WebhookDispatcher $dispatcher
+        private readonly WebhookRepositoryInterface $webhooks,
+        private readonly WebhookDispatcher $dispatcher,
+        private readonly ?TransactionManagerInterface $transactionManager = null
     ) {}
 
     public function createWebhook(
@@ -22,24 +24,23 @@ final class WebhookCommandService
         array $events,
         bool $isActive
     ): Webhook {
-        return $this->entities->transactional(function () use ($targetUrl, $secret, $events, $isActive): Webhook {
-            $webhook = new Webhook();
-            $webhook->target_url = $targetUrl;
-            $webhook->secret = $secret;
-            $webhook->event = implode(',', $events);
-            $webhook->status = $isActive ? 'active' : 'inactive';
+        $webhook = new Webhook();
+        $webhook->target_url = $targetUrl;
+        $webhook->secret = $secret;
+        $webhook->event = implode(',', $events);
+        $webhook->status = $isActive ? 'active' : 'inactive';
 
-            $this->entities->persist($webhook);
-            $this->entities->flush();
-
-            return $webhook;
+        $this->transactional(function () use ($webhook) {
+            $this->webhooks->save($webhook);
         });
+
+        return $webhook;
     }
 
     public function updateWebhook(int $id, array $data): ?Webhook
     {
-        return $this->entities->transactional(function () use ($id, $data): ?Webhook {
-            $webhook = $this->entities->find(Webhook::class, $id);
+        return $this->transactional(function () use ($id, $data): ?Webhook {
+            $webhook = $this->webhooks->find($id);
             if (!$webhook instanceof Webhook) {
                 return null;
             }
@@ -62,31 +63,27 @@ final class WebhookCommandService
                 $webhook->status = !empty($data['is_active']) ? 'active' : 'inactive';
             }
 
-            $this->entities->persist($webhook);
-            $this->entities->flush();
-
+            $this->webhooks->save($webhook);
             return $webhook;
         });
     }
 
     public function deleteWebhook(int $id): bool
     {
-        return $this->entities->transactional(function () use ($id): bool {
-            $webhook = $this->entities->find(Webhook::class, $id);
+        return $this->transactional(function () use ($id): bool {
+            $webhook = $this->webhooks->find($id);
             if (!$webhook instanceof Webhook) {
                 return false;
             }
 
-            $this->entities->remove($webhook);
-            $this->entities->flush();
-
+            $this->webhooks->delete($webhook);
             return true;
         });
     }
 
     public function dispatchTest(int $id): bool
     {
-        $webhook = $this->entities->find(Webhook::class, $id);
+        $webhook = $this->webhooks->find($id);
         if (!$webhook instanceof Webhook) {
             return false;
         }
@@ -100,29 +97,37 @@ final class WebhookCommandService
 
     public function bulkAction(string $action, array $ids): int
     {
-        return $this->entities->transactional(function () use ($action, $ids): int {
+        return $this->transactional(function () use ($action, $ids): int {
             $count = 0;
             foreach ($ids as $rawId) {
-                $webhook = $this->entities->find(Webhook::class, (int)$rawId);
+                $webhook = $this->webhooks->find((int)$rawId);
                 if (!$webhook instanceof Webhook) {
                     continue;
                 }
 
                 if ($action === 'activate') {
                     $webhook->status = 'active';
-                    $this->entities->persist($webhook);
+                    $this->webhooks->save($webhook);
                     $count++;
                 } elseif ($action === 'deactivate') {
                     $webhook->status = 'inactive';
-                    $this->entities->persist($webhook);
+                    $this->webhooks->save($webhook);
                     $count++;
                 } elseif ($action === 'trash' || $action === 'delete') {
-                    $this->entities->remove($webhook);
+                    $this->webhooks->delete($webhook);
                     $count++;
                 }
             }
-            $this->entities->flush();
             return $count;
         });
+    }
+
+    private function transactional(callable $callback): mixed
+    {
+        if ($this->transactionManager !== null) {
+            return $this->transactionManager->transactional($callback);
+        }
+
+        return $callback();
     }
 }

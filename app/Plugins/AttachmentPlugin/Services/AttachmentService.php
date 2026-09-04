@@ -4,32 +4,33 @@ declare(strict_types=1);
 
 namespace App\Plugins\AttachmentPlugin\Services;
 
-use App\Application\Contracts\EntityStoreInterface;
-use App\Database\Connection;
 use App\Exceptions\ValidationException;
+use App\Modules\Experience\Domain\Repository\AttachmentRepositoryInterface;
 use App\Plugins\AttachmentPlugin\Entities\Attachment;
-use App\Settings\SettingsSchemaManager;
 use App\Queue\Jobs\ProcessMediaUploadJob;
 use App\Queue\QueueInterface;
+use App\Settings\SettingsSchemaManager;
 use Throwable;
 
 final class AttachmentService
 {
-    private ?EntityStoreInterface $em = null;
-    private Connection $connection;
+    private ?AttachmentRepositoryInterface $repository = null;
     private SettingsSchemaManager $settings;
     private string $storageDir;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
-        ?Connection $connection = null,
+        ?AttachmentRepositoryInterface $repository = null,
         ?SettingsSchemaManager $settings = null,
         ?string $storageDir = null,
         private readonly ?QueueInterface $queue = null
     ) {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
-        $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
-        $this->settings = $settings ?? new SettingsSchemaManager();
+        if ($repository !== null) {
+            $this->repository = $repository;
+        } elseif (function_exists('app') && app()->has(AttachmentRepositoryInterface::class)) {
+            $this->repository = app(AttachmentRepositoryInterface::class);
+        }
+
+        $this->settings = $settings ?? (function_exists('app') && app()->has(SettingsSchemaManager::class) ? app(SettingsSchemaManager::class) : new SettingsSchemaManager());
         $this->storageDir = $storageDir ?? dirname(__DIR__, 4) . '/storage/attachments';
         if (!is_dir($this->storageDir)) {
             @mkdir($this->storageDir, 0775, true);
@@ -81,8 +82,7 @@ final class AttachmentService
         $attachment->mime_type = $mime;
         $attachment->file_hash = (string)$hash;
 
-        $this->em->persist($attachment);
-        $this->em->flush();
+        $this->repository->save($attachment);
 
         if (str_starts_with($mime, 'image/') && $this->queue !== null) {
             try {
@@ -97,31 +97,23 @@ final class AttachmentService
 
     public function getAttachment(int $id): ?Attachment
     {
-        $res = $this->em->find(Attachment::class, $id);
+        $res = $this->repository->findById($id);
         return $res instanceof Attachment ? $res : null;
     }
 
     public function getAttachmentsForPost(int $postId): array
     {
-        return $this->em->findBy(Attachment::class, ['post_id' => $postId], ['id' => 'ASC']);
+        return $this->repository->findByPost($postId);
     }
 
     public function getAttachmentsForThread(int $threadId): array
     {
-        return $this->em->findBy(Attachment::class, ['thread_id' => $threadId], ['id' => 'ASC']);
+        return $this->repository->findByThread($threadId);
     }
 
     public function incrementDownloadCount(int $id): void
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("UPDATE `attachments` SET `download_count` = `download_count` + 1 WHERE `id` = ?");
-        if ($stmt !== false) {
-            $stmt->execute([$id]);
-        }
-        $attachment = $this->em->find(Attachment::class, $id);
-        if ($attachment instanceof Attachment) {
-            $attachment->download_count++;
-        }
+        $this->repository->incrementDownloadCount($id);
     }
 
     public function getAbsolutePath(Attachment $attachment): ?string
@@ -177,8 +169,7 @@ final class AttachmentService
                     }
                 }
             }
-            $this->em->delete($attachment);
-            $this->em->flush();
+            $this->repository->delete($attachment);
             return true;
         }
         return false;

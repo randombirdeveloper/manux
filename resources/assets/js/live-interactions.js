@@ -171,10 +171,9 @@
             btn.classList.toggle('bg-brand-500/20', isActive);
             btn.classList.toggle('border-brand-500/50', isActive);
             btn.classList.toggle('text-brand-300', isActive);
-            if (typeof Swal !== 'undefined') {
+            if (typeof Swal !== 'undefined' && btn.dataset.swalErrorTitle) {
                 Swal.fire({
-                    title: 'Hata',
-                    text: 'İşlem gerçekleştirilemedi',
+                    title: btn.dataset.swalErrorTitle,
                     icon: 'error',
                     timer: 2000,
                     showConfirmButton: false,

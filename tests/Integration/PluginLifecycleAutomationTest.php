@@ -33,6 +33,11 @@ final class PluginLifecycleAutomationTest extends TestCase
         });
     }
 
+    protected function tearDown(): void
+    {
+        $this->pluginManager->reset();
+    }
+
     public function testAllLoadedPluginsImplementStandardInterfaceAndLifecycle(): void
     {
         $plugins = $this->pluginManager->getLoadedPlugins();

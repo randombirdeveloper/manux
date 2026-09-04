@@ -4,18 +4,19 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Webhooks;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\SystemSetting;
+use App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface;
 
 final class WebhookDeliveryQueryService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities
+        private readonly SettingsRepositoryInterface $settings
     ) {}
 
     public function getDeliveries(): array
     {
-        $settings = $this->entities->findBy(SystemSetting::class);
+        $settings = $this->settings->findAll();
+
         $deliveries = [];
         foreach ($settings as $s) {
             if ($s instanceof SystemSetting && str_starts_with((string)$s->key_name, 'wh_deliv_')) {

@@ -32,7 +32,7 @@ final class ReputationShopPurchaseTest extends TestCase
         $pdo->exec("INSERT INTO reputation_shop_items (id, name, type, cost, config_json, is_active, created_at) VALUES (1, 'VIP Badge', 'badge', 50, '{\"icon\":\"star\"}', 1, '2026-09-01 00:00:00')");
 
         $this->connection = new Connection($pdo);
-        $this->shopService = new ShopService($this->connection);
+        $this->shopService = new ShopService(new \App\Modules\Engagement\Infrastructure\Persistence\DatabaseShopRepository($this->connection));
 
         $view = new class extends TemplateEngine {
             public function __construct()

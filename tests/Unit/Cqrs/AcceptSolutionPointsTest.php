@@ -11,6 +11,9 @@ use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
 use App\Exceptions\ForbiddenException;
+use App\Infrastructure\Persistence\EntityManagerPostRepository;
+use App\Infrastructure\Persistence\EntityManagerThreadRepository;
+use App\Infrastructure\Persistence\EntityManagerUserRepository;
 use App\I18n\Translator;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\FakeEntityStore;
@@ -49,7 +52,10 @@ final class AcceptSolutionPointsTest extends TestCase
         $outbox = $this->createMock(OutboxDispatcher::class);
         $translator = new Translator('en');
 
-        $this->handler = new AcceptSolutionHandler($this->store, $outbox, $translator, 15);
+        $posts = new EntityManagerPostRepository($this->store);
+        $threads = new EntityManagerThreadRepository($this->store);
+        $users = new EntityManagerUserRepository($this->store);
+        $this->handler = new AcceptSolutionHandler($posts, $threads, $users, $outbox, $translator, 15);
     }
 
     public function testAcceptSolutionAwards15PointsToSolverAnd2PointsToSelector(): void

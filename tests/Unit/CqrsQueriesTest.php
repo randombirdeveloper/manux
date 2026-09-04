@@ -11,6 +11,7 @@ use App\Cqrs\Queries\GetCategoryListHandler;
 use App\Cqrs\Queries\GetCategoryListQuery;
 use App\Cqrs\Queries\GetConversationMessagesHandler;
 use App\Cqrs\Queries\GetConversationMessagesQuery;
+use App\Modules\Messaging\Domain\Repository\ConversationMessageRepositoryInterface;
 use App\Cqrs\Queries\GetPopularTagsHandler;
 use App\Cqrs\Queries\GetPopularTagsQuery;
 use App\Cqrs\Queries\GetUserConversationsHandler;
@@ -64,13 +65,13 @@ class CqrsQueriesTest extends TestCase
 
     public function testGetConversationMessagesQuery(): void
     {
-        $em = $this->createMock(EntityStoreInterface::class);
+        $msgRepo = $this->createMock(ConversationMessageRepositoryInterface::class);
         $msg = new ConversationMessage();
         $msg->id = 1;
         $msg->message = 'Hello world';
-        $em->expects($this->once())->method('findBy')->willReturn([$msg]);
+        $msgRepo->expects($this->once())->method('findByConversation')->with(10, 50, 0)->willReturn([$msg]);
 
-        $handler = new GetConversationMessagesHandler($em);
+        $handler = new GetConversationMessagesHandler($msgRepo);
         $results = $handler->handle(new GetConversationMessagesQuery(10));
 
         $this->assertCount(1, $results);

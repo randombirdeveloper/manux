@@ -158,7 +158,13 @@ class PlanAuditVerificationTest extends TestCase
             prefix_id: (int)$prefix->id
         );
 
-        $handler = new CreateThreadHandler($this->em);
+        $handler = new CreateThreadHandler(
+            new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em),
+            null,
+            null,
+            new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em),
+            new \App\Infrastructure\Persistence\EntityManagerThreadPrefixRepository($this->em)
+        );
         $thread = $handler->handle($cmd);
 
         $this->assertSame((int)$prefix->id, $thread->prefix_id);
@@ -179,7 +185,7 @@ class PlanAuditVerificationTest extends TestCase
         $prefix->auto_lock = true;
         $this->em->save($prefix);
 
-        $controller = new ThreadApiController($this->em);
+        $controller = new ThreadApiController(new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em));
 
         $storeReq = (new Psr7Request('POST', '/api/v1/threads', [], json_encode([
             'category_id' => $cat->id,
@@ -227,8 +233,10 @@ class PlanAuditVerificationTest extends TestCase
         $reason->points = 60;
         $reason->duration_days = 30;
         $this->em->save($reason);
-
-        $engine = new WarningEngine($this->em);
+        $warningRepo = new \App\Modules\Moderation\Infrastructure\Persistence\DatabaseWarningRepository($this->em);
+        $reasonRepo = new \App\Modules\Moderation\Infrastructure\Persistence\DatabaseWarningReasonRepository($this->em);
+        $userRepo = new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em);
+        $engine = new WarningEngine($warningRepo, $reasonRepo, $userRepo);
 
         $warning1 = $engine->issueWarning((int)$user->id, 1, (int)$reason->id);
         $this->assertSame(60, $warning1->points);
@@ -272,7 +280,8 @@ class PlanAuditVerificationTest extends TestCase
         $target->password_hash = 'secret';
         $this->em->save($target);
 
-        $mentionService = new MentionNotificationService($this->em);
+        $userRepo = new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em);
+        $mentionService = new MentionNotificationService($userRepo);
         $content = "Hey @{$target->username}, check this out!";
 
         $notified = $mentionService->processMentions($content, (int)$author->id, 'post', 10);
@@ -316,7 +325,7 @@ class PlanAuditVerificationTest extends TestCase
         $post->content = "First line of content\nSecond line of content";
         $this->em->save($post);
 
-        $controller = new PostApiController($this->em);
+        $controller = new PostApiController(new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em));
 
         $updateReq = (new Psr7Request('PUT', '/api/v1/posts/' . $post->id, [], json_encode([
             'content' => "First line of content\nModified second line\nThird line added",
@@ -360,7 +369,8 @@ class PlanAuditVerificationTest extends TestCase
         $n2->data = json_encode(['source_type' => 'admin', 'message' => 'Admin announcement']);
         $this->em->save($n2);
 
-        $controller = new NotificationApiController($this->em);
+        $notifRepo = new \App\Infrastructure\Persistence\EntityManagerNotificationRepository($this->em);
+        $controller = new NotificationApiController($notifRepo);
 
         $countReq = (new Psr7Request('GET', '/api/v1/notifications/unread-count'))->withAttribute('auth_user_id', $userId);
         $countResp = $controller->unreadCount($countReq);

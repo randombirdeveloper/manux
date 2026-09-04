@@ -16,7 +16,7 @@ final class CrossTenantIdorMatrixTest extends TestCase
     {
         $connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
         (new MigrationRunner($connection))->runUp();
-        $manager = new LayoutManager($connection);
+        $manager = new LayoutManager(new \App\Modules\Experience\Infrastructure\Persistence\DatabasePageLayoutRepository($connection));
         $manager->saveLayout('Tenant A Home', 'home', ['owner' => 'tenant-a'], '', 'tenant-a', 1);
         $manager->saveLayout('Tenant B Home', 'home', ['owner' => 'tenant-b'], '', 'tenant-b', 2);
 
@@ -35,7 +35,7 @@ final class CrossTenantIdorMatrixTest extends TestCase
     {
         $connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
         (new MigrationRunner($connection))->runUp();
-        $customizer = new ThemeCustomizer($connection);
+        $customizer = new ThemeCustomizer(new \App\Modules\Experience\Infrastructure\Persistence\DatabaseThemeCustomizationRepository($connection));
         $customizer->saveCustomization('default', 'colors', 'primary', '#111111', 'tenant-a');
         $customizer->saveCustomization('default', 'colors', 'primary', '#222222', 'tenant-b');
 

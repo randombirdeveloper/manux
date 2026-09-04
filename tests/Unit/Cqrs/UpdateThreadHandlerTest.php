@@ -33,14 +33,17 @@ final class UpdateThreadHandlerTest extends TestCase
         $this->store = new FakeEntityStore();
         $this->validator = new Validator($this->store);
         $this->auth = new FakeAuthorization();
-        $this->outbox = new OutboxDispatcher($this->store);
+        $this->outbox = new OutboxDispatcher(new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->store));
         $this->translator = new Translator();
+        $threadRepo = new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->store);
+        $prefixRepo = new \App\Infrastructure\Persistence\EntityManagerThreadPrefixRepository($this->store);
         $this->handler = new UpdateThreadHandler(
-            $this->store,
+            $threadRepo,
             $this->validator,
             $this->auth,
             $this->outbox,
-            $this->translator
+            $this->translator,
+            $prefixRepo
         );
     }
 

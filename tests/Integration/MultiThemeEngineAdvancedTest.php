@@ -54,7 +54,7 @@ class MultiThemeEngineAdvancedTest extends TestCase
 
     public function testThemePresetManagerApply(): void
     {
-        $customizer = new ThemeCustomizer($this->connection);
+        $customizer = new ThemeCustomizer(new \App\Modules\Experience\Infrastructure\Persistence\DatabaseThemeCustomizationRepository($this->connection));
         $presetManager = new ThemePresetManager($customizer);
 
         $success = $presetManager->applyPreset('default', 'cyberpunk');
@@ -88,7 +88,7 @@ class MultiThemeEngineAdvancedTest extends TestCase
 
     public function testThemeEngineApiController(): void
     {
-        $customizer = new ThemeCustomizer($this->connection);
+        $customizer = new ThemeCustomizer(new \App\Modules\Experience\Infrastructure\Persistence\DatabaseThemeCustomizationRepository($this->connection));
         $presetManager = new ThemePresetManager($customizer);
         $installer = new ThemePackageInstaller();
         $themeManager = new ThemeManager('default');

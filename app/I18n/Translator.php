@@ -22,6 +22,8 @@ class Translator
         $this->locale = $locale;
         $this->fallbackLocale = $fallbackLocale;
         $this->langPath = $langPath ?? __DIR__ . '/../../lang';
+
+        \App\Domain\LocaleContext::set($this->locale);
     }
 
     public function getLocale(): string
@@ -32,6 +34,7 @@ class Translator
     public function setLocale(string $locale): void
     {
         $this->locale = $locale;
+        \App\Domain\LocaleContext::set($locale);
     }
 
     public function getFallbackLocale(): string
@@ -153,6 +156,18 @@ class Translator
 
         if (isset($this->loaded[$safeLocale][$safeGroup])) {
             return;
+        }
+
+        $defaultLangPath = __DIR__ . '/../../lang';
+        if ($this->langPath === $defaultLangPath) {
+            $sourceRegistry = \App\Core\I18n\TranslationSourceRegistry::getDefaultInstance();
+            if ($sourceRegistry->hasGroup($safeLocale, $safeGroup)) {
+                $this->loaded[$safeLocale][$safeGroup] = $sourceRegistry->getGroup($safeLocale, $safeGroup);
+                if ($safeLocale !== $locale || $safeGroup !== $group) {
+                    $this->loaded[$locale][$group] = $this->loaded[$safeLocale][$safeGroup];
+                }
+                return;
+            }
         }
 
         $file = "{$this->langPath}/{$safeLocale}/{$safeGroup}.php";

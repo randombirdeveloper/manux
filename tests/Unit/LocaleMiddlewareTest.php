@@ -26,6 +26,13 @@ class DummyHandler implements RequestHandlerInterface
 
 class LocaleMiddlewareTest extends TestCase
 {
+    protected function tearDown(): void
+    {
+        parent::tearDown();
+        $_SESSION = [];
+        $_COOKIE = [];
+    }
+
     public function testDetectsLocaleFromQueryParam(): void
     {
         $container = Container::getInstance();
@@ -54,5 +61,52 @@ class LocaleMiddlewareTest extends TestCase
 
         $this->assertTrue($response->getHeaderLine('Content-Language') === 'de', 'Content-Language header should be de');
         $this->assertTrue($translator->getLocale() === 'de', 'Translator locale should be set to de');
+    }
+
+    public function testDetectsLocaleFromCookie(): void
+    {
+        $container = Container::getInstance();
+        $translator = new Translator('tr', 'tr');
+        $container->instance(Translator::class, $translator);
+
+        $middleware = new LocaleMiddleware();
+        $request = (new Psr7Request('GET', '/test'))->withCookieParams(['app_locale' => 'de']);
+
+        $response = $middleware->process($request, new DummyHandler());
+
+        $this->assertTrue($response->getHeaderLine('Content-Language') === 'de');
+        $this->assertTrue($translator->getLocale() === 'de');
+    }
+
+    public function testExplicitQueryParamSetsCookieHeader(): void
+    {
+        $container = Container::getInstance();
+        $translator = new Translator('tr', 'tr');
+        $container->instance(Translator::class, $translator);
+
+        $middleware = new LocaleMiddleware();
+        $request = new Psr7Request('GET', '/test?lang=en', [], '', '1.1', [], ['lang' => 'en']);
+
+        $response = $middleware->process($request, new DummyHandler());
+
+        $this->assertTrue($response->getHeaderLine('Content-Language') === 'en');
+        $this->assertTrue(str_contains($response->getHeaderLine('Set-Cookie'), 'app_locale=en'));
+    }
+
+    public function testDetectsLocaleFromSession(): void
+    {
+        $container = Container::getInstance();
+        $translator = new Translator('tr', 'tr');
+        $container->instance(Translator::class, $translator);
+
+        $_SESSION['locale'] = 'de';
+
+        $middleware = new LocaleMiddleware();
+        $request = new Psr7Request('GET', '/test');
+
+        $response = $middleware->process($request, new DummyHandler());
+
+        $this->assertTrue($response->getHeaderLine('Content-Language') === 'de');
+        $this->assertTrue($translator->getLocale() === 'de');
     }
 }

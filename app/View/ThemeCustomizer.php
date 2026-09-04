@@ -4,104 +4,54 @@ declare(strict_types=1);
 
 namespace App\View;
 
-use App\Application\Contracts\ThemeCustomizationRepositoryInterface;
-use App\Database\Connection;
-use PDO;
+use App\Application\Contracts\ThemeCustomizationRepositoryInterface as ApplicationThemeCustomizationRepositoryInterface;
+use App\Modules\Experience\Domain\Repository\ThemeCustomizationRepositoryInterface;
 
-class ThemeCustomizer implements ThemeCustomizationRepositoryInterface
+class ThemeCustomizer implements ThemeCustomizationRepositoryInterface, ApplicationThemeCustomizationRepositoryInterface
 {
-    private Connection $connection;
+    private ThemeCustomizationRepositoryInterface $repository;
 
-    public function __construct(?Connection $connection = null)
+    public function __construct(?ThemeCustomizationRepositoryInterface $repository = null)
     {
-        $this->connection = $connection ?? new Connection();
+        if ($repository !== null) {
+            $this->repository = $repository;
+        } elseif (function_exists('app') && app()->has(ThemeCustomizationRepositoryInterface::class)) {
+            $this->repository = app(ThemeCustomizationRepositoryInterface::class);
+        } elseif (function_exists('app') && app()->has(ApplicationThemeCustomizationRepositoryInterface::class)) {
+            $this->repository = app(ApplicationThemeCustomizationRepositoryInterface::class);
+        } else {
+            $this->repository = new class implements ThemeCustomizationRepositoryInterface {
+                public function getCustomizations(string $themeName, string $tenantId = 'default'): array { return []; }
+                public function saveCustomization(string $themeName, string $section, string $key, string $value, string $tenantId = 'default'): bool { return false; }
+                public function saveBatch(string $themeName, array $customizations, string $tenantId = 'default'): void {}
+                public function generateCustomCss(string $themeName, string $tenantId = 'default'): string { return ''; }
+                public function resetCustomizations(string $themeName, string $tenantId = 'default'): bool { return false; }
+            };
+        }
     }
 
     public function getCustomizations(string $themeName, string $tenantId = 'default'): array
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("SELECT section, key_name, value_text FROM theme_customizations WHERE theme_name = :theme AND tenant_id = :tenant");
-        if ($stmt !== false) {
-            $stmt->execute(['theme' => $themeName, 'tenant' => $tenantId]);
-            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        } else {
-            $rows = [];
-        }
-
-        $customizations = [];
-        foreach ($rows as $row) {
-            $customizations[$row['section']][$row['key_name']] = $row['value_text'];
-        }
-
-        return $customizations;
+        return $this->repository->getCustomizations($themeName, $tenantId);
     }
 
     public function saveCustomization(string $themeName, string $section, string $key, string $value, string $tenantId = 'default'): bool
     {
-        $pdo = $this->connection->getPdo();
-        $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        $upsert = $driver === 'sqlite'
-            ? 'ON CONFLICT(theme_name, section, key_name, tenant_id) DO UPDATE SET value_text = excluded.value_text, updated_at = CURRENT_TIMESTAMP'
-            : 'ON DUPLICATE KEY UPDATE value_text = VALUES(value_text), updated_at = CURRENT_TIMESTAMP';
-        $stmt = $pdo->prepare("INSERT INTO theme_customizations (theme_name, section, key_name, value_text, tenant_id)
-            VALUES (:theme, :section, :key, :val, :tenant) {$upsert}");
-        if ($stmt !== false) {
-            return (bool)$stmt->execute([
-                'theme' => $themeName,
-                'section' => $section,
-                'key' => $key,
-                'val' => $value,
-                'tenant' => $tenantId,
-            ]);
-        }
-        return false;
+        return $this->repository->saveCustomization($themeName, $section, $key, $value, $tenantId);
     }
 
     public function saveBatch(string $themeName, array $customizations, string $tenantId = 'default'): void
     {
-        foreach ($customizations as $section => $fields) {
-            if (is_array($fields)) {
-                foreach ($fields as $key => $val) {
-                    $this->saveCustomization($themeName, $section, $key, (string)$val, $tenantId);
-                }
-            }
-        }
+        $this->repository->saveBatch($themeName, $customizations, $tenantId);
     }
 
     public function generateCustomCss(string $themeName, string $tenantId = 'default'): string
     {
-        $custom = $this->getCustomizations($themeName, $tenantId);
-        if (empty($custom)) {
-            return '';
-        }
-
-        $css = ":root {\n";
-        if (isset($custom['colors'])) {
-            foreach ($custom['colors'] as $key => $val) {
-                $css .= "  --color-{$key}: {$val};\n";
-            }
-        }
-        if (isset($custom['typography'])) {
-            foreach ($custom['typography'] as $key => $val) {
-                $css .= "  --font-{$key}: {$val};\n";
-            }
-        }
-        $css .= "}\n";
-
-        if (!empty($custom['custom_css']['code'])) {
-            $css .= "\n" . $custom['custom_css']['code'] . "\n";
-        }
-
-        return $css;
+        return $this->repository->generateCustomCss($themeName, $tenantId);
     }
 
     public function resetCustomizations(string $themeName, string $tenantId = 'default'): bool
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("DELETE FROM theme_customizations WHERE theme_name = :theme AND tenant_id = :tenant");
-        if ($stmt !== false) {
-            return (bool)$stmt->execute(['theme' => $themeName, 'tenant' => $tenantId]);
-        }
-        return false;
+        return $this->repository->resetCustomizations($themeName, $tenantId);
     }
 }

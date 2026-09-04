@@ -36,13 +36,13 @@ final class SQLiteRepositoryContractTest extends TestCase
     {
         $connection = new Connection();
         $store = new EntityManager($connection);
-        $layouts = new LayoutManager($connection);
+        $layouts = new LayoutManager(new \App\Modules\Experience\Infrastructure\Persistence\DatabasePageLayoutRepository($connection));
         $layoutId = $layouts->saveLayout('Contract Layout', 'contract-layout', ['sections' => []]);
         self::assertGreaterThan(0, $layoutId);
         self::assertSame([], $layouts->getLayoutBySlug('contract-layout')['layout_data']['sections']);
         self::assertNotEmpty($layouts->getRevisions($layoutId));
 
-        $themes = new ThemeCustomizer($connection);
+        $themes = new ThemeCustomizer(new \App\Modules\Experience\Infrastructure\Persistence\DatabaseThemeCustomizationRepository($connection));
         self::assertTrue($themes->saveCustomization('default', 'colors', 'primary', '#123456'));
         self::assertSame('#123456', $themes->getCustomizations('default')['colors']['primary']);
 

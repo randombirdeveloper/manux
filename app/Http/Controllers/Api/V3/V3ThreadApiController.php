@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V3;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Thread;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 class V3ThreadApiController extends V3BaseApiController
 {
-    private EntityStoreInterface $store;
+    private ?ThreadRepositoryInterface $threads;
 
-    public function __construct(?EntityStoreInterface $store = null)
+    public function __construct(?ThreadRepositoryInterface $threads = null)
     {
-        $this->store = $store ?? app(EntityStoreInterface::class);
+        $this->threads = $threads ?? (function_exists('app') && app()->has(ThreadRepositoryInterface::class) ? app(ThreadRepositoryInterface::class) : null);
     }
 
     public function index(ServerRequestInterface $request): ResponseInterface
@@ -24,8 +24,8 @@ class V3ThreadApiController extends V3BaseApiController
         $limit = max(1, min((int)($params['limit'] ?? 20), 100));
         $offset = max(0, (int)($params['offset'] ?? 0));
 
-        $threads = $this->store->findBy(Thread::class, [], ['id' => 'DESC'], $limit, $offset);
-        $total = $this->store->count(Thread::class);
+        $threads = $this->threads !== null ? $this->threads->findBy([], ['id' => 'DESC'], $limit, $offset) : [];
+        $total = $this->threads !== null ? $this->threads->count() : 0;
 
         $items = [];
         foreach ($threads as $thread) {
@@ -54,7 +54,7 @@ class V3ThreadApiController extends V3BaseApiController
     public function show(ServerRequestInterface $request, array $args): ResponseInterface
     {
         $id = (int)($args['id'] ?? 0);
-        $thread = $this->store->find(Thread::class, $id);
+        $thread = $this->threads !== null ? $this->threads->find($id) : null;
 
         if (!$thread instanceof Thread) {
             return $this->errorV3('errors.not_found', 404);

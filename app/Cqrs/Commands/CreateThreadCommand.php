@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands;
 
-class CreateThreadCommand
+use App\Shared\Application\Bus\CommandInterface;
+
+class CreateThreadCommand implements CommandInterface
 {
     public int $category_id;
     public int $user_id;
     public string $title;
     public string $content;
     public ?int $prefix_id = null;
+    public bool $is_private = false;
+    public ?string $participants = null;
 
     public function __construct(
         int $category_id,
@@ -18,8 +22,12 @@ class CreateThreadCommand
         string $title,
         string $content,
         string|int|null $contentOrPrefix = null,
-        ?int $prefix_id = null
+        ?int $prefix_id = null,
+        bool $is_private = false,
+        ?string $participants = null
     ) {
+        $this->is_private = $is_private;
+        $this->participants = $participants;
         $this->category_id = $category_id;
         $this->user_id = $user_id;
         $this->title = $title;

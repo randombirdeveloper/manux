@@ -4,15 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Repositories;
 
-use App\Domain\Entities\UserBadge;
-
-interface UserBadgeRepositoryInterface
+interface UserBadgeRepositoryInterface extends \App\Modules\Engagement\Domain\Repository\UserBadgeRepositoryInterface
 {
-    public function findByUser(int $userId): array;
-
-    public function hasBadge(int $userId, int $badgeId): bool;
-
-    public function awardBadge(int $userId, int $badgeId): UserBadge;
-
-    public function revokeBadge(int $userId, int $badgeId): void;
 }

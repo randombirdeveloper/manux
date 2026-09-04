@@ -5,19 +5,27 @@ declare(strict_types=1);
 namespace App\Infrastructure\Services;
 
 use App\Application\Contracts\InstantSearchProviderInterface;
-use App\Database\EntityManager;
+use App\Domain\Entities\Thread;
+use App\Infrastructure\Persistence\EntityManagerThreadRepository;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Search\SearchManager;
 use App\Search\SearchNormalizer;
 
 final class DefaultInstantSearchProvider implements InstantSearchProviderInterface
 {
     private SearchManager $searchManager;
-    private EntityManager $em;
+    private ThreadRepositoryInterface $threads;
 
-    public function __construct(?SearchManager $searchManager = null, ?EntityManager $em = null)
+    public function __construct(?SearchManager $searchManager = null, ?ThreadRepositoryInterface $threads = null)
     {
         $this->searchManager = $searchManager ?? app(SearchManager::class);
-        $this->em = $em ?? app(EntityManager::class);
+        if ($threads !== null) {
+            $this->threads = $threads;
+        } elseif (function_exists('app') && app()->has(ThreadRepositoryInterface::class)) {
+            $this->threads = app(ThreadRepositoryInterface::class);
+        } else {
+            $this->threads = new EntityManagerThreadRepository();
+        }
     }
 
     public function search(string $query): array
@@ -36,21 +44,19 @@ final class DefaultInstantSearchProvider implements InstantSearchProviderInterfa
         }
 
         $normalized = SearchNormalizer::normalize($q);
-        $pdo = $this->em->getConnection()->getPdo();
+        $entities = $this->threads->findBy([
+            '$or' => [
+                ['title' => ['operator' => 'LIKE', 'value' => '%' . $q . '%']],
+                ['title' => ['operator' => 'LIKE', 'value' => '%' . $normalized . '%']],
+            ],
+        ], [], 10);
 
-        $stmt = $pdo->prepare("SELECT id, title, slug, created_at FROM threads WHERE title LIKE :q1 OR title LIKE :q2 LIMIT 10");
-        if ($stmt === false) {
-            return [
-                'results' => [],
-                'engine' => 'sql_fallback',
-            ];
-        }
-        $stmt->execute([
-            'q1' => '%' . $q . '%',
-            'q2' => '%' . $normalized . '%',
-        ]);
-
-        $threads = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        $threads = array_map(static fn($t): array => [
+            'id' => $t->id,
+            'title' => $t->title,
+            'slug' => $t->slug,
+            'created_at' => $t->created_at,
+        ], $entities);
 
         return [
             'results' => $threads,

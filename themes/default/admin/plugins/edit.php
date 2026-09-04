@@ -8,7 +8,7 @@ $pluginForm = FormBuilder::create(route('admin.plugins.update', ['id' => urlenco
     ->setSubmitLabel(__('admin.common.save'))
     ->switch('is_enabled', [
         'label' => __('admin.common.active'),
-        'checked' => true,
+        'checked' => !empty($isEnabled),
     ]);
 ?>
 

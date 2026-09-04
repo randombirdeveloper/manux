@@ -6,33 +6,33 @@ namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Category;
-use App\Domain\Repositories\CategoryRepositoryInterface;
+use App\Domain\Repositories\CategoryRepositoryInterface as LegacyCategoryRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 
-class EntityManagerCategoryRepository implements CategoryRepositoryInterface
+class EntityManagerCategoryRepository implements CategoryRepositoryInterface, LegacyCategoryRepositoryInterface
 {
-    private EntityStoreInterface $em;
+    private ?EntityStoreInterface $em;
 
     public function __construct(
         ?EntityStoreInterface $em = null
     ) {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
     }
 
     public function find(int $id): ?Category
     {
-
-        $result = $this->em->find(Category::class, $id);
+        $result = $this->em?->find(Category::class, $id);
         return ($result instanceof Category) ? $result : null;
     }
 
     public function findAll(): array
     {
-        return $this->em->findAll(Category::class);
+        return $this->em !== null ? $this->em->findAll(Category::class) : [];
     }
 
     public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
     {
-        return $this->em->findBy(Category::class, $criteria, $orderBy ?? [], $limit, $offset);
+        return $this->em !== null ? $this->em->findBy(Category::class, $criteria, $orderBy ?? [], $limit, $offset) : [];
     }
 
     public function findOneBy(array $criteria): ?Category
@@ -43,12 +43,12 @@ class EntityManagerCategoryRepository implements CategoryRepositoryInterface
 
     public function save(object $entity): void
     {
-        $this->em->save($entity);
+        $this->em?->save($entity);
     }
 
     public function delete(object $entity): void
     {
-        $this->em->delete($entity);
+        $this->em?->delete($entity);
     }
 
     public function findBySlug(string $slug): ?Category

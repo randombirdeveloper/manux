@@ -16,6 +16,9 @@ use App\Http\Controllers\Api\V1\SubscriptionApiController;
 use App\Http\Controllers\Api\V1\VoteApiController;
 use App\Http\Psr7Request;
 use App\I18n\Translator;
+use App\Infrastructure\Persistence\EntityManagerBookmarkRepository;
+use App\Infrastructure\Persistence\EntityManagerSubscriptionRepository;
+use App\Infrastructure\Persistence\EntityManagerVoteRepository;
 
 class VotingAndBookmarkTest extends TestCase
 {
@@ -37,7 +40,7 @@ class VotingAndBookmarkTest extends TestCase
     public function testVotingSystem(): void
     {
         $this->setUp();
-        $controller = new VoteApiController($this->em, $this->translator);
+        $controller = new VoteApiController(new EntityManagerVoteRepository($this->em), $this->translator);
 
         
         $req = (new Psr7Request('POST', '/api/v1/threads/1/vote', [], json_encode(['value' => 1])))->withAttribute('auth_user_id', 1);
@@ -61,8 +64,8 @@ class VotingAndBookmarkTest extends TestCase
     public function testBookmarkAndSubscriptionToggle(): void
     {
         $this->setUp();
-        $bmController = new BookmarkApiController($this->em, $this->translator);
-        $subController = new SubscriptionApiController($this->em, $this->translator);
+        $bmController = new BookmarkApiController(new EntityManagerBookmarkRepository($this->em), $this->translator);
+        $subController = new SubscriptionApiController(new EntityManagerSubscriptionRepository($this->em), $this->translator);
 
         
         $reqBm1 = (new Psr7Request('POST', '/api/v1/threads/1/bookmark'))->withAttribute('auth_user_id', 1);

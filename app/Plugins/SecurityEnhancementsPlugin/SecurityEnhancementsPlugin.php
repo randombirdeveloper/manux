@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Plugins\SecurityEnhancementsPlugin;
 
-use App\Core\Container;
-use App\Plugins\PluginInterface;
 use App\Application\Contracts\LoginSecurityInterface;
-use App\Database\Connection;
+use App\Core\Container;
+use App\Modules\IdentityAccess\Domain\Repository\LoginSecurityRepositoryInterface;
+use App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseLoginSecurityRepository;
+use App\Plugins\PluginInterface;
 use App\Plugins\SecurityEnhancementsPlugin\Controllers\SecuritySessionController;
 use App\Plugins\SecurityEnhancementsPlugin\Services\LoginSecurityService;
 
@@ -42,8 +43,17 @@ final class SecurityEnhancementsPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $container->singleton(LoginSecurityInterface::class, fn() => new LoginSecurityService($container->get(Connection::class)));
-        $container->singleton(SecuritySessionController::class, fn() => new SecuritySessionController($container->get(LoginSecurityInterface::class)));
+        if (!$container->has(LoginSecurityRepositoryInterface::class)) {
+            $container->singleton(LoginSecurityRepositoryInterface::class, function () {
+                return new DatabaseLoginSecurityRepository();
+            });
+        }
+        $container->singleton(LoginSecurityInterface::class, function () use ($container) {
+            return new LoginSecurityService($container->get(LoginSecurityRepositoryInterface::class));
+        });
+        $container->singleton(SecuritySessionController::class, function () use ($container) {
+            return new SecuritySessionController($container->get(LoginSecurityInterface::class));
+        });
     }
 
     public function boot(Container $container): void

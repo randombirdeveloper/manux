@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Repositories;
 
-interface DigestDeliveryRepositoryInterface
+interface DigestDeliveryRepositoryInterface extends \App\Modules\Messaging\Domain\Repository\DigestDeliveryRepositoryInterface
 {
-    public function findPendingUsers(string $frequency, string $since): array;
-
-    public function recordDelivery(int $userId, string $frequency): void;
 }

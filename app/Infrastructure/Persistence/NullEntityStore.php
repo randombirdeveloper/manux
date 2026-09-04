@@ -57,6 +57,26 @@ final class NullEntityStore implements EntityStoreInterface
         return 0;
     }
 
+    public function exists(string $entityClass, array $criteria = []): bool
+    {
+        return false;
+    }
+
+    public function sum(string $entityClass, string $field, array $criteria = []): int|float
+    {
+        return 0;
+    }
+
+    public function updateWhere(string $entityClass, array $values, array $criteria = []): int
+    {
+        return 0;
+    }
+
+    public function deleteWhere(string $entityClass, array $criteria = []): int
+    {
+        return 0;
+    }
+
     public function transactional(callable $operation): mixed
     {
         return $operation();

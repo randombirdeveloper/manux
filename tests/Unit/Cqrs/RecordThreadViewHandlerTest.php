@@ -22,7 +22,8 @@ final class RecordThreadViewHandlerTest extends TestCase
     {
         $this->store = new FakeEntityStore();
         $this->translator = new Translator();
-        $this->handler = new RecordThreadViewHandler($this->store, $this->translator);
+        $threadRepo = new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->store);
+        $this->handler = new RecordThreadViewHandler($threadRepo, $this->translator);
     }
 
     public function testMissingThreadThrowsNotFoundException(): void

@@ -20,7 +20,7 @@ class DefaultMaintenanceManager implements MaintenanceManagerInterface
         ?SettingsSchemaManager $settings = null
     ) {
         $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
-        $this->settings = $settings ?? new SettingsSchemaManager($this->connection);
+        $this->settings = $settings ?? (app()->has(SettingsSchemaManager::class) ? app(SettingsSchemaManager::class) : new SettingsSchemaManager());
     }
 
     public function isMaintenanceActive(): bool

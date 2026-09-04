@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Plugins\HoneypotAuthPlugin\Controllers;
 
-use App\Database\Connection;
 use App\Form\FormBuilder;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
+use App\Modules\IdentityAccess\Domain\Repository\HoneypotRepositoryInterface;
 use App\View\TemplateEngine;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -15,11 +15,28 @@ use Throwable;
 
 final class FakeAdminLoginController
 {
+    private readonly ?HoneypotRepositoryInterface $repository;
+    private readonly TemplateEngine $view;
+    private readonly LoggerInterface $logger;
+
     public function __construct(
-        private readonly Connection $connection = new Connection(),
-        private readonly TemplateEngine $view = new TemplateEngine(),
-        private readonly LoggerInterface $logger = new NullLogger()
+        mixed $repository = null,
+        ?TemplateEngine $view = null,
+        ?LoggerInterface $logger = null
     ) {
+        if ($repository instanceof HoneypotRepositoryInterface) {
+            $this->repository = $repository;
+        } elseif (function_exists('app') && app()->has(HoneypotRepositoryInterface::class)) {
+            $this->repository = app(HoneypotRepositoryInterface::class);
+        } elseif (is_object($repository)) {
+            $repoClass = 'App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseHoneypotRepository';
+            $this->repository = class_exists($repoClass) ? new $repoClass($repository) : null;
+        } else {
+            $this->repository = null;
+        }
+
+        $this->view = $view ?? new TemplateEngine();
+        $this->logger = $logger ?? new NullLogger();
     }
 
     public function showLogin(Psr7Request $request): Psr7Response
@@ -80,16 +97,7 @@ final class FakeAdminLoginController
     private function logAttempt(string $username, string $password, string $ip, string $userAgent): void
     {
         try {
-            $statement = $this->connection->getPdo()->prepare('INSERT INTO honeypot_login_attempts (username_attempted, password_attempted, ip_address, user_agent, created_at) VALUES (:username, :password, :ip, :user_agent, :created_at)');
-            if ($statement !== false) {
-                $statement->execute([
-                    'username' => $username,
-                    'password' => password_hash($password, PASSWORD_ARGON2ID),
-                    'ip' => $ip,
-                    'user_agent' => $userAgent,
-                    'created_at' => date('Y-m-d H:i:s'),
-                ]);
-            }
+            $this->repository->logAttempt($username, $password, $ip, $userAgent);
         } catch (Throwable $exception) {
             $this->logger->error(__('errors.honeypot_audit_failed'), ['exception_class' => $exception::class]);
         }

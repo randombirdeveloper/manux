@@ -27,7 +27,8 @@ final class LeaderboardPrivacyTest extends TestCase
         $pdo->exec("INSERT INTO users (id, username, reputation, leaderboard_opt_out) VALUES (1, 'public_star', 500, 0), (2, 'secret_pro', 1000, 1), (3, 'regular_user', 200, 0)");
 
         $this->connection = new Connection($pdo);
-        $this->service = new LeaderboardQueryService($this->connection);
+        $port = new \App\Modules\Engagement\Infrastructure\Persistence\DatabaseLeaderboardQueryPort($this->connection);
+        $this->service = new LeaderboardQueryService($port);
     }
 
     public function testOptOutUserIsMaskedInLeaderboard(): void

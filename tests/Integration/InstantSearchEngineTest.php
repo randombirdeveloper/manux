@@ -35,8 +35,8 @@ class InstantSearchEngineTest extends TestCase
         ]);
 
         $searchManager = new SearchManager($driver);
-        $em = $this->createMock(EntityManager::class);
-        $provider = new \App\Infrastructure\Services\DefaultInstantSearchProvider($searchManager, $em);
+        $threads = $this->createMock(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class);
+        $provider = new \App\Infrastructure\Services\DefaultInstantSearchProvider($searchManager, $threads);
 
         $controller = new InstantSearchApiController($provider);
         $request = new Psr7Request('GET', '/api/v1/search/instant?q=Test');

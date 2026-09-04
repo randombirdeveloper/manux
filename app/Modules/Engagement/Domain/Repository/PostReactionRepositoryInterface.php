@@ -16,5 +16,5 @@ interface PostReactionRepositoryInterface
 
     public function userReactionsForPost(int $tenantId, int $postId, int $userId): array;
 
-    public function reactors(int $tenantId, int $postId, ?string $type = null, int $limit = 50): array;
+    public function reactors(int $tenantId, int $postId, ?string $type = null, int $limit = 50, ?string $lastCreatedAt = null, ?int $lastId = null): array;
 }

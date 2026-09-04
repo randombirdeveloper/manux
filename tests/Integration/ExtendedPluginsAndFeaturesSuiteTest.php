@@ -201,7 +201,10 @@ final class ExtendedPluginsAndFeaturesSuiteTest extends TestCase
         $this->em->persist($reason);
         $this->em->flush();
 
-        $engine = new WarningEngine($this->em, $this->connection);
+        $warningRepo = new \App\Modules\Moderation\Infrastructure\Persistence\DatabaseWarningRepository($this->em);
+        $reasonRepo = new \App\Modules\Moderation\Infrastructure\Persistence\DatabaseWarningReasonRepository($this->em);
+        $userRepo = new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em);
+        $engine = new WarningEngine($warningRepo, $reasonRepo, $userRepo);
 
         $warning = $engine->issueWarning((int)$user2->id, (int)$user1->id, (int)$reason->id, 'Excessive link posting', null, null);
         $this->assertSame(25, $warning->points);
@@ -225,7 +228,8 @@ final class ExtendedPluginsAndFeaturesSuiteTest extends TestCase
         $this->assertInstanceOf(User::class, $user1);
         $this->assertInstanceOf(User::class, $user2);
 
-        $blockManager = new UserBlockManager($this->em, $this->connection);
+        $blockRepo = new \App\Modules\Engagement\Infrastructure\Persistence\DatabaseUserBlockRepository($this->em);
+        $blockManager = new UserBlockManager($blockRepo);
 
         $blocked = $blockManager->blockUser((int)$user1->id, (int)$user2->id);
         $this->assertTrue($blocked);
@@ -260,7 +264,8 @@ final class ExtendedPluginsAndFeaturesSuiteTest extends TestCase
         $this->assertInstanceOf(User::class, $user1);
         $this->assertInstanceOf(User::class, $user2);
 
-        $service = new MentionNotificationService($this->em);
+        $userRepo = new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em);
+        $service = new MentionNotificationService($userRepo);
         $text = 'Hey @tester_two check this new feature out!';
         $notified = $service->processMentions($text, (int)$user1->id, 'post', 42);
 
@@ -307,7 +312,7 @@ final class ExtendedPluginsAndFeaturesSuiteTest extends TestCase
         $this->em->persist($frame);
         $this->em->flush();
 
-        $service = new DecorationService($this->em, $this->connection);
+        $service = new DecorationService(new \App\Modules\Experience\Infrastructure\Persistence\DatabaseProfileDecorationRepository($this->em));
 
         $availableToLow = $service->getAvailableFrames(10, 2);
         $this->assertEmpty($availableToLow);
@@ -352,7 +357,7 @@ final class ExtendedPluginsAndFeaturesSuiteTest extends TestCase
 
     public function testNewsletterDispatcher(): void
     {
-        $dispatcher = new NewsletterDispatcher($this->em, $this->connection);
+        $dispatcher = new NewsletterDispatcher(new \App\Modules\Messaging\Infrastructure\Persistence\DatabaseNewsletterRepository($this->em));
         $campaign = $dispatcher->createCampaign(1, 'Weekly Digest', 'Here are top weekly discussions', 'all');
 
         $this->assertNotNull($campaign->id);

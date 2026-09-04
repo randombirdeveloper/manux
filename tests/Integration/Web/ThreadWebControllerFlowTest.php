@@ -27,6 +27,11 @@ use App\Http\Psr7Request;
 use App\I18n\Translator;
 use App\Plugins\AiAssistantPlugin\Entities\AiSummary;
 use App\Plugins\AiAssistantPlugin\Repositories\AiSummaryRepositoryInterface;
+use App\Infrastructure\Persistence\EntityManagerCategoryRepository;
+use App\Infrastructure\Persistence\EntityManagerPostRepository;
+use App\Infrastructure\Persistence\EntityManagerThreadPrefixRepository;
+use App\Infrastructure\Persistence\EntityManagerThreadRepository;
+use App\Infrastructure\Persistence\EntityManagerUserRepository;
 use App\Validation\Validator;
 use App\View\TemplateEngine;
 use PHPUnit\Framework\TestCase;
@@ -59,16 +64,22 @@ final class ThreadWebControllerFlowTest extends TestCase
         $this->view = new TemplateEngine();
         $container = Container::getInstance();
         $container->instance(EntityStoreInterface::class, $this->store);
-        $this->bus = new CommandBus($container, $this->store);
+        $this->bus = new CommandBus($container, new \App\Infrastructure\Persistence\EntityManagerAuditLogRepository($this->store));
         $this->auth = new FakeAuthorization(true);
         $validator = new Validator($this->store);
-        $outbox = new OutboxDispatcher($this->store);
+        $outbox = new OutboxDispatcher(new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->store));
 
-        $this->bus->register(CreateThreadCommand::class, new CreateThreadHandler($this->store, $validator, $outbox, $this->translator));
-        $this->bus->register(UpdateThreadCommand::class, new UpdateThreadHandler($this->store, $validator, $this->auth, $outbox, $this->translator));
-        $this->bus->register(RecordThreadViewCommand::class, new RecordThreadViewHandler($this->store, $this->translator));
-        $this->bus->register(AcceptSolutionCommand::class, new AcceptSolutionHandler($this->store, $outbox, $this->translator));
-        $this->bus->register(CreatePostCommand::class, new CreatePostHandler($this->store, $validator, $outbox, $this->translator));
+        $threadRepo = new EntityManagerThreadRepository($this->store);
+        $postRepo = new EntityManagerPostRepository($this->store);
+        $userRepo = new EntityManagerUserRepository($this->store);
+        $prefixRepo = new EntityManagerThreadPrefixRepository($this->store);
+        $categoryRepo = new EntityManagerCategoryRepository($this->store);
+
+        $this->bus->register(CreateThreadCommand::class, new CreateThreadHandler($threadRepo, $validator, $outbox, $postRepo, $prefixRepo));
+        $this->bus->register(UpdateThreadCommand::class, new UpdateThreadHandler($threadRepo, $validator, $this->auth, $outbox, $this->translator, $prefixRepo));
+        $this->bus->register(RecordThreadViewCommand::class, new RecordThreadViewHandler($threadRepo, $this->translator));
+        $this->bus->register(AcceptSolutionCommand::class, new AcceptSolutionHandler($postRepo, $threadRepo, $userRepo, $outbox, $this->translator));
+        $this->bus->register(CreatePostCommand::class, new CreatePostHandler($postRepo, $validator, $threadRepo));
 
         $aiRepo = new class($this) implements AiSummaryRepositoryInterface {
             public function __construct(private ThreadWebControllerFlowTest $test) {}
@@ -78,10 +89,13 @@ final class ThreadWebControllerFlowTest extends TestCase
         };
 
         $this->controller = new ThreadWebController(
-            $this->store,
+            $threadRepo,
             $this->translator,
             $this->view,
             $this->bus,
+            $postRepo,
+            $categoryRepo,
+            $prefixRepo,
             $aiRepo
         );
     }

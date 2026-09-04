@@ -4,28 +4,30 @@ declare(strict_types=1);
 
 namespace App\Plugins\WarningSystemPlugin\Services;
 
-use App\Application\Contracts\EntityStoreInterface;
-use App\Database\Connection;
 use App\Domain\Entities\User;
+use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\Moderation\Domain\Repository\WarningReasonRepositoryInterface;
+use App\Modules\Moderation\Domain\Repository\WarningRepositoryInterface;
 use App\Plugins\WarningSystemPlugin\Entities\UserWarning;
-use App\Plugins\WarningSystemPlugin\Entities\WarningReason;
 use App\Security\AuditLogger;
-use PDO;
 
 final class WarningEngine
 {
-    private EntityStoreInterface $em;
-    private Connection $connection;
+    private WarningRepositoryInterface $warningRepository;
+    private WarningReasonRepositoryInterface $reasonRepository;
+    private ?UserRepositoryInterface $userRepository;
     private ?AuditLogger $auditLogger;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
-        ?Connection $connection = null,
+        ?WarningRepositoryInterface $warningRepository = null,
+        ?WarningReasonRepositoryInterface $reasonRepository = null,
+        ?UserRepositoryInterface $userRepository = null,
         ?AuditLogger $auditLogger = null
     ) {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
-        $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
-        $this->auditLogger = $auditLogger ?? (app()->has(AuditLogger::class) ? app(AuditLogger::class) : null);
+        $this->warningRepository = $warningRepository ?? app(WarningRepositoryInterface::class);
+        $this->reasonRepository = $reasonRepository ?? app(WarningReasonRepositoryInterface::class);
+        $this->userRepository = $userRepository ?? (function_exists('app') && app()->has(UserRepositoryInterface::class) ? app(UserRepositoryInterface::class) : null);
+        $this->auditLogger = $auditLogger ?? (function_exists('app') && app()->has(AuditLogger::class) ? app(AuditLogger::class) : null);
     }
 
     public function issueWarning(int $userId, int $moderatorId, ?int $reasonId, ?string $customReason = null, ?int $customPoints = null, ?int $durationDays = null): UserWarning
@@ -34,10 +36,11 @@ final class WarningEngine
         $days = 30;
 
         if ($reasonId !== null && $reasonId > 0) {
-            $reason = $this->em->find(WarningReason::class, $reasonId);
-            if ($reason instanceof WarningReason) {
-                $points = $reason->points;
-                $days = $reason->duration_days;
+            $reason = $this->reasonRepository->findById($reasonId);
+            if ($reason !== null) {
+                $rData = (array)$reason;
+                $points = (int)($rData['points'] ?? 20);
+                $days = (int)($rData['duration_days'] ?? 30);
             }
         }
 
@@ -58,8 +61,7 @@ final class WarningEngine
         $warning->expires_at = date('Y-m-d H:i:s', is_int($exp) ? $exp : time() + ($days * 86400));
         $warning->status = 'active';
 
-        $this->em->persist($warning);
-        $this->em->flush();
+        $this->warningRepository->save($warning);
 
         $this->checkAndEnforceAutoBan($userId);
 
@@ -77,14 +79,7 @@ final class WarningEngine
 
     public function getUserActiveWarningPoints(int $userId): int
     {
-        $pdo = $this->connection->getPdo();
-        $now = date('Y-m-d H:i:s');
-        $stmt = $pdo->prepare("SELECT COALESCE(SUM(points), 0) FROM `user_warnings` WHERE `user_id` = ? AND `status` = 'active' AND (`expires_at` IS NULL OR `expires_at` > ?)");
-        if ($stmt === false) {
-            return 0;
-        }
-        $stmt->execute([$userId, $now]);
-        return (int)$stmt->fetchColumn();
+        return $this->warningRepository->activePoints($userId);
     }
 
     public function getUserActivePoints(int $userId): int
@@ -94,7 +89,7 @@ final class WarningEngine
 
     public function getUserWarnings(int $userId): array
     {
-        return $this->em->findBy(UserWarning::class, ['user_id' => $userId]);
+        return $this->warningRepository->findByUser($userId);
     }
 
     public function checkAndEnforceAutoBan(int $userId): bool
@@ -102,20 +97,21 @@ final class WarningEngine
         $totalPoints = $this->getUserActiveWarningPoints($userId);
 
         if ($totalPoints >= 100) {
-            $user = $this->em->find(User::class, $userId);
-            if ($user instanceof User) {
-                $user->is_active = false;
-                $this->em->persist($user);
-                $this->em->flush();
+            if ($this->userRepository !== null) {
+                $user = $this->userRepository->find($userId);
+                if ($user instanceof User) {
+                    $user->is_active = false;
+                    $this->userRepository->save($user);
 
-                if ($this->auditLogger !== null) {
-                    $this->auditLogger->log('user.auto_banned', $userId, [
-                        'warning_points' => $totalPoints,
-                        'reason' => 'Total warning level reached 100%',
-                    ]);
+                    if ($this->auditLogger !== null) {
+                        $this->auditLogger->log('user.auto_banned', $userId, [
+                            'warning_points' => $totalPoints,
+                            'reason' => 'Total warning level reached 100%',
+                        ]);
+                    }
+
+                    return true;
                 }
-
-                return true;
             }
         }
 
@@ -124,11 +120,10 @@ final class WarningEngine
 
     public function revokeWarning(int $warningId, int $moderatorId): bool
     {
-        $warning = $this->em->find(UserWarning::class, $warningId);
+        $warning = $this->warningRepository->findById($warningId);
         if ($warning instanceof UserWarning) {
             $warning->status = 'revoked';
-            $this->em->persist($warning);
-            $this->em->flush();
+            $this->warningRepository->save($warning);
 
             if ($this->auditLogger !== null) {
                 $this->auditLogger->log('warning.revoked', $moderatorId, [

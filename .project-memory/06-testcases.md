@@ -6,12 +6,12 @@ Test framework'ü PHPUnit 10.5'tir. `phpunit.xml`, `tests/bootstrap.php` ile ba�
 
 | Suite | Dosya sayısı | Test sayısı | Assertion sayısı | Kapsam |
 |---|---:|---:|---:|---|
-| `tests/Architecture` | 29 | 100 | 4.567 | Layer bağımlılıkları, strict types, rota/izin sözleşmesi, i18n eşitliği, CSP/asset, migration immutability, entity magic-method politikası ve test izolasyonu |
-| `tests/Unit` | 136 | 499 | 1.701 | Container/router/PSR-7, CQRS handler'ları, keyset cursor, middlewares, domain değerleri, güvenlik, cache, i18n, view components, plugin servisleri |
+| `tests/Architecture` | 32 | 109 | 4.645 | Layer bağımlılıkları, strict types, rota/izin sözleşmesi, i18n eşitliği, CSP/asset, migration immutability, entity magic-method politikası, ham SQL allowlist, repository binding kapsamı ve test izolasyonu |
+| `tests/Unit` | 137 | 500 | 1.702 | Container/router/PSR-7, CQRS handler'ları, keyset cursor, middlewares, domain değerleri, güvenlik, cache, i18n, view components, plugin servisleri |
 | `tests/Feature` | 18 | 71 | 991 | Controller ve kurumsal/kategori-konu özelliklerinin geniş davranış testleri, reaksiyonlar ve tenant izolasyonu |
-| `tests/Integration` | 116 | 529 | 5.622 | HTTP yaşam döngüsü, DB/ORM/migration, tenant repos, queue/outbox, eklenti yaşam döngüsü, API, OAuth, tema, storage, arama fallback'i, rota sözleşme matrisi |
+| `tests/Integration` | 119 | 564 | 5.729 | HTTP yaşam döngüsü, DB/ORM/migration, tenant repos, queue/outbox, eklenti yaşam döngüsü, API, OAuth, tema, storage, arama fallback'i, rota sözleşme matrisi |
 | `tests/Performance` | 2 | 6 | 26 | Sorgu sayısı regresyonu, fixture benchmarkları ve veritabanı performans kontrolleri |
-| **Toplam** | **301** | **1.205** | **12.907** | **0 failure, 0 error, 0 warning, 0 deprecation (Exit code: 0)** |
+| **Toplam** | **308** | **1.250** | **13.093** | **0 failure, 0 error, 4 deprecation, 5 skipped (Exit code: 0)** |
 
 ## Önemli test eşleşmeleri
 
@@ -19,6 +19,7 @@ Test framework'ü PHPUnit 10.5'tir. `phpunit.xml`, `tests/bootstrap.php` ile ba�
 - Veri/CQRS: `DatabaseOrmTest`, `RepositoryPatternTest`, `CqrsAndOutboxDeepPipelineTest`, `MigrationContractLifecycleTest`, `UpdateThreadHandlerTest`, `DeleteThreadHandlerTest`, `AcceptSolutionHandlerTest`.
 - Görünüm/tema: `ThemeEngineTest`, `ThemeMarketplaceAndCompilerTest`, `PageBuilderAndDataBindingTest`, `ThreadWebControllerFlowTest`, `ViewComponents*Test`.
 - Eklentiler/entegrasyonlar: `ReputationStorePluginTest`, `LiveInteractionsPluginTest`, `AiAssistantPluginTest`, `DatabaseSearchFallbackTest`, `ImageProcessorDeepTest`, `QueueWorker*Test`.
+- Mimari & Sözleşmeler: `ArchitectureBoundaryPolicyTest`, `RawSqlAllowlistTest`, `RepositoryBindingCoverageTest`, `SilentCatchPolicyTest`, `LayerDependencyAndExceptionPolicyTest`.
 - Frontend & E2E: `tests/Frontend/` (Vitest + jsdom konfigürasyonu), `tests/E2E/` (Playwright E2E spec'leri).
 
 ## Çalıştırma
@@ -29,6 +30,5 @@ php tests/runner.php --display-warnings --display-deprecations
 php -d zend.assertions=1 vendor/bin/phpunit
 ```
 
-2026-09-03 tarihinde sistem PHP 8.5.8 ile tam süit çalıştırıldı:
-**1.205 test, 12.907 assertion; 0 assertion failure, 0 error, 0 warning, 0 deprecation, %100 başarılı (Exit Code 0).**
-(5 test [4 MariaDB DSN yokluğu, 1 GD WebP eksikliği] standart gereği bilinçli olarak atlanmaktadır).
+2026-09-04 tarihinde sistem PHP 8.5.9 ile tam süit çalıştırıldı:
+**1.250 test, 13.093 assertion; 0 assertion failure, 0 error, 4 deprecation, 5 kasıtlı atlama, %100 başarılı (Exit Code 0).**

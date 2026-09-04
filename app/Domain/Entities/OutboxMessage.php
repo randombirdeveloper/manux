@@ -11,6 +11,7 @@ class OutboxMessage
     public string $event_type = '';
     public string $payload = '';
     public string $status = 'pending';
+    public ?int $tenant_id = 1;
     public string $created_at = '';
     public ?string $processed_at = null;
 

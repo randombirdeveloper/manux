@@ -86,4 +86,9 @@ class MemoryPdoStatement
     {
         return $this->affectedRows;
     }
+
+    public function setAffectedRows(int $count): void
+    {
+        $this->affectedRows = $count;
+    }
 }

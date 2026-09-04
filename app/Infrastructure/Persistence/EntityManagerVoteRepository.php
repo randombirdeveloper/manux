@@ -57,18 +57,9 @@ class EntityManagerVoteRepository implements VoteRepositoryInterface
 
     public function sumByTarget(string $votableType, int $votableId): int
     {
-        if (method_exists($this->em, 'getConnection')) {
-            $pdo = $this->em->getConnection()->getPdo();
-            $stmt = $pdo->prepare('SELECT COALESCE(SUM(value), 0) FROM votes WHERE votable_type = :type AND votable_id = :id');
-            $stmt->execute([':type' => $votableType, ':id' => $votableId]);
-            return (int)$stmt->fetchColumn();
-        }
-
-        $votes = $this->findBy(['votable_type' => $votableType, 'votable_id' => $votableId]);
-        $sum = 0;
-        foreach ($votes as $vote) {
-            $sum += $vote->value;
-        }
-        return $sum;
+        return (int)$this->em->sum(Vote::class, 'value', [
+            'votable_type' => $votableType,
+            'votable_id' => $votableId,
+        ]);
     }
 }

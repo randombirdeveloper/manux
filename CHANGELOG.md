@@ -2,6 +2,37 @@
 
 All notable changes to this project are documented in this file.
 
+## [2.5.0] - Forum Overview Plugin Implementation (2026-09-04)
+
+### Forum Overview Plugin (`ForumOverviewPlugin`)
+- Implemented comprehensive forum activity and statistics overview plugin for homepage and Page Builder catalog.
+- Added 9 content blocks: Recent topics, Recent replies, Most replied topics, Most viewed topics, Online members, New members, Top posters, Highest reputation members, and Forum totals.
+- Implemented two display modes: `tabs` (default with horizontal scrollbar-free mobile support) and `columns` (customizable disjoint left/right columns with ratios 50/50, 60/40, 40/60 and mobile ordering).
+- Added multi-tenant settings stored in `forum_overview_settings` table with schema versioning and resilient JSON configuration.
+- Extended Page Builder core:
+  - Decoupled `PageBuilderEngine` to resolve container singleton `ComponentRegistry` instead of fixed registry.
+  - Added owner-aware unregistration (`unregisterOwner`) to `ComponentRegistry` and `SlotRegistry`.
+  - Added `layout.{slug}.lead` automatic slot injection after the first section (or root).
+  - Implemented automatic slot suppression when `forum-overview` widget is manually placed in layout to prevent duplicate rendering.
+- Added `ConfigurablePluginInterface` with `getSettingsRouteName()` and dynamic admin settings links.
+- Full trilingual translation parity across English, Turkish, and German catalogs without missing keys or hardcoded text.
+- Added full unit and integration test suites: `OverviewSettingsTest`, `OverviewComponentTest`, `OverviewAvatarProviderTest`, and `ForumOverviewIntegrationTest`.
+- Clean architecture compliance: Zero comment tokens, strict typing (`declare(strict_types=1);`), PHPStan Level 8 clean, and 109 Architecture tests passing.
+
+## [2.4.0] - Raw SQL and Repository Boundary Centralization (2026-09-04)
+
+### Architecture & Persistence Isolation
+- Completely eliminated `EntityStoreInterface`, `Connection`, and direct `PDO` dependencies from `Application`, `CQRS`, `Http\Controllers`, `View`, and `Plugins` service layers.
+- Enforced centralized persistence via canonical module domain repository interfaces (`App\Modules\*\Domain\Repository\*RepositoryInterface`) bound as singletons in `DatabaseServiceProvider`.
+- Centralized simple single-table operations through the core `EntityManager` ORM and isolated raw SQL queries into authorized infrastructure query adapters.
+- Refactored `SettingsSchemaManager`, `DefaultInstantSearchProvider`, `DefaultSpotlightSearchProvider`, `ThemeCustomizer`, `LayoutManager`, `CategoryDataProvider`, and `ThreadDataProvider` to consume domain repository ports.
+- Strengthened architectural policy tests:
+  - `ArchitectureBoundaryPolicyTest`: Validates strict persistence isolation across services, CQRS handlers, controllers, and plugins.
+  - `RawSqlAllowlistTest`: Enforces that only authorized infrastructure adapters and database migrations execute raw SQL.
+  - `RepositoryBindingCoverageTest`: Validates that every canonical domain repository interface has a registered singleton instance in the DI container.
+  - `SilentCatchPolicyTest` & `LayerDependencyAndExceptionPolicyTest`: Enforced logging and prevented silent exception swallowing across application services.
+- Achieved **1,250 tests and 13,093 assertions** with a **100% pass rate** (0 failures, 0 errors, 4 deprecations, 5 intentional skips, exit code 0).
+
 ## [2.3.0] - Roadmap Implementation & Enterprise Feature Expansion (2026-09-03)
 
 ### Quality Gates, Performance & Reliability (Sprint 0)
@@ -37,6 +68,13 @@ All notable changes to this project are documented in this file.
 - Implemented public leaderboard system with period filtering (`all_time`, `monthly`, `weekly`) via `LeaderboardQueryService` and `LeaderboardController`.
 - Added public leaderboard opt-out via migration `079_add_leaderboard_opt_out_to_users_table.php`.
 - Expanded reputation shop purchasing and daily quest progression tracking.
+
+### Admin Theme Rendering
+- Made light and dark mode changes idempotent and suppressed color transitions for the single render in which theme tokens change.
+- Replaced broad class substring selectors with exact utility selectors to reduce full-page style matching work.
+- Introduced subtle light-mode border tokens at 6%, 10%, and 15% opacity for dividers, standard surfaces, and emphasized controls.
+- Added pressed-state semantics for theme, accent, and navigation controls and corrected header navigation mode persistence.
+- Verified the complete PHP suite with 1,234 tests and 13,046 assertions; five environment-dependent tests remained skipped.
 
 ## [2.2.0] - Comprehensive Test Completion & Stability Plan (2026-09-03)
 

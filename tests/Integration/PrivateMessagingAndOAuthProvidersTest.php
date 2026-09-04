@@ -17,6 +17,8 @@ use App\Database\MigrationRunner;
 use App\Http\Controllers\Api\V1\ConversationApiController;
 use App\Http\Psr7Request;
 use App\I18n\Translator;
+use App\Infrastructure\Persistence\EntityManagerConversationRepository;
+use App\Modules\Messaging\Infrastructure\Persistence\DatabaseConversationMessageRepository;
 
 class PrivateMessagingAndOAuthProvidersTest extends TestCase
 {
@@ -39,7 +41,11 @@ class PrivateMessagingAndOAuthProvidersTest extends TestCase
     {
         $this->setUp();
 
-        $controller = new ConversationApiController($this->em, $this->translator);
+        $controller = new ConversationApiController(
+            new EntityManagerConversationRepository($this->em),
+            new DatabaseConversationMessageRepository($this->em),
+            $this->translator
+        );
 
         $reqCreate = (new Psr7Request('POST', '/api/v1/conversations', [], json_encode([
             'title' => 'Project Alignment',

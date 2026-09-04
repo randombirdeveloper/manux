@@ -9,6 +9,7 @@ class ComponentRegistry
     private static ?ComponentRegistry $instance = null;
 
     private array $components = [];
+    private array $owners = [];
 
     public static function getInstance(): self
     {
@@ -18,9 +19,34 @@ class ComponentRegistry
         return self::$instance;
     }
 
-    public function register(ComponentInterface $component): void
+    public function register(ComponentInterface $component, ?string $ownerId = null): void
     {
-        $this->components[$component->getName()] = $component;
+        $name = $component->getName();
+        $this->components[$name] = $component;
+        if ($ownerId !== null) {
+            $this->owners[$name] = $ownerId;
+        } else {
+            unset($this->owners[$name]);
+        }
+    }
+
+    public function unregister(string $componentName): void
+    {
+        unset($this->components[$componentName], $this->owners[$componentName]);
+    }
+
+    public function unregisterOwner(string $ownerId): void
+    {
+        foreach ($this->owners as $name => $owner) {
+            if ($owner === $ownerId) {
+                unset($this->components[$name], $this->owners[$name]);
+            }
+        }
+    }
+
+    public function has(string $name): bool
+    {
+        return isset($this->components[$name]);
     }
 
     public function get(string $name): ?ComponentInterface
@@ -62,6 +88,7 @@ class ComponentRegistry
     public function clear(): void
     {
         $this->components = [];
+        $this->owners = [];
     }
 }
 

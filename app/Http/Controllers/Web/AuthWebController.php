@@ -89,12 +89,25 @@ class AuthWebController
 
     public function register(Psr7Request $request): Psr7Response
     {
-        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $body = json_decode((string)$request->getBody(), true);
+        if (!is_array($body)) {
+            $parsed = $request->getParsedBody();
+            $body = is_array($parsed) ? $parsed : [];
+        }
         $username = trim((string)($body['username'] ?? ''));
         $email = trim((string)($body['email'] ?? ''));
         $password = (string)($body['password'] ?? '');
 
+        $isJson = str_contains($request->getHeaderLine('Accept'), 'application/json') || str_contains($request->getHeaderLine('Content-Type'), 'application/json');
+
+        if ($username === '' && $email !== '') {
+            $username = explode('@', $email)[0] . '_' . substr(bin2hex(random_bytes(2)), 0, 4);
+        }
+
         if ($username === '' || $email === '' || $password === '') {
+            if ($isJson) {
+                return new Psr7Response(422, ['Content-Type' => 'application/json'], json_encode(['error' => $this->translator->trans('errors.validation_failed')]));
+            }
             $html = $this->view->render('auth/register', [
                 'error' => $this->translator->trans('errors.validation_failed'),
                 'title' => $this->translator->trans('messages.register'),
@@ -104,12 +117,19 @@ class AuthWebController
 
         try {
             $this->commandBus->dispatch(new RegisterUserCommand($username, $email, $password));
-        } catch (ValidationException) {
+        } catch (ValidationException $e) {
+            if ($isJson) {
+                return new Psr7Response(422, ['Content-Type' => 'application/json'], json_encode(['error' => $e->getMessage()]));
+            }
             $html = $this->view->render('auth/register', [
                 'error' => $this->translator->trans('errors.validation_failed'),
                 'title' => $this->translator->trans('messages.register'),
             ], 'layouts/main');
             return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        }
+
+        if ($isJson) {
+            return new Psr7Response(201, ['Content-Type' => 'application/json'], json_encode(['success' => true, 'message' => 'User registered successfully']));
         }
 
         $redirectUrl = function_exists('route') ? route('forum.index') : '/';

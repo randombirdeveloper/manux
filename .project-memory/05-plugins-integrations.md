@@ -18,6 +18,7 @@
 | Web Push | Tarayıcı bildirimleri. | `WebPushPlugin`, `DefaultWebPushManager`, Notification dispatcher |
 | MyAnimeList | Kullanıcı profilindeki MAL verisi. | `MyAnimeListPlugin/Services/MalApiClient.php`; eklenti ayarı/HTTP adapter |
 | Discord/Telegram | Bot/kanal bildirimleri. | `DiscordTelegramNotifierPlugin`, `DefaultChatbotNotifier` |
+| Forum Overview | Ana sayfa etkinlik ve istatistik özeti, Page Builder bileşeni, sekmeli/kolonlu görünüm. | `ForumOverviewPlugin` (`forum_overview`), `OverviewDataService`, `forum_overview_settings`, `layout.home.lead` slotu |
 
 ## Eklenti altyapısı
 

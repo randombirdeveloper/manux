@@ -61,6 +61,11 @@ class CqrsBadgeCommandHandlerTest extends TestCase
                 unset($this->items[$entity->id]);
             }
 
+            public function findActive(): array
+            {
+                return array_values(array_filter($this->items, fn(Badge $b) => !empty($b->is_active)));
+            }
+
             public function findByMinReputation(int $reputation): array
             {
                 return array_values(array_filter($this->items, fn(Badge $b) => $b->min_reputation <= $reputation));

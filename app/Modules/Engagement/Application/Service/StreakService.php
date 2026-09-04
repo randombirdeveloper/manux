@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Modules\Engagement\Application\Service;
 
-use App\Database\Connection;
 use App\Modules\Engagement\Domain\Repository\StreakRepositoryInterface;
-use App\Modules\Engagement\Infrastructure\Persistence\DatabaseStreakRepository;
 use App\Shared\Domain\Clock\ClockInterface;
-use App\Shared\Infrastructure\Clock\SystemClock;
 use DateTimeImmutable;
 
 class StreakService
@@ -17,13 +14,11 @@ class StreakService
     private ClockInterface $clock;
 
     public function __construct(
-        StreakRepositoryInterface|Connection $repositoryOrConnection,
-        ?ClockInterface $clock = null
+        StreakRepositoryInterface $repository,
+        ClockInterface $clock
     ) {
-        $this->repository = ($repositoryOrConnection instanceof Connection)
-            ? new DatabaseStreakRepository($repositoryOrConnection)
-            : $repositoryOrConnection;
-        $this->clock = $clock ?? new SystemClock();
+        $this->repository = $repository;
+        $this->clock = $clock;
     }
 
     public function recordActivity(int $userId, ?string $todayDate = null, bool $hasFreeze = false): array

@@ -4,58 +4,66 @@ declare(strict_types=1);
 
 namespace App\Plugins\WarningSystemPlugin\Controllers;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Http\Controllers\Api\V1\ApiController;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
-use App\Plugins\WarningSystemPlugin\Entities\UserWarning;
-use App\Plugins\WarningSystemPlugin\Entities\WarningReason;
+use App\Modules\Moderation\Domain\Repository\WarningReasonRepositoryInterface;
+use App\Modules\Moderation\Domain\Repository\WarningRepositoryInterface;
 use App\Plugins\WarningSystemPlugin\Services\WarningEngine;
 
 class WarningApiController extends ApiController
 {
-    private EntityStoreInterface $em;
+    private WarningRepositoryInterface $warningRepository;
+    private WarningReasonRepositoryInterface $reasonRepository;
     private WarningEngine $engine;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
-        ?WarningEngine $engine = null
+        ?WarningRepositoryInterface $warningRepository = null,
+        ?WarningEngine $engine = null,
+        ?WarningReasonRepositoryInterface $reasonRepository = null
     ) {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
-        $this->engine = $engine ?? new WarningEngine($this->em);
+        $this->warningRepository = $warningRepository ?? app(WarningRepositoryInterface::class);
+        $this->reasonRepository = $reasonRepository ?? app(WarningReasonRepositoryInterface::class);
+        $this->engine = $engine ?? new WarningEngine($this->warningRepository);
     }
 
     public function reasons(Psr7Request $request): Psr7Response
     {
-        $reasons = $this->em->findBy(WarningReason::class, ['is_active' => 1], ['points' => 'ASC']);
-        $data = array_map(static function (WarningReason $r): array {
-            return [
-                'id' => $r->id,
-                'title' => $r->title,
-                'points' => $r->points,
-                'duration_days' => $r->duration_days,
-            ];
-        }, $reasons);
+        $allReasons = $this->reasonRepository->findAll();
+        $data = [];
+        foreach ($allReasons as $r) {
+            $rArr = (array)$r;
+            if (!empty($rArr['is_active'])) {
+                $data[] = [
+                    'id' => (int)($rArr['id'] ?? 0),
+                    'title' => (string)($rArr['title'] ?? ''),
+                    'points' => (int)($rArr['points'] ?? 0),
+                    'duration_days' => (int)($rArr['duration_days'] ?? 0),
+                ];
+            }
+        }
+        usort($data, static fn ($a, $b) => $a['points'] <=> $b['points']);
 
         return $this->jsonResponse(['data' => $data]);
     }
 
     public function userWarnings(Psr7Request $request, int $userId): Psr7Response
     {
-        $warnings = $this->em->findBy(UserWarning::class, ['user_id' => $userId], ['id' => 'DESC']);
+        $warnings = $this->warningRepository->findByUser($userId);
         $activePoints = $this->engine->getUserActiveWarningPoints($userId);
 
-        $data = array_map(static function (UserWarning $w): array {
+        $data = array_map(static function ($w): array {
+            $wArr = (array)$w;
             return [
-                'id' => $w->id,
-                'user_id' => $w->user_id,
-                'moderator_id' => $w->moderator_id,
-                'reason_id' => $w->reason_id,
-                'custom_reason' => $w->custom_reason,
-                'points' => $w->points,
-                'expires_at' => $w->expires_at,
-                'status' => $w->status,
-                'created_at' => $w->created_at,
+                'id' => $wArr['id'] ?? null,
+                'user_id' => (int)($wArr['user_id'] ?? 0),
+                'moderator_id' => (int)($wArr['moderator_id'] ?? 0),
+                'reason_id' => isset($wArr['reason_id']) ? (int)$wArr['reason_id'] : null,
+                'custom_reason' => $wArr['custom_reason'] ?? null,
+                'points' => (int)($wArr['points'] ?? 0),
+                'expires_at' => $wArr['expires_at'] ?? null,
+                'status' => (string)($wArr['status'] ?? ''),
+                'created_at' => (string)($wArr['created_at'] ?? ''),
             ];
         }, $warnings);
 

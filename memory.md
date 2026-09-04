@@ -43,12 +43,11 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 
 | Karar | Neden Alındı? |
 |---|---|
-| **CspStyleRegistry & Dynamic CSSOM** | `style-src-attr 'none'` kısıtını ihlal etmeden dinamik stil uygulayabilmek için CSSStyleSheet rule ekleme mekanizması kullanıldı. |
-| **Strict Application Use-Cases (CQRS)** | Controller'ların doğrudan veritabanı veya ORM işlemlerine sızmasını önlemek; iş kurallarını `CommandService` ve `QueryService` katmanlarında izole etmek. |
-| **Sıfır Yorum & Sıfır Hardcoded Metin** | Kod okunabilirliğini ve i18n tam uyumluluğunu architecture testleriyle (`NoFirstPartyCommentsTest`, `NoUserVisibleHardcodedTextTest`) otomatize etmek. |
+| **Owner-Aware Registry & Detachment** | `ComponentRegistry` ve `SlotRegistry` yapılarına `ownerId` eklenerek dinamik eklenti bileşen ve slotlarının diğer eklentileri etkilemeden temiz bir şekilde detach edilebilmesi sağlandı. |
+| **Page Builder Lead Slot De-duplication** | `PageBuilderRenderer` içinde manuel `forum-overview` widget'ı bulunan sayfalarda otomatik `layout.{slug}.lead` slotunun bastırılmasıyla çift render engellendi. |
 
 ---
 
 ## 📅 Son Güncelleme
-- **Tarih**: 2026-09-03
-- **Not**: 2026-Q3 Özellik ve Geliştirme Yol Haritası (Sprint 0 - Sprint 5) kapsamındaki tüm iş paketleri uygulandı ve doğrulandı. PHPStan Seviye 8 (872 dosya, 0 hata), Mimari Test Süiti (100 test, 4.534 assertion), Tam Test Süiti (1.190 test, 12.781 assertion, 0 hata, 0 failure) %100 yeşile çekildi. 7 yeni migration (073–079), SEO/Atom feed, Bildirim Merkezi, Q&A / Anket kuralları, 2FA kurtarma kodları/cihaz oturum yönetimi ve Liderlik Tablosu / Oyunlaştırma altyapısı eksiksiz devreye alındı.
+- **Tarih**: 2026-09-04
+- **Not**: `ForumOverviewPlugin` (`forum_overview`) eklentisi geliştirildi; ana sayfa etkinlik ve istatistik özeti (9 içerik bloğu, sekmeli/iki kolonlu görünüm, tenant ayar tablosu, Page Builder bileşeni, lead slot otomatik yerleşimi ve manuel yerleşimde de-duplication) tamamlandı. `ComponentRegistry` ve `SlotRegistry` owner-aware hale getirildi, `PageBuilderEngine` container singleton ComponentRegistry ile decouple edildi. 109 architecture testi, 25 forum overview birim/entegrasyon testi ve PHPStan Seviye 8 sıfır hata ile doğrulandı.

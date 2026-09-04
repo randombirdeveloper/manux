@@ -53,6 +53,21 @@ $entityAliases = [
     \App\Domain\Entities\FailedJob::class => 'App\\Modules\\Operations\\Domain\\Entity\\FailedJob',
     \App\Domain\Entities\SystemSetting::class => 'App\\Modules\\Operations\\Domain\\Entity\\SystemSetting',
     \App\Domain\Entities\Webhook::class => 'App\\Modules\\Operations\\Domain\\Entity\\Webhook',
+    \App\Domain\Entities\Announcement::class => 'App\\Modules\\Operations\\Domain\\Entity\\Announcement',
+    \App\Domain\Entities\FirewallBan::class => 'App\\Modules\\Operations\\Domain\\Entity\\FirewallBan',
+    \App\Domain\Entities\SearchQueryLog::class => 'App\\Modules\\Operations\\Domain\\Entity\\SearchQueryLog',
+    \App\Domain\Entities\AiSummary::class => 'App\\Modules\\Operations\\Domain\\Entity\\AiSummary',
+    \App\Domain\Entities\DmConversation::class => 'App\\Modules\\Messaging\\Domain\\Entity\\DmConversation',
+    \App\Domain\Entities\DmParticipant::class => 'App\\Modules\\Messaging\\Domain\\Entity\\DmParticipant',
+    \App\Domain\Entities\DmMessage::class => 'App\\Modules\\Messaging\\Domain\\Entity\\DmMessage',
+    \App\Domain\Entities\SecurityLoginAttempt::class => 'App\\Modules\\IdentityAccess\\Domain\\Entity\\SecurityLoginAttempt',
+    \App\Domain\Entities\UserSecuritySession::class => 'App\\Modules\\IdentityAccess\\Domain\\Entity\\UserSecuritySession',
+    \App\Domain\Entities\UserTwoFactorAuth::class => 'App\\Modules\\IdentityAccess\\Domain\\Entity\\UserTwoFactorAuth',
+    \App\Domain\Entities\TwoFactorRecoveryCode::class => 'App\\Modules\\IdentityAccess\\Domain\\Entity\\TwoFactorRecoveryCode',
+    \App\Domain\Entities\BlockRoleLimit::class => 'App\\Modules\\Engagement\\Domain\\Entity\\BlockRoleLimit',
+    \App\Domain\Entities\UserBlock::class => 'App\\Modules\\Engagement\\Domain\\Entity\\UserBlock',
+    \App\Domain\Entities\SiteSeoSetting::class => 'App\\Modules\\Experience\\Domain\\Entity\\SiteSeoSetting',
+    \App\Domain\Entities\ThreadSeoMetadata::class => 'App\\Modules\\Experience\\Domain\\Entity\\ThreadSeoMetadata',
 ];
 
 foreach ($entityAliases as $original => $alias) {

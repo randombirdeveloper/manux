@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Repositories;
 
-interface NotificationRepositoryInterface extends RepositoryInterface
+use App\Modules\Messaging\Domain\Repository\NotificationRepositoryInterface as CanonicalNotificationRepositoryInterface;
+
+interface NotificationRepositoryInterface extends CanonicalNotificationRepositoryInterface, RepositoryInterface
 {
     public function findUnreadByUser(int $userId, int $limit = 50): array;
-
-    public function markAsRead(int $notificationId): void;
 
     public function markAllAsReadForUser(int $userId): int;
 

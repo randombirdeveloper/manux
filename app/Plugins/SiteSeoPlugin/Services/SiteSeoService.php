@@ -4,110 +4,34 @@ declare(strict_types=1);
 
 namespace App\Plugins\SiteSeoPlugin\Services;
 
-use App\Database\Connection;
-use PDO;
+use App\Modules\Experience\Domain\Repository\SeoMetadataRepositoryInterface;
 
 class SiteSeoService
 {
-    private Connection $connection;
+    private ?SeoMetadataRepositoryInterface $repository;
 
-    public function __construct(?Connection $connection = null)
+    public function __construct(mixed $repository = null)
     {
-        $this->connection = $connection ?? new Connection();
+        if ($repository instanceof SeoMetadataRepositoryInterface) {
+            $this->repository = $repository;
+        } elseif (function_exists('app') && app()->has(SeoMetadataRepositoryInterface::class)) {
+            $this->repository = app(SeoMetadataRepositoryInterface::class);
+        } elseif (is_object($repository)) {
+            $repoClass = 'App\Modules\Experience\Infrastructure\Persistence\DatabaseSeoMetadataRepository';
+            $this->repository = class_exists($repoClass) ? new $repoClass($repository) : null;
+        } else {
+            $this->repository = null;
+        }
     }
 
     public function getSettings(string $page = 'global'): ?array
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("SELECT * FROM site_seo_settings WHERE page_identifier = :page LIMIT 1");
-        if ($stmt === false) {
-            return null;
-        }
-
-        $stmt->execute(['page' => $page]);
-        $row = $stmt->fetch();
-
-        if (!is_array($row)) {
-            return null;
-        }
-
-        return [
-            'id' => (int)($row['id'] ?? 0),
-            'page_identifier' => (string)($row['page_identifier'] ?? ''),
-            'meta_title' => (string)($row['meta_title'] ?? ''),
-            'meta_description' => (string)($row['meta_description'] ?? ''),
-            'meta_keywords' => (string)($row['meta_keywords'] ?? ''),
-            'og_title' => (string)($row['og_title'] ?? ''),
-            'og_description' => (string)($row['og_description'] ?? ''),
-            'og_image' => (string)($row['og_image'] ?? ''),
-            'og_type' => (string)($row['og_type'] ?? 'website'),
-            'twitter_card' => (string)($row['twitter_card'] ?? 'summary_large_image'),
-            'canonical_url' => (string)($row['canonical_url'] ?? ''),
-            'robots' => (string)($row['robots'] ?? 'index, follow'),
-            'structured_data' => (string)($row['structured_data'] ?? ''),
-            'created_at' => $row['created_at'] ?? null,
-            'updated_at' => $row['updated_at'] ?? null,
-        ];
+        return $this->repository->findSiteSeo($page);
     }
 
     public function saveSettings(string $page, array $data): void
     {
-        $pdo = $this->connection->getPdo();
-        $existing = $this->getSettings($page);
-        $now = date('Y-m-d H:i:s');
-
-        $title = trim((string)($data['meta_title'] ?? ''));
-        $desc = trim((string)($data['meta_description'] ?? ''));
-        $keywords = trim((string)($data['meta_keywords'] ?? ''));
-        $ogTitle = trim((string)($data['og_title'] ?? ''));
-        $ogDesc = trim((string)($data['og_description'] ?? ''));
-        $ogImage = trim((string)($data['og_image'] ?? ''));
-        $ogType = trim((string)($data['og_type'] ?? 'website'));
-        $twitterCard = trim((string)($data['twitter_card'] ?? 'summary_large_image'));
-        $canonical = trim((string)($data['canonical_url'] ?? ''));
-        $robots = trim((string)($data['robots'] ?? 'index, follow'));
-        $structuredData = trim((string)($data['structured_data'] ?? ''));
-
-        if ($existing !== null) {
-            $stmt = $pdo->prepare("UPDATE site_seo_settings SET meta_title = :meta_title, meta_description = :meta_description, meta_keywords = :meta_keywords, og_title = :og_title, og_description = :og_description, og_image = :og_image, og_type = :og_type, twitter_card = :twitter_card, canonical_url = :canonical_url, robots = :robots, structured_data = :structured_data, updated_at = :updated_at WHERE page_identifier = :page_identifier");
-            if ($stmt !== false) {
-                $stmt->execute([
-                    'meta_title' => $title,
-                    'meta_description' => $desc,
-                    'meta_keywords' => $keywords,
-                    'og_title' => $ogTitle,
-                    'og_description' => $ogDesc,
-                    'og_image' => $ogImage,
-                    'og_type' => $ogType,
-                    'twitter_card' => $twitterCard,
-                    'canonical_url' => $canonical,
-                    'robots' => $robots,
-                    'structured_data' => $structuredData,
-                    'updated_at' => $now,
-                    'page_identifier' => $page,
-                ]);
-            }
-        } else {
-            $stmt = $pdo->prepare("INSERT INTO site_seo_settings (page_identifier, meta_title, meta_description, meta_keywords, og_title, og_description, og_image, og_type, twitter_card, canonical_url, robots, structured_data, created_at, updated_at) VALUES (:page_identifier, :meta_title, :meta_description, :meta_keywords, :og_title, :og_description, :og_image, :og_type, :twitter_card, :canonical_url, :robots, :structured_data, :created_at, :updated_at)");
-            if ($stmt !== false) {
-                $stmt->execute([
-                    'page_identifier' => $page,
-                    'meta_title' => $title,
-                    'meta_description' => $desc,
-                    'meta_keywords' => $keywords,
-                    'og_title' => $ogTitle,
-                    'og_description' => $ogDesc,
-                    'og_image' => $ogImage,
-                    'og_type' => $ogType,
-                    'twitter_card' => $twitterCard,
-                    'canonical_url' => $canonical,
-                    'robots' => $robots,
-                    'structured_data' => $structuredData,
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ]);
-            }
-        }
+        $this->repository->saveSiteSeo($page, $data);
     }
 
     public function renderHeadMeta(string $page = 'global'): string

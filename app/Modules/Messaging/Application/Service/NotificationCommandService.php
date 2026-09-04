@@ -4,19 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modules\Messaging\Application\Service;
 
-use App\Database\Connection;
 use App\Modules\Messaging\Application\Port\NotificationCommandPortInterface;
-use App\Modules\Messaging\Infrastructure\Persistence\DatabaseNotificationCommandPort;
 
 class NotificationCommandService
 {
     private NotificationCommandPortInterface $port;
 
-    public function __construct(NotificationCommandPortInterface|Connection $portOrConnection)
+    public function __construct(?NotificationCommandPortInterface $port = null)
     {
-        $this->port = ($portOrConnection instanceof Connection)
-            ? new DatabaseNotificationCommandPort($portOrConnection)
-            : $portOrConnection;
+        $this->port = $port ?? (function_exists('app') && app()->has(NotificationCommandPortInterface::class) ? app(NotificationCommandPortInterface::class) : null);
     }
 
     public function markAllRead(int $userId): int

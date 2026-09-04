@@ -22,7 +22,12 @@ class TemplateEngine
 
     public function render(string $view, array $data = [], ?string $layout = null): string
     {
-        $viewPath = $this->themeManager->resolveTemplate($view);
+        $viewResolver = new \App\Core\View\ViewResolver();
+        if ($viewResolver->isPluginView($view)) {
+            $viewPath = $viewResolver->resolve($view, $this->themeManager);
+        } else {
+            $viewPath = $this->themeManager->resolveTemplate($view);
+        }
 
         extract($data, EXTR_SKIP);
 

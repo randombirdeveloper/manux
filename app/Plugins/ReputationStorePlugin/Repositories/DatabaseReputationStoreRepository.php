@@ -19,6 +19,11 @@ final class DatabaseReputationStoreRepository implements ReputationStoreReposito
     {
     }
 
+    public function transactional(callable $callback): mixed
+    {
+        return $this->connection->transactional($callback);
+    }
+
     public function activeQuests(): array
     {
         $rows = $this->connection->getPdo()->query('SELECT * FROM daily_quests WHERE is_active = 1 ORDER BY id ASC');
@@ -238,6 +243,16 @@ final class DatabaseReputationStoreRepository implements ReputationStoreReposito
         $purchase->expires_at = $row['expires_at'] === null ? null : (string)$row['expires_at'];
         $purchase->purchased_at = (string)$row['purchased_at'];
         return $purchase;
+    }
+
+    public function deductReputation(int $userId, int $cost): bool
+    {
+        $now = date('Y-m-d H:i:s');
+        $statement = $this->connection->getPdo()->prepare('UPDATE users SET reputation = reputation - :cost, updated_at = :now WHERE id = :id AND reputation >= :cost');
+        if (!$statement || !$statement->execute(['cost' => $cost, 'now' => $now, 'id' => $userId])) {
+            return false;
+        }
+        return $statement->rowCount() > 0;
     }
 
     private function toggle(string $table, int $id): bool

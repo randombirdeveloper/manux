@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Cqrs\CommandHandlerInterface;
 use App\Cqrs\Outbox\OutboxDispatcher;
@@ -15,17 +14,33 @@ use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\I18n\Translator;
+use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Validation\Validator;
 
 final class UpdateThreadHandler implements CommandHandlerInterface
 {
+    private readonly ThreadRepositoryInterface $threads;
+    private readonly ?ThreadPrefixRepositoryInterface $prefixes;
+    private readonly Validator $validator;
+    private readonly PrincipalAuthorizationInterface $authorization;
+    private readonly OutboxDispatcher $outbox;
+    private readonly Translator $translator;
+
     public function __construct(
-        private readonly EntityStoreInterface $entities,
-        private readonly Validator $validator,
-        private readonly PrincipalAuthorizationInterface $authorization,
-        private readonly OutboxDispatcher $outbox,
-        private readonly Translator $translator
+        ?ThreadRepositoryInterface $threads = null,
+        ?Validator $validator = null,
+        ?PrincipalAuthorizationInterface $authorization = null,
+        ?OutboxDispatcher $outbox = null,
+        ?Translator $translator = null,
+        ?ThreadPrefixRepositoryInterface $prefixes = null
     ) {
+        $this->threads = $threads ?? (function_exists('app') && app()->has(ThreadRepositoryInterface::class) ? app(ThreadRepositoryInterface::class) : null);
+        $this->validator = $validator ?? (function_exists('app') && app()->has(Validator::class) ? app(Validator::class) : new Validator());
+        $this->authorization = $authorization ?? (function_exists('app') && app()->has(PrincipalAuthorizationInterface::class) ? app(PrincipalAuthorizationInterface::class) : null);
+        $this->outbox = $outbox ?? (function_exists('app') && app()->has(OutboxDispatcher::class) ? app(OutboxDispatcher::class) : new OutboxDispatcher());
+        $this->translator = $translator ?? (function_exists('app') && app()->has(Translator::class) ? app(Translator::class) : new Translator());
+        $this->prefixes = $prefixes ?? (function_exists('app') && app()->has(ThreadPrefixRepositoryInterface::class) ? app(ThreadPrefixRepositoryInterface::class) : null);
     }
 
     public function handle(object $command): Thread
@@ -36,7 +51,7 @@ final class UpdateThreadHandler implements CommandHandlerInterface
         $thread = $this->findThread($command->thread_id);
         $this->authorize($thread, $command->user_id);
         $this->applyChanges($thread, $command);
-        $this->entities->save($thread);
+        $this->threads->save($thread);
         $this->outbox->dispatch(new ThreadUpdatedEvent((int)$thread->id, $command->user_id));
 
         return $thread;
@@ -61,7 +76,7 @@ final class UpdateThreadHandler implements CommandHandlerInterface
 
     private function findThread(int $threadId): Thread
     {
-        $thread = $this->entities->find(Thread::class, $threadId);
+        $thread = $this->threads->find($threadId);
         if (!$thread instanceof Thread) {
             throw new NotFoundException($this->translator->trans('messages.thread_not_found'));
         }
@@ -83,19 +98,23 @@ final class UpdateThreadHandler implements CommandHandlerInterface
         $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $command->title), '-'));
         $thread->category_id = $command->category_id;
         $thread->prefix_id = $command->prefix_id;
-        $thread->is_pinned = $command->is_pinned;
-        $thread->is_locked = $command->is_locked;
+        if ($command->is_pinned !== $thread->is_pinned && $this->authorization->allows($command->user_id, 'thread.pin')) {
+            $thread->is_pinned = $command->is_pinned;
+        }
+        if ($command->is_locked !== $thread->is_locked && $this->authorization->allows($command->user_id, 'thread.lock')) {
+            $thread->is_locked = $command->is_locked;
+        }
         $thread->updated_at = date('Y-m-d H:i:s');
         $this->applyPrefixRules($thread);
     }
 
     private function applyPrefixRules(Thread $thread): void
     {
-        if ($thread->prefix_id === null || $thread->prefix_id < 1) {
+        if ($thread->prefix_id === null || $thread->prefix_id < 1 || $this->prefixes === null) {
             return;
         }
 
-        $prefix = $this->entities->find(ThreadPrefix::class, $thread->prefix_id);
+        $prefix = $this->prefixes->find($thread->prefix_id);
         if (!$prefix instanceof ThreadPrefix) {
             return;
         }

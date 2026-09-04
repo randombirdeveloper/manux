@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Queries;
 
-class GetThreadListQuery
+use App\Shared\Application\Bus\QueryInterface;
+
+class GetThreadListQuery implements QueryInterface
 {
     public function __construct(
         public ?int $category_id = null,

@@ -37,4 +37,8 @@ interface ReputationStoreRepositoryInterface
     public function purchases(int $userId): array;
 
     public function updateStreak(int $userId, string $date): UserStreak;
+
+    public function deductReputation(int $userId, int $cost): bool;
+
+    public function transactional(callable $callback): mixed;
 }

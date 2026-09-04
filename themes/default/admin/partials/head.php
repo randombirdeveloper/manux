@@ -83,8 +83,9 @@ declare(strict_types=1);
 <?php if (($activeRoute ?? '') === 'roles'): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars(asset('css/admin-roles.css')) ?>">
 <?php endif; ?>
-<?php if (in_array(($activeRoute ?? ''), ['categories', 'members', 'topics', 'roles', 'logs', 'audit', 'announcements'], true)): ?>
+<?php if (in_array(($activeRoute ?? ''), ['categories', 'members', 'topics', 'roles', 'logs', 'audit', 'announcements', 'queue', 'plugins', 'themes', 'languages', 'tags', 'prefixes', 'badges', 'webhooks', 'social'], true)): ?>
 <link rel="stylesheet" href="<?= htmlspecialchars(asset('css/table-bulk.css')) ?>">
 <?php endif; ?>
 <script src="<?= htmlspecialchars(asset('js/admin-theme-bootstrap.js')) ?>"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

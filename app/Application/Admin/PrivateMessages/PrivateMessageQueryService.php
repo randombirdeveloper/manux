@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\PrivateMessages;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\ConversationMessage;
 use App\Domain\Entities\User;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\ConversationMessageRepositoryInterface;
 
 final class PrivateMessageQueryService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities
+        private readonly ConversationMessageRepositoryInterface $messages,
+        private readonly UserRepositoryInterface $users
     ) {}
 
     public function getPaginatedMessages(int $page, int $perPage): array
     {
         $offset = max(0, ($page - 1) * $perPage);
-        $dbMessages = $this->entities->findBy(ConversationMessage::class, [], ['id' => 'DESC'], $perPage, $offset);
+        $dbMessages = $this->messages->findBy([], ['id' => 'DESC'], $perPage, $offset);
 
         $senderIds = [];
         foreach ($dbMessages as $msg) {
@@ -30,7 +32,7 @@ final class PrivateMessageQueryService
         if (!empty($senderIds)) {
             $uniqueIds = array_unique($senderIds);
             foreach ($uniqueIds as $uid) {
-                $user = $this->entities->find(User::class, $uid);
+                $user = $this->users->find($uid);
                 if ($user instanceof User) {
                     $userMap[$uid] = $user->username;
                 }
@@ -72,13 +74,13 @@ final class PrivateMessageQueryService
 
     public function getMessage(int $id): ?ConversationMessage
     {
-        $msg = $this->entities->find(ConversationMessage::class, $id);
+        $msg = $this->messages->find($id);
         return $msg instanceof ConversationMessage ? $msg : null;
     }
 
     public function getSender(int $senderId): ?User
     {
-        $user = $this->entities->find(User::class, $senderId);
+        $user = $this->users->find($senderId);
         return $user instanceof User ? $user : null;
     }
 }

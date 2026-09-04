@@ -6,13 +6,25 @@ namespace App\Moderation;
 
 class ProfanityFilter
 {
-    private array $words = [
-        'en' => ['fuck', 'shit', 'bitch', 'asshole', 'scam'],
-        'tr' => ['küfür', 'hakaret', 'dolandırıcı', 'sahtekar'],
-    ];
+    private array $words = [];
 
     public function __construct(?array $customWords = null)
     {
+        $baseDir = dirname(__DIR__) . '/Modules/Moderation/Resources/dictionaries';
+        foreach (['en', 'tr', 'de'] as $loc) {
+            $file = "{$baseDir}/{$loc}/profanity.php";
+            if (file_exists($file)) {
+                $this->words[$loc] = require $file;
+            }
+        }
+
+        if (empty($this->words['en'])) {
+            $this->words['en'] = ['fuck', 'shit', 'bitch', 'asshole', 'scam'];
+        }
+        if (empty($this->words['tr'])) {
+            $this->words['tr'] = ['küfür', 'hakaret', 'dolandırıcı', 'sahtekar'];
+        }
+
         if ($customWords !== null) {
             $this->words['custom'] = $customWords;
         }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Conversation;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\Conversation;
 use App\Domain\Entities\ConversationMessage;
@@ -12,24 +11,25 @@ use App\Domain\Repositories\ConversationRepositoryInterface;
 use App\Domain\Repositories\UserRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
+use App\Modules\Messaging\Domain\Repository\ConversationMessageRepositoryInterface;
 use App\Validation\Validator;
 
 class StartConversationHandler implements CommandHandlerInterface
 {
     private ConversationRepositoryInterface $conversations;
     private UserRepositoryInterface $users;
-    private EntityStoreInterface $em;
+    private ConversationMessageRepositoryInterface $messages;
     private Validator $validator;
 
     public function __construct(
         ?ConversationRepositoryInterface $conversations = null,
         ?UserRepositoryInterface $users = null,
-        ?EntityStoreInterface $em = null,
+        ?ConversationMessageRepositoryInterface $messages = null,
         ?Validator $validator = null
     ) {
         $this->conversations = $conversations ?? app(ConversationRepositoryInterface::class);
         $this->users = $users ?? app(UserRepositoryInterface::class);
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->messages = $messages ?? app(ConversationMessageRepositoryInterface::class);
         $this->validator = $validator ?? new Validator();
     }
 
@@ -66,7 +66,7 @@ class StartConversationHandler implements CommandHandlerInterface
         $message->message = $command->initialMessage;
         $message->is_read = false;
 
-        $this->em->save($message);
+        $this->messages->save($message);
 
         return $conversation;
     }

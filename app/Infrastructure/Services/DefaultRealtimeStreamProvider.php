@@ -4,25 +4,27 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Services;
 
+use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\RealtimeStreamProviderInterface;
-use App\Database\Connection;
-use PDO;
+use App\Domain\Entities\SystemSetting;
 use Throwable;
 
 class DefaultRealtimeStreamProvider implements RealtimeStreamProviderInterface
 {
-    private Connection $connection;
+    private ?EntityStoreInterface $entityStore;
     private static array $inMemoryTypers = [];
 
-    public function __construct(?Connection $connection = null)
+    public function __construct(?EntityStoreInterface $entityStore = null)
     {
-        $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
+        $this->entityStore = $entityStore ?? (app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
     }
 
     public function broadcastEvent(string $channel, string $event, array $data): bool
     {
         try {
-            $pdo = $this->connection->getPdo();
+            if ($this->entityStore === null) {
+                return false;
+            }
             $payload = json_encode([
                 'event' => $event,
                 'channel' => $channel,
@@ -31,12 +33,13 @@ class DefaultRealtimeStreamProvider implements RealtimeStreamProviderInterface
             ], JSON_UNESCAPED_UNICODE);
 
             $key = "sse_ev_{$channel}_" . uniqid('', true);
-            $stmt = $pdo->prepare("INSERT INTO system_settings (`key`, `value`, `created_at`, `updated_at`) VALUES (:k, :v, datetime('now'), datetime('now'))");
-            if ($stmt !== false) {
-                $stmt->execute(['k' => $key, 'v' => $payload]);
-                return true;
-            }
-            return false;
+            $setting = new SystemSetting();
+            $setting->key_name = $key;
+            $setting->value_text = (string)$payload;
+            $setting->updated_at = date('Y-m-d H:i:s');
+            $this->entityStore->persist($setting);
+
+            return true;
         } catch (Throwable $e) {
             return false;
         }
@@ -73,16 +76,20 @@ class DefaultRealtimeStreamProvider implements RealtimeStreamProviderInterface
     {
         $events = [];
         try {
-            $pdo = $this->connection->getPdo();
+            if ($this->entityStore === null) {
+                return [];
+            }
             $safeLimit = max(1, min(100, $limit));
-            $stmt = $pdo->prepare("SELECT `value` FROM system_settings WHERE `key` LIKE :prefix ORDER BY id DESC LIMIT {$safeLimit}");
-            if ($stmt !== false) {
-                $stmt->execute(['prefix' => "sse_ev_{$channel}_%"]);
-                while ($val = $stmt->fetchColumn()) {
-                    $decoded = json_decode((string)$val, true);
-                    if (is_array($decoded)) {
-                        $events[] = $decoded;
-                    }
+            $settings = $this->entityStore->findBy(
+                SystemSetting::class,
+                ['key_name' => ['LIKE', "sse_ev_{$channel}_%"]],
+                ['updated_at' => 'DESC'],
+                $safeLimit
+            );
+            foreach ($settings as $setting) {
+                $decoded = json_decode($setting->value_text, true);
+                if (is_array($decoded)) {
+                    $events[] = $decoded;
                 }
             }
         } catch (Throwable $e) {

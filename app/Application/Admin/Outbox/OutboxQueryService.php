@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Outbox;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\OutboxMessage;
+use App\Modules\Operations\Domain\Repository\OutboxRepositoryInterface;
 
 final class OutboxQueryService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities
+        private readonly OutboxRepositoryInterface $outbox
     ) {}
 
     public function getMessages(int $limit = 100): array
     {
-        return $this->entities->findBy(OutboxMessage::class, [], ['id' => 'DESC'], $limit);
+        return $this->outbox->findBy([], ['id' => 'DESC'], $limit);
     }
 
     public function getStats(array $messages): array

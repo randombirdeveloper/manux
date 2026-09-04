@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace App\Auth;
 
 use App\Auth\Contracts\PermissionCheckerInterface;
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Permission;
 use App\Domain\Entities\Role;
-use App\Domain\Entities\RolePermission;
 use App\I18n\Translator;
+use App\Modules\IdentityAccess\Domain\Repository\PermissionRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\RolePermissionRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface;
+use App\Settings\SettingsSchemaManager;
 
 class RbacEngine implements PermissionCheckerInterface
 {
-    private EntityStoreInterface $em;
+    private RoleRepositoryInterface $roles;
+    private PermissionRepositoryInterface $permissions;
+    private RolePermissionRepositoryInterface $rolePermissions;
     private Translator $translator;
     private array $permissionCache = [];
 
@@ -27,15 +31,21 @@ class RbacEngine implements PermissionCheckerInterface
         'guest' => [],
     ];
 
-    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
-    {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+    public function __construct(
+        ?RoleRepositoryInterface $roles = null,
+        ?PermissionRepositoryInterface $permissions = null,
+        ?RolePermissionRepositoryInterface $rolePermissions = null,
+        ?Translator $translator = null
+    ) {
+        $this->roles = $roles ?? app(RoleRepositoryInterface::class);
+        $this->permissions = $permissions ?? app(PermissionRepositoryInterface::class);
+        $this->rolePermissions = $rolePermissions ?? app(RolePermissionRepositoryInterface::class);
         $this->translator = $translator ?? new Translator();
     }
 
     public function getGuestRoleId(): int
     {
-        $schemaManager = new \App\Settings\SettingsSchemaManager();
+        $schemaManager = new SettingsSchemaManager();
         return (int)$schemaManager->getSetting('default_guest_role_id', 7);
     }
 
@@ -48,12 +58,12 @@ class RbacEngine implements PermissionCheckerInterface
     public function getInheritedRoleIds(int $roleId): array
     {
         $roles = [$roleId];
-        $role = $this->em->find(Role::class, $roleId);
+        $role = $this->roles->find($roleId);
         $roleCode = ($role instanceof Role) ? ($role->code ?? $role->slug) : null;
         if ($roleCode !== null && isset($this->inheritanceMap[$roleCode])) {
             foreach ($this->inheritanceMap[$roleCode] as $inheritedCode) {
-                $inheritedRole = $this->em->findOneBy(Role::class, ['code' => $inheritedCode])
-                    ?? $this->em->findOneBy(Role::class, ['slug' => $inheritedCode]);
+                $inheritedRole = $this->roles->findByCode($inheritedCode)
+                    ?? $this->roles->findOneBy(['slug' => $inheritedCode]);
                 if ($inheritedRole instanceof Role && $inheritedRole->id !== null) {
                     $roles[] = $inheritedRole->id;
                 }
@@ -73,7 +83,7 @@ class RbacEngine implements PermissionCheckerInterface
             return $this->permissionCache[$cacheKey];
         }
 
-        $role = $this->em->find(Role::class, $roleId);
+        $role = $this->roles->find($roleId);
         if ($role instanceof Role && ($role->id === 1 || $role->code === 'super_admin' || $role->slug === 'super_admin')) {
             $this->permissionCache[$cacheKey] = true;
             return true;
@@ -81,19 +91,15 @@ class RbacEngine implements PermissionCheckerInterface
 
         $roleIdsToCheck = $this->getInheritedRoleIds($roleId);
 
-        $perm = $this->em->findOneBy(Permission::class, ['slug' => $permissionSlug]);
+        $perm = $this->permissions->findBySlug($permissionSlug);
         if (!$perm instanceof Permission || $perm->id === null) {
             $this->permissionCache[$cacheKey] = false;
             return false;
         }
 
         foreach ($roleIdsToCheck as $checkRoleId) {
-            $rolePerm = $this->em->findOneBy(RolePermission::class, [
-                'role_id' => $checkRoleId,
-                'permission_id' => $perm->id,
-            ]);
-
-            if ($rolePerm !== null) {
+            $permissionIds = $this->rolePermissions->findPermissionsByRole($checkRoleId);
+            if (in_array((int)$perm->id, $permissionIds, true)) {
                 $this->permissionCache[$cacheKey] = true;
                 return true;
             }
@@ -117,7 +123,7 @@ class RbacEngine implements PermissionCheckerInterface
 
     public function getAllPermissionsGrouped(?string $locale = null): array
     {
-        $groupsConfig = [
+        return [
             'threads' => [
                 'title' => $this->translator->trans('permissions.groups.threads', [], $locale),
                 'permissions' => [
@@ -200,7 +206,5 @@ class RbacEngine implements PermissionCheckerInterface
                 ],
             ],
         ];
-
-        return $groupsConfig;
     }
 }

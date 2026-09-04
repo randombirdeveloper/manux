@@ -6,24 +6,35 @@ namespace App\Modules\Engagement\Infrastructure\Persistence;
 
 use App\Database\Connection;
 use App\Modules\Engagement\Domain\Repository\PostReactionRepositoryInterface;
+use App\Shared\Domain\Clock\ClockInterface;
+use App\Shared\Infrastructure\Clock\SystemClock;
 use PDO;
 
 class DatabasePostReactionRepository implements PostReactionRepositoryInterface
 {
-    public function __construct(private Connection $connection)
-    {
+    private ClockInterface $clock;
+
+    public function __construct(
+        private Connection $connection,
+        ?ClockInterface $clock = null
+    ) {
+        $this->clock = $clock ?? new SystemClock();
     }
 
     public function addIfAbsent(int $tenantId, int $postId, int $userId, string $reactionType): bool
     {
         $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare('INSERT OR IGNORE INTO post_reactions (tenant_id, post_id, user_id, reaction_type, created_at) VALUES (:tenant_id, :post_id, :user_id, :reaction_type, :created_at)');
+        $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $sql = $driver === 'sqlite'
+            ? 'INSERT OR IGNORE INTO post_reactions (tenant_id, post_id, user_id, reaction_type, created_at) VALUES (:tenant_id, :post_id, :user_id, :reaction_type, :created_at)'
+            : 'INSERT IGNORE INTO post_reactions (tenant_id, post_id, user_id, reaction_type, created_at) VALUES (:tenant_id, :post_id, :user_id, :reaction_type, :created_at)';
+        $stmt = $pdo->prepare($sql);
         $stmt->execute([
             ':tenant_id' => $tenantId,
             ':post_id' => $postId,
             ':user_id' => $userId,
             ':reaction_type' => $reactionType,
-            ':created_at' => date('Y-m-d H:i:s'),
+            ':created_at' => $this->clock->now()->format('Y-m-d H:i:s'),
         ]);
 
         return $stmt->rowCount() > 0;
@@ -112,16 +123,21 @@ class DatabasePostReactionRepository implements PostReactionRepositoryInterface
         return array_column($stmt->fetchAll(PDO::FETCH_ASSOC), 'reaction_type');
     }
 
-    public function reactors(int $tenantId, int $postId, ?string $type = null, int $limit = 50): array
+    public function reactors(int $tenantId, int $postId, ?string $type = null, int $limit = 50, ?string $lastCreatedAt = null, ?int $lastId = null): array
     {
         $pdo = $this->connection->getPdo();
-        $sql = 'SELECT pr.user_id, pr.reaction_type, pr.created_at, u.username FROM post_reactions pr JOIN users u ON pr.user_id = u.id WHERE pr.tenant_id = :tenant_id AND pr.post_id = :post_id';
+        $sql = 'SELECT pr.id, pr.user_id, pr.reaction_type, pr.created_at, u.username FROM post_reactions pr JOIN users u ON pr.user_id = u.id WHERE pr.tenant_id = :tenant_id AND pr.post_id = :post_id';
         $params = [':tenant_id' => $tenantId, ':post_id' => $postId];
         if ($type !== null && $type !== '') {
             $sql .= ' AND pr.reaction_type = :type';
             $params[':type'] = $type;
         }
-        $sql .= ' ORDER BY pr.created_at DESC LIMIT :limit';
+        if ($lastCreatedAt !== null && $lastId !== null) {
+            $sql .= ' AND (pr.created_at < :last_created_at OR (pr.created_at = :last_created_at AND pr.id < :last_id))';
+            $params[':last_created_at'] = $lastCreatedAt;
+            $params[':last_id'] = $lastId;
+        }
+        $sql .= ' ORDER BY pr.created_at DESC, pr.id DESC LIMIT :limit';
         $stmt = $pdo->prepare($sql);
         foreach ($params as $k => $v) {
             $stmt->bindValue($k, $v);

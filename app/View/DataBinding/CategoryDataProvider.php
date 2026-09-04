@@ -4,17 +4,24 @@ declare(strict_types=1);
 
 namespace App\View\DataBinding;
 
-use App\Database\Connection;
-use PDO;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use Throwable;
 
 class CategoryDataProvider implements DataProviderInterface
 {
-    private Connection $connection;
+    private ?CategoryRepositoryInterface $categories;
 
-    public function __construct(?Connection $connection = null)
+    public function __construct(?CategoryRepositoryInterface $categories = null)
     {
-        $this->connection = $connection ?? new Connection();
+        $this->categories = $categories;
+    }
+
+    private function resolveRepository(): ?CategoryRepositoryInterface
+    {
+        if ($this->categories === null && function_exists('app') && app()->has(CategoryRepositoryInterface::class)) {
+            $this->categories = app(CategoryRepositoryInterface::class);
+        }
+        return $this->categories;
     }
 
     public function getName(): string
@@ -25,11 +32,12 @@ class CategoryDataProvider implements DataProviderInterface
     public function getData(array $params = []): array
     {
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->query("SELECT id, name, slug, description FROM categories ORDER BY name ASC");
-            return $stmt ? $stmt->fetchAll(PDO::FETCH_OBJ) : [];
+            $repo = $this->resolveRepository();
+            return $repo !== null ? $repo->findBy([], ['name' => 'ASC']) : [];
         } catch (Throwable $e) {
-            app(\App\Logging\Logger::class)->warning($e->getMessage(), ['provider' => 'categories']);
+            if (function_exists('app') && app()->has(\App\Logging\Logger::class)) {
+                app(\App\Logging\Logger::class)->warning($e->getMessage(), ['provider' => 'categories']);
+            }
             return [];
         }
     }

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Gamification;
 
-use App\Application\Gamification\StreakService;
 use App\Database\Connection;
+use App\Modules\Engagement\Application\Service\StreakService;
+use App\Modules\Engagement\Infrastructure\Persistence\DatabaseStreakRepository;
+use App\Shared\Infrastructure\Clock\SystemClock;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
@@ -21,7 +23,10 @@ final class StreakCalculationTest extends TestCase
         $pdo->exec('CREATE TABLE user_streaks (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER UNIQUE, current_streak INTEGER DEFAULT 0, longest_streak INTEGER DEFAULT 0, last_activity_date TEXT)');
 
         $this->connection = new Connection($pdo);
-        $this->service = new StreakService($this->connection);
+        $this->service = new StreakService(
+            new DatabaseStreakRepository($this->connection),
+            new SystemClock()
+        );
     }
 
     public function testConsecutiveDaysIncreasesStreak(): void

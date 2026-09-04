@@ -6,13 +6,17 @@ namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\SystemSetting;
-use App\Domain\Repositories\SettingsRepositoryInterface;
+use App\Domain\Repositories\SettingsRepositoryInterface as LegacySettingsRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface;
 
-class EntityManagerSettingsRepository implements SettingsRepositoryInterface
+class EntityManagerSettingsRepository implements SettingsRepositoryInterface, LegacySettingsRepositoryInterface
 {
-    public function __construct(
-        private EntityStoreInterface $em
-    ) {}
+    private EntityStoreInterface $em;
+
+    public function __construct(?EntityStoreInterface $em = null)
+    {
+        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : new \App\Database\EntityManager());
+    }
 
     public function find(int $id): ?object
     {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Database;
 
 use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Contracts\TransactionPortInterface;
 use App\Exceptions\PersistenceException;
 use App\Infrastructure\Persistence\Metadata\EntityMetadata;
 use App\Infrastructure\Persistence\Metadata\EntityMetadataRegistry;
@@ -13,7 +14,7 @@ use PDO;
 use ReflectionClass;
 use ReflectionProperty;
 
-class EntityManager implements EntityStoreInterface
+class EntityManager implements EntityStoreInterface, TransactionPortInterface
 {
     private static array $reflectionCache = [];
     private Connection $connection;
@@ -148,38 +149,17 @@ class EntityManager implements EntityStoreInterface
         $table = SqlInjectionGuard::escapeIdentifier($metadata->table);
         $softDeleteCol = $metadata->softDeleteColumn;
 
-        $sql = "SELECT COUNT(*) FROM {$table} WHERE 1=1";
         $params = [];
+        $counter = 0;
+        $whereSql = $this->buildWhereConditions($metadata, $criteria, $params, $counter);
 
-        if ($softDeleteCol !== null) {
-            $sql .= " AND ({$softDeleteCol} IS NULL OR {$softDeleteCol} = '' OR {$softDeleteCol} = '0')";
+        $softDeleteSql = '';
+        if ($softDeleteCol !== null && !$this->criteriaHasField($metadata, $criteria, $softDeleteCol)) {
+            $safeSoftCol = SqlInjectionGuard::escapeIdentifier($softDeleteCol);
+            $softDeleteSql = " AND ({$safeSoftCol} IS NULL OR {$safeSoftCol} = '' OR {$safeSoftCol} = '0')";
         }
 
-        foreach ($criteria as $field => $value) {
-            $safeField = SqlInjectionGuard::escapeIdentifier((string)$field);
-            $paramName = 'p_' . preg_replace('/[^a-zA-Z0-9_]/', '', (string)$field);
-            if (is_array($value) && isset($value['operator'], $value['value'])) {
-                $op = in_array($value['operator'], ['>=', '<=', '>', '<', '!=', '='], true) ? $value['operator'] : '=';
-                $sql .= " AND {$safeField} {$op} :{$paramName}";
-                $params[$paramName] = $value['value'];
-            } elseif (is_array($value)) {
-                if (empty($value)) {
-                    $sql .= " AND 1=0";
-                } else {
-                    $inKeys = [];
-                    foreach (array_values($value) as $idx => $inVal) {
-                        $inKey = "{$paramName}_{$idx}";
-                        $inKeys[] = ":{$inKey}";
-                        $params[$inKey] = is_scalar($inVal) || $inVal === null ? $inVal : json_encode($inVal);
-                    }
-                    $sql .= " AND {$safeField} IN (" . implode(', ', $inKeys) . ")";
-                }
-            } else {
-                $sql .= " AND {$safeField} = :{$paramName}";
-                $params[$paramName] = $value;
-            }
-        }
-
+        $sql = "SELECT COUNT(*) FROM {$table} WHERE 1=1{$softDeleteSql}{$whereSql}";
         $stmt = $this->connection->getPdo()->prepare($sql);
         if ($stmt !== false) {
             $stmt->execute($params);
@@ -187,6 +167,126 @@ class EntityManager implements EntityStoreInterface
         }
 
         return 0;
+    }
+
+    public function exists(string $entityClass, array $criteria = []): bool
+    {
+        return $this->count($entityClass, $criteria) > 0;
+    }
+
+    public function sum(string $entityClass, string $field, array $criteria = []): int|float
+    {
+        SqlInjectionGuard::inspect($criteria);
+        $metadata = $this->metadataFor($entityClass);
+        $column = $this->resolveColumnName($metadata, $field);
+        $table = SqlInjectionGuard::escapeIdentifier($metadata->table);
+        $safeCol = SqlInjectionGuard::escapeIdentifier($column);
+        $softDeleteCol = $metadata->softDeleteColumn;
+
+        $params = [];
+        $counter = 0;
+        $whereSql = $this->buildWhereConditions($metadata, $criteria, $params, $counter);
+
+        $softDeleteSql = '';
+        if ($softDeleteCol !== null && !$this->criteriaHasField($metadata, $criteria, $softDeleteCol)) {
+            $safeSoftCol = SqlInjectionGuard::escapeIdentifier($softDeleteCol);
+            $softDeleteSql = " AND ({$safeSoftCol} IS NULL OR {$safeSoftCol} = '' OR {$safeSoftCol} = '0')";
+        }
+
+        $sql = "SELECT COALESCE(SUM({$safeCol}), 0) AS aggregate_sum FROM {$table} WHERE 1=1{$softDeleteSql}{$whereSql}";
+        $stmt = $this->connection->getPdo()->prepare($sql);
+        if ($stmt !== false) {
+            $stmt->execute($params);
+            $val = $stmt->fetchColumn();
+            if ($val === null || $val === false) {
+                return 0;
+            }
+            return str_contains((string)$val, '.') ? (float)$val : (int)$val;
+        }
+
+        return 0;
+    }
+
+    public function updateWhere(string $entityClass, array $values, array $criteria = []): int
+    {
+        SqlInjectionGuard::inspect($values);
+        SqlInjectionGuard::inspect($criteria);
+        $metadata = $this->metadataFor($entityClass);
+        $table = SqlInjectionGuard::escapeIdentifier($metadata->table);
+
+        if (empty($values)) {
+            return 0;
+        }
+
+        $pkCol = $metadata->primaryKey ? $this->resolveColumnName($metadata, $metadata->primaryKey) : null;
+        $versionCol = $metadata->versionProperty ? $this->resolveColumnName($metadata, $metadata->versionProperty) : null;
+
+        $sets = [];
+        $params = [];
+        $counter = 0;
+
+        foreach ($values as $field => $val) {
+            $col = $this->resolveColumnName($metadata, (string)$field);
+            if ($pkCol !== null && ($col === $pkCol || $field === $metadata->primaryKey)) {
+                throw new PersistenceException("Cannot update primary key '{$field}' in updateWhere.");
+            }
+            if ($versionCol !== null && ($col === $versionCol || $field === $metadata->versionProperty)) {
+                throw new PersistenceException("Cannot update optimistic lock version '{$field}' in updateWhere.");
+            }
+            $safeCol = SqlInjectionGuard::escapeIdentifier($col);
+            $pName = 'uv_' . $safeCol . '_' . $counter++;
+            $sets[] = "{$safeCol} = :{$pName}";
+            $params[$pName] = is_bool($val) ? ($val ? 1 : 0) : $val;
+        }
+
+        $whereSql = $this->buildWhereConditions($metadata, $criteria, $params, $counter);
+        $softDeleteCol = $metadata->softDeleteColumn;
+        $softDeleteSql = '';
+        if ($softDeleteCol !== null && !$this->criteriaHasField($metadata, $criteria, $softDeleteCol)) {
+            $safeSoftCol = SqlInjectionGuard::escapeIdentifier($softDeleteCol);
+            $softDeleteSql = " AND ({$safeSoftCol} IS NULL OR {$safeSoftCol} = '' OR {$safeSoftCol} = '0')";
+        }
+
+        $sql = "UPDATE {$table} SET " . implode(', ', $sets) . " WHERE 1=1{$softDeleteSql}{$whereSql}";
+        $stmt = $this->connection->getPdo()->prepare($sql);
+        if ($stmt === false) {
+            return 0;
+        }
+        $stmt->execute($params);
+        $this->identityMap[$entityClass] = [];
+        return (int)$stmt->rowCount();
+    }
+
+    public function deleteWhere(string $entityClass, array $criteria = []): int
+    {
+        SqlInjectionGuard::inspect($criteria);
+        $metadata = $this->metadataFor($entityClass);
+        $table = SqlInjectionGuard::escapeIdentifier($metadata->table);
+        $params = [];
+        $counter = 0;
+        $whereSql = $this->buildWhereConditions($metadata, $criteria, $params, $counter);
+        $softCol = $metadata->softDeleteColumn;
+
+        if ($softCol !== null) {
+            $safeSoftCol = SqlInjectionGuard::escapeIdentifier($softCol);
+            $softDeleteSql = '';
+            if (!$this->criteriaHasField($metadata, $criteria, $softCol)) {
+                $softDeleteSql = " AND ({$safeSoftCol} IS NULL OR {$safeSoftCol} = '' OR {$safeSoftCol} = '0')";
+            }
+            $pSoft = 'soft_now_' . $counter++;
+            $params[$pSoft] = date('Y-m-d H:i:s');
+            $sql = "UPDATE {$table} SET {$safeSoftCol} = :{$pSoft} WHERE 1=1{$softDeleteSql}{$whereSql}";
+        } else {
+            $sql = "DELETE FROM {$table} WHERE 1=1{$whereSql}";
+        }
+
+        $stmt = $this->connection->getPdo()->prepare($sql);
+        if ($stmt === false) {
+            return 0;
+        }
+        $stmt->execute($params);
+        $this->identityMap[$entityClass] = [];
+        return (int)$stmt->rowCount();
     }
 
     public function transactional(callable $operation): mixed
@@ -233,48 +333,38 @@ class EntityManager implements EntityStoreInterface
         SqlInjectionGuard::inspect($criteria);
         SqlInjectionGuard::inspect($orderBy);
 
-        $ref = $this->getReflectionByClass($entityClass);
+        if ($limit !== null && $limit < 0) {
+            throw new PersistenceException("Limit cannot be negative: {$limit}.");
+        }
+        if ($offset !== null && $offset < 0) {
+            throw new PersistenceException("Offset cannot be negative: {$offset}.");
+        }
+
         $metadata = $this->metadataFor($entityClass);
         $table = SqlInjectionGuard::escapeIdentifier($metadata->table);
         $softDeleteCol = $metadata->softDeleteColumn;
 
-        $sql = "SELECT * FROM {$table} WHERE 1=1";
         $params = [];
+        $counter = 0;
+        $whereSql = $this->buildWhereConditions($metadata, $criteria, $params, $counter);
 
-        if ($softDeleteCol !== null) {
-            $sql .= " AND ({$softDeleteCol} IS NULL OR {$softDeleteCol} = '' OR {$softDeleteCol} = '0')";
+        $softDeleteSql = '';
+        if ($softDeleteCol !== null && !$this->criteriaHasField($metadata, $criteria, $softDeleteCol)) {
+            $safeSoftCol = SqlInjectionGuard::escapeIdentifier($softDeleteCol);
+            $softDeleteSql = " AND ({$safeSoftCol} IS NULL OR {$safeSoftCol} = '' OR {$safeSoftCol} = '0')";
         }
 
-        foreach ($criteria as $field => $value) {
-            $safeField = SqlInjectionGuard::escapeIdentifier((string)$field);
-            $paramName = 'p_' . preg_replace('/[^a-zA-Z0-9_]/', '', (string)$field);
-            if (is_array($value) && isset($value['operator'], $value['value'])) {
-                $op = in_array($value['operator'], ['>=', '<=', '>', '<', '!=', '='], true) ? $value['operator'] : '=';
-                $sql .= " AND {$safeField} {$op} :{$paramName}";
-                $params[$paramName] = $value['value'];
-            } elseif (is_array($value)) {
-                if (empty($value)) {
-                    $sql .= " AND 1=0";
-                } else {
-                    $inKeys = [];
-                    foreach (array_values($value) as $idx => $inVal) {
-                        $inKey = "{$paramName}_{$idx}";
-                        $inKeys[] = ":{$inKey}";
-                        $params[$inKey] = is_scalar($inVal) || $inVal === null ? $inVal : json_encode($inVal);
-                    }
-                    $sql .= " AND {$safeField} IN (" . implode(', ', $inKeys) . ")";
-                }
-            } else {
-                $sql .= " AND {$safeField} = :{$paramName}";
-                $params[$paramName] = $value;
-            }
-        }
+        $sql = "SELECT * FROM {$table} WHERE 1=1{$softDeleteSql}{$whereSql}";
 
         if (!empty($orderBy)) {
             $orderParts = [];
             foreach ($orderBy as $field => $direction) {
-                $safeField = preg_replace('/[^a-zA-Z0-9_]/', '', (string)$field);
-                $dir = strtoupper($direction) === 'DESC' ? 'DESC' : 'ASC';
+                $col = $this->resolveColumnName($metadata, (string)$field);
+                $safeField = SqlInjectionGuard::escapeIdentifier($col);
+                $dir = strtoupper(trim((string)$direction));
+                if ($dir !== 'ASC' && $dir !== 'DESC') {
+                    throw new PersistenceException("Order direction must be ASC or DESC, got '{$direction}'.");
+                }
                 $orderParts[] = "{$safeField} {$dir}";
             }
             $sql .= " ORDER BY " . implode(', ', $orderParts);
@@ -286,6 +376,8 @@ class EntityManager implements EntityStoreInterface
             if ($offsetVal > 0) {
                 $sql .= " OFFSET {$offsetVal}";
             }
+        } elseif ($offset !== null && $offset > 0) {
+            $sql .= " LIMIT -1 OFFSET {$offset}";
         }
 
         $startTime = microtime(true);
@@ -317,6 +409,144 @@ class EntityManager implements EntityStoreInterface
         }
 
         return $entities;
+    }
+
+    private function resolveColumnName(EntityMetadata $metadata, string $field): string
+    {
+        if (isset($metadata->columns[$field])) {
+            return (string)($metadata->columns[$field]['name'] ?? $field);
+        }
+
+        foreach ($metadata->columns as $prop => $def) {
+            if (($def['name'] ?? $prop) === $field) {
+                return $field;
+            }
+        }
+
+        if ($metadata->primaryKey !== null && ($field === $metadata->primaryKey || $field === 'id')) {
+            return $metadata->primaryKey;
+        }
+
+        if ($metadata->softDeleteColumn !== null && $field === $metadata->softDeleteColumn) {
+            return $metadata->softDeleteColumn;
+        }
+
+        throw new PersistenceException("Field '{$field}' is not a mapped column for entity {$metadata->entityClass}.");
+    }
+
+    private function buildWhereConditions(EntityMetadata $metadata, array $criteria, array &$params, int &$counter): string
+    {
+        $sql = '';
+
+        foreach ($criteria as $field => $value) {
+            if ($field === '$or') {
+                if (!is_array($value) || empty($value)) {
+                    continue;
+                }
+                $orGroups = [];
+                foreach ($value as $groupCriteria) {
+                    if (!is_array($groupCriteria) || empty($groupCriteria)) {
+                        continue;
+                    }
+                    $groupSql = $this->buildWhereConditions($metadata, $groupCriteria, $params, $counter);
+                    if (str_starts_with($groupSql, ' AND ')) {
+                        $groupInner = substr($groupSql, 5);
+                        $orGroups[] = "({$groupInner})";
+                    }
+                }
+                if (!empty($orGroups)) {
+                    $sql .= " AND (" . implode(' OR ', $orGroups) . ")";
+                }
+                continue;
+            }
+
+            $safeField = SqlInjectionGuard::escapeIdentifier($this->resolveColumnName($metadata, (string)$field));
+
+            if ($value === null) {
+                $sql .= " AND {$safeField} IS NULL";
+                continue;
+            }
+
+            if (is_array($value) && isset($value['operator'])) {
+                $op = strtoupper(trim((string)$value['operator']));
+                if ($op === 'IS NULL') {
+                    $sql .= " AND {$safeField} IS NULL";
+                    continue;
+                }
+                if ($op === 'IS NOT NULL') {
+                    $sql .= " AND {$safeField} IS NOT NULL";
+                    continue;
+                }
+                if (!in_array($op, ['=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE'], true)) {
+                    throw new PersistenceException("Unsupported operator '{$op}' for field '{$field}'.");
+                }
+                $pName = 'p_' . $safeField . '_' . $counter++;
+                $sql .= " AND {$safeField} {$op} :{$pName}";
+                $params[$pName] = $value['value'] ?? null;
+                continue;
+            }
+
+            if (is_array($value) && count($value) === 1 && !array_is_list($value)) {
+                $rawOp = (string)key($value);
+                $op = strtoupper(trim($rawOp));
+                if (in_array($op, ['=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE'], true)) {
+                    $pName = 'p_' . $safeField . '_' . $counter++;
+                    $sql .= " AND {$safeField} {$op} :{$pName}";
+                    $params[$pName] = current($value);
+                    continue;
+                }
+            }
+
+            if (is_array($value) && count($value) === 2 && array_is_list($value) && is_string($value[0])) {
+                $op = strtoupper(trim($value[0]));
+                if (in_array($op, ['=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE'], true)) {
+                    $pName = 'p_' . $safeField . '_' . $counter++;
+                    $sql .= " AND {$safeField} {$op} :{$pName}";
+                    $params[$pName] = $value[1];
+                    continue;
+                }
+            }
+
+            if (is_array($value)) {
+                if (empty($value)) {
+                    $sql .= " AND 1=0";
+                } else {
+                    $inKeys = [];
+                    foreach (array_values($value) as $inVal) {
+                        $pName = 'p_' . $safeField . '_' . $counter++;
+                        $inKeys[] = ":{$pName}";
+                        $params[$pName] = is_scalar($inVal) || $inVal === null ? $inVal : json_encode($inVal);
+                    }
+                    $sql .= " AND {$safeField} IN (" . implode(', ', $inKeys) . ")";
+                }
+                continue;
+            }
+
+            $pName = 'p_' . $safeField . '_' . $counter++;
+            $sql .= " AND {$safeField} = :{$pName}";
+            $params[$pName] = is_bool($value) ? ($value ? 1 : 0) : $value;
+        }
+
+        return $sql;
+    }
+
+    private function criteriaHasField(EntityMetadata $metadata, array $criteria, string $column): bool
+    {
+        $prop = $metadata->propertyForColumn($column);
+        if (array_key_exists($column, $criteria)) {
+            return true;
+        }
+        if ($prop !== null && array_key_exists($prop, $criteria)) {
+            return true;
+        }
+        if (isset($criteria['$or']) && is_array($criteria['$or'])) {
+            foreach ($criteria['$or'] as $sub) {
+                if (is_array($sub) && $this->criteriaHasField($metadata, $sub, $column)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private function executeInsert(PDO|MemoryPdo $pdo, object $entity): void

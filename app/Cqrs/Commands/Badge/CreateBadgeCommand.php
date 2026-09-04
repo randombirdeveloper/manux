@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Badge;
 
-class CreateBadgeCommand
+use App\Shared\Application\Bus\CommandInterface;
+
+class CreateBadgeCommand implements CommandInterface
 {
     public function __construct(
         public string $name,

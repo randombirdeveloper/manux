@@ -55,31 +55,26 @@ class RichEditorPlugin implements PluginInterface
                 return '';
             }
 
-            $previewLabel = __('plugins.rich_editor.preview');
-            $writeLabel = __('plugins.rich_editor.write');
-            $uploadLabel = __('plugins.rich_editor.upload_image');
-            $emojiLabel = __('plugins.rich_editor.emoji_picker');
-            $boldLabel = __('plugins.rich_editor.bold');
-            $italicLabel = __('plugins.rich_editor.italic');
-            $linkLabel = __('plugins.rich_editor.link');
-            $codeLabel = __('plugins.rich_editor.code');
-            $quoteLabel = __('plugins.rich_editor.quote');
+            $labels = [
+                'preview' => __('plugins.rich_editor.preview'),
+                'write' => __('plugins.rich_editor.write'),
+                'upload' => __('plugins.rich_editor.upload_image'),
+                'emoji' => __('plugins.rich_editor.emoji_picker'),
+                'bold' => __('plugins.rich_editor.bold'),
+                'italic' => __('plugins.rich_editor.italic'),
+                'link' => __('plugins.rich_editor.link'),
+                'code' => __('plugins.rich_editor.code'),
+                'quote' => __('plugins.rich_editor.quote'),
+            ];
 
-            return "<div class='rich-editor-toolbar flex items-center justify-between border-b border-slate-200 pb-2 mb-2'>
-                <div class='flex items-center gap-1.5'>
-                    <button type='button' class='btn btn-xs btn-outline' data-editor-action='bold' title='{$boldLabel}'><i class='fa-solid fa-bold'></i></button>
-                    <button type='button' class='btn btn-xs btn-outline' data-editor-action='italic' title='{$italicLabel}'><i class='fa-solid fa-italic'></i></button>
-                    <button type='button' class='btn btn-xs btn-outline' data-editor-action='link' title='{$linkLabel}'><i class='fa-solid fa-link'></i></button>
-                    <button type='button' class='btn btn-xs btn-outline' data-editor-action='code' title='{$codeLabel}'><i class='fa-solid fa-code'></i></button>
-                    <button type='button' class='btn btn-xs btn-outline' data-editor-action='quote' title='{$quoteLabel}'><i class='fa-solid fa-quote-left'></i></button>
-                    <button type='button' class='btn btn-xs btn-outline' data-editor-action='image' title='{$uploadLabel}'><i class='fa-solid fa-image'></i></button>
-                    <button type='button' class='btn btn-xs btn-outline' data-editor-action='emoji' title='{$emojiLabel}'><i class='fa-solid fa-face-smile'></i></button>
-                </div>
-                <div class='flex items-center gap-1'>
-                    <button type='button' class='btn btn-xs btn-primary active' data-editor-tab='write'>{$writeLabel}</button>
-                    <button type='button' class='btn btn-xs btn-ghost' data-editor-tab='preview'>{$previewLabel}</button>
-                </div>
-            </div>";
+            $componentPath = __DIR__ . '/Resources/views/components/toolbar.php';
+            if (file_exists($componentPath)) {
+                ob_start();
+                require $componentPath;
+                return (string)ob_get_clean();
+            }
+
+            return '';
         });
 
         if ($container->has(Router::class)) {
@@ -94,9 +89,9 @@ class RichEditorPlugin implements PluginInterface
             return;
         }
 
-        $router->post('/api/v1/uploads', [RichEditorApiController::class, 'upload']);
+        $router->post('/api/v1/uploads', [RichEditorApiController::class, 'upload'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
         $router->get('/api/v1/users/mention-search', [RichEditorApiController::class, 'mentionSearch']);
-        $router->post('/api/v1/markdown/preview', [RichEditorApiController::class, 'preview']);
+        $router->post('/api/v1/markdown/preview', [RichEditorApiController::class, 'preview'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
         $router->get('/api/v1/emojis', [RichEditorApiController::class, 'emojis']);
     }
 

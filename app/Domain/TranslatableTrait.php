@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain;
 
-use App\Core\Container;
-use App\I18n\Translator;
-
 trait TranslatableTrait
 {
     public function setTranslation(string $field, string $locale, string $value): void
@@ -31,19 +28,12 @@ trait TranslatableTrait
             return (string)$val;
         }
 
-        if ($locale === null && Container::getInstance()->has(Translator::class)) {
-
-            $translator = Container::getInstance()->get(Translator::class);
-            $locale = $translator->getLocale();
+        $activeLocale = $locale ?? LocaleContext::get();
+        if (isset($translations[$activeLocale]) && $translations[$activeLocale] !== '') {
+            return (string)$translations[$activeLocale];
         }
 
-        $locale = $locale ?? $fallbackLocale;
-
-        if (!empty($translations[$locale])) {
-            return (string)$translations[$locale];
-        }
-
-        if (!empty($translations[$fallbackLocale])) {
+        if (isset($translations[$fallbackLocale]) && $translations[$fallbackLocale] !== '') {
             return (string)$translations[$fallbackLocale];
         }
 

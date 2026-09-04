@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Tag;
 
-class DeleteTagCommand
+use App\Shared\Application\Bus\CommandInterface;
+
+class DeleteTagCommand implements CommandInterface
 {
     public function __construct(
         public int $id

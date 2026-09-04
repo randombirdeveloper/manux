@@ -24,18 +24,51 @@ class LocaleMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+            @session_start();
+        }
+
         $locale = $this->detectLocale($request);
+
+        $queryParams = $request->getQueryParams();
+        $isExplicitSwitch = (!empty($queryParams['lang']) && in_array($queryParams['lang'], $this->supportedLocales, true))
+            || (!empty($queryParams['locale']) && in_array($queryParams['locale'], $this->supportedLocales, true));
+
+        if (session_status() === PHP_SESSION_ACTIVE || isset($_SESSION)) {
+            $_SESSION['locale'] = $locale;
+            $_SESSION['lang'] = $locale;
+        }
 
         $container = Container::getInstance();
         if ($container->has(Translator::class)) {
-
             $translator = $container->get(Translator::class);
             $translator->setLocale($locale);
         }
 
+        \App\Domain\LocaleContext::set($locale);
+
         $request = $request->withAttribute('locale', $locale);
 
         $response = $handler->handle($request);
+
+        $cookies = $request->getCookieParams();
+        if ($isExplicitSwitch || (!empty($cookies['app_locale']) && $cookies['app_locale'] !== $locale)) {
+            $response = $response->withAddedHeader(
+                'Set-Cookie',
+                "app_locale={$locale}; Path=/; Max-Age=2592000; SameSite=Lax"
+            );
+            if (!headers_sent()) {
+                @setcookie('app_locale', $locale, [
+                    'expires' => time() + 2592000,
+                    'path' => '/',
+                    'samesite' => 'Lax',
+                    'httponly' => false,
+                ]);
+            }
+            $_COOKIE['app_locale'] = $locale;
+            $_COOKIE['locale'] = $locale;
+        }
+
         return $response->withHeader('Content-Language', $locale);
     }
 
@@ -47,6 +80,31 @@ class LocaleMiddleware implements MiddlewareInterface
         }
         if (!empty($queryParams['locale']) && in_array($queryParams['locale'], $this->supportedLocales, true)) {
             return (string)$queryParams['locale'];
+        }
+
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+            @session_start();
+        }
+
+        if (!empty($_SESSION['locale']) && is_string($_SESSION['locale']) && in_array($_SESSION['locale'], $this->supportedLocales, true)) {
+            return (string)$_SESSION['locale'];
+        }
+        if (!empty($_SESSION['lang']) && is_string($_SESSION['lang']) && in_array($_SESSION['lang'], $this->supportedLocales, true)) {
+            return (string)$_SESSION['lang'];
+        }
+
+        $cookies = $request->getCookieParams();
+        if (!empty($cookies['app_locale']) && in_array($cookies['app_locale'], $this->supportedLocales, true)) {
+            return (string)$cookies['app_locale'];
+        }
+        if (!empty($cookies['locale']) && in_array($cookies['locale'], $this->supportedLocales, true)) {
+            return (string)$cookies['locale'];
+        }
+        if (!empty($_COOKIE['app_locale']) && in_array($_COOKIE['app_locale'], $this->supportedLocales, true)) {
+            return (string)$_COOKIE['app_locale'];
+        }
+        if (!empty($_COOKIE['locale']) && in_array($_COOKIE['locale'], $this->supportedLocales, true)) {
+            return (string)$_COOKIE['locale'];
         }
 
         $headerLocale = $request->getHeaderLine('X-App-Locale');
@@ -63,11 +121,6 @@ class LocaleMiddleware implements MiddlewareInterface
                     return $shortCode;
                 }
             }
-        }
-
-        $cookies = $request->getCookieParams();
-        if (!empty($cookies['app_locale']) && in_array($cookies['app_locale'], $this->supportedLocales, true)) {
-            return (string)$cookies['app_locale'];
         }
 
         return $this->defaultLocale;

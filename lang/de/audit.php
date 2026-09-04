@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-return array (
-  'action_logged' => 'Überwachungsprotokoll erfolgreich aufgezeichnet.',
-  'user_action' => 'Benutzer :user hat Aktion :action ausgeführt.',
-);
+use App\Core\I18n\TranslationSourceRegistry;
+
+return TranslationSourceRegistry::getDefaultInstance()->getGroup('de', 'audit');

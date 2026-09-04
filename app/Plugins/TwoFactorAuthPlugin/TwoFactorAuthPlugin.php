@@ -42,8 +42,10 @@ class TwoFactorAuthPlugin implements PluginInterface
     public function register(Container $container): void
     {
         $container->singleton(TwoFactorAuthService::class, function () use ($container) {
-            $conn = $container->has(\App\Database\Connection::class) ? $container->get(\App\Database\Connection::class) : null;
-            return new TwoFactorAuthService($conn);
+            $repo = $container->has(\App\Modules\IdentityAccess\Domain\Repository\TwoFactorAuthRepositoryInterface::class)
+                ? $container->get(\App\Modules\IdentityAccess\Domain\Repository\TwoFactorAuthRepositoryInterface::class)
+                : null;
+            return new TwoFactorAuthService($repo);
         });
 
         $container->singleton(TwoFactorAuthController::class, function () use ($container) {

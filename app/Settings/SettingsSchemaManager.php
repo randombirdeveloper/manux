@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Settings;
 
 use App\Core\Config;
-use App\Database\Connection;
-use App\Database\MemoryPdo;
-use PDO;
+use App\Domain\Entities\Role;
+use App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface;
 use Throwable;
 
 class SettingsSchemaManager
@@ -140,11 +140,35 @@ class SettingsSchemaManager
         ],
     ];
 
-    private ?Connection $connection;
+    private ?SettingsRepositoryInterface $repository = null;
 
-    public function __construct(?Connection $connection = null)
+    public function __construct(?SettingsRepositoryInterface $repository = null)
     {
-        $this->connection = $connection;
+        if ($repository !== null) {
+            $this->repository = $repository;
+        } elseif (function_exists('app') && app()->has(SettingsRepositoryInterface::class)) {
+            $this->repository = app(SettingsRepositoryInterface::class);
+        }
+    }
+
+    private function getRepository(): SettingsRepositoryInterface
+    {
+        if ($this->repository === null) {
+            if (function_exists('app') && app()->has(SettingsRepositoryInterface::class)) {
+                $this->repository = app(SettingsRepositoryInterface::class);
+            } else {
+                $this->repository = new class implements SettingsRepositoryInterface {
+                    public function findByKey(string $keyName): ?\App\Domain\Entities\SystemSetting { return null; }
+                    public function upsert(string $keyName, string $value): void {}
+                    public function allAsMap(): array { return []; }
+                    public function findAll(): array { return []; }
+                    public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array { return []; }
+                    public function save(object $setting): void {}
+                    public function delete(object $setting): void {}
+                };
+            }
+        }
+        return $this->repository;
     }
 
     public function getSchema(): array
@@ -192,23 +216,26 @@ class SettingsSchemaManager
             'default_guest_role_id' => 'guest',
             'default_banned_role_id' => 'banned',
         ];
-        if (isset($roleSlugMap[$key]) && interface_exists(\App\Application\Contracts\EntityStoreInterface::class)) {
+        if (isset($roleSlugMap[$key])) {
             try {
-                $em = app(\App\Application\Contracts\EntityStoreInterface::class);
-                if ($em !== null) {
+                $roleRepo = function_exists('app') && app()->has(RoleRepositoryInterface::class)
+                    ? app(RoleRepositoryInterface::class)
+                    : null;
+                if ($roleRepo !== null) {
                     $slug = $roleSlugMap[$key];
-                    $targetRole = $em->findOneBy(\App\Domain\Entities\Role::class, ['code' => $slug])
-                        ?? $em->findOneBy(\App\Domain\Entities\Role::class, ['slug' => $slug]);
-                    if ($targetRole instanceof \App\Domain\Entities\Role && $targetRole->id !== null) {
-                        
-                        $currentRole = $this->findRoleById($em, (int)$val);
+                    $targetRole = $roleRepo->findOneBy(['code' => $slug])
+                        ?? $roleRepo->findOneBy(['slug' => $slug]);
+                    if ($targetRole instanceof Role && $targetRole->id !== null) {
+                        $currentRole = $this->findRoleById($roleRepo, (int)$val);
                         if ($currentRole === null || ($currentRole->slug !== $slug && $currentRole->code !== $slug && ($dbSettings[$key] ?? null) === null)) {
                             return (int)$targetRole->id;
                         }
                     }
                 }
-            } catch (\Throwable $e) {
-                $e->getMessage();
+            } catch (Throwable $e) {
+                if (function_exists('app') && app()->has(\Psr\Log\LoggerInterface::class)) {
+                    app(\Psr\Log\LoggerInterface::class)->warning($e->getMessage(), ['exception' => $e::class]);
+                }
             }
         }
 
@@ -222,13 +249,18 @@ class SettingsSchemaManager
         return $val;
     }
 
-    private function findRoleById(mixed $em, int $id): ?\App\Domain\Entities\Role
+    private function findRoleById(?RoleRepositoryInterface $roleRepo, int $id): ?Role
     {
-        if ($id <= 0) return null;
+        if ($roleRepo === null || $id <= 0) {
+            return null;
+        }
         try {
-            return $em->find(\App\Domain\Entities\Role::class, $id);
-        } catch (\Throwable $e) {
-            $e->getMessage();
+            $role = $roleRepo->find($id);
+            return $role instanceof Role ? $role : null;
+        } catch (Throwable $e) {
+            if (function_exists('app') && app()->has(\Psr\Log\LoggerInterface::class)) {
+                app(\Psr\Log\LoggerInterface::class)->warning($e->getMessage(), ['exception' => $e::class]);
+            }
             return null;
         }
     }
@@ -240,23 +272,7 @@ class SettingsSchemaManager
         self::$dbCache = null;
         $stringValue = is_bool($value) ? ($value ? '1' : '0') : (string)$value;
         Config::set("settings.{$key}", $value);
-
-        $pdo = $this->getPdo();
-        if ($pdo !== null) {
-            $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-            if ($driver === 'sqlite') {
-                $stmt = $pdo->prepare("INSERT OR REPLACE INTO system_settings (key_name, value_text, updated_at) VALUES (:key, :val, :updated)");
-            } else {
-                $stmt = $pdo->prepare("INSERT INTO system_settings (key_name, value_text, updated_at) VALUES (:key, :val, :updated) ON DUPLICATE KEY UPDATE value_text = VALUES(value_text), updated_at = VALUES(updated_at)");
-            }
-            if ($stmt !== false) {
-                $stmt->execute([
-                    'key' => $key,
-                    'val' => $stringValue,
-                    'updated' => date('Y-m-d H:i:s'),
-                ]);
-            }
-        }
+        $this->getRepository()->upsert($key, $stringValue);
     }
 
     public function setSetting(string $key, mixed $value): void
@@ -289,27 +305,15 @@ class SettingsSchemaManager
             return self::$dbCache;
         }
 
-        self::$dbCache = [];
-        $pdo = $this->getPdo();
-        if ($pdo !== null) {
-            $stmt = $pdo->query("SELECT key_name, value_text FROM system_settings");
-            if ($stmt !== false) {
-                while ($row = $stmt->fetch()) {
-                    self::$dbCache[$row['key_name']] = $row['value_text'];
-                }
+        try {
+            self::$dbCache = $this->getRepository()->allAsMap();
+        } catch (Throwable $e) {
+            if (function_exists('app') && app()->has(\Psr\Log\LoggerInterface::class)) {
+                app(\Psr\Log\LoggerInterface::class)->warning($e->getMessage(), ['exception' => $e::class]);
             }
+            self::$dbCache = [];
         }
-        return self::$dbCache;
-    }
 
-    private function getPdo(): PDO|MemoryPdo|null
-    {
-        if ($this->connection !== null) {
-            return $this->connection->getPdo();
-        }
-        if (function_exists('app') && app()->has(Connection::class)) {
-            return app()->get(Connection::class)->getPdo();
-        }
-        return null;
+        return self::$dbCache;
     }
 }

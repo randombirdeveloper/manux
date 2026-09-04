@@ -5,9 +5,15 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Contracts\TransactionPortInterface;
+use App\Domain\Entities\AuditLog;
+use App\Domain\Entities\OutboxMessage;
+use App\Modules\Operations\Domain\Repository\AuditLogRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\OutboxRepositoryInterface;
+use App\Validation\ValidationPresenceVerifierInterface;
 use ReflectionClass;
 
-class FakeEntityStore implements EntityStoreInterface
+class FakeEntityStore implements EntityStoreInterface, TransactionPortInterface, ValidationPresenceVerifierInterface
 {
     private array $entities = [];
     private array $autoIncrements = [];
@@ -75,17 +81,7 @@ class FakeEntityStore implements EntityStoreInterface
         $list = array_values($this->entities[$entityClass] ?? []);
         if ($criteria !== []) {
             $list = array_values(array_filter($list, function (object $item) use ($criteria): bool {
-                foreach ($criteria as $field => $expected) {
-                    $actual = $item->{$field} ?? null;
-                    if (is_array($expected)) {
-                        if (!in_array($actual, $expected, false)) {
-                            return false;
-                        }
-                    } elseif ($actual != $expected) {
-                        return false;
-                    }
-                }
-                return true;
+                return $this->matchesCriteria($item, $criteria);
             }));
         }
 
@@ -108,6 +104,114 @@ class FakeEntityStore implements EntityStoreInterface
         return $list;
     }
 
+    private function matchesCriteria(object $item, array $criteria): bool
+    {
+        foreach ($criteria as $field => $expected) {
+            if ($field === '$or') {
+                if (!is_array($expected) || empty($expected)) {
+                    continue;
+                }
+                $orMatched = false;
+                foreach ($expected as $subCriteria) {
+                    if (is_array($subCriteria) && $this->matchesCriteria($item, $subCriteria)) {
+                        $orMatched = true;
+                        break;
+                    }
+                }
+                if (!$orMatched) {
+                    return false;
+                }
+                continue;
+            }
+
+            $actual = $item->{$field} ?? null;
+
+            if ($expected === null) {
+                if ($actual !== null) {
+                    return false;
+                }
+                continue;
+            }
+
+            if (is_array($expected) && isset($expected['operator'])) {
+                $op = strtoupper((string)$expected['operator']);
+                $val = $expected['value'] ?? null;
+                $matched = match ($op) {
+                    '=' => $actual == $val,
+                    '!=' => $actual != $val,
+                    '>' => $actual > $val,
+                    '>=' => $actual >= $val,
+                    '<' => $actual < $val,
+                    '<=' => $actual <= $val,
+                    'LIKE' => is_string($actual) && is_string($val) && str_contains(strtolower($actual), strtolower(trim($val, '%'))),
+                    'NOT LIKE' => !is_string($actual) || !is_string($val) || !str_contains(strtolower($actual), strtolower(trim($val, '%'))),
+                    'IS NULL' => $actual === null,
+                    'IS NOT NULL' => $actual !== null,
+                    default => $actual == $val,
+                };
+                if (!$matched) {
+                    return false;
+                }
+                continue;
+            }
+
+            if (is_array($expected) && count($expected) === 1 && !array_is_list($expected)) {
+                $op = strtoupper((string)key($expected));
+                $val = current($expected);
+                $matched = match ($op) {
+                    '=' => $actual == $val,
+                    '!=' => $actual != $val,
+                    '>' => $actual > $val,
+                    '>=' => $actual >= $val,
+                    '<' => $actual < $val,
+                    '<=' => $actual <= $val,
+                    'LIKE' => is_string($actual) && is_string($val) && str_contains(strtolower($actual), strtolower(trim($val, '%'))),
+                    'NOT LIKE' => !is_string($actual) || !is_string($val) || !str_contains(strtolower($actual), strtolower(trim($val, '%'))),
+                    default => $actual == $val,
+                };
+                if (!$matched) {
+                    return false;
+                }
+                continue;
+            }
+
+            if (is_array($expected) && count($expected) === 2 && array_is_list($expected) && is_string($expected[0])) {
+                $op = strtoupper(trim($expected[0]));
+                if (in_array($op, ['=', '!=', '>', '>=', '<', '<=', 'LIKE', 'NOT LIKE'], true)) {
+                    $val = $expected[1];
+                    $matched = match ($op) {
+                        '=' => $actual == $val,
+                        '!=' => $actual != $val,
+                        '>' => $actual > $val,
+                        '>=' => $actual >= $val,
+                        '<' => $actual < $val,
+                        '<=' => $actual <= $val,
+                        'LIKE' => is_string($actual) && is_string($val) && str_contains(strtolower($actual), strtolower(trim($val, '%'))),
+                        'NOT LIKE' => !is_string($actual) || !is_string($val) || !str_contains(strtolower($actual), strtolower(trim($val, '%'))),
+                        default => $actual == $val,
+                    };
+                    if (!$matched) {
+                        return false;
+                    }
+                    continue;
+                }
+            }
+
+            if (is_array($expected)) {
+                if (!in_array($actual, $expected, false)) {
+                    return false;
+                }
+                continue;
+            }
+
+            if ($actual != $expected) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public function chunk(string $entityClass, int $chunkSize, callable $callback, array $criteria = []): void
     {
         $all = $this->findBy($entityClass, $criteria);
@@ -119,6 +223,41 @@ class FakeEntityStore implements EntityStoreInterface
     public function count(string $entityClass, array $criteria = []): int
     {
         return count($this->findBy($entityClass, $criteria));
+    }
+
+    public function exists(string $entityClass, array $criteria = []): bool
+    {
+        return $this->count($entityClass, $criteria) > 0;
+    }
+
+    public function sum(string $entityClass, string $field, array $criteria = []): int|float
+    {
+        $list = $this->findBy($entityClass, $criteria);
+        $total = 0;
+        foreach ($list as $item) {
+            $total += (float)($item->{$field} ?? 0);
+        }
+        return (float)(int)$total == $total ? (int)$total : $total;
+    }
+
+    public function updateWhere(string $entityClass, array $values, array $criteria = []): int
+    {
+        $list = $this->findBy($entityClass, $criteria);
+        foreach ($list as $item) {
+            foreach ($values as $k => $v) {
+                $item->{$k} = $v;
+            }
+        }
+        return count($list);
+    }
+
+    public function deleteWhere(string $entityClass, array $criteria = []): int
+    {
+        $list = $this->findBy($entityClass, $criteria);
+        foreach ($list as $item) {
+            $this->delete($item);
+        }
+        return count($list);
     }
 
     public function transactional(callable $operation): mixed
@@ -161,5 +300,72 @@ class FakeEntityStore implements EntityStoreInterface
     {
         $this->autoIncrements[$class] ??= 0;
         return ++$this->autoIncrements[$class];
+    }
+
+    public function getCount(string $table, string $column, mixed $value, mixed $excludeId = null, ?string $idColumn = null): int
+    {
+        $entityClass = 'App\\Domain\\Entities\\' . ucfirst(rtrim($table, 's'));
+        if (!class_exists($entityClass)) {
+            return 0;
+        }
+        $records = $this->findBy($entityClass, [$column => $value]);
+        if ($excludeId !== null) {
+            $idCol = $idColumn ?? 'id';
+            $records = array_filter($records, static function (object $entity) use ($excludeId, $idCol): bool {
+                $id = property_exists($entity, $idCol) ? $entity->{$idCol} : null;
+                return (string)$id !== (string)$excludeId;
+            });
+        }
+        return count($records);
+    }
+
+    public function findByUser(int $userId, int $limit = 50, int $offset = 0): array
+    {
+        return $this->findBy(AuditLog::class, ['user_id' => $userId], ['created_at' => 'DESC'], $limit, $offset);
+    }
+
+    public function findByEntity(string $entityType, string $entityId): array
+    {
+        return $this->findBy(AuditLog::class, ['entity_type' => $entityType, 'entity_id' => $entityId]);
+    }
+
+    public function countAll(): int
+    {
+        return count($this->findAll(AuditLog::class));
+    }
+
+    public function append(string $eventType, array $payload, int $tenantId = 1): object
+    {
+        $message = new OutboxMessage();
+        $message->event_name = $eventType;
+        $message->payload = (string)json_encode($payload, JSON_UNESCAPED_UNICODE);
+        $message->status = 'pending';
+        $message->tenant_id = $tenantId;
+        $this->save($message);
+        return $message;
+    }
+
+    public function fetchPending(int $limit = 50): array
+    {
+        return $this->findBy(OutboxMessage::class, ['status' => 'pending'], ['id' => 'ASC'], $limit);
+    }
+
+    public function markProcessed(int $id): void
+    {
+        $msg = $this->find(OutboxMessage::class, $id);
+        if ($msg) {
+            $msg->status = 'processed';
+            $this->save($msg);
+        }
+    }
+
+    public function markFailed(int $id, string $error): void
+    {
+        $msg = $this->find(OutboxMessage::class, $id);
+        if ($msg) {
+            $msg->status = 'failed';
+            $msg->error = $error;
+            $this->save($msg);
+        }
     }
 }

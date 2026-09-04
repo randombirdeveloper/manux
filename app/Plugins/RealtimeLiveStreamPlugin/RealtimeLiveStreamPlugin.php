@@ -64,7 +64,7 @@ class RealtimeLiveStreamPlugin implements PluginInterface
             return;
         }
 
-        $router->post('/api/v1/realtime/typing', [RealtimeStreamApiController::class, 'typing']);
+        $router->post('/api/v1/realtime/typing', [RealtimeStreamApiController::class, 'typing'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
         $router->get('/api/v1/realtime/events/{channel}', [RealtimeStreamApiController::class, 'events']);
         $router->get('/api/v1/realtime/stream/{channel}', [RealtimeStreamApiController::class, 'stream']);
     }

@@ -4,23 +4,33 @@ declare(strict_types=1);
 
 namespace App\Plugins\TopicDraftPlugin\Controllers;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Http\Controllers\Api\V1\ApiController;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
+use App\Modules\Forum\Domain\Repository\TopicDraftRepositoryInterface;
 use App\Plugins\TopicDraftPlugin\Entities\TopicDraft;
 use App\Settings\SettingsSchemaManager;
 
 class DraftApiController extends ApiController
 {
-    private EntityStoreInterface $em;
+    private ?TopicDraftRepositoryInterface $repository;
     private SettingsSchemaManager $settings;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
+        mixed $repository = null,
         ?SettingsSchemaManager $settings = null
     ) {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
+        if ($repository instanceof TopicDraftRepositoryInterface) {
+            $this->repository = $repository;
+        } elseif (function_exists('app') && app()->has(TopicDraftRepositoryInterface::class)) {
+            $this->repository = app(TopicDraftRepositoryInterface::class);
+        } elseif (is_object($repository)) {
+            $repoClass = 'App\Modules\Forum\Infrastructure\Persistence\DatabaseTopicDraftRepository';
+            $this->repository = class_exists($repoClass) ? new $repoClass($repository) : null;
+        } else {
+            $this->repository = null;
+        }
+
         $this->settings = $settings ?? new SettingsSchemaManager();
     }
 
@@ -31,12 +41,7 @@ class DraftApiController extends ApiController
         $type = (string)($query['type'] ?? 'thread');
         $categoryId = !empty($query['category_id']) ? (int)$query['category_id'] : null;
 
-        $criteria = ['user_id' => $userId, 'draft_type' => $type];
-        if ($categoryId !== null) {
-            $criteria['category_id'] = $categoryId;
-        }
-
-        $draft = $this->em->findOneBy(TopicDraft::class, $criteria);
+        $draft = $this->repository->findDraft($userId, $type, $categoryId);
 
         if (!$draft instanceof TopicDraft) {
             return $this->jsonResponse(['draft' => null]);
@@ -65,25 +70,7 @@ class DraftApiController extends ApiController
         $title = !empty($body['title']) ? trim((string)$body['title']) : null;
         $content = (string)($body['content'] ?? '');
 
-        $criteria = ['user_id' => $userId, 'draft_type' => $type];
-        if ($categoryId !== null) {
-            $criteria['category_id'] = $categoryId;
-        }
-
-        $draft = $this->em->findOneBy(TopicDraft::class, $criteria);
-        if (!$draft instanceof TopicDraft) {
-            $draft = new TopicDraft();
-            $draft->user_id = $userId;
-            $draft->draft_type = $type;
-            $draft->category_id = $categoryId;
-        }
-
-        $draft->title = $title;
-        $draft->content = $content;
-        $draft->updated_at = date('Y-m-d H:i:s');
-
-        $this->em->persist($draft);
-        $this->em->flush();
+        $draft = $this->repository->saveDraft($userId, $type, $categoryId, $title, $content);
 
         return $this->jsonResponse([
             'message' => __('plugins.topic_draft.saved_success'),
@@ -99,16 +86,7 @@ class DraftApiController extends ApiController
         $type = (string)($body['type'] ?? 'thread');
         $categoryId = !empty($body['category_id']) ? (int)$body['category_id'] : null;
 
-        $criteria = ['user_id' => $userId, 'draft_type' => $type];
-        if ($categoryId !== null) {
-            $criteria['category_id'] = $categoryId;
-        }
-
-        $draft = $this->em->findOneBy(TopicDraft::class, $criteria);
-        if ($draft instanceof TopicDraft) {
-            $this->em->delete($draft);
-            $this->em->flush();
-        }
+        $this->repository->deleteDraft($userId, $type, $categoryId);
 
         return $this->jsonResponse(['message' => __('plugins.topic_draft.deleted_success')]);
     }

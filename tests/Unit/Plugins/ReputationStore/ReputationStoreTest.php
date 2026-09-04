@@ -112,6 +112,11 @@ final class ReputationStoreTest extends TestCase
                 return array_values(array_filter($this->purchasesList, fn($p) => $p->user_id === $userId));
             }
 
+            public function deductReputation(int $userId, int $cost): bool
+            {
+                return true;
+            }
+
             public function savePurchase(ReputationPurchase $purchase): void
             {
                 $this->purchasesList[] = $purchase;
@@ -152,9 +157,17 @@ final class ReputationStoreTest extends TestCase
                 }
                 return false;
             }
+
+            public function transactional(callable $callback): mixed
+            {
+                return $callback();
+            }
         };
 
-        $this->service = new ReputationStoreService($this->repository, $this->entities);
+        $userRepo = new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->entities);
+        $badgeRepo = new \App\Infrastructure\Persistence\EntityManagerBadgeRepository($this->entities);
+        $userBadgeRepo = new \App\Modules\Engagement\Infrastructure\Persistence\DatabaseUserBadgeRepository($this->entities);
+        $this->service = new ReputationStoreService($this->repository, $userRepo, $badgeRepo, $userBadgeRepo);
     }
 
     public function testDashboardReturnsUserDataAndQuests(): void

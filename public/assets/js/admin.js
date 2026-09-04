@@ -58,21 +58,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.addEventListener('click', (e) => {
-        const langBtn = e.target.closest('#header-language-toggle');
-        if (langBtn) {
-            e.preventDefault();
-            e.stopPropagation();
-            const container = langBtn.closest('#header-language-container') || langBtn.parentElement;
-            const langDropdown = container?.querySelector('#header-language-dropdown');
-            document.querySelectorAll('#header-messages-dropdown, #header-notifications-dropdown, #header-user-dropdown').forEach(d => d.classList.add('hidden'));
-            document.querySelectorAll('#header-user-chevron').forEach(c => c.classList.remove('rotate-180'));
-            if (langDropdown) langDropdown.classList.toggle('hidden');
-            return;
-        }
-
-        if (!e.target.closest('#header-language-container')) {
-            document.querySelectorAll('#header-language-dropdown').forEach(d => d.classList.add('hidden'));
-        }
 
         const sidebarBtn = e.target.closest('[data-sidebar-dropdown]');
         if (sidebarBtn) {

@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+return array (
+  'page_builder' => 
+  array (
+    'add_subtitle' => 'Neue CMS-Seite mit Inhalten und Metadaten erstellen.',
+    'author' => 'CMS-Team',
+    'confirm_delete' => 'Möchten Sie diese Seite wirklich löschen?',
+    'content' => 'Seiteninhalt',
+    'create_page' => 'Neue Seite erstellen',
+    'description' => 'Erstellen Sie benutzerdefinierte statische und modulare Seiten mit SEO-Metadaten und Komponenten-Layouts.',
+    'edit_page' => 'Eigene Seite bearbeiten',
+    'edit_subtitle' => 'Seite bearbeiten: :title',
+    'meta_description' => 'SEO-Beschreibung (Meta Description)',
+    'meta_keywords' => 'SEO-Schlüsselwörter',
+    'meta_title' => 'SEO-Titel (Meta Title)',
+    'name' => 'Dynamischer Seitenersteller (Page Builder)',
+    'page_slug' => 'URL-Slug',
+    'page_title' => 'Seitentitel',
+    'published' => 'Veröffentlicht & Aktiv',
+    'subtitle' => 'CMS-Seiten und Komponenten-Layouts verwalten.',
+    'title' => 'Eigene Seiten',
+  ),
+);

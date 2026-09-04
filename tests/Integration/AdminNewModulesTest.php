@@ -383,9 +383,11 @@ final class AdminNewModulesTest extends TestCase
     private function createPollController(): AdminPollController
     {
         $translator = new \App\I18n\Translator();
+        $polls = new \App\Infrastructure\Persistence\EntityManagerPollRepository($this->em);
+        $options = new \App\Infrastructure\Persistence\EntityManagerPollOptionRepository($this->em);
         return new AdminPollController(
-            new \App\Application\Admin\Polls\PollCommandService($this->em),
-            new \App\Application\Admin\Polls\PollQueryService($this->em),
+            new \App\Application\Admin\Polls\PollCommandService($polls, $options),
+            new \App\Application\Admin\Polls\PollQueryService($polls, $options),
             new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
             $translator
         );
@@ -394,9 +396,10 @@ final class AdminNewModulesTest extends TestCase
     private function createWebhookController(): AdminWebhookController
     {
         $translator = new \App\I18n\Translator();
+        $webhooks = new \App\Modules\Operations\Infrastructure\Persistence\DatabaseWebhookRepository($this->em);
         return new AdminWebhookController(
-            new \App\Application\Admin\Webhooks\WebhookCommandService($this->em, new \App\Webhooks\WebhookDispatcher()),
-            new \App\Application\Admin\Webhooks\WebhookQueryService($this->em),
+            new \App\Application\Admin\Webhooks\WebhookCommandService($webhooks, new \App\Webhooks\WebhookDispatcher()),
+            new \App\Application\Admin\Webhooks\WebhookQueryService($webhooks),
             new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
             $translator
         );
@@ -405,8 +408,9 @@ final class AdminNewModulesTest extends TestCase
     private function createNotificationTemplateController(): AdminNotificationTemplateController
     {
         $translator = new \App\I18n\Translator();
+        $settings = new \App\Infrastructure\Persistence\EntityManagerSettingsRepository($this->em);
         return new AdminNotificationTemplateController(
-            new \App\Application\Admin\NotificationTemplates\NotificationTemplateService($this->em),
+            new \App\Application\Admin\NotificationTemplates\NotificationTemplateService($settings),
             new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
             $translator
         );
@@ -415,9 +419,10 @@ final class AdminNewModulesTest extends TestCase
     private function createOutboxController(): AdminOutboxController
     {
         $translator = new \App\I18n\Translator();
+        $outbox = new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->em);
         return new AdminOutboxController(
-            new \App\Application\Admin\Outbox\OutboxCommandService($this->em),
-            new \App\Application\Admin\Outbox\OutboxQueryService($this->em),
+            new \App\Application\Admin\Outbox\OutboxCommandService($outbox),
+            new \App\Application\Admin\Outbox\OutboxQueryService($outbox),
             new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
             $translator
         );
@@ -426,8 +431,10 @@ final class AdminNewModulesTest extends TestCase
     private function createPostRevisionController(): AdminPostRevisionController
     {
         $translator = new \App\I18n\Translator();
+        $revisions = new \App\Modules\Forum\Infrastructure\Persistence\DatabasePostRevisionRepository($this->em);
+        $posts = new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em);
         return new AdminPostRevisionController(
-            new \App\Application\Admin\PostRevisions\PostRevisionService($this->em, $translator),
+            new \App\Application\Admin\PostRevisions\PostRevisionService($revisions, $posts, $translator),
             new \App\Infrastructure\Services\DiffRenderer(),
             new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
             $translator
@@ -437,8 +444,9 @@ final class AdminNewModulesTest extends TestCase
     private function createWebhookDeliveryController(): AdminWebhookDeliveryController
     {
         $translator = new \App\I18n\Translator();
+        $settings = new \App\Infrastructure\Persistence\EntityManagerSettingsRepository($this->em);
         return new AdminWebhookDeliveryController(
-            new \App\Application\Admin\Webhooks\WebhookDeliveryQueryService($this->em),
+            new \App\Application\Admin\Webhooks\WebhookDeliveryQueryService($settings),
             new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
             $translator
         );
@@ -447,8 +455,9 @@ final class AdminNewModulesTest extends TestCase
     private function createHoneypotController(): AdminHoneypotController
     {
         $translator = new \App\I18n\Translator();
+        $settings = new \App\Infrastructure\Persistence\EntityManagerSettingsRepository($this->em);
         return new AdminHoneypotController(
-            new \App\Application\Admin\Honeypot\HoneypotService($this->em),
+            new \App\Application\Admin\Honeypot\HoneypotService($settings),
             new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
             $translator
         );
@@ -457,8 +466,10 @@ final class AdminNewModulesTest extends TestCase
     private function createTokenController(): AdminTokenController
     {
         $translator = new \App\I18n\Translator();
+        $tokens = new \App\Infrastructure\Persistence\EntityManagerTokenRepository($this->em);
+        $users = new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em);
         return new AdminTokenController(
-            new \App\Application\Admin\Tokens\TokenService($this->em),
+            new \App\Application\Admin\Tokens\TokenService($tokens, $users),
             new \App\Http\Responders\AdminResponder(new \App\View\TemplateEngine(), $translator),
             $translator
         );

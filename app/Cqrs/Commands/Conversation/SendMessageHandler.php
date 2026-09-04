@@ -4,28 +4,28 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Conversation;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\Conversation;
 use App\Domain\Entities\ConversationMessage;
 use App\Domain\Repositories\ConversationRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
+use App\Modules\Messaging\Domain\Repository\ConversationMessageRepositoryInterface;
 use App\Validation\Validator;
 
 class SendMessageHandler implements CommandHandlerInterface
 {
     private ConversationRepositoryInterface $conversations;
-    private EntityStoreInterface $em;
+    private ConversationMessageRepositoryInterface $messages;
     private Validator $validator;
 
     public function __construct(
         ?ConversationRepositoryInterface $conversations = null,
-        ?EntityStoreInterface $em = null,
+        ?ConversationMessageRepositoryInterface $messages = null,
         ?Validator $validator = null
     ) {
         $this->conversations = $conversations ?? app(ConversationRepositoryInterface::class);
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->messages = $messages ?? app(ConversationMessageRepositoryInterface::class);
         $this->validator = $validator ?? new Validator();
     }
 
@@ -54,7 +54,7 @@ class SendMessageHandler implements CommandHandlerInterface
         $msg->message = $command->message;
         $msg->is_read = false;
 
-        $this->em->save($msg);
+        $this->messages->save($msg);
 
         $conversation->updated_at = date('Y-m-d H:i:s');
         $this->conversations->save($conversation);

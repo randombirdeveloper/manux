@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands;
 
-final class LoginUserCommand
+use App\Shared\Application\Bus\CommandInterface;
+
+final class LoginUserCommand implements CommandInterface
 {
     public function __construct(
         public string $email,

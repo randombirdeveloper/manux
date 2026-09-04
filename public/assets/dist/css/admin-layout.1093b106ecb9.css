@@ -1,0 +1,51 @@
+html.light body {
+    background-color: #f8fafc;
+    color: #0f172a;
+}
+
+html.light .bg-dark-bg { background-color: #f8fafc; }
+html.light .bg-dark-surface { background-color: #ffffff; }
+html.light .bg-dark-elevated { background-color: #ffffff; }
+html.light .bg-dark-hover { background-color: #f1f5f9; }
+html.light .border-dark-border { border-color: var(--admin-border); }
+
+html:not(.light) .border-dark-border {
+    border-color: var(--admin-border);
+}
+html.light .text-dark-muted { color: #64748b; }
+
+#sidebar {
+    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-sidebar-state="compact"] #sidebar {
+    width: 5rem;
+}
+
+[data-sidebar-state="compact"] #sidebar .sidebar-text,
+[data-sidebar-state="compact"] #sidebar .sidebar-badge {
+    display: none;
+}
+
+[data-sidebar-state="hidden"] #sidebar {
+    transform: translateX(-100%);
+    width: 0;
+}
+
+@media (max-width: 767px) {
+    #sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 50;
+        transform: translateX(-100%);
+        width: 16rem;
+    }
+    #sidebar[data-mobile-open="true"] {
+        transform: translateX(0);
+    }
+    #sidebar-overlay[data-mobile-overlay="true"] {
+        display: block;
+    }
+}

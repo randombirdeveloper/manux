@@ -56,7 +56,7 @@ class MybbHeaderBuilder
         $convUrl = function_exists('url') ? url('/api/v1/conversations') : '/api/v1/conversations';
         $viewMsgUrl = function_exists('route') ? route('admin.private_messages.view', ['id' => 0]) : '/admin/ozel-mesajlar/view/0';
 
-        $locale = strtolower($_SESSION['locale'] ?? 'tr');
+        $locale = strtolower(\App\Domain\LocaleContext::get() ?: ($_SESSION['locale'] ?? 'tr'));
         $flagCode = $locale === 'en' ? 'us' : ($locale === 'de' ? 'de' : 'tr');
 
         $searchLiveUrl = function_exists('route') ? route('admin.search.live') : '/admin/search/live';

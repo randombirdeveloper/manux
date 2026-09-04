@@ -41,10 +41,10 @@ class MentionPlugin implements PluginInterface
     public function register(Container $container): void
     {
         $container->singleton(MentionNotificationService::class, function () use ($container) {
-            $em = $container->has(\App\Application\Contracts\EntityStoreInterface::class)
-                ? $container->get(\App\Application\Contracts\EntityStoreInterface::class)
+            $users = $container->has(\App\Domain\Repositories\UserRepositoryInterface::class)
+                ? $container->get(\App\Domain\Repositories\UserRepositoryInterface::class)
                 : null;
-            return new MentionNotificationService($em);
+            return new MentionNotificationService($users);
         });
     }
 

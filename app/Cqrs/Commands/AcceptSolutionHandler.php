@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Cqrs\CommandHandlerInterface;
 use App\Cqrs\Outbox\OutboxDispatcher;
 use App\Domain\Entities\Post;
@@ -14,11 +13,16 @@ use App\Domain\Events\SolutionAcceptedEvent;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\I18n\Translator;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 
 final class AcceptSolutionHandler implements CommandHandlerInterface
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities,
+        private readonly PostRepositoryInterface $posts,
+        private readonly ThreadRepositoryInterface $threads,
+        private readonly UserRepositoryInterface $users,
         private readonly OutboxDispatcher $outbox,
         private readonly Translator $translator,
         private readonly int $rewardPoints = 15
@@ -28,8 +32,8 @@ final class AcceptSolutionHandler implements CommandHandlerInterface
     public function handle(object $command): Post
     {
         assert($command instanceof AcceptSolutionCommand);
-        $thread = $this->entities->find(Thread::class, $command->thread_id);
-        $post = $this->entities->find(Post::class, $command->post_id);
+        $thread = $this->threads->find((int)$command->thread_id);
+        $post = $this->posts->find((int)$command->post_id);
 
         if (!$thread instanceof Thread || !$post instanceof Post || $post->thread_id !== $command->thread_id) {
             throw new NotFoundException($this->translator->trans('messages.post_not_found'));
@@ -38,36 +42,42 @@ final class AcceptSolutionHandler implements CommandHandlerInterface
             throw new ForbiddenException($this->translator->trans('errors.forbidden'));
         }
 
-        foreach ($this->entities->findBy(Post::class, ['thread_id' => $command->thread_id]) as $candidate) {
+        foreach ($this->posts->findBy(['thread_id' => $command->thread_id]) as $candidate) {
             if ($candidate instanceof Post && $candidate->is_solution && $candidate->id !== $post->id) {
                 $candidate->is_solution = false;
                 $candidate->updated_at = date('Y-m-d H:i:s');
-                $this->entities->persist($candidate);
+                $this->posts->save($candidate);
             }
         }
 
         $wasSolution = $post->is_solution;
         $post->is_solution = true;
         $post->updated_at = date('Y-m-d H:i:s');
-        $this->entities->save($post);
+        $this->posts->save($post);
 
         if (!$wasSolution) {
-            $author = $this->entities->find(User::class, $post->user_id);
+            $author = $this->users->find((int)$post->user_id);
             if ($author instanceof User) {
                 $author->reputation += $this->rewardPoints;
                 $author->updated_at = date('Y-m-d H:i:s');
-                $this->entities->save($author);
+                $this->users->save($author);
             }
 
-            $selector = $this->entities->find(User::class, $command->user_id);
+            $selector = $this->users->find((int)$command->user_id);
             if ($selector instanceof User && $selector->id !== $post->user_id) {
                 $selector->reputation += 2;
                 $selector->updated_at = date('Y-m-d H:i:s');
-                $this->entities->save($selector);
+                $this->users->save($selector);
             }
         }
 
-        $this->outbox->dispatch(new SolutionAcceptedEvent($command->thread_id, $command->post_id, $command->user_id, $post->user_id));
+        $this->outbox->dispatch(new SolutionAcceptedEvent(
+            (int)$thread->id,
+            (int)$post->id,
+            (int)$command->user_id,
+            (int)$post->user_id
+        ));
+
         return $post;
     }
 }

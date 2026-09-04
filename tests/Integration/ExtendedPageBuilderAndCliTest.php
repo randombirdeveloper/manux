@@ -40,7 +40,7 @@ class ExtendedPageBuilderAndCliTest extends TestCase
 
     public function testCliExportAndImportCommands(): void
     {
-        $layoutManager = new LayoutManager($this->connection);
+        $layoutManager = new LayoutManager(new \App\Modules\Experience\Infrastructure\Persistence\DatabasePageLayoutRepository($this->connection));
         $layoutManager->saveLayout('Test Layout', 'test-layout', ['sections' => []]);
 
         $exportCmd = new ExportLayoutCommand($layoutManager);
@@ -66,8 +66,8 @@ class ExtendedPageBuilderAndCliTest extends TestCase
 
     public function testGraphQLPageBuilderMutations(): void
     {
-        $layoutManager = new LayoutManager($this->connection);
-        $customizer = new ThemeCustomizer($this->connection);
+        $layoutManager = new LayoutManager(new \App\Modules\Experience\Infrastructure\Persistence\DatabasePageLayoutRepository($this->connection));
+        $customizer = new ThemeCustomizer(new \App\Modules\Experience\Infrastructure\Persistence\DatabaseThemeCustomizationRepository($this->connection));
         $executor = new class($layoutManager, $customizer) implements GraphQLExecutorInterface {
             public function __construct(
                 private readonly LayoutManager $layouts,

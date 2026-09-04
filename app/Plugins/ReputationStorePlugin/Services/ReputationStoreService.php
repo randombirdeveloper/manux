@@ -4,28 +4,38 @@ declare(strict_types=1);
 
 namespace App\Plugins\ReputationStorePlugin\Services;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Badge;
 use App\Domain\Entities\User;
-use App\Domain\Entities\UserBadge;
+use App\Domain\Repositories\BadgeRepositoryInterface;
+use App\Domain\Repositories\UserBadgeRepositoryInterface;
+use App\Domain\Repositories\UserRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
-use App\Plugins\ReputationStorePlugin\Entities\ReputationPurchase;
 use App\Plugins\ReputationStorePlugin\Entities\DailyQuest;
+use App\Plugins\ReputationStorePlugin\Entities\ReputationPurchase;
 use App\Plugins\ReputationStorePlugin\Entities\ReputationShopItem;
 use App\Plugins\ReputationStorePlugin\Repositories\ReputationStoreRepositoryInterface;
 
 final class ReputationStoreService
 {
+    private readonly UserRepositoryInterface $users;
+    private readonly ?BadgeRepositoryInterface $badges;
+    private readonly ?UserBadgeRepositoryInterface $userBadges;
+
     public function __construct(
         private readonly ReputationStoreRepositoryInterface $repository,
-        private readonly EntityStoreInterface $entities
+        ?UserRepositoryInterface $users = null,
+        ?BadgeRepositoryInterface $badges = null,
+        ?UserBadgeRepositoryInterface $userBadges = null
     ) {
+        $this->users = $users ?? (function_exists('app') && app()->has(UserRepositoryInterface::class) ? app(UserRepositoryInterface::class) : null);
+        $this->badges = $badges ?? (function_exists('app') && app()->has(BadgeRepositoryInterface::class) ? app(BadgeRepositoryInterface::class) : null);
+        $this->userBadges = $userBadges ?? (function_exists('app') && app()->has(UserBadgeRepositoryInterface::class) ? app(UserBadgeRepositoryInterface::class) : null);
     }
 
     public function dashboard(int $userId): array
     {
-        $user = $this->entities->find(User::class, $userId);
+        $user = $this->users->find($userId);
         if (!$user instanceof User) {
             throw new NotFoundException(__('messages.user_not_found'));
         }
@@ -40,7 +50,7 @@ final class ReputationStoreService
 
     public function record(int $userId, string $event, int $amount = 1): array
     {
-        $user = $this->entities->find(User::class, $userId);
+        $user = $this->users->find($userId);
         if (!$user instanceof User) {
             return [];
         }
@@ -58,7 +68,7 @@ final class ReputationStoreService
         }
         if ($completed !== []) {
             $user->updated_at = date('Y-m-d H:i:s');
-            $this->entities->save($user);
+            $this->users->save($user);
         }
         $this->repository->updateStreak($userId, date('Y-m-d'));
         return $completed;
@@ -66,8 +76,8 @@ final class ReputationStoreService
 
     public function purchase(int $userId, int $itemId): ReputationPurchase
     {
-        return $this->entities->transactional(function () use ($userId, $itemId): ReputationPurchase {
-            $user = $this->entities->find(User::class, $userId);
+        return $this->repository->transactional(function () use ($userId, $itemId): ReputationPurchase {
+            $user = $this->users->find($userId);
             $item = $this->repository->findItem($itemId);
             if (!$user instanceof User || $item === null || !$item->is_active) {
                 throw new NotFoundException(__('plugins.reputation_store.item_not_found'));
@@ -75,9 +85,10 @@ final class ReputationStoreService
             if ($item->cost < 0 || $user->reputation < $item->cost) {
                 throw new ValidationException(['reputation' => [__('plugins.reputation_store.insufficient_points')]]);
             }
+            if (!$this->repository->deductReputation($userId, $item->cost)) {
+                throw new ValidationException(['reputation' => [__('plugins.reputation_store.insufficient_points')]]);
+            }
             $user->reputation -= $item->cost;
-            $user->updated_at = date('Y-m-d H:i:s');
-            $this->entities->save($user);
             $purchase = new ReputationPurchase();
             $purchase->user_id = $userId;
             $purchase->item_id = $itemId;
@@ -94,6 +105,14 @@ final class ReputationStoreService
             $this->applyPurchase($user, $item->type, $config);
             return $purchase;
         });
+    }
+
+    public function deductPoints(int $userId, int $cost): bool
+    {
+        if ($cost <= 0) {
+            return false;
+        }
+        return $this->repository->deductReputation($userId, $cost);
     }
 
     public function createQuest(string $name, string $description, string $event, int $target, int $reward): DailyQuest
@@ -135,7 +154,7 @@ final class ReputationStoreService
             $frameId = (int)($config['frame_id'] ?? 0);
             if ($frameId > 0) {
                 $user->avatar_frame_id = $frameId;
-                $this->entities->save($user);
+                $this->users->save($user);
             }
             return;
         }
@@ -143,15 +162,13 @@ final class ReputationStoreService
             return;
         }
         $badgeId = (int)($config['badge_id'] ?? 0);
-        if ($badgeId < 1 || !$this->entities->find(Badge::class, $badgeId) instanceof Badge) {
+        if ($badgeId < 1 || ($this->badges !== null && !$this->badges->find($badgeId) instanceof Badge)) {
             return;
         }
-        $existing = $this->entities->findOneBy(UserBadge::class, ['user_id' => $user->id, 'badge_id' => $badgeId]);
-        if (!$existing instanceof UserBadge) {
-            $badge = new UserBadge();
-            $badge->user_id = (int)$user->id;
-            $badge->badge_id = $badgeId;
-            $this->entities->save($badge);
+        if ($this->userBadges !== null) {
+            if (!$this->userBadges->hasBadge((int)$user->id, $badgeId)) {
+                $this->userBadges->awardBadge((int)$user->id, $badgeId);
+            }
         }
     }
 }

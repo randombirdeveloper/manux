@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Plugins\AiAssistantPlugin;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\HttpClientInterface;
 use App\Core\Container;
 use App\Cqrs\CommandBus;
@@ -60,7 +59,11 @@ final class AiAssistantPlugin implements PluginInterface
     public function register(Container $container): void
     {
         $config = require dirname(__DIR__, 3) . '/config/ai.php';
-        $settings = new SettingsSchemaManager($container->get(\App\Database\Connection::class));
+        $settings = $container->has(SettingsSchemaManager::class)
+            ? $container->get(SettingsSchemaManager::class)
+            : ($container->has(\App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class)
+                ? new SettingsSchemaManager($container->get(\App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class))
+                : new SettingsSchemaManager());
         $providerName = (string)$settings->getSetting('ai_provider', $config['provider'] ?? 'ollama');
         $providerConfig = is_array($config['providers'][$providerName] ?? null) ? $config['providers'][$providerName] : [];
         $configuredModel = (string)$settings->getSetting('ai_model', '');
@@ -84,18 +87,23 @@ final class AiAssistantPlugin implements PluginInterface
             };
         });
         $container->singleton(AiSummaryRepositoryInterface::class, function () use ($container) {
-            return new DatabaseAiSummaryRepository($container->get(\App\Database\Connection::class));
+            return new DatabaseAiSummaryRepository(
+                $container->has(\App\Application\Contracts\EntityStoreInterface::class)
+                    ? $container->get(\App\Application\Contracts\EntityStoreInterface::class)
+                    : null
+            );
         });
 
         $container->singleton(SummarizeThreadHandler::class, function () use ($container, $providerName, $providerConfig) {
-            $em = $container->has(EntityStoreInterface::class)
-                ? $container->get(EntityStoreInterface::class)
-                : ($container->has(\App\Database\EntityManager::class)
-                    ? $container->get(\App\Database\EntityManager::class)
-                    : new \App\Database\EntityManager($container->get(\App\Database\Connection::class)));
+            $threads = $container->has(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class)
+                ? $container->get(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class)
+                : null;
+            $posts = $container->has(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class)
+                ? $container->get(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class)
+                : null;
 
             return new SummarizeThreadHandler(
-                new GetThreadDetailHandler($em),
+                new GetThreadDetailHandler($threads, $posts),
                 $container->get(AiProviderInterface::class),
                 $container->get(AiSummaryRepositoryInterface::class),
                 array_merge($providerConfig, ['provider' => $providerName])
@@ -118,14 +126,15 @@ final class AiAssistantPlugin implements PluginInterface
 
         if ((bool)$settings->getSetting('ai_auto_tag_enabled', $config['auto_tag_enabled'] ?? false)) {
             Hook::addAction('thread.created', function (object $event) use ($container): void {
-                if (!$container->has(EntityStoreInterface::class) || !$container->has(Logger::class)) {
+                if (!$container->has(\App\Modules\Forum\Domain\Repository\TagRepositoryInterface::class) || !$container->has(Logger::class)) {
                     return;
                 }
-                if (!$event instanceof \App\Events\ThreadCreatedEvent) {
+                if (!$event instanceof \App\Modules\Forum\Domain\Event\ThreadCreated) {
                     return;
                 }
                 $subscriber = new AutoTagSubscriber(
-                    $container->get(EntityStoreInterface::class),
+                    $container->get(\App\Modules\Forum\Domain\Repository\TagRepositoryInterface::class),
+                    $container->get(\App\Modules\Forum\Domain\Repository\ThreadTagRepositoryInterface::class),
                     $container->get(AiProviderInterface::class),
                     $container->get(Logger::class)
                 );

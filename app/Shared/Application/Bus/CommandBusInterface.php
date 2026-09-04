@@ -6,5 +6,5 @@ namespace App\Shared\Application\Bus;
 
 interface CommandBusInterface
 {
-    public function dispatch(object $command): mixed;
+    public function dispatch(CommandInterface $command): mixed;
 }

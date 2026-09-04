@@ -26,6 +26,9 @@ use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
 use App\Infrastructure\Http\PhpSessionAuthenticator;
 use App\I18n\Translator;
+use App\Infrastructure\Persistence\EntityManagerThreadRepository;
+use App\Infrastructure\Persistence\EntityManagerUserRepository;
+use App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository;
 use App\Settings\SettingsSchemaManager;
 use App\Validation\Validator;
 use PHPUnit\Framework\TestCase;
@@ -115,7 +118,10 @@ final class WebCqrsMutationFlowTest extends TestCase
     private function createCommandBus(): CommandBus
     {
         $validator = new Validator($this->entities);
-        $outbox = new OutboxDispatcher($this->entities);
+        $outboxRepo = new DatabaseOutboxRepository($this->entities);
+        $outbox = new OutboxDispatcher($outboxRepo);
+        $threadRepo = new EntityManagerThreadRepository($this->entities);
+        $userRepo = new EntityManagerUserRepository($this->entities);
         $translator = new Translator();
         $session = new PhpSessionAuthenticator();
         $authorization = new class implements PrincipalAuthorizationInterface {
@@ -130,11 +136,11 @@ final class WebCqrsMutationFlowTest extends TestCase
             }
         };
         $commands = new CommandBus(null, $this->entities);
-        $commands->register(UpdateThreadCommand::class, new UpdateThreadHandler($this->entities, $validator, $authorization, $outbox, $translator));
-        $commands->register(DeleteThreadCommand::class, new DeleteThreadHandler($this->entities, $authorization, $outbox, $translator));
-        $commands->register(RegisterUserCommand::class, new RegisterUserHandler($this->entities, $validator, new SettingsSchemaManager(), $session, $outbox, $translator));
-        $commands->register(LoginUserCommand::class, new LoginUserHandler($this->entities, $validator, $session));
-        $commands->register(RecordThreadViewCommand::class, new RecordThreadViewHandler($this->entities, $translator));
+        $commands->register(UpdateThreadCommand::class, new UpdateThreadHandler($threadRepo, $validator, $authorization, $outbox, $translator));
+        $commands->register(DeleteThreadCommand::class, new DeleteThreadHandler($threadRepo, $authorization, $outbox, $translator));
+        $commands->register(RegisterUserCommand::class, new RegisterUserHandler($userRepo, $validator, new SettingsSchemaManager(), $session, $outbox, $translator));
+        $commands->register(LoginUserCommand::class, new LoginUserHandler($userRepo, $validator, $session));
+        $commands->register(RecordThreadViewCommand::class, new RecordThreadViewHandler($threadRepo, $translator));
 
         return $commands;
     }

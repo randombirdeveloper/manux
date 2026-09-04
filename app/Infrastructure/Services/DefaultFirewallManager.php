@@ -4,33 +4,38 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Services;
 
+use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\FirewallManagerInterface;
 use App\Database\Connection;
+use App\Database\EntityManager;
+use App\Domain\Entities\FirewallBan;
 use App\I18n\Translator;
-use PDO;
 use Throwable;
 
 class DefaultFirewallManager implements FirewallManagerInterface
 {
-    private Connection $connection;
+    private EntityStoreInterface $entityStore;
     private Translator $translator;
 
-    public function __construct(?Connection $connection = null, ?Translator $translator = null)
+    public function __construct(EntityStoreInterface|Connection|null $entityStoreOrConnection = null, ?Translator $translator = null)
     {
-        $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
-        $this->translator = $translator ?? app(Translator::class);
-        $this->ensureTable();
+        if ($entityStoreOrConnection instanceof EntityStoreInterface) {
+            $this->entityStore = $entityStoreOrConnection;
+        } elseif ($entityStoreOrConnection instanceof Connection) {
+            $this->entityStore = new EntityManager($entityStoreOrConnection);
+        } elseif (function_exists('app') && app()->has(EntityStoreInterface::class)) {
+            $this->entityStore = app(EntityStoreInterface::class);
+        } else {
+            $this->entityStore = new EntityManager();
+        }
+        $this->translator = $translator ?? (function_exists('app') && app()->has(Translator::class) ? app(Translator::class) : new Translator(dirname(__DIR__, 2) . '/lang'));
     }
 
     public function getBannedIps(): array
     {
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->query("SELECT * FROM firewall_bans ORDER BY id DESC LIMIT 100");
-            if ($stmt === false) {
-                return [];
-            }
-            return $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+            $entities = $this->entityStore->findBy(FirewallBan::class, [], ['id' => 'DESC'], 100);
+            return array_map(static fn (FirewallBan $b): array => (array)$b, $entities);
         } catch (Throwable $e) {
             return [];
         }
@@ -43,30 +48,25 @@ class DefaultFirewallManager implements FirewallManagerInterface
         }
 
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare("INSERT INTO firewall_bans (ip_address, reason, created_at) VALUES (:ip, :reason, :created)");
-            if ($stmt !== false) {
-                $stmt->execute([
-                    'ip' => $ip,
-                    'reason' => $reason,
-                    'created' => date('Y-m-d H:i:s'),
-                ]);
-            }
+            $ban = new FirewallBan();
+            $ban->ip_address = $ip;
+            $ban->reason = $reason;
+            $ban->created_at = date('Y-m-d H:i:s');
+            $this->entityStore->save($ban);
         } catch (Throwable $e) {
-            $ip = '';
+            $banned = false;
         }
     }
 
     public function unbanIp(int $id): void
     {
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare("DELETE FROM firewall_bans WHERE id = :id");
-            if ($stmt !== false) {
-                $stmt->execute(['id' => $id]);
+            $ban = $this->entityStore->find(FirewallBan::class, $id);
+            if ($ban !== null) {
+                $this->entityStore->delete($ban);
             }
         } catch (Throwable $e) {
-            $id = 0;
+            $unbanned = false;
         }
     }
 
@@ -98,20 +98,5 @@ class DefaultFirewallManager implements FirewallManagerInterface
                 'desc' => $this->translator->trans('admin.modules.security_center.ssl_desc'),
             ],
         ];
-    }
-
-    private function ensureTable(): void
-    {
-        try {
-            $schema = new \App\Database\Schema\Schema($this->connection->getPdo());
-            $schema->create('firewall_bans', function (\App\Database\Schema\Blueprint $table) {
-                $table->id();
-                $table->string('ip_address', 128);
-                $table->string('reason', 255)->default('');
-                $table->dateTime('created_at')->default('CURRENT_TIMESTAMP');
-            });
-        } catch (Throwable $e) {
-            $tableCreated = false;
-        }
     }
 }

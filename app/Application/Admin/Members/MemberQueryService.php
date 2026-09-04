@@ -4,21 +4,24 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Members;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Role;
 use App\Domain\Entities\User;
+use App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 
 final class MemberQueryService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities
-    ) {}
+        private readonly UserRepositoryInterface $users,
+        private readonly RoleRepositoryInterface $roles
+    ) {
+    }
 
     public function getPaginatedMembers(int $page, int $perPage, array $filters = []): array
     {
         $offset = max(0, ($page - 1) * $perPage);
-        $total = $this->entities->count(User::class, $filters);
-        $members = $this->entities->findBy(User::class, $filters, ['id' => 'DESC'], $perPage, $offset);
+        $total = $this->users->count($filters);
+        $members = $this->users->findBy($filters, ['id' => 'DESC'], $perPage, $offset);
 
         return [
             'items' => $members,
@@ -31,16 +34,16 @@ final class MemberQueryService
 
     public function getMemberById(int $id): ?User
     {
-        $user = $this->entities->find(User::class, $id);
+        $user = $this->users->find($id);
         return $user instanceof User ? $user : null;
     }
 
     public function getRolesMap(): array
     {
-        $roles = $this->entities->findAll(Role::class);
+        $roles = $this->roles->findAll();
         $map = [];
         foreach ($roles as $role) {
-            if ($role instanceof Role) {
+            if ($role instanceof Role && $role->id !== null) {
                 $map[$role->id] = $role;
             }
         }
@@ -49,15 +52,15 @@ final class MemberQueryService
 
     public function getAllRoles(): array
     {
-        return $this->entities->findAll(Role::class);
+        return $this->roles->findAll();
     }
 
     public function getStats(int $totalMembers): array
     {
-        $bannedMembers = $this->entities->count(User::class, ['role_id' => Role::ROLE_BANNED]);
+        $bannedMembers = $this->users->count(['role_id' => Role::ROLE_BANNED]);
         $activeMembers = (int)max(0, $totalMembers - $bannedMembers);
-        $adminMembers = $this->entities->count(User::class, ['role_id' => Role::ROLE_SUPER_ADMIN])
-            + $this->entities->count(User::class, ['role_id' => Role::ROLE_ADMIN]);
+        $adminMembers = $this->users->count(['role_id' => Role::ROLE_SUPER_ADMIN])
+            + $this->users->count(['role_id' => Role::ROLE_ADMIN]);
 
         return [
             'total' => $totalMembers,
@@ -69,22 +72,22 @@ final class MemberQueryService
 
     public function getDefaultRoleId(): int
     {
-        $defaultRole = $this->entities->findOneBy(Role::class, ['is_default' => true])
-            ?? $this->entities->findOneBy(Role::class, ['code' => 'member']);
+        $defaultRole = $this->roles->findOneBy(['is_default' => true])
+            ?? $this->roles->findByCode('member');
         return ($defaultRole instanceof Role && $defaultRole->id !== null) ? (int)$defaultRole->id : 5;
     }
 
     public function getBannedRoleId(): int
     {
-        $bannedRole = $this->entities->findOneBy(Role::class, ['code' => 'banned'])
-            ?? $this->entities->findOneBy(Role::class, ['slug' => 'banned']);
+        $bannedRole = $this->roles->findByCode('banned')
+            ?? $this->roles->findOneBy(['slug' => 'banned']);
         return ($bannedRole instanceof Role && $bannedRole->id !== null) ? (int)$bannedRole->id : Role::ROLE_BANNED;
     }
 
     public function getMemberRoleId(): int
     {
-        $memberRole = $this->entities->findOneBy(Role::class, ['code' => 'member'])
-            ?? $this->entities->findOneBy(Role::class, ['slug' => 'member']);
+        $memberRole = $this->roles->findByCode('member')
+            ?? $this->roles->findOneBy(['slug' => 'member']);
         return ($memberRole instanceof Role && $memberRole->id !== null) ? (int)$memberRole->id : Role::ROLE_MEMBER;
     }
 }

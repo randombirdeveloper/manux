@@ -7,10 +7,10 @@ html.light .bg-dark-bg { background-color: #f8fafc; }
 html.light .bg-dark-surface { background-color: #ffffff; }
 html.light .bg-dark-elevated { background-color: #ffffff; }
 html.light .bg-dark-hover { background-color: #f1f5f9; }
-html.light .border-dark-border { border-color: #e2e8f0; }
+html.light .border-dark-border { border-color: var(--admin-border); }
 
 html:not(.light) .border-dark-border {
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: var(--admin-border);
 }
 html.light .text-dark-muted { color: #64748b; }
 

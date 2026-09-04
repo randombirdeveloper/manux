@@ -5,18 +5,24 @@ declare(strict_types=1);
 namespace App\Infrastructure\Services;
 
 use App\Application\Contracts\RichEditorManagerInterface;
-use App\Database\Connection;
+use App\Domain\Repositories\UserRepositoryInterface;
+use App\Infrastructure\Persistence\EntityManagerUserRepository;
 use App\Security\XssFilter;
-use PDO;
 use Throwable;
 
 class DefaultRichEditorManager implements RichEditorManagerInterface
 {
-    private Connection $connection;
+    private UserRepositoryInterface $users;
 
-    public function __construct(?Connection $connection = null)
+    public function __construct(?UserRepositoryInterface $users = null)
     {
-        $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
+        if ($users !== null) {
+            $this->users = $users;
+        } elseif (function_exists('app') && app()->has(UserRepositoryInterface::class)) {
+            $this->users = app(UserRepositoryInterface::class);
+        } else {
+            $this->users = new EntityManagerUserRepository();
+        }
     }
 
     public function handleUpload(array $fileData, ?string $base64Data = null): array
@@ -59,20 +65,22 @@ class DefaultRichEditorManager implements RichEditorManagerInterface
                 return ['error' => 'plugins.rich_editor.file_too_large'];
             }
 
-            $allowedMimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-            if (!in_array(strtolower($mimeType), $allowedMimes, true)) {
-                return ['error' => 'plugins.rich_editor.invalid_file_type'];
+            if (!str_starts_with($mimeType, 'image/')) {
+                return ['error' => 'plugins.rich_editor.invalid_image_type'];
             }
 
-            $ext = pathinfo($origName, PATHINFO_EXTENSION) ?: 'png';
+            $ext = pathinfo($origName, PATHINFO_EXTENSION);
+            if ($ext === '') {
+                $ext = 'png';
+            }
             $fileName = bin2hex(random_bytes(16)) . '.' . strtolower($ext);
             $targetPath = $uploadDir . '/' . $fileName;
 
-            if (move_uploaded_file($tmpPath, $targetPath)) {
+            if (move_uploaded_file($tmpPath, $targetPath) || copy($tmpPath, $targetPath)) {
                 $url = '/assets/uploads/' . $fileName;
                 return [
                     'url' => $url,
-                    'markdown' => "![" . htmlspecialchars($origName, ENT_QUOTES, 'UTF-8') . "]({$url})",
+                    'markdown' => "![" . $origName . "]({$url})",
                     'name' => $origName,
                     'size' => $fileSize,
                 ];
@@ -86,35 +94,21 @@ class DefaultRichEditorManager implements RichEditorManagerInterface
     {
         $results = [];
         try {
-            $pdo = $this->connection->getPdo();
             $safeLimit = max(1, min(20, $limit));
             if ($query !== '') {
-                $stmt = $pdo->prepare('SELECT id, username, email FROM users WHERE username LIKE :q LIMIT ' . $safeLimit);
-                if ($stmt !== false) {
-                    $stmt->execute(['q' => $query . '%']);
-                    while ($row = $stmt->fetch()) {
-                        $username = (string)$row['username'];
-                        $results[] = [
-                            'id' => (int)$row['id'],
-                            'username' => $username,
-                            'name' => $username,
-                            'avatar_url' => '/assets/avatars/' . urlencode($username) . '.png',
-                        ];
-                    }
-                }
+                $users = $this->users->findBy(['username' => ['operator' => 'LIKE', 'value' => $query . '%']], [], $safeLimit);
             } else {
-                $stmt = $pdo->query('SELECT id, username, email FROM users ORDER BY id DESC LIMIT ' . $safeLimit);
-                if ($stmt !== false) {
-                    while ($row = $stmt->fetch()) {
-                        $username = (string)$row['username'];
-                        $results[] = [
-                            'id' => (int)$row['id'],
-                            'username' => $username,
-                            'name' => $username,
-                            'avatar_url' => '/assets/avatars/' . urlencode($username) . '.png',
-                        ];
-                    }
-                }
+                $users = $this->users->findBy([], ['id' => 'DESC'], $safeLimit);
+            }
+
+            foreach ($users as $user) {
+                $username = (string)$user->username;
+                $results[] = [
+                    'id' => (int)$user->id,
+                    'username' => $username,
+                    'name' => $username,
+                    'avatar_url' => '/assets/avatars/' . urlencode($username) . '.png',
+                ];
             }
         } catch (Throwable $e) {
             return [];

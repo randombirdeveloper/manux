@@ -4,16 +4,18 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Badges;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Badge;
 use App\Exceptions\ValidationException;
+use App\Modules\Engagement\Domain\Repository\BadgeRepositoryInterface;
+use App\Shared\Application\Transaction\TransactionManagerInterface;
 use App\Validation\Validator;
 
 final class BadgeCommandService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities,
-        private readonly Validator $validator
+        private readonly BadgeRepositoryInterface $badges,
+        private readonly Validator $validator,
+        private readonly ?TransactionManagerInterface $transactionManager = null
     ) {
     }
 
@@ -21,41 +23,35 @@ final class BadgeCommandService
     {
         $this->validate($data);
 
-        return $this->entities->transactional(function () use ($data): Badge {
-            $badge = new Badge();
-            $this->apply($badge, $data);
-            $this->entities->persist($badge);
-            return $badge;
-        });
+        $badge = new Badge();
+        $this->apply($badge, $data);
+        $this->badges->save($badge);
+        return $badge;
     }
 
     public function update(int $badgeId, BadgeWriteData $data): ?Badge
     {
         $this->validate($data);
 
-        return $this->entities->transactional(function () use ($badgeId, $data): ?Badge {
-            $badge = $this->entities->find(Badge::class, $badgeId);
-            if (!$badge instanceof Badge) {
-                return null;
-            }
+        $badge = $this->badges->find($badgeId);
+        if (!$badge instanceof Badge) {
+            return null;
+        }
 
-            $this->apply($badge, $data);
-            $this->entities->persist($badge);
-            return $badge;
-        });
+        $this->apply($badge, $data);
+        $this->badges->save($badge);
+        return $badge;
     }
 
     public function delete(int $badgeId): bool
     {
-        return $this->entities->transactional(function () use ($badgeId): bool {
-            $badge = $this->entities->find(Badge::class, $badgeId);
-            if (!$badge instanceof Badge) {
-                return false;
-            }
+        $badge = $this->badges->find($badgeId);
+        if (!$badge instanceof Badge) {
+            return false;
+        }
 
-            $this->entities->remove($badge);
-            return true;
-        });
+        $this->badges->delete($badge);
+        return true;
     }
 
     public function bulk(string $action, array $badgeIds): void
@@ -64,22 +60,28 @@ final class BadgeCommandService
             return;
         }
 
-        $this->entities->transactional(function () use ($action, $badgeIds): void {
+        $callback = function () use ($action, $badgeIds): void {
             foreach (array_unique(array_map('intval', $badgeIds)) as $badgeId) {
-                $badge = $this->entities->find(Badge::class, $badgeId);
+                $badge = $this->badges->find($badgeId);
                 if (!$badge instanceof Badge) {
                     continue;
                 }
 
                 if ($action === 'activate' || $action === 'deactivate') {
                     $badge->is_active = $action === 'activate';
-                    $this->entities->persist($badge);
+                    $this->badges->save($badge);
                     continue;
                 }
 
-                $this->entities->remove($badge);
+                $this->badges->delete($badge);
             }
-        });
+        };
+
+        if ($this->transactionManager !== null) {
+            $this->transactionManager->transactional($callback);
+        } else {
+            $callback();
+        }
     }
 
     private function validate(BadgeWriteData $data): void

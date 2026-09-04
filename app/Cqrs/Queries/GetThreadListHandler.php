@@ -5,15 +5,13 @@ declare(strict_types=1);
 namespace App\Cqrs\Queries;
 
 use App\Cqrs\QueryHandlerInterface;
-use App\Application\Contracts\EntityStoreInterface;
-use App\Domain\Entities\Thread;
-use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 
 class GetThreadListHandler implements QueryHandlerInterface
 {
-    private ThreadRepositoryInterface|EntityStoreInterface $storage;
+    private ThreadRepositoryInterface $storage;
 
-    public function __construct(ThreadRepositoryInterface|EntityStoreInterface $storage)
+    public function __construct(ThreadRepositoryInterface $storage)
     {
         $this->storage = $storage;
     }
@@ -27,6 +25,6 @@ class GetThreadListHandler implements QueryHandlerInterface
             $criteria['category_id'] = $query->category_id;
         }
 
-        return $this->storage->findBy(Thread::class, $criteria, ['id' => 'DESC'], $query->limit);
+        return $this->storage->findBy($criteria, ['id' => 'DESC'], $query->limit);
     }
 }

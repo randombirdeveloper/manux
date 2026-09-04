@@ -28,6 +28,14 @@ interface EntityStoreInterface
 
     public function count(string $entityClass, array $criteria = []): int;
 
+    public function exists(string $entityClass, array $criteria = []): bool;
+
+    public function sum(string $entityClass, string $field, array $criteria = []): int|float;
+
+    public function updateWhere(string $entityClass, array $values, array $criteria = []): int;
+
+    public function deleteWhere(string $entityClass, array $criteria = []): int;
+
     public function transactional(callable $operation): mixed;
 
     public function clear(): void;

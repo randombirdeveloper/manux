@@ -10,7 +10,11 @@ interface AttachmentRepositoryInterface
 
     public function findByPost(int $postId): array;
 
+    public function findByThread(int $threadId): array;
+
     public function save(object $attachment): void;
 
     public function delete(object $attachment): void;
+
+    public function incrementDownloadCount(int $id): void;
 }

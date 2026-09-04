@@ -6,6 +6,7 @@ namespace App\Events\Subscribers;
 
 use App\Events\EventDispatcher;
 use App\Events\ThreadCreatedEvent;
+use App\Modules\Forum\Domain\Event\ThreadCreated;
 use App\Search\SearchManager;
 
 class SearchIndexSubscriber
@@ -19,10 +20,11 @@ class SearchIndexSubscriber
 
     public function subscribe(EventDispatcher $dispatcher): void
     {
+        $dispatcher->listen(ThreadCreated::class, [$this, 'onThreadCreated']);
         $dispatcher->listen(ThreadCreatedEvent::class, [$this, 'onThreadCreated']);
     }
 
-    public function onThreadCreated(ThreadCreatedEvent $event): void
+    public function onThreadCreated(ThreadCreated $event): void
     {
         $this->search->indexThread([
             'id' => $event->thread_id,

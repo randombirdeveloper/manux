@@ -5,17 +5,25 @@ declare(strict_types=1);
 namespace App\Infrastructure\Services;
 
 use App\Application\Contracts\AiModeratorInterface;
-use App\Database\Connection;
-use PDO;
+use App\Application\Contracts\EntityStoreInterface;
+use App\Domain\Entities\Report;
 use Throwable;
 
 class DefaultAiModerator implements AiModeratorInterface
 {
-    private Connection $connection;
+    private ?EntityStoreInterface $entityStore;
 
-    public function __construct(?Connection $connection = null)
+    public function __construct(EntityStoreInterface|\App\Database\Connection|null $entityStoreOrConnection = null)
     {
-        $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
+        if ($entityStoreOrConnection instanceof EntityStoreInterface) {
+            $this->entityStore = $entityStoreOrConnection;
+        } elseif ($entityStoreOrConnection instanceof \App\Database\Connection) {
+            $this->entityStore = new \App\Database\EntityManager($entityStoreOrConnection);
+        } elseif (app()->has(EntityStoreInterface::class)) {
+            $this->entityStore = app(EntityStoreInterface::class);
+        } else {
+            $this->entityStore = null;
+        }
     }
 
     public function evaluateContent(string $content): array
@@ -105,10 +113,15 @@ class DefaultAiModerator implements AiModeratorInterface
         }
 
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare('UPDATE posts SET is_flagged = 1 WHERE id = :id');
-            if ($stmt !== false) {
-                $stmt->execute(['id' => $postId]);
+            if ($this->entityStore !== null) {
+                $report = new Report();
+                $report->reporter_id = 0;
+                $report->target_type = 'post';
+                $report->target_id = $postId;
+                $report->reason = 'AI automated moderation: ' . implode(', ', $eval['reasons']);
+                $report->status = 'pending';
+                $report->created_at = date('Y-m-d H:i:s');
+                $this->entityStore->persist($report);
             }
             return true;
         } catch (Throwable $e) {

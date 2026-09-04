@@ -43,7 +43,9 @@ final class SecurityEnhancementsIntegrationTest extends TestCase
             city TEXT,
             last_seen_at TEXT,
             revoked_at TEXT,
-            created_at TEXT
+            created_at TEXT,
+            device_name TEXT,
+            location_city TEXT
         )');
 
         $this->pdo->exec('CREATE TABLE security_anomalies (
@@ -69,7 +71,9 @@ final class SecurityEnhancementsIntegrationTest extends TestCase
         $this->connection = $this->createMock(Connection::class);
         $this->connection->method('getPdo')->willReturn($this->pdo);
 
-        $this->service = new LoginSecurityService($this->connection, 3);
+        $em = new \App\Database\EntityManager($this->connection);
+        $repo = new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseLoginSecurityRepository($em);
+        $this->service = new LoginSecurityService($repo, 3);
     }
 
     public function testInspectCleanStateReturnsNoDelayAndNoCaptcha(): void

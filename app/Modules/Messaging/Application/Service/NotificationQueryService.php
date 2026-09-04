@@ -4,19 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modules\Messaging\Application\Service;
 
-use App\Database\Connection;
 use App\Modules\Messaging\Application\Port\NotificationQueryPortInterface;
-use App\Modules\Messaging\Infrastructure\Persistence\DatabaseNotificationQueryPort;
 
 class NotificationQueryService
 {
     private NotificationQueryPortInterface $port;
 
-    public function __construct(NotificationQueryPortInterface|Connection $portOrConnection)
+    public function __construct(?NotificationQueryPortInterface $port = null)
     {
-        $this->port = ($portOrConnection instanceof Connection)
-            ? new DatabaseNotificationQueryPort($portOrConnection)
-            : $portOrConnection;
+        $this->port = $port ?? (function_exists('app') && app()->has(NotificationQueryPortInterface::class) ? app(NotificationQueryPortInterface::class) : null);
     }
 
     public function getNotifications(int $userId, int $limit = 20, int $offset = 0): array

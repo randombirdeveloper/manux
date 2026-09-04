@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Bookmark;
 
-class ToggleBookmarkCommand
+use App\Shared\Application\Bus\CommandInterface;
+
+class ToggleBookmarkCommand implements CommandInterface
 {
     public function __construct(
         public int $userId,

@@ -89,7 +89,7 @@ class DomainAndCqrsExhaustiveTest extends TestCase
     {
         $em = new EntityManager();
         $cache = new Cache();
-        $handler = new ThreadProjectionHandler($em, $cache);
+        $handler = new ThreadProjectionHandler(new \App\Infrastructure\Persistence\EntityManagerThreadRepository($em), $cache);
         $event = new ThreadCreatedEvent();
         $event->thread_id = 1;
         $event->user_id = 1;

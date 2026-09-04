@@ -6,14 +6,40 @@ namespace App\Auth;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\PersonalAccessTokenEntity;
+use App\Domain\Repositories\TokenRepositoryInterface;
 
 class PersonalAccessToken
 {
-    private readonly EntityStoreInterface $em;
+    private readonly TokenRepositoryInterface $tokens;
 
-    public function __construct(?EntityStoreInterface $em = null)
+    public function __construct(TokenRepositoryInterface|EntityStoreInterface|null $tokens = null)
     {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        if ($tokens instanceof TokenRepositoryInterface) {
+            $this->tokens = $tokens;
+        } elseif ($tokens instanceof EntityStoreInterface) {
+            $repoClass = 'App\Infrastructure\Persistence\EntityManagerTokenRepository';
+            $this->tokens = class_exists($repoClass) ? new $repoClass($tokens) : new class implements TokenRepositoryInterface {
+                public function find(int $id): ?object { return null; }
+                public function findAll(): array { return []; }
+                public function save(object $entity): void {}
+                public function delete(object $entity): void {}
+                public function findByTokenHash(string $tokenHash): ?PersonalAccessTokenEntity { return null; }
+                public function findActiveByUser(int $userId): array { return []; }
+                public function revokeAllForUser(int $userId): int { return 0; }
+            };
+        } elseif (function_exists('app') && app()->has(TokenRepositoryInterface::class)) {
+            $this->tokens = app(TokenRepositoryInterface::class);
+        } else {
+            $this->tokens = new class implements TokenRepositoryInterface {
+                public function find(int $id): ?object { return null; }
+                public function findAll(): array { return []; }
+                public function save(object $entity): void {}
+                public function delete(object $entity): void {}
+                public function findByTokenHash(string $tokenHash): ?PersonalAccessTokenEntity { return null; }
+                public function findActiveByUser(int $userId): array { return []; }
+                public function revokeAllForUser(int $userId): int { return 0; }
+            };
+        }
     }
 
     public static function createToken(int $userId, string $name = 'default', array $scopes = ['*']): array
@@ -44,7 +70,7 @@ class PersonalAccessToken
         $token->token_hash = $tokenData['token_hash'];
         $token->abilities_json = json_encode(array_values($scopes), JSON_THROW_ON_ERROR);
         $token->expires_at = $ttlSeconds === null ? null : date('Y-m-d H:i:s', time() + max(1, $ttlSeconds));
-        $this->em->save($token);
+        $this->tokens->save($token);
 
         return $tokenData['plain_text_token'];
     }
@@ -57,7 +83,7 @@ class PersonalAccessToken
         }
 
         $token->revoked_at = date('Y-m-d H:i:s');
-        $this->em->save($token);
+        $this->tokens->save($token);
         return true;
     }
 
@@ -84,7 +110,7 @@ class PersonalAccessToken
         $decoded = json_decode($pat->abilities_json, true, 32, JSON_THROW_ON_ERROR);
         $abilities = is_array($decoded) ? array_values($decoded) : [];
         $pat->last_used_at = date('Y-m-d H:i:s');
-        $this->em->save($pat);
+        $this->tokens->save($pat);
 
         return [
             'token_id' => $pat->id,
@@ -95,10 +121,6 @@ class PersonalAccessToken
 
     private function findByPlainTextToken(string $plainTextToken): ?PersonalAccessTokenEntity
     {
-        $token = $this->em->findOneBy(PersonalAccessTokenEntity::class, [
-            'token_hash' => hash('sha256', $plainTextToken),
-        ]);
-
-        return $token instanceof PersonalAccessTokenEntity ? $token : null;
+        return $this->tokens->findByTokenHash(hash('sha256', $plainTextToken));
     }
 }

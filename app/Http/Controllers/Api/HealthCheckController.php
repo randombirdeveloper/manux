@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Cache\Cache;
 use App\Http\Controllers\Api\V1\ApiController;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Search\SearchManager;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 
 class HealthCheckController extends ApiController
 {
-    private EntityStoreInterface $store;
+    private ?ThreadRepositoryInterface $threads;
 
-    public function __construct(?EntityStoreInterface $store = null)
+    public function __construct(?ThreadRepositoryInterface $threads = null)
     {
-        $this->store = $store ?? app(EntityStoreInterface::class);
+        $this->threads = $threads ?? (function_exists('app') && app()->has(ThreadRepositoryInterface::class) ? app(ThreadRepositoryInterface::class) : null);
     }
 
     public function health(ServerRequestInterface $request): ResponseInterface
@@ -64,7 +64,7 @@ class HealthCheckController extends ApiController
     private function checkDatabase(): array
     {
         try {
-            $count = $this->store->count(\App\Domain\Entities\Thread::class);
+            $count = $this->threads !== null ? $this->threads->count() : 0;
             return [
                 'status' => $count >= 0,
                 'message' => 'connected',

@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Core\I18n;
+
+final class TranslationSource
+{
+    private string $featureId;
+    private string $locale;
+    private string $group;
+    private ?string $path;
+    private array $data;
+
+    public function __construct(
+        string $featureId,
+        string $locale,
+        string $group,
+        array $data = [],
+        ?string $path = null
+    ) {
+        $this->featureId = $featureId;
+        $this->locale = $locale;
+        $this->group = $group;
+        $this->data = $data;
+        $this->path = $path;
+    }
+
+    public function getFeatureId(): string
+    {
+        return $this->featureId;
+    }
+
+    public function getLocale(): string
+    {
+        return $this->locale;
+    }
+
+    public function getGroup(): string
+    {
+        return $this->group;
+    }
+
+    public function getPath(): ?string
+    {
+        return $this->path;
+    }
+
+    public function getData(): array
+    {
+        if (empty($this->data) && $this->path !== null && file_exists($this->path)) {
+            $this->data = require $this->path;
+        }
+
+        return $this->data;
+    }
+}

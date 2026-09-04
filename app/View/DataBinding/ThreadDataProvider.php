@@ -4,17 +4,24 @@ declare(strict_types=1);
 
 namespace App\View\DataBinding;
 
-use App\Database\Connection;
-use PDO;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use Throwable;
 
 class ThreadDataProvider implements DataProviderInterface
 {
-    private Connection $connection;
+    private ?ThreadRepositoryInterface $threads;
 
-    public function __construct(?Connection $connection = null)
+    public function __construct(?ThreadRepositoryInterface $threads = null)
     {
-        $this->connection = $connection ?? new Connection();
+        $this->threads = $threads;
+    }
+
+    private function resolveRepository(): ?ThreadRepositoryInterface
+    {
+        if ($this->threads === null && function_exists('app') && app()->has(ThreadRepositoryInterface::class)) {
+            $this->threads = app(ThreadRepositoryInterface::class);
+        }
+        return $this->threads;
     }
 
     public function getName(): string
@@ -28,11 +35,12 @@ class ThreadDataProvider implements DataProviderInterface
         $offset = max(0, (int)($params['offset'] ?? 0));
         $limit = max(1, min($limit, 100));
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->query("SELECT id, title, slug, views, created_at FROM threads WHERE is_locked = 0 ORDER BY id DESC LIMIT {$limit} OFFSET {$offset}");
-            return $stmt ? $stmt->fetchAll(PDO::FETCH_OBJ) : [];
+            $repo = $this->resolveRepository();
+            return $repo !== null ? $repo->findBy(['is_locked' => 0], ['id' => 'DESC'], $limit, $offset) : [];
         } catch (Throwable $e) {
-            app(\App\Logging\Logger::class)->warning($e->getMessage(), ['provider' => 'threads']);
+            if (function_exists('app') && app()->has(\App\Logging\Logger::class)) {
+                app(\App\Logging\Logger::class)->warning($e->getMessage(), ['provider' => 'threads']);
+            }
             return [];
         }
     }

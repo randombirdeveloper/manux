@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Honeypot;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\SystemSetting;
+use App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface;
+use App\Shared\Application\Transaction\TransactionManagerInterface;
 
 final class HoneypotService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities
+        private readonly SettingsRepositoryInterface $settings,
+        private readonly ?TransactionManagerInterface $transactionManager = null
     ) {}
 
     public function getAttempts(): array
     {
-        $settings = $this->entities->findBy(SystemSetting::class);
+        $settings = $this->settings->findAll();
         $attempts = [];
         foreach ($settings as $s) {
             if ($s instanceof SystemSetting && str_starts_with((string)$s->key_name, 'honeypot_trap_')) {
@@ -43,17 +45,25 @@ final class HoneypotService
 
     public function clear(): int
     {
-        return $this->entities->transactional(function (): int {
-            $settings = $this->entities->findBy(SystemSetting::class);
+        return $this->transactional(function (): int {
+            $settings = $this->settings->findAll();
             $count = 0;
             foreach ($settings as $s) {
                 if ($s instanceof SystemSetting && str_starts_with((string)$s->key_name, 'honeypot_trap_')) {
-                    $this->entities->remove($s);
+                    $this->settings->delete($s);
                     $count++;
                 }
             }
-            $this->entities->flush();
             return $count;
         });
+    }
+
+    private function transactional(callable $callback): mixed
+    {
+        if ($this->transactionManager !== null) {
+            return $this->transactionManager->transactional($callback);
+        }
+
+        return $callback();
     }
 }

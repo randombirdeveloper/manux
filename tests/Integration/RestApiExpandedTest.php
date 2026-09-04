@@ -42,6 +42,11 @@ class RestApiExpandedTest extends TestCase
         $this->em = new EntityManager($this->conn);
         \App\Core\Container::getInstance()->instance(Connection::class, $this->conn);
         \App\Core\Container::getInstance()->instance(EntityManager::class, $this->em);
+        \App\Core\Container::getInstance()->instance(\App\Application\Contracts\EntityStoreInterface::class, $this->em);
+        \App\Core\Container::getInstance()->instance(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class, new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em));
+        \App\Core\Container::getInstance()->instance(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class, new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em));
+        \App\Core\Container::getInstance()->instance(\App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface::class, new \App\Infrastructure\Persistence\EntityManagerCategoryRepository($this->em));
+        \App\Core\Container::getInstance()->instance(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class, new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em));
         $this->translator = new Translator();
 
         $runner = new MigrationRunner($this->conn);
@@ -77,7 +82,7 @@ class RestApiExpandedTest extends TestCase
             [(int)$this->user->id => 1],
             [(int)$this->user->id => ['category.create']]
         );
-        $controller = new CategoryApiController($this->em, $this->translator, $authorization);
+        $controller = new CategoryApiController(new \App\Infrastructure\Persistence\EntityManagerCategoryRepository($this->em), $this->translator, $authorization);
 
         
         $req = (new Psr7Request('POST', '/api/v1/categories', [], json_encode(['name' => 'PHP Development ' . uniqid(), 'description' => 'PHP framework talks'])))
@@ -103,8 +108,8 @@ class RestApiExpandedTest extends TestCase
             [(int)$this->user->id => 1],
             [(int)$this->user->id => ['thread.lock']]
         );
-        $threadCtrl = new ThreadApiController($this->em, null, null, $authorization);
-        $postCtrl = new PostApiController($this->em, $this->translator, $authorization);
+        $threadCtrl = new ThreadApiController(new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em), null, null, $authorization);
+        $postCtrl = new PostApiController(new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em), $this->translator, $authorization);
 
         
         $reqThread = (new Psr7Request('POST', '/api/v1/threads', [], json_encode([
@@ -134,8 +139,8 @@ class RestApiExpandedTest extends TestCase
 
     public function testAuthAndNotificationApi(): void
     {
-        $authCtrl = new AuthApiController($this->em, $this->translator);
-        $notifCtrl = new NotificationApiController($this->em, $this->translator);
+        $authCtrl = new AuthApiController(new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em), $this->translator);
+        $notifCtrl = new NotificationApiController(new \App\Infrastructure\Persistence\EntityManagerNotificationRepository($this->em), $this->translator);
 
         
         $resMe = $authCtrl->me((new Psr7Request('GET', '/api/v1/auth/me'))->withAttribute('auth_user_id', (int)$this->user->id));

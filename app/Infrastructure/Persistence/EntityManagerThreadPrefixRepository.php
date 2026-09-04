@@ -39,6 +39,28 @@ class EntityManagerThreadPrefixRepository implements ThreadPrefixRepositoryInter
         return $this->em->findAll(ThreadPrefix::class);
     }
 
+    public function findActive(): array
+    {
+        return $this->findBy(['is_active' => 1]);
+    }
+
+    public function syncCategories(int $prefixId, array $categoryIds): void
+    {
+        $pdo = $this->connection->getPdo();
+        $delCat = $pdo->prepare("DELETE FROM `thread_prefix_categories` WHERE `prefix_id` = ?");
+        if ($delCat !== false) {
+            $delCat->execute([$prefixId]);
+        }
+        if (!empty($categoryIds)) {
+            $insCat = $pdo->prepare("INSERT OR IGNORE INTO `thread_prefix_categories` (`prefix_id`, `category_id`) VALUES (?, ?)");
+            if ($insCat !== false) {
+                foreach ($categoryIds as $catId) {
+                    $insCat->execute([$prefixId, (int)$catId]);
+                }
+            }
+        }
+    }
+
     public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
     {
         return $this->em->findBy(ThreadPrefix::class, $criteria, $orderBy ?? ['order_num' => 'ASC'], $limit, $offset);

@@ -1,0 +1,118 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Integration;
+
+use App\Application\Admin\Plugins\PluginAdminService;
+use App\Http\Controllers\Admin\AdminPluginController;
+use App\Http\Psr7Request;
+use App\Plugins\PluginManager;
+use PHPUnit\Framework\TestCase;
+
+final class AdminPluginControllerTest extends TestCase
+{
+    private AdminPluginController $controller;
+    private PluginManager $pluginManager;
+    private PluginAdminService $pluginService;
+
+    protected function setUp(): void
+    {
+        $this->controller = app(AdminPluginController::class);
+        $this->pluginManager = app(PluginManager::class);
+        $this->pluginService = app(PluginAdminService::class);
+    }
+
+    protected function tearDown(): void
+    {
+        $this->pluginManager->reset();
+    }
+
+    public function testPluginToggleTogglesStatusAndPersists(): void
+    {
+        $this->assertTrue($this->pluginManager->isAttached('honeypot'));
+
+        $request = new Psr7Request('POST', '/admin/plugins/toggle/honeypot');
+        $response = $this->controller->toggle($request, 'honeypot');
+        $this->assertSame(302, $response->getStatusCode());
+
+        $this->assertFalse($this->pluginManager->isAttached('honeypot'));
+        $plugin = $this->pluginService->getPlugin('honeypot');
+        $this->assertNotNull($plugin);
+        $this->assertSame('inactive', $plugin['status']);
+
+        $responseOn = $this->controller->toggle($request, 'honeypot');
+        $this->assertSame(302, $responseOn->getStatusCode());
+        $this->assertTrue($this->pluginManager->isAttached('honeypot'));
+        $pluginActive = $this->pluginService->getPlugin('honeypot');
+        $this->assertSame('active', $pluginActive['status']);
+    }
+
+    public function testPluginUpdateFromSettingsForm(): void
+    {
+        $requestDisable = (new Psr7Request('POST', '/admin/plugins/update/honeypot'))
+            ->withParsedBody([]);
+        $responseDisable = $this->controller->update($requestDisable, 'honeypot');
+        $this->assertSame(302, $responseDisable->getStatusCode());
+        $this->assertFalse($this->pluginManager->isAttached('honeypot'));
+
+        $requestEnable = (new Psr7Request('POST', '/admin/plugins/update/honeypot'))
+            ->withParsedBody(['is_enabled' => '1']);
+        $responseEnable = $this->controller->update($requestEnable, 'honeypot');
+        $this->assertSame(302, $responseEnable->getStatusCode());
+        $this->assertTrue($this->pluginManager->isAttached('honeypot'));
+    }
+
+    public function testPluginBulkAction(): void
+    {
+        $requestBulkDisable = (new Psr7Request('POST', '/admin/plugins/bulk'))
+            ->withParsedBody([
+                'bulk_action' => 'disable',
+                'selected_ids' => ['honeypot', 'social_media'],
+            ]);
+        $response = $this->controller->bulkAction($requestBulkDisable);
+        $this->assertSame(302, $response->getStatusCode());
+
+        $this->assertFalse($this->pluginManager->isAttached('honeypot'));
+        $this->assertFalse($this->pluginManager->isAttached('social_media'));
+
+        $requestBulkEnable = (new Psr7Request('POST', '/admin/plugins/bulk'))
+            ->withParsedBody([
+                'bulk_action' => 'enable',
+                'selected_ids' => ['honeypot', 'social_media'],
+            ]);
+        $responseEnable = $this->controller->bulkAction($requestBulkEnable);
+        $this->assertSame(302, $responseEnable->getStatusCode());
+
+        $this->assertTrue($this->pluginManager->isAttached('honeypot'));
+        $this->assertTrue($this->pluginManager->isAttached('social_media'));
+    }
+
+    public function testEditViewPassesCorrectPluginState(): void
+    {
+        $this->pluginService->enablePlugin('honeypot');
+        $request = new Psr7Request('GET', '/admin/plugins/edit/honeypot');
+        $response = $this->controller->edit($request, 'honeypot');
+        $this->assertSame(200, $response->getStatusCode());
+        $body = (string)$response->getBody();
+        $this->assertStringContainsString('checked', $body);
+
+        $this->pluginService->disablePlugin('honeypot');
+        $responseInactive = $this->controller->edit($request, 'honeypot');
+        $this->assertSame(200, $responseInactive->getStatusCode());
+        $bodyInactive = (string)$responseInactive->getBody();
+        $this->assertStringNotContainsString("value='1' checked", $bodyInactive);
+    }
+
+    public function testPluginBulkActionWithEmptySelectionFlashesError(): void
+    {
+        $requestEmpty = (new Psr7Request('POST', '/admin/plugins/bulk'))
+            ->withParsedBody([
+                'bulk_action' => 'disable',
+                'selected_ids' => [],
+            ]);
+        $response = $this->controller->bulkAction($requestEmpty);
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertStringEndsWith('/admin/plugins', $response->getHeaderLine('Location'));
+    }
+}

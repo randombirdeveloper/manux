@@ -30,3 +30,11 @@
 - `StreakService` ve `DeterministicClock` saat soyutlaması (`ClockInterface`) ile deterministic ve seviye 8 uyumlu hale getirildi.
 - Test paketi doğrulandı: 299 dosya, 1.201 test, 12.888 assertion, %100 yeşil (Exit Code 0), 5 kasıtlı atlama.
 
+## [2026-09-04 18:00 +03] HAM SQL VE REPOSITORY SINIRLARININ MERKEZİLEŞTİRİLMESİ
+
+- `EntityStoreInterface`, `Connection` ve doğrudan `PDO` erişimleri `Application`, `CQRS`, `Http`, `View` ve `Plugins` katmanlarından tamamen arındırıldı.
+- `SettingsSchemaManager`, `DefaultInstantSearchProvider`, `DefaultSpotlightSearchProvider`, `ThemeCustomizer`, `LayoutManager`, `CategoryDataProvider`, `ThreadDataProvider` doğrudan persistence/SQL bağımlılıklarından kurtarılarak kanonik domain repository'lerine bağlandı.
+- `DatabaseServiceProvider` altında tüm modül domain repository'leri tek merkezde singleton olarak bağlandı ve `RepositoryBindingCoverageTest` ile garantiye alındı.
+- Katman izolasyonları `ArchitectureBoundaryPolicyTest` ve ham SQL kısıtlamaları `RawSqlAllowlistTest` mimari testleriyle koruma altına alındı.
+- Test paketi güncellendi ve doğrulandı: **1.250 test, 13.093 assertion, 0 failure, 0 error, %100 yeşil (Exit Code 0)**.
+

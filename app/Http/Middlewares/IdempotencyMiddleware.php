@@ -19,7 +19,7 @@ class IdempotencyMiddleware implements MiddlewareInterface
 
     public function __construct(?CacheInterface $cache = null, int $ttl = 86400)
     {
-        $this->cache = $cache;
+        $this->cache = $cache ?? (class_exists(\App\Cache\Cache::class) ? new \App\Cache\Cache() : null);
         $this->ttl = $ttl;
     }
 
@@ -31,6 +31,9 @@ class IdempotencyMiddleware implements MiddlewareInterface
         }
 
         $idempotencyKey = $request->getHeaderLine('Idempotency-Key');
+        if (empty($idempotencyKey)) {
+            $idempotencyKey = $request->getHeaderLine('X-Idempotency-Key');
+        }
         if (empty($idempotencyKey)) {
             return $handler->handle($request);
         }

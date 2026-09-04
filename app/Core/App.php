@@ -28,15 +28,9 @@ class App
         $this->router = $router ?? ($container->has(Router::class) ? $container->get(Router::class) : new Router($this->container));
         $this->pipeline = $pipeline ?? ($container->has(Pipeline::class) ? $container->get(Pipeline::class) : new Pipeline());
 
-        if (!$container->has(App::class)) {
-            $container->instance(App::class, $this);
-        }
-        if (!$container->has(Translator::class)) {
-            $container->instance(Translator::class, $this->translator);
-        }
-        if (!$container->has(Router::class)) {
-            $container->instance(Router::class, $this->router);
-        }
+        $container->instance(App::class, $this);
+        $container->instance(Translator::class, $this->translator);
+        $container->instance(Router::class, $this->router);
     }
 
     public function handle(ServerRequestInterface $request): ResponseInterface

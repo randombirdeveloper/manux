@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Token;
 
-class CreateTokenCommand
+use App\Shared\Application\Bus\CommandInterface;
+
+class CreateTokenCommand implements CommandInterface
 {
     public function __construct(
         public int $userId,

@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Validation;
 
-use App\Application\Contracts\EntityStoreInterface;
-
 use App\Validation\Rules\RuleInterface;
 use App\Validation\Rules\ConfirmedRule;
 use App\Validation\Rules\NumericRule;
@@ -23,16 +21,24 @@ use App\Validation\Rules\AlphaNumericRule;
 use App\Validation\Rules\ImageRule;
 use App\Validation\Rules\FileRule;
 use App\Validation\Rules\JsonRule;
+use App\Application\Contracts\EntityStoreInterface;
+use App\Infrastructure\Validation\OrmValidationPresenceVerifier;
 use App\Validation\Rules\IpRule;
 
 class Validator
 {
-    private EntityStoreInterface $em;
+    private ?ValidationPresenceVerifierInterface $verifier;
     private array $customRules = [];
 
-    public function __construct(?EntityStoreInterface $em = null)
+    public function __construct(ValidationPresenceVerifierInterface|EntityStoreInterface|null $verifier = null)
     {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        if ($verifier instanceof ValidationPresenceVerifierInterface) {
+            $this->verifier = $verifier;
+        } elseif ($verifier instanceof EntityStoreInterface) {
+            $this->verifier = new OrmValidationPresenceVerifier($verifier);
+        } else {
+            $this->verifier = (function_exists('app') && app()->has(ValidationPresenceVerifierInterface::class) ? app(ValidationPresenceVerifierInterface::class) : null);
+        }
         $this->registerDefaultRules();
     }
 
@@ -45,8 +51,8 @@ class Validator
         $this->customRules['regex'] = new RegexRule();
         $this->customRules['boolean'] = new BooleanRule();
         $this->customRules['date'] = new DateRule();
-        $this->customRules['unique'] = new UniqueRule($this->em);
-        $this->customRules['exists'] = new ExistsRule($this->em);
+        $this->customRules['unique'] = new UniqueRule($this->verifier);
+        $this->customRules['exists'] = new ExistsRule($this->verifier);
         $this->customRules['min'] = new MinRule();
         $this->customRules['max'] = new MaxRule();
         $this->customRules['alpha'] = new AlphaRule();
@@ -90,7 +96,6 @@ class Validator
         $attrName = ucfirst(str_replace('_', ' ', $field));
 
         if (isset($this->customRules[$ruleName])) {
-
             $ruleObj = $this->customRules[$ruleName];
             if (!$ruleObj->validate($field, $value, $params, $data)) {
                 return $ruleObj->message($attrName, $params);
@@ -126,16 +131,12 @@ class Validator
                 break;
 
             case 'unique':
-                if (!empty($value) && count($params) >= 2) {
-                    $entityClass = $params[0];
+                if (!empty($value) && count($params) >= 2 && $this->verifier !== null) {
+                    $table = $params[0];
                     $dbCol = $params[1];
+                    $exceptId = $params[2] ?? null;
 
-                    if (!str_contains($entityClass, '\\')) {
-                        $entityClass = 'App\\Domain\\Entities\\' . ucfirst($entityClass);
-                    }
-
-                    $existing = $this->em->findOneBy($entityClass, [$dbCol => $value]);
-                    if ($existing !== null) {
+                    if ($this->verifier->getCount($table, $dbCol, $value, $exceptId) > 0) {
                         return __('validation.unique', ['attribute' => $attrName, 'field' => $attrName]);
                     }
                 }
@@ -145,4 +146,3 @@ class Validator
         return null;
     }
 }
-

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace App\Modules\IdentityAccess\Application\Service;
 
-use App\Database\Connection;
 use App\Modules\IdentityAccess\Domain\Repository\UserSessionRepositoryInterface;
-use App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseUserSessionRepository;
 use App\Shared\Domain\Clock\ClockInterface;
 use App\Shared\Infrastructure\Clock\SystemClock;
 
@@ -16,12 +14,10 @@ class UserSessionService
     private ClockInterface $clock;
 
     public function __construct(
-        UserSessionRepositoryInterface|Connection $repositoryOrConnection,
+        UserSessionRepositoryInterface $repository,
         ?ClockInterface $clock = null
     ) {
-        $this->repository = ($repositoryOrConnection instanceof Connection)
-            ? new DatabaseUserSessionRepository($repositoryOrConnection)
-            : $repositoryOrConnection;
+        $this->repository = $repository;
         $this->clock = $clock ?? new SystemClock();
     }
 

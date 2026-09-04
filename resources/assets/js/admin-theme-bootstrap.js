@@ -7,6 +7,7 @@
 
     root.classList.toggle('light', mode === 'light');
     root.classList.toggle('dark', mode !== 'light');
+    root.dataset.theme = mode === 'light' ? 'light' : 'dark';
     availableAccents.forEach(value => root.classList.remove(`accent-${value}`));
     root.classList.add(`accent-${safeAccent}`);
 

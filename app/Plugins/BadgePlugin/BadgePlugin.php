@@ -53,17 +53,14 @@ class BadgePlugin implements PluginInterface
                 return '';
             }
 
-            $html = '<div class="flex items-center gap-2 flex-wrap my-2">';
-            foreach ($badges as $badge) {
-                $name = htmlspecialchars((string)($badge['name'] ?? ''), ENT_QUOTES, 'UTF-8');
-                $icon = htmlspecialchars((string)($badge['icon'] ?? 'fa-solid fa-award'), ENT_QUOTES, 'UTF-8');
-                $color = htmlspecialchars((string)($badge['color'] ?? '#6366F1'), ENT_QUOTES, 'UTF-8');
-
-                $html .= "<span class=\"inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold bg-dark-bg border border-dark-border text-white shadow-sm\" data-badge-color=\"{$color}\" title=\"{$name}\"><i class=\"{$icon}\"></i><span>{$name}</span></span>";
+            $componentPath = __DIR__ . '/Resources/views/components/badge_list.php';
+            if (file_exists($componentPath)) {
+                ob_start();
+                require $componentPath;
+                return (string)ob_get_clean();
             }
-            $html .= '</div>';
 
-            return $html;
+            return '';
         });
 
         if ($container->has(Router::class)) {

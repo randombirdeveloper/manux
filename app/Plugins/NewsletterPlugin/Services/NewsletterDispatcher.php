@@ -4,28 +4,29 @@ declare(strict_types=1);
 
 namespace App\Plugins\NewsletterPlugin\Services;
 
-use App\Application\Contracts\EntityStoreInterface;
-use App\Database\Connection;
+use App\Modules\Messaging\Domain\Repository\NewsletterRepositoryInterface;
 use App\Notifications\MailerInterface;
-use App\Notifications\NotificationPreference;
 use App\Plugins\NewsletterPlugin\Entities\NewsletterCampaign;
 use App\Plugins\NewsletterPlugin\Entities\NewsletterSubscriber;
-use PDO;
 
 final class NewsletterDispatcher
 {
-    private EntityStoreInterface $em;
-    private Connection $connection;
+    private ?NewsletterRepositoryInterface $repository;
     private ?MailerInterface $mailer;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
-        ?Connection $connection = null,
+        ?NewsletterRepositoryInterface $repository = null,
         ?MailerInterface $mailer = null
     ) {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
-        $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
-        $this->mailer = $mailer ?? (app()->has(MailerInterface::class) ? app(MailerInterface::class) : null);
+        if ($repository !== null) {
+            $this->repository = $repository;
+        } elseif (function_exists('app') && app()->has(NewsletterRepositoryInterface::class)) {
+            $this->repository = app(NewsletterRepositoryInterface::class);
+        } else {
+            $this->repository = null;
+        }
+
+        $this->mailer = $mailer ?? (function_exists('app') && app()->has(MailerInterface::class) ? app(MailerInterface::class) : null);
     }
 
     public function dispatchCampaign(string $subject, string $content, string $audience = 'all', ?int $roleId = null): NewsletterCampaign
@@ -59,8 +60,7 @@ final class NewsletterDispatcher
         $campaign->sent_count = $sentCount;
         $campaign->status = 'completed';
 
-        $this->em->persist($campaign);
-        $this->em->flush();
+        $this->repository->saveCampaign($campaign);
 
         return $campaign;
     }
@@ -72,33 +72,15 @@ final class NewsletterDispatcher
 
     public function resolveRecipients(string $audience, ?int $roleId = null): array
     {
-        $pdo = $this->connection->getPdo();
-
-        if ($audience === 'subscribers') {
-            $stmt = $pdo->query("SELECT `email`, `name` FROM `newsletter_subscribers` WHERE `is_active` = 1");
-            return $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
-        }
-
-        if ($audience === 'role' && $roleId !== null) {
-            $stmt = $pdo->prepare("SELECT `email`, `username` AS `name` FROM `users` WHERE `role_id` = ? AND `email` IS NOT NULL AND `email` != ''");
-            if ($stmt === false) {
-                return [];
-            }
-            $stmt->execute([$roleId]);
-            return $stmt->fetchAll(PDO::FETCH_ASSOC);
-        }
-
-        $stmt = $pdo->query("SELECT `email`, `username` AS `name` FROM `users` WHERE `email` IS NOT NULL AND `email` != ''");
-        return $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+        return $this->repository->resolveRecipients($audience, $roleId);
     }
 
     public function subscribe(string $email, ?string $name = null): NewsletterSubscriber
     {
-        $existing = $this->em->findOneBy(NewsletterSubscriber::class, ['email' => strtolower(trim($email))]);
+        $existing = $this->repository->findSubscriberByEmail($email);
         if ($existing instanceof NewsletterSubscriber) {
             $existing->is_active = true;
-            $this->em->persist($existing);
-            $this->em->flush();
+            $this->repository->saveSubscriber($existing);
             return $existing;
         }
 
@@ -107,19 +89,17 @@ final class NewsletterDispatcher
         $sub->name = $name !== null ? trim($name) : null;
         $sub->is_active = true;
 
-        $this->em->persist($sub);
-        $this->em->flush();
+        $this->repository->saveSubscriber($sub);
 
         return $sub;
     }
 
     public function unsubscribe(string $token): bool
     {
-        $sub = $this->em->findOneBy(NewsletterSubscriber::class, ['token' => trim($token)]);
+        $sub = $this->repository->findSubscriberByToken($token);
         if ($sub instanceof NewsletterSubscriber) {
             $sub->is_active = false;
-            $this->em->persist($sub);
-            $this->em->flush();
+            $this->repository->saveSubscriber($sub);
             return true;
         }
         return false;

@@ -134,45 +134,7 @@ if (!function_exists('admin_url')) {
 if (!function_exists('route')) {
     function route(string $name, array $params = [], ?string $locale = null): string
     {
-        $registry = require __DIR__ . '/../routes/route_registry.php';
-        $routeDef = $registry[$name] ?? null;
-        if ($routeDef === null) {
-            throw new \InvalidArgumentException(__('errors.route_not_found', ['name' => $name]));
-        }
-
-        if (($routeDef['scope'] ?? 'web') === 'api') {
-            $pathTemplate = (string)$routeDef['path'];
-            foreach ($params as $key => $val) {
-                $pathTemplate = (string)preg_replace('/\{' . preg_quote((string)$key, '/') . '(?::[^}]+)?\}/', rawurlencode((string)$val), $pathTemplate);
-            }
-            return site_url($pathTemplate);
-        }
-
-        $prefixHref = $routeDef['prefix_href'] ?? '';
-        $childHref = $routeDef['href'] ?? '';
-        $fallbackPrefixSlug = $routeDef['prefix_slug'] ?? '';
-        $fallbackChildSlug = $routeDef['slug'] ?? '';
-
-        $prefix = $prefixHref !== '' ? __($prefixHref, [], $locale) : '';
-        if ($prefix === $prefixHref || str_starts_with($prefix, 'routes.')) {
-            $prefix = $fallbackPrefixSlug;
-        }
-
-        $child = $childHref !== '' ? __($childHref, [], $locale) : '';
-        if ($child === $childHref || str_starts_with($child, 'routes.')) {
-            $child = $fallbackChildSlug;
-        }
-
-        $pathTemplate = '/' . trim(trim($prefix, '/') . '/' . trim($child, '/'), '/');
-        if ($pathTemplate === '//') {
-            $pathTemplate = '/';
-        }
-
-        foreach ($params as $key => $val) {
-            $pathTemplate = (string)preg_replace('/\{' . preg_quote((string)$key, '/') . '(?::[^}]+)?\}/', rawurlencode((string)$val), $pathTemplate);
-        }
-
-        return site_url($pathTemplate);
+        return \App\Core\Routing\RouteCatalog::getDefaultInstance()->resolveUrl($name, $params, $locale);
     }
 }
 
@@ -246,10 +208,9 @@ if (!function_exists('social_links')) {
             return [];
         }
 
-        static $settingsManager = null;
-        if ($settingsManager === null) {
-            $settingsManager = new \App\Settings\SettingsSchemaManager();
-        }
+        $settingsManager = (function_exists('app') && app()->has(\App\Settings\SettingsSchemaManager::class))
+            ? app(\App\Settings\SettingsSchemaManager::class)
+            : new \App\Settings\SettingsSchemaManager();
         $raw = $settingsManager->getSetting('social_links_data', '');
         $links = [];
         if (is_string($raw) && trim($raw) !== '') {

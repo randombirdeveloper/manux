@@ -4,14 +4,25 @@ declare(strict_types=1);
 
 namespace App\Modules\IdentityAccess\Infrastructure\Persistence;
 
-use App\Database\Connection;
+use App\Application\Contracts\EntityStoreInterface;
+use App\Domain\Entities\UserSecuritySession;
 use App\Modules\IdentityAccess\Domain\Repository\UserSessionRepositoryInterface;
-use PDO;
 
 class DatabaseUserSessionRepository implements UserSessionRepositoryInterface
 {
-    public function __construct(private Connection $connection)
+    private EntityStoreInterface $entityStore;
+
+    public function __construct(EntityStoreInterface|\App\Database\Connection|null $entityStoreOrConnection = null)
     {
+        if ($entityStoreOrConnection instanceof EntityStoreInterface) {
+            $this->entityStore = $entityStoreOrConnection;
+        } elseif ($entityStoreOrConnection instanceof \App\Database\Connection) {
+            $this->entityStore = new \App\Database\EntityManager($entityStoreOrConnection);
+        } elseif (function_exists('app') && app()->has(EntityStoreInterface::class)) {
+            $this->entityStore = app(EntityStoreInterface::class);
+        } else {
+            $this->entityStore = new \App\Database\EntityManager();
+        }
     }
 
     public function findByUser(int $userId): array
@@ -21,10 +32,21 @@ class DatabaseUserSessionRepository implements UserSessionRepositoryInterface
 
     public function getActiveSessions(int $userId): array
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare('SELECT id, session_hash, ip_address, user_agent, device_name, location_city, last_seen_at FROM user_security_sessions WHERE user_id = :user_id AND revoked_at IS NULL ORDER BY last_seen_at DESC');
-        $stmt->execute([':user_id' => $userId]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $records = $this->entityStore->findBy(
+            UserSecuritySession::class,
+            ['user_id' => $userId, 'revoked_at' => null],
+            ['last_seen_at' => 'DESC']
+        );
+
+        return array_map(static fn (UserSecuritySession $s): array => [
+            'id' => (int)$s->id,
+            'session_hash' => $s->session_hash,
+            'ip_address' => $s->ip_address,
+            'user_agent' => $s->user_agent,
+            'device_name' => $s->device_name,
+            'location_city' => $s->location_city,
+            'last_seen_at' => $s->last_seen_at,
+        ], $records);
     }
 
     public function revoke(int $sessionId, int $userId): bool
@@ -34,45 +56,35 @@ class DatabaseUserSessionRepository implements UserSessionRepositoryInterface
 
     public function revokeSession(int $userId, int $sessionId, string $revokedAt): bool
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare('UPDATE user_security_sessions SET revoked_at = :now WHERE id = :id AND user_id = :user_id AND revoked_at IS NULL');
-        $stmt->execute([
-            ':now' => $revokedAt,
-            ':id' => $sessionId,
-            ':user_id' => $userId,
-        ]);
-        return $stmt->rowCount() > 0;
+        $affected = $this->entityStore->updateWhere(
+            UserSecuritySession::class,
+            ['revoked_at' => $revokedAt],
+            ['id' => $sessionId, 'user_id' => $userId, 'revoked_at' => null]
+        );
+        return $affected > 0;
     }
 
     public function revokeOtherSessions(int $userId, string $currentSessionHash, string $revokedAt): int
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare('UPDATE user_security_sessions SET revoked_at = :now WHERE user_id = :user_id AND session_hash != :hash AND revoked_at IS NULL');
-        $stmt->execute([
-            ':now' => $revokedAt,
-            ':user_id' => $userId,
-            ':hash' => $currentSessionHash,
-        ]);
-        return $stmt->rowCount();
+        return $this->entityStore->updateWhere(
+            UserSecuritySession::class,
+            ['revoked_at' => $revokedAt],
+            ['user_id' => $userId, 'session_hash' => ['!=', $currentSessionHash], 'revoked_at' => null]
+        );
     }
 
     public function revokeAllOthers(int $userId, int $currentSessionId): void
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare('UPDATE user_security_sessions SET revoked_at = :now WHERE user_id = :user_id AND id != :id AND revoked_at IS NULL');
-        $stmt->execute([
-            ':now' => date('Y-m-d H:i:s'),
-            ':user_id' => $userId,
-            ':id' => $currentSessionId,
-        ]);
+        $this->entityStore->updateWhere(
+            UserSecuritySession::class,
+            ['revoked_at' => date('Y-m-d H:i:s')],
+            ['user_id' => $userId, 'id' => ['!=', $currentSessionId], 'revoked_at' => null]
+        );
     }
 
     public function isSessionRevoked(string $sessionHash): bool
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare('SELECT revoked_at FROM user_security_sessions WHERE session_hash = :hash LIMIT 1');
-        $stmt->execute([':hash' => $sessionHash]);
-        $revokedAt = $stmt->fetchColumn();
-        return !empty($revokedAt);
+        $session = $this->entityStore->findOneBy(UserSecuritySession::class, ['session_hash' => $sessionHash]);
+        return $session instanceof UserSecuritySession && !empty($session->revoked_at);
     }
 }

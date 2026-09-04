@@ -35,7 +35,8 @@ final class SocialMediaPluginTest extends TestCase
         $runner = new MigrationRunner($connection);
         $runner->runUp();
 
-        $settingsManager = new SettingsSchemaManager($connection);
+        $settingsManager = new SettingsSchemaManager(new \App\Infrastructure\Persistence\EntityManagerSettingsRepository($em));
+        $this->container->instance(SettingsSchemaManager::class, $settingsManager);
         $socialService = new \App\Application\Admin\Social\SocialLinkService($settingsManager);
         $socialService->saveLinks([
             ['id' => 'soc_test_gh', 'platform' => 'github', 'url' => 'https://github.com/forum', 'sort_order' => 1],

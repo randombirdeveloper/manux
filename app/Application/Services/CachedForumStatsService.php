@@ -4,21 +4,28 @@ declare(strict_types=1);
 
 namespace App\Application\Services;
 
-use App\Application\Contracts\EntityStoreInterface;
-use App\Domain\Entities\Post;
-use App\Domain\Entities\Thread;
-use App\Domain\Entities\User;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use Psr\SimpleCache\CacheInterface;
 
 class CachedForumStatsService
 {
     private CacheInterface $cache;
-    private EntityStoreInterface $em;
+    private ThreadRepositoryInterface $threads;
+    private PostRepositoryInterface $posts;
+    private UserRepositoryInterface $users;
 
-    public function __construct(CacheInterface $cache, EntityStoreInterface $em)
-    {
+    public function __construct(
+        CacheInterface $cache,
+        ThreadRepositoryInterface $threads,
+        PostRepositoryInterface $posts,
+        UserRepositoryInterface $users
+    ) {
         $this->cache = $cache;
-        $this->em = $em;
+        $this->threads = $threads;
+        $this->posts = $posts;
+        $this->users = $users;
     }
 
     public function getForumStats(): array
@@ -30,9 +37,9 @@ class CachedForumStatsService
             return $cached;
         }
 
-        $threadCount = $this->em->count(Thread::class);
-        $postCount = $this->em->count(Post::class);
-        $userCount = $this->em->count(User::class);
+        $threadCount = $this->threads->count();
+        $postCount = $this->posts->count();
+        $userCount = $this->users->count();
 
         $stats = [
             'total_threads' => $threadCount,

@@ -64,12 +64,15 @@ class AdminAuthController extends AbstractAdminController
                 session_start();
             }
             session_regenerate_id(true);
+            $sid = session_id();
+            setcookie('session', $sid, 0, '/');
             $_SESSION['user_id'] = $user->id;
             $_SESSION['user_name'] = $user->username;
             $_SESSION['role_id'] = $user->role_id;
             $_SESSION['demo_user'] = $user->demo_user;
 
-            return $this->redirect(route('admin.dashboard'));
+            $resp = $this->redirect(route('admin.dashboard'));
+            return $resp->withAddedHeader('Set-Cookie', 'session=' . $sid . '; Path=/; HttpOnly');
         }
 
         return $this->responder->html('admin/login/index', [

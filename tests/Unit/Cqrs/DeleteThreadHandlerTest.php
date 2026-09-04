@@ -28,10 +28,11 @@ final class DeleteThreadHandlerTest extends TestCase
     {
         $this->store = new FakeEntityStore();
         $this->auth = new FakeAuthorization();
-        $this->outbox = new OutboxDispatcher($this->store);
+        $this->outbox = new OutboxDispatcher(new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->store));
         $this->translator = new Translator();
+        $threadRepo = new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->store);
         $this->handler = new DeleteThreadHandler(
-            $this->store,
+            $threadRepo,
             $this->auth,
             $this->outbox,
             $this->translator

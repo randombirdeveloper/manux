@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Repositories;
 
-use App\Domain\Entities\User;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface as CanonicalUserRepositoryInterface;
 
-interface UserRepositoryInterface extends RepositoryInterface
+interface UserRepositoryInterface extends CanonicalUserRepositoryInterface, RepositoryInterface
 {
-    public function findByEmail(string $email): ?User;
-    public function findByUsername(string $username): ?User;
 }
-

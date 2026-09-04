@@ -27,7 +27,7 @@ final class QuestProgressionTest extends TestCase
         $pdo->exec("INSERT INTO daily_quests (id, name, description, criteria_json, reward_points, is_active, created_at) VALUES (1, 'Create 2 Posts', 'Post twice', '{\"action\":\"post_created\",\"count\":2}', 25, 1, '2026-09-01 00:00:00')");
 
         $this->connection = new Connection($pdo);
-        $this->service = new QuestService($this->connection);
+        $this->service = new QuestService(new \App\Modules\Engagement\Infrastructure\Persistence\DatabaseQuestRepository($this->connection));
     }
 
     public function testRecordProgressIncrementsAndCompletesQuest(): void

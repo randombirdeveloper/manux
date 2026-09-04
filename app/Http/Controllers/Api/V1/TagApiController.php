@@ -4,26 +4,28 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Tag;
+use App\Modules\Forum\Domain\Repository\TagRepositoryInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
 
 class TagApiController extends ApiController
 {
-    private EntityStoreInterface $em;
+    private TagRepositoryInterface $tags;
     private Translator $translator;
 
-    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
-    {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+    public function __construct(
+        ?TagRepositoryInterface $tags = null,
+        ?Translator $translator = null
+    ) {
+        $this->tags = $tags ?? app(TagRepositoryInterface::class);
         $this->translator = $translator ?? app(Translator::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $tags = $this->em->findAll(Tag::class);
+        $tags = $this->tags->findAll();
         return $this->jsonResponse(['data' => array_map(fn($t) => [
             'id' => $t->id,
             'name' => $t->name,
@@ -50,7 +52,7 @@ class TagApiController extends ApiController
         $tag->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-'));
         $tag->color = $color;
         $tag->icon = $icon;
-        $this->em->save($tag);
+        $this->tags->save($tag);
 
         return $this->jsonResponse(['data' => [
             'id' => $tag->id,
@@ -61,4 +63,3 @@ class TagApiController extends ApiController
         ]], 201);
     }
 }
-

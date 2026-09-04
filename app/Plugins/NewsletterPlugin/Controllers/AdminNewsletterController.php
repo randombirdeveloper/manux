@@ -4,45 +4,54 @@ declare(strict_types=1);
 
 namespace App\Plugins\NewsletterPlugin\Controllers;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Role;
 use App\Domain\Repositories\RoleRepositoryInterface;
 use App\Form\FormBuilder;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Modules\Messaging\Domain\Repository\NewsletterRepositoryInterface;
 use App\Plugins\NewsletterPlugin\Entities\NewsletterCampaign;
-use App\Plugins\NewsletterPlugin\Entities\NewsletterSubscriber;
 use App\Plugins\NewsletterPlugin\Services\NewsletterDispatcher;
 use App\Table\TableBuilder;
 use App\View\TemplateEngine;
 
 class AdminNewsletterController
 {
-    private EntityStoreInterface $em;
+    private NewsletterRepositoryInterface $newsletterRepository;
     private TemplateEngine $view;
     private Translator $translator;
     private NewsletterDispatcher $dispatcher;
     private RoleRepositoryInterface $roles;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
+        mixed $newsletterRepository = null,
         ?TemplateEngine $view = null,
         ?Translator $translator = null,
         ?NewsletterDispatcher $dispatcher = null,
         ?RoleRepositoryInterface $roles = null
     ) {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
+        if ($newsletterRepository instanceof NewsletterRepositoryInterface) {
+            $this->newsletterRepository = $newsletterRepository;
+        } elseif (function_exists('app') && app()->has(NewsletterRepositoryInterface::class)) {
+            $this->newsletterRepository = app(NewsletterRepositoryInterface::class);
+        } elseif (is_object($newsletterRepository)) {
+            $repoClass = 'App\Modules\Messaging\Infrastructure\Persistence\DatabaseNewsletterRepository';
+            $this->newsletterRepository = class_exists($repoClass) ? new $repoClass($newsletterRepository) : null;
+        } else {
+            $this->newsletterRepository = null;
+        }
+
         $this->view = $view ?? app(TemplateEngine::class);
         $this->translator = $translator ?? app(Translator::class);
-        $this->dispatcher = $dispatcher ?? new NewsletterDispatcher($this->em);
+        $this->dispatcher = $dispatcher ?? new NewsletterDispatcher($this->newsletterRepository);
         $this->roles = $roles ?? app(RoleRepositoryInterface::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $campaigns = $this->em->findBy(NewsletterCampaign::class, [], ['id' => 'DESC']);
-        $subscriberCount = count($this->em->findBy(NewsletterSubscriber::class, ['is_active' => 1]));
+        $campaigns = $this->newsletterRepository->findCampaigns();
+        $subscriberCount = $this->newsletterRepository->countActiveSubscribers();
 
         $tableBuilder = TableBuilder::create()
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')

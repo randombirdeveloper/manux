@@ -21,7 +21,7 @@ final class RecoveryCodeLoginTest extends TestCase
         $pdo->exec('CREATE TABLE two_factor_recovery_codes (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, code_hash TEXT, used_at TEXT NULL, created_at TEXT)');
 
         $this->connection = new Connection($pdo);
-        $this->recoveryService = new RecoveryCodeService($this->connection);
+        $this->recoveryService = new RecoveryCodeService(new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseRecoveryCodeRepository(new \App\Database\EntityManager($this->connection)));
     }
 
     public function testRecoveryCodeCanAuthenticateUserAndCannotBeReused(): void

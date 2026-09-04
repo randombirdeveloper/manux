@@ -2,57 +2,6 @@
 
 declare(strict_types=1);
 
-return array (
-  'add_column' => 'Add Column',
-  'add_row' => 'Add Row',
-  'add_section' => 'Add New Section',
-  'add_widget' => 'Add Widget',
-  'canvas' => 'Canvas',
-  'categories' => 
-  array (
-    'content' => 'Content & Media',
-    'form' => 'Forms & Input',
-    'forum' => 'Forum Widgets',
-    'layout' => 'Layout & Structure',
-    'navigation' => 'Navigation',
-  ),
-  'components' => 'Component Library',
-  'customizer' => 'Theme Customizer',
-  'delete_confirm' => 'Are you sure you want to delete this component?',
-  'device_desktop' => 'Desktop',
-  'device_mobile' => 'Mobile',
-  'device_tablet' => 'Tablet',
-  'drag_drop_here' => 'Drag and drop components here',
-  'editor' => 
-  array (
-    'bold' => 'Bold',
-    'clear' => 'Clear formatting',
-    'code' => 'Code',
-    'enter_url' => 'Enter the link address',
-    'heading_three' => 'Heading level three',
-    'heading_two' => 'Heading level two',
-    'italic' => 'Italic',
-    'link' => 'Link',
-    'ordered_list' => 'Numbered list',
-    'paragraph' => 'Paragraph',
-    'quote' => 'Quote',
-    'strike' => 'Strikethrough',
-    'underline' => 'Underline',
-    'unordered_list' => 'Bulleted list',
-  ),
-  'empty_layout' => 'The layout is empty. Drag components here.',
-  'export' => 'Export JSON',
-  'import' => 'Import JSON',
-  'layers' => 'Layer Inspector',
-  'layout_saved' => 'Layout saved successfully',
-  'loading' => 'Loading page builder',
-  'preview' => 'Live Preview',
-  'redo' => 'Redo',
-  'revert' => 'Revert to Revision',
-  'save_layout' => 'Save Layout',
-  'select_component' => 'Select a component on the canvas to configure its settings.',
-  'settings' => 'Component Settings',
-  'settings_suffix' => 'Settings',
-  'title' => 'Visual Page Builder',
-  'undo' => 'Undo',
-);
+use App\Core\I18n\TranslationSourceRegistry;
+
+return TranslationSourceRegistry::getDefaultInstance()->getGroup('en', 'builder');

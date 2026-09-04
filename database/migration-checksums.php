@@ -87,5 +87,9 @@ return array (
   '083_backfill_tenant_scope.php' => 'be46f3e21d637aad63a379ab91df5d2efc2888212aa233889856b8820b7782e8',
   '084_contract_tenant_scope.php' => '0942b702c339bbeab3d8f58c2649a0351b30eac5a51aaf816cb37cd98e1d1830',
   '085_create_post_reactions.php' => '320740c9c491ee2f9af3bf9c964d17e426897d5fc765f8bac99a0795161c17d3',
+  '086_create_announcements_table.php' => '612860e30bd9d4e466c1a08de9dfb1211e79a627ad088631f24f4eca33def751',
+  '087_create_firewall_bans_table.php' => 'da848f95ce644222c7834df506cff9827fcc8c26888a99d08204a530f1eaf10b',
+  '088_create_direct_messages_tables.php' => 'a7c21122b4a5667d19525e5325a21997ff626f6ea37bf84ae19f5bf3672c8a7a',
+  '089_create_ai_summaries_table.php' => '0cf507553152fe1a3854ddfa747e895cae16de93021e2d5f536456887ab934fe',
   '2026_08_30_114301_new_migration.php' => '49ac2c8f5a9a16dea35f4306298b7cd409e5695ea12a442c0151a7fdf37bc85e',
 );

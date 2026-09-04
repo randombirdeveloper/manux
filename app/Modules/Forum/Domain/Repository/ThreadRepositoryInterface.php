@@ -15,5 +15,9 @@ interface ThreadRepositoryInterface extends RepositoryInterface
 
     public function findLatest(int $limit = 10): array;
 
+    public function findByUser(int $userId, int $limit = 20): array;
+
     public function incrementViews(int $threadId): void;
+
+    public function count(array $criteria = []): int;
 }

@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Audit;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\AuditLog;
+use App\Modules\Operations\Domain\Repository\AuditLogRepositoryInterface;
 
 final class AuditQueryService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities
+        private readonly AuditLogRepositoryInterface $auditLogs
     ) {}
 
     public function getRecentLogs(int $limit = 50): array
     {
-        return $this->entities->findBy(AuditLog::class, [], ['id' => 'DESC'], $limit);
+        return $this->auditLogs->findBy([], ['id' => 'DESC'], $limit);
     }
 
     public function getStats(array $logs): array
@@ -33,7 +33,7 @@ final class AuditQueryService
 
     public function getLog(int $id): ?AuditLog
     {
-        $log = $this->entities->find(AuditLog::class, $id);
+        $log = $this->auditLogs->find($id);
         return $log instanceof AuditLog ? $log : null;
     }
 }

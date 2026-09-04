@@ -12,9 +12,11 @@ use App\Cqrs\QueryBus;
 use App\Database\EntityManager;
 use App\Domain\Entities\OutboxMessage;
 use App\Events\EventDispatcher;
+use App\Shared\Application\Bus\CommandInterface;
+use App\Shared\Application\Bus\QueryInterface;
 use PHPUnit\Framework\TestCase;
 
-class DummyCqrsCommand
+class DummyCqrsCommand implements CommandInterface
 {
     public function __construct(
         public int $user_id = 1,
@@ -39,7 +41,7 @@ class DummyCqrsEvent
     public string $name = 'Initial';
 }
 
-class CustomUnregisteredQuery
+class CustomUnregisteredQuery implements QueryInterface
 {
     public int $id = 10;
 }
@@ -55,7 +57,7 @@ class CqrsAndOutboxDeepPipelineTest extends TestCase
 
     public function testCommandBusCallableHandlerDispatch(): void
     {
-        $bus = new CommandBus(em: $this->em);
+        $bus = new CommandBus();
         $called = false;
 
         $bus->register(DummyCqrsCommand::class, function (DummyCqrsCommand $cmd) use (&$called) {
@@ -72,7 +74,7 @@ class CqrsAndOutboxDeepPipelineTest extends TestCase
 
     public function testCommandBusInterfaceHandlerDispatch(): void
     {
-        $bus = new CommandBus(em: $this->em);
+        $bus = new CommandBus();
         $handler = new DummyCqrsCommandHandler();
 
         $bus->register(DummyCqrsCommand::class, $handler);
@@ -86,7 +88,7 @@ class CqrsAndOutboxDeepPipelineTest extends TestCase
 
     public function testCommandBusUnregisteredHandlerThrowsException(): void
     {
-        $bus = new CommandBus(em: $this->em);
+        $bus = new CommandBus();
         $command = new DummyCqrsCommand();
 
         $caught = false;
@@ -129,7 +131,8 @@ class CqrsAndOutboxDeepPipelineTest extends TestCase
 
     public function testOutboxDispatcherPersistsMessage(): void
     {
-        $dispatcher = new OutboxDispatcher($this->em);
+        $outboxRepo = new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->em);
+        $dispatcher = new OutboxDispatcher($outboxRepo);
         $event = new DummyCqrsEvent();
         $event->name = 'ThreadCreatedNotification';
 
@@ -143,13 +146,14 @@ class CqrsAndOutboxDeepPipelineTest extends TestCase
 
     public function testOutboxProcessorProcessesPendingMessages(): void
     {
-        $dispatcher = new OutboxDispatcher($this->em);
+        $outboxRepo = new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->em);
+        $dispatcher = new OutboxDispatcher($outboxRepo);
         $event = new DummyCqrsEvent();
         $event->name = 'UserRegistered';
         $dispatcher->dispatch($event);
 
         $eventDispatcherMock = new EventDispatcher();
-        $processor = new OutboxProcessor($this->em, $eventDispatcherMock);
+        $processor = new OutboxProcessor($outboxRepo, $eventDispatcherMock);
 
         $count = $processor->processPending(10);
         $this->assertGreaterThanOrEqual(1, $count);

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Category;
 
-class CreateCategoryCommand
+use App\Shared\Application\Bus\CommandInterface;
+
+class CreateCategoryCommand implements CommandInterface
 {
     public function __construct(
         public string $name,

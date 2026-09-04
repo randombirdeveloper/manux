@@ -9,6 +9,7 @@ use App\Domain\Events\VoteReceivedEvent;
 use App\Events\EventDispatcher;
 use App\Events\ThreadCreatedEvent;
 use App\Gamification\ReputationEngine;
+use App\Modules\Forum\Domain\Event\ThreadCreated;
 
 class ReputationSubscriber
 {
@@ -26,11 +27,12 @@ class ReputationSubscriber
 
     public function subscribe(EventDispatcher $dispatcher): void
     {
+        $dispatcher->listen(ThreadCreated::class, [$this, 'onThreadCreated']);
         $dispatcher->listen(ThreadCreatedEvent::class, [$this, 'onThreadCreated']);
         $dispatcher->listen(PostCreatedEvent::class, [$this, 'onPostCreated']);
     }
 
-    public function onThreadCreated(ThreadCreatedEvent $event): void
+    public function onThreadCreated(ThreadCreated $event): void
     {
 
     }

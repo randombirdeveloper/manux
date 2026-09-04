@@ -19,7 +19,7 @@ class RateLimiterMiddleware implements MiddlewareInterface
     private int $decaySeconds;
     private string $prefix;
 
-    public function __construct(?Cache $cache = null, int $maxAttempts = 300, int $decaySeconds = 60, string $prefix = 'global')
+    public function __construct(?Cache $cache = null, int $maxAttempts = 1000, int $decaySeconds = 60, string $prefix = 'global')
     {
         $this->cache = $cache ?? new Cache();
         $this->maxAttempts = $maxAttempts;

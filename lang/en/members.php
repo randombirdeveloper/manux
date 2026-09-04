@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-return [
-    'name' => 'Name',
-    'title' => 'Members',
-    'profile' => 'Profile',
-];
+use App\Core\I18n\TranslationSourceRegistry;
+
+return TranslationSourceRegistry::getDefaultInstance()->getGroup('en', 'members');

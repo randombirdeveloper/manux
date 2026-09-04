@@ -4,27 +4,29 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Queries\Admin;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\CategoryRoleAccess;
+use App\Modules\Forum\Domain\Repository\CategoryAccessRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 
 final class CategoryQueryService
 {
     public function __construct(
-        private readonly EntityStoreInterface $em
+        private readonly CategoryRepositoryInterface $categories,
+        private readonly CategoryAccessRepositoryInterface $access
     ) {
     }
 
     public function getCategoriesSortedByOrder(): array
     {
-        $allCategories = $this->em->findAll(Category::class);
+        $allCategories = $this->categories->findAll();
         usort($allCategories, static fn (Category $a, Category $b): int => $a->order_position <=> $b->order_position);
         return $allCategories;
     }
 
     public function getCategoryById(int $id): ?Category
     {
-        $category = $this->em->find(Category::class, $id);
+        $category = $this->categories->find($id);
         return $category instanceof Category ? $category : null;
     }
 
@@ -36,7 +38,7 @@ final class CategoryQueryService
 
     public function getCategoryRoleAccessMap(): array
     {
-        $accessRecords = $this->em->findAll(CategoryRoleAccess::class);
+        $accessRecords = $this->access->findAll();
         $map = [];
 
         foreach ($accessRecords as $record) {

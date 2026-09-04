@@ -12,7 +12,10 @@ class CategoryResource
     {
         return [
             'type' => 'categories',
-            'id' => (string)$category->id,
+            'id' => (int)$category->id,
+            'name' => $category->name,
+            'slug' => $category->slug,
+            'description' => $category->description,
             'attributes' => [
                 'name' => $category->name,
                 'slug' => $category->slug,

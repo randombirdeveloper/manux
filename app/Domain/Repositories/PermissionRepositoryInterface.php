@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Repositories;
 
-use App\Domain\Entities\Permission;
+use App\Modules\IdentityAccess\Domain\Repository\PermissionRepositoryInterface as CanonicalPermissionRepositoryInterface;
 
-interface PermissionRepositoryInterface extends RepositoryInterface
+interface PermissionRepositoryInterface extends CanonicalPermissionRepositoryInterface, RepositoryInterface
 {
-    public function findBySlug(string $slug): ?Permission;
-
-    public function findByRole(int $roleId): array;
 }

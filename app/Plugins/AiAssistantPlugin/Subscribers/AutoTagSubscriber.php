@@ -4,26 +4,27 @@ declare(strict_types=1);
 
 namespace App\Plugins\AiAssistantPlugin\Subscribers;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Tag;
-use App\Domain\Entities\ThreadTag;
-use App\Events\ThreadCreatedEvent;
 use App\Logging\Logger;
+use App\Modules\Forum\Domain\Event\ThreadCreated;
+use App\Modules\Forum\Domain\Repository\TagRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadTagRepositoryInterface;
 use App\Plugins\AiAssistantPlugin\Services\AiProviderInterface;
 use Throwable;
 
 final class AutoTagSubscriber
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities,
+        private readonly TagRepositoryInterface $tagRepository,
+        private readonly ThreadTagRepositoryInterface $threadTagRepository,
         private readonly AiProviderInterface $provider,
         private readonly Logger $logger
     ) {
     }
 
-    public function onThreadCreated(ThreadCreatedEvent $event): void
+    public function onThreadCreated(ThreadCreated $event): void
     {
-        $tags = $this->entities->findAll(Tag::class);
+        $tags = $this->tagRepository->findAll();
         $available = [];
         foreach ($tags as $tag) {
             if ($tag instanceof Tag && $tag->is_active) {
@@ -32,15 +33,16 @@ final class AutoTagSubscriber
         }
 
         try {
+            $tagIds = [];
             foreach ($this->provider->suggestTags($event->title, array_keys($available)) as $tagName) {
-                $threadTag = new ThreadTag();
-                $threadTag->thread_id = $event->thread_id;
-                $threadTag->tag_id = $available[$tagName] ?? 0;
-                if ($threadTag->tag_id > 0) {
-                    $this->entities->persist($threadTag);
+                $tagId = $available[$tagName] ?? 0;
+                if ($tagId > 0) {
+                    $tagIds[] = $tagId;
                 }
             }
-            $this->entities->flush();
+            if ($tagIds !== []) {
+                $this->threadTagRepository->syncTags($event->thread_id, $tagIds);
+            }
         } catch (Throwable $exception) {
             $this->logger->warning(__('errors.ai_request_failed'), ['exception' => $exception->getMessage()]);
         }

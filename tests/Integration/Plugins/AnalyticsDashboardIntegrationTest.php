@@ -36,7 +36,7 @@ final class AnalyticsDashboardIntegrationTest extends TestCase
         $this->connection = $this->createMock(Connection::class);
         $this->connection->method('getPdo')->willReturn($this->pdo);
 
-        $this->service = new AnalyticsDashboardService($this->connection);
+        $this->service = new AnalyticsDashboardService(new \App\Plugins\AnalyticsDashboardPlugin\Infrastructure\DatabaseAnalyticsQueryPort($this->connection));
     }
 
     public function testSnapshotClampsDaysBetween7And90(): void

@@ -14,6 +14,8 @@ use App\Http\Controllers\Api\V1\PostReactionApiController;
 use App\Http\Psr7Request;
 use App\I18n\Translator;
 use App\Infrastructure\Persistence\DatabasePostReactionRepository;
+use App\Infrastructure\Persistence\EntityManagerNotificationRepository;
+use App\Infrastructure\Persistence\EntityManagerPostRepository;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\FakeEntityStore;
 
@@ -51,11 +53,15 @@ final class PostReactionTest extends TestCase
         $post2->user_id = 6;
         $this->store->save($post2);
 
+        $postRepo = new EntityManagerPostRepository($this->store);
+        $notifRepo = new EntityManagerNotificationRepository($this->store);
         $this->controller = new PostReactionApiController(
             $this->repository,
-            $this->store,
             $this->translator,
-            null
+            null,
+            null,
+            $postRepo,
+            $notifRepo
         );
 
         if (session_status() !== PHP_SESSION_ACTIVE) {
@@ -170,5 +176,69 @@ final class PostReactionTest extends TestCase
         $response = $this->controller->add($request, 10, 'like');
 
         self::assertSame(410, $response->getStatusCode());
+    }
+
+    public function testReactionDoesNotAffectAuthorReputation(): void
+    {
+        $author = new \App\Domain\Entities\User();
+        $author->id = 5;
+        $author->reputation = 100;
+        $this->store->save($author);
+
+        $request = new Psr7Request('PUT', '/api/v1/posts/10/reactions/celebrate');
+        $response = $this->controller->add($request, 10, 'celebrate');
+
+        self::assertSame(200, $response->getStatusCode());
+
+        $savedAuthor = $this->store->find(\App\Domain\Entities\User::class, 5);
+        self::assertInstanceOf(\App\Domain\Entities\User::class, $savedAuthor);
+        self::assertSame(100, $savedAuthor->reputation);
+    }
+
+    public function testReactorsKeysetPagination(): void
+    {
+        $pdo = $this->connection->getPdo();
+        $pdo->exec("INSERT OR IGNORE INTO users (id, username, email, password_hash, role_id, created_at, updated_at) VALUES 
+            (101, 'user101', 'u101@ex.com', 'h', 1, '2026-09-01 10:00:00', '2026-09-01 10:00:00'),
+            (102, 'user102', 'u102@ex.com', 'h', 1, '2026-09-01 10:00:00', '2026-09-01 10:00:00'),
+            (103, 'user103', 'u103@ex.com', 'h', 1, '2026-09-01 10:00:00', '2026-09-01 10:00:00')");
+
+        $this->repository->addIfAbsent(1, 10, 101, 'like');
+        $this->repository->addIfAbsent(1, 10, 102, 'love');
+        $this->repository->addIfAbsent(1, 10, 103, 'funny');
+
+        $firstPage = $this->repository->reactors(1, 10, null, 2);
+        self::assertCount(2, $firstPage);
+
+        $lastItem = $firstPage[1];
+        $secondPage = $this->repository->reactors(1, 10, null, 2, (string)$lastItem['created_at'], (int)$lastItem['id']);
+        self::assertCount(1, $secondPage);
+        self::assertNotSame($firstPage[0]['user_id'], $secondPage[0]['user_id']);
+        self::assertNotSame($firstPage[1]['user_id'], $secondPage[0]['user_id']);
+    }
+
+    public function testSelfReactionDoesNotCreateNotification(): void
+    {
+        $_SESSION['user_id'] = 5;
+        $request = new Psr7Request('PUT', '/api/v1/posts/10/reactions/like');
+        $response = $this->controller->add($request, 10, 'like');
+
+        self::assertSame(200, $response->getStatusCode());
+
+        $notifications = $this->store->findBy(\App\Domain\Entities\NotificationEntity::class, ['user_id' => 5]);
+        self::assertEmpty($notifications);
+    }
+
+    public function testOtherUserReactionCreatesNotification(): void
+    {
+        $_SESSION['user_id'] = 42;
+        $request = new Psr7Request('PUT', '/api/v1/posts/10/reactions/love');
+        $response = $this->controller->add($request, 10, 'love');
+
+        self::assertSame(200, $response->getStatusCode());
+
+        $notifications = $this->store->findBy(\App\Domain\Entities\NotificationEntity::class, ['user_id' => 5]);
+        self::assertCount(1, $notifications);
+        self::assertSame('post_reaction', $notifications[0]->type);
     }
 }

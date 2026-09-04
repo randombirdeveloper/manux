@@ -4,18 +4,20 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\NotificationTemplates;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\SystemSetting;
+use App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface;
+use App\Shared\Application\Transaction\TransactionManagerInterface;
 
 final class NotificationTemplateService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities
+        private readonly SettingsRepositoryInterface $settings,
+        private readonly ?TransactionManagerInterface $transactionManager = null
     ) {}
 
     public function getAllTemplates(): array
     {
-        $settings = $this->entities->findBy(SystemSetting::class);
+        $settings = $this->settings->findAll();
         $templates = [];
         foreach ($settings as $s) {
             if ($s instanceof SystemSetting && str_starts_with((string)$s->key_name, 'notif_tpl_')) {
@@ -45,7 +47,7 @@ final class NotificationTemplateService
     public function getTemplate(string|int $id): ?array
     {
         $settingKey = str_starts_with((string)$id, 'notif_tpl_') ? (string)$id : 'notif_tpl_' . $id;
-        $setting = $this->entities->findOneBy(SystemSetting::class, ['key_name' => $settingKey]);
+        $setting = $this->settings->findByKey($settingKey);
         if (!$setting instanceof SystemSetting) {
             return null;
         }
@@ -64,9 +66,9 @@ final class NotificationTemplateService
             return false;
         }
 
-        return $this->entities->transactional(function () use ($eventKey, $channel, $subject, $bodyTemplate): bool {
+        return $this->transactional(function () use ($eventKey, $channel, $subject, $bodyTemplate): bool {
             $settingKey = 'notif_tpl_' . $eventKey;
-            $setting = $this->entities->findOneBy(SystemSetting::class, ['key_name' => $settingKey]);
+            $setting = $this->settings->findByKey($settingKey);
             if (!$setting instanceof SystemSetting) {
                 $setting = new SystemSetting();
                 $setting->key_name = $settingKey;
@@ -80,24 +82,31 @@ final class NotificationTemplateService
             ], JSON_UNESCAPED_UNICODE);
             $setting->updated_at = date('Y-m-d H:i:s');
 
-            $this->entities->persist($setting);
-            $this->entities->flush();
+            $this->settings->save($setting);
             return true;
         });
     }
 
     public function deleteTemplate(string|int $id): bool
     {
-        return $this->entities->transactional(function () use ($id): bool {
+        return $this->transactional(function () use ($id): bool {
             $settingKey = str_starts_with((string)$id, 'notif_tpl_') ? (string)$id : 'notif_tpl_' . $id;
-            $setting = $this->entities->findOneBy(SystemSetting::class, ['key_name' => $settingKey]);
+            $setting = $this->settings->findByKey($settingKey);
             if (!$setting instanceof SystemSetting) {
                 return false;
             }
 
-            $this->entities->remove($setting);
-            $this->entities->flush();
+            $this->settings->delete($setting);
             return true;
         });
+    }
+
+    private function transactional(callable $callback): mixed
+    {
+        if ($this->transactionManager !== null) {
+            return $this->transactionManager->transactional($callback);
+        }
+
+        return $callback();
     }
 }

@@ -4,20 +4,22 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Bookmark;
+use App\Domain\Repositories\BookmarkRepositoryInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
 
 class BookmarkApiController extends ApiController
 {
-    private EntityStoreInterface $em;
+    private BookmarkRepositoryInterface $bookmarks;
     private Translator $translator;
 
-    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
-    {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+    public function __construct(
+        ?BookmarkRepositoryInterface $bookmarks = null,
+        ?Translator $translator = null
+    ) {
+        $this->bookmarks = $bookmarks ?? app(BookmarkRepositoryInterface::class);
         $this->translator = $translator ?? app(Translator::class);
     }
 
@@ -25,20 +27,20 @@ class BookmarkApiController extends ApiController
     {
         $userId = $this->authenticatedUserId($request);
 
-        $existing = $this->em->findOneBy(Bookmark::class, [
+        $existing = $this->bookmarks->findOneBy([
             'user_id' => $userId,
             'thread_id' => $threadId,
         ]);
 
         if ($existing) {
-            $this->em->delete($existing);
+            $this->bookmarks->delete($existing);
             return $this->jsonResponse(['message' => $this->translator->trans('messages.bookmark_removed'), 'bookmarked' => false]);
         }
 
         $bookmark = new Bookmark();
         $bookmark->user_id = $userId;
         $bookmark->thread_id = $threadId;
-        $this->em->save($bookmark);
+        $this->bookmarks->save($bookmark);
 
         return $this->jsonResponse(['message' => $this->translator->trans('messages.bookmark_added'), 'bookmarked' => true], 201);
     }

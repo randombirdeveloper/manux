@@ -10,6 +10,8 @@ interface PollRepositoryInterface
 {
     public function find(int $id): ?Poll;
 
+    public function findAll(): array;
+
     public function findByThreadId(int $threadId): ?Poll;
 
     public function save(Poll $poll): void;

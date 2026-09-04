@@ -22,7 +22,10 @@ final class PollAdvancedFeaturesTest extends TestCase
     {
         $this->store = new FakeEntityStore();
         $translator = new Translator('en');
-        $this->controller = new PollApiController($this->store, $translator, null);
+        $polls = new \App\Infrastructure\Persistence\EntityManagerPollRepository($this->store);
+        $options = new \App\Infrastructure\Persistence\EntityManagerPollOptionRepository($this->store);
+        $votes = new \App\Infrastructure\Persistence\EntityManagerVoteRepository($this->store);
+        $this->controller = new PollApiController($polls, $options, $votes, $translator, null);
 
         if (session_status() !== PHP_SESSION_ACTIVE) {
             $_SESSION = [];

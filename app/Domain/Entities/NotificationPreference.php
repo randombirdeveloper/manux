@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 namespace App\Domain\Entities;
+
 class NotificationPreference
 {
     public ?int $id = null;
@@ -10,4 +11,7 @@ class NotificationPreference
     public bool $email_notifications = true;
     public bool $database_notifications = true;
     public bool $broadcast_notifications = true;
+    public string $digest_frequency = 'none';
+    public ?int $quiet_hours_start = null;
+    public ?int $quiet_hours_end = null;
 }

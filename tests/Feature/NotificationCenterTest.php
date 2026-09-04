@@ -31,8 +31,10 @@ final class NotificationCenterTest extends TestCase
         }
 
         $this->connection = new Connection($pdo);
-        $queryService = new NotificationQueryService($this->connection);
-        $commandService = new NotificationCommandService($this->connection);
+        $queryPort = new \App\Modules\Messaging\Infrastructure\Persistence\DatabaseNotificationQueryPort($this->connection);
+        $commandPort = new \App\Modules\Messaging\Infrastructure\Persistence\DatabaseNotificationCommandPort($this->connection);
+        $queryService = new NotificationQueryService($queryPort);
+        $commandService = new NotificationCommandService($commandPort);
 
         $view = new class extends TemplateEngine {
             public function __construct()

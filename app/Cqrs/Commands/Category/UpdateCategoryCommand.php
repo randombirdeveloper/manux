@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Category;
 
-class UpdateCategoryCommand
+use App\Shared\Application\Bus\CommandInterface;
+
+class UpdateCategoryCommand implements CommandInterface
 {
     public function __construct(
         public int $id,

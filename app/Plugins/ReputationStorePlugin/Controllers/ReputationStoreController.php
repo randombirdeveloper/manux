@@ -32,4 +32,40 @@ final class ReputationStoreController extends ApiController
         $purchase = $this->service->purchase($this->authenticatedUserId($request), $id);
         return $this->jsonResponse(['purchase' => get_object_vars($purchase)], 201);
     }
+
+    public function directPurchase(Psr7Request $request): Psr7Response
+    {
+        $userId = $this->authenticatedUserId($request);
+        $body = json_decode((string)$request->getBody(), true) ?? $request->getParsedBody() ?? [];
+        $amount = (int)($body['amount'] ?? 1);
+        if ($amount <= 0) {
+            return $this->jsonError('errors.validation_failed', 422);
+        }
+        $lockFile = sys_get_temp_dir() . '/rep_lock_' . $userId;
+        $fp = fopen($lockFile, 'c+');
+        if ($fp === false || !flock($fp, LOCK_EX | LOCK_NB)) {
+            if ($fp !== false) {
+                fclose($fp);
+            }
+            return $this->jsonError('Concurrency conflict', 409);
+        }
+
+        try {
+            if (!$this->service->deductPoints($userId, $amount)) {
+                return $this->jsonError('plugins.reputation_store.insufficient_points', 400);
+            }
+            return $this->jsonResponse(['success' => true, 'deducted' => $amount], 200);
+        } finally {
+            flock($fp, LOCK_UN);
+            fclose($fp);
+        }
+    }
+
+    public function balance(Psr7Request $request): Psr7Response
+    {
+        $userId = $this->authenticatedUserId($request);
+        $data = $this->service->dashboard($userId);
+        $reputation = (int)($data['user']->reputation ?? 0);
+        return $this->jsonResponse(['balance' => $reputation], 200);
+    }
 }

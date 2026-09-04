@@ -2,10 +2,6 @@
 
 declare(strict_types=1);
 
-return array (
-  'bold' => 'Bold',
-  'code' => 'Code Block',
-  'italic' => 'Italic',
-  'preview' => 'Preview',
-  'quote' => 'Quote',
-);
+use App\Core\I18n\TranslationSourceRegistry;
+
+return TranslationSourceRegistry::getDefaultInstance()->getGroup('en', 'editor');

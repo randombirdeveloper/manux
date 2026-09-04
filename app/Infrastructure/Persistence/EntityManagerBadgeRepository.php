@@ -12,23 +12,27 @@ use App\Domain\Repositories\BadgeRepositoryInterface;
 class EntityManagerBadgeRepository implements BadgeRepositoryInterface
 {
     public function __construct(
-        private EntityStoreInterface $em
-    ) {}
+        private ?EntityStoreInterface $em = null
+    ) {
+        if ($this->em === null && function_exists('app') && app()->has(EntityStoreInterface::class)) {
+            $this->em = app(EntityStoreInterface::class);
+        }
+    }
 
     public function find(int $id): ?Badge
     {
-        $result = $this->em->find(Badge::class, $id);
+        $result = $this->em?->find(Badge::class, $id);
         return ($result instanceof Badge) ? $result : null;
     }
 
     public function findAll(): array
     {
-        return $this->em->findAll(Badge::class);
+        return $this->em !== null ? $this->em->findAll(Badge::class) : [];
     }
 
     public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
     {
-        return $this->em->findBy(Badge::class, $criteria, $orderBy ?? [], $limit, $offset);
+        return $this->em !== null ? $this->em->findBy(Badge::class, $criteria, $orderBy ?? [], $limit, $offset) : [];
     }
 
     public function findOneBy(array $criteria): ?Badge
@@ -39,12 +43,17 @@ class EntityManagerBadgeRepository implements BadgeRepositoryInterface
 
     public function save(object $entity): void
     {
-        $this->em->save($entity);
+        $this->em?->save($entity);
     }
 
     public function delete(object $entity): void
     {
-        $this->em->delete($entity);
+        $this->em?->delete($entity);
+    }
+
+    public function findActive(): array
+    {
+        return $this->findBy(['is_active' => true]);
     }
 
     public function findByMinReputation(int $reputation): array

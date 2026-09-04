@@ -4,23 +4,26 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Api\resources\CategoryResource;
-use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Domain\Entities\Category;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
 
 class CategoryApiController extends ApiController
 {
-    private EntityStoreInterface $em;
+    private CategoryRepositoryInterface $categories;
     private Translator $translator;
     private PrincipalAuthorizationInterface $authorization;
 
-    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null, ?PrincipalAuthorizationInterface $authorization = null)
-    {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+    public function __construct(
+        ?CategoryRepositoryInterface $categories = null,
+        ?Translator $translator = null,
+        ?PrincipalAuthorizationInterface $authorization = null
+    ) {
+        $this->categories = $categories ?? app(CategoryRepositoryInterface::class);
         $this->translator = $translator ?? app(Translator::class);
         $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
     }
@@ -28,17 +31,17 @@ class CategoryApiController extends ApiController
     public function index(Psr7Request $request): Psr7Response
     {
         try {
-            $categories = $this->em->findAll(Category::class);
+            $categories = $this->categories->findAll();
         } catch (\Throwable) {
             $categories = [];
         }
-        return $this->jsonResponse(['data' => CategoryResource::collection($categories)]);
+        return $this->jsonResponse(CategoryResource::collection($categories));
     }
 
     public function show(Psr7Request $request, int $id): Psr7Response
     {
         try {
-            $category = $this->em->find(Category::class, $id);
+            $category = $this->categories->find($id);
         } catch (\Throwable) {
             $category = null;
         }
@@ -46,13 +49,6 @@ class CategoryApiController extends ApiController
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
         return $this->jsonResponse(['data' => CategoryResource::toArray($category)]);
-    }
-
-    private function isGranted(Psr7Request $request, string $permission): bool
-    {
-        $userId = $this->authenticatedUserId($request);
-        $grantedPermission = (string)$request->getAttribute('granted_permission', '');
-        return $grantedPermission === $permission && $this->authorization->allows($userId, $permission);
     }
 
     public function store(Psr7Request $request): Psr7Response
@@ -77,7 +73,7 @@ class CategoryApiController extends ApiController
         $category->name = $name;
         $category->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $name), '-'));
         $category->description = $description;
-        $this->em->save($category);
+        $this->categories->save($category);
 
         return $this->jsonResponse(['data' => CategoryResource::toArray($category)], 201);
     }
@@ -88,7 +84,7 @@ class CategoryApiController extends ApiController
             return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
 
-        $category = $this->em->find(Category::class, $id);
+        $category = $this->categories->find($id);
         if (!$category instanceof Category) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
@@ -105,7 +101,7 @@ class CategoryApiController extends ApiController
         if (isset($body['description'])) {
             $category->description = trim((string)$body['description']);
         }
-        $this->em->save($category);
+        $this->categories->save($category);
 
         return $this->jsonResponse(['data' => CategoryResource::toArray($category)]);
     }
@@ -116,12 +112,19 @@ class CategoryApiController extends ApiController
             return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
 
-        $category = $this->em->find(Category::class, $id);
+        $category = $this->categories->find($id);
         if (!$category) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
 
-        $this->em->delete($category);
+        $this->categories->delete($category);
         return $this->jsonResponse(['message' => $this->translator->trans('messages.deleted_successfully')]);
+    }
+
+    private function isGranted(Psr7Request $request, string $permission): bool
+    {
+        $userId = $this->authenticatedUserId($request);
+        $grantedPermission = (string)$request->getAttribute('granted_permission', '');
+        return $grantedPermission === $permission && $this->authorization->allows($userId, $permission);
     }
 }

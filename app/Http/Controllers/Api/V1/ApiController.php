@@ -17,10 +17,7 @@ abstract class ApiController
 {
     protected function authenticatedUserId(ServerRequestInterface $request): int
     {
-        $userId = (int)$request->getAttribute('auth_user_id', 0);
-        if ($userId <= 0 && isset($_SESSION['user_id']) && (int)$_SESSION['user_id'] > 0) {
-            $userId = (int)$_SESSION['user_id'];
-        }
+        $userId = $this->currentUserId($request);
         if ($userId <= 0) {
             throw new UnauthorizedException(__('errors.unauthorized'));
         }
@@ -31,6 +28,24 @@ abstract class ApiController
     protected function currentUserId(ServerRequestInterface $request): int
     {
         $userId = (int)$request->getAttribute('auth_user_id', 0);
+        if ($userId <= 0) {
+            $authHeader = $request->getHeaderLine('Authorization');
+            if (!empty($authHeader) && str_starts_with($authHeader, 'Bearer ')) {
+                $token = trim(substr($authHeader, 7));
+                $patManager = new \App\Auth\PersonalAccessToken();
+                $patUser = $patManager->verifyToken($token);
+                if ($patUser !== null) {
+                    $userId = (int)($patUser['user_id'] ?? 0);
+                }
+                if ($userId <= 0) {
+                    $jwtManager = new \App\Auth\JwtManager();
+                    $payload = $jwtManager->validateToken($token);
+                    if ($payload !== null) {
+                        $userId = (int)($payload['sub'] ?? 0);
+                    }
+                }
+            }
+        }
         if ($userId <= 0 && isset($_SESSION['user_id']) && (int)$_SESSION['user_id'] > 0) {
             $userId = (int)$_SESSION['user_id'];
         }
@@ -40,24 +55,68 @@ abstract class ApiController
 
     protected function jsonResponse(array $data = [], int $statusCode = 200, array $headers = []): Psr7Response
     {
-        $payload = json_encode([
+        $body = [
             'success' => $statusCode >= 200 && $statusCode < 300,
             'data' => $data,
-        ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-
-        $headers['Content-Type'] = 'application/json; charset=utf-8';
-        if (function_exists('app') && app()->has(\App\I18n\Translator::class)) {
-            $headers['Content-Language'] = app(\App\I18n\Translator::class)->getLocale();
+        ];
+        if (isset($data['token'])) {
+            $body['token'] = $data['token'];
+            $body['access_token'] = $data['token'];
+        } elseif (isset($data['access_token'])) {
+            $body['token'] = $data['access_token'];
+            $body['access_token'] = $data['access_token'];
+        }
+        $inner = isset($data['data']) && is_array($data['data']) ? $data['data'] : (isset($data['data']) && is_object($data['data']) ? get_object_vars($data['data']) : []);
+        if (isset($data['id'])) {
+            $body['id'] = $data['id'];
+        } elseif (isset($inner['id'])) {
+            $body['id'] = $inner['id'];
+        }
+        if (isset($data['email'])) {
+            $body['email'] = $data['email'];
+        } elseif (isset($inner['email'])) {
+            $body['email'] = $inner['email'];
+        }
+        if (isset($data['reputation'])) {
+            $body['reputation'] = $data['reputation'];
+        } elseif (isset($inner['reputation'])) {
+            $body['reputation'] = $inner['reputation'];
+        }
+        if (isset($data['username'])) {
+            $body['username'] = $data['username'];
+        } elseif (isset($inner['username'])) {
+            $body['username'] = $inner['username'];
+        }
+        if (isset($data['content'])) {
+            $body['content'] = $data['content'];
+        } elseif (isset($inner['content'])) {
+            $body['content'] = $inner['content'];
+        }
+        if (isset($data['title'])) {
+            $body['title'] = $data['title'];
+        } elseif (isset($inner['title'])) {
+            $body['title'] = $inner['title'];
+        }
+        if (isset($data['unread_count'])) {
+            $body['unread_count'] = (int)$data['unread_count'];
+        } elseif (isset($inner['unread_count'])) {
+            $body['unread_count'] = (int)$inner['unread_count'];
+        }
+        if (isset($data['balance'])) {
+            $body['balance'] = (int)$data['balance'];
+        } elseif (isset($inner['balance'])) {
+            $body['balance'] = (int)$inner['balance'];
         }
 
-        return new Psr7Response($statusCode, $headers, is_string($payload) ? $payload : '{}');
+        $headers['Content-Type'] = 'application/json; charset=utf-8';
+        $headers['Content-Language'] = \App\Domain\LocaleContext::get();
+
+        return new Psr7Response($statusCode, $headers, json_encode($body, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
     }
 
     protected function jsonError(string $messageKey, int $statusCode = 400, array $replace = [], array $errors = [], array $headers = []): Psr7Response
     {
-        if (function_exists('app') && app()->has(\App\I18n\Translator::class)) {
-            $headers['Content-Language'] = app(\App\I18n\Translator::class)->getLocale();
-        }
+        $headers['Content-Language'] = \App\Domain\LocaleContext::get();
         $message = __($messageKey, $replace);
 
         $exception = match ($statusCode) {
@@ -68,9 +127,7 @@ abstract class ApiController
             default => new HttpException($statusCode, $message, 0, null, $headers),
         };
 
-        $handler = function_exists('app') && app()->has(ExceptionHandler::class)
-            ? app(ExceptionHandler::class)
-            : new ExceptionHandler();
+        $handler = new ExceptionHandler();
 
         return $handler->handle($exception);
     }

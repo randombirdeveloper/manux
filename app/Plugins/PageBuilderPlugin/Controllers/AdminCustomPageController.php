@@ -4,34 +4,34 @@ declare(strict_types=1);
 
 namespace App\Plugins\PageBuilderPlugin\Controllers;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Form\FormBuilder;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Modules\Experience\Domain\Repository\CustomPageRepositoryInterface;
 use App\Plugins\PageBuilderPlugin\Entities\CustomPage;
 use App\Table\TableBuilder;
 use App\View\TemplateEngine;
 
 class AdminCustomPageController
 {
-    private EntityStoreInterface $em;
+    private CustomPageRepositoryInterface $pages;
     private TemplateEngine $view;
     private Translator $translator;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
+        ?CustomPageRepositoryInterface $pages = null,
         ?TemplateEngine $view = null,
         ?Translator $translator = null
     ) {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
+        $this->pages = $pages ?? app(CustomPageRepositoryInterface::class);
         $this->view = $view ?? app(TemplateEngine::class);
         $this->translator = $translator ?? app(Translator::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $pages = $this->em->findBy(CustomPage::class, [], ['id' => 'DESC']);
+        $pages = $this->pages->findAll();
 
         $editLabel = htmlspecialchars($this->translator->trans('admin.common.edit'));
         $deleteLabel = htmlspecialchars($this->translator->trans('admin.common.delete'));
@@ -136,8 +136,7 @@ class AdminCustomPageController
             $page->meta_keywords = !empty($body['meta_keywords']) ? (string)$body['meta_keywords'] : null;
             $page->is_published = !empty($body['is_published']);
 
-            $this->em->persist($page);
-            $this->em->flush();
+            $this->pages->save($page);
         }
 
         return new Psr7Response(302, ['Location' => route('admin.custom_pages')]);
@@ -145,7 +144,7 @@ class AdminCustomPageController
 
     public function edit(Psr7Request $request, int $id): Psr7Response
     {
-        $page = $this->em->find(CustomPage::class, $id);
+        $page = $this->pages->find($id);
         if (!$page instanceof CustomPage) {
             return new Psr7Response(302, ['Location' => route('admin.custom_pages')]);
         }
@@ -172,7 +171,7 @@ class AdminCustomPageController
 
     public function update(Psr7Request $request, int $id): Psr7Response
     {
-        $page = $this->em->find(CustomPage::class, $id);
+        $page = $this->pages->find($id);
         if ($page instanceof CustomPage) {
             $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
             $page->title = trim((string)($body['title'] ?? $page->title));
@@ -184,8 +183,7 @@ class AdminCustomPageController
             $page->is_published = !empty($body['is_published']);
             $page->updated_at = date('Y-m-d H:i:s');
 
-            $this->em->persist($page);
-            $this->em->flush();
+            $this->pages->save($page);
         }
 
         return new Psr7Response(302, ['Location' => route('admin.custom_pages')]);
@@ -193,10 +191,9 @@ class AdminCustomPageController
 
     public function destroy(Psr7Request $request, int $id): Psr7Response
     {
-        $page = $this->em->find(CustomPage::class, $id);
+        $page = $this->pages->find($id);
         if ($page instanceof CustomPage) {
-            $this->em->delete($page);
-            $this->em->flush();
+            $this->pages->delete($page);
         }
 
         return new Psr7Response(302, ['Location' => route('admin.custom_pages')]);
@@ -209,21 +206,20 @@ class AdminCustomPageController
         $ids = (array)($body['selected_ids'] ?? []);
 
         foreach ($ids as $rawId) {
-            $page = $this->em->find(CustomPage::class, (int)$rawId);
+            $page = $this->pages->find((int)$rawId);
             if (!$page instanceof CustomPage) {
                 continue;
             }
             if ($action === 'activate') {
                 $page->is_published = true;
-                $this->em->persist($page);
+                $this->pages->save($page);
             } elseif ($action === 'deactivate') {
                 $page->is_published = false;
-                $this->em->persist($page);
+                $this->pages->save($page);
             } elseif ($action === 'trash' || $action === 'delete') {
-                $this->em->delete($page);
+                $this->pages->delete($page);
             }
         }
-        $this->em->flush();
 
         return new Psr7Response(302, ['Location' => route('admin.custom_pages')]);
     }

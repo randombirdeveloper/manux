@@ -2,11 +2,6 @@
 
 declare(strict_types=1);
 
-return array (
-  'documentation' => 
-  array (
-    'problem_response' => 'Antwort mit Problemdetails',
-    'successful_response' => 'Erfolgreiche Antwort',
-    'title' => 'Forum-API',
-  ),
-);
+use App\Core\I18n\TranslationSourceRegistry;
+
+return TranslationSourceRegistry::getDefaultInstance()->getGroup('de', 'api');

@@ -66,7 +66,7 @@ class ThemeMarketplaceAndCompilerTest extends TestCase
 
     public function testThemeCompilerOutput(): void
     {
-        $customizer = new ThemeCustomizer($this->connection);
+        $customizer = new ThemeCustomizer(new \App\Modules\Experience\Infrastructure\Persistence\DatabaseThemeCustomizationRepository($this->connection));
         $this->assertTrue($customizer->saveCustomization('default', 'colors', 'primary', '#123456'));
         $compiler = new ThemeCompiler($customizer);
 
@@ -84,7 +84,7 @@ class ThemeMarketplaceAndCompilerTest extends TestCase
         ])));
         $client = new ThemeMarketplaceClient('https://marketplace.example.test', $httpClient, true);
         $engine = new ThemeLicensingEngine(null, new LicenseVerifierFake(true));
-        $customizer = new ThemeCustomizer($this->connection);
+        $customizer = new ThemeCustomizer(new \App\Modules\Experience\Infrastructure\Persistence\DatabaseThemeCustomizationRepository($this->connection));
         $compiler = new ThemeCompiler($customizer);
 
         $controller = new ThemeMarketplaceApiController($client, $engine, $compiler);

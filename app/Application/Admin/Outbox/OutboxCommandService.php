@@ -4,43 +4,32 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Outbox;
 
-use App\Application\Contracts\EntityStoreInterface;
-use App\Domain\Entities\OutboxMessage;
+use App\Modules\Operations\Domain\Repository\OutboxRepositoryInterface;
+use App\Shared\Application\Transaction\TransactionManagerInterface;
 
 final class OutboxCommandService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities
+        private readonly OutboxRepositoryInterface $outbox,
+        private readonly ?TransactionManagerInterface $transactionManager = null
     ) {}
 
     public function retry(int $id): bool
     {
-        return $this->entities->transactional(function () use ($id): bool {
-            $message = $this->entities->find(OutboxMessage::class, $id);
-            if (!$message instanceof OutboxMessage) {
-                return false;
-            }
-
-            $message->processed_at = null;
-            $this->entities->persist($message);
-            $this->entities->flush();
-            return true;
-        });
+        return $this->transactional(fn(): bool => $this->outbox->retry($id));
     }
 
     public function purge(): int
     {
-        return $this->entities->transactional(function (): int {
-            $all = $this->entities->findBy(OutboxMessage::class);
-            $count = 0;
-            foreach ($all as $msg) {
-                if ($msg instanceof OutboxMessage && !empty($msg->processed_at)) {
-                    $this->entities->remove($msg);
-                    $count++;
-                }
-            }
-            $this->entities->flush();
-            return $count;
-        });
+        return $this->transactional(fn(): int => $this->outbox->purgeProcessed());
+    }
+
+    private function transactional(callable $callback): mixed
+    {
+        if ($this->transactionManager !== null) {
+            return $this->transactionManager->transactional($callback);
+        }
+
+        return $callback();
     }
 }

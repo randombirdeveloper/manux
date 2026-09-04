@@ -17,7 +17,37 @@ class PageBuilderEngine
 
     public function __construct(?ComponentRegistry $registry = null)
     {
-        $this->registry = $registry ?? $this->createDefaultRegistry();
+        $this->registry = $registry ?? $this->resolveRegistry();
+        $this->registerCoreComponents();
+    }
+
+    private function resolveRegistry(): ComponentRegistry
+    {
+        if (function_exists('app') && app()->has(ComponentRegistry::class)) {
+            return app(ComponentRegistry::class);
+        }
+        return ComponentRegistry::getInstance();
+    }
+
+    private function registerCoreComponents(): void
+    {
+        $core = [
+            'hero' => HeroComponent::class,
+            'category-list' => CategoryListComponent::class,
+            'thread-list' => ThreadListComponent::class,
+            'search-box' => SearchBoxComponent::class,
+            'poll-widget' => PollWidgetComponent::class,
+        ];
+        foreach ($core as $name => $class) {
+            if ($this->registry->get($name) === null) {
+                $this->registry->register(new $class());
+            }
+        }
+    }
+
+    public function getRegistry(): ComponentRegistry
+    {
+        return $this->registry;
     }
 
     public function renderPage(array $layoutData, array $contextData = []): string
@@ -69,7 +99,7 @@ class PageBuilderEngine
 
     public function renderColumn(array $column, array $contextData = []): string
     {
-        $widgets = $column['widgets'] ?? [];
+        $widgets = $column['widgets'] ?? ($column['components'] ?? []);
 
         $html = "<div class='builder-column flex flex--col gap--sm'>";
         foreach ($widgets as $widget) {
@@ -82,7 +112,7 @@ class PageBuilderEngine
 
     public function renderWidget(array $widget, array $contextData = []): string
     {
-        $componentName = $widget['component'] ?? '';
+        $componentName = $widget['component'] ?? ($widget['name'] ?? '');
         $props = $widget['props'] ?? [];
 
         $component = $this->registry->get($componentName);
@@ -91,17 +121,5 @@ class PageBuilderEngine
         }
 
         return $component->render($props, $contextData);
-    }
-
-    private function createDefaultRegistry(): ComponentRegistry
-    {
-        $registry = new ComponentRegistry();
-        $registry->register(new HeroComponent());
-        $registry->register(new CategoryListComponent());
-        $registry->register(new ThreadListComponent());
-        $registry->register(new SearchBoxComponent());
-        $registry->register(new PollWidgetComponent());
-
-        return $registry;
     }
 }

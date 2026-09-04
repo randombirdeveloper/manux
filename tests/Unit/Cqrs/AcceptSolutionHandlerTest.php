@@ -14,6 +14,9 @@ use App\Domain\Entities\User;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\I18n\Translator;
+use App\Infrastructure\Persistence\EntityManagerPostRepository;
+use App\Infrastructure\Persistence\EntityManagerThreadRepository;
+use App\Infrastructure\Persistence\EntityManagerUserRepository;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\FakeEntityStore;
 
@@ -27,9 +30,12 @@ final class AcceptSolutionHandlerTest extends TestCase
     protected function setUp(): void
     {
         $this->store = new FakeEntityStore();
-        $this->outbox = new OutboxDispatcher($this->store);
+        $this->outbox = new OutboxDispatcher(new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->store));
         $this->translator = new Translator();
-        $this->handler = new AcceptSolutionHandler($this->store, $this->outbox, $this->translator, 15);
+        $posts = new EntityManagerPostRepository($this->store);
+        $threads = new EntityManagerThreadRepository($this->store);
+        $users = new EntityManagerUserRepository($this->store);
+        $this->handler = new AcceptSolutionHandler($posts, $threads, $users, $this->outbox, $this->translator, 15);
     }
 
     public function testMissingThreadOrPostThrowsNotFoundException(): void

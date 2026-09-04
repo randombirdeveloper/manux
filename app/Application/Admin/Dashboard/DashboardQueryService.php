@@ -4,30 +4,32 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Dashboard;
 
-use App\Application\Contracts\EntityStoreInterface;
-use App\Domain\Entities\Post;
-use App\Domain\Entities\Report;
-use App\Domain\Entities\Thread;
-use App\Domain\Entities\User;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
+use App\Modules\Moderation\Domain\Repository\ReportRepositoryInterface;
 
 final class DashboardQueryService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities
+        private readonly UserRepositoryInterface $users,
+        private readonly ThreadRepositoryInterface $threads,
+        private readonly PostRepositoryInterface $posts,
+        private readonly ReportRepositoryInterface $reports
     ) {}
 
     public function getMetrics(): array
     {
         $sevenDaysAgo = date('Y-m-d H:i:s', strtotime('-7 days'));
 
-        $userCount = $this->entities->count(User::class);
-        $threadCount = $this->entities->count(Thread::class);
-        $postCount = $this->entities->count(Post::class);
-        $reportsCount = $this->entities->count(Report::class, ['status' => 'pending']);
+        $userCount = $this->users->count();
+        $threadCount = $this->threads->count();
+        $postCount = $this->posts->count();
+        $reportsCount = $this->reports->count(['status' => 'pending']);
 
-        $usersThisWeek = $this->entities->count(User::class, ['created_at' => ['operator' => '>=', 'value' => $sevenDaysAgo]]);
-        $threadsThisWeek = $this->entities->count(Thread::class, ['created_at' => ['operator' => '>=', 'value' => $sevenDaysAgo]]);
-        $postsThisWeek = $this->entities->count(Post::class, ['created_at' => ['operator' => '>=', 'value' => $sevenDaysAgo]]);
+        $usersThisWeek = $this->users->count(['created_at' => ['operator' => '>=', 'value' => $sevenDaysAgo]]);
+        $threadsThisWeek = $this->threads->count(['created_at' => ['operator' => '>=', 'value' => $sevenDaysAgo]]);
+        $postsThisWeek = $this->posts->count(['created_at' => ['operator' => '>=', 'value' => $sevenDaysAgo]]);
 
         $calcGrowthPct = static function (int $total, int $weekly): string {
             if ($total <= 0 || $weekly <= 0) {

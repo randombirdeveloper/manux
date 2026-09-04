@@ -54,7 +54,11 @@ class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
         $entityManager = new EntityManager();
         return new AdminAuthMiddleware(new EntityManagerPrincipalAuthorization(
             $entityManager,
-            new RbacEngine($entityManager)
+            new RbacEngine(
+                new \App\Infrastructure\Persistence\EntityManagerRoleRepository($entityManager),
+                new \App\Infrastructure\Persistence\EntityManagerPermissionRepository($entityManager),
+                new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseRolePermissionRepository($entityManager)
+            )
         ));
     }
 

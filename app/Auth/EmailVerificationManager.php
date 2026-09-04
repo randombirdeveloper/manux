@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\User;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 
 class EmailVerificationManager
 {
     private array $verificationTokens = [];
-    private EntityStoreInterface $em;
+    private UserRepositoryInterface $users;
 
-    public function __construct(?EntityStoreInterface $em = null)
+    public function __construct(?UserRepositoryInterface $users = null)
     {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->users = $users ?? app(UserRepositoryInterface::class);
     }
 
     public function generateVerificationToken(User $user): string
@@ -39,16 +39,15 @@ class EmailVerificationManager
             return false;
         }
 
-        $user = $this->em->find(User::class, $data['user_id']);
+        $user = $this->users->find((int)$data['user_id']);
         if (!$user instanceof User) {
             return false;
         }
 
         $user->is_active = true;
-        $this->em->save($user);
+        $this->users->save($user);
 
         unset($this->verificationTokens[$token]);
         return true;
     }
 }
-

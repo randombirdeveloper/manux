@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Topics;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Thread;
-use App\Domain\Entities\ThreadPrefix;
+use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Shared\Application\Transaction\TransactionManagerInterface;
 
 final class TopicCommandService
 {
     public function __construct(
-        private readonly EntityStoreInterface $entities
-    ) {}
+        private readonly ThreadRepositoryInterface $threads,
+        private readonly ThreadPrefixRepositoryInterface $prefixes,
+        private readonly ?TransactionManagerInterface $transactionManager = null
+    ) {
+    }
 
     public function createTopic(
         string $title,
@@ -23,7 +27,7 @@ final class TopicCommandService
         bool $isLocked,
         bool $isPinned
     ): Thread {
-        return $this->entities->transactional(function () use ($title, $categoryId, $userId, $prefixId, $content, $isLocked, $isPinned): Thread {
+        return $this->transactional(function () use ($title, $categoryId, $userId, $prefixId, $content, $isLocked, $isPinned): Thread {
             $thread = new Thread();
             $thread->title = $title;
             $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $title), '-'));
@@ -36,8 +40,8 @@ final class TopicCommandService
             $thread->is_pinned = $isPinned;
 
             if ($prefixId !== null && $prefixId > 0) {
-                $prefix = $this->entities->find(ThreadPrefix::class, $prefixId);
-                if ($prefix instanceof ThreadPrefix) {
+                $prefix = $this->prefixes->find($prefixId);
+                if ($prefix !== null) {
                     if (!empty($prefix->auto_lock)) {
                         $thread->is_locked = true;
                     }
@@ -47,16 +51,15 @@ final class TopicCommandService
                 }
             }
 
-            $this->entities->persist($thread);
-            $this->entities->flush();
+            $this->threads->save($thread);
             return $thread;
         });
     }
 
     public function updateTopic(int $id, array $attributes): ?Thread
     {
-        return $this->entities->transactional(function () use ($id, $attributes): ?Thread {
-            $thread = $this->entities->find(Thread::class, $id);
+        return $this->transactional(function () use ($id, $attributes): ?Thread {
+            $thread = $this->threads->find($id);
             if (!$thread instanceof Thread) {
                 return null;
             }
@@ -85,81 +88,76 @@ final class TopicCommandService
             }
             $thread->updated_at = date('Y-m-d H:i:s');
 
-            $this->entities->persist($thread);
-            $this->entities->flush();
+            $this->threads->save($thread);
             return $thread;
         });
     }
 
     public function toggleLock(int $threadId): ?Thread
     {
-        return $this->entities->transactional(function () use ($threadId): ?Thread {
-            $thread = $this->entities->find(Thread::class, $threadId);
+        return $this->transactional(function () use ($threadId): ?Thread {
+            $thread = $this->threads->find($threadId);
             if (!$thread instanceof Thread) {
                 return null;
             }
 
             $thread->is_locked = !$thread->is_locked;
             $thread->updated_at = date('Y-m-d H:i:s');
-            $this->entities->persist($thread);
-            $this->entities->flush();
+            $this->threads->save($thread);
             return $thread;
         });
     }
 
     public function setLock(int $threadId, bool $isLocked): bool
     {
-        return $this->entities->transactional(function () use ($threadId, $isLocked): bool {
-            $thread = $this->entities->find(Thread::class, $threadId);
+        return $this->transactional(function () use ($threadId, $isLocked): bool {
+            $thread = $this->threads->find($threadId);
             if (!$thread instanceof Thread) {
                 return false;
             }
 
             $thread->is_locked = $isLocked;
             $thread->updated_at = date('Y-m-d H:i:s');
-            $this->entities->persist($thread);
-            $this->entities->flush();
+            $this->threads->save($thread);
             return true;
         });
     }
 
     public function togglePin(int $threadId): ?Thread
     {
-        return $this->entities->transactional(function () use ($threadId): ?Thread {
-            $thread = $this->entities->find(Thread::class, $threadId);
+        return $this->transactional(function () use ($threadId): ?Thread {
+            $thread = $this->threads->find($threadId);
             if (!$thread instanceof Thread) {
                 return null;
             }
 
             $thread->is_pinned = !$thread->is_pinned;
             $thread->updated_at = date('Y-m-d H:i:s');
-            $this->entities->persist($thread);
-            $this->entities->flush();
+            $this->threads->save($thread);
             return $thread;
         });
     }
 
     public function deleteTopic(int $threadId): bool
     {
-        return $this->entities->transactional(function () use ($threadId): bool {
-            $thread = $this->entities->find(Thread::class, $threadId);
+        return $this->transactional(function () use ($threadId): bool {
+            $thread = $this->threads->find($threadId);
             if (!$thread instanceof Thread) {
                 return false;
             }
 
-            $this->entities->remove($thread);
-            $this->entities->flush();
+            $this->threads->delete($thread);
             return true;
         });
     }
 
     public function bulkAction(string $action, array $ids, ?int $targetUserId = null): int
     {
-        return $this->entities->transactional(function () use ($action, $ids, $targetUserId): int {
+        return $this->transactional(function () use ($action, $ids, $targetUserId): int {
             $count = 0;
             foreach ($ids as $rawId) {
                 $id = (int)$rawId;
-                $thread = $this->entities->find(Thread::class, $id);
+                $thread = $this->threads->find($id);
                 if (!$thread instanceof Thread) {
                     continue;
                 }
@@ -167,25 +165,32 @@ final class TopicCommandService
                 if ($action === 'lock') {
                     $thread->is_locked = true;
                     $thread->updated_at = date('Y-m-d H:i:s');
-                    $this->entities->persist($thread);
+                    $this->threads->save($thread);
                     $count++;
                 } elseif ($action === 'unlock') {
                     $thread->is_locked = false;
                     $thread->updated_at = date('Y-m-d H:i:s');
-                    $this->entities->persist($thread);
+                    $this->threads->save($thread);
                     $count++;
                 } elseif ($action === 'transfer_owner' && $targetUserId !== null && $targetUserId > 0) {
                     $thread->user_id = $targetUserId;
                     $thread->updated_at = date('Y-m-d H:i:s');
-                    $this->entities->persist($thread);
+                    $this->threads->save($thread);
                     $count++;
                 } elseif ($action === 'trash' || $action === 'delete') {
-                    $this->entities->remove($thread);
+                    $this->threads->delete($thread);
                     $count++;
                 }
             }
-            $this->entities->flush();
             return $count;
         });
+    }
+
+    private function transactional(callable $callback): mixed
+    {
+        if ($this->transactionManager !== null) {
+            return $this->transactionManager->transactional($callback);
+        }
+        return $callback();
     }
 }

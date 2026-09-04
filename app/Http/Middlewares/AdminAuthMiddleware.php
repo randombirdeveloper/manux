@@ -47,6 +47,17 @@ class AdminAuthMiddleware implements MiddlewareInterface
         }
 
         $userId = (int)($_SESSION['user_id'] ?? $_SESSION['user']['id'] ?? $_SESSION['admin_user_id'] ?? 0);
+        if ($userId <= 0) {
+            $authHeader = $request->getHeaderLine('Authorization');
+            if (!empty($authHeader) && str_starts_with($authHeader, 'Bearer ')) {
+                $token = trim(substr($authHeader, 7));
+                $pat = new \App\Auth\PersonalAccessToken();
+                $verified = $pat->verifyToken($token);
+                if ($verified !== null) {
+                    $userId = (int)$verified['user_id'];
+                }
+            }
+        }
         $roleId = $this->authorization->roleId($userId);
         $isAuthenticated = $roleId !== null || $userId === 1;
 

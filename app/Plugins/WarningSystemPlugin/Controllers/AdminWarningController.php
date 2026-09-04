@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Plugins\WarningSystemPlugin\Controllers;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Form\FormBuilder;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Modules\Moderation\Domain\Repository\WarningReasonRepositoryInterface;
+use App\Modules\Moderation\Domain\Repository\WarningRepositoryInterface;
 use App\Plugins\WarningSystemPlugin\Entities\UserWarning;
 use App\Plugins\WarningSystemPlugin\Entities\WarningReason;
 use App\Table\TableBuilder;
@@ -16,24 +17,27 @@ use App\View\TemplateEngine;
 
 class AdminWarningController
 {
-    private EntityStoreInterface $em;
+    private WarningReasonRepositoryInterface $reasonRepository;
+    private WarningRepositoryInterface $warningRepository;
     private TemplateEngine $view;
     private Translator $translator;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
+        ?WarningReasonRepositoryInterface $reasonRepository = null,
         ?TemplateEngine $view = null,
-        ?Translator $translator = null
+        ?Translator $translator = null,
+        ?WarningRepositoryInterface $warningRepository = null
     ) {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
+        $this->reasonRepository = $reasonRepository ?? app(WarningReasonRepositoryInterface::class);
+        $this->warningRepository = $warningRepository ?? app(WarningRepositoryInterface::class);
         $this->view = $view ?? app(TemplateEngine::class);
         $this->translator = $translator ?? app(Translator::class);
     }
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $reasons = $this->em->findBy(WarningReason::class, [], ['points' => 'ASC']);
-        $warnings = $this->em->findBy(UserWarning::class, [], ['id' => 'DESC'], 50);
+        $reasons = $this->reasonRepository->findAll();
+        $warnings = $this->warningRepository->all();
 
         $editLabel = htmlspecialchars($this->translator->trans('admin.common.edit'));
         $deleteLabel = htmlspecialchars($this->translator->trans('admin.common.delete'));
@@ -68,15 +72,14 @@ class AdminWarningController
             }, 'right');
 
         foreach ($reasons as $r) {
-            if ($r instanceof WarningReason) {
-                $reasonsTable->addRow([
-                    'id' => $r->id,
-                    'title' => $r->title,
-                    'points' => $r->points,
-                    'duration_days' => $r->duration_days,
-                    'status' => $r->is_active,
-                ]);
-            }
+            $rArr = (array)$r;
+            $reasonsTable->addRow([
+                'id' => $rArr['id'] ?? null,
+                'title' => $rArr['title'] ?? '',
+                'points' => $rArr['points'] ?? 0,
+                'duration_days' => $rArr['duration_days'] ?? 0,
+                'status' => !empty($rArr['is_active']),
+            ]);
         }
 
         $form = FormBuilder::create(route('admin.warnings.reasons.store'), 'POST')
@@ -109,8 +112,7 @@ class AdminWarningController
             $reason->duration_days = max(1, (int)($body['duration_days'] ?? 30));
             $reason->is_active = !empty($body['is_active']);
 
-            $this->em->persist($reason);
-            $this->em->flush();
+            $this->reasonRepository->save($reason);
         }
 
         return new Psr7Response(302, ['Location' => route('admin.warnings')]);
@@ -118,22 +120,23 @@ class AdminWarningController
 
     public function editReason(Psr7Request $request, int $id): Psr7Response
     {
-        $reason = $this->em->find(WarningReason::class, $id);
-        if (!$reason instanceof WarningReason) {
+        $reason = $this->reasonRepository->findById($id);
+        if ($reason === null) {
             return new Psr7Response(302, ['Location' => route('admin.warnings')]);
         }
+        $rObj = (object)(array)$reason;
 
-        $form = FormBuilder::create(route('admin.warnings.reasons.update', ['id' => $reason->id]), 'POST')
+        $form = FormBuilder::create(route('admin.warnings.reasons.update', ['id' => $rObj->id]), 'POST')
             ->setSubmitLabel($this->translator->trans('admin.common.save'))
-            ->text('title', ['label' => $this->translator->trans('admin.modules.warnings.reason_title'), 'value' => $reason->title, 'required' => true])
-            ->number('points', ['label' => $this->translator->trans('admin.modules.warnings.points'), 'value' => (string)$reason->points, 'required' => true])
-            ->number('duration_days', ['label' => $this->translator->trans('admin.modules.warnings.duration_days'), 'value' => (string)$reason->duration_days, 'required' => true])
-            ->toggle('is_active', ['label' => $this->translator->trans('admin.common.active'), 'checked' => $reason->is_active]);
+            ->text('title', ['label' => $this->translator->trans('admin.modules.warnings.reason_title'), 'value' => $rObj->title, 'required' => true])
+            ->number('points', ['label' => $this->translator->trans('admin.modules.warnings.points'), 'value' => (string)$rObj->points, 'required' => true])
+            ->number('duration_days', ['label' => $this->translator->trans('admin.modules.warnings.duration_days'), 'value' => (string)$rObj->duration_days, 'required' => true])
+            ->toggle('is_active', ['label' => $this->translator->trans('admin.common.active'), 'checked' => !empty($rObj->is_active)]);
 
         $html = $this->view->render('admin/warnings/edit_reason', [
             'pageTitle' => $this->translator->trans('admin.modules.warnings.edit_reason'),
             'activeRoute' => 'warnings',
-            'reason' => $reason,
+            'reason' => $rObj,
             'formHtml' => $form->render(),
         ], 'layouts/admin');
 
@@ -142,16 +145,18 @@ class AdminWarningController
 
     public function updateReason(Psr7Request $request, int $id): Psr7Response
     {
-        $reason = $this->em->find(WarningReason::class, $id);
-        if ($reason instanceof WarningReason) {
+        $reason = $this->reasonRepository->findById($id);
+        if ($reason !== null) {
             $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
-            $reason->title = trim((string)($body['title'] ?? $reason->title));
-            $reason->points = max(1, (int)($body['points'] ?? $reason->points));
-            $reason->duration_days = max(1, (int)($body['duration_days'] ?? $reason->duration_days));
-            $reason->is_active = !empty($body['is_active']);
+            $rArr = (array)$reason;
+            $updated = new WarningReason();
+            $updated->id = $id;
+            $updated->title = trim((string)($body['title'] ?? ($rArr['title'] ?? '')));
+            $updated->points = max(1, (int)($body['points'] ?? ($rArr['points'] ?? 20)));
+            $updated->duration_days = max(1, (int)($body['duration_days'] ?? ($rArr['duration_days'] ?? 30)));
+            $updated->is_active = !empty($body['is_active']);
 
-            $this->em->persist($reason);
-            $this->em->flush();
+            $this->reasonRepository->save($updated);
         }
 
         return new Psr7Response(302, ['Location' => route('admin.warnings')]);
@@ -159,10 +164,9 @@ class AdminWarningController
 
     public function destroyReason(Psr7Request $request, int $id): Psr7Response
     {
-        $reason = $this->em->find(WarningReason::class, $id);
-        if ($reason instanceof WarningReason) {
-            $this->em->delete($reason);
-            $this->em->flush();
+        $reason = $this->reasonRepository->findById($id);
+        if ($reason !== null) {
+            $this->reasonRepository->delete((object)(array)$reason);
         }
 
         return new Psr7Response(302, ['Location' => route('admin.warnings')]);

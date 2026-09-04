@@ -12,6 +12,9 @@ use App\Http\Controllers\Api\V1\UploadApiController;
 use App\Http\Middlewares\CsrfMiddleware;
 use App\Http\Middlewares\RateLimiterMiddleware;
 use App\Http\Psr7Request;
+use App\Infrastructure\Persistence\EntityManagerConversationRepository;
+use App\Infrastructure\Persistence\EntityManagerPostRepository;
+use App\Modules\Messaging\Infrastructure\Persistence\DatabaseConversationMessageRepository;
 use Tests\Fixtures\PrincipalAuthorizationFake;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
@@ -108,7 +111,7 @@ class SecurityHardeningTest extends TestCase
         $pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, created_at) VALUES (1, 1, 1, 'original content', datetime('now'))");
 
         $em = new EntityManager($connection);
-        $controller = new PostApiController($em, null, new PrincipalAuthorizationFake([999 => 2]));
+        $controller = new PostApiController(new EntityManagerPostRepository($em), null, new PrincipalAuthorizationFake([999 => 2]));
 
         $req = (new Psr7Request('PUT', '/api/v1/posts/1', [], json_encode(['content' => 'hacked'])))
             ->withAttribute('auth_user_id', 999);
@@ -126,7 +129,12 @@ class SecurityHardeningTest extends TestCase
         $pdo->exec("INSERT INTO conversations (id, user_id, recipient_id, created_at) VALUES (1, 1, 2, datetime('now'))");
 
         $em = new EntityManager($connection);
-        $controller = new ConversationApiController($em, null, new PrincipalAuthorizationFake([888 => 2]));
+        $controller = new ConversationApiController(
+            new EntityManagerConversationRepository($em),
+            new DatabaseConversationMessageRepository($em),
+            null,
+            new PrincipalAuthorizationFake([888 => 2])
+        );
 
         $req = (new Psr7Request('GET', '/api/v1/conversations/1/messages'))
             ->withAttribute('auth_user_id', 888);

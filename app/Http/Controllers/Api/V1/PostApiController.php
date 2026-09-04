@@ -4,55 +4,69 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Api\resources\PostResource;
 use App\Application\Contracts\DiffRendererInterface;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
-use App\Api\resources\PostResource;
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\PostRevision;
 use App\Domain\Entities\Thread;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRevisionRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Security\XssFilter;
 
 class PostApiController extends ApiController
 {
-    private EntityStoreInterface $em;
+    private PostRepositoryInterface $posts;
     private Translator $translator;
     private PrincipalAuthorizationInterface $authorization;
     private DiffRendererInterface $diffRenderer;
+    private ThreadRepositoryInterface $threads;
+    private PostRevisionRepositoryInterface $revisions;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
+        ?PostRepositoryInterface $posts = null,
         ?Translator $translator = null,
         ?PrincipalAuthorizationInterface $authorization = null,
-        ?DiffRendererInterface $diffRenderer = null
+        ?DiffRendererInterface $diffRenderer = null,
+        ?ThreadRepositoryInterface $threads = null,
+        ?PostRevisionRepositoryInterface $revisions = null
     ) {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->posts = $posts ?? app(PostRepositoryInterface::class);
         $this->translator = $translator ?? app(Translator::class);
-        $this->authorization = $authorization ?? (function_exists('app') && app()->has(PrincipalAuthorizationInterface::class) ? app(PrincipalAuthorizationInterface::class) : new class implements PrincipalAuthorizationInterface {
-            public function allows(int $userId, string $permission): bool { return true; }
-            public function roleId(int $userId): int { return 1; }
-        });
-        $this->diffRenderer = $diffRenderer ?? (function_exists('app') && app()->has(DiffRendererInterface::class) ? app(DiffRendererInterface::class) : new class implements DiffRendererInterface {
-            public function renderLineDiff(string $oldText, string $newText): string {
-                return "<div class='diff-block'><ins class='diff-added'>" . htmlspecialchars($newText, ENT_QUOTES, 'UTF-8') . "</ins></div>";
-            }
-            public function renderWordDiff(string $oldText, string $newText): string {
-                return "<div class='diff-block'><ins class='diff-added'>" . htmlspecialchars($newText, ENT_QUOTES, 'UTF-8') . "</ins></div>";
-            }
-        });
+        $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
+        $this->diffRenderer = $diffRenderer ?? app(DiffRendererInterface::class);
+        $this->threads = $threads ?? app(ThreadRepositoryInterface::class);
+        $this->revisions = $revisions ?? app(PostRevisionRepositoryInterface::class);
     }
 
     public function index(Psr7Request $request, int $threadId): Psr7Response
     {
-        $posts = $this->em->findBy(Post::class, ['thread_id' => $threadId], ['id' => 'ASC']);
-        return $this->jsonResponse(['data' => PostResource::collection($posts)]);
+        $thread = $this->threads->find($threadId);
+        if ($thread instanceof Thread && !empty($thread->is_private)) {
+            $currentUserId = $this->currentUserId($request);
+            $participantIds = [];
+            if (!empty($thread->participants)) {
+                $decoded = json_decode((string)$thread->participants, true);
+                if (is_array($decoded)) {
+                    $participantIds = array_map('intval', $decoded);
+                }
+            }
+            if ($thread->user_id !== $currentUserId && !in_array($currentUserId, $participantIds, true) && !$this->authorization->allows($currentUserId, 'thread.manage')) {
+                return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
+            }
+        }
+
+        $posts = $this->posts->findBy(['thread_id' => $threadId], ['id' => 'ASC']);
+        return $this->jsonResponse(PostResource::collection($posts));
     }
 
     public function show(Psr7Request $request, int $id): Psr7Response
     {
-        $post = $this->em->find(Post::class, $id);
+        $post = $this->posts->find($id);
         if (!$post instanceof Post) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
@@ -73,18 +87,31 @@ class PostApiController extends ApiController
             return $this->jsonError($this->translator->trans('validation.required', ['field' => __('validation.fields.content')]), 422);
         }
 
-        $thread = $this->em->find(Thread::class, $threadId);
-        if (!$thread) {
+        $thread = $this->threads->find($threadId);
+        if (!$thread instanceof Thread) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
+        }
+
+        if (!empty($thread->is_private)) {
+            $participantIds = [];
+            if (!empty($thread->participants)) {
+                $decoded = json_decode((string)$thread->participants, true);
+                if (is_array($decoded)) {
+                    $participantIds = array_map('intval', $decoded);
+                }
+            }
+            if ($thread->user_id !== $userId && !in_array($userId, $participantIds, true) && !$this->authorization->allows($userId, 'thread.manage')) {
+                return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
+            }
         }
 
         $post = new Post();
         $post->thread_id = $threadId;
         $post->user_id = $userId;
-        $post->content = \App\Security\XssFilter::cleanHtml($content);
+        $post->content = XssFilter::cleanHtml($content);
         $post->created_at = date('Y-m-d H:i:s');
         $post->updated_at = date('Y-m-d H:i:s');
-        $this->em->save($post);
+        $this->posts->save($post);
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.post_created'),
@@ -94,7 +121,7 @@ class PostApiController extends ApiController
 
     public function update(Psr7Request $request, int $id): Psr7Response
     {
-        $post = $this->em->find(Post::class, $id);
+        $post = $this->posts->find($id);
         if (!$post instanceof Post) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
@@ -111,7 +138,7 @@ class PostApiController extends ApiController
         }
 
         if (isset($body['content'])) {
-            $newContent = \App\Security\XssFilter::cleanHtml(trim((string)$body['content']));
+            $newContent = XssFilter::cleanHtml(trim((string)$body['content']));
             if ($newContent !== $post->content) {
                 $revision = new PostRevision();
                 $revision->post_id = (int)$post->id;
@@ -120,26 +147,26 @@ class PostApiController extends ApiController
                 $revision->new_content = $newContent;
                 $revision->edit_reason = isset($body['reason']) ? trim((string)$body['reason']) : (isset($body['edit_reason']) ? trim((string)$body['edit_reason']) : null);
                 $revision->created_at = date('Y-m-d H:i:s');
-                $this->em->save($revision);
+                $this->revisions->save($revision);
 
                 $post->content = $newContent;
             }
         }
         $post->updated_at = date('Y-m-d H:i:s');
-        $this->em->save($post);
+        $this->posts->save($post);
 
         return $this->jsonResponse(PostResource::toArray($post));
     }
 
     public function revisions(Psr7Request $request, int $id): Psr7Response
     {
-        $post = $this->em->find(Post::class, $id);
+        $post = $this->posts->find($id);
         if (!$post instanceof Post) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
 
-        $revisions = $this->em->findBy(PostRevision::class, ['post_id' => $id], ['id' => 'DESC']);
-        $data = array_map(function (PostRevision $r) {
+        $revisions = $this->revisions->findByPost($id);
+        $data = array_map(static function (PostRevision $r): array {
             return [
                 'id' => $r->id,
                 'post_id' => $r->post_id,
@@ -156,7 +183,7 @@ class PostApiController extends ApiController
 
     public function revisionDetail(Psr7Request $request, int $id, int $revId): Psr7Response
     {
-        $revision = $this->em->find(PostRevision::class, $revId);
+        $revision = $this->revisions->find($revId);
         if (!$revision instanceof PostRevision || $revision->post_id !== $id) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
@@ -179,7 +206,7 @@ class PostApiController extends ApiController
 
     public function delete(Psr7Request $request, int $id): Psr7Response
     {
-        $post = $this->em->find(Post::class, $id);
+        $post = $this->posts->find($id);
         if (!$post instanceof Post) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
@@ -189,7 +216,7 @@ class PostApiController extends ApiController
             return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
 
-        $this->em->delete($post);
+        $this->posts->delete($post);
         return $this->jsonResponse(['message' => $this->translator->trans('messages.deleted_successfully')]);
     }
 }

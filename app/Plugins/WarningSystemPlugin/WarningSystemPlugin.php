@@ -42,16 +42,22 @@ class WarningSystemPlugin implements PluginInterface
     public function register(Container $container): void
     {
         $container->singleton(AdminWarningController::class, function () use ($container) {
-            $em = $container->has(\App\Application\Contracts\EntityStoreInterface::class)
-                ? $container->get(\App\Application\Contracts\EntityStoreInterface::class)
+            $reasons = $container->has(\App\Modules\Moderation\Domain\Repository\WarningReasonRepositoryInterface::class)
+                ? $container->get(\App\Modules\Moderation\Domain\Repository\WarningReasonRepositoryInterface::class)
                 : null;
-            return new AdminWarningController($em);
+            $warnings = $container->has(\App\Modules\Moderation\Domain\Repository\WarningRepositoryInterface::class)
+                ? $container->get(\App\Modules\Moderation\Domain\Repository\WarningRepositoryInterface::class)
+                : null;
+            return new AdminWarningController($reasons, null, null, $warnings);
         });
         $container->singleton(WarningApiController::class, function () use ($container) {
-            $em = $container->has(\App\Application\Contracts\EntityStoreInterface::class)
-                ? $container->get(\App\Application\Contracts\EntityStoreInterface::class)
+            $warnings = $container->has(\App\Modules\Moderation\Domain\Repository\WarningRepositoryInterface::class)
+                ? $container->get(\App\Modules\Moderation\Domain\Repository\WarningRepositoryInterface::class)
                 : null;
-            return new WarningApiController($em);
+            $reasons = $container->has(\App\Modules\Moderation\Domain\Repository\WarningReasonRepositoryInterface::class)
+                ? $container->get(\App\Modules\Moderation\Domain\Repository\WarningReasonRepositoryInterface::class)
+                : null;
+            return new WarningApiController($warnings, null, $reasons);
         });
     }
 

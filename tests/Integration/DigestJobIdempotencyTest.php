@@ -18,10 +18,10 @@ final class DigestJobIdempotencyTest extends TestCase
     {
         $pdo = new PDO('sqlite::memory:');
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $pdo->exec('CREATE TABLE outbox_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, event_type TEXT, payload TEXT, created_at TEXT)');
+        $pdo->exec('CREATE TABLE outbox_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, event_name TEXT, event_type TEXT, payload TEXT, status TEXT, created_at TEXT, processed_at TEXT)');
 
         $this->connection = new Connection($pdo);
-        $this->tracker = new DigestTracker($this->connection);
+        $this->tracker = new DigestTracker(new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->connection));
     }
 
     public function testDigestIsNotRunTwiceInSamePeriod(): void

@@ -24,8 +24,11 @@ class AuthServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->container->singleton(RbacEngine::class, function () {
-            $em = $this->container->get(EntityStoreInterface::class);
-            return new RbacEngine($em);
+            return new RbacEngine(
+                $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface::class),
+                $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\PermissionRepositoryInterface::class),
+                $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\RolePermissionRepositoryInterface::class)
+            );
         });
 
         $this->container->singleton(PermissionCheckerInterface::class, function () {
@@ -50,8 +53,12 @@ class AuthServiceProvider extends ServiceProvider
 
         $this->container->singleton(OAuthAccountLinker::class, function () {
             return new OAuthAccountLinker(
-                $this->container->get(EntityStoreInterface::class),
-                $this->container->get(OAuthIdentityRepositoryInterface::class)
+                $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class),
+                $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface::class),
+                $this->container->get(OAuthIdentityRepositoryInterface::class),
+                $this->container->has(\App\Application\Contracts\TransactionManagerInterface::class)
+                    ? $this->container->get(\App\Application\Contracts\TransactionManagerInterface::class)
+                    : null
             );
         });
     }

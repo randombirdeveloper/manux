@@ -17,6 +17,7 @@ use App\Plugins\AttachmentPlugin\AttachmentPlugin;
 use App\Plugins\BadgePlugin\BadgePlugin;
 use App\Plugins\DirectMessagePlugin\DirectMessagePlugin;
 use App\Plugins\DiscordTelegramNotifierPlugin\DiscordTelegramNotifierPlugin;
+use App\Plugins\ForumOverviewPlugin\ForumOverviewPlugin;
 use App\Plugins\HoneypotAuthPlugin\HoneypotAuthPlugin;
 use App\Plugins\MailTesterPlugin\MailTesterPlugin;
 use App\Plugins\LiveInteractionsPlugin\LiveInteractionsPlugin;
@@ -51,17 +52,160 @@ use App\Plugins\WebPushPlugin\WebPushPlugin;
 
 class PluginManager
 {
+    private static ?self $staticInstance = null;
     private Container $container;
     private Connection $connection;
 
     private array $loadedPlugins = [];
     private array $actions = [];
     private array $filters = [];
+    private array $disabledPlugins = [];
+    private bool $disabledPluginsLoaded = false;
+
+    public static function getStaticInstance(): ?self
+    {
+        return self::$staticInstance;
+    }
+
+    public static function setStaticInstance(?self $instance): void
+    {
+        self::$staticInstance = $instance;
+    }
 
     public function __construct(?Container $container = null, ?Connection $connection = null)
     {
         $this->container = $container ?? (function_exists('app') ? app() : new Container());
         $this->connection = $connection ?? ($this->container->has(Connection::class) ? $this->container->get(Connection::class) : new Connection());
+        self::$staticInstance = $this;
+    }
+
+    private function normalizePluginIdentifier(string $identifier): string
+    {
+        return str_replace(['_', '-'], '', strtolower(trim($identifier)));
+    }
+
+    public function loadDisabledPlugins(): array
+    {
+        if ($this->disabledPluginsLoaded) {
+            return $this->disabledPlugins;
+        }
+
+        try {
+            $settings = $this->container->has(\App\Settings\SettingsSchemaManager::class)
+                ? $this->container->get(\App\Settings\SettingsSchemaManager::class)
+                : new \App\Settings\SettingsSchemaManager();
+            $raw = $settings->getSetting('disabled_plugins', '[]');
+            $decoded = is_string($raw) ? json_decode($raw, true) : (is_array($raw) ? $raw : []);
+            if (is_array($decoded)) {
+                $this->disabledPlugins = array_values(array_unique(array_filter($decoded, 'is_string')));
+                $this->disabledPluginsLoaded = true;
+                return $this->disabledPlugins;
+            }
+        } catch (\Throwable) {
+            $this->disabledPluginsLoaded = true;
+            return $this->disabledPlugins;
+        }
+
+        $this->disabledPluginsLoaded = true;
+        return $this->disabledPlugins;
+    }
+
+    public function saveDisabledPlugins(array $disabled): void
+    {
+        $this->disabledPlugins = array_values(array_unique(array_filter($disabled, 'is_string')));
+        $this->disabledPluginsLoaded = true;
+        $json = json_encode($this->disabledPlugins);
+
+        try {
+            $settings = $this->container->has(\App\Settings\SettingsSchemaManager::class)
+                ? $this->container->get(\App\Settings\SettingsSchemaManager::class)
+                : new \App\Settings\SettingsSchemaManager();
+            $settings->updateSetting('disabled_plugins', $json);
+        } catch (\Throwable) {
+            $this->disabledPluginsLoaded = true;
+        }
+    }
+
+    public function getDisabledPlugins(): array
+    {
+        return $this->loadDisabledPlugins();
+    }
+
+    public function isPluginDisabled(string $nameOrSlug): bool
+    {
+        $this->loadDisabledPlugins();
+        if (empty($this->disabledPlugins)) {
+            return false;
+        }
+
+        $searchNormalized = $this->normalizePluginIdentifier($nameOrSlug);
+        foreach ($this->disabledPlugins as $item) {
+            if ($item === $nameOrSlug || $this->normalizePluginIdentifier($item) === $searchNormalized) {
+                return true;
+            }
+        }
+
+        $plugin = $this->getPlugin($nameOrSlug);
+        if ($plugin !== null) {
+            $slug = is_callable([$plugin, 'getSlug']) ? (string)$plugin->getSlug() : '';
+            $name = $plugin->getName();
+            $normSlug = $this->normalizePluginIdentifier($slug);
+            $normName = $this->normalizePluginIdentifier($name);
+            foreach ($this->disabledPlugins as $item) {
+                $normItem = $this->normalizePluginIdentifier($item);
+                if ($item === $slug || $item === $name || $normItem === $normSlug || $normItem === $normName) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public function disablePlugin(string $nameOrSlug): bool
+    {
+        $plugin = $this->getPlugin($nameOrSlug);
+        $slug = ($plugin !== null && method_exists($plugin, 'getSlug')) ? (string)$plugin->getSlug() : $nameOrSlug;
+
+        $this->loadDisabledPlugins();
+        if (!$this->isPluginDisabled($slug)) {
+            $this->disabledPlugins[] = $slug;
+            $this->saveDisabledPlugins($this->disabledPlugins);
+        }
+
+        if ($plugin !== null) {
+            \App\Core\View\ViewRegistry::getDefaultInstance()->unregisterPlugin($slug);
+            \App\Core\View\ViewRegistry::getDefaultInstance()->unregisterPlugin($nameOrSlug);
+            if (method_exists($plugin, 'detach')) {
+                $plugin->detach();
+            }
+        }
+
+        return true;
+    }
+
+    public function enablePlugin(string $nameOrSlug): bool
+    {
+        $this->loadDisabledPlugins();
+        $searchNorm = $this->normalizePluginIdentifier($nameOrSlug);
+        $plugin = $this->getPlugin($nameOrSlug);
+        $slug = ($plugin !== null && method_exists($plugin, 'getSlug')) ? (string)$plugin->getSlug() : $nameOrSlug;
+        $name = $plugin !== null ? $plugin->getName() : '';
+        $slugNorm = $this->normalizePluginIdentifier($slug);
+        $nameNorm = $this->normalizePluginIdentifier($name);
+
+        $this->disabledPlugins = array_values(array_filter($this->disabledPlugins, function($item) use ($nameOrSlug, $searchNorm, $slug, $slugNorm, $name, $nameNorm) {
+            $normItem = $this->normalizePluginIdentifier($item);
+            return $item !== $nameOrSlug && $normItem !== $searchNorm && $item !== $slug && $normItem !== $slugNorm && $item !== $name && $normItem !== $nameNorm;
+        }));
+        $this->saveDisabledPlugins($this->disabledPlugins);
+
+        if ($plugin !== null) {
+            $plugin->boot($this->container);
+            \App\Core\View\ViewRegistry::getDefaultInstance()->reset();
+        }
+
+        return true;
     }
 
     public function registerPlugin(PluginInterface $plugin): void
@@ -73,10 +217,22 @@ class PluginManager
 
     public function bootPlugins(): void
     {
+        $this->loadDisabledPlugins();
         foreach ($this->loadedPlugins as $plugin) {
             if ($plugin instanceof PluginInterface) {
                 $this->runPluginMigrations($plugin);
-                $plugin->boot($this->container);
+                $slug = is_callable([$plugin, 'getSlug']) ? (string)$plugin->getSlug() : '';
+                $name = $plugin->getName();
+                if ($this->isPluginDisabled($slug) || $this->isPluginDisabled($name)) {
+                    if (method_exists($plugin, 'detach')) {
+                        $plugin->detach();
+                    }
+                    if ($slug !== '') {
+                        \App\Core\View\ViewRegistry::getDefaultInstance()->unregisterPlugin($slug);
+                    }
+                } else {
+                    $plugin->boot($this->container);
+                }
             }
         }
     }
@@ -113,12 +269,7 @@ class PluginManager
 
     public function attach(string $nameOrSlug): bool
     {
-        $plugin = $this->getPlugin($nameOrSlug);
-        if ($plugin !== null) {
-            $plugin->boot($this->container);
-            return true;
-        }
-        return false;
+        return $this->enablePlugin($nameOrSlug);
     }
 
     public function attachPlugin(string $nameOrSlug): bool
@@ -128,14 +279,7 @@ class PluginManager
 
     public function detach(string $nameOrSlug): bool
     {
-        $plugin = $this->getPlugin($nameOrSlug);
-        if ($plugin !== null) {
-            if (method_exists($plugin, 'detach')) {
-                $plugin->detach();
-            }
-            return true;
-        }
-        return false;
+        return $this->disablePlugin($nameOrSlug);
     }
 
     public function detachPlugin(string $nameOrSlug): bool
@@ -147,6 +291,11 @@ class PluginManager
     {
         foreach ($this->loadedPlugins as $plugin) {
             if ($plugin instanceof PluginInterface && method_exists($plugin, 'registerRoutes')) {
+                $slug = is_callable([$plugin, 'getSlug']) ? (string)$plugin->getSlug() : '';
+                $name = $plugin->getName();
+                if ($this->isPluginDisabled($slug) || $this->isPluginDisabled($name)) {
+                    continue;
+                }
                 $plugin->registerRoutes($router);
             }
         }
@@ -154,6 +303,9 @@ class PluginManager
 
     public function reset(): void
     {
+        $this->disabledPlugins = [];
+        $this->disabledPluginsLoaded = true;
+        $this->saveDisabledPlugins([]);
         foreach ($this->loadedPlugins as $plugin) {
             if ($plugin instanceof PluginInterface && method_exists($plugin, 'attach')) {
                 $plugin->attach();
@@ -165,20 +317,13 @@ class PluginManager
 
     public function toggle(string $nameOrSlug): bool
     {
-        $plugin = $this->getPlugin($nameOrSlug);
-        if ($plugin !== null) {
-            $isAttached = is_callable([$plugin, 'isAttached']) ? (bool)$plugin->isAttached() : false;
-            if ($isAttached) {
-                if (method_exists($plugin, 'detach')) {
-                    $plugin->detach();
-                }
-                return false;
-            } else {
-                $plugin->boot($this->container);
-                return true;
-            }
+        if ($this->isAttached($nameOrSlug)) {
+            $this->disablePlugin($nameOrSlug);
+            return false;
+        } else {
+            $this->enablePlugin($nameOrSlug);
+            return true;
         }
-        return false;
     }
 
     public function init(): void
@@ -230,6 +375,7 @@ class PluginManager
             $this->registerPlugin(new ProfileDecorationPlugin());
             $this->registerPlugin(new MentionPlugin());
             $this->registerPlugin(new TopicDraftPlugin());
+            $this->registerPlugin(new ForumOverviewPlugin());
         }
     }
 
@@ -240,6 +386,10 @@ class PluginManager
 
     public function isAttached(string $nameOrSlug): bool
     {
+        if ($this->isPluginDisabled($nameOrSlug)) {
+            return false;
+        }
+
         $normalizedSearch = str_replace(['_', '-'], '', strtolower($nameOrSlug));
         foreach ($this->loadedPlugins as $key => $plugin) {
             if ($plugin instanceof PluginInterface) {
@@ -251,6 +401,9 @@ class PluginManager
 
                 if ($name === $nameOrSlug || $slug === $nameOrSlug || $key === $nameOrSlug
                     || $normalizedSlug === $normalizedSearch || $normalizedName === $normalizedSearch || $normalizedKey === $normalizedSearch) {
+                    if ($this->isPluginDisabled($slug) || $this->isPluginDisabled($name)) {
+                        return false;
+                    }
                     if (is_callable([$plugin, 'isAttached'])) {
                         return (bool)$plugin->isAttached();
                     }
@@ -264,12 +417,15 @@ class PluginManager
     public static function isPluginAttached(string $nameOrSlug): bool
     {
         if (function_exists('app') && app()->has(self::class)) {
-            return app(self::class)->isAttached($nameOrSlug);
+            $manager = app(self::class);
+            return $manager->isAttached($nameOrSlug);
         }
 
-        $staticManager = new self();
-        $staticManager->loadPlugins();
-        return $staticManager->isAttached($nameOrSlug);
+        if (self::$staticInstance !== null) {
+            return self::$staticInstance->isAttached($nameOrSlug);
+        }
+
+        return false;
     }
 
     private function runPluginMigrations(PluginInterface $plugin): void

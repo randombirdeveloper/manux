@@ -243,4 +243,25 @@ class AdminPanelComponentsTest extends TestCase
         $storeRes = $controller->store($storeReq);
         $this->assertTrue($storeRes->getStatusCode() === 302, 'AdminRoleController::store must redirect after persistence');
     }
+
+    public function testCustomSelectDropdownZIndexAndStackingContextElevation(): void
+    {
+        $form = FormBuilder::create('/save', 'POST')
+            ->select('test_role', [
+                '1' => 'Role 1',
+                '2' => 'Role 2',
+            ]);
+
+        $html = $form->render();
+        $this->assertTrue(str_contains($html, 'custom-select-dropdown'), 'Dropdown must have custom-select-dropdown class');
+        $this->assertTrue(str_contains($html, 'z-[99999]'), 'Dropdown must have z-[99999] class');
+        $this->assertFalse(str_contains($html, "style="), 'Dropdown must not use inline styles violating style-src-attr none');
+
+        $cssPath = __DIR__ . '/../../public/assets/css/admin.css';
+        $css = (string)file_get_contents($cssPath);
+        $this->assertTrue(str_contains($css, '.custom-select-container.custom-select-open'), 'admin.css must define open state for custom select container');
+        $this->assertTrue(str_contains($css, 'z-index: 99999'), 'admin.css must define elevated z-index for open custom select container');
+        $this->assertTrue(str_contains($css, '.custom-select-dropdown'), 'admin.css must style custom-select-dropdown');
+        $this->assertTrue(str_contains($css, 'z-index: 999999'), 'admin.css must define high z-index for custom-select-dropdown');
+    }
 }

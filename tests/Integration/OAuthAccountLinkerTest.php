@@ -30,7 +30,12 @@ final class OAuthAccountLinkerTest extends TestCase
         $role->slug = 'member';
         $role->code = 'member';
         $this->store->save($role);
-        $this->linker = new OAuthAccountLinker($this->store, new EntityOAuthIdentityRepository($this->store));
+        $this->linker = new OAuthAccountLinker(
+            new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->store),
+            new \App\Infrastructure\Persistence\EntityManagerRoleRepository($this->store),
+            new EntityOAuthIdentityRepository($this->store),
+            $this->store
+        );
     }
 
     public function testVerifiedProfileCreatesUserAndDurableIdentityAtomically(): void

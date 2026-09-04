@@ -4,27 +4,28 @@ declare(strict_types=1);
 
 namespace App\Cqrs;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Core\Container;
 use App\Cqrs\Commands\BanUserCommand;
 use App\Cqrs\Commands\BanUserHandler;
 use App\Cqrs\Commands\LockThreadCommand;
 use App\Cqrs\Commands\LockThreadHandler;
 use App\Logging\Logger;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
+use App\Modules\Operations\Domain\Repository\AuditLogRepositoryInterface;
 use App\Shared\Application\Bus\CommandBusInterface;
 use App\Shared\Application\Bus\CommandInterface;
 use App\Shared\Application\Bus\Middleware\AuditMiddleware;
 use App\Shared\Application\Bus\Middleware\MiddlewareInterface;
 use App\Shared\Application\Bus\Middleware\TransactionMiddleware;
 use App\Shared\Application\Transaction\TransactionManagerInterface;
-use App\Shared\Infrastructure\Persistence\DatabaseTransactionManager;
 use InvalidArgumentException;
 use Throwable;
 
 class CommandBus implements CommandBusInterface
 {
     private ?Container $container;
-    private ?EntityStoreInterface $em;
+    private ?AuditLogRepositoryInterface $auditLogs;
     private ?TransactionManagerInterface $transactionManager;
     private ?Logger $logger;
     private array $handlers = [];
@@ -32,17 +33,24 @@ class CommandBus implements CommandBusInterface
 
     public function __construct(
         ?Container $container = null,
-        ?EntityStoreInterface $em = null,
+        mixed $auditLogsOrStorage = null,
         ?Logger $logger = null,
         ?TransactionManagerInterface $transactionManager = null
     ) {
         $this->container = $container;
-        $this->em = $em;
         $this->logger = $logger;
         $this->transactionManager = $transactionManager;
 
-        if ($this->em !== null && $this->transactionManager === null && method_exists($this->em, 'getConnection')) {
-            $this->transactionManager = new DatabaseTransactionManager($this->em->getConnection(), $this->em);
+        if ($auditLogsOrStorage instanceof AuditLogRepositoryInterface) {
+            $this->auditLogs = $auditLogsOrStorage;
+        } elseif (function_exists('app') && app()->has(AuditLogRepositoryInterface::class)) {
+            $this->auditLogs = app(AuditLogRepositoryInterface::class);
+        } else {
+            $this->auditLogs = null;
+        }
+
+        if ($this->transactionManager === null && function_exists('app') && app()->has(TransactionManagerInterface::class)) {
+            $this->transactionManager = app(TransactionManagerInterface::class);
         }
 
         $this->registerDefaultHandlers();
@@ -64,7 +72,7 @@ class CommandBus implements CommandBusInterface
         return isset($this->handlers[$commandClass]);
     }
 
-    public function dispatch(object $command): mixed
+    public function dispatch(CommandInterface $command): mixed
     {
         $commandClass = get_class($command);
         if (!isset($this->handlers[$commandClass])) {
@@ -105,22 +113,11 @@ class CommandBus implements CommandBusInterface
             return $pipeline($command);
         }
 
-        $auditMiddleware = new AuditMiddleware($this->em, $this->logger);
+        $auditMiddleware = new AuditMiddleware($this->auditLogs, $this->logger);
 
         if ($this->transactionManager !== null) {
             $txMiddleware = new TransactionMiddleware($this->transactionManager);
             return $txMiddleware->handle($command, fn($cmd): mixed => $auditMiddleware->handle($cmd, $coreHandler));
-        }
-
-        if ($this->em !== null) {
-            try {
-                return $this->em->transactional(function () use ($command, $auditMiddleware, $coreHandler): mixed {
-                    return $auditMiddleware->handle($command, $coreHandler);
-                });
-            } catch (Throwable $e) {
-                $this->em->clear();
-                throw $e;
-            }
         }
 
         return $auditMiddleware->handle($command, $coreHandler);
@@ -128,9 +125,18 @@ class CommandBus implements CommandBusInterface
 
     private function registerDefaultHandlers(): void
     {
-        if ($this->em !== null) {
-            $this->handlers[LockThreadCommand::class] = new LockThreadHandler($this->em);
-            $this->handlers[BanUserCommand::class] = new BanUserHandler($this->em);
+        $threads = function_exists('app') && app()->has(ThreadRepositoryInterface::class)
+            ? app(ThreadRepositoryInterface::class)
+            : null;
+        $users = function_exists('app') && app()->has(UserRepositoryInterface::class)
+            ? app(UserRepositoryInterface::class)
+            : null;
+
+        if ($threads !== null) {
+            $this->handlers[LockThreadCommand::class] = new LockThreadHandler($threads);
+        }
+        if ($users !== null) {
+            $this->handlers[BanUserCommand::class] = new BanUserHandler($users);
         }
     }
 }

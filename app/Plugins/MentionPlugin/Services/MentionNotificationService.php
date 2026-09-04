@@ -4,37 +4,55 @@ declare(strict_types=1);
 
 namespace App\Plugins\MentionPlugin\Services;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\User;
+use App\Domain\Repositories\UserRepositoryInterface;
 use App\Moderation\MentionParser;
 use App\Notifications\NotificationManager;
 
 final class MentionNotificationService
 {
-    private ?EntityStoreInterface $em;
-    private MentionParser $parser;
-    private NotificationManager $notifier;
+    private readonly UserRepositoryInterface $users;
+    private readonly MentionParser $parser;
+    private readonly NotificationManager $notifier;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
+        ?UserRepositoryInterface $users = null,
         ?MentionParser $parser = null,
         ?NotificationManager $notifier = null
     ) {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
+        if ($users !== null) {
+            $this->users = $users;
+        } elseif (function_exists('app') && app()->has(UserRepositoryInterface::class)) {
+            $this->users = app(UserRepositoryInterface::class);
+        } elseif (function_exists('app') && app()->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)) {
+            $this->users = app(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class);
+        } else {
+            $this->users = new class implements UserRepositoryInterface {
+                public function find(int $id): ?User { return null; }
+                public function findAll(): array { return []; }
+                public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array { return []; }
+                public function findOneBy(array $criteria): ?User { return null; }
+                public function count(array $criteria = []): int { return 0; }
+                public function save(object $user): void {}
+                public function delete(object $user): void {}
+                public function findByUsername(string $username): ?User { return null; }
+                public function findByEmail(string $email): ?User { return null; }
+            };
+        }
         $this->parser = $parser ?? new MentionParser();
-        $this->notifier = $notifier ?? new NotificationManager($this->em);
+        $this->notifier = $notifier ?? (function_exists('app') && app()->has(NotificationManager::class) ? app(NotificationManager::class) : new NotificationManager());
     }
 
     public function processMentions(string $content, int $authorId, string $contextType = 'post', ?int $contextId = null): array
     {
         $usernames = $this->parser->parse($content);
-        if (empty($usernames) || $this->em === null) {
+        if (empty($usernames)) {
             return [];
         }
 
         $notifiedUserIds = [];
         foreach ($usernames as $username) {
-            $user = $this->em->findOneBy(User::class, ['username' => $username]);
+            $user = $this->users->findByUsername($username);
             if ($user instanceof User && $user->id !== null && $user->id !== $authorId) {
                 $this->notifier->notifyUser($user->id, 'mention', [
                     'source_type' => 'user',

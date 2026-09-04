@@ -79,6 +79,11 @@ $pipeline->pipe(new SecurityHeadersMiddleware());
 $pipeline->pipe(new \App\Http\Middlewares\DemoModeMiddleware());
 $pipeline->pipe(new CsrfMiddleware());
 $pipeline->pipe(new RateLimiterMiddleware(null, 300, 60, 'global'));
+$cache = $container->has(\Psr\SimpleCache\CacheInterface::class)
+    ? $container->get(\Psr\SimpleCache\CacheInterface::class)
+    : new \App\Cache\Cache();
+$container->instance(\Psr\SimpleCache\CacheInterface::class, $cache);
+$pipeline->pipe(new \App\Http\Middlewares\IdempotencyMiddleware($cache));
 
 $container->instance(Pipeline::class, $pipeline);
 

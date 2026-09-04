@@ -11,12 +11,36 @@ final class SlotRegistry
 {
     private static array $slots = [];
 
-    public static function register(string $slotName, string|callable $componentOrCallback, int $priority = 10, array $props = []): void
+    public static function register(string $slotName, string|callable $componentOrCallback, int $priority = 10, array $props = [], ?string $ownerId = null): void
     {
         self::$slots[$slotName][$priority][] = [
             'handler' => $componentOrCallback,
             'props' => $props,
+            'owner' => $ownerId,
         ];
+    }
+
+    public static function unregister(string $slotName): void
+    {
+        unset(self::$slots[$slotName]);
+    }
+
+    public static function unregisterOwner(string $ownerId): void
+    {
+        foreach (self::$slots as $slotName => $priorities) {
+            foreach ($priorities as $priority => $items) {
+                self::$slots[$slotName][$priority] = array_values(array_filter(
+                    $items,
+                    static fn(array $item): bool => ($item['owner'] ?? null) !== $ownerId
+                ));
+                if (empty(self::$slots[$slotName][$priority])) {
+                    unset(self::$slots[$slotName][$priority]);
+                }
+            }
+            if (empty(self::$slots[$slotName])) {
+                unset(self::$slots[$slotName]);
+            }
+        }
     }
 
     public static function render(string $slotName, array $context = []): string

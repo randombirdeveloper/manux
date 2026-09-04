@@ -4,19 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modules\Engagement\Application\Service;
 
-use App\Database\Connection;
 use App\Modules\Engagement\Application\Port\LeaderboardQueryPortInterface;
-use App\Modules\Engagement\Infrastructure\Persistence\DatabaseLeaderboardQueryPort;
 
 class LeaderboardQueryService
 {
     private LeaderboardQueryPortInterface $port;
 
-    public function __construct(LeaderboardQueryPortInterface|Connection $portOrConnection)
+    public function __construct(?LeaderboardQueryPortInterface $port = null)
     {
-        $this->port = ($portOrConnection instanceof Connection)
-            ? new DatabaseLeaderboardQueryPort($portOrConnection)
-            : $portOrConnection;
+        $this->port = $port ?? (function_exists('app') && app()->has(LeaderboardQueryPortInterface::class) ? app(LeaderboardQueryPortInterface::class) : null);
     }
 
     public function getLeaderboard(string $period = 'all_time', int $limit = 50): array

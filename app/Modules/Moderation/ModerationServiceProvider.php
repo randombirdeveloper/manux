@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Moderation;
+
+use App\Core\Container;
+use App\Core\Features\FeatureManifest;
+use App\Core\Features\FeatureProviderInterface;
+use App\Core\Features\FeatureType;
+use App\Core\I18n\TranslationSource;
+use App\Core\Routing\RouteDefinition;
+use App\Core\Routing\RouteScope;
+
+final class ModerationServiceProvider implements FeatureProviderInterface
+{
+    public static function manifest(): FeatureManifest
+    {
+        return new FeatureManifest('moderation', FeatureType::MODULE, self::class, 50);
+    }
+
+    public function register(Container $container): void
+    {
+    }
+
+    public function routes(): array
+    {
+        $definitions = [];
+        $webFile = __DIR__ . '/Infrastructure/Http/Routes/web.php';
+        if (file_exists($webFile)) {
+            $routes = require $webFile;
+            if (is_array($routes)) {
+                foreach ($routes as $route) {
+                    if ($route instanceof RouteDefinition) {
+                        $definitions[] = $route;
+                    } elseif (is_array($route)) {
+                        $definitions[] = RouteDefinition::fromArray($route, RouteScope::WEB, null);
+                    }
+                }
+            }
+        }
+
+        $apiFile = __DIR__ . '/Infrastructure/Http/Routes/api.php';
+        if (file_exists($apiFile)) {
+            $routes = require $apiFile;
+            if (is_array($routes)) {
+                foreach ($routes as $route) {
+                    if ($route instanceof RouteDefinition) {
+                        $definitions[] = $route;
+                    } elseif (is_array($route)) {
+                        $definitions[] = RouteDefinition::fromArray($route, RouteScope::API, null);
+                    }
+                }
+            }
+        }
+
+        return $definitions;
+    }
+
+    public function translations(): array
+    {
+        $sources = [];
+        $locales = ['en', 'tr', 'de'];
+        foreach ($locales as $locale) {
+            $dir = __DIR__ . "/Resources/lang/{$locale}";
+            if (is_dir($dir)) {
+                $files = glob($dir . '/*.php') ?: [];
+                foreach ($files as $file) {
+                    $group = pathinfo($file, PATHINFO_FILENAME);
+                    $sources[] = new TranslationSource('moderation', $locale, $group, [], $file);
+                }
+            }
+        }
+
+        return $sources;
+    }
+
+    public function middlewares(): array
+    {
+        return [];
+    }
+
+    public function views(): array
+    {
+        return [];
+    }
+}

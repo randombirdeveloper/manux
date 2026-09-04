@@ -192,12 +192,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const langDropdown = container?.querySelector('#header-language-dropdown');
             document.querySelectorAll('#header-messages-dropdown, #header-notifications-dropdown, #header-user-dropdown').forEach(d => d.classList.add('hidden'));
             document.querySelectorAll('#header-user-chevron').forEach(c => c.classList.remove('rotate-180'));
-            if (langDropdown) langDropdown.classList.toggle('hidden');
+            if (langDropdown) {
+                const willOpen = langDropdown.classList.contains('hidden');
+                langDropdown.classList.toggle('hidden');
+                langBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            }
             return;
         }
 
         if (!e.target.closest('#header-language-container')) {
             document.querySelectorAll('#header-language-dropdown').forEach(d => d.classList.add('hidden'));
+            const langBtnEl = document.querySelector('#header-language-toggle');
+            if (langBtnEl) langBtnEl.setAttribute('aria-expanded', 'false');
         }
 
         const msgBtn = e.target.closest('#header-messages-toggle');
@@ -291,6 +297,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Escape') {
             document.querySelectorAll('#header-messages-dropdown, #header-notifications-dropdown, #header-user-dropdown, #header-language-dropdown').forEach(d => d.classList.add('hidden'));
             document.querySelectorAll('#header-user-chevron').forEach(c => c.classList.remove('rotate-180'));
+            const langBtnEl = document.querySelector('#header-language-toggle');
+            if (langBtnEl) langBtnEl.setAttribute('aria-expanded', 'false');
         }
     });
 });

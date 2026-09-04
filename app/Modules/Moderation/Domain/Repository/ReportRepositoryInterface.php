@@ -13,4 +13,6 @@ interface ReportRepositoryInterface extends RepositoryInterface
     public function findByReportedUser(int $userId): array;
 
     public function countPending(): int;
+
+    public function count(array $criteria = []): int;
 }

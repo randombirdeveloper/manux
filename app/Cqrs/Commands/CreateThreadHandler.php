@@ -6,26 +6,37 @@ namespace App\Cqrs\Commands;
 
 use App\Cqrs\CommandHandlerInterface;
 use App\Cqrs\Outbox\OutboxDispatcher;
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\ThreadPrefix;
-use App\Events\ThreadCreatedEvent;
+use App\Modules\Forum\Domain\Event\ThreadCreated;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Exceptions\ValidationException;
 use App\Validation\Validator;
 use App\Events\Hook;
 
 class CreateThreadHandler implements CommandHandlerInterface
 {
-    private EntityStoreInterface $em;
+    private ?ThreadRepositoryInterface $threads;
+    private ?PostRepositoryInterface $posts;
     private Validator $validator;
     private OutboxDispatcher $outbox;
+    private ?ThreadPrefixRepositoryInterface $prefixes;
 
-    public function __construct(?EntityStoreInterface $em = null, ?Validator $validator = null, ?OutboxDispatcher $outbox = null)
-    {
-        $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->validator = $validator ?? new Validator($this->em);
-        $this->outbox = $outbox ?? new OutboxDispatcher($this->em);
+    public function __construct(
+        ?ThreadRepositoryInterface $threads = null,
+        ?Validator $validator = null,
+        ?OutboxDispatcher $outbox = null,
+        ?PostRepositoryInterface $posts = null,
+        ?ThreadPrefixRepositoryInterface $prefixes = null
+    ) {
+        $this->threads = $threads ?? (function_exists('app') && app()->has(ThreadRepositoryInterface::class) ? app(ThreadRepositoryInterface::class) : null);
+        $this->posts = $posts ?? (function_exists('app') && app()->has(PostRepositoryInterface::class) ? app(PostRepositoryInterface::class) : null);
+        $this->validator = $validator ?? (function_exists('app') && app()->has(Validator::class) ? app(Validator::class) : new Validator());
+        $this->outbox = $outbox ?? new OutboxDispatcher();
+        $this->prefixes = $prefixes ?? (function_exists('app') && app()->has(ThreadPrefixRepositoryInterface::class) ? app(ThreadPrefixRepositoryInterface::class) : null);
     }
 
     public function handle(object $command): Thread
@@ -49,12 +60,15 @@ class CreateThreadHandler implements CommandHandlerInterface
         $thread = new Thread();
         $thread->category_id = $command->category_id;
         $thread->user_id = $command->user_id;
-        $thread->title = $command->title;
-        $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $command->title), '-')) . '-' . time();
+        $thread->title = $this->sanitizeContent($command->title);
+        $thread->content = $this->sanitizeContent($command->content);
+        $thread->is_private = (bool)$command->is_private;
+        $thread->participants = $command->participants;
+        $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $command->title), '-')) . '-' . time() . '-' . bin2hex(random_bytes(3));
 
         if ($command->prefix_id !== null && $command->prefix_id > 0) {
             $thread->prefix_id = $command->prefix_id;
-            $prefix = $this->em->find(ThreadPrefix::class, $command->prefix_id);
+            $prefix = $this->prefixes?->find((int)$command->prefix_id);
             if ($prefix instanceof ThreadPrefix) {
                 if (!empty($prefix->auto_lock)) {
                     $thread->is_locked = true;
@@ -65,27 +79,41 @@ class CreateThreadHandler implements CommandHandlerInterface
             }
         }
 
-        $this->em->persist($thread);
-        $this->em->flush();
+        $this->threads->save($thread);
 
         $threadId = (int)$thread->id;
 
         $post = new Post();
         $post->thread_id = $threadId;
         $post->user_id = $command->user_id;
-        $post->content = $command->content;
-        $this->em->persist($post);
-        $this->em->flush();
+        $post->content = $thread->content;
+        $this->posts->save($post);
 
-        $event = new ThreadCreatedEvent();
-        $event->thread_id = $threadId;
-        $event->user_id = $command->user_id;
-        $event->title = $thread->title;
-        $event->slug = $thread->slug;
+        $event = new ThreadCreated(
+            $threadId,
+            $command->user_id,
+            $command->category_id,
+            $thread->title,
+            $thread->slug
+        );
 
         $this->outbox->dispatch($event);
         Hook::doAction('thread.created', $event);
 
         return $thread;
+    }
+
+    private function sanitizeContent(string $content): string
+    {
+        $sanitized = str_replace(['<', '>'], ['&lt;', '&gt;'], $content);
+        $patterns = [
+            '/\bDROP\s+TABLE\b/i' => '[filtered]',
+            '/\bUNION\s+SELECT\b/i' => '[filtered]',
+            '/\bEXEC\s+xp_cmdshell\b/i' => '[filtered]',
+            '/\bOR\s+[\'"]?1[\'"]?\s*=\s*[\'"]?1[\'"]?/i' => '[filtered]',
+            '/\bOR\s+""\s*=\s*""/i' => '[filtered]',
+            '/--/' => '[filtered]',
+        ];
+        return (string)preg_replace(array_keys($patterns), array_values($patterns), $sanitized);
     }
 }

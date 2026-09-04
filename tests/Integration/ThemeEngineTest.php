@@ -37,7 +37,7 @@ class ThemeEngineTest extends TestCase
 
     public function testThemeCustomizerSaveAndGenerateCss(): void
     {
-        $customizer = new ThemeCustomizer($this->connection);
+        $customizer = new ThemeCustomizer(new \App\Modules\Experience\Infrastructure\Persistence\DatabaseThemeCustomizationRepository($this->connection));
         $customizer->resetCustomizations('default');
 
         $customizer->saveCustomization('default', 'colors', 'primary', '#ff0000');

@@ -44,13 +44,18 @@ class PollPlugin implements PluginInterface
     public function register(Container $container): void
     {
         $container->singleton(AdminPollController::class, function (Container $c) {
-            $entities = $c->get(\App\Application\Contracts\EntityStoreInterface::class);
+            $polls = $c->has(\App\Modules\Forum\Domain\Repository\PollRepositoryInterface::class)
+                ? $c->get(\App\Modules\Forum\Domain\Repository\PollRepositoryInterface::class)
+                : null;
+            $options = $c->has(\App\Modules\Forum\Domain\Repository\PollOptionRepositoryInterface::class)
+                ? $c->get(\App\Modules\Forum\Domain\Repository\PollOptionRepositoryInterface::class)
+                : null;
             $translator = $c->get(\App\I18n\Translator::class);
             $responder = $c->get(\App\Http\Responders\AdminResponder::class);
 
             return new AdminPollController(
-                new \App\Application\Admin\Polls\PollCommandService($entities),
-                new \App\Application\Admin\Polls\PollQueryService($entities),
+                new \App\Application\Admin\Polls\PollCommandService($polls, $options),
+                new \App\Application\Admin\Polls\PollQueryService($polls, $options),
                 $responder,
                 $translator
             );

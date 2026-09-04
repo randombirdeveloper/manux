@@ -10,9 +10,11 @@ use App\Domain\Entities\Badge;
 use App\Domain\Entities\Category;
 use App\Domain\Entities\Conversation;
 use App\Domain\Entities\ConversationMessage;
+use App\Domain\Entities\DailyQuest;
 use App\Domain\Entities\NotificationEntity;
 use App\Domain\Entities\Permission;
 use App\Domain\Entities\Post;
+use App\Domain\Entities\ReputationShopItem;
 use App\Domain\Entities\Role;
 use App\Domain\Entities\RolePermission;
 use App\Domain\Entities\Tag;
@@ -39,20 +41,23 @@ class DatabaseSeeder extends Seeder
 
     private function seedReputationStore(EntityManager $em): void
     {
-        $pdo = $em->getConnection()->getPdo();
         $quests = [
             ['seed.quests.reply.name', 'seed.quests.reply.description', '{"event":"post_created","target":3}', 10],
             ['seed.quests.thread.name', 'seed.quests.thread.description', '{"event":"thread_created","target":1}', 8],
             ['seed.quests.vote.name', 'seed.quests.vote.description', '{"event":"vote_cast","target":5}', 6],
         ];
         foreach ($quests as [$name, $description, $criteria, $reward]) {
-            $check = $pdo->prepare('SELECT id FROM daily_quests WHERE name = :name LIMIT 1');
-            $check?->execute(['name' => $name]);
-            if ($check?->fetchColumn() !== false) {
+            if ($em->exists(DailyQuest::class, ['name' => $name])) {
                 continue;
             }
-            $insert = $pdo->prepare('INSERT INTO daily_quests (name, description, criteria_json, reward_points, is_active, created_at) VALUES (:name, :description, :criteria, :reward, 1, :created_at)');
-            $insert?->execute(['name' => $name, 'description' => $description, 'criteria' => $criteria, 'reward' => $reward, 'created_at' => date('Y-m-d H:i:s')]);
+            $quest = new DailyQuest();
+            $quest->name = $name;
+            $quest->description = $description;
+            $quest->criteria_json = $criteria;
+            $quest->reward_points = $reward;
+            $quest->is_active = true;
+            $quest->created_at = date('Y-m-d H:i:s');
+            $em->persist($quest);
         }
         $items = [
             ['seed.shop.profile_frame', 'profile_frame', 100, '{"frame_id":1}'],
@@ -61,14 +66,19 @@ class DatabaseSeeder extends Seeder
             ['seed.shop.hide_ads', 'hide_ads', 600, '{"days":30}'],
         ];
         foreach ($items as [$name, $type, $cost, $config]) {
-            $check = $pdo->prepare('SELECT id FROM reputation_shop_items WHERE name = :name LIMIT 1');
-            $check?->execute(['name' => $name]);
-            if ($check?->fetchColumn() !== false) {
+            if ($em->exists(ReputationShopItem::class, ['name' => $name])) {
                 continue;
             }
-            $insert = $pdo->prepare('INSERT INTO reputation_shop_items (name, type, cost, config_json, is_active, created_at) VALUES (:name, :type, :cost, :config, 1, :created_at)');
-            $insert?->execute(['name' => $name, 'type' => $type, 'cost' => $cost, 'config' => $config, 'created_at' => date('Y-m-d H:i:s')]);
+            $item = new ReputationShopItem();
+            $item->name = $name;
+            $item->type = $type;
+            $item->cost = $cost;
+            $item->config_json = $config;
+            $item->is_active = true;
+            $item->created_at = date('Y-m-d H:i:s');
+            $em->persist($item);
         }
+        $em->flush();
     }
 
     private function seedRoles(EntityManager $em): array

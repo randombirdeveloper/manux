@@ -5,24 +5,30 @@ declare(strict_types=1);
 namespace App\Cqrs\Commands;
 
 use App\Cqrs\CommandHandlerInterface;
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Validation\Validator;
 use App\Events\Hook;
 
 class CreatePostHandler implements CommandHandlerInterface
 {
-    private EntityStoreInterface $em;
+    private PostRepositoryInterface $posts;
+    private ThreadRepositoryInterface $threads;
     private Validator $validator;
 
-    public function __construct(?EntityStoreInterface $em = null, ?Validator $validator = null)
-    {
-        $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->validator = $validator ?? new Validator($this->em);
+    public function __construct(
+        ?PostRepositoryInterface $posts = null,
+        ?Validator $validator = null,
+        ?ThreadRepositoryInterface $threads = null
+    ) {
+        $this->posts = $posts ?? app(PostRepositoryInterface::class);
+        $this->threads = $threads ?? app(ThreadRepositoryInterface::class);
+        $this->validator = $validator ?? (function_exists('app') && app()->has(Validator::class) ? app(Validator::class) : new Validator());
     }
 
     public function handle(object $command): Post
@@ -41,7 +47,7 @@ class CreatePostHandler implements CommandHandlerInterface
             throw new ValidationException($errors);
         }
 
-        $thread = $this->em->find(Thread::class, $command->thread_id);
+        $thread = $this->threads->find((int)$command->thread_id);
         if (!$thread instanceof Thread) {
             throw new NotFoundException(__('messages.not_found'));
         }
@@ -57,7 +63,7 @@ class CreatePostHandler implements CommandHandlerInterface
         $post->created_at = date('Y-m-d H:i:s');
         $post->updated_at = date('Y-m-d H:i:s');
 
-        $this->em->save($post);
+        $this->posts->save($post);
         Hook::doAction('post.created', $post);
 
         return $post;

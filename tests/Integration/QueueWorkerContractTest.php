@@ -154,6 +154,11 @@ final class QueueWorkerContractTest extends TestCase
                 return count($this->failed);
             }
 
+            public function all(): array
+            {
+                return $this->failed;
+            }
+
             public function delete(FailedJob $job): void {}
 
             public function purge(): int

@@ -15,7 +15,7 @@ declare(strict_types=1);
 <?php if (($activeRoute ?? '') === 'roles'): ?>
 <script src="<?= asset('js/admin-roles.js') ?>" defer></script>
 <?php endif; ?>
-<?php if (in_array(($activeRoute ?? ''), ['categories', 'members', 'topics', 'roles', 'logs', 'audit', 'announcements', 'queue'], true)): ?>
+<?php if (in_array(($activeRoute ?? ''), ['categories', 'members', 'topics', 'roles', 'logs', 'audit', 'announcements', 'queue', 'plugins', 'themes', 'languages', 'tags', 'prefixes', 'badges', 'webhooks', 'social'], true)): ?>
 <script src="<?= asset('js/table-bulk.js') ?>" defer></script>
 <?php endif; ?>
 <?php if (($activeRoute ?? '') === 'analytics'): ?>

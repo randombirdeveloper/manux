@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\RealtimeStreamProviderInterface;
 use App\Domain\Entities\Poll;
 use App\Domain\Entities\PollOption;
@@ -12,43 +11,68 @@ use App\Domain\Entities\Vote;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Modules\Engagement\Domain\Repository\VoteRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PollOptionRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PollRepositoryInterface;
 
 class PollApiController extends ApiController
 {
-    private EntityStoreInterface $em;
+    private PollRepositoryInterface $polls;
+    private PollOptionRepositoryInterface $options;
+    private VoteRepositoryInterface $votes;
     private Translator $translator;
     private ?RealtimeStreamProviderInterface $streamProvider;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
+        ?PollRepositoryInterface $polls = null,
+        ?PollOptionRepositoryInterface $options = null,
+        ?VoteRepositoryInterface $votes = null,
         ?Translator $translator = null,
         ?RealtimeStreamProviderInterface $streamProvider = null
     ) {
-        $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->translator = $translator ?? app(Translator::class);
-        $this->streamProvider = $streamProvider ?? (app()->has(RealtimeStreamProviderInterface::class) ? app(RealtimeStreamProviderInterface::class) : null);
+        $this->polls = $polls ?? (function_exists('app') && app()->has(PollRepositoryInterface::class) ? app(PollRepositoryInterface::class) : new class implements PollRepositoryInterface {
+            public function find(int $id): ?Poll { return null; }
+            public function findAll(): array { return []; }
+            public function findByThreadId(int $threadId): ?Poll { return null; }
+            public function save(Poll $poll): void {}
+            public function delete(Poll $poll): void {}
+        });
+
+        $this->options = $options ?? (function_exists('app') && app()->has(PollOptionRepositoryInterface::class) ? app(PollOptionRepositoryInterface::class) : new class implements PollOptionRepositoryInterface {
+            public function find(int $id): ?PollOption { return null; }
+            public function findByPollId(int $pollId): array { return []; }
+            public function save(PollOption $option): void {}
+            public function delete(PollOption $option): void {}
+        });
+
+        $this->votes = $votes ?? (function_exists('app') && app()->has(VoteRepositoryInterface::class) ? app(VoteRepositoryInterface::class) : new class implements VoteRepositoryInterface {
+            public function find(int $id): ?Vote { return null; }
+            public function findByUserAndTarget(int $userId, string $votableType, int $votableId): ?Vote { return null; }
+            public function sumByTarget(string $votableType, int $votableId): int { return 0; }
+            public function save(object $vote): void {}
+            public function delete(object $vote): void {}
+        });
+
+        $this->translator = $translator ?? (function_exists('app') && app()->has(Translator::class) ? app(Translator::class) : new Translator());
+        $this->streamProvider = $streamProvider ?? (function_exists('app') && app()->has(RealtimeStreamProviderInterface::class) ? app(RealtimeStreamProviderInterface::class) : null);
     }
 
     public function show(Psr7Request $request, int|string $id): Psr7Response
     {
         $pollId = (int)$id;
-        $poll = $this->em->find(Poll::class, $pollId);
+        $poll = $this->polls->find($pollId);
         if (!$poll instanceof Poll) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
 
         $userId = $this->currentUserId($request);
-        $options = $this->em->findBy(PollOption::class, ['poll_id' => $poll->id]);
+        $options = $this->options->findByPollId($poll->id);
 
         $userVoted = false;
         if ($userId > 0) {
             foreach ($options as $opt) {
                 if ($opt instanceof PollOption) {
-                    $v = $this->em->findOneBy(Vote::class, [
-                        'user_id' => $userId,
-                        'votable_type' => 'poll_option',
-                        'votable_id' => $opt->id,
-                    ]);
+                    $v = $this->votes->findByUserAndTarget($userId, 'poll_option', (int)$opt->id);
                     if ($v !== null) {
                         $userVoted = true;
                         break;
@@ -104,7 +128,7 @@ class PollApiController extends ApiController
 
         $userId = $this->authenticatedUserId($request);
 
-        $poll = $this->em->find(Poll::class, $pollId);
+        $poll = $this->polls->find($pollId);
         if (!$poll instanceof Poll) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
@@ -126,17 +150,13 @@ class PollApiController extends ApiController
             return $this->jsonError($this->translator->trans('polls.validation.too_many_choices'), 422);
         }
 
-        $allPollOptions = $this->em->findBy(PollOption::class, ['poll_id' => $pollId]);
+        $allPollOptions = $this->options->findByPollId($pollId);
         $existingVotes = [];
         foreach ($allPollOptions as $optItem) {
             if (!$optItem instanceof PollOption) {
                 continue;
             }
-            $existingVote = $this->em->findOneBy(Vote::class, [
-                'user_id' => $userId,
-                'votable_type' => 'poll_option',
-                'votable_id' => $optItem->id,
-            ]);
+            $existingVote = $this->votes->findByUserAndTarget($userId, 'poll_option', (int)$optItem->id);
             if ($existingVote instanceof Vote) {
                 $existingVotes[] = ['vote' => $existingVote, 'option' => $optItem];
             }
@@ -147,17 +167,17 @@ class PollApiController extends ApiController
                 return $this->jsonError($this->translator->trans('polls.validation.revote_not_allowed'), 400);
             }
             foreach ($existingVotes as $item) {
-                $this->em->remove($item['vote']);
+                $this->votes->delete($item['vote']);
                 if ($item['option']->votes_count > 0) {
                     $item['option']->votes_count--;
-                    $this->em->save($item['option']);
+                    $this->options->save($item['option']);
                 }
             }
         }
 
         $totalVotes = 0;
         foreach ($optionIds as $optId) {
-            $option = $this->em->find(PollOption::class, $optId);
+            $option = $this->options->find($optId);
             if (!$option instanceof PollOption || $option->poll_id !== $pollId) {
                 return $this->jsonError($this->translator->trans('errors.not_found'), 404);
             }
@@ -167,10 +187,10 @@ class PollApiController extends ApiController
             $voteRecord->votable_type = 'poll_option';
             $voteRecord->votable_id = (int)$option->id;
             $voteRecord->value = 1;
-            $this->em->save($voteRecord);
+            $this->votes->save($voteRecord);
 
             $option->votes_count++;
-            $this->em->save($option);
+            $this->options->save($option);
             $totalVotes += $option->votes_count;
         }
 

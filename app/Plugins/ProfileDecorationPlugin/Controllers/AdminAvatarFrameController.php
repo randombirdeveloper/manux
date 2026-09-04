@@ -4,31 +4,41 @@ declare(strict_types=1);
 
 namespace App\Plugins\ProfileDecorationPlugin\Controllers;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Role;
 use App\Domain\Repositories\RoleRepositoryInterface;
 use App\Form\FormBuilder;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Modules\Experience\Domain\Repository\ProfileDecorationRepositoryInterface;
 use App\Plugins\ProfileDecorationPlugin\Entities\AvatarFrame;
 use App\Table\TableBuilder;
 use App\View\TemplateEngine;
 
 class AdminAvatarFrameController
 {
-    private EntityStoreInterface $em;
+    private ?ProfileDecorationRepositoryInterface $repository;
     private TemplateEngine $view;
     private Translator $translator;
     private RoleRepositoryInterface $roles;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
+        mixed $repository = null,
         ?TemplateEngine $view = null,
         ?Translator $translator = null,
         ?RoleRepositoryInterface $roles = null
     ) {
-        $this->em = $em ?? (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : null);
+        if ($repository instanceof ProfileDecorationRepositoryInterface) {
+            $this->repository = $repository;
+        } elseif (function_exists('app') && app()->has(ProfileDecorationRepositoryInterface::class)) {
+            $this->repository = app(ProfileDecorationRepositoryInterface::class);
+        } elseif (is_object($repository)) {
+            $repoClass = 'App\Modules\Experience\Infrastructure\Persistence\DatabaseProfileDecorationRepository';
+            $this->repository = class_exists($repoClass) ? new $repoClass($repository) : null;
+        } else {
+            $this->repository = null;
+        }
+
         $this->view = $view ?? app(TemplateEngine::class);
         $this->translator = $translator ?? app(Translator::class);
         $this->roles = $roles ?? app(RoleRepositoryInterface::class);
@@ -36,7 +46,7 @@ class AdminAvatarFrameController
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $frames = $this->em->findBy(AvatarFrame::class, [], ['min_reputation' => 'ASC']);
+        $frames = $this->repository->findAllFrames();
 
         $editLabel = htmlspecialchars($this->translator->trans('admin.common.edit'));
         $deleteLabel = htmlspecialchars($this->translator->trans('admin.common.delete'));
@@ -77,8 +87,8 @@ class AdminAvatarFrameController
             if ($f instanceof AvatarFrame) {
                 $tableBuilder->addRow([
                     'id' => $f->id,
-                    'asset_path' => $f->asset_path,
                     'name' => $f->name,
+                    'asset_path' => $f->asset_path,
                     'min_reputation' => $f->min_reputation,
                     'status' => $f->is_active,
                 ]);
@@ -128,8 +138,7 @@ class AdminAvatarFrameController
             $frame->role_id = $roleId > 0 ? $roleId : null;
             $frame->is_active = !empty($body['is_active']);
 
-            $this->em->persist($frame);
-            $this->em->flush();
+            $this->repository->saveFrame($frame);
         }
 
         return new Psr7Response(302, ['Location' => route('admin.avatar_frames')]);
@@ -137,7 +146,7 @@ class AdminAvatarFrameController
 
     public function edit(Psr7Request $request, int $id): Psr7Response
     {
-        $frame = $this->em->find(AvatarFrame::class, $id);
+        $frame = $this->repository->findFrameById($id);
         if (!$frame instanceof AvatarFrame) {
             return new Psr7Response(302, ['Location' => route('admin.avatar_frames')]);
         }
@@ -171,7 +180,7 @@ class AdminAvatarFrameController
 
     public function update(Psr7Request $request, int $id): Psr7Response
     {
-        $frame = $this->em->find(AvatarFrame::class, $id);
+        $frame = $this->repository->findFrameById($id);
         if ($frame instanceof AvatarFrame) {
             $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
             $frame->name = trim((string)($body['name'] ?? $frame->name));
@@ -182,8 +191,7 @@ class AdminAvatarFrameController
             $frame->role_id = $roleId > 0 ? $roleId : null;
             $frame->is_active = !empty($body['is_active']);
 
-            $this->em->persist($frame);
-            $this->em->flush();
+            $this->repository->saveFrame($frame);
         }
 
         return new Psr7Response(302, ['Location' => route('admin.avatar_frames')]);
@@ -191,10 +199,9 @@ class AdminAvatarFrameController
 
     public function destroy(Psr7Request $request, int $id): Psr7Response
     {
-        $frame = $this->em->find(AvatarFrame::class, $id);
+        $frame = $this->repository->findFrameById($id);
         if ($frame instanceof AvatarFrame) {
-            $this->em->delete($frame);
-            $this->em->flush();
+            $this->repository->deleteFrame($frame);
         }
 
         return new Psr7Response(302, ['Location' => route('admin.avatar_frames')]);

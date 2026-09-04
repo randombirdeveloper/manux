@@ -5,16 +5,37 @@ document.addEventListener('DOMContentLoaded', () => {
         template || ''
     );
 
+    function setCustomSelectOpenState(container, isOpen) {
+        if (!container) return;
+        const dropdown = container.querySelector('[data-select-dropdown]');
+        const trigger = container.querySelector('[data-select-trigger]');
+        const parentGroup = container.closest('.space-y-1\\.5, .form-group, [class*="space-y"]') || container.parentElement;
+
+        if (isOpen) {
+            if (dropdown) {
+                dropdown.classList.remove('hidden');
+            }
+            container.classList.add('custom-select-open');
+            if (parentGroup && parentGroup !== document.body && !parentGroup.matches('form, main, body, html')) {
+                parentGroup.classList.add('custom-select-parent-open');
+            }
+            if (trigger) trigger.setAttribute('aria-expanded', 'true');
+        } else {
+            if (dropdown) {
+                dropdown.classList.add('hidden');
+            }
+            container.classList.remove('custom-select-open');
+            if (parentGroup) {
+                parentGroup.classList.remove('custom-select-parent-open');
+            }
+            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+        }
+    }
+
     function closeAllCustomSelects(except) {
         document.querySelectorAll('[data-custom-select]').forEach(container => {
             if (container === except) return;
-            const dropdown = container.querySelector('[data-select-dropdown]');
-            const trigger = container.querySelector('[data-select-trigger]');
-            if (dropdown && !dropdown.classList.contains('hidden')) {
-                dropdown.classList.add('hidden');
-                container.classList.remove('custom-select-open');
-            }
-            if (trigger) trigger.setAttribute('aria-expanded', 'false');
+            setCustomSelectOpenState(container, false);
         });
     }
 
@@ -259,13 +280,9 @@ document.addEventListener('DOMContentLoaded', () => {
             closeAllCustomSelects(container);
 
             if (wasOpen) {
-                dropdown.classList.add('hidden');
-                container.classList.remove('custom-select-open');
-                trigger.setAttribute('aria-expanded', 'false');
+                setCustomSelectOpenState(container, false);
             } else {
-                dropdown.classList.remove('hidden');
-                container.classList.add('custom-select-open');
-                trigger.setAttribute('aria-expanded', 'true');
+                setCustomSelectOpenState(container, true);
                 const selected = JSON.parse(container.dataset.selectValue || '[]');
                 const activeOption = findCustomSelectOption(container, selected[0]) || getVisibleCustomSelectOptions(container)[0];
                 if (activeOption) setActiveCustomSelectOption(container, activeOption);
@@ -296,9 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             } else {
                 selected = [val];
-                const dropdown = container.querySelector('[data-select-dropdown]');
-                if (dropdown) dropdown.classList.add('hidden');
-                container.classList.remove('custom-select-open');
+                setCustomSelectOpenState(container, false);
             }
 
             container.dataset.selectValue = JSON.stringify(selected);
@@ -535,17 +550,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (e.key === 'Escape') {
             e.preventDefault();
-            dropdown.classList.add('hidden');
-            container.classList.remove('custom-select-open');
-            trigger.setAttribute('aria-expanded', 'false');
+            setCustomSelectOpenState(container, false);
             trigger.focus();
             return;
         }
 
         if (e.key === 'Tab') {
-            dropdown.classList.add('hidden');
-            container.classList.remove('custom-select-open');
-            trigger.setAttribute('aria-expanded', 'false');
+            setCustomSelectOpenState(container, false);
             return;
         }
 
@@ -556,9 +567,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
             e.preventDefault();
-            dropdown.classList.remove('hidden');
-            container.classList.add('custom-select-open');
-            trigger.setAttribute('aria-expanded', 'true');
+            setCustomSelectOpenState(container, true);
             const nextIndex = e.key === 'Home'
                 ? 0
                 : e.key === 'End'

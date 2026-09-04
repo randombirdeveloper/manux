@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\RealtimeStreamProviderInterface;
 use App\Core\Config;
 use App\Cqrs\Commands\Reaction\AddPostReactionCommand;
@@ -18,24 +17,33 @@ use App\Exceptions\ValidationException;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\NotificationRepositoryInterface;
+use App\Shared\Application\Bus\CommandBusInterface;
 
 class PostReactionApiController extends ApiController
 {
     private PostReactionRepositoryInterface $repository;
-    private EntityStoreInterface $em;
     private Translator $translator;
     private ?RealtimeStreamProviderInterface $streamProvider;
+    private ?CommandBusInterface $commandBus;
+    private ?PostRepositoryInterface $posts;
+    private ?NotificationRepositoryInterface $notifications;
 
     public function __construct(
         PostReactionRepositoryInterface $repository,
-        EntityStoreInterface $em,
         Translator $translator,
-        ?RealtimeStreamProviderInterface $streamProvider = null
+        ?CommandBusInterface $commandBus = null,
+        ?RealtimeStreamProviderInterface $streamProvider = null,
+        ?PostRepositoryInterface $posts = null,
+        ?NotificationRepositoryInterface $notifications = null
     ) {
         $this->repository = $repository;
-        $this->em = $em;
         $this->translator = $translator;
+        $this->commandBus = $commandBus;
         $this->streamProvider = $streamProvider;
+        $this->posts = $posts;
+        $this->notifications = $notifications;
     }
 
     public function add(Psr7Request $request, int|string $postId, string $type): Psr7Response
@@ -54,9 +62,13 @@ class PostReactionApiController extends ApiController
             $tenantId = 1;
         }
 
-        $handler = new AddPostReactionHandler($this->repository, $this->em, $this->streamProvider);
         try {
-            $handler->handle(new AddPostReactionCommand($tenantId, (int)$postId, $userId, $type));
+            if ($this->commandBus !== null) {
+                $this->commandBus->dispatch(new AddPostReactionCommand($tenantId, (int)$postId, $userId, $type));
+            } elseif ($this->posts !== null) {
+                $handler = new AddPostReactionHandler($this->repository, $this->posts, $this->streamProvider, $this->notifications);
+                $handler->handle(new AddPostReactionCommand($tenantId, (int)$postId, $userId, $type));
+            }
         } catch (NotFoundException) {
             return $this->jsonError($this->translator->trans('messages.not_found'), 404);
         } catch (ValidationException $e) {
@@ -92,9 +104,13 @@ class PostReactionApiController extends ApiController
             $tenantId = 1;
         }
 
-        $handler = new RemovePostReactionHandler($this->repository, $this->em, $this->streamProvider);
         try {
-            $handler->handle(new RemovePostReactionCommand($tenantId, (int)$postId, $userId, $type));
+            if ($this->commandBus !== null) {
+                $this->commandBus->dispatch(new RemovePostReactionCommand($tenantId, (int)$postId, $userId, $type));
+            } elseif ($this->posts !== null) {
+                $handler = new RemovePostReactionHandler($this->repository, $this->posts, $this->streamProvider);
+                $handler->handle(new RemovePostReactionCommand($tenantId, (int)$postId, $userId, $type));
+            }
         } catch (NotFoundException) {
             return $this->jsonError($this->translator->trans('messages.not_found'), 404);
         } catch (ValidationException $e) {

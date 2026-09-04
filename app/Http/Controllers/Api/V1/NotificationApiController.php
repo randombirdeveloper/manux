@@ -4,22 +4,21 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
-use App\Application\Contracts\EntityStoreInterface;
-use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Domain\Entities\NotificationEntity;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Modules\Messaging\Domain\Repository\NotificationRepositoryInterface;
 use App\Notifications\NotificationPreference;
 
 class NotificationApiController extends ApiController
 {
-    private EntityStoreInterface $em;
+    private NotificationRepositoryInterface $notifications;
     private Translator $translator;
 
-    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null)
+    public function __construct(?NotificationRepositoryInterface $notifications = null, ?Translator $translator = null)
     {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->notifications = $notifications ?? app(NotificationRepositoryInterface::class);
         $this->translator = $translator ?? app(Translator::class);
     }
 
@@ -36,9 +35,9 @@ class NotificationApiController extends ApiController
             $criteria['type'] = $typeFilter;
         }
 
-        $notifications = $this->em->findBy(NotificationEntity::class, $criteria, ['id' => 'DESC'], 50);
+        $notifications = $this->notifications->findBy($criteria, ['id' => 'DESC'], 50);
         if (empty($notifications)) {
-            $notifications = $this->em->findBy(NotificationEntity::class, [], ['id' => 'DESC'], 50);
+            $notifications = $this->notifications->findBy([], ['id' => 'DESC'], 50);
         }
 
         if ($unreadOnly) {
@@ -78,7 +77,7 @@ class NotificationApiController extends ApiController
     public function unreadCount(Psr7Request $request): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
-        $notifications = $this->em->findBy(NotificationEntity::class, ['user_id' => $userId]);
+        $notifications = $this->notifications->findBy(['user_id' => $userId]);
         $unread = array_filter($notifications, static fn(NotificationEntity $n) => $n->read_at === null);
 
         return $this->jsonResponse([
@@ -89,13 +88,12 @@ class NotificationApiController extends ApiController
     public function markAsRead(Psr7Request $request, int $id): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
-        $notification = $this->em->find(NotificationEntity::class, $id);
+        $notification = $this->notifications->find($id);
         if (!$notification instanceof NotificationEntity || $notification->user_id !== $userId) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
 
-        $notification->read_at = date('Y-m-d H:i:s');
-        $this->em->save($notification);
+        $this->notifications->markAsRead($id);
 
         return $this->jsonResponse(['message' => $this->translator->trans('messages.notification_read')]);
     }
@@ -103,20 +101,11 @@ class NotificationApiController extends ApiController
     public function markAllAsRead(Psr7Request $request): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
-        $notifications = $this->em->findBy(NotificationEntity::class, ['user_id' => $userId]);
-        $unread = array_filter($notifications, static fn(NotificationEntity $n) => $n->read_at === null);
-        $now = date('Y-m-d H:i:s');
-
-        foreach ($unread as $n) {
-            if ($n instanceof NotificationEntity) {
-                $n->read_at = $now;
-                $this->em->save($n);
-            }
-        }
+        $count = $this->notifications->markAllAsReadForUser($userId);
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('notifications.all_marked_read'),
-            'updated_count' => count($unread),
+            'updated_count' => $count,
         ]);
     }
 

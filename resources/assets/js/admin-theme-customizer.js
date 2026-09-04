@@ -1,53 +1,81 @@
 document.addEventListener('DOMContentLoaded', () => {
     const root = document.documentElement;
     const availableAccents = ['crimson', 'emerald', 'indigo', 'amber'];
+    const themeModeButtons = Array.from(document.querySelectorAll('[data-theme-mode]'));
+    const themeAccentButtons = Array.from(document.querySelectorAll('[data-theme-accent]'));
+    const navModeButtons = Array.from(document.querySelectorAll('[data-nav-mode]'));
+    const panel = document.querySelector('[data-theme-customizer-panel], #theme-customizer-drawer');
+    const overlay = document.getElementById('theme-customizer-overlay');
+    const bootstrapNavMode = window.applyNavMode;
+    const scheduleFrame = window.requestAnimationFrame?.bind(window) || ((callback) => window.setTimeout(callback, 0));
+    const cancelFrame = window.cancelAnimationFrame?.bind(window) || window.clearTimeout.bind(window);
+    let transitionReleaseFrame = 0;
 
-    const applyThemeAccent = (accent) => {
-        const safeAccent = availableAccents.includes(accent) ? accent : 'crimson';
-        availableAccents.forEach(value => root.classList.remove(`accent-${value}`));
-        root.classList.add(`accent-${safeAccent}`);
-        localStorage.setItem('theme_accent', safeAccent);
-
-        document.querySelectorAll('[data-theme-accent]').forEach(btn => {
-            const check = btn.querySelector('.check-icon');
-            if (btn.dataset.themeAccent === safeAccent) {
-                btn.classList.add('ring-2', 'ring-white');
-                if (check) check.classList.remove('opacity-0');
-            } else {
-                btn.classList.remove('ring-2', 'ring-white');
-                if (check) check.classList.add('opacity-0');
+    const updatePressedState = (buttons, dataKey, activeValue) => {
+        buttons.forEach(button => {
+            const isActive = button.dataset[dataKey] === activeValue;
+            if (button.getAttribute('aria-pressed') !== String(isActive)) {
+                button.setAttribute('aria-pressed', String(isActive));
             }
         });
     };
 
-    const applyThemeMode = (mode) => {
-        const safeMode = ['dark', 'light'].includes(mode) ? mode : 'dark';
-        root.classList.remove('dark', 'light');
-        root.classList.add(safeMode);
-        root.setAttribute('data-theme', safeMode);
-        localStorage.setItem('theme_mode', safeMode);
-
-        document.querySelectorAll('[data-theme-mode]').forEach(btn => {
-            const isActive = btn.dataset.themeMode === safeMode;
-            btn.classList.toggle('border-brand-600', isActive);
-            btn.classList.toggle('bg-brand-600/10', isActive);
-            btn.classList.toggle('text-white', isActive);
-            btn.classList.toggle('text-dark-muted', !isActive);
+    const releaseThemeTransition = () => {
+        if (transitionReleaseFrame) {
+            cancelFrame(transitionReleaseFrame);
+        }
+        transitionReleaseFrame = scheduleFrame(() => {
+            transitionReleaseFrame = scheduleFrame(() => {
+                root.classList.remove('theme-switching');
+                transitionReleaseFrame = 0;
+            });
         });
     };
 
-    const applyNavMode = (navMode) => {
-        const safeNav = ['sidebar', 'top', 'compact'].includes(navMode) ? navMode : 'sidebar';
-        root.setAttribute('data-nav-layout', safeNav);
-        localStorage.setItem('nav_layout', safeNav);
+    const applyThemeAccent = (accent) => {
+        const safeAccent = availableAccents.includes(accent) ? accent : 'crimson';
+        const currentAccent = availableAccents.find(value => root.classList.contains(`accent-${value}`));
+        if (currentAccent !== safeAccent) {
+            if (currentAccent) {
+                root.classList.replace(`accent-${currentAccent}`, `accent-${safeAccent}`);
+            } else {
+                root.classList.add(`accent-${safeAccent}`);
+            }
+        }
+        if (localStorage.getItem('theme_accent') !== safeAccent) {
+            localStorage.setItem('theme_accent', safeAccent);
+        }
+        updatePressedState(themeAccentButtons, 'themeAccent', safeAccent);
+    };
 
-        document.querySelectorAll('[data-nav-mode]').forEach(btn => {
-            const isActive = btn.dataset.navMode === safeNav;
-            btn.classList.toggle('border-brand-600', isActive);
-            btn.classList.toggle('bg-brand-600/10', isActive);
-            btn.classList.toggle('text-white', isActive);
-            btn.classList.toggle('text-dark-muted', !isActive);
-        });
+    const applyThemeMode = (mode) => {
+        const safeMode = ['dark', 'light'].includes(mode) ? mode : 'dark';
+        const currentMode = root.classList.contains('light') ? 'light' : (root.classList.contains('dark') ? 'dark' : '');
+        if (currentMode !== safeMode) {
+            root.classList.add('theme-switching');
+            if (currentMode) {
+                root.classList.replace(currentMode, safeMode);
+            } else {
+                root.classList.add(safeMode);
+            }
+            releaseThemeTransition();
+        }
+        if (root.dataset.theme !== safeMode) {
+            root.dataset.theme = safeMode;
+        }
+        if (localStorage.getItem('theme_mode') !== safeMode) {
+            localStorage.setItem('theme_mode', safeMode);
+        }
+        updatePressedState(themeModeButtons, 'themeMode', safeMode);
+    };
+
+    const applyNavMode = (navMode) => {
+        const safeNav = ['sidebar', 'header'].includes(navMode) ? navMode : 'sidebar';
+        if (localStorage.getItem('admin_nav_mode') !== safeNav) {
+            localStorage.setItem('admin_nav_mode', safeNav);
+        }
+        bootstrapNavMode?.(safeNav);
+        updatePressedState(navModeButtons, 'navMode', safeNav);
     };
 
     document.addEventListener('click', (e) => {
@@ -55,11 +83,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (custToggle) {
             e.preventDefault();
             e.stopPropagation();
-            const panel = document.querySelector('[data-theme-customizer-panel], #theme-customizer-drawer');
-            const overlay = document.getElementById('theme-customizer-overlay');
             if (panel) {
                 panel.classList.toggle('hidden');
                 panel.classList.toggle('translate-x-full');
+                custToggle.setAttribute('aria-expanded', String(!panel.classList.contains('hidden')));
             }
             if (overlay) overlay.classList.toggle('hidden');
             return;
@@ -69,11 +96,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (custClose) {
             e.preventDefault();
             e.stopPropagation();
-            const panel = document.querySelector('[data-theme-customizer-panel], #theme-customizer-drawer');
-            const overlay = document.getElementById('theme-customizer-overlay');
             if (panel) {
                 panel.classList.add('hidden', 'translate-x-full');
             }
+            document.querySelector('[data-theme-customizer-toggle]')?.setAttribute('aria-expanded', 'false');
             if (overlay) overlay.classList.add('hidden');
             return;
         }
@@ -105,16 +131,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (!e.target.closest('[data-theme-customizer-panel], #theme-customizer-drawer') && !e.target.closest('[data-theme-customizer-toggle], #btn-open-theme-customizer')) {
-            const panel = document.querySelector('[data-theme-customizer-panel], #theme-customizer-drawer');
-            const overlay = document.getElementById('theme-customizer-overlay');
             if (panel && (!panel.classList.contains('hidden') || !panel.classList.contains('translate-x-full'))) {
                 panel.classList.add('hidden', 'translate-x-full');
             }
+            document.querySelector('[data-theme-customizer-toggle]')?.setAttribute('aria-expanded', 'false');
             if (overlay) overlay.classList.add('hidden');
         }
     });
 
+    updatePressedState(themeModeButtons, 'themeMode', root.classList.contains('light') ? 'light' : 'dark');
+    updatePressedState(themeAccentButtons, 'themeAccent', localStorage.getItem('theme_accent') || 'crimson');
+    updatePressedState(navModeButtons, 'navMode', localStorage.getItem('admin_nav_mode') || 'sidebar');
+
     window.applyThemeAccent = applyThemeAccent;
     window.applyThemeMode = applyThemeMode;
-    window.applyNavMode = applyNavMode;
 });

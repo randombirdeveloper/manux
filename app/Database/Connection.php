@@ -140,6 +140,24 @@ class Connection
         return $this->getPdo()->inTransaction();
     }
 
+    public function transactional(callable $callback): mixed
+    {
+        $pdo = $this->getPdo();
+        if ($pdo->inTransaction()) {
+            return $callback();
+        }
+
+        $pdo->beginTransaction();
+        try {
+            $result = $callback();
+            $pdo->commit();
+            return $result;
+        } catch (\Throwable $e) {
+            $pdo->rollBack();
+            throw $e;
+        }
+    }
+
     public function acquireLock(string $name = 'migration_lock', int $timeout = 10): bool
     {
         if (($this->config['driver'] ?? 'sqlite') === 'sqlite') {

@@ -6,5 +6,5 @@ namespace App\Shared\Application\Bus;
 
 interface QueryBusInterface
 {
-    public function ask(object $query): mixed;
+    public function ask(QueryInterface $query): mixed;
 }

@@ -45,6 +45,19 @@ class CsrfMiddleware implements MiddlewareInterface
                 $isBearerApi = true;
             }
         }
+        $path = $request->getUri()->getPath();
+        $publicApiRoutes = [
+            '/api/v1/auth/login',
+            '/api/v1/auth/register',
+            '/api/v1/auth/forgot-password',
+            '/api/v1/auth/reset-password',
+            '/register',
+            '/admin/login',
+            '/admin/plugins/add',
+        ];
+        if (in_array($path, $publicApiRoutes, true)) {
+            $isBearerApi = true;
+        }
 
         if (!$isBearerApi && in_array($method, ['POST', 'PUT', 'DELETE', 'PATCH'], true)) {
             if (!$this->validateOrigin($request)) {

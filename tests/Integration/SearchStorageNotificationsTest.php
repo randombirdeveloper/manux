@@ -10,6 +10,7 @@ use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Database\MigrationRunner;
 use App\Domain\Entities\Thread;
+use App\Infrastructure\Persistence\EntityManagerNotificationRepository;
 use App\Notifications\Notification;
 use App\Notifications\NotificationManager;
 use App\Realtime\BroadcastManager;
@@ -85,7 +86,7 @@ class SearchStorageNotificationsTest extends TestCase
         $notifiable = new \stdClass();
         $notifiable->id = 5;
 
-        $manager = new NotificationManager($this->em);
+        $manager = new NotificationManager(new EntityManagerNotificationRepository($this->em));
         $notification = new SampleThreadNotification();
 
         $manager->send($notifiable, $notification);

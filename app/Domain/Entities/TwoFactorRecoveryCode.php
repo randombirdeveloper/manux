@@ -1,0 +1,19 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Entities;
+
+class TwoFactorRecoveryCode
+{
+    public ?int $id = null;
+    public int $user_id = 0;
+    public string $code_hash = '';
+    public ?string $used_at = null;
+    public string $created_at = '';
+
+    public function __construct()
+    {
+        $this->created_at = date('Y-m-d H:i:s');
+    }
+}

@@ -9,12 +9,13 @@ use App\Cqrs\CommandBus;
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\AuditLog;
 use App\Logging\Logger;
+use App\Shared\Application\Bus\CommandInterface;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Tests\Support\FakeEntityStore;
 
-final class DummyMissingActionCommand
+final class DummyMissingActionCommand implements CommandInterface
 {
     public int $user_id = 1;
 }
@@ -29,13 +30,14 @@ final class CommandBusTest extends TestCase
     {
         $this->container = new Container();
         $this->store = new FakeEntityStore();
-        $this->bus = new CommandBus($this->container, $this->store);
+        $auditRepo = new \App\Infrastructure\Persistence\EntityManagerAuditLogRepository($this->store);
+        $this->bus = new CommandBus($this->container, $auditRepo);
     }
 
     public function testDispatchExecutesCallableHandler(): void
     {
         $executed = false;
-        $command = new class {
+        $command = new class implements CommandInterface {
             public int $user_id = 7;
             public string $ip_address = '192.168.1.5';
         };
@@ -58,7 +60,7 @@ final class CommandBusTest extends TestCase
 
     public function testDispatchExecutesObjectHandlerInstance(): void
     {
-        $command = new class {
+        $command = new class implements CommandInterface {
             public int $user_id = 12;
             public string $val = 'test';
         };
@@ -78,7 +80,7 @@ final class CommandBusTest extends TestCase
 
     public function testDispatchResolvesContainerHandlerClass(): void
     {
-        $command = new class {
+        $command = new class implements CommandInterface {
             public int $user_id = 15;
         };
 
@@ -99,7 +101,7 @@ final class CommandBusTest extends TestCase
 
     public function testHandlerExceptionRollsBackTransaction(): void
     {
-        $command = new class {
+        $command = new class implements CommandInterface {
             public int $user_id = 1;
         };
 
@@ -143,9 +145,10 @@ final class CommandBusTest extends TestCase
             }
         };
 
-        $bus = new CommandBus($this->container, $failingStore, $logger);
+        $failingAuditRepo = new \App\Infrastructure\Persistence\EntityManagerAuditLogRepository($failingStore);
+        $bus = new CommandBus($this->container, $failingAuditRepo, $logger);
 
-        $command = new class {
+        $command = new class implements CommandInterface {
             public int $user_id = 3;
         };
 

@@ -4,35 +4,34 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
-use App\Database\Connection;
-use PDO;
+use App\Domain\Entities\OutboxMessage;
+use App\Modules\Operations\Domain\Repository\OutboxRepositoryInterface;
 
 final class DigestTracker
 {
-    public function __construct(private Connection $connection)
+    private OutboxRepositoryInterface $outbox;
+
+    public function __construct(?OutboxRepositoryInterface $outbox = null)
     {
+        $this->outbox = $outbox ?? app(OutboxRepositoryInterface::class);
     }
 
     public function hasRunForPeriod(int $userId, string $frequency, string $periodKey): bool
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare('SELECT COUNT(*) FROM outbox_messages WHERE event_type = :event AND payload LIKE :needle');
         $needle = '%"user_id":' . $userId . '%"period":"' . $periodKey . '"%';
-        $stmt->execute([
-            ':event' => 'digest.sent.' . $frequency,
-            ':needle' => $needle,
+        return $this->outbox->exists([
+            'event_name' => 'digest.sent.' . $frequency,
+            'payload' => ['LIKE', $needle],
         ]);
-        return (int)$stmt->fetchColumn() > 0;
     }
 
     public function recordRun(int $userId, string $frequency, string $periodKey): void
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare('INSERT INTO outbox_messages (event_type, payload, created_at) VALUES (:event, :payload, :created_at)');
-        $stmt->execute([
-            ':event' => 'digest.sent.' . $frequency,
-            ':payload' => (string)json_encode(['user_id' => $userId, 'period' => $periodKey]),
-            ':created_at' => date('Y-m-d H:i:s'),
-        ]);
+        $msg = new OutboxMessage();
+        $msg->event_name = 'digest.sent.' . $frequency;
+        $msg->event_type = 'digest.sent.' . $frequency;
+        $msg->payload = (string)json_encode(['user_id' => $userId, 'period' => $periodKey]);
+        $msg->created_at = date('Y-m-d H:i:s');
+        $this->outbox->save($msg);
     }
 }

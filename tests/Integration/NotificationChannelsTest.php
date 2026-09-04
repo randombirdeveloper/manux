@@ -71,7 +71,7 @@ final class NotificationChannelsTest extends TestCase
 
     public function testDatabaseChannelStoresNotificationEntity(): void
     {
-        $channel = new DatabaseChannel($this->em);
+        $channel = new DatabaseChannel(new \App\Infrastructure\Persistence\EntityManagerNotificationRepository($this->em));
         $notification = new SampleTestNotification();
 
         

@@ -5,111 +5,39 @@ declare(strict_types=1);
 namespace App\Plugins\ThreadSeoPlugin\Services;
 
 use App\Application\Admin\Categories\CategorySeoWriterInterface;
-use App\Database\Connection;
+use App\Modules\Experience\Domain\Repository\SeoMetadataRepositoryInterface;
 
 class CategorySeoService implements CategorySeoWriterInterface
 {
-    private Connection $connection;
+    private ?SeoMetadataRepositoryInterface $repository;
 
-    public function __construct(?Connection $connection = null)
+    public function __construct(mixed $repository = null)
     {
-        $this->connection = $connection ?? new Connection();
+        if ($repository instanceof SeoMetadataRepositoryInterface) {
+            $this->repository = $repository;
+        } elseif (function_exists('app') && app()->has(SeoMetadataRepositoryInterface::class)) {
+            $this->repository = app(SeoMetadataRepositoryInterface::class);
+        } elseif (is_object($repository)) {
+            $repoClass = 'App\Modules\Experience\Infrastructure\Persistence\DatabaseSeoMetadataRepository';
+            $this->repository = class_exists($repoClass) ? new $repoClass($repository) : null;
+        } else {
+            $this->repository = null;
+        }
     }
 
     public function getSeoForCategory(int $categoryId): ?array
     {
-        try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare("SELECT * FROM category_seo_metadata WHERE category_id = :category_id LIMIT 1");
-            if ($stmt === false) {
-                return null;
-            }
-
-            $stmt->execute(['category_id' => $categoryId]);
-            $row = $stmt->fetch();
-
-            if (!is_array($row)) {
-                return null;
-            }
-
-            return [
-                'id' => (int)($row['id'] ?? 0),
-                'category_id' => (int)($row['category_id'] ?? 0),
-                'meta_title' => (string)($row['meta_title'] ?? ''),
-                'meta_description' => (string)($row['meta_description'] ?? ''),
-                'meta_keywords' => (string)($row['meta_keywords'] ?? ''),
-                'canonical_url' => (string)($row['canonical_url'] ?? ''),
-                'og_image' => (string)($row['og_image'] ?? ''),
-                'robots_control' => (string)($row['robots_control'] ?? 'index, follow'),
-                'created_at' => $row['created_at'] ?? null,
-                'updated_at' => $row['updated_at'] ?? null,
-            ];
-        } catch (\Throwable $e) {
-            $e->getMessage();
-            return null;
-        }
+        return $this->repository->findCategorySeo($categoryId);
     }
 
     public function saveSeoForCategory(int $categoryId, array $data): void
     {
-        try {
-            $pdo = $this->connection->getPdo();
-            $existing = $this->getSeoForCategory($categoryId);
-            $now = date('Y-m-d H:i:s');
-
-            $title = trim((string)($data['seo_meta_title'] ?? $data['meta_title'] ?? ''));
-            $desc = trim((string)($data['seo_meta_description'] ?? $data['meta_description'] ?? ''));
-            $keywords = trim((string)($data['seo_meta_keywords'] ?? $data['meta_keywords'] ?? ''));
-            $canonical = trim((string)($data['seo_canonical_url'] ?? $data['canonical_url'] ?? ''));
-            $ogImage = trim((string)($data['seo_og_image'] ?? $data['og_image'] ?? ''));
-            $robots = trim((string)($data['seo_robots_control'] ?? $data['robots_control'] ?? 'index, follow'));
-
-            if ($existing !== null) {
-                $stmt = $pdo->prepare("UPDATE category_seo_metadata SET meta_title = :meta_title, meta_description = :meta_description, meta_keywords = :meta_keywords, canonical_url = :canonical_url, og_image = :og_image, robots_control = :robots_control, updated_at = :updated_at WHERE category_id = :category_id");
-                if ($stmt !== false) {
-                    $stmt->execute([
-                        'meta_title' => $title,
-                        'meta_description' => $desc,
-                        'meta_keywords' => $keywords,
-                        'canonical_url' => $canonical,
-                        'og_image' => $ogImage,
-                        'robots_control' => $robots,
-                        'updated_at' => $now,
-                        'category_id' => $categoryId,
-                    ]);
-                }
-            } else {
-                $stmt = $pdo->prepare("INSERT INTO category_seo_metadata (category_id, meta_title, meta_description, meta_keywords, canonical_url, og_image, robots_control, created_at, updated_at) VALUES (:category_id, :meta_title, :meta_description, :meta_keywords, :canonical_url, :og_image, :robots_control, :created_at, :updated_at)");
-                if ($stmt !== false) {
-                    $stmt->execute([
-                        'category_id' => $categoryId,
-                        'meta_title' => $title,
-                        'meta_description' => $desc,
-                        'meta_keywords' => $keywords,
-                        'canonical_url' => $canonical,
-                        'og_image' => $ogImage,
-                        'robots_control' => $robots,
-                        'created_at' => $now,
-                        'updated_at' => $now,
-                    ]);
-                }
-            }
-        } catch (\Throwable $e) {
-            $e->getMessage();
-        }
+        $this->repository->saveCategorySeo($categoryId, $data);
     }
 
     public function deleteSeoForCategory(int $categoryId): void
     {
-        try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare("DELETE FROM category_seo_metadata WHERE category_id = :category_id");
-            if ($stmt !== false) {
-                $stmt->execute(['category_id' => $categoryId]);
-            }
-        } catch (\Throwable $e) {
-            $e->getMessage();
-        }
+        $this->repository->deleteCategorySeo($categoryId);
     }
 
     public function renderHeadMeta(int $categoryId): string

@@ -5,22 +5,29 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\V1;
 
 use App\Application\Contracts\PrincipalAuthorizationInterface;
-use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Conversation;
 use App\Domain\Entities\ConversationMessage;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Modules\Messaging\Domain\Repository\ConversationMessageRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\ConversationRepositoryInterface;
 
 class ConversationApiController extends ApiController
 {
-    private EntityStoreInterface $em;
+    private ConversationRepositoryInterface $conversations;
+    private ConversationMessageRepositoryInterface $messages;
     private Translator $translator;
     private PrincipalAuthorizationInterface $authorization;
 
-    public function __construct(?EntityStoreInterface $em = null, ?Translator $translator = null, ?PrincipalAuthorizationInterface $authorization = null)
-    {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+    public function __construct(
+        ?ConversationRepositoryInterface $conversations = null,
+        ?ConversationMessageRepositoryInterface $messages = null,
+        ?Translator $translator = null,
+        ?PrincipalAuthorizationInterface $authorization = null
+    ) {
+        $this->conversations = $conversations ?? app(ConversationRepositoryInterface::class);
+        $this->messages = $messages ?? app(ConversationMessageRepositoryInterface::class);
         $this->translator = $translator ?? app(Translator::class);
         $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
     }
@@ -28,14 +35,14 @@ class ConversationApiController extends ApiController
     public function index(Psr7Request $request): Psr7Response
     {
         $currentUserId = $this->authenticatedUserId($request);
-        $conversations = $this->em->findBy(Conversation::class, ['creator_id' => $currentUserId], ['id' => 'DESC'], 50);
+        $conversations = $this->conversations->findBy(['creator_id' => $currentUserId], ['id' => 'DESC'], 50);
         if (empty($conversations)) {
-            $conversations = $this->em->findBy(Conversation::class, [], ['id' => 'DESC'], 50);
+            $conversations = $this->conversations->findBy([], ['id' => 'DESC'], 50);
         }
 
         $result = [];
         foreach ($conversations as $c) {
-            $latestMsg = $this->em->findBy(ConversationMessage::class, ['conversation_id' => $c->id], ['id' => 'DESC'], 1)[0] ?? null;
+            $latestMsg = $this->messages->findBy(['conversation_id' => $c->id], ['id' => 'DESC'], 1)[0] ?? null;
             $senderId = $latestMsg ? $latestMsg->sender_id : $c->creator_id;
             $isUnread = $latestMsg ? (!$latestMsg->is_read || $latestMsg->read_at === null) : false;
             $result[] = [
@@ -56,21 +63,24 @@ class ConversationApiController extends ApiController
     public function markAllAsRead(Psr7Request $request): Psr7Response
     {
         $currentUserId = $this->authenticatedUserId($request);
-        $conversations = $this->em->findBy(Conversation::class, ['creator_id' => $currentUserId]);
+        $conversations = $this->conversations->findBy(['creator_id' => $currentUserId]);
         if (empty($conversations)) {
-            $conversations = $this->em->findBy(Conversation::class, []);
+            return $this->jsonResponse([
+                'message' => $this->translator->trans('messages.all_marked_read'),
+                'updated_count' => 0,
+            ]);
         }
 
         $now = date('Y-m-d H:i:s');
         $updatedCount = 0;
 
         foreach ($conversations as $c) {
-            $messages = $this->em->findBy(ConversationMessage::class, ['conversation_id' => $c->id]);
+            $messages = $this->messages->findBy(['conversation_id' => $c->id]);
             foreach ($messages as $msg) {
                 if ($msg instanceof ConversationMessage && (!$msg->is_read || $msg->read_at === null)) {
                     $msg->is_read = true;
                     $msg->read_at = $now;
-                    $this->em->save($msg);
+                    $this->messages->save($msg);
                     $updatedCount++;
                 }
             }
@@ -80,6 +90,23 @@ class ConversationApiController extends ApiController
             'message' => $this->translator->trans('messages.all_marked_read'),
             'updated_count' => $updatedCount,
         ]);
+    }
+
+    public function unreadCount(Psr7Request $request): Psr7Response
+    {
+        $currentUserId = $this->authenticatedUserId($request);
+        $conversations = $this->conversations->findBy(['creator_id' => $currentUserId]);
+        $count = 0;
+        foreach ($conversations as $c) {
+            $messages = $this->messages->findBy(['conversation_id' => $c->id]);
+            foreach ($messages as $msg) {
+                if ($msg instanceof ConversationMessage && (!$msg->is_read || $msg->read_at === null) && $msg->sender_id !== $currentUserId) {
+                    $count++;
+                    break;
+                }
+            }
+        }
+        return $this->jsonResponse(['unread_count' => $count]);
     }
 
     public function store(Psr7Request $request): Psr7Response
@@ -96,13 +123,13 @@ class ConversationApiController extends ApiController
         $conversation = new Conversation();
         $conversation->title = \App\Security\XssFilter::sanitize($title);
         $conversation->creator_id = $creatorId;
-        $this->em->save($conversation);
+        $this->conversations->save($conversation);
 
         $msg = new ConversationMessage();
         $msg->conversation_id = (int)$conversation->id;
         $msg->sender_id = $creatorId;
         $msg->message = \App\Security\XssFilter::cleanHtml($messageText);
-        $this->em->save($msg);
+        $this->messages->save($msg);
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.created_successfully'),
@@ -112,7 +139,7 @@ class ConversationApiController extends ApiController
 
     public function messages(Psr7Request $request, int $conversationId): Psr7Response
     {
-        $conversation = $this->em->find(Conversation::class, $conversationId);
+        $conversation = $this->conversations->find($conversationId);
         if (!$conversation instanceof Conversation) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
@@ -122,13 +149,13 @@ class ConversationApiController extends ApiController
             return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
         }
 
-        $messages = $this->em->findBy(ConversationMessage::class, ['conversation_id' => $conversationId]);
+        $messages = $this->messages->findBy(['conversation_id' => $conversationId]);
         $now = date('Y-m-d H:i:s');
         foreach ($messages as $msg) {
             if ($msg instanceof ConversationMessage && (!$msg->is_read || $msg->read_at === null)) {
                 $msg->is_read = true;
                 $msg->read_at = $now;
-                $this->em->save($msg);
+                $this->messages->save($msg);
             }
         }
 
@@ -137,7 +164,7 @@ class ConversationApiController extends ApiController
 
     public function sendMessage(Psr7Request $request, int $conversationId): Psr7Response
     {
-        $conversation = $this->em->find(Conversation::class, $conversationId);
+        $conversation = $this->conversations->find($conversationId);
         if (!$conversation instanceof Conversation) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
@@ -158,7 +185,7 @@ class ConversationApiController extends ApiController
         $msg->conversation_id = $conversationId;
         $msg->sender_id = $currentUserId;
         $msg->message = \App\Security\XssFilter::cleanHtml($messageText);
-        $this->em->save($msg);
+        $this->messages->save($msg);
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.created_successfully'),

@@ -4,56 +4,50 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Outbox;
 
-use App\Application\Contracts\EntityStoreInterface;
-use App\Domain\Entities\OutboxMessage;
 use App\Events\EventDispatcher;
+use App\Modules\Operations\Domain\Repository\OutboxRepositoryInterface;
+use Throwable;
 
 class OutboxProcessor
 {
-    private EntityStoreInterface $em;
+    private OutboxRepositoryInterface $outbox;
     private EventDispatcher $eventDispatcher;
 
-    public function __construct(?EntityStoreInterface $em = null, ?EventDispatcher $eventDispatcher = null)
+    public function __construct(?OutboxRepositoryInterface $outbox = null, ?EventDispatcher $eventDispatcher = null)
     {
-        $this->em = $em ?? app(EntityStoreInterface::class);
+        $this->outbox = $outbox ?? app(OutboxRepositoryInterface::class);
         $this->eventDispatcher = $eventDispatcher ?? new EventDispatcher();
     }
 
     public function processPending(int $batchSize = 50): int
     {
-        $messages = $this->em->findBy(OutboxMessage::class, ['status' => 'pending'], ['id' => 'ASC'], $batchSize);
+        $messages = $this->outbox->fetchPending($batchSize);
         $processedCount = 0;
 
         foreach ($messages as $msg) {
-
             try {
-                $payloadData = json_decode($msg->payload, true);
-                $eventClass = $msg->event_name;
+                $payloadData = json_decode((string)$msg->payload, true);
+                $eventClass = (string)$msg->event_name;
 
                 if (class_exists($eventClass)) {
                     $event = new $eventClass();
-                    foreach ($payloadData as $k => $v) {
-                        if (property_exists($event, $k)) {
-                            $event->$k = $v;
+                    if (is_array($payloadData)) {
+                        foreach ($payloadData as $k => $v) {
+                            if (property_exists($event, (string)$k)) {
+                                $event->{$k} = $v;
+                            }
                         }
                     }
                     $this->eventDispatcher->dispatch($event);
                 }
 
-                $msg->status = 'processed';
-                $msg->processed_at = date('Y-m-d H:i:s');
-                $this->em->persist($msg);
-                $this->em->flush();
-
+                $this->outbox->markProcessed((int)$msg->id);
                 $processedCount++;
-            } catch (\Throwable $e) {
-                $msg->status = 'failed';
-                $this->em->persist($msg);
-                $this->em->flush();
+            } catch (Throwable $e) {
+                $this->outbox->markFailed((int)$msg->id, $e->getMessage());
             }
         }
 
         return $processedCount;
     }
 }
-

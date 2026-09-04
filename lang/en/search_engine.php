@@ -2,8 +2,6 @@
 
 declare(strict_types=1);
 
-return array (
-  'indexed_successfully' => 'Documents indexed successfully.',
-  'indexing_failed' => 'An error occurred during indexing.',
-  'search_results_found' => ':count search results found.',
-);
+use App\Core\I18n\TranslationSourceRegistry;
+
+return TranslationSourceRegistry::getDefaultInstance()->getGroup('en', 'search_engine');

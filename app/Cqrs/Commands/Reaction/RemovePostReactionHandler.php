@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Reaction;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\RealtimeStreamProviderInterface;
 use App\Cqrs\CommandHandlerInterface;
 use App\Domain\Entities\Post;
@@ -12,12 +11,13 @@ use App\Domain\Enums\ReactionType;
 use App\Domain\Repositories\PostReactionRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 
 final class RemovePostReactionHandler implements CommandHandlerInterface
 {
     public function __construct(
         private PostReactionRepositoryInterface $repository,
-        private EntityStoreInterface $em,
+        private PostRepositoryInterface $posts,
         private ?RealtimeStreamProviderInterface $streamProvider = null
     ) {
     }
@@ -30,7 +30,7 @@ final class RemovePostReactionHandler implements CommandHandlerInterface
             throw new ValidationException(['reaction_type' => __('reactions.errors.invalid_type')]);
         }
 
-        $post = $this->em->find(Post::class, $command->postId);
+        $post = $this->posts->find($command->postId);
         if (!$post instanceof Post) {
             throw new NotFoundException(__('messages.not_found'));
         }

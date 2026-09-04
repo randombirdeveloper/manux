@@ -99,7 +99,11 @@ class SuperAdminAndAdminModulesTest extends TestCase
     public function testAdminModuleControllersRespond200(): void
     {
         $entityManager = new EntityManager();
-        $permissions = new RbacEngine($entityManager);
+        $permissions = new RbacEngine(
+            new \App\Infrastructure\Persistence\EntityManagerRoleRepository($entityManager),
+            new \App\Infrastructure\Persistence\EntityManagerPermissionRepository($entityManager),
+            new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseRolePermissionRepository($entityManager)
+        );
         $authorization = new EntityManagerPrincipalAuthorization($entityManager, $permissions);
         $container = Container::getInstance();
         $container->instance(EntityStoreInterface::class, $entityManager);
@@ -154,7 +158,11 @@ class SuperAdminAndAdminModulesTest extends TestCase
         }
         $_SESSION = ['admin_authenticated' => true, 'user_id' => $user?->id, 'role_id' => $role?->id];
         $container = \App\Core\Container::getInstance();
-        $permissions = new \App\Auth\RbacEngine($entityManager);
+        $permissions = new \App\Auth\RbacEngine(
+            new \App\Infrastructure\Persistence\EntityManagerRoleRepository($entityManager),
+            new \App\Infrastructure\Persistence\EntityManagerPermissionRepository($entityManager),
+            new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseRolePermissionRepository($entityManager)
+        );
         $authorization = new \App\Infrastructure\Authorization\EntityManagerPrincipalAuthorization($entityManager, $permissions);
         $container->instance(\App\Auth\Contracts\PermissionCheckerInterface::class, $permissions);
         $container->instance(\App\Application\Contracts\PrincipalAuthorizationInterface::class, $authorization);

@@ -4,13 +4,6 @@ declare(strict_types=1);
 
 namespace App\Domain\Repositories;
 
-use App\Domain\Entities\UserQuestProgress;
-
-interface QuestProgressRepositoryInterface
+interface QuestProgressRepositoryInterface extends \App\Modules\Engagement\Domain\Repository\QuestProgressRepositoryInterface
 {
-    public function findProgress(int $userId, int $questId, string $date): ?UserQuestProgress;
-
-    public function findUserProgresses(int $userId, string $date): array;
-
-    public function save(UserQuestProgress $progress): void;
 }

@@ -4,23 +4,26 @@ declare(strict_types=1);
 
 namespace App\Cqrs\Commands\Reaction;
 
-use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\RealtimeStreamProviderInterface;
 use App\Cqrs\CommandHandlerInterface;
+use App\Domain\Entities\NotificationEntity;
 use App\Domain\Entities\Post;
 use App\Domain\Enums\ReactionType;
-use App\Domain\Events\PostReactionAdded;
 use App\Domain\Repositories\PostReactionRepositoryInterface;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Messaging\Domain\Repository\NotificationRepositoryInterface;
 
 final class AddPostReactionHandler implements CommandHandlerInterface
 {
     public function __construct(
         private PostReactionRepositoryInterface $repository,
-        private EntityStoreInterface $em,
-        private ?RealtimeStreamProviderInterface $streamProvider = null
+        private PostRepositoryInterface $posts,
+        private ?RealtimeStreamProviderInterface $streamProvider = null,
+        private ?NotificationRepositoryInterface $notifications = null
     ) {
+        $this->notifications = $notifications ?? (function_exists('app') && app()->has(NotificationRepositoryInterface::class) ? app(NotificationRepositoryInterface::class) : null);
     }
 
     public function handle(object $command): bool
@@ -31,7 +34,7 @@ final class AddPostReactionHandler implements CommandHandlerInterface
             throw new ValidationException(['reaction_type' => __('reactions.errors.invalid_type')]);
         }
 
-        $post = $this->em->find(Post::class, $command->postId);
+        $post = $this->posts->find($command->postId);
         if (!$post instanceof Post) {
             throw new NotFoundException(__('messages.not_found'));
         }
@@ -53,8 +56,8 @@ final class AddPostReactionHandler implements CommandHandlerInterface
             ]);
         }
 
-        if ($added && $post->user_id !== $command->userId) {
-            $notification = new \App\Domain\Entities\NotificationEntity();
+        if ($added && $post->user_id !== $command->userId && $this->notifications !== null) {
+            $notification = new NotificationEntity();
             $notification->user_id = $post->user_id;
             $notification->type = 'post_reaction';
             $notification->data = (string)json_encode([
@@ -63,7 +66,7 @@ final class AddPostReactionHandler implements CommandHandlerInterface
                 'reaction_type' => $command->reactionType,
                 'thread_id' => $post->thread_id,
             ], JSON_UNESCAPED_UNICODE);
-            $this->em->save($notification);
+            $this->notifications->save($notification);
         }
 
         return $added;

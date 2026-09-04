@@ -56,5 +56,10 @@ class EntityManagerPostRepository implements PostRepositoryInterface
     {
         return $this->findBy(['user_id' => $userId], ['created_at' => 'DESC'], $limit);
     }
+
+    public function count(array $criteria = []): int
+    {
+        return $this->em->count(Post::class, $criteria);
+    }
 }
 

@@ -21,7 +21,9 @@ final class ProcessMediaUploadJob extends Job
             $this->processLocalFile();
             return;
         }
-        $filesystem = app(FilesystemInterface::class);
+        $filesystem = function_exists('app') && app()->has(FilesystemInterface::class)
+            ? app(FilesystemInterface::class)
+            : new \App\Storage\LocalDriver(dirname(__DIR__, 3) . '/public/uploads');
         $content = $filesystem->get($this->filePath);
         if ($content === null) {
             return;
@@ -41,7 +43,9 @@ final class ProcessMediaUploadJob extends Job
                 throw new RuntimeException(__('errors.media_optimization_failed'));
             }
 
-            $processor = app(ImageProcessor::class);
+            $processor = function_exists('app') && app()->has(ImageProcessor::class)
+                ? app(ImageProcessor::class)
+                : new ImageProcessor();
             if (!$processor->generateThumbnail($sourcePath, $thumbnailPath, 200, 200)) {
                 throw new RuntimeException(__('errors.media_optimization_failed'));
             }

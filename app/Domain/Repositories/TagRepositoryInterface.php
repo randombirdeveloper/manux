@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace App\Domain\Repositories;
 
 use App\Domain\Entities\Tag;
+use App\Modules\Forum\Domain\Repository\TagRepositoryInterface as CanonicalTagRepositoryInterface;
 
-interface TagRepositoryInterface extends RepositoryInterface
+interface TagRepositoryInterface extends CanonicalTagRepositoryInterface, RepositoryInterface
 {
-    public function findBySlug(string $slug): ?Tag;
-
     public function findPopular(int $limit = 20): array;
 }

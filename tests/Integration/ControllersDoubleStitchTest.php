@@ -50,7 +50,12 @@ class ControllersDoubleStitchTest extends TestCase
     {
         $translator = new Translator();
         $controller = new AdminDashboardController(
-            new \App\Application\Admin\Dashboard\DashboardQueryService($this->em),
+            new \App\Application\Admin\Dashboard\DashboardQueryService(
+                new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em),
+                new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em),
+                new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em),
+                new \App\Infrastructure\Persistence\EntityReportRepository($this->em)
+            ),
             new AdminResponder(new TemplateEngine(), $translator),
             $translator
         );
@@ -160,7 +165,9 @@ class ControllersDoubleStitchTest extends TestCase
     {
         $translator = new Translator();
         $controller = new AdminAuditController(
-            new \App\Application\Admin\Audit\AuditQueryService($this->em),
+            new \App\Application\Admin\Audit\AuditQueryService(
+                new \App\Infrastructure\Persistence\EntityManagerAuditLogRepository($this->em)
+            ),
             new AdminResponder(new TemplateEngine(), $translator),
             $translator
         );
@@ -216,7 +223,8 @@ class ControllersDoubleStitchTest extends TestCase
             }
         };
         $searchService = new \App\Application\Admin\Search\AdminSearchService(
-            $this->em,
+            new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em),
+            new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em),
             new SearchManager(),
             $provider
         );
@@ -234,7 +242,12 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testApiV1ThreadControllerIndex(): void
     {
-        $controller = new ThreadApiController($this->em, new CommandBus(null, $this->em), new Translator(), new PrincipalAuthorizationFake());
+        $controller = new ThreadApiController(
+            new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em),
+            app(CommandBus::class),
+            new Translator(),
+            new PrincipalAuthorizationFake()
+        );
         $request = new Psr7Request('GET', '/api/v1/threads');
         $response = $controller->index($request);
 
@@ -244,7 +257,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testApiV1CategoryControllerIndex(): void
     {
-        $controller = new CategoryApiController($this->em);
+        $controller = new CategoryApiController(new \App\Infrastructure\Persistence\EntityManagerCategoryRepository($this->em));
         $request = new Psr7Request('GET', '/api/v1/categories');
         $response = $controller->index($request);
 
@@ -253,7 +266,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testApiV1NotificationControllerIndex(): void
     {
-        $controller = new NotificationApiController($this->em);
+        $controller = new NotificationApiController(new \App\Infrastructure\Persistence\EntityManagerNotificationRepository($this->em));
         $request = (new Psr7Request('GET', '/api/v1/notifications'))->withAttribute('auth_user_id', 1);
         $response = $controller->index($request);
 
@@ -262,7 +275,7 @@ class ControllersDoubleStitchTest extends TestCase
 
     public function testApiV1AuthApiControllerLoginInvalidCredentials(): void
     {
-        $controller = new AuthApiController($this->em);
+        $controller = new AuthApiController(new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em));
         $request = new Psr7Request('POST', '/api/v1/auth/login', [], json_encode(['email' => 'invalid@user.com', 'password' => 'wrongpass']));
         $response = $controller->login($request);
 

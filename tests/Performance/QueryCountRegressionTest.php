@@ -120,6 +120,53 @@ final class QueryCountRegressionTest extends TestCase
         self::assertLessThanOrEqual(6, $this->queryCount);
     }
 
+    public function testReactionSummaryBatchQueryBudgetForTwentyPostsDoesNotExceedOneQuery(): void
+    {
+        $conn = new \App\Database\Connection(['driver' => 'sqlite', 'database' => ':memory:']);
+        $runner = new \App\Database\MigrationRunner($conn);
+        $runner->runUp();
+
+        $repo = new \App\Modules\Engagement\Infrastructure\Persistence\DatabasePostReactionRepository($conn);
+
+        $postIds = range(1, 20);
+        foreach ($postIds as $pid) {
+            $repo->addIfAbsent(1, $pid, 100, 'like');
+            $repo->addIfAbsent(1, $pid, 101, 'love');
+        }
+
+        $queryCount = 0;
+        $countingConn = new class($conn->getPdo(), $queryCount) extends \App\Database\Connection {
+            public function __construct(private \PDO $innerPdo, private int &$count) {
+                parent::__construct(['driver' => 'sqlite', 'database' => ':memory:']);
+            }
+            public function getPdo(): \PDO {
+                return new class($this->innerPdo, $this->count) extends \PDO {
+                    public function __construct(private \PDO $p, private int &$c) {
+                        parent::__construct('sqlite::memory:');
+                    }
+                    public function prepare(string $query, array $options = []): \PDOStatement {
+                        $this->c++;
+                        return $this->p->prepare($query, $options);
+                    }
+                    public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): \PDOStatement {
+                        $this->c++;
+                        return $this->p->query($query, ...$fetchModeArgs);
+                    }
+                    public function getAttribute(int $attribute): mixed {
+                        return $this->p->getAttribute($attribute);
+                    }
+                };
+            }
+        };
+
+        $countingRepo = new \App\Modules\Engagement\Infrastructure\Persistence\DatabasePostReactionRepository($countingConn);
+        $summaries = $countingRepo->summariesForPosts(1, $postIds);
+
+        self::assertCount(20, $summaries);
+        self::assertSame(1, $queryCount);
+        self::assertSame(2, $summaries[1]['total']);
+    }
+
     private function query(string $sql): \PDOStatement
     {
         $this->queryCount++;

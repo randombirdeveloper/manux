@@ -4,33 +4,21 @@ declare(strict_types=1);
 
 namespace App\Plugins\UserBlockPlugin\Services;
 
-use App\Application\Contracts\EntityStoreInterface;
-use App\Database\Connection;
 use App\Exceptions\ValidationException;
-use App\Plugins\UserBlockPlugin\Entities\UserBlock;
+use App\Modules\Engagement\Domain\Repository\UserBlockRepositoryInterface;
 use App\Settings\SettingsSchemaManager;
-use PDO;
 
 final class UserBlockManager
 {
-    private Connection $connection;
+    private UserBlockRepositoryInterface $repository;
     private SettingsSchemaManager $settings;
 
     public function __construct(
-        Connection|EntityStoreInterface|null $connectionOrEm = null,
-        ?Connection $connection = null,
+        ?UserBlockRepositoryInterface $repository = null,
         ?SettingsSchemaManager $settings = null
     ) {
-        if ($connectionOrEm instanceof Connection) {
-            $this->connection = $connectionOrEm;
-        } elseif ($connection !== null) {
-            $this->connection = $connection;
-        } elseif ($connectionOrEm instanceof EntityStoreInterface && method_exists($connectionOrEm, 'getConnection')) {
-            $this->connection = $connectionOrEm->getConnection();
-        } else {
-            $this->connection = function_exists('app') && app()->has(Connection::class) ? app(Connection::class) : new Connection();
-        }
-        $this->settings = $settings ?? new SettingsSchemaManager();
+        $this->repository = $repository ?? app(UserBlockRepositoryInterface::class);
+        $this->settings = $settings ?? (function_exists('app') && app()->has(SettingsSchemaManager::class) ? app(SettingsSchemaManager::class) : new SettingsSchemaManager());
     }
 
     public function blockUser(int $blockerId, int $blockedId, int $roleId = 2): bool
@@ -46,54 +34,30 @@ final class UserBlockManager
             throw new ValidationException(['limit' => [__('plugins.user_block.limit_exceeded', ['max' => $maxBlocks])]]);
         }
 
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM `user_blocks` WHERE `blocker_id` = ? AND `blocked_id` = ?");
-        if ($stmt !== false) {
-            $stmt->execute([$blockerId, $blockedId]);
-            if (((int)$stmt->fetchColumn()) > 0) {
-                return true;
-            }
+        if ($this->repository->isBlocked($blockerId, $blockedId)) {
+            return true;
         }
 
-        $insStmt = $pdo->prepare("INSERT INTO `user_blocks` (`blocker_id`, `blocked_id`, `created_at`) VALUES (?, ?, ?)");
-        if ($insStmt !== false) {
-            $insStmt->execute([$blockerId, $blockedId, date('Y-m-d H:i:s')]);
-        }
-
+        $this->repository->block($blockerId, $blockedId);
         return true;
     }
 
     public function unblockUser(int $blockerId, int $blockedId): bool
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("DELETE FROM `user_blocks` WHERE `blocker_id` = ? AND `blocked_id` = ?");
-        if ($stmt === false) {
-            return false;
-        }
-        $stmt->execute([$blockerId, $blockedId]);
-        return $stmt->rowCount() > 0;
+        $wasBlocked = $this->repository->isBlocked($blockerId, $blockedId);
+        $this->repository->unblock($blockerId, $blockedId);
+        return $wasBlocked;
     }
 
     public function isBlocked(int $userIdA, int $userIdB): bool
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM `user_blocks` WHERE (`blocker_id` = ? AND `blocked_id` = ?) OR (`blocker_id` = ? AND `blocked_id` = ?)");
-        if ($stmt === false) {
-            return false;
-        }
-        $stmt->execute([$userIdA, $userIdB, $userIdB, $userIdA]);
-        return ((int)$stmt->fetchColumn()) > 0;
+        return $this->repository->isBlocked($userIdA, $userIdB)
+            || $this->repository->isBlocked($userIdB, $userIdA);
     }
 
     public function isBlockedBy(int $blockerId, int $targetId): bool
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM `user_blocks` WHERE `blocker_id` = ? AND `blocked_id` = ?");
-        if ($stmt === false) {
-            return false;
-        }
-        $stmt->execute([$blockerId, $targetId]);
-        return ((int)$stmt->fetchColumn()) > 0;
+        return $this->repository->isBlocked($blockerId, $targetId);
     }
 
     public function canViewProfile(int $viewerId, int $profileOwnerId): bool
@@ -140,56 +104,21 @@ final class UserBlockManager
 
     public function getBlockedUserIds(int $userId): array
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("SELECT `blocked_id` FROM `user_blocks` WHERE `blocker_id` = ?");
-        if ($stmt === false) {
-            return [];
-        }
-        $stmt->execute([$userId]);
-        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+        return $this->repository->getBlockedUserIds($userId);
     }
 
     public function getBlockCount(int $userId): int
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("SELECT COUNT(*) FROM `user_blocks` WHERE `blocker_id` = ?");
-        if ($stmt === false) {
-            return 0;
-        }
-        $stmt->execute([$userId]);
-        return (int)$stmt->fetchColumn();
+        return $this->repository->getBlockCount($userId);
     }
 
     public function getMaxBlocksForRole(int $roleId): int
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("SELECT `max_blocks` FROM `block_role_limits` WHERE `role_id` = ?");
-        if ($stmt === false) {
-            return 50;
-        }
-        $stmt->execute([$roleId]);
-        $val = $stmt->fetchColumn();
-        return $val !== false ? (int)$val : 50;
+        return $this->repository->getMaxBlocksForRole($roleId);
     }
 
     public function setMaxBlocksForRole(int $roleId, int $maxBlocks): void
     {
-        $pdo = $this->connection->getPdo();
-        $checkStmt = $pdo->prepare("SELECT COUNT(*) FROM `block_role_limits` WHERE `role_id` = ?");
-        if ($checkStmt === false) {
-            return;
-        }
-        $checkStmt->execute([$roleId]);
-        if (((int)$checkStmt->fetchColumn()) > 0) {
-            $stmt = $pdo->prepare("UPDATE `block_role_limits` SET `max_blocks` = ? WHERE `role_id` = ?");
-            if ($stmt !== false) {
-                $stmt->execute([$maxBlocks, $roleId]);
-            }
-        } else {
-            $stmt = $pdo->prepare("INSERT INTO `block_role_limits` (`role_id`, `max_blocks`) VALUES (?, ?)");
-            if ($stmt !== false) {
-                $stmt->execute([$roleId, $maxBlocks]);
-            }
-        }
+        $this->repository->setMaxBlocksForRole($roleId, $maxBlocks);
     }
 }
