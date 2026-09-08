@@ -230,7 +230,9 @@ class Router implements RequestHandlerInterface
             throw new \InvalidArgumentException(__('errors.invalid_route_handler'));
         }
 
-        assert(is_callable($callable));
+        if (!is_callable($callable)) {
+            throw new \InvalidArgumentException(__('errors.invalid_route_handler'));
+        }
         $arguments = $this->resolveArguments($reflection, $request);
         $result = call_user_func_array($callable, $arguments);
 

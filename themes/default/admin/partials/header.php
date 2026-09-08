@@ -34,38 +34,23 @@ declare(strict_types=1);
         
         <?php
         $currentAdminLocale = \App\Domain\LocaleContext::get() ?: ($_SESSION['locale'] ?? 'tr');
-        $currentAdminFlag = strtolower($currentAdminLocale) === 'en' ? 'us' : (strtolower($currentAdminLocale) === 'de' ? 'de' : 'tr');
-        $headerQueryParams = $_GET ?? [];
-        $trLangUrl = '?' . http_build_query(array_merge($headerQueryParams, ['lang' => 'tr']));
-        $enLangUrl = '?' . http_build_query(array_merge($headerQueryParams, ['lang' => 'en']));
-        $deLangUrl = '?' . http_build_query(array_merge($headerQueryParams, ['lang' => 'de']));
+        $supportedAdminLangs = supported_languages($currentAdminLocale);
+        $currentAdminLang = $supportedAdminLangs[$currentAdminLocale] ?? current_language();
         ?>
         <div class="relative" id="header-language-container">
             <button type="button" id="header-language-toggle" aria-label="<?= htmlspecialchars(__('admin.header.language_select'), ENT_QUOTES, 'UTF-8') ?>" aria-expanded="false" aria-controls="header-language-dropdown" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0 cursor-pointer" title="<?= htmlspecialchars(__('admin.header.language_select'), ENT_QUOTES, 'UTF-8') ?>">
-                <img src="https://flagcdn.com/w40/<?= $currentAdminFlag ?>.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="<?= htmlspecialchars(__('admin.header.flag_alt'), ENT_QUOTES, 'UTF-8') ?>" />
+                <img src="<?= htmlspecialchars($currentAdminLang['flag'], ENT_QUOTES, 'UTF-8') ?>" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="<?= htmlspecialchars(__('admin.header.flag_alt'), ENT_QUOTES, 'UTF-8') ?>" />
             </button>
             <div id="header-language-dropdown" class="hidden absolute right-0 top-12 w-44 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl p-1.5 space-y-1 backdrop-blur-md transition-all">
-                <a href="<?= htmlspecialchars($trLangUrl, ENT_QUOTES, 'UTF-8') ?>" class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold <?= $currentAdminLocale === 'tr' ? 'bg-brand-600/15 text-brand-400' : 'text-white hover:bg-dark-hover' ?> transition-colors no-underline">
-                    <span class="flex items-center gap-2.5">
-                        <img src="https://flagcdn.com/w40/tr.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="<?= htmlspecialchars(__('admin.header.turkish_flag_alt'), ENT_QUOTES, 'UTF-8') ?>" />
-                        <span><?= htmlspecialchars(__('admin.header.language_tr'), ENT_QUOTES, 'UTF-8') ?></span>
-                    </span>
-                    <?php if ($currentAdminLocale === 'tr'): ?><i class="fa-solid fa-check text-[10px] text-brand-500"></i><?php endif; ?>
-                </a>
-                <a href="<?= htmlspecialchars($enLangUrl, ENT_QUOTES, 'UTF-8') ?>" class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold <?= $currentAdminLocale === 'en' ? 'bg-brand-600/15 text-brand-400' : 'text-white hover:bg-dark-hover' ?> transition-colors no-underline">
-                    <span class="flex items-center gap-2.5">
-                        <img src="https://flagcdn.com/w40/us.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="<?= htmlspecialchars(__('admin.header.english_flag_alt'), ENT_QUOTES, 'UTF-8') ?>" />
-                        <span><?= htmlspecialchars(__('admin.header.language_en'), ENT_QUOTES, 'UTF-8') ?></span>
-                    </span>
-                    <?php if ($currentAdminLocale === 'en'): ?><i class="fa-solid fa-check text-[10px] text-brand-500"></i><?php endif; ?>
-                </a>
-                <a href="<?= htmlspecialchars($deLangUrl, ENT_QUOTES, 'UTF-8') ?>" class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold <?= $currentAdminLocale === 'de' ? 'bg-brand-600/15 text-brand-400' : 'text-white hover:bg-dark-hover' ?> transition-colors no-underline">
-                    <span class="flex items-center gap-2.5">
-                        <img src="https://flagcdn.com/w40/de.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="<?= htmlspecialchars(__('admin.header.german_flag_alt'), ENT_QUOTES, 'UTF-8') ?>" />
-                        <span><?= htmlspecialchars(__('admin.header.language_de'), ENT_QUOTES, 'UTF-8') ?></span>
-                    </span>
-                    <?php if ($currentAdminLocale === 'de'): ?><i class="fa-solid fa-check text-[10px] text-brand-500"></i><?php endif; ?>
-                </a>
+                <?php foreach ($supportedAdminLangs as $code => $lang): ?>
+                    <a href="<?= htmlspecialchars($lang['url'], ENT_QUOTES, 'UTF-8') ?>" class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold <?= !empty($lang['is_active']) ? 'bg-brand-600/15 text-brand-400' : 'text-white hover:bg-dark-hover' ?> transition-colors no-underline">
+                        <span class="flex items-center gap-2.5">
+                            <img src="<?= htmlspecialchars($lang['flag'], ENT_QUOTES, 'UTF-8') ?>" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="<?= htmlspecialchars($lang['name'], ENT_QUOTES, 'UTF-8') ?>" />
+                            <span><?= htmlspecialchars($lang['name'], ENT_QUOTES, 'UTF-8') ?></span>
+                        </span>
+                        <?php if (!empty($lang['is_active'])): ?><i class="fa-solid fa-check text-[10px] text-brand-500"></i><?php endif; ?>
+                    </a>
+                <?php endforeach; ?>
             </div>
         </div>
 
@@ -92,7 +77,15 @@ declare(strict_types=1);
                     <button type="button" id="header-messages-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors"><?= htmlspecialchars(__('admin.popover.mark_all_read'), ENT_QUOTES, 'UTF-8') ?></button>
                 </div>
                 <div id="header-messages-list" class="divide-y divide-dark-border max-h-80 overflow-y-auto">
-                    
+                    <div class="p-4 space-y-3 header-dropdown-skeleton">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg skeleton-loading shrink-0"></div>
+                            <div class="flex-1 space-y-1.5">
+                                <div class="h-3 w-3/4 skeleton-loading"></div>
+                                <div class="h-2.5 w-1/2 skeleton-loading"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="p-2.5 bg-black/30 border-t border-dark-border text-center">
                     <a href="<?= route('admin.private_messages') ?>" class="block w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-dark-bg hover:bg-dark-hover border border-dark-border text-center transition-all no-underline">
@@ -120,17 +113,28 @@ declare(strict_types=1);
                     <button type="button" id="header-notifications-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors"><?= htmlspecialchars(__('admin.popover.mark_all_read'), ENT_QUOTES, 'UTF-8') ?></button>
                 </div>
                 <div id="header-notifications-list" class="divide-y divide-dark-border max-h-80 overflow-y-auto">
-                    
+                    <div class="p-4 space-y-3 header-dropdown-skeleton">
+                        <div class="flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-lg skeleton-loading shrink-0"></div>
+                            <div class="flex-1 space-y-1.5">
+                                <div class="h-3 w-3/4 skeleton-loading"></div>
+                                <div class="h-2.5 w-1/2 skeleton-loading"></div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="p-2.5 bg-black/30 border-t border-dark-border text-center">
-                    <a href="<?= route('admin.private_messages') ?>" class="block w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-dark-bg hover:bg-dark-hover border border-dark-border text-center transition-all no-underline">
+                    <a href="<?= route('notifications.index') ?>" class="block w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-dark-bg hover:bg-dark-hover border border-dark-border text-center transition-all no-underline">
                         <?= htmlspecialchars(__('admin.popover.view_all_notifications'), ENT_QUOTES, 'UTF-8') ?> <i class="fa-solid fa-arrow-right text-[10px] ml-1 text-dark-muted"></i>
                     </a>
                 </div>
             </div>
         </div>
 
-        
+        <button type="button" data-theme-customizer-toggle id="btn-open-theme-customizer" aria-label="<?= htmlspecialchars(__('admin.nav.themes'), ENT_QUOTES, 'UTF-8') ?>" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0 cursor-pointer" title="<?= htmlspecialchars(__('admin.nav.themes'), ENT_QUOTES, 'UTF-8') ?>">
+            <i class="fa-solid fa-palette text-base"></i>
+        </button>
+
         <?php
         $currentUsername = htmlspecialchars($_SESSION['user']['username'] ?? $_SESSION['admin_username'] ?? __('admin.header.default_user_name'));
         $currentEmail = htmlspecialchars($_SESSION['user']['email'] ?? '');
@@ -147,9 +151,7 @@ declare(strict_types=1);
                 </div>
             </button>
 
-            
             <div id="header-user-dropdown" class="hidden absolute right-0 top-12 w-64 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md transition-all">
-                
                 <div class="p-3.5 border-b border-dark-border bg-black/20 flex items-center gap-3">
                     <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-xs font-bold text-white shadow-md flex-shrink-0">
                         <?= $userInitials ?>
@@ -161,12 +163,15 @@ declare(strict_types=1);
                     </div>
                 </div>
 
-                
                 <div class="p-1.5 space-y-0.5">
                     <a href="<?= route('forum.index') ?>" target="_blank" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-dark-muted hover:text-white hover:bg-dark-hover transition-colors no-underline">
                         <i class="fa-solid fa-arrow-up-right-from-square text-brand-500 w-4 text-center"></i>
                         <span><?= htmlspecialchars(__('admin.header.view_site'), ENT_QUOTES, 'UTF-8') ?></span>
                     </a>
+                    <button type="button" data-theme-customizer-toggle class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-dark-muted hover:text-white hover:bg-dark-hover transition-colors no-underline text-left bg-transparent border-none cursor-pointer">
+                        <i class="fa-solid fa-palette text-amber-400 w-4 text-center"></i>
+                        <span><?= htmlspecialchars(__('admin.nav.themes'), ENT_QUOTES, 'UTF-8') ?></span>
+                    </button>
                     <a href="<?= route('admin.settings') ?>" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-dark-muted hover:text-white hover:bg-dark-hover transition-colors no-underline">
                         <i class="fa-solid fa-sliders text-indigo-400 w-4 text-center"></i>
                         <span><?= htmlspecialchars(__('admin.nav.settings'), ENT_QUOTES, 'UTF-8') ?></span>

@@ -65,6 +65,7 @@ return array (
   'unauthorized' => 'Authentifizierung ist erforderlich, um auf diese Ressource zuzugreifen',
   'unhandled_exception' => 'Eine unbehandelte Anwendungsausnahme ist aufgetreten.',
   'validation_failed' => 'Die übermittelten Daten sind ungültig.',
+  'content_required' => 'Inhalt darf nicht leer sein.',
   'webhook_delivery_failed' => 'Die Webhook-Zustellung ist fehlgeschlagen.',
   'webhook_target_rejected' => 'Das Webhook-Ziel ist nicht zul?ssig.',
 );

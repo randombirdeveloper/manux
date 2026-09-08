@@ -4,48 +4,27 @@ declare(strict_types=1);
 
 namespace App\Application\Admin\Languages;
 
+use App\I18n\LanguageManager;
+
 final class LanguageAdminService
 {
-    private string $langDir;
+    private LanguageManager $languageManager;
 
     public function __construct(?string $langDir = null)
     {
-        $this->langDir = $langDir ?? (dirname(__DIR__, 4) . '/lang');
+        $this->languageManager = new LanguageManager($langDir);
     }
 
     public function getLanguages(): array
     {
-        $locales = [];
-        if (is_dir($this->langDir)) {
-            $dirs = scandir($this->langDir) ?: [];
-            foreach ($dirs as $d) {
-                if ($d !== '.' && $d !== '..' && is_dir($this->langDir . '/' . $d)) {
-                    $locales[] = $d;
-                }
-            }
-        }
-
-        if (empty($locales)) {
-            $locales = ['en', 'tr', 'de'];
-        }
-
-        $names = [
-            'en' => ['name' => 'English (US)', 'country' => 'us'],
-            'tr' => ['name' => 'Türkçe (TR)', 'country' => 'tr'],
-            'de' => ['name' => 'Deutsch (DE)', 'country' => 'de'],
-        ];
-
-        $defaultLocale = $this->getDefaultLocale();
-
         $languages = [];
-        foreach ($locales as $code) {
-            $info = $names[$code] ?? ['name' => strtoupper($code), 'country' => $code];
+        foreach ($this->languageManager->getLanguages() as $code => $data) {
             $languages[] = [
                 'id' => $code,
                 'code' => $code,
-                'name' => $info['name'],
-                'is_default' => ($code === $defaultLocale),
-                'country' => $info['country'],
+                'name' => $data['name'],
+                'is_default' => !empty($data['is_default']),
+                'country' => $data['country'],
             ];
         }
 
@@ -54,6 +33,6 @@ final class LanguageAdminService
 
     public function getDefaultLocale(): string
     {
-        return $_ENV['APP_LOCALE'] ?? 'tr';
+        return $this->languageManager->getDefaultLocale();
     }
 }

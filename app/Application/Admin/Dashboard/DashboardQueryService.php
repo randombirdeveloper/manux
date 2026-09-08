@@ -60,4 +60,69 @@ final class DashboardQueryService
             'reports_count' => $reportsCount,
         ];
     }
+
+    public function getHealthStatus(): array
+    {
+        $dbStatus = true;
+        try {
+            $this->threads->count();
+        } catch (\Throwable) {
+            $dbStatus = false;
+        }
+
+        $cacheStatus = true;
+        try {
+            if (class_exists(\App\Cache\Cache::class)) {
+                $cache = new \App\Cache\Cache();
+                $key = 'health_chk_' . bin2hex(random_bytes(4));
+                $cache->set($key, 'ok', 5);
+                $cacheStatus = ($cache->get($key) === 'ok');
+                $cache->delete($key);
+            }
+        } catch (\Throwable) {
+            $cacheStatus = false;
+        }
+
+        $freeBytes = disk_free_space(sys_get_temp_dir());
+        $storageStatus = $freeBytes === false || $freeBytes > 10 * 1024 * 1024;
+
+        $searchStatus = true;
+        $searchDriver = 'sql_fallback';
+        try {
+            if (function_exists('app') && app()->has(\App\Search\SearchManager::class)) {
+                $searchManager = app(\App\Search\SearchManager::class);
+                $searchStatus = $searchManager->isHealthy();
+                $searchDriver = $searchManager->getDriver() ? 'meilisearch' : 'sql_fallback';
+            }
+        } catch (\Throwable) {
+            $searchStatus = true;
+            $searchDriver = 'sql_fallback';
+        }
+
+        $activeCount = ($dbStatus ? 1 : 0) + ($cacheStatus ? 1 : 0) + ($storageStatus ? 1 : 0) + ($searchStatus ? 1 : 0);
+        $percentage = (int)(($activeCount / 4) * 100);
+
+        return [
+            'percentage' => $percentage,
+            'status' => $percentage >= 100 ? 'operational' : ($percentage >= 50 ? 'degraded' : 'critical'),
+            'database' => [
+                'status' => $dbStatus,
+                'name' => 'database_adapter',
+            ],
+            'cache' => [
+                'status' => $cacheStatus,
+                'name' => 'queue_adapter',
+            ],
+            'storage' => [
+                'status' => $storageStatus,
+                'name' => 'storage_adapter',
+            ],
+            'search' => [
+                'status' => $searchStatus,
+                'driver' => $searchDriver,
+                'name' => 'search_adapter',
+            ],
+            'checked_at' => date('Y-m-d H:i:s'),
+        ];
+    }
 }

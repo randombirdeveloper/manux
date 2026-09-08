@@ -64,6 +64,8 @@ return array (
       'permissions_subtitle' => 'Kategoriye erişebilecek kullanıcı rollerini belirleyin',
       'status_active' => 'Kategori Durumu (Aktiflik)',
       'status_active_help' => 'Kategori sitede ve konu ekleme listelerinde görünür olur',
+      'status_popular' => 'Popüler Kategori',
+      'status_popular_help' => 'Kategori üst başlıktaki popüler kategoriler barında ve öne çıkan listelerde gösterilir',
       'new_category_subtitle' => 'Yeni forum kategorisi ekleyin, hiyerarşiyi ve erişim izinlerini düzenleyin',
       'edit_category_subtitle' => 'Kategori bilgilerini, ikonunu ve hiyerarşi izinlerini güncelleyin',
     ),

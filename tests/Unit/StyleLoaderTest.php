@@ -60,4 +60,64 @@ final class StyleLoaderTest extends TestCase
         $this->assertStringContainsString('id="script-custom_js"', $scripts);
         $this->assertStringContainsString('defer="defer"', $scripts);
     }
+
+    public function testDebugModeLoadsTailwindCdnInsteadOfAdminCss(): void
+    {
+        $_ENV['APP_DEBUG'] = 'true';
+        $this->loader->clear();
+        $this->loader->loadDefaults();
+
+        $styles = $this->loader->renderStyles();
+        $headScripts = $this->loader->renderScripts(false);
+
+        $this->assertStringContainsString('id="script-tailwind_cdn"', $headScripts);
+        $this->assertStringNotContainsString('id="style-admin_tailwind"', $styles);
+
+        $_ENV['APP_DEBUG'] = 'false';
+        $this->loader->clear();
+        $this->loader->loadDefaults();
+
+        $prodStyles = $this->loader->renderStyles();
+        $prodHeadScripts = $this->loader->renderScripts(false);
+
+        $this->assertStringNotContainsString('id="script-tailwind_cdn"', $prodHeadScripts);
+        $this->assertStringContainsString('id="style-admin_tailwind"', $prodStyles);
+
+        $_ENV['APP_DEBUG'] = 'true';
+    }
+
+    public function testLoadFontSwitchesActiveFontFamily(): void
+    {
+        $this->loader->clear();
+        $this->loader->loadDefaults();
+        $this->loader->loadFont('inter');
+
+        $styles = $this->loader->renderStyles();
+        $this->assertStringContainsString('id="style-inter"', $styles);
+        $this->assertStringNotContainsString('id="style-outfit"', $styles);
+        $this->assertStringContainsString('rel="preconnect"', $styles);
+    }
+
+    public function testExpandedFontLoadingAndFontAwesomeHelpers(): void
+    {
+        $this->loader->clear();
+        $this->loader->enqueueFontAwesome();
+        $this->loader->enqueueFont('theme_fonts');
+        $this->loader->registerGoogleFont('custom_mono', 'Fira Code', '400;600');
+        $this->loader->enqueueFont('custom_mono');
+
+        $this->assertTrue($this->loader->hasStyle('fontawesome'));
+        $this->assertTrue($this->loader->hasStyle('theme_fonts'));
+        $this->assertTrue($this->loader->hasStyle('custom_mono'));
+
+        $styles = $this->loader->renderStyles();
+        $this->assertStringContainsString('id="style-fontawesome"', $styles);
+        $this->assertStringContainsString('href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"', $styles);
+        $this->assertStringContainsString('href="https://cdnjs.cloudflare.com"', $styles);
+        $this->assertStringContainsString('href="https://fonts.googleapis.com"', $styles);
+        $this->assertStringContainsString('href="https://fonts.gstatic.com"', $styles);
+        $this->assertStringContainsString('id="style-theme_fonts"', $styles);
+        $this->assertStringContainsString('id="style-custom_mono"', $styles);
+    }
 }
+

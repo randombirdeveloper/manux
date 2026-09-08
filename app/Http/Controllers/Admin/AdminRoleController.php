@@ -125,7 +125,8 @@ class AdminRoleController extends AbstractAdminController
 
         try {
             $this->commandService->createRoleWithBadge($name, $description, $badgeDesign->toJson());
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            error_log($e->getMessage());
             $this->flashError($this->trans('errors.internal_error'));
             return $this->redirect(route('admin.roles.create'));
         }
@@ -155,7 +156,8 @@ class AdminRoleController extends AbstractAdminController
 
         try {
             $this->commandService->updateRole($roleId, $name, $description, $badgeDesign->toJson());
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            error_log($e->getMessage());
             $this->flashError($this->trans('errors.internal_error'));
             return $this->redirect(route('admin.roles'));
         }
@@ -230,7 +232,8 @@ class AdminRoleController extends AbstractAdminController
 
         try {
             $this->commandService->updateRolePermissions($roleId, $permissionSlugs);
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            error_log($e->getMessage());
             $this->flashError($this->trans('errors.internal_error'));
             return $this->redirect(route('admin.roles'));
         }

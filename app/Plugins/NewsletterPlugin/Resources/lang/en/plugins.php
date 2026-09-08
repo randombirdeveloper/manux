@@ -28,5 +28,11 @@ return array (
     'target_audience' => 'Target Audience',
     'token_invalid' => 'Invalid or expired unsubscribe token.',
     'unsubscribed_success' => 'You have been unsubscribed from our newsletter.',
+    'title' => 'Newsletter Subscription',
+    'email_placeholder' => 'Enter your email address...',
+    'subscribe_btn' => 'Subscribe',
+    'tagline' => 'Stay updated with our latest news and announcements.',
+    'subscribe_failed' => 'Subscription could not be processed.',
+    'network_error' => 'A network error occurred.',
   ),
 );

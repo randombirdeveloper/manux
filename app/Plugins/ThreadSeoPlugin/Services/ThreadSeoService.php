@@ -16,11 +16,9 @@ class ThreadSeoService
             $this->repository = $repository;
         } elseif (function_exists('app') && app()->has(SeoMetadataRepositoryInterface::class)) {
             $this->repository = app(SeoMetadataRepositoryInterface::class);
-        } elseif (is_object($repository)) {
-            $repoClass = 'App\Modules\Experience\Infrastructure\Persistence\DatabaseSeoMetadataRepository';
-            $this->repository = class_exists($repoClass) ? new $repoClass($repository) : null;
         } else {
-            $this->repository = null;
+            $created = \App\Infrastructure\Persistence\RepositoryFactory::create('App\Modules\Experience\Infrastructure\Persistence\DatabaseSeoMetadataRepository', $repository);
+            $this->repository = $created instanceof SeoMetadataRepositoryInterface ? $created : null;
         }
     }
 

@@ -802,6 +802,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 placeholder.remove();
                 dragState = null;
 
+                persistOrder(bodyEl, isCardsMode);
+            }
+
+            function persistOrder(bodyEl, isCardsMode) {
                 const orderIds = getItems(bodyEl, isCardsMode).map(getItemId).filter(Boolean);
                 if (!reorderUrl || orderIds.length === 0) return;
 
@@ -830,6 +834,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
             container.addEventListener('mousedown', onPointerDown);
             container.addEventListener('touchstart', onPointerDown, { passive: false });
+            container.addEventListener('keydown', (e) => {
+                if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                const handle = e.target.closest('[data-drag-handle], .fa-grip-vertical, .cursor-grab');
+                if (!handle) return;
+                const isCardsMode = container.getAttribute('data-table-view-mode') === 'cards' || !!handle.closest('[data-table-card]');
+                const bodyEl = getBody(isCardsMode);
+                const item = handle.closest(isCardsMode ? '[data-table-card], div[data-id]' : 'tr[data-table-row], tr[data-id]');
+                if (!item || !bodyEl.contains(item)) return;
+
+                if (e.key === 'ArrowUp' && item.previousElementSibling) {
+                    e.preventDefault();
+                    bodyEl.insertBefore(item, item.previousElementSibling);
+                    handle.focus();
+                    persistOrder(bodyEl, isCardsMode);
+                } else if (e.key === 'ArrowDown' && item.nextElementSibling) {
+                    e.preventDefault();
+                    bodyEl.insertBefore(item.nextElementSibling, item);
+                    handle.focus();
+                    persistOrder(bodyEl, isCardsMode);
+                }
+            });
         });
     }
 

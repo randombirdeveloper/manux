@@ -20,6 +20,7 @@ $currentAccessType = $isEdit ? ($category->access_type ?? 'whitelist') : 'whitel
 $currentLayoutType = $isEdit ? ($category->layout_type ?? 'large') : 'large';
 $currentParentId = $isEdit ? (int)($category->parent_id ?? 0) : 0;
 $isActive = $isEdit ? (bool)($category->is_active ?? true) : true;
+$isPopular = $isEdit ? (bool)($category->is_popular ?? false) : false;
 $currentRoles = is_array($selectedRoles ?? null) ? $selectedRoles : [];
 $roleOptions = [
     'admin' => ['label' => __('admin.bulk_dialogs.administrator_role'), 'icon' => 'fa-user-shield', 'class' => 'text-rose-400 border-rose-500/40 bg-rose-500/10'],
@@ -261,13 +262,29 @@ $roleOptions = [
 
 <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('category_form_seo', $isEdit && $category->id !== null ? (int)$category->id : null) ?>
 
-<div class="bg-dark-surface border border-dark-border/60 rounded-2xl p-6 sm:p-7 shadow-sm flex items-center justify-between">
-    <div>
-        <h2 class="text-sm font-bold text-dark-text m-0"><?= htmlspecialchars(__('admin.modules.categories.status_active'), ENT_QUOTES, 'UTF-8') ?></h2>
-        <p class="text-[11px] text-dark-muted m-0 mt-0.5"><?= htmlspecialchars(__('admin.modules.categories.status_active_help'), ENT_QUOTES, 'UTF-8') ?></p>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="bg-dark-surface border border-dark-border/60 rounded-2xl p-6 sm:p-7 shadow-sm flex items-center justify-between">
+        <div>
+            <h2 class="text-sm font-bold text-dark-text m-0"><?= htmlspecialchars(__('admin.modules.categories.status_active'), ENT_QUOTES, 'UTF-8') ?></h2>
+            <p class="text-[11px] text-dark-muted m-0 mt-0.5"><?= htmlspecialchars(__('admin.modules.categories.status_active_help'), ENT_QUOTES, 'UTF-8') ?></p>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" name="is_active" value="1" <?= $isActive ? 'checked' : '' ?> class="sr-only peer">
+            <div class="custom-switch-track switch-brand"></div>
+        </label>
     </div>
-    <label class="relative inline-flex items-center cursor-pointer">
-        <input type="checkbox" name="is_active" value="1" <?= $isActive ? 'checked' : '' ?> class="sr-only peer">
-        <div class="custom-switch-track switch-brand"></div>
-    </label>
+
+    <div class="bg-dark-surface border border-dark-border/60 rounded-2xl p-6 sm:p-7 shadow-sm flex items-center justify-between">
+        <div>
+            <h2 class="text-sm font-bold text-dark-text m-0 flex items-center gap-2">
+                <span><?= htmlspecialchars(__('admin.modules.categories.status_popular'), ENT_QUOTES, 'UTF-8') ?></span>
+                <i class="fa-solid fa-fire text-xs text-[#eb1536]"></i>
+            </h2>
+            <p class="text-[11px] text-dark-muted m-0 mt-0.5"><?= htmlspecialchars(__('admin.modules.categories.status_popular_help'), ENT_QUOTES, 'UTF-8') ?></p>
+        </div>
+        <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" name="is_popular" value="1" <?= $isPopular ? 'checked' : '' ?> class="sr-only peer">
+            <div class="custom-switch-track switch-brand"></div>
+        </label>
+    </div>
 </div>

@@ -17,4 +17,8 @@ interface PageLayoutRepositoryInterface
     public function getRevisions(int $layoutId): array;
 
     public function getDefaultHomeLayout(): array;
+
+    public function resolveLayout(string $pageType, ?string $specificKey = null, string $tenantId = 'default', string $theme = 'default'): ?array;
+
+    public function getDefaultLayoutForPageType(string $pageType): array;
 }

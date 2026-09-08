@@ -37,6 +37,7 @@ class DefaultFirewallManager implements FirewallManagerInterface
             $entities = $this->entityStore->findBy(FirewallBan::class, [], ['id' => 'DESC'], 100);
             return array_map(static fn (FirewallBan $b): array => (array)$b, $entities);
         } catch (Throwable $e) {
+            error_log('[DefaultFirewallManager] Failed to get banned IPs: ' . $e->getMessage());
             return [];
         }
     }
@@ -54,7 +55,7 @@ class DefaultFirewallManager implements FirewallManagerInterface
             $ban->created_at = date('Y-m-d H:i:s');
             $this->entityStore->save($ban);
         } catch (Throwable $e) {
-            $banned = false;
+            error_log('[DefaultFirewallManager] Failed to ban IP ' . $ip . ': ' . $e->getMessage());
         }
     }
 
@@ -66,7 +67,7 @@ class DefaultFirewallManager implements FirewallManagerInterface
                 $this->entityStore->delete($ban);
             }
         } catch (Throwable $e) {
-            $unbanned = false;
+            error_log('[DefaultFirewallManager] Failed to unban IP ID ' . $id . ': ' . $e->getMessage());
         }
     }
 

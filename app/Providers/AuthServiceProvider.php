@@ -56,8 +56,8 @@ class AuthServiceProvider extends ServiceProvider
                 $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class),
                 $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface::class),
                 $this->container->get(OAuthIdentityRepositoryInterface::class),
-                $this->container->has(\App\Application\Contracts\TransactionManagerInterface::class)
-                    ? $this->container->get(\App\Application\Contracts\TransactionManagerInterface::class)
+                $this->container->has(\App\Shared\Application\Transaction\TransactionManagerInterface::class)
+                    ? $this->container->get(\App\Shared\Application\Transaction\TransactionManagerInterface::class)
                     : null
             );
         });

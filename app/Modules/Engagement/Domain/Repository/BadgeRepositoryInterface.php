@@ -18,6 +18,10 @@ interface BadgeRepositoryInterface
 
     public function findByUser(int $userId): array;
 
+    public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array;
+
+    public function findOneBy(array $criteria): ?Badge;
+
     public function save(object $badge): void;
 
     public function delete(object $badge): void;

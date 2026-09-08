@@ -2,152 +2,163 @@
 
 declare(strict_types=1);
 
-use App\Events\Hook;
+$postbitOrientation = (string)($postbitOrientation ?? 'horizontal');
 
-$filteredThreadContent = class_exists(Hook::class)
-    ? Hook::applyFilters('post.content.filter', $thread->content, ['viewer_reputation' => $_SESSION['reputation'] ?? 0, 'viewer_role_id' => $_SESSION['role_id'] ?? 2])
-    : $thread->content;
+$displayPosts = $posts ?? [];
+if (empty($displayPosts) && isset($thread) && ($pagination['page'] ?? 1) === 1) {
+    $displayPosts = [(object)[
+        'id' => 0,
+        'thread_id' => $thread->id,
+        'user_id' => $thread->user_id,
+        'author_name' => $thread->author_name ?? $thread->username ?? __('admin.common.admin_user'),
+        'author_avatar' => $thread->author_avatar ?? $thread->avatar ?? '',
+        'content' => $thread->content,
+        'created_at' => $thread->created_at,
+        'is_solution' => false,
+    ]];
+}
 
-$threadAttachmentsHtml = render_slot('thread.attachments', ['thread_id' => (int)($thread->id ?? 0)]);
+$solutionPost = $solutionPost ?? null;
+if ($solutionPost === null) {
+    foreach ($displayPosts as $p) {
+        if (!empty($p->is_solution) || (is_array($p) && !empty($p['is_solution']))) {
+            $solutionPost = $p;
+            break;
+        }
+    }
+}
 ?>
-<div class="space-y-6 max-w-4xl mx-auto" data-live-thread="<?= (int)($thread->id ?? 0) ?>">
-    <div class="flex items-center gap-3" data-live-presence aria-live="polite"></div>
-    <?php if (($aiSummary ?? null) instanceof \App\Plugins\AiAssistantPlugin\Entities\AiSummary): ?>
-        <section class="card p-6 border border-violet-500/40 bg-violet-500/10" aria-label="<?= htmlspecialchars(__('plugins.ai_assistant.summary_title'), ENT_QUOTES, 'UTF-8') ?>">
-            <h2 class="text-lg font-bold text-violet-300 m-0 mb-3"><?= htmlspecialchars(__('plugins.ai_assistant.summary_title'), ENT_QUOTES, 'UTF-8') ?></h2>
-            <p class="text-sm text-dark-muted leading-relaxed m-0"><?= nl2br(htmlspecialchars($aiSummary->summary, ENT_QUOTES, 'UTF-8')) ?></p>
-        </section>
-    <?php elseif (($aiEnabled ?? false) && count($posts) >= 50 && (int)($_SESSION['user_id'] ?? 0) > 0): ?>
-        <form action="<?= htmlspecialchars(route('threads.summarize', ['id' => $thread->id]), ENT_QUOTES, 'UTF-8') ?>" method="POST">
-            <?= csrf_field() ?>
-            <button type="submit" class="btn bg-violet-600 hover:bg-violet-700 text-white text-xs px-4 py-2 rounded-lg"><?= htmlspecialchars(__('plugins.ai_assistant.summarize'), ENT_QUOTES, 'UTF-8') ?></button>
-        </form>
-    <?php endif; ?>
-    <div class="card extracted-style-002dc26c478b p-6">
-        <div class="flex items-center gap-3 flex-wrap mb-2">
-            <?php if (!empty($thread->prefix_id)): ?>
-                <span class="badge px-3 py-1 rounded-md text-xs font-bold bg-brand-600/20 text-brand-400 border border-brand-500/30">
-                    <i class="fa-solid fa-tag mr-1"></i><?= htmlspecialchars((string)($thread->prefix_name ?? ('Prefix #' . $thread->prefix_id))) ?>
+<?php require dirname(__DIR__) . '/partials/breadcrumbs.php'; ?>
+
+<div class="site-container py-6">
+    <div class="forum-grid" data-live-thread="<?= (int)($thread->id ?? 0) ?>">
+    <div class="forum-content">
+        <div class="card p-6">
+            <div class="flex items-center gap-3 flex-wrap mb-2">
+                <?php if (!empty($thread->prefix_id)): ?>
+                    <?php $prefixId = (int)$thread->prefix_id; require dirname(__DIR__) . '/partials/thread_prefix.php'; ?>
+                <?php endif; ?>
+                <h1 class="text-2xl font-bold text-white m-0 leading-tight"><?= htmlspecialchars($thread->title) ?></h1>
+            </div>
+
+            <div class="flex items-center gap-3 text-xs text-muted flex-wrap">
+                <span class="badge badge--dark">
+                    <i class="fa-solid fa-calendar mr-1"></i><?= htmlspecialchars((string)__('messages.created')) ?>: <?= htmlspecialchars(substr((string)$thread->created_at, 0, 10)) ?>
                 </span>
-            <?php endif; ?>
-            <h1 class="text-2xl font-bold text-white m-0"><?= htmlspecialchars($thread->title) ?></h1>
+                <span class="badge badge--dark">
+                    <i class="fa-solid fa-eye mr-1"></i><?= htmlspecialchars((string)__('messages.views')) ?>: <?= (int)$thread->views ?>
+                </span>
+                <span class="badge badge--dark">
+                    <i class="fa-solid fa-comments mr-1"></i><?= htmlspecialchars((string)__('messages.replies')) ?>: <?= (int)($totalReplies ?? (isset($thread->reply_count) ? $thread->reply_count : max(0, count($displayPosts) - 1))) ?>
+                </span>
+                <?php if (!empty($thread->is_locked)): ?>
+                    <span class="badge badge--warning">
+                        <i class="fa-solid fa-lock mr-1"></i><?= htmlspecialchars((string)__('admin.common.locked')) ?>
+                    </span>
+                <?php endif; ?>
+            </div>
         </div>
 
-        <div class="extracted-style-1e348ef34618 flex items-center gap-3 text-xs text-dark-muted mb-4 border-b border-dark-border/60 pb-3">
-            <span class="badge extracted-style-df45b62f7859 bg-dark-bg px-2.5 py-1 rounded-md border border-dark-border"><?= htmlspecialchars(__('messages.created'), ENT_QUOTES, 'UTF-8') ?>: <?= htmlspecialchars($thread->created_at) ?></span>
-            <span class="badge extracted-style-1972862e937e bg-dark-bg px-2.5 py-1 rounded-md border border-dark-border"><?= htmlspecialchars(__('messages.views'), ENT_QUOTES, 'UTF-8') ?>: <?= $thread->views ?></span>
-            <?php if (!empty($thread->is_locked)): ?>
-                <span class="badge bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-1 rounded-md font-semibold"><i class="fa-solid fa-lock mr-1"></i><?= htmlspecialchars(__('admin.common.locked'), ENT_QUOTES, 'UTF-8') ?></span>
-            <?php endif; ?>
-        </div>
-
-        <div class="extracted-style-61b5c0746693 text-sm text-dark-muted leading-relaxed">
-            <?= nl2br((string)$filteredThreadContent) ?>
-        </div>
-
-        <?php if ($threadAttachmentsHtml !== ''): ?>
-            <?= $threadAttachmentsHtml ?>
+        <?php if (!empty($aiEnabled) && !empty($aiSummary)): ?>
+            <div class="card p-5 border-l-4 border-l-primary bg-primary/5">
+                <div class="flex items-center gap-2 mb-2 text-primary font-bold text-xs">
+                    <i class="fa-solid fa-robot"></i>
+                    <span><?= htmlspecialchars((string)__('threads.ai_summary_title')) ?></span>
+                </div>
+                <div class="text-xs text-muted leading-relaxed">
+                    <?= nl2br(htmlspecialchars((string)($aiSummary->summary ?? ''))) ?>
+                </div>
+            </div>
         <?php endif; ?>
-    </div>
 
-    <div class="card extracted-style-002dc26c478b p-6 space-y-4">
-        <h3 class="text-lg font-bold text-white border-b border-dark-border/60 pb-3 m-0">
-            <?= htmlspecialchars(__('messages.replies'), ENT_QUOTES, 'UTF-8') ?> (<?= count($posts) ?>)
-        </h3>
-        <?php if (empty($posts)): ?>
-            <p class="extracted-style-ec53afb161ad text-xs text-dark-muted"><?= htmlspecialchars(__('messages.no_replies_yet'), ENT_QUOTES, 'UTF-8') ?></p>
-        <?php else: ?>
-            <div class="space-y-4">
-                <?php foreach ($posts as $post): ?>
-                    <?php
-                    $filteredPostContent = class_exists(Hook::class)
-                        ? Hook::applyFilters('post.content.filter', $post->content, ['viewer_reputation' => $_SESSION['reputation'] ?? 0, 'viewer_role_id' => $_SESSION['role_id'] ?? 2])
-                        : $post->content;
-                    $postAttachmentsHtml = render_slot('post.attachments', ['post_id' => (int)($post->id ?? 0)]);
-                    ?>
-                    <div class="extracted-style-ecec27930918 p-4 rounded-xl <?= $post->is_solution ? 'bg-emerald-500/10 border border-emerald-500/40' : 'bg-dark-surface border border-dark-border/60' ?> space-y-2" data-post-id="<?= (int)($post->id ?? 0) ?>">
-                        <?php if ($post->is_solution): ?>
-                            <span class="badge px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">✓ <?= htmlspecialchars(__('threads.solution_badge'), ENT_QUOTES, 'UTF-8') ?></span>
-                        <?php endif; ?>
-                        <div class="text-sm text-dark-muted leading-relaxed">
-                            <?= nl2br((string)$filteredPostContent) ?>
-                        </div>
-                        <?php if ($postAttachmentsHtml !== ''): ?>
-                            <?= $postAttachmentsHtml ?>
-                        <?php endif; ?>
-                        <div class="text-[11px] text-dark-muted font-mono pt-2 border-t border-dark-border/30">
-                            <?= htmlspecialchars($post->created_at) ?>
-                        </div>
-                        <div class="reactions-bar flex flex-wrap items-center gap-1.5 pt-2" data-post-id="<?= (int)($post->id ?? 0) ?>">
-                            <?php
-                            $pId = (int)($post->id ?? 0);
-                            $postReactionSummary = $reactions[$pId] ?? ['total' => 0, 'reactions' => []];
-                            $activeTypes = [];
-                            foreach ($postReactionSummary['reactions'] ?? [] as $r) {
-                                if (!empty($r['reacted_by_me'])) {
-                                    $activeTypes[$r['type']] = true;
-                                }
-                            }
-                            $emojiIcons = [
-                                'like' => ['emoji' => '👍', 'label' => __('reactions.types.like')],
-                                'love' => ['emoji' => '❤️', 'label' => __('reactions.types.love')],
-                                'insightful' => ['emoji' => '💡', 'label' => __('reactions.types.insightful')],
-                                'funny' => ['emoji' => '😄', 'label' => __('reactions.types.funny')],
-                                'celebrate' => ['emoji' => '🎉', 'label' => __('reactions.types.celebrate')],
-                                'support' => ['emoji' => '🤝', 'label' => __('reactions.types.support')],
-                            ];
-                            ?>
-                            <?php foreach ($emojiIcons as $type => $item): ?>
-                                <?php
-                                $count = 0;
-                                foreach ($postReactionSummary['reactions'] ?? [] as $r) {
-                                    if ($r['type'] === $type) {
-                                        $count = (int)$r['count'];
-                                        break;
-                                    }
-                                }
-                                $isActive = isset($activeTypes[$type]);
-                                $endpoint = "/api/v1/posts/{$pId}/reactions/{$type}";
-                                ?>
-                                <button type="button"
-                                    class="reaction-btn text-xs px-2 py-1 rounded-lg border transition-all flex items-center gap-1 <?= $isActive ? 'bg-brand-500/20 border-brand-500/50 text-brand-300' : 'bg-dark-bg/60 border-dark-border/60 text-dark-muted hover:border-dark-border hover:text-white' ?>"
-                                    data-endpoint="<?= htmlspecialchars($endpoint, ENT_QUOTES, 'UTF-8') ?>"
-                                    data-post-id="<?= $pId ?>"
-                                    data-reaction-type="<?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>"
-                                    data-type="<?= htmlspecialchars($type, ENT_QUOTES, 'UTF-8') ?>"
-                                    data-active="<?= $isActive ? 'true' : 'false' ?>"
-                                    data-csrf="<?= htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') ?>"
-                                    data-swal-title="<?= htmlspecialchars(__('reactions.messages.added'), ENT_QUOTES, 'UTF-8') ?>"
-                                    data-swal-error-title="<?= htmlspecialchars(__('reactions.errors.failed'), ENT_QUOTES, 'UTF-8') ?>"
-                                    data-swal-icon="success"
-                                    aria-label="<?= htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8') ?>">
-                                    <span><?= $item['emoji'] ?></span>
-                                    <span class="count text-[11px]"><?= $count > 0 ? $count : '' ?></span>
-                                </button>
-                            <?php endforeach; ?>
-                        </div>
-                        <?php if ((int)($_SESSION['user_id'] ?? 0) === (int)$thread->user_id && !$post->is_solution): ?>
-                            <?php $solutionUrl = route('posts.accept_solution', ['threadId' => $thread->id, 'postId' => $post->id]); ?>
-                            <form action="<?= htmlspecialchars($solutionUrl, ENT_QUOTES, 'UTF-8') ?>" method="POST" data-confirm="<?= htmlspecialchars(__('threads.solution_confirm'), ENT_QUOTES, 'UTF-8') ?>" <?= confirmation_dataset($solutionUrl) ?>>
-                                <?= csrf_field() ?>
-                                <button type="submit" class="btn bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-3 py-2 rounded-lg"><?= htmlspecialchars(__('threads.solution_mark'), ENT_QUOTES, 'UTF-8') ?></button>
-                            </form>
-                        <?php endif; ?>
+        <?php if ($solutionPost !== null): ?>
+            <?php
+            $solAuthor = (string)(is_object($solutionPost) ? ($solutionPost->author_name ?? ($solutionPost->username ?? __('admin.common.admin_user'))) : ($solutionPost['author_name'] ?? ($solutionPost['username'] ?? __('admin.common.admin_user'))));
+            $solContent = (string)(is_object($solutionPost) ? ($solutionPost->content ?? '') : ($solutionPost['content'] ?? ''));
+            $solId = (int)(is_object($solutionPost) ? ($solutionPost->id ?? 0) : ($solutionPost['id'] ?? 0));
+            ?>
+            <div class="card p-5 border-l-4 border-l-emerald-500 bg-emerald-500/10 shadow-md shadow-emerald-950/20 solution-card" id="solution-summary">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-emerald-400 font-bold text-xs">
+                        <i class="fa-solid fa-circle-check text-sm"></i>
+                        <span><?= htmlspecialchars((string)__('threads.solution_badge')) ?></span>
+                        <span class="text-dark-muted font-normal">&bull; <?= htmlspecialchars($solAuthor) ?></span>
                     </div>
-                <?php endforeach; ?>
+                    <?php if ($solId > 0): ?>
+                        <a href="<?= htmlspecialchars($solutionJumpUrl ?? '#post-' . $solId) ?>" class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1">
+                            <span><?= htmlspecialchars((string)__('admin.common.view')) ?></span>
+                            <i class="fa-solid fa-arrow-down text-[10px]"></i>
+                        </a>
+                    <?php endif; ?>
+                </div>
+                <div class="text-xs text-dark-muted leading-relaxed">
+                    <?= nl2br(htmlspecialchars(mb_substr($solContent, 0, 300))) ?><?= mb_strlen($solContent) > 300 ? '&hellip;' : '' ?>
+                </div>
+            </div>
+        <?php endif; ?>
+
+        <div class="flex flex-col gap-4">
+            <?php $postIndex = 1 + (int)($pagination['offset'] ?? 0); ?>
+            <?php $postCount = count($displayPosts); ?>
+            <?php foreach ($displayPosts as $idx => $post): ?>
+                <?php require dirname(__DIR__) . '/partials/postbit.php'; ?>
+                <?php if ($idx < $postCount - 1): ?>
+                    <div class="h-px bg-white/5 my-1" aria-hidden="true"></div>
+                <?php endif; ?>
+                <?php $postIndex++; ?>
+            <?php endforeach; ?>
+        </div>
+
+        <?php if (!empty($pagination) && (int)($pagination['totalPages'] ?? 1) > 1): ?>
+            <?php
+            $curPage = (int)($pagination['page'] ?? 1);
+            $totalPages = (int)($pagination['totalPages'] ?? 1);
+            $threadBaseUrl = function_exists('route') ? route('threads.show', ['id' => $thread->id]) : url('/threads/' . $thread->id);
+            ?>
+            <nav class="flex items-center justify-center gap-2 py-4" aria-label="<?= htmlspecialchars((string)__('admin.nav.topics')) ?>">
+                <?php if ($curPage > 1): ?>
+                    <a href="<?= htmlspecialchars($threadBaseUrl . '?page=' . ($curPage - 1)) ?>" class="btn btn--sm btn--outline">
+                        <i class="fa-solid fa-chevron-left mr-1"></i><?= htmlspecialchars((string)__('messages.previous')) ?>
+                    </a>
+                <?php endif; ?>
+
+                <?php for ($p = 1; $p <= $totalPages; $p++): ?>
+                    <?php if ($p === 1 || $p === $totalPages || abs($p - $curPage) <= 2): ?>
+                        <a href="<?= htmlspecialchars($threadBaseUrl . '?page=' . $p) ?>" class="btn btn--sm <?= $p === $curPage ? 'btn--primary' : 'btn--outline' ?>">
+                            <?= $p ?>
+                        </a>
+                    <?php elseif (abs($p - $curPage) === 3): ?>
+                        <span class="text-xs text-muted px-1">&hellip;</span>
+                    <?php endif; ?>
+                <?php endfor; ?>
+
+                <?php if ($curPage < $totalPages): ?>
+                    <a href="<?= htmlspecialchars($threadBaseUrl . '?page=' . ($curPage + 1)) ?>" class="btn btn--sm btn--outline">
+                        <?= htmlspecialchars((string)__('messages.next')) ?><i class="fa-solid fa-chevron-right ml-1"></i>
+                    </a>
+                <?php endif; ?>
+            </nav>
+        <?php endif; ?>
+
+        <?php if (empty($thread->is_locked)): ?>
+            <div class="card p-6">
+                <div class="flex items-center gap-2 mb-3">
+                    <i class="fa-solid fa-reply text-primary"></i>
+                    <h3 class="text-base font-bold text-white m-0"><?= htmlspecialchars((string)__('messages.leave_reply')) ?></h3>
+                </div>
+                <form action="<?= function_exists('route') ? route('posts.store', ['threadId' => $thread->id]) : "/threads/{$thread->id}/reply" ?>" method="POST" class="flex flex-col gap-4">
+                    <?= csrf_field() ?>
+                    <textarea name="content" rows="4" required placeholder="<?= htmlspecialchars((string)__('messages.write_your_reply')) ?>" class="form-textarea"></textarea>
+                    <div class="flex items-center justify-between">
+                        <button type="submit" class="btn btn--primary">
+                            <i class="fa-solid fa-paper-plane mr-1"></i><?= htmlspecialchars((string)__('messages.submit')) ?>
+                        </button>
+                    </div>
+                </form>
             </div>
         <?php endif; ?>
     </div>
 
-    <?php if (empty($thread->is_locked)): ?>
-    <div class="card p-6 space-y-4">
-        <h4 class="text-base font-bold text-white m-0"><?= htmlspecialchars(__('messages.leave_reply'), ENT_QUOTES, 'UTF-8') ?></h4>
-        <form action="<?= function_exists('route') ? route('posts.store', ['threadId' => $thread->id]) : "/threads/{$thread->id}/reply" ?>" method="POST" class="space-y-4">
-            <div class="extracted-style-726cf47beb6f">
-                <textarea name="content" rows="4" required placeholder="<?= htmlspecialchars(__('messages.write_your_reply'), ENT_QUOTES, 'UTF-8') ?>" class="w-full rounded-xl bg-dark-bg border border-dark-border p-3 text-sm text-white focus:border-brand-500 focus:outline-none transition-colors"></textarea>
-            </div>
-            <button type="submit" class="btn bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-5 py-2.5 rounded-xl transition-all shadow-lg shadow-brand-600/20"><?= htmlspecialchars(__('messages.submit'), ENT_QUOTES, 'UTF-8') ?></button>
-        </form>
-    </div>
-    <?php endif; ?>
+    <?php require dirname(__DIR__) . '/partials/sidebar.php'; ?>
+</div>
 </div>

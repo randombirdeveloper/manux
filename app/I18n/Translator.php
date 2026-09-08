@@ -123,6 +123,11 @@ class Translator
 
     private function getLine(string $locale, string $key): ?string
     {
+        $override = $this->resolveDbOverride($locale, $key);
+        if ($override !== null) {
+            return $override;
+        }
+
         $parts = explode('.', $key);
         $group = array_shift($parts);
 
@@ -196,5 +201,25 @@ class Translator
         }
 
         return $line;
+    }
+
+    private function resolveDbOverride(string $locale, string $key): ?string
+    {
+        if (!function_exists('app')) {
+            return null;
+        }
+
+        try {
+            if (app()->has(\App\Modules\Experience\Domain\Repository\TranslationOverrideRepositoryInterface::class)) {
+                $repo = app(\App\Modules\Experience\Domain\Repository\TranslationOverrideRepositoryInterface::class);
+                $tenant = isset($_SESSION['tenant_id']) ? (string)$_SESSION['tenant_id'] : 'default';
+                $theme = isset($_SESSION['theme']) ? (string)$_SESSION['theme'] : 'default';
+                return $repo->getOverride($locale, $key, $theme, $tenant);
+            }
+        } catch (\Throwable) {
+            return null;
+        }
+
+        return null;
     }
 }

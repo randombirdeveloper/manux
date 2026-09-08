@@ -6,21 +6,21 @@ Test framework'ü PHPUnit 10.5'tir. `phpunit.xml`, `tests/bootstrap.php` ile ba�
 
 | Suite | Dosya sayısı | Test sayısı | Assertion sayısı | Kapsam |
 |---|---:|---:|---:|---|
-| `tests/Architecture` | 32 | 109 | 4.645 | Layer bağımlılıkları, strict types, rota/izin sözleşmesi, i18n eşitliği, CSP/asset, migration immutability, entity magic-method politikası, ham SQL allowlist, repository binding kapsamı ve test izolasyonu |
-| `tests/Unit` | 137 | 500 | 1.702 | Container/router/PSR-7, CQRS handler'ları, keyset cursor, middlewares, domain değerleri, güvenlik, cache, i18n, view components, plugin servisleri |
+| `tests/Architecture` | 32 | 111 | 4.873 | Layer bağımlılıkları, strict types, rota/izin sözleşmesi, i18n eşitliği, CSP/asset, migration immutability, entity magic-method politikası, ham SQL allowlist, repository binding kapsamı ve test izolasyonu |
+| `tests/Unit` | 138 | 511 | 1.730 | Container/router/PSR-7, CQRS handler'ları, keyset cursor, middlewares, domain değerleri, güvenlik, cache, i18n, markdown formatter, view components, plugin servisleri |
 | `tests/Feature` | 18 | 71 | 991 | Controller ve kurumsal/kategori-konu özelliklerinin geniş davranış testleri, reaksiyonlar ve tenant izolasyonu |
-| `tests/Integration` | 119 | 564 | 5.729 | HTTP yaşam döngüsü, DB/ORM/migration, tenant repos, queue/outbox, eklenti yaşam döngüsü, API, OAuth, tema, storage, arama fallback'i, rota sözleşme matrisi |
+| `tests/Integration` | 120 | 640 | 6.305 | HTTP yaşam döngüsü, DB/ORM/migration, tenant repos, queue/outbox, eklenti yaşam döngüsü, API, OAuth, tema, storage, arama fallback'i, rota sözleşme matrisi, erişim matrisi ve boundary kontrolleri |
 | `tests/Performance` | 2 | 6 | 26 | Sorgu sayısı regresyonu, fixture benchmarkları ve veritabanı performans kontrolleri |
-| **Toplam** | **308** | **1.250** | **13.093** | **0 failure, 0 error, 4 deprecation, 5 skipped (Exit code: 0)** |
+| **Toplam** | **310** | **1.339** | **13.925** | **0 failure, 0 error, 1 deprecation, 5 skipped (Exit code: 0)** |
 
 ## Önemli test eşleşmeleri
 
-- Rotalar/API/güvenlik: `ExhaustiveRouteMatrixContractTest`, `RouteRegistrationIntegrationTest`, `ApiVersioningAndRoutingTest`, `ApiPrincipalAndScopeSecurityTest`, `ApiMutationAuthenticationTest`, `SecurityHardeningTest`.
+- Rotalar/API/güvenlik: `ExhaustiveRouteMatrixContractTest`, `RouteRegistrationIntegrationTest`, `ApiVersioningAndRoutingTest`, `ApiPrincipalAndScopeSecurityTest`, `ApiMutationAuthenticationTest`, `SecurityHardeningTest`, `AccessMatrixBoundaryTest`.
 - Veri/CQRS: `DatabaseOrmTest`, `RepositoryPatternTest`, `CqrsAndOutboxDeepPipelineTest`, `MigrationContractLifecycleTest`, `UpdateThreadHandlerTest`, `DeleteThreadHandlerTest`, `AcceptSolutionHandlerTest`.
-- Görünüm/tema: `ThemeEngineTest`, `ThemeMarketplaceAndCompilerTest`, `PageBuilderAndDataBindingTest`, `ThreadWebControllerFlowTest`, `ViewComponents*Test`.
+- Görünüm/tema: `ThemeEngineTest`, `ThemeMarketplaceAndCompilerTest`, `PageBuilderAndDataBindingTest`, `ThreadWebControllerFlowTest`, `CategoryWebControllerTest`, `MarkdownEditorFormatterTest`, `ViewComponents*Test`.
 - Eklentiler/entegrasyonlar: `ReputationStorePluginTest`, `LiveInteractionsPluginTest`, `AiAssistantPluginTest`, `DatabaseSearchFallbackTest`, `ImageProcessorDeepTest`, `QueueWorker*Test`.
-- Mimari & Sözleşmeler: `ArchitectureBoundaryPolicyTest`, `RawSqlAllowlistTest`, `RepositoryBindingCoverageTest`, `SilentCatchPolicyTest`, `LayerDependencyAndExceptionPolicyTest`.
-- Frontend & E2E: `tests/Frontend/` (Vitest + jsdom konfigürasyonu), `tests/E2E/` (Playwright E2E spec'leri).
+- Mimari & Sözleşmeler: `ArchitectureBoundaryPolicyTest`, `RawSqlAllowlistTest`, `RepositoryBindingCoverageTest`, `SilentCatchPolicyTest`, `LayerDependencyAndExceptionPolicyTest`, `PerformanceQueryCountTest`, `WebCqrsBoundaryTest`.
+- Frontend & E2E: `tests/Frontend/` (Vitest + jsdom: 3 dosya, 9 test %100 başarılı), `tests/E2E/` (Playwright E2E: 19 test %100 başarılı).
 
 ## Çalıştırma
 
@@ -30,5 +30,5 @@ php tests/runner.php --display-warnings --display-deprecations
 php -d zend.assertions=1 vendor/bin/phpunit
 ```
 
-2026-09-04 tarihinde sistem PHP 8.5.9 ile tam süit çalıştırıldı:
-**1.250 test, 13.093 assertion; 0 assertion failure, 0 error, 4 deprecation, 5 kasıtlı atlama, %100 başarılı (Exit Code 0).**
+2026-09-08 tarihinde sistem PHP 8.5.9 ile tam süit çalıştırıldı:
+**1.339 test, 13.925 assertion; 0 assertion failure, 0 error, 1 deprecation, 5 kasıtlı atlama, %100 başarılı (Exit Code 0).**

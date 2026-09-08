@@ -1,0 +1,45 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PostbitConfig",
+  "type": "object",
+  "properties": {
+    "orientation": {
+      "type": "string",
+      "enum": ["horizontal", "vertical"],
+      "default": "horizontal"
+    },
+    "user_override_allowed": {
+      "type": "boolean",
+      "default": true
+    },
+    "visible_user_fields": {
+      "type": "object",
+      "properties": {
+        "avatar": { "type": "boolean", "default": true },
+        "username": { "type": "boolean", "default": true },
+        "badge": { "type": "boolean", "default": true },
+        "custom_title": { "type": "boolean", "default": true },
+        "posts_count": { "type": "boolean", "default": true },
+        "join_date": { "type": "boolean", "default": true },
+        "reputation": { "type": "boolean", "default": true },
+        "online_status": { "type": "boolean", "default": true }
+      }
+    },
+    "visible_actions": {
+      "type": "object",
+      "properties": {
+        "quote": { "type": "boolean", "default": true },
+        "reply": { "type": "boolean", "default": true },
+        "edit": { "type": "boolean", "default": true },
+        "delete": { "type": "boolean", "default": true },
+        "report": { "type": "boolean", "default": true },
+        "reactions": { "type": "boolean", "default": true }
+      }
+    },
+    "signature_visible": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": ["orientation", "user_override_allowed", "visible_user_fields", "visible_actions"]
+}

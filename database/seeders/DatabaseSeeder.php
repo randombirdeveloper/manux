@@ -187,6 +187,7 @@ class DatabaseSeeder extends Seeder
             'category.create', 'category.edit', 'category.delete', 'member.view', 'member.create',
             'member.edit', 'member.delete', 'member.edit_role', 'role.view', 'role.create',
             'role.edit', 'role.delete', 'theme.view', 'theme.customize', 'theme.install',
+            'theme.pagebuilder.use', 'theme.pagebuilder.publish',
             'plugin.view', 'plugin.manage', 'language.view', 'language.edit', 'pm.send',
             'pm.view_all', 'moderation.view', 'moderation.act', 'settings.view', 'settings.edit',
             'system.logs', 'system.backups', 'system.admin_access', 'admin.builder', 'admin.themes',

@@ -43,7 +43,7 @@ class AdminAuthMiddleware implements MiddlewareInterface
         }
 
         if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-            @session_start();
+            session_start();
         }
 
         $userId = (int)($_SESSION['user_id'] ?? $_SESSION['user']['id'] ?? $_SESSION['admin_user_id'] ?? 0);

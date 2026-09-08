@@ -28,7 +28,8 @@ final class LoginSecurityService implements LoginSecurityInterface
             $lastAttempt = isset($attempts[0]) ? strtotime((string)$attempts[0]) : false;
             $remaining = $lastAttempt === false ? 0 : max(0, $delay - (time() - $lastAttempt));
             return ['retry_after' => $remaining, 'captcha_required' => $failures >= 3, 'failures' => $failures];
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[LoginSecurityService] checkAttempt error: ' . $e->getMessage());
             return ['retry_after' => 0, 'captcha_required' => false, 'failures' => 0];
         }
     }
@@ -53,7 +54,7 @@ final class LoginSecurityService implements LoginSecurityInterface
             $this->recordSession($userId, $ipAddress, $userAgent, $country, $city);
             $this->recordAnomaly($userId, $ipAddress, $country);
         } catch (Throwable $exception) {
-            error_log($exception->getMessage());
+            error_log('[LoginSecurityService] recordAttempt error: ' . $exception->getMessage());
         }
     }
 
@@ -61,7 +62,8 @@ final class LoginSecurityService implements LoginSecurityInterface
     {
         try {
             return $this->repository->getSessions($userId);
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[LoginSecurityService] sessions error: ' . $e->getMessage());
             return [];
         }
     }
@@ -70,7 +72,8 @@ final class LoginSecurityService implements LoginSecurityInterface
     {
         try {
             return $this->repository->revokeSession($userId, $sessionHash);
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[LoginSecurityService] revokeSession error: ' . $e->getMessage());
             return false;
         }
     }
@@ -83,7 +86,8 @@ final class LoginSecurityService implements LoginSecurityInterface
         try {
             $sessionHash = hash('sha256', (string)(session_id() ?: ''));
             return $this->repository->currentSessionRevoked($userId, $sessionHash);
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[LoginSecurityService] currentSessionRevoked error: ' . $e->getMessage());
             return false;
         }
     }

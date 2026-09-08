@@ -60,11 +60,18 @@ if (!function_exists('trans_choice')) {
 if (!function_exists('site_url')) {
     function site_url(string $path = ''): string
     {
-        static $settingsManager = null;
-        if ($settingsManager === null) {
-            $settingsManager = new \App\Settings\SettingsSchemaManager();
+        if (isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] !== '') {
+            $scheme = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https://' : 'http://';
+            $baseUrl = rtrim($scheme . $_SERVER['HTTP_HOST'], '/');
+        } elseif (getenv('APP_URL') !== false && getenv('APP_URL') !== '') {
+            $baseUrl = rtrim((string)getenv('APP_URL'), '/');
+        } else {
+            static $settingsManager = null;
+            if ($settingsManager === null) {
+                $settingsManager = new \App\Settings\SettingsSchemaManager();
+            }
+            $baseUrl = rtrim((string)$settingsManager->getSetting('site_url', 'http://localhost:8080'), '/');
         }
-        $baseUrl = rtrim((string)$settingsManager->getSetting('site_url', 'http://localhost:8080'), '/');
         $path = ltrim($path, '/');
         return $path === '' ? $baseUrl : "{$baseUrl}/{$path}";
     }
@@ -105,6 +112,45 @@ if (!function_exists('theme_asset')) {
         $themesDir = trim((string)$settingsManager->getSetting('themes_dir', 'themes'), '/');
         $path = ltrim($path, '/');
         return site_url("{$themesDir}/{$theme}/assets/{$path}");
+    }
+}
+
+if (!function_exists('load_partial')) {
+    function load_partial(string $name, array $data = []): void
+    {
+        static $themeManager = null;
+        if ($themeManager === null) {
+            $themeManager = new \App\View\ThemeManager();
+        }
+        $cleanName = ltrim($name, '/');
+        if (!str_starts_with($cleanName, 'partials/') && !str_contains($cleanName, '/')) {
+            $cleanName = "partials/{$cleanName}";
+        }
+        $partialPath = $themeManager->resolveTemplate($cleanName);
+        if (file_exists($partialPath)) {
+            if (!empty($data)) {
+                extract($data, EXTR_SKIP);
+            }
+            include $partialPath;
+        }
+    }
+}
+
+if (!function_exists('theme_partial')) {
+    function theme_partial(string $name, array $data = []): void
+    {
+        load_partial($name, $data);
+    }
+}
+
+if (!function_exists('header_config')) {
+    function header_config(?string $key = null, mixed $default = null): mixed
+    {
+        $instance = \App\View\Theme\HeaderConfig::getInstance();
+        if ($key === null) {
+            return $instance;
+        }
+        return $instance->get($key, $default);
     }
 }
 
@@ -163,15 +209,15 @@ if (!function_exists('render_stat_card')) {
             default => 'text-emerald-400',
         };
 
-        return "<div class='bg-dark-surface border border-dark-border rounded-xl p-5 flex items-center justify-between hover:border-brand-600/60 transition-all shadow-md'>
+        return "<div class='bg-dark-surface border border-dark-border rounded-xl p-5 flex items-center justify-between hover:border-brand-600/60 hover:-translate-y-1 hover:shadow-lg hover:shadow-brand-600/10 transition-all duration-300 group cursor-default shadow-md'>
             <div>
                 <p class='text-[11px] font-bold uppercase tracking-wider text-dark-muted m-0'>" . htmlspecialchars($title) . "</p>
-                <h2 class='text-3xl font-bold {$valueColorClass} m-0 mt-1'>" . htmlspecialchars((string)$value) . "</h2>
+                <h2 class='text-3xl font-bold {$valueColorClass} m-0 mt-1 tracking-tight'>" . htmlspecialchars((string)$value) . "</h2>
                 <p class='text-xs {$trendColor} font-medium m-0 mt-2 flex items-center gap-1'>
                     <i class='fa-solid {$trendIcon}'></i> " . htmlspecialchars($trend) . "
                 </p>
             </div>
-            <div class='w-12 h-12 rounded-xl bg-brand-600/15 text-brand-600 text-xl flex items-center justify-center'>
+            <div class='w-12 h-12 rounded-xl bg-brand-600/15 text-brand-600 text-xl flex items-center justify-center group-hover:scale-110 group-hover:bg-brand-600 group-hover:text-white transition-all duration-300'>
                 <i class='{$icon}'></i>
             </div>
         </div>";
@@ -333,6 +379,53 @@ if (!function_exists('csrf_token')) {
     function csrf_token(): string
     {
         return \App\Http\Middlewares\CsrfMiddleware::getToken();
+    }
+}
+
+if (!function_exists('supported_languages')) {
+    function supported_languages(?string $currentLocale = null): array
+    {
+        return \App\I18n\LanguageManager::getInstance()->getLanguages($currentLocale);
+    }
+}
+
+if (!function_exists('current_language')) {
+    function current_language(): array
+    {
+        $manager = \App\I18n\LanguageManager::getInstance();
+        $currentLocale = $manager->getCurrentLocale();
+        return $manager->getLanguage($currentLocale) ?? [
+            'code' => $currentLocale,
+            'label' => strtoupper($currentLocale),
+            'name' => strtoupper($currentLocale),
+            'country' => $currentLocale,
+            'flag' => $manager->resolveFlagUrl($currentLocale),
+            'direction' => 'ltr',
+            'is_default' => true,
+            'is_active' => true,
+            'url' => $manager->getSwitchUrl($currentLocale),
+        ];
+    }
+}
+
+if (!function_exists('language_switch_url')) {
+    function language_switch_url(string $code, ?string $currentQuery = null): string
+    {
+        return \App\I18n\LanguageManager::getInstance()->getSwitchUrl($code, $currentQuery);
+    }
+}
+
+if (!function_exists('current_user_id')) {
+    function current_user_id(): ?int
+    {
+        return \App\Http\Helpers\WebAuthHelper::getUserId();
+    }
+}
+
+if (!function_exists('is_logged_in')) {
+    function is_logged_in(): bool
+    {
+        return \App\Http\Helpers\WebAuthHelper::isLoggedIn();
     }
 }
 

@@ -24,7 +24,7 @@ class UpdateRoleHandler implements CommandHandlerInterface
 
     public function handle(object $command): Role
     {
-        assert($command instanceof UpdateRoleCommand);
+        if (!$command instanceof UpdateRoleCommand) { throw new \InvalidArgumentException('Expected instance of ' . UpdateRoleCommand::class); }
 
         $errors = $this->validator->validate([
             'name' => $command->name,
@@ -40,8 +40,6 @@ class UpdateRoleHandler implements CommandHandlerInterface
         if ($role === null) {
             throw new NotFoundException(__('errors.not_found'));
         }
-
-        assert($role instanceof Role);
 
         $role->name = $command->name;
         $role->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $command->name), '-'));

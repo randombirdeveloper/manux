@@ -19,7 +19,11 @@ RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers \
 
 COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
 
-FROM base AS deps
+FROM base AS deps-prod
+COPY composer.json composer.lock* ./
+RUN composer install --no-dev --no-scripts --no-autoloader --no-interaction --prefer-dist
+
+FROM base AS deps-dev
 COPY composer.json composer.lock* ./
 RUN composer install --no-scripts --no-autoloader --no-interaction --prefer-dist
 
@@ -28,7 +32,7 @@ RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers \
     && pecl install xdebug \
     && docker-php-ext-enable xdebug \
     && apk del .build-deps
-COPY --from=deps /var/www/html/vendor /var/www/html/vendor
+COPY --from=deps-dev /var/www/html/vendor /var/www/html/vendor
 COPY . .
 RUN composer dump-autoload --optimize
 EXPOSE 9000
@@ -53,7 +57,7 @@ RUN { \
         echo 'pm.status_path = /status'; \
         echo 'ping.path = /ping'; \
     } > /usr/local/etc/php-fpm.d/zz-docker-prod.conf
-COPY --from=deps /var/www/html/vendor /var/www/html/vendor
+COPY --from=deps-prod /var/www/html/vendor /var/www/html/vendor
 COPY . .
 RUN composer dump-autoload --no-dev --optimize
 USER www-data

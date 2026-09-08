@@ -132,6 +132,7 @@ final class SearchManager
                     continue;
                 }
                 $result = get_object_vars($entity);
+                unset($result['password_hash'], $result['two_factor_secret']);
                 $result['highlight'] = [$field => $this->createHighlight($value, $query)];
                 $results[] = $result;
                 break;

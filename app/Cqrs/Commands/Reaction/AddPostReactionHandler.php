@@ -28,7 +28,7 @@ final class AddPostReactionHandler implements CommandHandlerInterface
 
     public function handle(object $command): bool
     {
-        assert($command instanceof AddPostReactionCommand);
+        if (!$command instanceof AddPostReactionCommand) { throw new \InvalidArgumentException('Expected instance of ' . AddPostReactionCommand::class); }
 
         if (!ReactionType::isValid($command->reactionType)) {
             throw new ValidationException(['reaction_type' => __('reactions.errors.invalid_type')]);

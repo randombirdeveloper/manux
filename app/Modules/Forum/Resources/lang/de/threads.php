@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return array (
   'add_sample_reply' => 'Beispielantwort hinzufügen',
+  'ai_summary_title' => 'KI-Themenzusammenfassung',
   'animated_replies' => 'Animierte Antworten',
   'bold' => 'Fett',
   'bullet_list' => 'Aufzählung',
@@ -19,9 +20,12 @@ return array (
   'image' => 'Bild hinzufügen',
   'instant_view' => 'Sofortansicht',
   'italic' => 'Kursiv',
+  'jump_to_solution' => 'Zur Lösung springen',
   'link' => 'Link hinzufügen',
+  'link_to_post' => 'Link zu diesem Beitrag',
   'lock_desc' => 'Neue Antworten einschränken',
   'lock_label' => 'Thema sperren',
+  'locked_message' => 'Dieses Thema ist gesperrt. Neue Antworten sind deaktiviert.',
   'master_member' => 'Erfahrenes Mitglied',
   'mode_toggle' => 'Code / Rich Text',
   'moderator' => 'Moderator',

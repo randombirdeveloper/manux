@@ -53,7 +53,7 @@ class DatabaseAnnouncementRepository implements AnnouncementRepositoryInterface
         $announcement->title = (string)($data['title'] ?? '');
         $announcement->content = (string)($data['content'] ?? '');
         $announcement->type = (string)($data['type'] ?? 'info');
-        $announcement->is_active = !empty($data['is_active']);
+        $announcement->is_active = !empty($data['is_active']) ? 1 : 0;
         $announcement->created_at = (string)($data['created_at'] ?? date('Y-m-d H:i:s'));
         $announcement->updated_at = (string)($data['updated_at'] ?? date('Y-m-d H:i:s'));
 
@@ -78,7 +78,7 @@ class DatabaseAnnouncementRepository implements AnnouncementRepositoryInterface
             $announcement->type = (string)$data['type'];
         }
         if (array_key_exists('is_active', $data)) {
-            $announcement->is_active = !empty($data['is_active']);
+            $announcement->is_active = !empty($data['is_active']) ? 1 : 0;
         }
         $announcement->updated_at = date('Y-m-d H:i:s');
 

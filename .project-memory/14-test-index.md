@@ -259,6 +259,7 @@ Bu indeks, her test dosyasını ve tek satırda tanımlanan test metodlarını g
 | Integration/ValidationRulesExpandedTest.php | testExpandedValidationRules() |
 | Integration/VotingAndBookmarkTest.php | testVotingSystem();testBookmarkAndSubscriptionToggle() |
 | Integration/WebControllersTest.php | testForumIndexControllerResponse();testAdminDashboardAndBuilderController() |
+| Integration/Security/AccessMatrixBoundaryTest.php | testUserCannotUpdateAnotherUsersThreadWithoutPermission();testModeratorCanUpdateOthersThreadWithPermission();testPinAndLockChangesRequireExplicitPermissions();testSearchSqlFallbackNeverExposesSensitiveUserFields() |
 | Integration/WebRoutingAndControllersTest.php | testThreadWebControllerIndexAndShow();testThreadWebControllerStoreAndReply();testAuthWebControllerLoginAndRegister();testCategoryWebControllerShow();testUserWebControllerProfile() |
 
 ## Paylaşılan destek

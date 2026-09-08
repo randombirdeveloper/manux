@@ -23,7 +23,7 @@ class CreateBadgeHandler implements CommandHandlerInterface
 
     public function handle(object $command): Badge
     {
-        assert($command instanceof CreateBadgeCommand);
+        if (!$command instanceof CreateBadgeCommand) { throw new \InvalidArgumentException('Expected instance of ' . CreateBadgeCommand::class); }
 
         $errors = $this->validator->validate([
             'name' => $command->name,

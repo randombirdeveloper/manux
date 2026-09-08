@@ -12,7 +12,7 @@ interface ConversationRepositoryInterface
 
     public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array;
 
-    public function findByUser(int $userId): array;
+    public function findByUser(int $userId, int $limit = 20, int $offset = 0): array;
 
     public function save(object $conversation): void;
 

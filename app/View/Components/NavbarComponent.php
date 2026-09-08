@@ -54,13 +54,13 @@ class NavbarComponent extends AbstractComponent
         $urlLogin = function_exists('route') ? route('login') : site_url('/login');
         $urlRegister = function_exists('route') ? route('register') : site_url('/register');
 
-        return "<nav class='navbar flex justify--between items--center p-4 mb-6 card--glass'>
-            <a href='{$homeUrl}' class='text-xl text-primary text-bold'>{$brand}</a>
-            <div class='flex gap--md items--center'>
-                <a href='{$urlHome}' class='btn btn--ghost btn--sm'>{$homeText}</a>
-                <a href='{$urlThreads}' class='btn btn--ghost btn--sm'>{$threadsText}</a>
-                <a href='{$urlLogin}' class='btn btn--ghost btn--sm'>{$loginText}</a>
-                <a href='{$urlRegister}' class='btn btn--primary btn--sm'>{$registerText}</a>
+        return "<nav class='flex justify-between items-center px-6 py-4 mb-6 bg-dark-surface/60 backdrop-blur-md border border-white/10 rounded-2xl shadow-xl'>
+            <a href='{$homeUrl}' class='text-xl font-extrabold text-white hover:text-brand-500 transition-colors tracking-tight'>{$brand}</a>
+            <div class='flex gap-3 items-center'>
+                <a href='{$urlHome}' class='px-3.5 py-1.5 rounded-xl text-xs font-semibold text-dark-muted hover:text-white bg-white/5 hover:bg-white/10 transition-all'>{$homeText}</a>
+                <a href='{$urlThreads}' class='px-3.5 py-1.5 rounded-xl text-xs font-semibold text-dark-muted hover:text-white bg-white/5 hover:bg-white/10 transition-all'>{$threadsText}</a>
+                <a href='{$urlLogin}' class='px-3.5 py-1.5 rounded-xl text-xs font-semibold text-dark-muted hover:text-white bg-white/5 hover:bg-white/10 transition-all'>{$loginText}</a>
+                <a href='{$urlRegister}' class='px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-brand-600 hover:bg-brand-500 shadow-md shadow-brand-600/20 transition-all'>{$registerText}</a>
             </div>
         </nav>";
     }

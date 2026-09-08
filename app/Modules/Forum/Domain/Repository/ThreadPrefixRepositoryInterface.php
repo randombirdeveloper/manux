@@ -12,7 +12,7 @@ interface ThreadPrefixRepositoryInterface
 
     public function findActive(): array;
 
-    public function findForCategory(int $categoryId): array;
+    public function findForCategory(int $categoryId, ?int $roleId = null): array;
 
     public function save(object $prefix): void;
 

@@ -180,6 +180,7 @@ return array (
       'saved_success' => 'Sistem ayarları veritabanına başarıyla kaydedildi.',
       'site_author' => 'Site Yazarı (Meta Author)',
       'site_description' => 'Site Açıklaması (Meta Description)',
+      'site_footer_text' => 'Footer Tanıtım Yazısı',
       'site_keywords' => 'Anahtar Kelimeler (Meta Keywords)',
       'site_name' => 'Site Adı',
       'site_url' => 'Site URL Adresi',

@@ -30,7 +30,7 @@ final class RegisterUserHandler implements CommandHandlerInterface
 
     public function handle(object $command): User
     {
-        assert($command instanceof RegisterUserCommand);
+        if (!$command instanceof RegisterUserCommand) { throw new \InvalidArgumentException('Expected instance of ' . RegisterUserCommand::class); }
 
         $this->validate($command);
         $this->ensureEmailIsAvailable($command->email);

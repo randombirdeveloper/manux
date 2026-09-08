@@ -39,7 +39,7 @@ final class FrontendBehaviorPolicyTest extends TestCase
     public function testAdminTemplatesContainNoHtmlComments(): void
     {
         $violations = [];
-        foreach ($this->files(['themes/default/admin', 'themes/default/layouts'], ['php', 'html']) as $file) {
+        foreach ($this->files(['themes', 'app', 'plugins'], ['php', 'html']) as $file) {
             if (str_contains((string)file_get_contents($file), '<!--')) {
                 $violations[] = $file;
             }

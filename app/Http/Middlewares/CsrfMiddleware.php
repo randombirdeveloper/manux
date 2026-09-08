@@ -46,16 +46,15 @@ class CsrfMiddleware implements MiddlewareInterface
             }
         }
         $path = $request->getUri()->getPath();
+        $normalizedPath = rtrim($path, '/') ?: '/';
         $publicApiRoutes = [
             '/api/v1/auth/login',
             '/api/v1/auth/register',
             '/api/v1/auth/forgot-password',
             '/api/v1/auth/reset-password',
-            '/register',
-            '/admin/login',
-            '/admin/plugins/add',
+            '/api/v1/newsletter/subscribe',
         ];
-        if (in_array($path, $publicApiRoutes, true)) {
+        if (in_array($normalizedPath, $publicApiRoutes, true)) {
             $isBearerApi = true;
         }
 
@@ -118,7 +117,7 @@ class CsrfMiddleware implements MiddlewareInterface
                     'secure' => isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
                 ]);
             }
-            @session_start();
+            session_start();
         }
     }
 

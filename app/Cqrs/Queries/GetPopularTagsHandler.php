@@ -18,7 +18,7 @@ class GetPopularTagsHandler implements QueryHandlerInterface
 
     public function handle(object $query): array
     {
-        assert($query instanceof GetPopularTagsQuery);
+        if (!$query instanceof GetPopularTagsQuery) { throw new \InvalidArgumentException('Expected instance of ' . GetPopularTagsQuery::class); }
 
         return $this->tags->findPopular($query->limit);
     }

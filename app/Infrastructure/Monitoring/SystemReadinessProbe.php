@@ -31,7 +31,8 @@ final class SystemReadinessProbe implements ReadinessProbeInterface
         try {
             $this->connection->getPdo()->query('SELECT 1');
             return true;
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[SystemReadinessProbe] Database readiness check failed: ' . $e->getMessage());
             return false;
         }
     }

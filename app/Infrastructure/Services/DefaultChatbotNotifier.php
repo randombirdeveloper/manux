@@ -143,7 +143,7 @@ class DefaultChatbotNotifier implements ChatbotNotifierInterface
         try {
             if ($this->entityStore !== null) {
                 $setting = $this->entityStore->find(SystemSetting::class, 'plugin_bot_notifier_config');
-                if ($setting !== null && $setting->value_text !== '') {
+                if ($setting instanceof SystemSetting && $setting->value_text !== '') {
                     $decoded = json_decode($setting->value_text, true);
                     if (is_array($decoded)) {
                         self::$inMemoryConfig = array_merge($defaults, $decoded);
@@ -168,7 +168,7 @@ class DefaultChatbotNotifier implements ChatbotNotifierInterface
             if ($this->entityStore !== null) {
                 $json = json_encode($merged, JSON_UNESCAPED_UNICODE);
                 $setting = $this->entityStore->find(SystemSetting::class, 'plugin_bot_notifier_config');
-                if ($setting === null) {
+                if (!$setting instanceof SystemSetting) {
                     $setting = new SystemSetting();
                     $setting->key_name = 'plugin_bot_notifier_config';
                 }

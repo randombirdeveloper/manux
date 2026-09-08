@@ -1,13 +1,14 @@
 (() => {
-    const mode = localStorage.getItem('theme_mode') || 'dark';
-    const accent = localStorage.getItem('theme_accent') || (mode === 'light' ? 'indigo' : 'crimson');
+    const mode = localStorage.getItem('admin_theme_mode') || localStorage.getItem('theme_mode') || 'dark';
+    const accent = localStorage.getItem('admin_theme_accent') || localStorage.getItem('theme_accent') || (mode === 'light' ? 'indigo' : 'crimson');
     const root = document.documentElement;
-    const availableAccents = ['crimson', 'emerald', 'indigo', 'amber'];
+    const availableAccents = ['crimson', 'emerald', 'indigo', 'amber', 'cyan'];
     const safeAccent = availableAccents.includes(accent) ? accent : 'crimson';
 
     root.classList.toggle('light', mode === 'light');
     root.classList.toggle('dark', mode !== 'light');
     root.dataset.theme = mode === 'light' ? 'light' : 'dark';
+    root.dataset.themeAccent = safeAccent;
     availableAccents.forEach(value => root.classList.remove(`accent-${value}`));
     root.classList.add(`accent-${safeAccent}`);
 

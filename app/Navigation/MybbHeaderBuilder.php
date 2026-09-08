@@ -41,8 +41,16 @@ class MybbHeaderBuilder
         $siteUrl = function_exists('route') ? route('forum.index') : '/';
 
         $searchPlaceholder = htmlspecialchars($this->translator->trans('admin.header.search_placeholder'));
-        $messagesTitle = htmlspecialchars($this->translator->trans('admin.header.messages'));
-        $notificationsTitle = htmlspecialchars($this->translator->trans('admin.header.notifications'));
+        $messagesTitle = htmlspecialchars($this->translator->trans('admin.popover.private_messages'));
+        $notificationsTitle = htmlspecialchars($this->translator->trans('admin.popover.notifications'));
+        $markAllReadText = htmlspecialchars($this->translator->trans('admin.popover.mark_all_read'));
+        $viewAllMessagesText = htmlspecialchars($this->translator->trans('admin.popover.view_all_messages'));
+        $viewAllNotificationsText = htmlspecialchars($this->translator->trans('admin.popover.view_all_notifications'));
+        $superAdminText = htmlspecialchars($this->translator->trans('admin.common.super_admin'));
+        $viewSiteText = htmlspecialchars($this->translator->trans('admin.header.view_site'));
+        $systemSettingsText = htmlspecialchars($this->translator->trans('admin.nav.settings'));
+        $rolesPermissionsText = htmlspecialchars($this->translator->trans('admin.nav.roles'));
+        $logoutText = htmlspecialchars($this->translator->trans('admin.header.sign_out'));
         $adminPanelTitle = htmlspecialchars($this->translator->trans('admin.common.admin_panel'));
 
         $siteName = htmlspecialchars((string)(new \App\Settings\SettingsSchemaManager())->getSetting('site_name', 'MANUX'));
@@ -57,15 +65,29 @@ class MybbHeaderBuilder
         $viewMsgUrl = function_exists('route') ? route('admin.private_messages.view', ['id' => 0]) : '/admin/ozel-mesajlar/view/0';
 
         $locale = strtolower(\App\Domain\LocaleContext::get() ?: ($_SESSION['locale'] ?? 'tr'));
-        $flagCode = $locale === 'en' ? 'us' : ($locale === 'de' ? 'de' : 'tr');
+        $languages = function_exists('supported_languages') ? supported_languages($locale) : [];
+        $currentLang = $languages[$locale] ?? (function_exists('current_language') ? current_language() : null);
+        $flagSrc = $currentLang['flag'] ?? "https://flagcdn.com/w40/{$locale}.png";
+
+        $languageItemsHtml = '';
+        foreach ($languages as $lang) {
+            $lCode = htmlspecialchars($lang['code']);
+            $lName = htmlspecialchars($lang['name']);
+            $lFlag = htmlspecialchars($lang['flag']);
+            $lUrl = htmlspecialchars($lang['url']);
+            $languageItemsHtml .= <<<ITEM
+                    <a href="{$lUrl}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-white hover:bg-dark-hover transition-colors no-underline">
+                        <img src="{$lFlag}" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="{$lCode}" />
+                        <span>{$lName}</span>
+                    </a>
+ITEM;
+        }
 
         $searchLiveUrl = function_exists('route') ? route('admin.search.live') : '/admin/search/live';
 
         return <<<HTML
 <div id="mybb-header-nav" class="bg-dark-surface border-b border-dark-border shadow-lg z-40 sticky top-0">
-    <!-- Top Header Row -->
     <div class="px-4 md:px-6 h-16 flex items-center justify-between border-b border-dark-border/60 gap-4">
-        <!-- Brand -->
         <div class="flex items-center gap-3 flex-shrink-0">
             <a href="{$dashboardRoute}" class="flex items-center gap-2.5 no-underline">
                 <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white text-lg shadow-md shadow-brand-600/30">
@@ -78,7 +100,6 @@ class MybbHeaderBuilder
             </a>
         </div>
 
-        <!-- Global Search -->
         <div class="flex-1 max-w-md relative" id="global-search-container" data-search-url="{$searchLiveUrl}">
             <div class="relative w-full h-9 flex items-center">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none z-10">
@@ -89,30 +110,16 @@ class MybbHeaderBuilder
             <div id="global-search-results" class="hidden absolute top-11 left-0 right-0 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl overflow-hidden max-h-96 backdrop-blur-md"></div>
         </div>
 
-        <!-- Right Quick Actions -->
         <div class="flex items-center gap-2.5 md:gap-3 flex-shrink-0 h-10">
-            <!-- Language Dropdown -->
             <div class="relative" id="mybb-language-container">
-                <button type="button" id="mybb-language-toggle" data-mybb-dropdown-toggle="mybb-language-dropdown" class="w-9 h-9 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative no-underline cursor-pointer" title="Language / Dil">
-                    <img src="https://flagcdn.com/w40/{$flagCode}.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="Flag" />
+                <button type="button" id="mybb-language-toggle" data-mybb-dropdown-toggle="mybb-language-dropdown" class="w-9 h-9 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative no-underline cursor-pointer" title="{$adminPanelTitle}">
+                    <img src="{$flagSrc}" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="Flag" />
                 </button>
                 <div id="mybb-language-dropdown" class="hidden mybb-dropdown-menu absolute right-0 top-11 w-44 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl p-1.5 space-y-1 backdrop-blur-md">
-                    <a href="?lang=tr" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-white hover:bg-dark-hover transition-colors no-underline">
-                        <img src="https://flagcdn.com/w40/tr.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="TR" />
-                        <span>Türkçe (TR)</span>
-                    </a>
-                    <a href="?lang=en" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-white hover:bg-dark-hover transition-colors no-underline">
-                        <img src="https://flagcdn.com/w40/us.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="US" />
-                        <span>English (US)</span>
-                    </a>
-                    <a href="?lang=de" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-white hover:bg-dark-hover transition-colors no-underline">
-                        <img src="https://flagcdn.com/w40/de.png" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="DE" />
-                        <span>Deutsch (DE)</span>
-                    </a>
+                    {$languageItemsHtml}
                 </div>
             </div>
 
-            <!-- Messages Popover Container -->
             <div class="relative" id="header-messages-container" data-conversations-url="{$convUrl}" data-view-message-url="{$viewMsgUrl}">
                 <button type="button" id="header-messages-toggle" class="w-9 h-9 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0 cursor-pointer" title="{$messagesTitle}">
                     <i class="fa-solid fa-envelope text-xs"></i>
@@ -123,21 +130,20 @@ class MybbHeaderBuilder
                     <div class="flex items-center justify-between px-4 py-3 border-b border-dark-border bg-black/20">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-envelope text-brand-600 text-xs"></i>
-                            <h4 class="text-xs font-bold text-white uppercase tracking-wider m-0">ÖZEL MESAJLAR</h4>
+                            <h4 class="text-xs font-bold text-white uppercase tracking-wider m-0">{$messagesTitle}</h4>
                             <span id="header-messages-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30">0</span>
                         </div>
-                        <button type="button" id="header-messages-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors">Tümünü Okundu İşaretle</button>
+                        <button type="button" id="header-messages-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors">{$markAllReadText}</button>
                     </div>
-                    <div id="header-messages-list" class="divide-y divide-dark-border max-h-80 overflow-y-auto"></div>
+                    <div id="header-messages-list" class="divide-y border-dark-border max-h-80 overflow-y-auto"></div>
                     <div class="p-2.5 bg-black/30 border-t border-dark-border text-center">
                         <a href="{$messagesRoute}" class="block w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-dark-bg hover:bg-dark-hover border border-dark-border text-center transition-all no-underline">
-                            Tüm Mesajları Görüntüle <i class="fa-solid fa-arrow-right text-[10px] ml-1 text-dark-muted"></i>
+                            {$viewAllMessagesText} <i class="fa-solid fa-arrow-right text-[10px] ml-1 text-dark-muted"></i>
                         </a>
                     </div>
                 </div>
             </div>
 
-            <!-- Notifications Popover Container -->
             <div class="relative" id="header-notifications-container" data-notifications-url="{$notifUrl}">
                 <button type="button" id="header-notifications-toggle" class="w-9 h-9 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0 cursor-pointer" title="{$notificationsTitle}">
                     <i class="fa-solid fa-bell text-xs"></i>
@@ -148,21 +154,20 @@ class MybbHeaderBuilder
                     <div class="flex items-center justify-between px-4 py-3 border-b border-dark-border bg-black/20">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-bell text-brand-600 text-xs"></i>
-                            <h4 class="text-xs font-bold text-white uppercase tracking-wider m-0">BİLDİRİMLER</h4>
+                            <h4 class="text-xs font-bold text-white uppercase tracking-wider m-0">{$notificationsTitle}</h4>
                             <span id="header-notifications-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30">0</span>
                         </div>
-                        <button type="button" id="header-notifications-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors">Tümünü Okundu İşaretle</button>
+                        <button type="button" id="header-notifications-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors">{$markAllReadText}</button>
                     </div>
-                    <div id="header-notifications-list" class="divide-y divide-dark-border max-h-80 overflow-y-auto"></div>
+                    <div id="header-notifications-list" class="divide-y border-dark-border max-h-80 overflow-y-auto"></div>
                     <div class="p-2.5 bg-black/30 border-t border-dark-border text-center">
                         <a href="{$messagesRoute}" class="block w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-dark-bg hover:bg-dark-hover border border-dark-border text-center transition-all no-underline">
-                            Tüm Bildirimleri Görüntüle <i class="fa-solid fa-arrow-right text-[10px] ml-1 text-dark-muted"></i>
+                            {$viewAllNotificationsText} <i class="fa-solid fa-arrow-right text-[10px] ml-1 text-dark-muted"></i>
                         </a>
                     </div>
                 </div>
             </div>
 
-            <!-- User Profile Dropdown Container -->
             <div class="relative pl-2 border-l border-dark-border h-9 flex items-center" id="header-user-container">
                 <button type="button" id="header-user-toggle" class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover transition-all outline-none cursor-pointer h-9 flex-shrink-0">
                     <div class="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center text-[11px] font-bold text-white shadow-md flex-shrink-0">
@@ -182,29 +187,29 @@ class MybbHeaderBuilder
                         <div class="overflow-hidden">
                             <h4 class="text-xs font-bold text-white m-0 truncate">{$sessionUser}</h4>
                             <p class="text-[11px] text-dark-muted m-0 truncate">{$sessionEmail}</p>
-                            <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30 uppercase">Süper Admin</span>
+                            <span class="inline-block mt-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30 uppercase">{$superAdminText}</span>
                         </div>
                     </div>
 
                     <div class="p-1.5 space-y-0.5">
                         <a href="{$siteUrl}" target="_blank" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-dark-muted hover:text-white hover:bg-dark-hover transition-colors no-underline">
                             <i class="fa-solid fa-arrow-up-right-from-square text-brand-500 w-4 text-center"></i>
-                            <span>Siteyi Görüntüle</span>
+                            <span>{$viewSiteText}</span>
                         </a>
                         <a href="{$settingsRoute}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-dark-muted hover:text-white hover:bg-dark-hover transition-colors no-underline">
                             <i class="fa-solid fa-sliders text-indigo-400 w-4 text-center"></i>
-                            <span>Sistem Ayarları</span>
+                            <span>{$systemSettingsText}</span>
                         </a>
                         <a href="{$rolesRoute}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-dark-muted hover:text-white hover:bg-dark-hover transition-colors no-underline">
                             <i class="fa-solid fa-user-shield text-emerald-400 w-4 text-center"></i>
-                            <span>Roller & İzinler</span>
+                            <span>{$rolesPermissionsText}</span>
                         </a>
                     </div>
 
                     <div class="p-1.5 border-t border-dark-border bg-black/20">
                         <a href="{$logoutRoute}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-rose-400 hover:text-white hover:bg-rose-600/20 transition-colors no-underline">
                             <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
-                            <span>Çıkış Yap</span>
+                            <span>{$logoutText}</span>
                         </a>
                     </div>
                 </div>
@@ -212,7 +217,6 @@ class MybbHeaderBuilder
         </div>
     </div>
 
-    <!-- Navigation Bar -->
     <div class="px-4 md:px-6 bg-dark-bg/60 relative z-30">
         <nav class="flex flex-wrap items-center gap-1 py-1">
             {$tabsHtml}

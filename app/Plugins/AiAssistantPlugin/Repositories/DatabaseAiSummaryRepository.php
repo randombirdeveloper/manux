@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Plugins\AiAssistantPlugin\Repositories;
 
 use App\Application\Contracts\EntityStoreInterface;
-use App\Domain\Entities\AiSummary;
+use App\Plugins\AiAssistantPlugin\Entities\AiSummary;
 
 final class DatabaseAiSummaryRepository implements AiSummaryRepositoryInterface
 {

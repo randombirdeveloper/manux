@@ -28,5 +28,11 @@ return array (
     'target_audience' => 'Zielgruppe',
     'token_invalid' => 'Ungültiger oder abgelaufener Abmelde-Link.',
     'unsubscribed_success' => 'Ihr Newsletter-Abonnement wurde erfolgreich beendet.',
+    'title' => 'Newsletter-Abonnement',
+    'email_placeholder' => 'Geben Sie Ihre E-Mail-Adresse ein...',
+    'subscribe_btn' => 'Abonnieren',
+    'tagline' => 'Bleiben Sie über Neuigkeiten und Ankündigungen informiert.',
+    'subscribe_failed' => 'Abonnement konnte nicht verarbeitet werden.',
+    'network_error' => 'Ein Netzwerkfehler ist aufgetreten.',
   ),
 );

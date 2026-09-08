@@ -20,14 +20,14 @@ class RevokeTokenHandler implements CommandHandlerInterface
 
     public function handle(object $command): bool
     {
-        assert($command instanceof RevokeTokenCommand);
+        if (!$command instanceof RevokeTokenCommand) { throw new \InvalidArgumentException('Expected instance of ' . RevokeTokenCommand::class); }
 
         $token = $this->tokens->find($command->tokenId);
         if ($token === null) {
             throw new NotFoundException(__('errors.not_found'));
         }
 
-        assert($token instanceof PersonalAccessTokenEntity);
+        if (!$token instanceof PersonalAccessTokenEntity) { throw new \RuntimeException('Expected instance of ' . PersonalAccessTokenEntity::class); }
 
         $token->revoked_at = date('Y-m-d H:i:s');
         $this->tokens->save($token);

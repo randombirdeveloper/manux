@@ -15,8 +15,8 @@ final class Gd2CaptchaGenerator
             $code .= $chars[random_int(0, $max)];
         }
 
-        if (session_status() === PHP_SESSION_NONE) {
-            @session_start();
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+            session_start();
         }
         $_SESSION['gd2_captcha_phrase'] = strtolower($code);
         $_SESSION['gd2_captcha_expires'] = time() + 600;
@@ -87,8 +87,8 @@ final class Gd2CaptchaGenerator
             return false;
         }
 
-        if (session_status() === PHP_SESSION_NONE) {
-            @session_start();
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+            session_start();
         }
 
         $stored = (string)($_SESSION['gd2_captcha_phrase'] ?? '');

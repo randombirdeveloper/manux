@@ -66,7 +66,7 @@ class PollApiController extends ApiController
         }
 
         $userId = $this->currentUserId($request);
-        $options = $this->options->findByPollId($poll->id);
+        $options = $this->options->findByPollId((int)$poll->id);
 
         $userVoted = false;
         if ($userId > 0) {

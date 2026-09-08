@@ -23,7 +23,7 @@ class CreateTokenHandler implements CommandHandlerInterface
 
     public function handle(object $command): array
     {
-        assert($command instanceof CreateTokenCommand);
+        if (!$command instanceof CreateTokenCommand) { throw new \InvalidArgumentException('Expected instance of ' . CreateTokenCommand::class); }
 
         $errors = $this->validator->validate([
             'name' => $command->name,

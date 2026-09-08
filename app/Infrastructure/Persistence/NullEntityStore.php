@@ -62,7 +62,7 @@ final class NullEntityStore implements EntityStoreInterface
         return false;
     }
 
-    public function sum(string $entityClass, string $field, array $criteria = []): int|float
+    public function sum(string $entityClass, string $field, array $criteria = []): int
     {
         return 0;
     }

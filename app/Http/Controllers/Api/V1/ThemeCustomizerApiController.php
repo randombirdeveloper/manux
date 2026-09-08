@@ -29,11 +29,13 @@ class ThemeCustomizerApiController extends ApiController
     {
         $theme = $request->getAttribute('theme') ?? $this->manager->getActiveTheme();
         $tenant = $this->tenantId($request);
-        $data = $this->customizer->getCustomizations($theme, $tenant);
+        $scope = isset($request->getQueryParams()['scope']) ? (string)$request->getQueryParams()['scope'] : null;
+        $data = $this->customizer->getCustomizations($theme, $tenant, $scope);
         $css = $this->customizer->generateCustomCss($theme, $tenant);
 
         return $this->jsonResponse([
             'theme' => $theme,
+            'scope' => $scope,
             'customizations' => $data,
             'css' => $css,
         ]);
@@ -44,13 +46,15 @@ class ThemeCustomizerApiController extends ApiController
         $data = json_decode((string)$request->getBody(), true) ?? [];
         $theme = $data['theme'] ?? $this->manager->getActiveTheme();
         $custom = $data['customizations'] ?? [];
+        $scope = (string)($data['scope'] ?? ($request->getQueryParams()['scope'] ?? 'tokens'));
 
         $tenant = $this->tenantId($request);
-        $this->customizer->saveBatch($theme, $custom, $tenant);
+        $this->customizer->saveBatch($theme, $custom, $tenant, $scope);
         $css = $this->customizer->generateCustomCss($theme, $tenant);
 
         return $this->jsonResponse([
             'theme' => $theme,
+            'scope' => $scope,
             'css' => $css,
             'message' => __('messages.success'),
         ]);
@@ -60,9 +64,10 @@ class ThemeCustomizerApiController extends ApiController
     {
         $data = json_decode((string)$request->getBody(), true) ?? [];
         $theme = $data['theme'] ?? $this->manager->getActiveTheme();
+        $scope = isset($data['scope']) ? (string)$data['scope'] : (isset($request->getQueryParams()['scope']) ? (string)$request->getQueryParams()['scope'] : null);
 
-        $this->customizer->resetCustomizations($theme, $this->tenantId($request));
-        return $this->jsonResponse(['theme' => $theme, 'status' => 'reset']);
+        $this->customizer->resetCustomizations($theme, $this->tenantId($request), $scope);
+        return $this->jsonResponse(['theme' => $theme, 'scope' => $scope, 'status' => 'reset']);
     }
 
     private function tenantId(Psr7Request $request): string

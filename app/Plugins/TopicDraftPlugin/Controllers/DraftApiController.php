@@ -14,7 +14,7 @@ use App\Settings\SettingsSchemaManager;
 class DraftApiController extends ApiController
 {
     private ?TopicDraftRepositoryInterface $repository;
-    private SettingsSchemaManager $settings;
+    private ?SettingsSchemaManager $settings;
 
     public function __construct(
         mixed $repository = null,
@@ -24,14 +24,12 @@ class DraftApiController extends ApiController
             $this->repository = $repository;
         } elseif (function_exists('app') && app()->has(TopicDraftRepositoryInterface::class)) {
             $this->repository = app(TopicDraftRepositoryInterface::class);
-        } elseif (is_object($repository)) {
-            $repoClass = 'App\Modules\Forum\Infrastructure\Persistence\DatabaseTopicDraftRepository';
-            $this->repository = class_exists($repoClass) ? new $repoClass($repository) : null;
         } else {
-            $this->repository = null;
+            $created = \App\Infrastructure\Persistence\RepositoryFactory::create('App\Modules\Forum\Infrastructure\Persistence\DatabaseTopicDraftRepository', $repository);
+            $this->repository = $created instanceof TopicDraftRepositoryInterface ? $created : null;
         }
 
-        $this->settings = $settings ?? new SettingsSchemaManager();
+        $this->settings = $settings ?? (function_exists('app') && app()->has(SettingsSchemaManager::class) ? app(SettingsSchemaManager::class) : null);
     }
 
     public function get(Psr7Request $request): Psr7Response
@@ -41,7 +39,7 @@ class DraftApiController extends ApiController
         $type = (string)($query['type'] ?? 'thread');
         $categoryId = !empty($query['category_id']) ? (int)$query['category_id'] : null;
 
-        $draft = $this->repository->findDraft($userId, $type, $categoryId);
+        $draft = $this->repository?->findDraft($userId, $type, $categoryId);
 
         if (!$draft instanceof TopicDraft) {
             return $this->jsonResponse(['draft' => null]);
@@ -56,7 +54,7 @@ class DraftApiController extends ApiController
                 'category_id' => $draft->category_id,
                 'updated_at' => $draft->updated_at,
             ],
-            'storage_mode' => $this->settings->getSetting('draft_storage_driver', 'database'),
+            'storage_mode' => $this->settings?->getSetting('draft_storage_driver', 'database') ?? 'database',
         ]);
     }
 

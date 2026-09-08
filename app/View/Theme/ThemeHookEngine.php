@@ -32,7 +32,7 @@ final class ThemeHookEngine
                 try {
                     $output .= (string)call_user_func_array($callback, $positionalArgs);
                 } catch (\Throwable $e) {
-                    $e->getMessage();
+                    error_log(sprintf('ThemeHookEngine error executing hook [%s]: %s', $hookName, $e->getMessage()));
                 }
             }
         }

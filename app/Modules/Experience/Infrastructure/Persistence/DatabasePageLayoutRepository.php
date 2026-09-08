@@ -35,7 +35,7 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
         $json = json_encode($layoutData, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 
         $layout = $this->entityStore->findOneBy(PageLayout::class, ['slug' => $slug, 'tenant_id' => $tenantId]);
-        if ($layout === null) {
+        if (!($layout instanceof PageLayout)) {
             $layout = new PageLayout();
             $layout->slug = $slug;
             $layout->tenant_id = $tenantId;
@@ -58,7 +58,7 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
     public function getLayoutBySlug(string $slug, string $tenantId = 'default'): ?array
     {
         $layout = $this->entityStore->findOneBy(PageLayout::class, ['slug' => $slug, 'tenant_id' => $tenantId]);
-        if ($layout === null) {
+        if (!($layout instanceof PageLayout)) {
             return null;
         }
 
@@ -75,7 +75,7 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
     public function getLayoutById(int $id): ?array
     {
         $layout = $this->entityStore->find(PageLayout::class, $id);
-        if ($layout === null) {
+        if (!($layout instanceof PageLayout)) {
             return null;
         }
 
@@ -160,16 +160,16 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
     public function rollbackToRevision(int $layoutId, int $revisionId): bool
     {
         $revision = $this->entityStore->findOneBy(LayoutRevision::class, ['id' => $revisionId, 'layout_id' => $layoutId]);
-        if ($revision === null) {
+        if (!($revision instanceof LayoutRevision)) {
             return false;
         }
 
         $layout = $this->entityStore->find(PageLayout::class, $layoutId);
-        if ($layout === null) {
+        if (!($layout instanceof PageLayout)) {
             return false;
         }
 
-        $layout->layout_data = $revision->data_json ?? $revision->layout_data ?? '';
+        $layout->layout_data = $revision->data_json;
         $layout->updated_at = date('Y-m-d H:i:s');
         $this->entityStore->save($layout);
 
@@ -203,63 +203,76 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
 
     public function getDefaultHomeLayout(): array
     {
+        return $this->getDefaultLayoutForPageType('home');
+    }
+
+    public function resolveLayout(string $pageType, ?string $specificKey = null, string $tenantId = 'default', string $theme = 'default'): ?array
+    {
+        if ($specificKey !== null && $specificKey !== '') {
+            $specificLayout = $this->entityStore->findOneBy(PageLayout::class, [
+                'slug' => $specificKey,
+                'tenant_id' => $tenantId,
+                'is_active' => 1,
+            ]);
+            if ($specificLayout instanceof PageLayout) {
+                $decoded = json_decode((string)$specificLayout->layout_data, true);
+                return [
+                    'id' => (int)$specificLayout->id,
+                    'name' => (string)$specificLayout->name,
+                    'slug' => (string)$specificLayout->slug,
+                    'page_type' => (string)($decoded['page_type'] ?? 'category_specific'),
+                    'route_pattern' => (string)$specificLayout->route_pattern,
+                    'layout_data' => $decoded,
+                    'updated_at' => (string)$specificLayout->updated_at,
+                ];
+            }
+        }
+
+        $pageTypeLayout = $this->entityStore->findOneBy(PageLayout::class, [
+            'slug' => $pageType,
+            'tenant_id' => $tenantId,
+            'is_active' => 1,
+        ]);
+        if ($pageTypeLayout instanceof PageLayout) {
+            $decoded = json_decode((string)$pageTypeLayout->layout_data, true);
+            return [
+                'id' => (int)$pageTypeLayout->id,
+                'name' => (string)$pageTypeLayout->name,
+                'slug' => (string)$pageTypeLayout->slug,
+                'page_type' => (string)($decoded['page_type'] ?? $pageType),
+                'route_pattern' => (string)$pageTypeLayout->route_pattern,
+                'layout_data' => $decoded,
+                'updated_at' => (string)$pageTypeLayout->updated_at,
+            ];
+        }
+
         return [
-            'sections' => [
-                [
-                    'id' => 'sec-hero',
-                    'settings' => ['background' => 'glass', 'full_width' => false],
-                    'rows' => [
-                        [
-                            'id' => 'row-1',
-                            'columns' => [
-                                [
-                                    'id' => 'col-1',
-                                    'widgets' => [
-                                        [
-                                            'id' => 'w-hero',
-                                            'component' => 'hero',
-                                            'props' => [],
-                                        ],
-                                    ],
-                                ],
-                            ],
-                        ],
-                    ],
-                ],
-                [
-                    'id' => 'sec-main',
-                    'settings' => ['background' => 'transparent', 'full_width' => false],
-                    'rows' => [
-                        [
-                            'id' => 'row-main',
-                            'columns' => [
-                                [
-                                    'id' => 'col-content',
-                                    'widgets' => [
-                                        [
-                                            'id' => 'w-categories',
-                                            'component' => 'category-list',
-                                            'props' => [],
-                                        ],
-                                        [
-                                            'id' => 'w-threads',
-                                            'component' => 'thread-list',
-                                            'props' => ['limit' => 10],
-                                        ],
-                                    ],
-                                ],
-                                [
-                                    'id' => 'col-sidebar',
-                                    'widgets' => [
-                                        [
-                                            'id' => 'w-search',
-                                            'component' => 'search-box',
-                                            'props' => [],
-                                        ],
-                                        [
-                                            'id' => 'w-poll',
-                                            'component' => 'poll-widget',
-                                            'props' => [],
+            'id' => 0,
+            'name' => $pageType,
+            'slug' => $pageType,
+            'page_type' => $pageType,
+            'route_pattern' => '',
+            'layout_data' => $this->getDefaultLayoutForPageType($pageType),
+            'updated_at' => date('Y-m-d H:i:s'),
+        ];
+    }
+
+    public function getDefaultLayoutForPageType(string $pageType): array
+    {
+        return match ($pageType) {
+            'header' => [
+                'sections' => [
+                    [
+                        'id' => 'sec-header',
+                        'settings' => ['background' => 'transparent', 'full_width' => true],
+                        'rows' => [
+                            [
+                                'id' => 'row-header',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-header',
+                                        'widgets' => [
+                                            ['id' => 'w-header', 'component' => 'header', 'props' => []],
                                         ],
                                     ],
                                 ],
@@ -268,6 +281,246 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                     ],
                 ],
             ],
-        ];
+            'footer' => [
+                'sections' => [
+                    [
+                        'id' => 'sec-footer',
+                        'settings' => ['background' => 'transparent', 'full_width' => true],
+                        'rows' => [
+                            [
+                                'id' => 'row-footer',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-footer',
+                                        'widgets' => [
+                                            ['id' => 'w-footer', 'component' => 'footer', 'props' => []],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'category_detail', 'category_specific' => [
+                'sections' => [
+                    [
+                        'id' => 'sec-category-main',
+                        'settings' => ['background' => 'transparent', 'full_width' => false],
+                        'rows' => [
+                            [
+                                'id' => 'row-cat-body',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-cat-content',
+                                        'settings' => ['span' => 8],
+                                        'widgets' => [
+                                            ['id' => 'w-breadcrumb', 'component' => 'breadcrumb', 'props' => []],
+                                            ['id' => 'w-cat-header', 'component' => 'category-header', 'props' => []],
+                                            ['id' => 'w-subcategories', 'component' => 'category-list', 'props' => ['scope' => 'subcategories', 'show_icons' => true]],
+                                            ['id' => 'w-pinned-threads', 'component' => 'pinned-threads', 'props' => []],
+                                            ['id' => 'w-cat-threads', 'component' => 'thread-list', 'props' => ['category_id' => 0, 'exclude_pinned' => true, 'limit' => 20]],
+                                        ],
+                                    ],
+                                    [
+                                        'id' => 'col-cat-sidebar',
+                                        'settings' => ['span' => 4],
+                                        'widgets' => [
+                                            ['id' => 'w-cat-stats', 'component' => 'forum-stats', 'props' => ['scope' => 'category']],
+                                            ['id' => 'w-cat-search', 'component' => 'search-box', 'props' => []],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'categories_index' => [
+                'sections' => [
+                    [
+                        'id' => 'sec-categories-main',
+                        'settings' => ['background' => 'transparent', 'full_width' => false],
+                        'rows' => [
+                            [
+                                'id' => 'row-categories',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-categories-content',
+                                        'settings' => ['span' => 8],
+                                        'widgets' => [
+                                            ['id' => 'w-breadcrumb', 'component' => 'breadcrumb', 'props' => []],
+                                            ['id' => 'w-categories-all', 'component' => 'category-list', 'props' => ['scope' => 'all', 'show_icons' => true]],
+                                        ],
+                                    ],
+                                    [
+                                        'id' => 'col-categories-sidebar',
+                                        'settings' => ['span' => 4],
+                                        'widgets' => [
+                                            ['id' => 'w-cat-index-stats', 'component' => 'forum-stats', 'props' => ['scope' => 'global']],
+                                            ['id' => 'w-cat-index-search', 'component' => 'search-box', 'props' => []],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'threads_index' => [
+                'sections' => [
+                    [
+                        'id' => 'sec-threads-main',
+                        'settings' => ['background' => 'transparent', 'full_width' => false],
+                        'rows' => [
+                            [
+                                'id' => 'row-threads-body',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-threads-content',
+                                        'settings' => ['span' => 8],
+                                        'widgets' => [
+                                            ['id' => 'w-breadcrumb', 'component' => 'breadcrumb', 'props' => []],
+                                            ['id' => 'w-threads-list', 'component' => 'thread-list', 'props' => ['limit' => 20, 'show_filters' => true]],
+                                        ],
+                                    ],
+                                    [
+                                        'id' => 'col-threads-sidebar',
+                                        'settings' => ['span' => 4],
+                                        'widgets' => [
+                                            ['id' => 'w-threads-search', 'component' => 'search-box', 'props' => []],
+                                            ['id' => 'w-threads-stats', 'component' => 'forum-stats', 'props' => ['scope' => 'global']],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'thread_detail' => [
+                'sections' => [
+                    [
+                        'id' => 'sec-thread-detail',
+                        'settings' => ['background' => 'transparent', 'full_width' => false],
+                        'rows' => [
+                            [
+                                'id' => 'row-thread-detail-body',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-thread-content',
+                                        'settings' => ['span' => 8],
+                                        'widgets' => [
+                                            ['id' => 'w-breadcrumb', 'component' => 'breadcrumb', 'props' => []],
+                                            ['id' => 'w-thread-header', 'component' => 'thread-header', 'props' => []],
+                                            ['id' => 'w-post-list', 'component' => 'post-list', 'props' => []],
+                                            ['id' => 'w-reply-editor', 'component' => 'reply-editor', 'props' => []],
+                                        ],
+                                    ],
+                                    [
+                                        'id' => 'col-thread-sidebar',
+                                        'settings' => ['span' => 4],
+                                        'widgets' => [
+                                            ['id' => 'w-thread-search', 'component' => 'search-box', 'props' => []],
+                                            ['id' => 'w-thread-stats', 'component' => 'forum-stats', 'props' => ['scope' => 'global']],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            default => [
+                'sections' => [
+                    [
+                        'id' => 'sec-hero',
+                        'settings' => ['background' => 'transparent', 'full_width' => false],
+                        'rows' => [
+                            [
+                                'id' => 'row-hero',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-hero',
+                                        'widgets' => [
+                                            [
+                                                'id' => 'w-hero',
+                                                'component' => 'hero',
+                                                'props' => [
+                                                    'title' => 'Welcome to Manux',
+                                                    'subtitle' => 'The next-generation forum platform',
+                                                    'align' => 'center',
+                                                ],
+                                            ],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 'sec-overview',
+                        'settings' => ['background' => 'transparent', 'full_width' => false],
+                        'rows' => [
+                            [
+                                'id' => 'row-overview',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-overview',
+                                        'widgets' => [
+                                            ['id' => 'w-overview', 'component' => 'forum-overview', 'props' => ['mode' => 'inherit', 'density' => 'inherit']],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 'sec-main',
+                        'settings' => ['background' => 'transparent', 'full_width' => false],
+                        'rows' => [
+                            [
+                                'id' => 'row-main',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-content',
+                                        'settings' => ['span' => 8],
+                                        'widgets' => [
+                                            ['id' => 'w-categories', 'component' => 'category-list', 'props' => ['show_icons' => true, 'show_subcategories' => true]],
+                                        ],
+                                    ],
+                                    [
+                                        'id' => 'col-sidebar',
+                                        'settings' => ['span' => 4],
+                                        'widgets' => [
+                                            ['id' => 'w-threads', 'component' => 'thread-list', 'props' => ['limit' => 6]],
+                                            ['id' => 'w-poll', 'component' => 'poll-widget', 'props' => []],
+                                            ['id' => 'w-search', 'component' => 'search-box', 'props' => []],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 'sec-stats',
+                        'settings' => ['background' => 'transparent', 'full_width' => false],
+                        'rows' => [
+                            [
+                                'id' => 'row-stats',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-stats',
+                                        'widgets' => [
+                                            ['id' => 'w-forum-stats', 'component' => 'forum-stats', 'props' => ['scope' => 'global']],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        };
     }
 }

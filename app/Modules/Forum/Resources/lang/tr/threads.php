@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return array (
   'add_sample_reply' => 'Örnek Cevap Ekle',
+  'ai_summary_title' => 'AI Konu Özeti',
   'animated_replies' => 'Canlandırılmış Cevaplar',
   'bold' => 'Kalın (Bold)',
   'bullet_list' => 'Maddeli Liste',
@@ -19,9 +20,12 @@ return array (
   'image' => 'Görsel Ekle',
   'instant_view' => 'Anlık Görünüm',
   'italic' => 'İtalik (Italic)',
+  'jump_to_solution' => 'Çözüme Git',
   'link' => 'Bağlantı Ekle',
+  'link_to_post' => 'Bu iletiye bağlan',
   'lock_desc' => 'Yeni cevap yazılmasını kısıtla',
   'lock_label' => 'Konuyu Kilitle',
+  'locked_message' => 'Bu konu kilitlenmiştir. Yeni cevap yazılamaz.',
   'master_member' => 'Usta Üye',
   'mode_toggle' => 'Kod / Zengin Metin',
   'moderator' => 'Moderatör',

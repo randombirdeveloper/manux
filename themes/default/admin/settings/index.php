@@ -7,7 +7,7 @@ $tabs = [
     'general' => [
         'title' => __('admin.modules.settings.tab_general'),
         'icon' => 'fa-solid fa-globe',
-        'keys' => ['site_name', 'site_url', 'site_description', 'site_keywords', 'site_author'],
+        'keys' => ['site_name', 'site_url', 'site_description', 'site_footer_text', 'site_keywords', 'site_author'],
     ],
     'system_paths' => [
         'title' => __('admin.modules.settings.tab_paths'),

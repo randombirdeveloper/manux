@@ -13,19 +13,20 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 class LocaleMiddleware implements MiddlewareInterface
 {
-    private array $supportedLocales = ['tr', 'en', 'de'];
-    private string $defaultLocale = 'tr';
+    private array $supportedLocales;
+    private string $defaultLocale;
 
-    public function __construct(array $supportedLocales = ['tr', 'en', 'de'], string $defaultLocale = 'tr')
+    public function __construct(?array $supportedLocales = null, ?string $defaultLocale = null)
     {
-        $this->supportedLocales = $supportedLocales;
-        $this->defaultLocale = $defaultLocale;
+        $manager = \App\I18n\LanguageManager::getInstance();
+        $this->supportedLocales = $supportedLocales ?? $manager->getSupportedLocales();
+        $this->defaultLocale = $defaultLocale ?? $manager->getDefaultLocale();
     }
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-            @session_start();
+            session_start();
         }
 
         $locale = $this->detectLocale($request);
@@ -83,7 +84,7 @@ class LocaleMiddleware implements MiddlewareInterface
         }
 
         if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
-            @session_start();
+            session_start();
         }
 
         if (!empty($_SESSION['locale']) && is_string($_SESSION['locale']) && in_array($_SESSION['locale'], $this->supportedLocales, true)) {

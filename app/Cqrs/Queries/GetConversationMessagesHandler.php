@@ -18,7 +18,7 @@ class GetConversationMessagesHandler implements QueryHandlerInterface
 
     public function handle(object $query): array
     {
-        assert($query instanceof GetConversationMessagesQuery);
+        if (!$query instanceof GetConversationMessagesQuery) { throw new \InvalidArgumentException('Expected instance of ' . GetConversationMessagesQuery::class); }
 
         return $this->messages->findByConversation(
             $query->conversationId,

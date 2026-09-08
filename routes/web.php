@@ -10,9 +10,9 @@ if (isset($router) && $router instanceof Router) {
     $registrar->registerWebRoutes();
 }
 
-if (isset($router)) {
+if (isset($router) && in_array((string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: 'production'), ['local', 'development', 'testing'], true)) {
     $router->get('/test-500', function() {
-        throw new \Exception("Bu bir 500/505 test hatasıdır! Sayfa tasarımını canlı inceleyebilirsiniz.");
+        throw new \RuntimeException((string)__('errors.internal_error'));
     });
 }
 

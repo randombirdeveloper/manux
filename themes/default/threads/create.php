@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 ?>
 <div class="space-y-6 max-w-7xl mx-auto px-2 sm:px-4 py-4">
-    <!-- Header -->
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-dark-surface/90 border border-dark-border p-5 rounded-2xl shadow-xl backdrop-blur-md">
         <div class="flex items-center gap-3.5">
             <div class="w-12 h-12 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-lg shadow-brand-600/30">
@@ -30,58 +29,55 @@ declare(strict_types=1);
         </div>
     <?php endif; ?>
 
-    <!-- Split Screen (Sol: Form & WYSIWYG, Sağ: Canlı Önizleme & Cevaplar) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
-        <!-- SOL TARAF: FORM VE EDITÖR (lg:col-span-7) -->
         <div class="lg:col-span-7 space-y-6">
             <form id="threadForm" action="<?= function_exists('route') ? route('threads.store') : '/threads/create' ?>" method="POST" class="space-y-6">
-                
-                <!-- Başlık Kartı -->
+                <?= function_exists('csrf_field') ? csrf_field() : '' ?>
                 <div class="bg-dark-surface border border-dark-border/80 rounded-2xl p-5 shadow-lg space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
+                        <label for="inputTitle" class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
                             <i class="fa-solid fa-heading text-brand-500"></i>
                             <span><?= htmlspecialchars(__('messages.title'), ENT_QUOTES, 'UTF-8') ?></span>
                         </label>
                         <div class="relative">
                             <input type="text" id="inputTitle" name="title" required 
+                                   value="<?= htmlspecialchars($oldTitle ?? ($title ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                   aria-label="<?= htmlspecialchars(__('messages.title'), ENT_QUOTES, 'UTF-8') ?>"
                                    placeholder="<?= htmlspecialchars(__('threads.title_placeholder'), ENT_QUOTES, 'UTF-8') ?>"
                                    class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition-colors shadow-inner">
                         </div>
                     </div>
 
-                    <!-- Kategori ve Ön Ek Seçimi -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                         <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
+                            <label for="selectCategory" class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
                                 <i class="fa-solid fa-folder text-amber-400"></i>
                                 <span><?= htmlspecialchars(__('admin.modules.categories.title'), ENT_QUOTES, 'UTF-8') ?></span>
                             </label>
-                            <select id="selectCategory" name="category_id" data-searchable="true" class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500 transition-colors">
+                            <?php $preSelectedCatId = (int)($oldCategoryId ?? ($_GET['category_id'] ?? 0)); ?>
+                            <select id="selectCategory" name="category_id" data-searchable="true" aria-label="<?= htmlspecialchars(__('admin.modules.categories.title'), ENT_QUOTES, 'UTF-8') ?>" class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500 transition-colors">
                                 <?php foreach ($categories ?? [] as $category): ?>
-                                    <option value="<?= $category->id ?>"><?= htmlspecialchars($category->name) ?></option>
+                                    <option value="<?= $category->id ?>" <?= $preSelectedCatId === (int)$category->id ? 'selected' : '' ?>><?= htmlspecialchars($category->name) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
+                            <label for="selectPrefix" class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
                                 <i class="fa-solid fa-tags text-indigo-400"></i>
                                 <span><?= htmlspecialchars(__('threads.prefix_label'), ENT_QUOTES, 'UTF-8') ?></span>
                             </label>
-                            <select id="selectPrefix" name="prefix_id" class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500 transition-colors">
+                            <?php $preSelectedPrefixId = (int)($oldPrefixId ?? ($_GET['prefix_id'] ?? 0)); ?>
+                            <select id="selectPrefix" name="prefix_id" aria-label="<?= htmlspecialchars(__('threads.prefix_label'), ENT_QUOTES, 'UTF-8') ?>" class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500 transition-colors">
                                 <option value=""><?= htmlspecialchars(__('threads.no_prefix'), ENT_QUOTES, 'UTF-8') ?></option>
                                 <?php foreach ($prefixes ?? [] as $prefix): ?>
-                                    <option value="<?= $prefix->id ?>"><?= htmlspecialchars($prefix->title ?? $prefix->name ?? '') ?></option>
+                                    <option value="<?= $prefix->id ?>" <?= $preSelectedPrefixId === (int)$prefix->id ? 'selected' : '' ?>><?= htmlspecialchars($prefix->title ?? $prefix->name ?? '') ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                     </div>
                 </div>
 
-                <!-- Sabitleme & Kilitleme Seçenek Kartları -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Başa Sabitle Kartı -->
                     <label class="flex items-center justify-between p-4 rounded-2xl bg-dark-surface border border-dark-border/80 hover:border-emerald-500/50 cursor-pointer transition-all group">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition-transform">
@@ -99,7 +95,6 @@ declare(strict_types=1);
                         </div>
                     </label>
 
-                    <!-- Kilitle Kartı -->
                     <label class="flex items-center justify-between p-4 rounded-2xl bg-dark-surface border border-dark-border/80 hover:border-amber-500/50 cursor-pointer transition-all group">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 group-hover:scale-105 transition-transform">
@@ -118,77 +113,72 @@ declare(strict_types=1);
                     </label>
                 </div>
 
-                <!-- WYSIWYG Editör Kartı -->
                 <div class="bg-dark-surface border border-dark-border/80 rounded-2xl p-5 shadow-lg space-y-3">
                     <div class="flex items-center justify-between border-b border-dark-border/60 pb-3">
                         <label class="text-xs font-semibold uppercase tracking-wider text-dark-muted flex items-center gap-2">
                             <i class="fa-solid fa-align-left text-brand-400"></i>
                             <span><?= htmlspecialchars(__('messages.content'), ENT_QUOTES, 'UTF-8') ?></span>
                         </label>
-                        <button type="button" id="btnToggleCode" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-dark-bg hover:bg-dark-elevated text-dark-muted hover:text-white transition-all flex items-center gap-1.5 border border-dark-border">
+                        <button type="button" id="btnToggleCode" aria-label="<?= htmlspecialchars(__('threads.mode_toggle'), ENT_QUOTES, 'UTF-8') ?>" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-dark-bg hover:bg-dark-elevated text-dark-muted hover:text-white transition-all flex items-center gap-1.5 border border-dark-border">
                             <i class="fa-solid fa-code"></i>
                             <span><?= htmlspecialchars(__('threads.mode_toggle'), ENT_QUOTES, 'UTF-8') ?></span>
                         </button>
                     </div>
 
-                    <!-- WYSIWYG Toolbar -->
                     <div class="flex flex-wrap items-center gap-1 p-2 rounded-xl bg-dark-bg border border-dark-border/70 text-xs">
-                        <button type="button" data-cmd="bold" title="<?= htmlspecialchars(__('threads.bold'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="bold" title="<?= htmlspecialchars(__('threads.bold'), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(__('threads.bold'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-bold"></i>
                         </button>
-                        <button type="button" data-cmd="italic" title="<?= htmlspecialchars(__('threads.italic'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="italic" title="<?= htmlspecialchars(__('threads.italic'), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(__('threads.italic'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-italic"></i>
                         </button>
-                        <button type="button" data-cmd="underline" title="<?= htmlspecialchars(__('threads.underline'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="underline" title="<?= htmlspecialchars(__('threads.underline'), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(__('threads.underline'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-underline"></i>
                         </button>
-                        <button type="button" data-cmd="strikeThrough" title="<?= htmlspecialchars(__('threads.strike'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="strikeThrough" title="<?= htmlspecialchars(__('threads.strike'), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(__('threads.strike'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-strikethrough"></i>
                         </button>
                         <div class="h-4 w-px bg-dark-border/80 mx-1"></div>
-                        <button type="button" data-cmd="formatBlock" data-val="h2" title="<?= htmlspecialchars(__('threads.heading2'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all font-bold">
+                        <button type="button" data-cmd="formatBlock" data-val="h2" title="<?= htmlspecialchars(__('threads.heading2'), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(__('threads.heading2'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all font-bold">
                             H2
                         </button>
-                        <button type="button" data-cmd="formatBlock" data-val="blockquote" title="<?= htmlspecialchars(__('threads.quote'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="formatBlock" data-val="blockquote" title="<?= htmlspecialchars(__('threads.quote'), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(__('threads.quote'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-quote-left"></i>
                         </button>
-                        <button type="button" data-cmd="formatBlock" data-val="pre" title="<?= htmlspecialchars(__('threads.code'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="formatBlock" data-val="pre" title="<?= htmlspecialchars(__('threads.code'), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(__('threads.code'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-terminal"></i>
                         </button>
                         <div class="h-4 w-px bg-dark-border/80 mx-1"></div>
-                        <button type="button" data-cmd="insertUnorderedList" title="<?= htmlspecialchars(__('threads.bullet_list'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="insertUnorderedList" title="<?= htmlspecialchars(__('threads.bullet_list'), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(__('threads.bullet_list'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-list-ul"></i>
                         </button>
-                        <button type="button" data-cmd="insertOrderedList" title="<?= htmlspecialchars(__('threads.number_list'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" data-cmd="insertOrderedList" title="<?= htmlspecialchars(__('threads.number_list'), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(__('threads.number_list'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-list-ol"></i>
                         </button>
                         <div class="h-4 w-px bg-dark-border/80 mx-1"></div>
-                        <button type="button" id="btnInsertLink" title="<?= htmlspecialchars(__('threads.link'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" id="btnInsertLink" title="<?= htmlspecialchars(__('threads.link'), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(__('threads.link'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-link"></i>
                         </button>
-                        <button type="button" id="btnInsertImage" title="<?= htmlspecialchars(__('threads.image'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" id="btnInsertImage" title="<?= htmlspecialchars(__('threads.image'), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(__('threads.image'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-image"></i>
                         </button>
-                        <button type="button" id="btnInsertEmoji" title="<?= htmlspecialchars(__('threads.emoji'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
+                        <button type="button" id="btnInsertEmoji" title="<?= htmlspecialchars(__('threads.emoji'), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(__('threads.emoji'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-dark-muted hover:text-white transition-all">
                             <i class="fa-solid fa-face-smile"></i>
                         </button>
-                        <button type="button" data-cmd="removeFormat" title="<?= htmlspecialchars(__('threads.clear_format'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-rose-400 hover:text-rose-300 transition-all ml-auto">
+                        <button type="button" data-cmd="removeFormat" title="<?= htmlspecialchars(__('threads.clear_format'), ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars(__('threads.clear_format'), ENT_QUOTES, 'UTF-8') ?>" class="wysiwyg-btn p-2 rounded-lg hover:bg-dark-surface text-rose-400 hover:text-rose-300 transition-all ml-auto">
                             <i class="fa-solid fa-eraser"></i>
                         </button>
                     </div>
 
-                    <!-- Rich Editable Area -->
                     <div id="editorVisual" contenteditable="true" 
-                         class="min-h-[220px] max-h-[400px] overflow-y-auto bg-dark-bg border border-dark-border/80 rounded-xl p-4 text-sm text-white focus:outline-none focus:border-brand-500 leading-relaxed shadow-inner">
-                    </div>
+                         aria-label="<?= htmlspecialchars(__('messages.content'), ENT_QUOTES, 'UTF-8') ?>"
+                         class="min-h-[220px] max-h-[400px] overflow-y-auto bg-dark-bg border border-dark-border/80 rounded-xl p-4 text-sm text-white focus:outline-none focus:border-brand-500 leading-relaxed shadow-inner"><?= htmlspecialchars($oldContent ?? ($content ?? ''), ENT_QUOTES, 'UTF-8') ?></div>
 
-                    <!-- Hidden Real Textarea -->
-                    <textarea id="inputContent" name="content" rows="8" required class="hidden"></textarea>
+                    <textarea id="inputContent" name="content" rows="8" required class="hidden" aria-label="<?= htmlspecialchars(__('messages.content'), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($oldContent ?? ($content ?? ''), ENT_QUOTES, 'UTF-8') ?></textarea>
                 </div>
 
                 <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('thread_form_seo') ?>
 
-                <!-- Action Button -->
                 <div class="flex items-center justify-end gap-3 pt-2">
                     <button type="submit" class="w-full sm:w-auto bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold text-xs px-6 py-3 rounded-xl transition-all shadow-lg shadow-brand-600/30 flex items-center justify-center gap-2">
                         <i class="fa-solid fa-paper-plane"></i>
@@ -198,11 +188,8 @@ declare(strict_types=1);
             </form>
         </div>
 
-        <!-- SAĞ TARAF: CANLI ÖNİZLEME & CANLANDIRILMIŞ CEVAPLAR (lg:col-span-5) -->
         <div class="lg:col-span-5 space-y-6 sticky top-6">
             <div class="bg-dark-surface border border-dark-border/80 rounded-2xl p-5 shadow-2xl space-y-5">
-                
-                <!-- Card Header -->
                 <div class="flex items-center justify-between border-b border-dark-border/60 pb-3">
                     <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400">
                         <i class="fa-solid fa-eye text-sm"></i>
@@ -211,7 +198,6 @@ declare(strict_types=1);
                     <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono border border-emerald-500/20"><?= htmlspecialchars(__('threads.instant_view'), ENT_QUOTES, 'UTF-8') ?></span>
                 </div>
 
-                <!-- Preview Thread Header -->
                 <div class="space-y-3">
                     <div class="flex items-center gap-2 flex-wrap">
                         <span id="previewPrefixBadge" class="hidden px-2.5 py-1 rounded-md text-[11px] font-bold bg-brand-600/20 text-brand-400 border border-brand-500/30">
@@ -232,7 +218,6 @@ declare(strict_types=1);
                         <?= htmlspecialchars(__('threads.preview_placeholder_title'), ENT_QUOTES, 'UTF-8') ?>
                     </h2>
 
-                    <!-- Author Info bar -->
                     <div class="flex items-center gap-3 text-xs text-dark-muted border-b border-dark-border/40 pb-3 pt-1">
                         <div class="w-7 h-7 rounded-full bg-brand-600/30 text-brand-300 font-bold flex items-center justify-center text-xs">
                             S
@@ -244,28 +229,23 @@ declare(strict_types=1);
                     </div>
                 </div>
 
-                <!-- Preview Formatted Body -->
                 <div id="previewContent" class="text-xs text-dark-muted leading-relaxed space-y-2 min-h-[80px] p-3 rounded-xl bg-dark-bg/60 border border-dark-border/40 break-words">
                     <?= htmlspecialchars(__('threads.preview_placeholder_content'), ENT_QUOTES, 'UTF-8') ?>
                 </div>
 
-                <!-- Canlandırılmış Cevaplar Bölümü (Simulated Replies) -->
                 <div class="pt-3 border-t border-dark-border/60 space-y-4">
                     <div class="flex items-center justify-between">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-white m-0 flex items-center gap-2">
                             <i class="fa-solid fa-comments text-brand-400"></i>
                             <span><?= htmlspecialchars(__('threads.animated_replies'), ENT_QUOTES, 'UTF-8') ?> (<span id="simRepliesCount">2</span>)</span>
                         </h4>
-                        <button type="button" id="btnAddSimReply" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-brand-600/20 hover:bg-brand-600 text-brand-300 hover:text-white transition-all border border-brand-500/30 flex items-center gap-1">
+                        <button type="button" id="btnAddSimReply" aria-label="<?= htmlspecialchars(__('threads.add_sample_reply'), ENT_QUOTES, 'UTF-8') ?>" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-brand-600/20 hover:bg-brand-600 text-brand-300 hover:text-white transition-all border border-brand-500/30 flex items-center gap-1">
                             <i class="fa-solid fa-plus text-[10px]"></i>
                             <span><?= htmlspecialchars(__('threads.add_sample_reply'), ENT_QUOTES, 'UTF-8') ?></span>
                         </button>
                     </div>
 
-                    <!-- Simulated Replies List -->
                     <div id="simRepliesContainer" class="space-y-3">
-                        
-                        <!-- Sample Reply 1 -->
                         <div class="p-3.5 rounded-xl bg-dark-bg/80 border border-dark-border/60 space-y-2 relative">
                             <div class="flex items-center justify-between text-xs">
                                 <div class="flex items-center gap-2">
@@ -282,7 +262,6 @@ declare(strict_types=1);
                             </p>
                         </div>
 
-                        <!-- Sample Reply 2 -->
                         <div class="p-3.5 rounded-xl bg-dark-bg/80 border border-dark-border/60 space-y-2 relative">
                             <div class="flex items-center justify-between text-xs">
                                 <div class="flex items-center gap-2">
@@ -300,10 +279,8 @@ declare(strict_types=1);
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
-
     </div>
 </div>
 

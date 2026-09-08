@@ -25,21 +25,43 @@ return array (
     'permission' => NULL,
     'plugin' => NULL,
   ),
-  'threads.show' => 
+  'threads.index' => 
   array (
-    'name' => 'threads.show',
+    'name' => 'threads.index',
     'callback' => 
     array (
       0 => 'App\\Http\\Controllers\\Web\\ThreadWebController',
-      1 => 'show',
+      1 => 'index',
     ),
     'methods' => 
     array (
       0 => 'GET',
     ),
-    'href' => 'routes.threads_show',
+    'href' => 'routes.threads',
     'prefix_href' => '',
-    'slug' => '/threads/{id}',
+    'slug' => '/threads',
+    'prefix_slug' => '',
+    'middlewares' => 
+    array (
+    ),
+    'permission' => NULL,
+    'plugin' => NULL,
+  ),
+  'categories.index' => 
+  array (
+    'name' => 'categories.index',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\Web\\ForumController',
+      1 => 'index',
+    ),
+    'methods' => 
+    array (
+      0 => 'GET',
+    ),
+    'href' => 'routes.categories_index',
+    'prefix_href' => '',
+    'slug' => '/categories',
     'prefix_slug' => '',
     'middlewares' => 
     array (
@@ -62,6 +84,28 @@ return array (
     'href' => 'routes.threads_create',
     'prefix_href' => '',
     'slug' => '/threads/create',
+    'prefix_slug' => '',
+    'middlewares' => 
+    array (
+    ),
+    'permission' => NULL,
+    'plugin' => NULL,
+  ),
+  'threads.show' => 
+  array (
+    'name' => 'threads.show',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\Web\\ThreadWebController',
+      1 => 'show',
+    ),
+    'methods' => 
+    array (
+      0 => 'GET',
+    ),
+    'href' => 'routes.threads_show',
+    'prefix_href' => '',
+    'slug' => '/threads/{id}',
     'prefix_slug' => '',
     'middlewares' => 
     array (

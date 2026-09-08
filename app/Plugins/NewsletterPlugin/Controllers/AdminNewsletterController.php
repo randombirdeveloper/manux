@@ -35,11 +35,9 @@ class AdminNewsletterController
             $this->newsletterRepository = $newsletterRepository;
         } elseif (function_exists('app') && app()->has(NewsletterRepositoryInterface::class)) {
             $this->newsletterRepository = app(NewsletterRepositoryInterface::class);
-        } elseif (is_object($newsletterRepository)) {
-            $repoClass = 'App\Modules\Messaging\Infrastructure\Persistence\DatabaseNewsletterRepository';
-            $this->newsletterRepository = class_exists($repoClass) ? new $repoClass($newsletterRepository) : null;
         } else {
-            $this->newsletterRepository = null;
+            $created = \App\Infrastructure\Persistence\RepositoryFactory::create('App\Modules\Messaging\Infrastructure\Persistence\DatabaseNewsletterRepository', $newsletterRepository);
+            $this->newsletterRepository = $created instanceof NewsletterRepositoryInterface ? $created : new \App\Modules\Messaging\Infrastructure\Persistence\DatabaseNewsletterRepository();
         }
 
         $this->view = $view ?? app(TemplateEngine::class);

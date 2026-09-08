@@ -33,6 +33,7 @@ final class RawSqlAllowlistTest extends TestCase
         'SystemReadinessProbe',
         'DatabaseOverviewQueryPort',
         'DatabaseOverviewSettingsRepository',
+        'EntityManagerPostRepository',
     ];
 
     public function testOnlyAllowlistedInfrastructureAdaptersExecuteRawSql(): void

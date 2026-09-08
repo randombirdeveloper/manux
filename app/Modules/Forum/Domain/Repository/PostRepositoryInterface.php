@@ -13,4 +13,8 @@ interface PostRepositoryInterface extends RepositoryInterface
     public function findByUser(int $userId, int $limit = 20): array;
 
     public function count(array $criteria = []): int;
+
+    public function getReplyCountsForThreads(array $threadIds): array;
+
+    public function getLastPostsForThreads(array $threadIds): array;
 }

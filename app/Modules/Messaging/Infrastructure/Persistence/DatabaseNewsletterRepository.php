@@ -81,7 +81,7 @@ class DatabaseNewsletterRepository implements NewsletterRepositoryInterface
                 if ($user instanceof User && !empty($user->email)) {
                     $recipients[] = [
                         'email' => (string)$user->email,
-                        'name' => (string)($user->username ?? ''),
+                        'name' => (string)$user->username,
                     ];
                 }
             }
@@ -96,7 +96,7 @@ class DatabaseNewsletterRepository implements NewsletterRepositoryInterface
             if ($user instanceof User && !empty($user->email)) {
                 $recipients[] = [
                     'email' => (string)$user->email,
-                    'name' => (string)($user->username ?? ''),
+                    'name' => (string)$user->username,
                 ];
             }
         }

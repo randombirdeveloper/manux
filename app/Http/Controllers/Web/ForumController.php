@@ -9,21 +9,26 @@ use App\Http\Psr7Response;
 use App\View\DataBinding\CategoryDataProvider;
 use App\View\DataBinding\ThreadDataProvider;
 use App\View\PageBuilder\PageBuilderRenderer;
+use App\View\PageBuilder\PageType;
+use App\View\TemplateEngine;
 
 class ForumController
 {
     private PageBuilderRenderer $renderer;
     private ThreadDataProvider $threadProvider;
     private CategoryDataProvider $categoryProvider;
+    private TemplateEngine $view;
 
     public function __construct(
         ?PageBuilderRenderer $renderer = null,
         ?ThreadDataProvider $threadProvider = null,
-        ?CategoryDataProvider $categoryProvider = null
+        ?CategoryDataProvider $categoryProvider = null,
+        ?TemplateEngine $view = null
     ) {
-        $this->renderer = $renderer ?? app(PageBuilderRenderer::class);
-        $this->threadProvider = $threadProvider ?? app(ThreadDataProvider::class);
-        $this->categoryProvider = $categoryProvider ?? app(CategoryDataProvider::class);
+        $this->renderer = $renderer ?? (function_exists('app') && app()->has(PageBuilderRenderer::class) ? app(PageBuilderRenderer::class) : new PageBuilderRenderer());
+        $this->threadProvider = $threadProvider ?? (function_exists('app') && app()->has(ThreadDataProvider::class) ? app(ThreadDataProvider::class) : new ThreadDataProvider());
+        $this->categoryProvider = $categoryProvider ?? (function_exists('app') && app()->has(CategoryDataProvider::class) ? app(CategoryDataProvider::class) : new CategoryDataProvider());
+        $this->view = $view ?? (function_exists('app') && app()->has(TemplateEngine::class) ? app(TemplateEngine::class) : new TemplateEngine());
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -32,7 +37,7 @@ class ForumController
         $threads = $this->threadProvider->getData(['limit' => 10, 'offset' => ($page - 1) * 10]);
         $hasMore = count($threads) === 10;
         if ($request->getAttribute('is_htmx', false) === true || strtolower($request->getHeaderLine('HX-Request')) === 'true') {
-            $html = (new \App\View\TemplateEngine())->render('threads/page', [
+            $html = $this->view->render('threads/page', [
                 'threads' => $threads,
                 'page' => $page,
                 'hasMore' => $hasMore,
@@ -50,7 +55,9 @@ class ForumController
             'has_more_threads' => $hasMore,
         ];
 
-        $html = $this->renderer->renderLayout('home', $contextData);
+        $path = $request->getUri()->getPath();
+        $pageType = str_starts_with($path, '/categories') ? PageType::CATEGORIES_INDEX : PageType::HOME;
+        $html = $this->renderer->renderPageType($pageType, $contextData);
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }

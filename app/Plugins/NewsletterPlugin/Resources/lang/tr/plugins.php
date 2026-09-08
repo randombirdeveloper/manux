@@ -28,5 +28,11 @@ return array (
     'target_audience' => 'Hedef Kitle',
     'token_invalid' => 'Geçersiz veya süresi dolmuş abonelikten çıkma bağlantısı.',
     'unsubscribed_success' => 'Bülten aboneliğiniz başarıyla iptal edildi.',
+    'title' => 'Bülten Aboneliği',
+    'email_placeholder' => 'E-posta adresinizi girin...',
+    'subscribe_btn' => 'Abone Ol',
+    'tagline' => 'En son gelişmelerden ve duyurulardan haberdar olun.',
+    'subscribe_failed' => 'Abonelik işlemi gerçekleştirilemedi.',
+    'network_error' => 'Bağlantı hatası oluştu.',
   ),
 );

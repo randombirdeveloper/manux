@@ -64,6 +64,8 @@ return array (
       'permissions_subtitle' => 'Legen Sie die Benutzerrollen fest, die auf die Kategorie zugreifen können',
       'status_active' => 'Kategoriestatus (Aktiv)',
       'status_active_help' => 'Kategorie ist auf der Website und in den Themerstellunglisten sichtbar',
+      'status_popular' => 'Beliebte Kategorie',
+      'status_popular_help' => 'Kategorie wird in der Kopfzeilenleiste und in beliebten Listen hervorgehoben',
       'new_category_subtitle' => 'Fügen Sie eine neue Forumkategorie hinzu, konfigurieren Sie Hierarchie und Zugriffsrechte',
       'edit_category_subtitle' => 'Aktualisieren Sie Kategorieinformationen, Icon und Hierarchie-Zugriffsrechte',
     ),

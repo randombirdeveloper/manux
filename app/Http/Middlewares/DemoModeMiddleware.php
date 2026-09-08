@@ -22,8 +22,8 @@ class DemoModeMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        if (session_status() === PHP_SESSION_NONE) {
-            @session_start();
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+            session_start();
         }
 
         $demoModeSetting = $this->settingsManager->getSetting('demo_mode', false);

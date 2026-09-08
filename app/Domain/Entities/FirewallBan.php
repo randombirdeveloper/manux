@@ -9,6 +9,7 @@ class FirewallBan
     public ?int $id = null;
     public string $ip_address = '';
     public string $reason = '';
+    public ?string $expires_at = null;
     public string $created_at = '';
 
     public function __construct()

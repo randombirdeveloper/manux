@@ -20,7 +20,7 @@ class LockThreadHandler implements CommandHandlerInterface
 
     public function handle(object $command): Thread
     {
-        assert($command instanceof LockThreadCommand);
+        if (!$command instanceof LockThreadCommand) { throw new \InvalidArgumentException('Expected instance of ' . LockThreadCommand::class); }
 
         $thread = $this->threads->find($command->thread_id);
         if (!$thread instanceof Thread) {

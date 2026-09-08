@@ -1484,24 +1484,25 @@ html.light .swal2-html-container {
     border-radius: 0.85rem !important;
     transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
     cursor: pointer !important;
-    outline: none !important;
-    box-shadow: none !important;
     -webkit-tap-highlight-color: transparent !important;
 }
 
-.swal2-styled:focus,
 .swal2-styled:focus-visible,
-.swal2-styled:active,
-.swal2-confirm:focus,
 .swal2-confirm:focus-visible,
-.swal2-cancel:focus,
 .swal2-cancel:focus-visible,
-.swal2-actions button:focus,
+.swal2-deny:focus-visible,
 .swal2-actions button:focus-visible {
+    outline: 2px solid var(--color-primary, #eb1536) !important;
+    outline-offset: 2px !important;
+    box-shadow: 0 0 0 4px var(--brand-ring, rgba(235, 21, 54, 0.25)) !important;
+}
+
+.swal2-styled:focus:not(:focus-visible),
+.swal2-confirm:focus:not(:focus-visible),
+.swal2-cancel:focus:not(:focus-visible),
+.swal2-actions button:focus:not(:focus-visible) {
     outline: none !important;
-    outline-width: 0 !important;
     box-shadow: none !important;
-    -webkit-tap-highlight-color: transparent !important;
 }
 
 .swal2-styled.swal2-confirm {
@@ -1513,11 +1514,6 @@ html.light .swal2-html-container {
 
 .swal2-styled.swal2-confirm:hover {
     transform: translateY(-1px) scale(1.02) !important;
-    box-shadow: none !important;
-}
-
-.swal2-styled.swal2-confirm:focus,
-.swal2-styled.swal2-confirm:focus-visible {
     box-shadow: none !important;
 }
 
@@ -1635,3 +1631,18 @@ tr.drop-target-below {
     border-bottom: 2px dashed #eb1536 !important;
     background-color: rgba(235, 21, 54, 0.05) !important;
 }
+
+table tbody tr {
+    transition: background-color 0.15s ease;
+}
+table tbody tr:hover {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+    border-color: var(--brand-primary, #eb1536) !important;
+    box-shadow: 0 0 0 3px rgba(235, 21, 54, 0.18) !important;
+}
+

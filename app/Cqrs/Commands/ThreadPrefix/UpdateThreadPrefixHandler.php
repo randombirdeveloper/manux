@@ -26,7 +26,7 @@ class UpdateThreadPrefixHandler implements CommandHandlerInterface
 
     public function handle(object $command): ThreadPrefix
     {
-        assert($command instanceof UpdateThreadPrefixCommand);
+        if (!$command instanceof UpdateThreadPrefixCommand) { throw new \InvalidArgumentException('Expected instance of ' . UpdateThreadPrefixCommand::class); }
 
         $prefix = $this->prefixes->find($command->id);
         if (!$prefix instanceof ThreadPrefix) {

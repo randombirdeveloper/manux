@@ -180,6 +180,7 @@ return array (
       'saved_success' => 'Einstellungen erfolgreich in der Datenbank gespeichert.',
       'site_author' => 'Autor',
       'site_description' => 'Website-Beschreibung',
+      'site_footer_text' => 'Footer-Beschreibungstext',
       'site_keywords' => 'Schlüsselwörter',
       'site_name' => 'Website-Name',
       'site_url' => 'Website-URL',

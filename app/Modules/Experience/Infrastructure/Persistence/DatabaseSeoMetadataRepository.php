@@ -42,7 +42,7 @@ class DatabaseSeoMetadataRepository implements SeoMetadataRepositoryInterface, L
         $threadId = (int)($data['thread_id'] ?? 0);
         $record = $this->entityStore->findOneBy(ThreadSeoMetadata::class, ['thread_id' => $threadId]);
 
-        if ($record === null) {
+        if (!($record instanceof ThreadSeoMetadata)) {
             $record = new ThreadSeoMetadata();
             $record->thread_id = $threadId;
             $record->created_at = date('Y-m-d H:i:s');
@@ -56,7 +56,7 @@ class DatabaseSeoMetadataRepository implements SeoMetadataRepositoryInterface, L
         $record->updated_at = date('Y-m-d H:i:s');
 
         $this->entityStore->save($record);
-        if (isset($metadata->id)) {
+        if ($metadata instanceof ThreadSeoMetadata || $metadata instanceof \stdClass) {
             $metadata->id = $record->id;
         }
     }
@@ -72,33 +72,33 @@ class DatabaseSeoMetadataRepository implements SeoMetadataRepositoryInterface, L
     public function findSiteSeo(string $page = 'global'): ?array
     {
         $record = $this->entityStore->findOneBy(SiteSeoSetting::class, ['page_identifier' => $page]);
-        if ($record === null) {
+        if (!($record instanceof SiteSeoSetting)) {
             return null;
         }
 
         return [
             'id' => (int)($record->id ?? 0),
-            'page_identifier' => (string)($record->page_identifier ?? ''),
+            'page_identifier' => $record->page_identifier,
             'meta_title' => (string)($record->meta_title ?? ''),
             'meta_description' => (string)($record->meta_description ?? ''),
             'meta_keywords' => (string)($record->meta_keywords ?? ''),
             'og_title' => (string)($record->og_title ?? ''),
             'og_description' => (string)($record->og_description ?? ''),
             'og_image' => (string)($record->og_image ?? ''),
-            'og_type' => (string)($record->og_type ?? 'website'),
-            'twitter_card' => (string)($record->twitter_card ?? 'summary_large_image'),
+            'og_type' => $record->og_type,
+            'twitter_card' => $record->twitter_card,
             'canonical_url' => (string)($record->canonical_url ?? ''),
-            'robots' => (string)($record->robots ?? 'index, follow'),
+            'robots' => $record->robots,
             'structured_data' => (string)($record->structured_data ?? ''),
-            'created_at' => $record->created_at ?? null,
-            'updated_at' => $record->updated_at ?? null,
+            'created_at' => $record->created_at,
+            'updated_at' => $record->updated_at,
         ];
     }
 
     public function saveSiteSeo(string $page, array $data): void
     {
         $record = $this->entityStore->findOneBy(SiteSeoSetting::class, ['page_identifier' => $page]);
-        if ($record === null) {
+        if (!($record instanceof SiteSeoSetting)) {
             $record = new SiteSeoSetting();
             $record->page_identifier = $page;
             $record->created_at = date('Y-m-d H:i:s');
@@ -123,28 +123,28 @@ class DatabaseSeoMetadataRepository implements SeoMetadataRepositoryInterface, L
     public function findCategorySeo(int $categoryId): ?array
     {
         $record = $this->entityStore->findOneBy(CategorySeoMetadata::class, ['category_id' => $categoryId]);
-        if ($record === null) {
+        if (!($record instanceof CategorySeoMetadata)) {
             return null;
         }
 
         return [
             'id' => (int)($record->id ?? 0),
-            'category_id' => (int)($record->category_id ?? 0),
+            'category_id' => $record->category_id,
             'meta_title' => (string)($record->meta_title ?? ''),
             'meta_description' => (string)($record->meta_description ?? ''),
             'meta_keywords' => (string)($record->meta_keywords ?? ''),
             'canonical_url' => (string)($record->canonical_url ?? ''),
             'og_image' => (string)($record->og_image ?? ''),
             'robots_control' => (string)($record->robots_control ?? 'index, follow'),
-            'created_at' => $record->created_at ?? null,
-            'updated_at' => $record->updated_at ?? null,
+            'created_at' => $record->created_at,
+            'updated_at' => $record->updated_at,
         ];
     }
 
     public function saveCategorySeo(int $categoryId, array $data): void
     {
         $record = $this->entityStore->findOneBy(CategorySeoMetadata::class, ['category_id' => $categoryId]);
-        if ($record === null) {
+        if (!($record instanceof CategorySeoMetadata)) {
             $record = new CategorySeoMetadata();
             $record->category_id = $categoryId;
             $record->created_at = date('Y-m-d H:i:s');
@@ -169,27 +169,27 @@ class DatabaseSeoMetadataRepository implements SeoMetadataRepositoryInterface, L
     public function findThreadSeo(int $threadId): ?array
     {
         $record = $this->entityStore->findOneBy(ThreadSeoMetadata::class, ['thread_id' => $threadId]);
-        if ($record === null) {
+        if (!($record instanceof ThreadSeoMetadata)) {
             return null;
         }
 
         return [
             'id' => (int)($record->id ?? 0),
-            'thread_id' => (int)($record->thread_id ?? 0),
+            'thread_id' => $record->thread_id,
             'meta_title' => (string)($record->meta_title ?? ''),
             'meta_description' => (string)($record->meta_description ?? ''),
             'meta_keywords' => (string)($record->meta_keywords ?? ''),
             'canonical_url' => (string)($record->canonical_url ?? ''),
             'og_image' => (string)($record->og_image ?? ''),
-            'created_at' => $record->created_at ?? null,
-            'updated_at' => $record->updated_at ?? null,
+            'created_at' => $record->created_at,
+            'updated_at' => $record->updated_at,
         ];
     }
 
     public function saveThreadSeo(int $threadId, array $data): void
     {
         $record = $this->entityStore->findOneBy(ThreadSeoMetadata::class, ['thread_id' => $threadId]);
-        if ($record === null) {
+        if (!($record instanceof ThreadSeoMetadata)) {
             $record = new ThreadSeoMetadata();
             $record->thread_id = $threadId;
             $record->created_at = date('Y-m-d H:i:s');

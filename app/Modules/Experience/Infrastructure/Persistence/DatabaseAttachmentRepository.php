@@ -58,7 +58,7 @@ class DatabaseAttachmentRepository implements AttachmentRepositoryInterface, Leg
     {
         $attachment = $this->entityStore->find(Attachment::class, $id);
         if ($attachment instanceof Attachment) {
-            $attachment->download_count = ((int)($attachment->download_count ?? 0)) + 1;
+            $attachment->download_count = (int)$attachment->download_count + 1;
             $this->entityStore->save($attachment);
         }
     }

@@ -3,26 +3,39 @@
 declare(strict_types=1);
 
 ?>
-<div class="card extracted-style-d0666d703fcc">
-    <h2><?= htmlspecialchars(__('messages.register'), ENT_QUOTES, 'UTF-8') ?></h2>
-    <?php if (!empty($error)): ?>
-        <div class="alert alert-danger extracted-style-a75c96facf57">
-            <?= htmlspecialchars($error) ?>
+<div class="max-w-md mx-auto my-12">
+    <div class="card p-8">
+        <div class="text-center mb-6">
+            <h1 class="text-2xl font-bold text-white mb-2"><?= htmlspecialchars(__('messages.register')) ?></h1>
+            <p class="text-xs text-muted mb-0"><?= htmlspecialchars(__('components.navbar.brand')) ?></p>
         </div>
-    <?php endif; ?>
-    <form action="<?= function_exists('route') ? route('register') : '/register' ?>" method="POST">
-        <div class="extracted-style-726cf47beb6f">
-            <label class="extracted-style-d7beffc9a323"><?= htmlspecialchars(__('admin.modules.members.username'), ENT_QUOTES, 'UTF-8') ?></label>
-            <input type="text" name="username" required class="extracted-style-9a40adacf846">
+
+        <form action="<?= htmlspecialchars(route('register.post')) ?>" method="POST" class="flex flex-col gap-4">
+            <?= csrf_field() ?>
+            <div>
+                <label class="block text-xs font-semibold text-muted mb-1"><?= htmlspecialchars(__('admin.modules.members.username')) ?></label>
+                <input type="text" name="username" required autocomplete="username" class="form-input" />
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-muted mb-1"><?= htmlspecialchars(__('admin.modules.members.email')) ?></label>
+                <input type="email" name="email" required autocomplete="email" class="form-input" />
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-muted mb-1"><?= htmlspecialchars(__('admin.login.password')) ?></label>
+                <input type="password" name="password" required autocomplete="new-password" class="form-input" />
+            </div>
+
+            <button type="submit" class="btn btn--primary w-full mt-2">
+                <i class="fa-solid fa-user-plus mr-1"></i><?= htmlspecialchars(__('messages.submit')) ?>
+            </button>
+        </form>
+
+        <div class="text-center mt-6 pt-6 border-t border-subtle text-xs text-muted">
+            <a href="<?= htmlspecialchars(route('login')) ?>" class="text-primary font-semibold hover:underline">
+                <?= htmlspecialchars(__('admin.login.title')) ?>
+            </a>
         </div>
-        <div class="extracted-style-726cf47beb6f">
-            <label class="extracted-style-d7beffc9a323"><?= htmlspecialchars(__('admin.modules.members.email'), ENT_QUOTES, 'UTF-8') ?></label>
-            <input type="email" name="email" required class="extracted-style-9a40adacf846">
-        </div>
-        <div class="extracted-style-726cf47beb6f">
-            <label class="extracted-style-d7beffc9a323"><?= htmlspecialchars(__('admin.login.password'), ENT_QUOTES, 'UTF-8') ?></label>
-            <input type="password" name="password" required class="extracted-style-9a40adacf846">
-        </div>
-        <button type="submit" class="btn extracted-style-c827d7e9f26c"><?= htmlspecialchars(__('messages.submit'), ENT_QUOTES, 'UTF-8') ?></button>
-    </form>
+    </div>
 </div>

@@ -26,3 +26,6 @@ __pycache__/
 *.pyc
 /public/uploads/*
 !/public/uploads/.gitkeep
+test-results/
+playwright-report/
+/public/themes

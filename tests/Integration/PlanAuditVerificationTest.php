@@ -416,4 +416,109 @@ class PlanAuditVerificationTest extends TestCase
         $cache->delete('test_key');
         $this->assertNull($cache->get('test_key'));
     }
+
+    public function testCreateThreadPreservesDashesAndSqlKeywordsWithoutDestructiveFiltering(): void
+    {
+        $cat = new Category();
+        $cat->name = 'Dev Tech';
+        $cat->slug = 'dev-tech-' . uniqid();
+        $this->em->save($cat);
+
+        $cmd = new CreateThreadCommand(
+            category_id: (int)$cat->id,
+            user_id: 1,
+            title: 'CLI args and SQL tutorial',
+            content: 'Detailed guide: use --help and --version with SELECT * FROM users; also A & B with <div>tag</div>'
+        );
+
+        $handler = new CreateThreadHandler(
+            new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em),
+            null,
+            null,
+            new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em)
+        );
+        $thread = $handler->handle($cmd);
+
+        $this->assertSame('Detailed guide: use --help and --version with SELECT * FROM users; also A & B with <div>tag</div>', $thread->content);
+
+        $posts = (new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em))->findByThread((int)$thread->id, 1);
+        $this->assertNotEmpty($posts);
+        $this->assertSame('Detailed guide: use --help and --version with SELECT * FROM users; also A & B with <div>tag</div>', $posts[0]->content);
+    }
+
+    public function testUpdateThreadSynchronizesFirstPostContent(): void
+    {
+        $cat = new Category();
+        $cat->name = 'General QA';
+        $cat->slug = 'general-qa-' . uniqid();
+        $this->em->save($cat);
+
+        $thread = new Thread();
+        $thread->category_id = (int)$cat->id;
+        $thread->user_id = 1;
+        $thread->title = 'Original Topic Title';
+        $thread->content = 'Original initial topic post content';
+        $thread->slug = 'original-topic-title-' . uniqid();
+        $this->em->save($thread);
+
+        $postRepo = new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em);
+        $post = new Post();
+        $post->thread_id = (int)$thread->id;
+        $post->user_id = 1;
+        $post->content = 'Original initial topic post content';
+        $postRepo->save($post);
+
+        $auth = new \Tests\Support\FakeAuthorization();
+        $auth->allow(1, 'thread.edit_any');
+
+        $updateCmd = new \App\Cqrs\Commands\UpdateThreadCommand(
+            (int)$thread->id,
+            1,
+            (int)$cat->id,
+            'Edited Topic Title',
+            'Edited and updated topic post content with --clean text',
+            null,
+            false,
+            false
+        );
+
+        $handler = new \App\Cqrs\Commands\UpdateThreadHandler(
+            new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em),
+            null,
+            $auth,
+            null,
+            null,
+            null,
+            $postRepo
+        );
+
+        $updatedThread = $handler->handle($updateCmd);
+        $this->assertSame('Edited Topic Title', $updatedThread->title);
+        $this->assertSame('Edited and updated topic post content with --clean text', $updatedThread->content);
+
+        $refreshedPosts = $postRepo->findByThread((int)$thread->id, 1);
+        $this->assertNotEmpty($refreshedPosts);
+        $this->assertSame('Edited and updated topic post content with --clean text', $refreshedPosts[0]->content);
+    }
+
+    public function testDashboardQueryServiceHealthStatusReturnsOperationalMetrics(): void
+    {
+        $dashboardService = new \App\Application\Admin\Dashboard\DashboardQueryService(
+            new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em),
+            new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em),
+            new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->em),
+            new \App\Infrastructure\Persistence\EntityReportRepository($this->em)
+        );
+
+        $health = $dashboardService->getHealthStatus();
+        $this->assertIsArray($health);
+        $this->assertArrayHasKey('percentage', $health);
+        $this->assertArrayHasKey('status', $health);
+        $this->assertArrayHasKey('database', $health);
+        $this->assertArrayHasKey('cache', $health);
+        $this->assertArrayHasKey('storage', $health);
+        $this->assertArrayHasKey('search', $health);
+        $this->assertTrue($health['database']['status']);
+        $this->assertGreaterThanOrEqual(75, $health['percentage']);
+    }
 }

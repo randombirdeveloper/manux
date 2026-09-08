@@ -18,6 +18,8 @@ declare(strict_types=1);
       data-swal-error="<?= htmlspecialchars(__('admin.common.error')) ?>"
       data-swal-warning="<?= htmlspecialchars(__('admin.common.warning')) ?>"
       data-swal-info="<?= htmlspecialchars(__('admin.common.info')) ?>"
+      data-swal-unauthorized="<?= htmlspecialchars(__('auth.unauthorized')) ?>"
+      data-swal-forbidden="<?= htmlspecialchars(__('auth.forbidden')) ?>"
       data-select-placeholder="<?= htmlspecialchars(__('admin.common.select')) ?>"
       data-select-search-placeholder="<?= htmlspecialchars(__('admin.common.search')) ?>"
       data-selected-template="<?= htmlspecialchars(__('admin.common.selected', ['count' => ':count'])) ?>"

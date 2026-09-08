@@ -73,6 +73,8 @@ return array (
     'system_logs' => 'Auditprotokolle anzeigen',
     'theme_customize' => 'Themes anpassen',
     'theme_install' => 'Themes installieren',
+    'theme_pagebuilder_publish' => 'Page-Builder-Layouts veröffentlichen',
+    'theme_pagebuilder_use' => 'Page Builder verwenden',
     'theme_view' => 'Themes anzeigen',
     'thread_create' => 'Themen erstellen',
     'thread_delete' => 'Eigene Themen löschen',

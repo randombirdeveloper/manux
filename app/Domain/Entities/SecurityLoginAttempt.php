@@ -12,6 +12,8 @@ class SecurityLoginAttempt
     public ?int $user_id = null;
     public ?string $country = null;
     public ?string $city = null;
+    public ?string $location_country = null;
+    public ?string $location_city = null;
     public int $was_successful = 0;
     public string $created_at = '';
 

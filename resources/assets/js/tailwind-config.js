@@ -20,11 +20,14 @@ globalThis.tailwind.config = {
                     bg: '#040507',
                     surface: '#0a0b0e',
                     elevated: '#0f1116',
-                    border: '#181a22',
+                    border: 'rgba(255, 255, 255, 0.10)',
                     hover: '#13151c',
                     text: '#f8fafc',
                     muted: '#94a3b8'
                 }
+            },
+            borderColor: {
+                DEFAULT: 'rgba(255, 255, 255, 0.10)'
             }
         }
     }

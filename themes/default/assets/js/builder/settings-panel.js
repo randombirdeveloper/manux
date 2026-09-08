@@ -93,14 +93,11 @@ export class SettingsPanel {
       }
     });
 
-    const form = this.container.querySelector('#settings-form');
-    if (form) {
-      form.addEventListener('input', (e) => {
-        if (e.target.name) {
-          this.selectedWidget.props[e.target.name] = e.target.value;
-          if (this.onUpdate) this.onUpdate(this.selectedWidget);
-        }
-      });
-    }
+    form.addEventListener('input', (e) => {
+      if (e.target.name) {
+        this.selectedWidget.props[e.target.name] = e.target.value;
+        if (this.onUpdate) this.onUpdate(this.selectedWidget);
+      }
+    });
   }
 }

@@ -1,22 +1,34 @@
 {
-  "name": "Manux Dark Theme",
-  "version": "1.0.0",
-  "author": "Manux Core Team",
-  "description": "Modern, responsive forum theme with dark mode support",
+  "name": "Default Theme",
+  "version": "2.0.0",
+  "author": "Antigravity Core Team",
+  "description": "Enterprise dark-red MyBB and XenForo inspired forum theme",
   "parent": null,
-  "supports": ["page-builder", "dark-mode", "rtl", "custom-colors"],
+  "supports": ["page-builder", "dark-mode", "rtl", "custom-colors", "postbit-orientation", "header-schemas"],
   "regions": ["header", "sidebar-left", "sidebar-right", "footer", "before-content", "after-content"],
   "defaults": {
     "colors": {
-      "primary": "#0284c7",
-      "secondary": "#6366f1",
-      "bg": "#090d16",
-      "surface": "#1e293b",
-      "text": "#f8fafc"
+      "bg": "#040507",
+      "surface": "#0a0b0e",
+      "surface_elevated": "#0f1116",
+      "border": "#181a22",
+      "hover": "#13151c",
+      "primary": "#eb1536",
+      "primary_hover": "#be123c",
+      "text": "#f8fafc",
+      "text_muted": "#94a3b8"
     },
     "typography": {
-      "font_base": "Inter",
+      "font_base": "Outfit",
       "font_heading": "Outfit"
+    },
+    "postbit": {
+      "orientation": "horizontal",
+      "user_override_allowed": true
+    },
+    "header": {
+      "header_type": "classic",
+      "sticky_behavior": "sticky"
     }
   }
 }

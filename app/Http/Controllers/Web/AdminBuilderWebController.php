@@ -41,6 +41,7 @@ class AdminBuilderWebController
     public function dashboard(Psr7Request $request): Psr7Response
     {
         $metrics = $this->dashboardService->getMetrics();
+        $health = $this->dashboardService->getHealthStatus();
         $recentUsers = $this->users->findBy([], ['id' => 'DESC'], 5);
         $recentThreads = $this->threads->findBy([], ['id' => 'DESC'], 5);
 
@@ -50,9 +51,10 @@ class AdminBuilderWebController
             'posts_weekly_count' => $metrics['posts_this_week'],
             'recent_users' => $recentUsers,
             'recent_threads' => $recentThreads,
+            'health' => $health,
         ]);
 
-        $html = $this->templateEngine->render('admin/dashboard/index', ['stats' => $stats, 'activeRoute' => 'dashboard'], 'admin');
+        $html = $this->templateEngine->render('admin/dashboard/index', ['stats' => $stats, 'health' => $health, 'activeRoute' => 'dashboard'], 'admin');
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }
 

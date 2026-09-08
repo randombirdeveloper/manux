@@ -44,7 +44,8 @@ class ProfileBannerComponent extends AbstractComponent
             </div>";
         }
 
-        return "<div class='profile-banner-header h-40 md:h-52 w-full rounded-2xl border border-dark-border relative overflow-hidden' style=\"background-image: url('{$bannerUrl}'); background-size: cover; background-position: center;\">
+        return "<div class='profile-banner-header h-40 md:h-52 w-full rounded-2xl border border-dark-border relative overflow-hidden bg-dark-surface'>
+            <img src='{$bannerUrl}' alt='{$username}' class='w-full h-full object-cover absolute inset-0' loading='lazy' />
             <div class='absolute inset-0 bg-gradient-to-t from-dark-bg/90 via-dark-bg/30 to-transparent'></div>
         </div>";
     }

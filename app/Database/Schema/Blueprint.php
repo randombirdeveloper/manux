@@ -185,6 +185,9 @@ class Blueprint
     {
         $cols = (array)$columns;
         $keyName = $name ?? ('uq_' . $this->table . '_' . implode('_', $cols));
+        if (strlen($keyName) > 64) {
+            $keyName = 'uq_' . substr(hash('xxh128', $keyName), 0, 16) . '_' . substr($this->table, 0, 40);
+        }
         $this->uniques[$keyName] = $cols;
         return $this;
     }
@@ -193,6 +196,9 @@ class Blueprint
     {
         $cols = (array)$columns;
         $keyName = $name ?? ('idx_' . $this->table . '_' . implode('_', $cols));
+        if (strlen($keyName) > 64) {
+            $keyName = 'idx_' . substr(hash('xxh128', $keyName), 0, 16) . '_' . substr($this->table, 0, 39);
+        }
         $this->indexes[$keyName] = $cols;
         return $this;
     }

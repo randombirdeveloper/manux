@@ -43,7 +43,7 @@ class DatabaseStreakRepository implements StreakRepositoryInterface
     public function save(int $userId, int $currentStreak, int $longestStreak, string $lastActivityDate): void
     {
         $streak = $this->entityStore->findOneBy(UserStreak::class, ['user_id' => $userId]);
-        if ($streak === null) {
+        if (!($streak instanceof UserStreak)) {
             $streak = new UserStreak();
             $streak->user_id = $userId;
         }

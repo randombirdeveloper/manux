@@ -81,7 +81,8 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             return is_array($rows) ? $rows : [];
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[DatabaseOverviewQueryPort] fetchRecentTopics failed: ' . $e->getMessage());
             return [];
         }
     }
@@ -123,7 +124,8 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             unset($row);
 
             return $rows;
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[DatabaseOverviewQueryPort] fetchRecentReplies failed: ' . $e->getMessage());
             return [];
         }
     }
@@ -179,7 +181,8 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             }
 
             return is_array($rows) ? $rows : [];
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[DatabaseOverviewQueryPort] fetchMostRepliedTopics failed: ' . $e->getMessage());
             return [];
         }
     }
@@ -231,7 +234,8 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             }
 
             return is_array($rows) ? $rows : [];
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[DatabaseOverviewQueryPort] fetchMostViewedTopics failed: ' . $e->getMessage());
             return [];
         }
     }
@@ -269,7 +273,8 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             return is_array($rows) ? $rows : [];
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[DatabaseOverviewQueryPort] fetchOnlineMembers failed: ' . $e->getMessage());
             return [];
         }
     }
@@ -299,7 +304,8 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             return is_array($rows) ? $rows : [];
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[DatabaseOverviewQueryPort] fetchNewMembers failed: ' . $e->getMessage());
             return [];
         }
     }
@@ -333,7 +339,8 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             return is_array($rows) ? $rows : [];
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[DatabaseOverviewQueryPort] fetchTopPosters failed: ' . $e->getMessage());
             return [];
         }
     }
@@ -368,7 +375,8 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
             return is_array($rows) ? $rows : [];
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[DatabaseOverviewQueryPort] fetchHighestReputationMembers failed: ' . $e->getMessage());
             return [];
         }
     }
@@ -433,7 +441,8 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
                 'online_members_count' => $onlineCount,
                 'latest_member' => $latestMember,
             ];
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[DatabaseOverviewQueryPort] fetchForumTotals failed: ' . $e->getMessage());
             return [
                 'total_topics' => 0,
                 'total_posts' => 0,
@@ -501,7 +510,8 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
                     return (int)$id;
                 }
             }
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[DatabaseOverviewQueryPort] resolveTenantId failed: ' . $e->getMessage());
             return 1;
         }
 
@@ -520,7 +530,8 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             $stmt = $this->pdo->prepare('SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t');
             $stmt->execute([':t' => $table]);
             return $stmt->fetchColumn() !== false;
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[DatabaseOverviewQueryPort] hasTable failed: ' . $e->getMessage());
             return false;
         }
     }
@@ -545,7 +556,8 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             $stmt = $this->pdo->prepare('SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = :t AND COLUMN_NAME = :c');
             $stmt->execute([':t' => $table, ':c' => $column]);
             return $stmt->fetchColumn() !== false;
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            error_log('[DatabaseOverviewQueryPort] hasColumn failed: ' . $e->getMessage());
             return false;
         }
     }

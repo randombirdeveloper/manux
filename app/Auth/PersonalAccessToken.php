@@ -21,6 +21,8 @@ class PersonalAccessToken
             $this->tokens = class_exists($repoClass) ? new $repoClass($tokens) : new class implements TokenRepositoryInterface {
                 public function find(int $id): ?object { return null; }
                 public function findAll(): array { return []; }
+                public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array { return []; }
+                public function findOneBy(array $criteria): ?object { return null; }
                 public function save(object $entity): void {}
                 public function delete(object $entity): void {}
                 public function findByTokenHash(string $tokenHash): ?PersonalAccessTokenEntity { return null; }
@@ -33,6 +35,8 @@ class PersonalAccessToken
             $this->tokens = new class implements TokenRepositoryInterface {
                 public function find(int $id): ?object { return null; }
                 public function findAll(): array { return []; }
+                public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array { return []; }
+                public function findOneBy(array $criteria): ?object { return null; }
                 public function save(object $entity): void {}
                 public function delete(object $entity): void {}
                 public function findByTokenHash(string $tokenHash): ?PersonalAccessTokenEntity { return null; }

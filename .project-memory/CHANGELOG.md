@@ -38,3 +38,72 @@
 - Katman izolasyonları `ArchitectureBoundaryPolicyTest` ve ham SQL kısıtlamaları `RawSqlAllowlistTest` mimari testleriyle koruma altına alındı.
 - Test paketi güncellendi ve doğrulandı: **1.250 test, 13.093 assertion, 0 failure, 0 error, %100 yeşil (Exit Code 0)**.
 
+## [2026-09-08 13:15 +03] FAZ 1-7 TEMA MOTORU, VERİ BÜTÜNLÜĞÜ VE MİMARİ DOĞRULAMA
+
+- P0 Güvenlik & Veri Bütünlüğü: CSRF istisnaları sıkılaştırıldı; `UserThemePreferenceApiController` ve `TranslationOverrideApiController` DI, veri doğrulama ve sürüm kilitlemesi ile refactor edildi.
+- Migrasyonlar 091-095 (scope, translation overrides, user theme preferences, page layouts v2, popular categories) şema ve entity sözleşmelerine bağlandı.
+- Ortak Görsel Sistem: `tokens.css`, `ui-framework.css` ve Tailwind sınıfları açık/koyu modlar ve 5 vurgu rengi (`crimson`, `emerald`, `indigo`, `amber`, `cyan`) ile senkronize edildi.
+- Forum & Konu İyileştirmeleri: Konu içi yanıt sayfalaması (sayfa başı 20 yanıt) ve toplu yazar çözümlemesi CQRS sınırlarını ihlal etmeden tamamlandı; yanıt alıntı, çözüm ve durum rozetleri zenginleştirildi.
+- Yönetim Paneli: Bildirim bağlantısı doğrudan Bildirim Merkezi'ne yönlendirildi; popüler kategori yönetimi dinamik şema ile eklendi; SweetAlert2 bildirimleri entegre edildi.
+- Dil & Uluslararasılaştırma: TR, EN ve DE çeviri katalogları eksiksiz eşitlendi; test anlık görüntüleri güncellendi.
+- Doğrulama & Testler: **1.304 PHPUnit testi, 13.749 assertion, %100 yeşil (Exit code 0)**; Vitest testleri tam yeşil; PHPStan Seviye 8 uyumlu.
+
+## [2026-09-08 16:00 +03] FAZ 1-9 KAPSAMLI MODERNİZASYON VE HATA GİDERİMİ
+
+- P0 Sayfa Kırıcı Hatalar: `themes/default/partials/thread_prefix.php` eksik şablonu oluşturuldu; `data-prefix-bg`, `data-prefix-color` öznitelikleri, i18n çevirileri ve katı tiplerle donatıldı.
+- P1 Kategori Sayfalama ve Filtreleme: `CategoryWebController` sayfa, önek filtresi ve `threads_per_page` ayarını işleyecek şekilde güncellendi; `categories/show.php` şablonuna sayfalama bağlantıları ve önek filtre hapları eklendi.
+- P1 Konu Detayı ve Sayaç Doğruluğu: `ThreadWebController::show()` yanıt sayısını sayfa içi iletilerden bağımsız olarak `$totalReplies` ile hesaplayacak şekilde ayrıştırıldı; `themes/default/threads/show.php` güncellendi.
+- P1 Performans ve N+1 Giderimi: Konu detayı yazar çözümlemesi döngü içi tekil sorgulardan tek toplu SQL `IN (...)` sorgusuna (`findBy(['id' => $authorIds])`) dönüştürüldü; `postbit.php` içindeki şablon içi repository çağrısı ve loglama kaldırıldı.
+- P1 Mimari Sınırlar ve DI: `UserThemePreferenceApiController` ve `TranslationOverrideApiController` doğrudan persistence sınıfı oluşturmaktan arındırılarak arayüz enjeksiyonuna bağlandı; `CategoryApiController` ve `AdminRoleController` içindeki sessiz `catch` blokları düzeltildi; `SettingsSchemaManager` için `get()` ve `set()` metodları tanımlandı.
+- P1 Migrasyon Manifestosu: `database/migration-checksums.php` dosyasına `090`-`095` migrasyonlarının SHA-256 sağlama toplamları eklendi ve `MigrationHistoryImmutabilityTest` ile doğrulandı.
+- P1 Asset Boru Hattı: `resources/assets/js/header.js` kanonik asset boru hattına alındı; `npm run build` ile derlenip `manifest.json` içine dahil edildi.
+- P2 Ortak Tasarım Tokenları: `themes/default/assets/css/tokens.css` ve `resources/assets/css/admin-tokens.css` arasındaki vurgu paletleri (`crimson`, `emerald`, `indigo`, `amber`, `cyan`) ve `data-theme-accent` seçicileri eşitlendi; `admin.css` değişken kullanımına uyarlandı.
+- P2 Şablon Standartları ve Yorum Temizliği: `themes/default/threads/create.php`, `edit.php`, `categories/show.php` ve `partials/footer.php` dosyalarındaki tüm HTML yorumları (`<!-- -->`) temizlendi; `FrontendBehaviorPolicyTest` tüm `themes/default/` dizinini tarayacak şekilde genişletildi.
+- P2 Bildirimler ve SweetAlert2: Bülten formu başarı/hata geri bildirimleri SweetAlert2 toast ve dataset (`data-swal-*`) mekanizmasına geçirildi; `app.js` ve `theme-customizer.js` içindeki boş `catch` blokları güvenli uyarılara dönüştürüldü.
+- P1/P2 CI ve E2E Testleri: `.github/workflows/ci.yml` iş akışına Playwright testi eklendi; `tests/E2E/pages/admin-customizer.spec.js` gerçek oturum, tema modu kaydetme, yenileme, sıfırlama ve mobil duyarlılık senaryolarıyla zenginleştirildi (6 test, %100 başarılı).
+- Yeni Entegrasyon Testi: `tests/Integration/CategoryWebControllerTest.php` eklendi; 404 durumu, sayfalama ve önek filtreleme davranışları doğrulandı.
+- Nihai Kalite Doğrulaması: **1.307 PHPUnit testi (13.765 assertion, 0 hata, 0 başarısızlık)**; PHPStan Seviye 8 (1.615 dosya, 0 hata); Vitest (9 test); Playwright (7 test); asset derlemesi tam yeşil.
+
+## [2026-09-08 17:00 +03] FAZ 1-9 NİHAİ KAPSAMLI DENETİM VE DOĞRULAMA (FULL SWEEP)
+
+- P0/P1 Eksiksiz Çözümleme: `ThreadWebController::index` için `sort` (`recent`, `oldest`, `views`), `status` (`locked`, `pinned`, `solved`) filtreleri controller/query/repository boyunca bağlandı; sayfalama bağlantılarında filtrelerin korunması sağlandı.
+- P1 Konu İçi Çözüm İletisi ve Sayfalar Arası Zıplama: Konu içindeki çözüm iletisinin hangi sayfada yer aldığı dinamik olarak hesaplanarak `$solutionJumpUrl` üzerinden hedeflenen sayfaya ve `#post-{id}` çapasına doğrudan zıplama desteği getirildi.
+- P1 Dinamik Postbit Düzeni: Kullanıcının kayıtlı tercihlerinden (`UserThemePreferenceRepositoryInterface`) `postbit_layout` (`horizontal`/`vertical`) dinamik okunarak şablona bağlandı.
+- P1 Form Durumunun Korunması (Old Input): Konu oluşturma hatasında `oldTitle`, `oldContent`, `oldCategoryId`, `oldPrefixId` değerlerinin form alanlarına otomatik doldurulması sağlandı; boş yanıt denetimi ve son mesaja dinamik sayfalama yönlendirmesi eklendi.
+- P1 Router & E2E Çevre İzolasyonu: Built-in PHP server için `server.php` router script'i eklendi; Playwright ortamında SQLite veritabanı değişkeninin CLI ortamında güvenle korunması sağlandı.
+- E2E Genişletmesi: Playwright test kapsamı 17/17 teste genişletildi (`tests/E2E/pages/admin-customizer.spec.js` ve `tests/E2E/manifest-coverage.spec.js`), tüm testler %100 başarılı oldu.
+- PHPStan Seviye 8 Tam Kapsam: 1.617 dosyanın tamamında 0 hata (`[OK] No errors`).
+- PHPUnit Tam Paket: **1.307 test, 13.803 assertion, 0 hata, 0 başarısızlık (%100 yeşil)**.
+- Kaynak Manifestosu ve Hafıza: `18-source-manifest.md` 2.492 dosya ve güncel SHA-256 sağlama toplamları ile baştan sona güncellendi.
+
+## [2026-09-08 19:00 +03] PLAN VE MİMARİ DENETİM EKSİKLERİNİN KAPATILMASI (AUDIT CLOSURE)
+
+- P1 Önek Sözleşmesi ve PHPStan Seviye 8: `ThreadPrefixRepositoryInterface::findForCategory(int $categoryId, ?int $roleId = null)` imzası veritabanı implementasyonuyla eşitlendi; `ThreadWebController` içindeki gereksiz `method_exists` ve tür kontrolleri temizlenerek 1.617 dosya üzerinde PHPStan Seviye 8 sıfır hata ile doğrulandı.
+- P1 Attachment Güvenliği & Mimari Standartlar: `AttachmentService::deleteAttachment` dosya silme başarısızlıklarını bastırmak yerine i18n anahtarı üzerinden loglar hale getirildi; kod tabanı yorum satırı ve hardcoded metin denetimlerinden (NoUserVisibleHardcodedTextTest) %100 başarıyla geçti.
+- P1 Playwright Gerçek Sayfa Kapsamı: `tests/E2E/pages/admin-customizer.spec.js` sahte sayfa yerine gerçek forum DOM'u (`/`) üzerinde tema paneli, mod değişimi ve sıfırlama işlevlerini doğrulayacak şekilde genişletildi (18 test tam yeşil).
+- Nihai Doğrulama: **1.310 PHPUnit testi (13.825 assertion, 0 hata, 0 başarısızlık)**; Vitest (9 test); Playwright (18 test); Asset build manifest senkronizasyonu; `18-source-manifest.md` güncellendi.
+
+## [2026-09-08 20:00 +03] PLAN VE MİMARİ DENETİM BULGULARININ TAM GİDERİLMESİ (FINAL AUDIT REMEDIATION)
+
+- P1 Konu İçeriği ve İlk İleti Senkronizasyonu: `CreateThreadHandler` ve `UpdateThreadHandler` kanonik içerik kaynağı olarak post repository ile entegre edildi. Konu düzenlendiğinde ilk `Post.content` ile `Thread.content` atomik olarak senkronize edildi.
+- P1 İçerik Bütünlüğü ve Güvenli Saklama: `CreateThreadHandler` ve `UpdateThreadHandler` içindeki yıkıcı regex filtreleri (`/--/`, `DROP TABLE`) ve erken `htmlspecialchars` temizlendi; meşru SQL/kod örnekleri, `A & B` ve `<div>` ifadeleri bozulmadan saklanır hale getirildi.
+- P1 Yönetim Paneli Gerçek Sistem Sağlığı: `DashboardQueryService` içine veritabanı, önbellek pingleme, disk alanı ve arama motoru kontrolü yapan `getHealthStatus(): array` eklendi; `system_health.php` şablonundaki sabit `100%` göstergeleri dinamik metriklerle değiştirildi.
+- P1 Tema Tercihleri ve Yarış Durumu: `theme-customizer.js` sıfırlama eylemi iki ayrı istek yerine tek bir atomik `PUT /api/v1/user/theme-preferences` isteğine bağlandı. Yönetim paneli tercihleri `admin_theme_mode` ve `admin_theme_accent` anahtarlarıyla foruma müdahale etmeyecek şekilde ayrıştırıldı.
+- P1 Reaksiyon Arayüzü ve Sunucu Senkronizasyonu: `postbit.js` yerel sayaç artırıp azaltmak yerine sunucunun döndürdüğü `summary.reactions` ve `summary.user_reaction` verisini esas alacak şekilde RESTful PUT/DELETE ile güncellendi; `401/403/422/429/500` hataları için SweetAlert2 toast bildirimleri entegre edildi.
+- P1 Gerçek SQL Sorgu Sayımı: `tests/Architecture/PerformanceQueryCountTest.php` gerçek PDO statement ve query infazlarını sayan `CountingPdo` / `CountingPdoStatement` ile baştan yazılarak kategori, konu ve yanıt toplu sorgularında O(1) query sınırları (`<= 1` sorgu) kesin doğrulandı.
+- P1 CI ve E2E Kapsam Bütünlüğü: `.github/workflows/ci.yml` yalnızca 2 dosya yerine tüm Playwright test paketini çalıştıracak şekilde güncellendi; `forum-flow.spec.js` ve `thread-view.spec.js` içindeki sessiz `if (count > 0)` atlamaları gerçek DOM elemanı iddialarıyla (`expect(...)`) sıkılaştırıldı (18 test tam yeşil).
+- P1/P2 Kalite ve Uyumluluk Doğrulaması: **1.313 PHPUnit testi (13.869 assertion, 0 hata, 0 başarısızlık)**; PHPStan Seviye 8 (1.617 dosya, 0 hata); Vitest (9 test); Playwright (18 test); Asset build manifest senkronizasyonu.
+
+## [2026-09-08 22:45 +03] FAZ 1-9 SON KAPSAMLI DENETİM VE EKSİK KAPATMA (GOAL CLOSURE)
+
+- P1 Dashboard Sistem Sağlığı Dinamik Adaptör İsimleri & i18n Eşitliği: `DashboardQueryService` içindeki sabit metinler (`Local Disk`, `SQL Fallback`) yerine yapılandırılmış servis adaptörleri (`storage_adapter`, `search_adapter`) dinamik çözümlendi; `storage_adapter` ve `search_adapter` anahtarları `admin.php` TR/EN/DE kataloglarına eklendi, snapshot (`translation_snapshot.json`) güncellendi ve `FeatureSnapshotParityTest` (3/3) doğrulandı.
+- P1 API Hardcoded İçerik Temizliği: `ThreadApiController` içinde kalan sabit `'Thread discussion content'` kaldırıldı; boş gövde durumunda doğrulama hatası döndürülmesi veya mevcut konu içeriğinin korunması sağlandı, `NoUserVisibleHardcodedTextTest` mimari testi korundu.
+- P1 Kararlı İleti Sıralaması: `EntityManagerPostRepository::findByThread` metodunda aynı zaman damgalı iletiler için `['created_at' => 'ASC', 'id' => 'ASC']` ile id bazlı ikincil sıralama sağlandı.
+- P1 Konu ve Kategori Erişim Matrisi Güçlendirmesi: `ThreadWebController` ve `CategoryWebController` içine `PrincipalAuthorizationInterface` enjekte edilerek özel konular (`is_private`) ve pasif kategoriler (`is_active = false`) için yetkisiz kullanıcılara 403 erişim engeli ve liste filtreleme garantisi getirildi.
+- P1 Konu Kronolojik İleti Numaralandırması: İlk sayfada çözüm iletisini listenin en başına taşıyan `usort` sıralaması kaldırılarak soru iletisinin doğal `#1` numarası korundu; çözüm keşfi sayfa üstü özet kartı (`#solution-summary`) ve `$solutionJumpUrl` bağlantısıyla sağlandı.
+- P1 Zengin Metin, Markdown ve BBCode Alıntı Formatlayıcı: `MarkdownEditorFormatter` çok satırlı kod blokları, standart `<code>` inline kod, yazar etiketli `[quote="author"]` ve anonim `[quote]` blokları, güvenli markdown linkleri ve XSS filtrelemesiyle zenginleştirildi; `MarkdownEditorFormatterTest` (11 test) ve `RichEditorTest` %100 doğrulandı.
+- P1 Tema Customizer ve Buton Seçici İzolasyonu: `admin-theme-customizer.js` içindeki `data-theme-accent` dinleyicisinin `<html>` kök etiketini yakalayarak sıfırlama butonunu bloke etmesi `button[data-theme-accent]` ile çözümlendi; tema sıfırlama eylemi Playwright E2E ortamında test edilip doğrulandı.
+- P1 Asset Boru Hattı ve Script Enqueue: `StyleLoader` içine `postbit.js` (`theme_postbit_js`) script kaydı ve defer özniteliği eklendi; istemci tarafı reaksiyon REST senkronizasyonu ve alıntı ekleme canlı DOM'a bağlandı.
+- P1 Güvenlik ve Yetki Entegrasyon Testleri: `ThreadWebControllerFlowTest` (13 test), `CategoryWebControllerTest` (5 test) ve `AccessMatrixBoundaryTest` (6 test) özel konu ve pasif kategori erişim sınırlarını doğrulayacak şekilde genişletildi.
+- Nihai Kalite Doğrulaması: **1.339 PHPUnit testi (13.925 assertion, 0 hata, 0 başarısızlık)**; PHPStan Seviye 8 (1.617 dosya, 0 hata); Vitest (9 test); Playwright (19 test); 32 Mimari test (111 test, 4.873 assertion); sıfır yorum kuralı tam uyumlu.
+

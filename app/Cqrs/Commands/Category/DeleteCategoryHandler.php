@@ -19,7 +19,7 @@ class DeleteCategoryHandler implements CommandHandlerInterface
 
     public function handle(object $command): bool
     {
-        assert($command instanceof DeleteCategoryCommand);
+        if (!$command instanceof DeleteCategoryCommand) { throw new \InvalidArgumentException('Expected instance of ' . DeleteCategoryCommand::class); }
 
         $category = $this->categories->find($command->id);
         if ($category === null) {

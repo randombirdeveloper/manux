@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return array (
   'add_sample_reply' => 'Add Sample Reply',
+  'ai_summary_title' => 'AI Thread Summary',
   'animated_replies' => 'Animated Replies',
   'bold' => 'Bold',
   'bullet_list' => 'Bullet List',
@@ -19,9 +20,12 @@ return array (
   'image' => 'Add Image',
   'instant_view' => 'Instant View',
   'italic' => 'Italic',
+  'jump_to_solution' => 'Jump to Solution',
   'link' => 'Add Link',
+  'link_to_post' => 'Link to this post',
   'lock_desc' => 'Restrict new replies',
   'lock_label' => 'Lock Thread',
+  'locked_message' => 'This thread is locked. New replies are disabled.',
   'master_member' => 'Master Member',
   'mode_toggle' => 'Code / Rich Text',
   'moderator' => 'Moderator',

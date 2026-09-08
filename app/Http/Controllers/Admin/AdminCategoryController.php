@@ -201,7 +201,8 @@ class AdminCategoryController extends AbstractAdminController
             accessType: $accessType ?? ($creating ? 'whitelist' : null),
             active: $creating && !array_key_exists('is_active', $body) ? true : !empty($body['is_active']),
             roles: (array)($body['allowed_roles'] ?? []),
-            rolesWereProvided: $creating || array_key_exists('allowed_roles', $body)
+            rolesWereProvided: $creating || array_key_exists('allowed_roles', $body),
+            isPopular: !empty($body['is_popular'])
         );
     }
 

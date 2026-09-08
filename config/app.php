@@ -13,6 +13,6 @@ return [
     'url' => $_ENV['APP_URL'] ?? 'http://localhost:8080',
     'key' => $_ENV['APP_KEY'] ?? '',
     'timezone' => 'UTC',
-    'locale' => 'en',
+    'locale' => $_ENV['APP_LOCALE'] ?? 'tr',
     'fallback_locale' => 'en',
 ];

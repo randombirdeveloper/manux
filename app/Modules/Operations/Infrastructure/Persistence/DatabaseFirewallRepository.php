@@ -33,8 +33,8 @@ class DatabaseFirewallRepository implements FirewallRepositoryInterface
         return $this->entityStore->exists(FirewallBan::class, [
             'ip_address' => $ip,
             '$or' => [
-                'expires_at' => null,
-                'expires_at' => ['>', $now],
+                ['expires_at' => null],
+                ['expires_at' => ['>', $now]],
             ],
         ]);
     }

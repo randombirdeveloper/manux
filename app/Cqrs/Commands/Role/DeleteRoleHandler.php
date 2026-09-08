@@ -21,14 +21,12 @@ class DeleteRoleHandler implements CommandHandlerInterface
 
     public function handle(object $command): bool
     {
-        assert($command instanceof DeleteRoleCommand);
+        if (!$command instanceof DeleteRoleCommand) { throw new \InvalidArgumentException('Expected instance of ' . DeleteRoleCommand::class); }
 
         $role = $this->roles->find($command->id);
         if ($role === null) {
             throw new NotFoundException(__('errors.not_found'));
         }
-
-        assert($role instanceof Role);
 
         if ($role->is_system) {
             throw new ForbiddenException(__('errors.system_role_cannot_be_deleted'));

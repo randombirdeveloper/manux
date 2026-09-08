@@ -73,6 +73,8 @@ return array (
     'system_logs' => 'View audit logs',
     'theme_customize' => 'Customize themes',
     'theme_install' => 'Install themes',
+    'theme_pagebuilder_publish' => 'Publish page builder layouts',
+    'theme_pagebuilder_use' => 'Use page builder',
     'theme_view' => 'View themes',
     'thread_create' => 'Create threads',
     'thread_delete' => 'Delete own threads',

@@ -20,7 +20,7 @@ class BanUserHandler implements CommandHandlerInterface
 
     public function handle(object $command): User
     {
-        assert($command instanceof BanUserCommand);
+        if (!$command instanceof BanUserCommand) { throw new \InvalidArgumentException('Expected instance of ' . BanUserCommand::class); }
 
         $user = $this->users->find($command->user_id);
         if (!$user instanceof User) {

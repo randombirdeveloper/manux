@@ -19,7 +19,7 @@ class DeleteBadgeHandler implements CommandHandlerInterface
 
     public function handle(object $command): bool
     {
-        assert($command instanceof DeleteBadgeCommand);
+        if (!$command instanceof DeleteBadgeCommand) { throw new \InvalidArgumentException('Expected instance of ' . DeleteBadgeCommand::class); }
 
         $badge = $this->badges->find($command->id);
         if ($badge === null) {

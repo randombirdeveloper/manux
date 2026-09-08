@@ -28,7 +28,11 @@ class ThemeCompiler
         $minifiedCss = str_replace(['; ', ': ', ' {', '{ '], [';', ':', '{', '{'], (string)$minifiedCss);
 
         if (!is_dir($this->distPath)) {
-            @mkdir($this->distPath, 0755, true);
+            try {
+                mkdir($this->distPath, 0755, true);
+            } catch (\Throwable $e) {
+                error_log($e->getMessage());
+            }
         }
 
         $filePath = "{$this->distPath}/theme-{$themeSlug}.min.css";

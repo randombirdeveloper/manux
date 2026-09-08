@@ -180,6 +180,7 @@ return array (
       'saved_success' => 'System settings successfully saved to database.',
       'site_author' => 'Author (Meta Author)',
       'site_description' => 'Site Description (Meta Description)',
+      'site_footer_text' => 'Footer Description Text',
       'site_keywords' => 'Keywords (Meta Keywords)',
       'site_name' => 'Site Name',
       'site_url' => 'Site URL Address',

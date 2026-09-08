@@ -26,6 +26,7 @@ final class CategoryTableFactory
         $blockedLabel = htmlspecialchars($this->translator->trans('admin.modules.categories.blocked'));
         $activeLabel = htmlspecialchars($this->translator->trans('admin.common.active'));
         $inactiveLabel = htmlspecialchars($this->translator->trans('admin.common.inactive'));
+        $popularBadgeLabel = htmlspecialchars($this->translator->trans('admin.modules.categories.status_popular'));
 
         $tableBuilder = TableBuilder::create()
             ->enableBulkActions($bulkUrl, [
@@ -70,19 +71,23 @@ final class CategoryTableFactory
                 }
                 return "<span class='text-xl'>" . htmlspecialchars($iconStr) . "</span>";
             }, 'center')
-            ->addColumn('name', $this->translator->trans('admin.modules.categories.name'), static function($val, $row) use ($subBadgeText, $mainCategoryLabel) {
+            ->addColumn('name', $this->translator->trans('admin.modules.categories.name'), static function($val, $row) use ($subBadgeText, $mainCategoryLabel, $popularBadgeLabel) {
                 $depth = (int)($row['depth'] ?? 0);
                 $depthClass = 'category-depth-' . min(8, max(0, $depth));
                 $connector = $depth > 0 ? "<span class='text-brand-500 font-mono mr-2 opacity-70'>└──</span>" : "";
                 $depthBadge = $depth > 0 
                     ? "<span class='px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 ml-2 font-sans'>{$subBadgeText}</span>" 
                     : "<span class='px-2 py-0.5 rounded-md text-[10px] font-semibold bg-brand-500/15 text-brand-400 border border-brand-500/30 ml-2 font-sans'>{$mainCategoryLabel}</span>";
+                $popularBadge = !empty($row['is_popular']) 
+                    ? "<span class='px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 ml-2 font-sans inline-flex items-center gap-1'><i class='fa-solid fa-fire text-[9px]'></i>{$popularBadgeLabel}</span>" 
+                    : "";
                 $nameClass = $depth === 0 ? "text-white font-extrabold text-sm" : "text-slate-200 font-semibold text-sm";
                 
                 return "<div class='flex items-center tree-node-cell py-0.5 {$depthClass}'>
                     {$connector}
                     <span class='{$nameClass}'>" . htmlspecialchars((string)$val) . "</span>
                     {$depthBadge}
+                    {$popularBadge}
                 </div>";
             })
             ->addColumn('parent_id', $this->translator->trans('admin.modules.categories.parent_hierarchy'), static function($val, $row) use ($categories, $mainCategoryLabel) {
@@ -191,12 +196,13 @@ final class CategoryTableFactory
                     'order' => $cat->order_position ?: ($idx + 1),
                     'icon' => $cat->icon ?? 'fa-folder',
                     'name' => $cat->name,
-                    'description' => $cat->description,
+                    'description' => $cat->description ?? '',
                     'layout_type' => $cat->layout_type ?? 'large',
                     'depth' => $cat->depth ?? 0,
                     'parent_id' => $cat->parent_id ?? 0,
                     'child_count' => $childCountMap[$catId] ?? 0,
                     'is_active' => $cat->is_active ?? true,
+                    'is_popular' => (bool)($cat->is_popular ?? false),
                     'access_type' => $cat->access_type ?? 'whitelist',
                     'roles' => $roleAccessMap[$catId] ?? [],
                 ]);

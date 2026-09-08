@@ -100,6 +100,64 @@ final class AdminCategoryCommandServiceTest extends TestCase
         self::assertGreaterThanOrEqual(2, $store->transactions);
     }
 
+    public function testPopularCategoryFlagCanBeCreatedUpdatedAndBulkToggled(): void
+    {
+        $store = $this->store();
+        $service = new CategoryCommandService(
+            new EntityManagerCategoryRepository($store),
+            new DatabaseCategoryAccessRepository($store),
+            $store
+        );
+
+        $created = $service->create(new CategoryWriteData(
+            name: 'Popüler Yazılım',
+            slug: 'populer-yazilim',
+            description: null,
+            parentId: null,
+            icon: 'fa-fire',
+            image: null,
+            imageWasProvided: true,
+            iconType: 'emoji',
+            layoutType: 'large',
+            orderPosition: 1,
+            accessType: 'whitelist',
+            active: true,
+            roles: [],
+            rolesWereProvided: true,
+            isPopular: true
+        ));
+
+        self::assertTrue($created->is_popular);
+
+        $updated = $service->update((int)$created->id, new CategoryWriteData(
+            name: 'Popüler Yazılım',
+            slug: 'populer-yazilim',
+            description: null,
+            parentId: null,
+            icon: 'fa-fire',
+            image: null,
+            imageWasProvided: true,
+            iconType: 'emoji',
+            layoutType: 'large',
+            orderPosition: 1,
+            accessType: 'whitelist',
+            active: true,
+            roles: [],
+            rolesWereProvided: true,
+            isPopular: false
+        ));
+
+        self::assertFalse($updated->is_popular);
+
+        $service->bulk('set_popular', [(int)$created->id], []);
+        $refreshed = $store->find(Category::class, (int)$created->id);
+        self::assertTrue($refreshed->is_popular);
+
+        $service->bulk('unset_popular', [(int)$created->id], []);
+        $refreshed2 = $store->find(Category::class, (int)$created->id);
+        self::assertFalse($refreshed2->is_popular);
+    }
+
     private function category(int $id, ?int $parentId, int $position): Category
     {
         $category = new Category();

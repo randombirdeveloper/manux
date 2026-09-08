@@ -11,7 +11,7 @@ return [
             'port' => (int)($_ENV['DB_PORT'] ?? getenv('DB_PORT') ?: 3306),
             'database' => $_ENV['DB_DATABASE'] ?? getenv('DB_DATABASE') ?: 'manux',
             'username' => $_ENV['DB_USERNAME'] ?? getenv('DB_USERNAME') ?: 'forum_user',
-            'password' => $_ENV['DB_PASSWORD'] ?? getenv('DB_PASSWORD') ?: 'forum_secret',
+            'password' => $_ENV['DB_PASSWORD'] ?? getenv('DB_PASSWORD') ?: '',
             'charset' => 'utf8mb4',
             'collation' => 'utf8mb4_unicode_ci',
             'prefix' => '',

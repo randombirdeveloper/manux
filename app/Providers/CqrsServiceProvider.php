@@ -119,7 +119,7 @@ final class CqrsServiceProvider extends ServiceProvider
             $bus->register(CreateThreadCommand::class, new CreateThreadHandler($threads, $validator, $outbox, $posts, $prefixes));
             $bus->register(AcceptSolutionCommand::class, new AcceptSolutionHandler($posts, $threads, $users, $outbox, $translator));
             $bus->register(CreatePostCommand::class, new CreatePostHandler($posts, $validator, $threads));
-            $bus->register(UpdateThreadCommand::class, new UpdateThreadHandler($threads, $validator, $authorization, $outbox, $translator, $prefixes));
+            $bus->register(UpdateThreadCommand::class, new UpdateThreadHandler($threads, $validator, $authorization, $outbox, $translator, $prefixes, $posts));
             $bus->register(DeleteThreadCommand::class, new DeleteThreadHandler($threads, $authorization, $outbox, $translator));
             $bus->register(RegisterUserCommand::class, new RegisterUserHandler($users, $validator, new SettingsSchemaManager(), $session, $outbox, $translator));
             $bus->register(LoginUserCommand::class, new LoginUserHandler($users, $validator, $session));

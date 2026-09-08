@@ -21,7 +21,7 @@ final class AdminResponder
     public function html(string $template, array $data = [], int $status = 200, string $layout = 'layouts/admin'): Psr7Response
     {
         if (session_status() === PHP_SESSION_NONE) {
-            @session_start();
+            session_start();
         }
 
         $flash = FlashMessageBag::fromSessionArray($_SESSION ?? []);
@@ -70,7 +70,7 @@ final class AdminResponder
     public function flash(string $type, string $message): void
     {
         if (session_status() === PHP_SESSION_NONE) {
-            @session_start();
+            session_start();
         }
         $_SESSION['flash_' . $type] = $message;
         if (!isset($_SESSION['_flash']) || !is_array($_SESSION['_flash'])) {

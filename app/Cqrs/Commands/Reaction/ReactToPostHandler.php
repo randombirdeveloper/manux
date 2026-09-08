@@ -27,7 +27,7 @@ final class ReactToPostHandler implements CommandHandlerInterface
 
     public function handle(object $command): bool
     {
-        assert($command instanceof ReactToPostCommand);
+        if (!$command instanceof ReactToPostCommand) { throw new \InvalidArgumentException('Expected instance of ' . ReactToPostCommand::class); }
 
         if (!ReactionType::isValid($command->reactionType)) {
             throw new ValidationException(['reaction_type' => __('reactions.errors.invalid_type')]);

@@ -65,6 +65,7 @@ return array (
   'unauthorized' => 'Authentication is required to access this resource',
   'unhandled_exception' => 'An unhandled application exception occurred.',
   'validation_failed' => 'The submitted data is invalid.',
+  'content_required' => 'Content cannot be empty.',
   'webhook_delivery_failed' => 'Webhook delivery failed.',
   'webhook_target_rejected' => 'The webhook target is not allowed.',
 );

@@ -35,7 +35,7 @@ final class DeleteThreadHandler implements CommandHandlerInterface
 
     public function handle(object $command): Thread
     {
-        assert($command instanceof DeleteThreadCommand);
+        if (!$command instanceof DeleteThreadCommand) { throw new \InvalidArgumentException('Expected instance of ' . DeleteThreadCommand::class); }
 
         $thread = $this->threads->find($command->thread_id);
         if (!$thread instanceof Thread) {

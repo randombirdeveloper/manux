@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Auth\JwtManager;
+use App\Auth\PersonalAccessToken;
 use App\Exceptions\ExceptionHandler;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\HttpException;
@@ -15,6 +17,12 @@ use Psr\Http\Message\ServerRequestInterface;
 
 abstract class ApiController
 {
+    public function __construct(
+        protected readonly ?PersonalAccessToken $patManager = null,
+        protected readonly ?JwtManager $jwtManager = null
+    ) {
+    }
+
     protected function authenticatedUserId(ServerRequestInterface $request): int
     {
         $userId = $this->currentUserId($request);
@@ -32,14 +40,14 @@ abstract class ApiController
             $authHeader = $request->getHeaderLine('Authorization');
             if (!empty($authHeader) && str_starts_with($authHeader, 'Bearer ')) {
                 $token = trim(substr($authHeader, 7));
-                $patManager = new \App\Auth\PersonalAccessToken();
-                $patUser = $patManager->verifyToken($token);
-                if ($patUser !== null) {
-                    $userId = (int)($patUser['user_id'] ?? 0);
+                if ($this->patManager !== null) {
+                    $patUser = $this->patManager->verifyToken($token);
+                    if ($patUser !== null) {
+                        $userId = (int)($patUser['user_id'] ?? 0);
+                    }
                 }
-                if ($userId <= 0) {
-                    $jwtManager = new \App\Auth\JwtManager();
-                    $payload = $jwtManager->validateToken($token);
+                if ($userId <= 0 && $this->jwtManager !== null) {
+                    $payload = $this->jwtManager->validateToken($token);
                     if ($payload !== null) {
                         $userId = (int)($payload['sub'] ?? 0);
                     }
@@ -111,7 +119,7 @@ abstract class ApiController
         $headers['Content-Type'] = 'application/json; charset=utf-8';
         $headers['Content-Language'] = \App\Domain\LocaleContext::get();
 
-        return new Psr7Response($statusCode, $headers, json_encode($body, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        return new Psr7Response($statusCode, $headers, (string)json_encode($body, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
     }
 
     protected function jsonError(string $messageKey, int $statusCode = 400, array $replace = [], array $errors = [], array $headers = []): Psr7Response

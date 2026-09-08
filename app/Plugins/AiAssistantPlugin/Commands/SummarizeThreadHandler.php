@@ -24,7 +24,7 @@ final class SummarizeThreadHandler implements CommandHandlerInterface
 
     public function handle(object $command): AiSummary
     {
-        assert($command instanceof SummarizeThreadCommand);
+        if (!$command instanceof SummarizeThreadCommand) { throw new \InvalidArgumentException('Expected instance of ' . SummarizeThreadCommand::class); }
         $detail = $this->threads->handle(new GetThreadDetailQuery($command->thread_id));
         if (!is_array($detail)) {
             throw new NotFoundException(__('messages.thread_not_found'));

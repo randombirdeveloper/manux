@@ -39,13 +39,13 @@ class PageBuilderRenderer
 
         $sections = $layoutData['sections'] ?? [];
         if (empty($sections)) {
-            $contentHtml = $leadHtml;
+            $contentHtml = $leadHtml !== '' ? "<div class='container my-6'>{$leadHtml}</div>" : '';
         } else {
             $contentHtml = '';
             foreach ($sections as $index => $section) {
                 $contentHtml .= $this->builderEngine->renderSection($section, $contextData);
                 if ($index === 0 && $leadHtml !== '') {
-                    $contentHtml .= $leadHtml;
+                    $contentHtml .= "<div class='container my-6'>{$leadHtml}</div>";
                 }
             }
         }
@@ -54,15 +54,48 @@ class PageBuilderRenderer
             return $contentHtml;
         }
 
-        return $this->templateEngine->render('threads/index', ['content' => $contentHtml, 'threads' => []], $layout);
+        return $this->templateEngine->render('page-builder/page', array_merge($contextData, ['content' => $contentHtml]), $layout);
     }
 
     public function renderLayout(string $slug, array $contextData = [], ?string $layout = 'main'): string
     {
-        $saved = $this->layoutManager->getLayoutBySlug($slug);
-        $layoutData = $saved ? $saved['layout_data'] : $this->layoutManager->getDefaultHomeLayout();
+        $tenantId = (string)($contextData['tenant_id'] ?? ($_SESSION['tenant_id'] ?? 'default'));
+        $saved = $this->layoutManager->getLayoutBySlug($slug, $tenantId);
+        $layoutData = $saved ? $saved['layout_data'] : $this->layoutManager->getDefaultLayoutForPageType($slug);
 
         return $this->renderLayoutData($layoutData, $slug, $contextData, $layout);
+    }
+
+    public function renderPageType(
+        string|PageType $pageType,
+        array $contextData = [],
+        ?string $specificKey = null,
+        ?string $layout = 'main'
+    ): string {
+        $typeStr = $pageType instanceof PageType ? $pageType->value : (string)$pageType;
+        $tenantId = (string)($contextData['tenant_id'] ?? ($_SESSION['tenant_id'] ?? 'default'));
+        $themeName = $this->templateEngine->getThemeManager()->getActiveTheme();
+
+        $resolved = $this->layoutManager->resolveLayout($typeStr, $specificKey, $tenantId, $themeName);
+        $layoutData = $resolved ? $resolved['layout_data'] : $this->layoutManager->getDefaultLayoutForPageType($typeStr);
+
+        return $this->renderLayoutData($layoutData, $typeStr, $contextData, $layout);
+    }
+
+    public function hasSavedLayout(string $slug, string $tenantId = 'default'): bool
+    {
+        $saved = $this->layoutManager->getLayoutBySlug($slug, $tenantId);
+        return !empty($saved) && !empty($saved['layout_data']['sections']);
+    }
+
+    public function renderSavedSharedLayout(string $slug, array $contextData = [], string $tenantId = 'default'): ?string
+    {
+        $saved = $this->layoutManager->getLayoutBySlug($slug, $tenantId);
+        if (empty($saved) || empty($saved['layout_data']['sections'])) {
+            return null;
+        }
+
+        return $this->renderLayoutData($saved['layout_data'], $slug, $contextData, null);
     }
 
     private function hasComponentInLayout(array $layoutData, string $componentName): bool

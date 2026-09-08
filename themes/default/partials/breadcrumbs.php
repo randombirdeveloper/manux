@@ -1,0 +1,50 @@
+<?php
+
+declare(strict_types=1);
+
+$breadcrumbs = $breadcrumbs ?? [];
+if (empty($breadcrumbs)) {
+    $breadcrumbs = [
+        ['label' => (string)__('components.navbar.home'), 'url' => url('/')]
+    ];
+    if (isset($category) && is_object($category)) {
+        $cSlug = (string)($category->slug ?? $category->id);
+        $catUrl = function_exists('route') ? route('categories.show', ['slug' => $cSlug, 'id' => (string)$category->id]) : url('/category/' . $cSlug);
+        $breadcrumbs[] = ['label' => (string)$category->name, 'url' => $catUrl];
+    } elseif (isset($category) && is_array($category)) {
+        $catSlug = (string)($category['slug'] ?? ($category['id'] ?? ''));
+        $catId = (string)($category['id'] ?? $catSlug);
+        $catUrl = function_exists('route') ? route('categories.show', ['slug' => $catSlug, 'id' => $catId]) : url('/category/' . $catSlug);
+        $breadcrumbs[] = ['label' => (string)($category['name'] ?? ''), 'url' => $catUrl];
+    }
+
+    if (isset($thread) && is_object($thread)) {
+        $threadUrl = function_exists('route') ? route('threads.show', ['id' => $thread->id]) : url('/threads/' . $thread->id);
+        $breadcrumbs[] = ['label' => (string)$thread->title, 'url' => $threadUrl, 'active' => true];
+    }
+}
+?>
+<nav class="breadcrumb-bar" aria-label="<?= htmlspecialchars((string)__('theme.breadcrumbs.nav')) ?>">
+    <div class="site-container">
+        <ol class="breadcrumb-list">
+            <?php foreach ($breadcrumbs as $i => $item): ?>
+                <?php $isLast = ($i === count($breadcrumbs) - 1) || !empty($item['active']); ?>
+                <li class="breadcrumb-item <?= $isLast ? 'breadcrumb-item--active' : '' ?>"<?= $isLast ? ' aria-current="page"' : '' ?>>
+                    <?php if ($i === 0): ?>
+                        <i class="fa-solid fa-house mr-1 text-primary"></i>
+                    <?php endif; ?>
+                    <?php if (!$isLast && !empty($item['url'])): ?>
+                        <a href="<?= htmlspecialchars((string)$item['url']) ?>"><?= htmlspecialchars((string)$item['label']) ?></a>
+                    <?php else: ?>
+                        <span><?= htmlspecialchars((string)$item['label']) ?></span>
+                    <?php endif; ?>
+                </li>
+                <?php if (!$isLast): ?>
+                    <li class="breadcrumb-separator" aria-hidden="true">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </li>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </ol>
+    </div>
+</nav>

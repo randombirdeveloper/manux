@@ -41,7 +41,7 @@ final class AutoTagSubscriber
                 }
             }
             if ($tagIds !== []) {
-                $this->threadTagRepository->syncTags($event->thread_id, $tagIds);
+                $this->threadTagRepository->sync($event->thread_id, $tagIds);
             }
         } catch (Throwable $exception) {
             $this->logger->warning(__('errors.ai_request_failed'), ['exception' => $exception->getMessage()]);

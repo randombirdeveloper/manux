@@ -45,6 +45,9 @@
         "preferred-install": "dist",
         "sort-packages": true
     },
+    "scripts": {
+        "phpstan": "phpstan analyse --memory-limit=1G"
+    },
     "minimum-stability": "stable",
     "prefer-stable": true
 }

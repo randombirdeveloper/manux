@@ -64,6 +64,8 @@ return array (
       'permissions_subtitle' => 'Set user roles that can access the category',
       'status_active' => 'Category Status (Active)',
       'status_active_help' => 'Category will be visible on site and thread creation lists',
+      'status_popular' => 'Popular Category',
+      'status_popular_help' => 'Category will be featured in the header quick bar and popular lists',
       'new_category_subtitle' => 'Add a new forum category, configure hierarchy and access permissions',
       'edit_category_subtitle' => 'Update category info, icon and hierarchy permissions',
     ),

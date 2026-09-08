@@ -45,6 +45,13 @@ final class LocalizedPathResolver
             $paths[$fullPath] = true;
         }
 
+        if ($fallbackChildSlug !== '') {
+            $fallbackPath = '/' . trim(trim($fallbackPrefixSlug, '/') . '/' . trim($fallbackChildSlug, '/'), '/');
+            if ($fallbackPath !== '//') {
+                $paths[$fallbackPath] = true;
+            }
+        }
+
         return array_keys($paths);
     }
 

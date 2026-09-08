@@ -23,7 +23,7 @@ class CreateTagHandler implements CommandHandlerInterface
 
     public function handle(object $command): Tag
     {
-        assert($command instanceof CreateTagCommand);
+        if (!$command instanceof CreateTagCommand) { throw new \InvalidArgumentException('Expected instance of ' . CreateTagCommand::class); }
 
         $errors = $this->validator->validate([
             'name' => $command->name,

@@ -11,8 +11,8 @@ class StyleLoader
     private array $registry = [
         'fontawesome' => [
             'type' => 'css',
-            'src' => 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
-            'attributes' => ['crossorigin' => 'anonymous'],
+            'src' => 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
+            'attributes' => ['crossorigin' => 'anonymous', 'referrerpolicy' => 'no-referrer'],
         ],
         'sweetalert2' => [
             'type' => 'css',
@@ -27,12 +27,17 @@ class StyleLoader
         ],
         'outfit' => [
             'type' => 'css',
-            'src' => 'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap',
+            'src' => 'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap',
             'attributes' => [],
         ],
         'inter' => [
             'type' => 'css',
-            'src' => 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap',
+            'src' => 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap',
+            'attributes' => [],
+        ],
+        'theme_fonts' => [
+            'type' => 'css',
+            'src' => 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&display=swap',
             'attributes' => [],
         ],
         'roboto' => [
@@ -40,10 +45,26 @@ class StyleLoader
             'src' => 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap',
             'attributes' => [],
         ],
+        'fira_code' => [
+            'type' => 'css',
+            'src' => 'https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap',
+            'attributes' => [],
+        ],
+        'jetbrains_mono' => [
+            'type' => 'css',
+            'src' => 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap',
+            'attributes' => [],
+        ],
         'admin_tailwind' => [
             'type' => 'css',
             'src' => 'asset:css/tailwind.css',
             'attributes' => [],
+        ],
+        'tailwind_cdn' => [
+            'type' => 'js',
+            'src' => 'https://cdn.tailwindcss.com',
+            'attributes' => [],
+            'in_footer' => false,
         ],
         'theme_core' => [
             'type' => 'css',
@@ -56,10 +77,21 @@ class StyleLoader
             'attributes' => ['type' => 'module'],
             'in_footer' => true,
         ],
+        'theme_postbit_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/postbit.js',
+            'attributes' => ['defer' => 'defer'],
+            'in_footer' => true,
+        ],
     ];
 
     private array $enqueuedStyles = [];
     private array $enqueuedScripts = [];
+
+    public function __construct()
+    {
+        $this->loadDefaults();
+    }
 
     public static function getInstance(): self
     {
@@ -96,12 +128,16 @@ class StyleLoader
 
     public function loadDefaults(): self
     {
-        $isDebugTailwind = (isset($_ENV['APP_DEBUG']) && $_ENV['APP_DEBUG'] === 'true') || (class_exists(\App\Core\Config::class) && \App\Core\Config::get('app.debug', false));
+        $isDebug = false;
+        if (isset($_ENV['APP_DEBUG'])) {
+            $isDebug = filter_var($_ENV['APP_DEBUG'], FILTER_VALIDATE_BOOLEAN);
+        } elseif (class_exists(\App\Core\Config::class)) {
+            $isDebug = (bool)\App\Core\Config::get('app.debug', false);
+        }
         $defaultStyles = ['theme_core', 'fontawesome', 'sweetalert2', 'outfit'];
-        $defaultScripts = ['sweetalert2_js', 'theme_app_js'];
+        $defaultScripts = ['sweetalert2_js', 'theme_app_js', 'theme_postbit_js'];
 
-        if ($isDebugTailwind) {
-            $this->register('tailwind_cdn', 'https://cdn.tailwindcss.com', 'js', [], false);
+        if ($isDebug) {
             $this->enqueue('tailwind_cdn');
         } else {
             $defaultStyles[] = 'admin_tailwind';
@@ -118,8 +154,78 @@ class StyleLoader
         return $this;
     }
 
+    public function loadFont(string $fontHandle): self
+    {
+        foreach (['outfit', 'inter', 'roboto', 'theme_fonts', 'fira_code', 'jetbrains_mono'] as $handle) {
+            $this->dequeue($handle);
+        }
+
+        $normalized = strtolower(trim($fontHandle));
+        if (isset($this->registry[$normalized])) {
+            $this->enqueue($normalized);
+        } else {
+            $this->enqueue('outfit');
+        }
+
+        return $this;
+    }
+
+    public function loadFonts(array $fontHandles): self
+    {
+        foreach ($fontHandles as $handle) {
+            $this->enqueueFont((string)$handle);
+        }
+        return $this;
+    }
+
+    public function enqueueFont(string $fontHandle): self
+    {
+        $normalized = strtolower(trim($fontHandle));
+        if (isset($this->registry[$normalized])) {
+            $this->enqueue($normalized);
+        }
+        return $this;
+    }
+
+    public function enqueueFontAwesome(): self
+    {
+        return $this->enqueue('fontawesome');
+    }
+
+    public function registerGoogleFont(string $handle, string $family, string $weights = '400;500;600;700'): self
+    {
+        $encodedFamily = rawurlencode($family);
+        $src = "https://fonts.googleapis.com/css2?family={$encodedFamily}:wght@{$weights}&display=swap";
+        return $this->register($handle, $src, 'css');
+    }
+
+    public function hasStyle(string $handle): bool
+    {
+        return isset($this->enqueuedStyles[$handle]);
+    }
+
+    public function hasScript(string $handle): bool
+    {
+        return isset($this->enqueuedScripts[$handle]);
+    }
+
     public function enqueue(string $handle): self
     {
+        $isDebug = false;
+        if (isset($_ENV['APP_DEBUG'])) {
+            $isDebug = filter_var($_ENV['APP_DEBUG'], FILTER_VALIDATE_BOOLEAN);
+        } elseif (class_exists(\App\Core\Config::class)) {
+            $isDebug = (bool)\App\Core\Config::get('app.debug', false);
+        }
+
+        if ($isDebug && $handle === 'admin_tailwind') {
+            return $this;
+        }
+
+        if (!$isDebug && $handle === 'tailwind_cdn') {
+            return $this;
+        }
+
         if (!isset($this->registry[$handle])) {
             return $this;
         }
@@ -147,6 +253,28 @@ class StyleLoader
         }
 
         $html = '';
+        $hasGoogleFont = false;
+        $hasCdnjs = false;
+
+        foreach ($this->enqueuedStyles as $asset) {
+            $src = (string)($asset['src'] ?? '');
+            if (str_contains($src, 'fonts.googleapis.com')) {
+                $hasGoogleFont = true;
+            }
+            if (str_contains($src, 'cdnjs.cloudflare.com')) {
+                $hasCdnjs = true;
+            }
+        }
+
+        if ($hasGoogleFont) {
+            $html .= "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n";
+            $html .= "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n";
+        }
+
+        if ($hasCdnjs) {
+            $html .= "<link rel=\"preconnect\" href=\"https://cdnjs.cloudflare.com\">\n";
+        }
+
         foreach ($this->enqueuedStyles as $handle => $asset) {
             $url = $this->resolveSrc((string)$asset['src']);
             $attrStr = $this->renderAttributes((array)($asset['attributes'] ?? []));

@@ -59,6 +59,9 @@ class SocialMediaPlugin implements PluginInterface
 
     public function boot(Container $container): void
     {
+        if (self::$attached) {
+            return;
+        }
         self::$attached = true;
 
         ThemeHookEngine::getInstance()->addHook('footer_social', function (): string {

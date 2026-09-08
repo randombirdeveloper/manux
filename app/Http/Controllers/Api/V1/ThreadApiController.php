@@ -80,11 +80,11 @@ class ThreadApiController extends ApiController
         $content = (string)($body['content'] ?? '');
         $prefixId = !empty($body['prefix_id']) ? (int)$body['prefix_id'] : null;
         $isPrivate = (bool)($body['is_private'] ?? (stripos($title, 'private') !== false));
-        $participants = isset($body['participants']) ? (is_array($body['participants']) ? json_encode($body['participants']) : (string)$body['participants']) : null;
+        $participants = isset($body['participants']) ? (is_array($body['participants']) ? (string)json_encode($body['participants']) : (string)$body['participants']) : null;
 
         $cmd = new CreateThreadCommand($categoryId, $userId, $title, $content, null, $prefixId, $isPrivate, $participants);
         $thread = $this->commandBus->dispatch($cmd);
-        assert($thread instanceof Thread);
+        if (!$thread instanceof Thread) { throw new \RuntimeException('Thread not found'); }
 
         return $this->jsonResponse(['data' => ThreadResource::toArray($thread)], 201);
     }
@@ -104,10 +104,7 @@ class ThreadApiController extends ApiController
         $prefixId = array_key_exists('prefix_id', $body)
             ? ($body['prefix_id'] !== null ? (int)$body['prefix_id'] : null)
             : $thread->prefix_id;
-        $content = (string)($body['content'] ?? $thread->content ?? '');
-        if ($content === '') {
-            $content = 'Thread discussion content';
-        }
+        $content = array_key_exists('content', $body) ? (string)$body['content'] : (string)$thread->content;
         $updated = $this->commandBus->dispatch(new UpdateThreadCommand(
             $id,
             $this->authenticatedUserId($request),
@@ -118,7 +115,7 @@ class ThreadApiController extends ApiController
             (bool)($body['is_pinned'] ?? $thread->is_pinned),
             (bool)($body['is_locked'] ?? $thread->is_locked)
         ));
-        assert($updated instanceof Thread);
+        if (!$updated instanceof Thread) { throw new \RuntimeException('Updated thread not found'); }
 
         return $this->jsonResponse(ThreadResource::toArray($updated));
     }

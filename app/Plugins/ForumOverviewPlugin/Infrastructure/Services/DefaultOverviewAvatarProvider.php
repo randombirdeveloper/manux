@@ -52,7 +52,18 @@ final class DefaultOverviewAvatarProvider implements OverviewAvatarProviderInter
         $pairIndex = abs(crc32($username)) % count(self::PALETTE);
         [$fromColor, $toColor] = self::PALETTE[$pairIndex];
 
-        return "<span class='{$sizeClasses} rounded-full flex items-center justify-center font-bold text-white shrink-0 shadow-sm border border-white/10' style='background: linear-gradient(135deg, {$fromColor}, {$toColor})' title='{$escapedUsername}'>{$initials}</span>";
+        $gradientClass = "avatar-linear-gradient avatar-gradient-{$pairIndex} " . match ($pairIndex) {
+            0 => 'bg-gradient-to-br from-blue-500 to-blue-700',
+            1 => 'bg-gradient-to-br from-purple-500 to-purple-700',
+            2 => 'bg-gradient-to-br from-pink-500 to-pink-700',
+            3 => 'bg-gradient-to-br from-emerald-500 to-emerald-700',
+            4 => 'bg-gradient-to-br from-amber-500 to-amber-700',
+            5 => 'bg-gradient-to-br from-cyan-500 to-cyan-700',
+            6 => 'bg-gradient-to-br from-indigo-500 to-indigo-700',
+            default => 'bg-gradient-to-br from-teal-500 to-teal-700',
+        };
+
+        return "<span class='{$sizeClasses} rounded-full flex items-center justify-center font-bold text-white shrink-0 shadow-sm border border-white/10 {$gradientClass}' data-avatar-gradient='linear-gradient(135deg, {$fromColor}, {$toColor})' title='{$escapedUsername}'>{$initials}</span>";
     }
 
     public function getAvatarUrl(int $userId, string $username): ?string

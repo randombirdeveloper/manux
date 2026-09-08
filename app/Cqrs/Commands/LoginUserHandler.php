@@ -21,7 +21,7 @@ final class LoginUserHandler implements CommandHandlerInterface
 
     public function handle(object $command): ?User
     {
-        assert($command instanceof LoginUserCommand);
+        if (!$command instanceof LoginUserCommand) { throw new \InvalidArgumentException('Expected instance of ' . LoginUserCommand::class); }
 
         $errors = $this->validator->validate([
             'email' => $command->email,

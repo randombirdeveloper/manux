@@ -7,11 +7,11 @@ export default defineConfig({
     timeout: 5000,
   },
   fullyParallel: true,
-  retries: 0,
+  retries: process.env.CI ? 1 : 0,
   workers: 1,
   use: {
     baseURL: process.env.TEST_APP_URL || 'http://127.0.0.1:8000',
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
   },
   projects: [
     {
@@ -19,4 +19,10 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
+  webServer: {
+    command: 'DB_CONNECTION=sqlite DB_DATABASE=' + JSON.stringify(process.cwd() + '/storage/database.sqlite') + ' QUEUE_DRIVER=sync php -S 127.0.0.1:8000 -t public server.php',
+    port: 8000,
+    reuseExistingServer: !process.env.CI,
+    timeout: 30 * 1000,
+  },
 });

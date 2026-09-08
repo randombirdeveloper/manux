@@ -36,7 +36,8 @@ class DatabasePostRevisionRepository implements PostRevisionRepositoryInterface,
 
     public function findLatestByPost(int $postId): ?PostRevision
     {
-        return $this->entityStore->findOneBy(PostRevision::class, ['post_id' => $postId], ['id' => 'DESC']);
+        $results = $this->entityStore->findBy(PostRevision::class, ['post_id' => $postId], ['id' => 'DESC'], 1);
+        return isset($results[0]) && $results[0] instanceof PostRevision ? $results[0] : null;
     }
 
     public function save(PostRevision $revision): void

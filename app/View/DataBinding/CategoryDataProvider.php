@@ -31,9 +31,27 @@ class CategoryDataProvider implements DataProviderInterface
 
     public function getData(array $params = []): array
     {
+        $criteria = [];
+        if (isset($params['is_active'])) {
+            $criteria['is_active'] = (int)$params['is_active'];
+        }
+        if (isset($params['parent_id'])) {
+            $criteria['parent_id'] = $params['parent_id'] === 0 ? null : (int)$params['parent_id'];
+        } elseif (($params['scope'] ?? '') === 'root') {
+            $criteria['parent_id'] = null;
+        }
+
         try {
             $repo = $this->resolveRepository();
-            return $repo !== null ? $repo->findBy([], ['name' => 'ASC']) : [];
+            if ($repo === null) {
+                return [];
+            }
+            $all = $repo->findBy($criteria, ['name' => 'ASC']);
+            if (($params['scope'] ?? '') === 'subcategories' && !empty($params['current_category_id'])) {
+                $curId = (int)$params['current_category_id'];
+                return array_values(array_filter($all, static fn(object $c): bool => (int)($c->parent_id ?? 0) === $curId));
+            }
+            return $all;
         } catch (Throwable $e) {
             if (function_exists('app') && app()->has(\App\Logging\Logger::class)) {
                 app(\App\Logging\Logger::class)->warning($e->getMessage(), ['provider' => 'categories']);

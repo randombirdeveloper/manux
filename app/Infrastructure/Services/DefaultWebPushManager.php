@@ -51,7 +51,7 @@ class DefaultWebPushManager implements WebPushManagerInterface
             ], JSON_UNESCAPED_UNICODE);
 
             $setting = $this->entityStore->find(SystemSetting::class, $key);
-            if ($setting === null) {
+            if (!$setting instanceof SystemSetting) {
                 $setting = new SystemSetting();
                 $setting->key_name = $key;
             }

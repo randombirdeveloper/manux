@@ -288,7 +288,7 @@ return array (
     array (
       0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
     ),
-    'permission' => 'theme.customize',
+    'permission' => 'theme.pagebuilder.use',
     'plugin' => NULL,
   ),
   'admin.plugins' => 

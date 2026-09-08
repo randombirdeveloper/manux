@@ -30,21 +30,13 @@ class CategoryApiController extends ApiController
 
     public function index(Psr7Request $request): Psr7Response
     {
-        try {
-            $categories = $this->categories->findAll();
-        } catch (\Throwable) {
-            $categories = [];
-        }
+        $categories = $this->categories->findAll();
         return $this->jsonResponse(CategoryResource::collection($categories));
     }
 
     public function show(Psr7Request $request, int $id): Psr7Response
     {
-        try {
-            $category = $this->categories->find($id);
-        } catch (\Throwable) {
-            $category = null;
-        }
+        $category = $this->categories->find($id);
         if (!$category instanceof Category) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }

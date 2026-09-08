@@ -33,7 +33,7 @@ class CreatePostHandler implements CommandHandlerInterface
 
     public function handle(object $command): Post
     {
-        assert($command instanceof CreatePostCommand);
+        if (!$command instanceof CreatePostCommand) { throw new \InvalidArgumentException('Expected instance of ' . CreatePostCommand::class); }
 
         $errors = $this->validator->validate([
             'content' => $command->content,

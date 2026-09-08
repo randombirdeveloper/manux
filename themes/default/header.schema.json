@@ -1,0 +1,74 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "HeaderConfig",
+  "type": "object",
+  "properties": {
+    "header_type": {
+      "type": "string",
+      "enum": ["classic", "compact", "mega-menu", "minimal"],
+      "default": "classic"
+    },
+    "logo": {
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["image", "text"], "default": "text" },
+        "src": { "type": "string", "default": "" },
+        "alt_key": { "type": "string", "default": "components.navbar.brand" },
+        "text_key": { "type": "string", "default": "components.navbar.brand" }
+      },
+      "required": ["type"]
+    },
+    "primary_nav": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label_key": { "type": "string" },
+          "url": { "type": "string" },
+          "icon": { "type": "string" },
+          "children": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label_key": { "type": "string" },
+                "url": { "type": "string" }
+              }
+            }
+          }
+        },
+        "required": ["label_key", "url"]
+      }
+    },
+    "utility_bar": {
+      "type": "object",
+      "properties": {
+        "language_selector": { "type": "boolean", "default": true },
+        "theme_toggle": { "type": "boolean", "default": true },
+        "notifications": { "type": "boolean", "default": true },
+        "account_menu": { "type": "boolean", "default": true }
+      }
+    },
+    "search_in_header": {
+      "type": "boolean",
+      "default": true
+    },
+    "sticky_behavior": {
+      "type": "string",
+      "enum": ["none", "sticky", "shrink-on-scroll"],
+      "default": "sticky"
+    },
+    "mobile": {
+      "type": "object",
+      "properties": {
+        "hamburger": { "type": "boolean", "default": true },
+        "item_order": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["logo", "search", "nav", "utility"]
+        }
+      }
+    }
+  },
+  "required": ["header_type", "logo", "primary_nav", "utility_bar"]
+}

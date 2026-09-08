@@ -5,9 +5,18 @@ declare(strict_types=1);
 namespace App\View\PageBuilder;
 
 use App\View\Components\ComponentRegistry;
+use App\View\Components\Forum\BreadcrumbComponent;
+use App\View\Components\Forum\CategoryHeaderComponent;
 use App\View\Components\Forum\CategoryListComponent;
+use App\View\Components\Forum\FooterComponent;
+use App\View\Components\Forum\ForumStatsComponent;
+use App\View\Components\Forum\HeaderComponent;
+use App\View\Components\Forum\PinnedThreadsComponent;
 use App\View\Components\Forum\PollWidgetComponent;
+use App\View\Components\Forum\PostListComponent;
+use App\View\Components\Forum\ReplyEditorComponent;
 use App\View\Components\Forum\SearchBoxComponent;
+use App\View\Components\Forum\ThreadHeaderComponent;
 use App\View\Components\Forum\ThreadListComponent;
 use App\View\Components\HeroComponent;
 
@@ -33,8 +42,17 @@ class PageBuilderEngine
     {
         $core = [
             'hero' => HeroComponent::class,
+            'header' => HeaderComponent::class,
+            'footer' => FooterComponent::class,
+            'breadcrumb' => BreadcrumbComponent::class,
+            'category-header' => CategoryHeaderComponent::class,
             'category-list' => CategoryListComponent::class,
+            'thread-header' => ThreadHeaderComponent::class,
             'thread-list' => ThreadListComponent::class,
+            'pinned-threads' => PinnedThreadsComponent::class,
+            'post-list' => PostListComponent::class,
+            'reply-editor' => ReplyEditorComponent::class,
+            'forum-stats' => ForumStatsComponent::class,
             'search-box' => SearchBoxComponent::class,
             'poll-widget' => PollWidgetComponent::class,
         ];
@@ -52,16 +70,51 @@ class PageBuilderEngine
 
     public function renderPage(array $layoutData, array $contextData = []): string
     {
-        if (empty($layoutData['sections'])) {
+        $normalizedLayout = $this->normalizeLayoutSchema($layoutData);
+        if (empty($normalizedLayout['sections'])) {
             return '';
         }
 
         $html = '';
-        foreach ($layoutData['sections'] as $section) {
+        foreach ($normalizedLayout['sections'] as $section) {
             $html .= $this->renderSection($section, $contextData);
         }
 
         return $html;
+    }
+
+    public function normalizeLayoutSchema(array $layoutData): array
+    {
+        $version = (int)($layoutData['schema_version'] ?? 1);
+        if ($version >= 2) {
+            return $layoutData;
+        }
+
+        $normalized = $layoutData;
+        $normalized['schema_version'] = 2;
+
+        if (isset($normalized['components']) && !isset($normalized['sections'])) {
+            $normalized['sections'] = [
+                [
+                    'id' => 'sec_default',
+                    'settings' => ['background' => 'transparent', 'full_width' => false],
+                    'rows' => [
+                        [
+                            'id' => 'row_default',
+                            'columns' => [
+                                [
+                                    'id' => 'col_default',
+                                    'widgets' => $normalized['components'],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ];
+            unset($normalized['components']);
+        }
+
+        return $normalized;
     }
 
     public function renderSection(array $section, array $contextData = []): string
@@ -86,22 +139,71 @@ class PageBuilderEngine
     {
         $columns = $row['columns'] ?? [];
         $colCount = count($columns);
-        $gridClass = $colCount > 1 ? "grid grid--responsive-{$colCount}" : "";
+        $settings = $row['settings'] ?? [];
 
-        $html = "<div class='builder-row {$gridClass} mb-4'>";
-        foreach ($columns as $column) {
-            $html .= $this->renderColumn($column, $contextData);
+        $gapSetting = (string)($settings['gap'] ?? 'md');
+        $gapSize = match ($gapSetting) {
+            'none', '0' => 'gap-0',
+            'sm', '3' => 'gap-3',
+            'lg', '8' => 'gap-8',
+            default => 'gap-6',
+        };
+
+        $alignSetting = (string)($settings['alignment'] ?? ($settings['align'] ?? 'stretch'));
+        $alignItems = match ($alignSetting) {
+            'start' => 'items-start',
+            'center' => 'items-center',
+            'end' => 'items-end',
+            default => 'items-stretch',
+        };
+
+        if ($colCount === 2) {
+            $gridClass = "grid grid-cols-1 lg:grid-cols-12 {$gapSize} {$alignItems}";
+        } elseif ($colCount === 3) {
+            $gridClass = "grid grid-cols-1 md:grid-cols-3 {$gapSize} {$alignItems}";
+        } elseif ($colCount === 4) {
+            $gridClass = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 {$gapSize} {$alignItems}";
+        } elseif ($colCount > 1) {
+            $gridClass = "grid grid-cols-1 md:grid-cols-{$colCount} {$gapSize} {$alignItems}";
+        } else {
+            $gridClass = "";
+        }
+
+        $html = "<div class='builder-row {$gridClass} mb-6'>";
+        foreach ($columns as $index => $column) {
+            $html .= $this->renderColumn($column, $contextData, $colCount, $index);
         }
         $html .= "</div>";
 
         return $html;
     }
 
-    public function renderColumn(array $column, array $contextData = []): string
+    public function renderColumn(array $column, array $contextData = [], int $colCount = 1, int $colIndex = 0): string
     {
         $widgets = $column['widgets'] ?? ($column['components'] ?? []);
+        $settings = $column['settings'] ?? [];
+        $spanClass = '';
 
-        $html = "<div class='builder-column flex flex--col gap--sm'>";
+        if (isset($settings['span']) && is_numeric($settings['span'])) {
+            $span = max(1, min(12, (int)$settings['span']));
+            $spanClass = "lg:col-span-{$span}";
+        } elseif ($colCount === 2) {
+            $spanClass = $colIndex === 0 ? 'lg:col-span-8' : 'lg:col-span-4';
+        }
+
+        $orderClass = '';
+        if (isset($settings['order']) && is_numeric($settings['order'])) {
+            $order = (int)$settings['order'];
+            $orderClass = "order-{$order} lg:order-none";
+        }
+
+        $alignClass = match ($settings['align'] ?? 'start') {
+            'center' => 'items-center',
+            'end' => 'items-end',
+            default => 'items-start',
+        };
+
+        $html = "<div class='builder-column flex flex-col gap-6 {$spanClass} {$orderClass} {$alignClass} w-full'>";
         foreach ($widgets as $widget) {
             $html .= $this->renderWidget($widget, $contextData);
         }
@@ -114,12 +216,15 @@ class PageBuilderEngine
     {
         $componentName = $widget['component'] ?? ($widget['name'] ?? '');
         $props = $widget['props'] ?? [];
+        $widgetId = (string)($widget['id'] ?? uniqid('w_', false));
+        $props['widget_id'] = $widgetId;
 
         $component = $this->registry->get($componentName);
         if ($component === null) {
             return '';
         }
 
-        return $component->render($props, $contextData);
+        $widgetContext = array_merge($contextData, ['widget_id' => $widgetId]);
+        return $component->render($props, $widgetContext);
     }
 }

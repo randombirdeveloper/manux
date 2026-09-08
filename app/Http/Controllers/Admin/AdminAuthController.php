@@ -64,7 +64,7 @@ class AdminAuthController extends AbstractAdminController
                 session_start();
             }
             session_regenerate_id(true);
-            $sid = session_id();
+            $sid = session_id() ?: '';
             setcookie('session', $sid, 0, '/');
             $_SESSION['user_id'] = $user->id;
             $_SESSION['user_name'] = $user->username;

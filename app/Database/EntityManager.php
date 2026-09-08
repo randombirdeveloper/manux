@@ -756,7 +756,9 @@ class EntityManager implements EntityStoreInterface, TransactionPortInterface
 
     private function getReflectionByClass(string $className): ReflectionClass
     {
-        assert(class_exists($className));
+        if (!class_exists($className)) {
+            throw new \InvalidArgumentException("Entity class '{$className}' does not exist.");
+        }
         if (!isset(self::$reflectionCache[$className])) {
             self::$reflectionCache[$className] = new ReflectionClass($className);
         }

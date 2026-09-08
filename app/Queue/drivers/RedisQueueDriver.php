@@ -25,8 +25,8 @@ class RedisQueueDriver implements QueueInterface
         if (class_exists(\Redis::class)) {
             try {
                 $this->redis = new Redis();
-                @$this->redis->connect($host, $port, 1.5);
-            } catch (\Throwable $e) {
+                $this->redis->connect($host, $port, 1.5);
+            } catch (\Throwable) {
                 $this->redis = null;
             }
         } else {

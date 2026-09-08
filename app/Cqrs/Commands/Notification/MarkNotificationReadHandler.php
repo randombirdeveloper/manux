@@ -21,7 +21,7 @@ class MarkNotificationReadHandler implements CommandHandlerInterface
 
     public function handle(object $command): bool
     {
-        assert($command instanceof MarkNotificationReadCommand);
+        if (!$command instanceof MarkNotificationReadCommand) { throw new \InvalidArgumentException('Expected instance of ' . MarkNotificationReadCommand::class); }
 
         $notification = $this->notifications->find($command->notificationId);
         if (!$notification instanceof NotificationEntity) {

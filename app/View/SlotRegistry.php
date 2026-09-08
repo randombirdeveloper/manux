@@ -13,6 +13,14 @@ final class SlotRegistry
 
     public static function register(string $slotName, string|callable $componentOrCallback, int $priority = 10, array $props = [], ?string $ownerId = null): void
     {
+        if ($ownerId !== null && isset(self::$slots[$slotName][$priority])) {
+            foreach (self::$slots[$slotName][$priority] as $existing) {
+                if (($existing['owner'] ?? null) === $ownerId && $existing['handler'] === $componentOrCallback) {
+                    return;
+                }
+            }
+        }
+
         self::$slots[$slotName][$priority][] = [
             'handler' => $componentOrCallback,
             'props' => $props,

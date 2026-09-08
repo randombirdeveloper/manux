@@ -27,6 +27,7 @@ class AuthApiController extends ApiController
     private PasswordResetManager $passwordResetManager;
     private MailerInterface $mailer;
     private ?LoginSecurityInterface $loginSecurity;
+    private ?SettingsSchemaManager $settings;
 
     public function __construct(
         ?UserRepositoryInterface $users = null,
@@ -35,7 +36,8 @@ class AuthApiController extends ApiController
         ?PersonalAccessToken $personalAccessToken = null,
         ?PasswordResetManager $passwordResetManager = null,
         ?MailerInterface $mailer = null,
-        ?LoginSecurityInterface $loginSecurity = null
+        ?LoginSecurityInterface $loginSecurity = null,
+        ?SettingsSchemaManager $settings = null
     ) {
         $this->users = $users ?? app(UserRepositoryInterface::class);
         $this->translator = $translator ?? app(Translator::class);
@@ -44,6 +46,7 @@ class AuthApiController extends ApiController
         $this->passwordResetManager = $passwordResetManager ?? app(PasswordResetManager::class);
         $this->mailer = $mailer ?? app(MailerInterface::class);
         $this->loginSecurity = $loginSecurity ?? (app()->has(LoginSecurityInterface::class) ? app(LoginSecurityInterface::class) : null);
+        $this->settings = $settings ?? (function_exists('app') && app()->has(SettingsSchemaManager::class) ? app(SettingsSchemaManager::class) : null);
     }
 
     public function register(Psr7Request $request): Psr7Response
@@ -120,14 +123,13 @@ class AuthApiController extends ApiController
                 ], true);
         }
 
-        if (!$isValid) {
+        if (!$isValid || !$user instanceof User) {
             $this->loginSecurity?->recordAttempt($email, $ipAddress, $request->getHeaderLine('User-Agent'), false, null, $request->getHeaderLine('CF-IPCountry'), $request->getHeaderLine('X-Geo-City'));
             return $this->jsonError($this->translator->trans('messages.invalid_credentials'), 401);
         }
 
         $token = $this->personalAccessToken->issueToken((int)$user->id, 'api');
-        $settingsManager = new SettingsSchemaManager();
-        $is2FaRequired = (bool)$settingsManager->getSetting('two_factor_required', false);
+        $is2FaRequired = (bool)($this->settings?->getSetting('two_factor_required', false) ?? false);
         $this->loginSecurity?->recordAttempt($email, $ipAddress, $request->getHeaderLine('User-Agent'), true, (int)$user->id, $request->getHeaderLine('CF-IPCountry'), $request->getHeaderLine('X-Geo-City'));
 
         return $this->jsonResponse([

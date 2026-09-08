@@ -91,5 +91,12 @@ return array (
   '087_create_firewall_bans_table.php' => 'da848f95ce644222c7834df506cff9827fcc8c26888a99d08204a530f1eaf10b',
   '088_create_direct_messages_tables.php' => 'a7c21122b4a5667d19525e5325a21997ff626f6ea37bf84ae19f5bf3672c8a7a',
   '089_create_ai_summaries_table.php' => '0cf507553152fe1a3854ddfa747e895cae16de93021e2d5f536456887ab934fe',
+  '090_add_is_private_to_threads_table.php' => '09b137a105f7baea625eeb4afcb72b80e2fdce4de485f68364961fe0e557820e',
+  '091_add_scope_to_theme_customizations.php' => '731c7624096602214cfe67092acf83e0597886d0bec84db41beaab628b15f9ac',
+  '092_create_translation_overrides_table.php' => '4b2a4bc8b0e981f5b902c3daa282f5a73632c921d3942f079e8dd9e0676297b3',
+  '093_create_user_theme_preferences_table.php' => '757019b1f693c2aaf155e15632e6a858c798e640b94948c5e06be5cd58917026',
+  '094_upgrade_page_layouts_schema_v2.php' => 'c288d5ccd8633b8c8264d89cf9cdbc32da82648387bb21efe7224111377b677e',
+  '095_add_is_popular_to_categories_table.php' => '04ce980ccf1ef5501165e2ef3afa7b0e84d28b9ad072fd3ff87366f1f3bbb54f',
   '2026_08_30_114301_new_migration.php' => '49ac2c8f5a9a16dea35f4306298b7cd409e5695ea12a442c0151a7fdf37bc85e',
 );
+

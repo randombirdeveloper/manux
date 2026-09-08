@@ -47,7 +47,7 @@ class DatabaseWebhookDeliveryRepository implements WebhookDeliveryRepositoryInte
         $value = json_encode($data);
 
         $setting = $this->entityStore->find(SystemSetting::class, $key);
-        if ($setting === null) {
+        if (!$setting instanceof SystemSetting) {
             $setting = new SystemSetting();
             $setting->key_name = $key;
         }

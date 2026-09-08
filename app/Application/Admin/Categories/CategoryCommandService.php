@@ -154,6 +154,12 @@ final class CategoryCommandService
                     continue;
                 }
 
+                if ($action === 'set_popular' || $action === 'unset_popular') {
+                    $category->is_popular = $action === 'set_popular';
+                    $this->categories->save($category);
+                    continue;
+                }
+
                 if ($action === 'delete') {
                     $this->deleteWithinTransaction($category, (string)($parameters['delete_mode'] ?? 'reassign'));
                     continue;
@@ -269,6 +275,7 @@ final class CategoryCommandService
                 : 'whitelist';
         }
         $category->is_active = $data->active;
+        $category->is_popular = $data->isPopular;
     }
 
     private function normalizeSlug(string $source): string

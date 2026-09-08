@@ -126,6 +126,8 @@ use App\Modules\Experience\Domain\Repository\PageLayoutRepositoryInterface;
 use App\Modules\Experience\Domain\Repository\ProfileDecorationRepositoryInterface;
 use App\Modules\Experience\Domain\Repository\SeoMetadataRepositoryInterface;
 use App\Modules\Experience\Domain\Repository\ThemeCustomizationRepositoryInterface;
+use App\Modules\Experience\Domain\Repository\TranslationOverrideRepositoryInterface;
+use App\Modules\Experience\Domain\Repository\UserThemePreferenceRepositoryInterface;
 use App\Modules\Experience\Infrastructure\Persistence\DatabaseAttachmentRepository;
 use App\Modules\Experience\Infrastructure\Persistence\DatabaseCustomPageRepository;
 use App\Modules\Experience\Infrastructure\Persistence\DatabaseMalProfileRepository;
@@ -133,6 +135,8 @@ use App\Modules\Experience\Infrastructure\Persistence\DatabasePageLayoutReposito
 use App\Modules\Experience\Infrastructure\Persistence\DatabaseProfileDecorationRepository;
 use App\Modules\Experience\Infrastructure\Persistence\DatabaseSeoMetadataRepository;
 use App\Modules\Experience\Infrastructure\Persistence\DatabaseThemeCustomizationRepository;
+use App\Modules\Experience\Infrastructure\Persistence\DatabaseTranslationOverrideRepository;
+use App\Modules\Experience\Infrastructure\Persistence\DatabaseUserThemePreferenceRepository;
 use App\Modules\Forum\Domain\Repository\CategoryAccessRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PollOptionRepositoryInterface;
@@ -269,6 +273,22 @@ class DatabaseServiceProvider extends ServiceProvider
 
         $this->container->singleton(\App\View\DataBinding\ThreadDataProvider::class, function () {
             return new \App\View\DataBinding\ThreadDataProvider($this->container->get(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class));
+        });
+
+        $this->container->singleton(\App\Services\ForumStatisticsService::class, function () {
+            return new \App\Services\ForumStatisticsService(
+                $this->container->has(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class) ? $this->container->get(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class) : null,
+                $this->container->has(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class) ? $this->container->get(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class) : null,
+                $this->container->has(\App\Domain\Repositories\UserRepositoryInterface::class) ? $this->container->get(\App\Domain\Repositories\UserRepositoryInterface::class) : null
+            );
+        });
+
+        $this->container->singleton(\App\Services\ThemeResolutionService::class, function () {
+            return new \App\Services\ThemeResolutionService(
+                $this->container->has(\App\View\ThemeManager::class) ? $this->container->get(\App\View\ThemeManager::class) : null,
+                $this->container->has(\App\View\ThemeCustomizer::class) ? $this->container->get(\App\View\ThemeCustomizer::class) : null,
+                $this->container->has(\App\Modules\Experience\Domain\Repository\UserThemePreferenceRepositoryInterface::class) ? $this->container->get(\App\Modules\Experience\Domain\Repository\UserThemePreferenceRepositoryInterface::class) : null
+            );
         });
 
         $this->container->singleton(CategoryCommandService::class, function () {
@@ -772,6 +792,23 @@ class DatabaseServiceProvider extends ServiceProvider
         });
         $this->container->singleton(LegacyThemeCustomizationRepositoryInterface::class, function () {
             return $this->container->get(ThemeCustomizationRepositoryInterface::class);
+        });
+
+        $this->container->singleton(TranslationOverrideRepositoryInterface::class, function () {
+            return new DatabaseTranslationOverrideRepository($this->container->get(EntityStoreInterface::class));
+        });
+        $this->container->singleton(UserThemePreferenceRepositoryInterface::class, function () {
+            return new DatabaseUserThemePreferenceRepository($this->container->get(EntityStoreInterface::class));
+        });
+        $this->container->singleton(\App\View\ThemeManager::class, function () {
+            return new \App\View\ThemeManager();
+        });
+        $this->container->singleton(\App\View\ThemeCustomizer::class, function () {
+            return new \App\View\ThemeCustomizer(
+                $this->container->has(\App\Modules\Experience\Domain\Repository\ThemeCustomizationRepositoryInterface::class)
+                    ? $this->container->get(\App\Modules\Experience\Domain\Repository\ThemeCustomizationRepositoryInterface::class)
+                    : null
+            );
         });
 
         $this->container->singleton(SeoMetadataRepositoryInterface::class, function () {

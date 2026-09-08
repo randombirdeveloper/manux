@@ -26,7 +26,9 @@ class LayoutManager implements PageLayoutRepositoryInterface, ApplicationPageLay
                 public function getAllLayouts(string $tenantId = 'default'): array { return []; }
                 public function deleteLayout(string $slug, string $tenantId = 'default'): bool { return false; }
                 public function getRevisions(int $layoutId): array { return []; }
-                public function getDefaultHomeLayout(): array { return ['blocks' => []]; }
+                public function getDefaultHomeLayout(): array { return ['sections' => []]; }
+                public function resolveLayout(string $pageType, ?string $specificKey = null, string $tenantId = 'default', string $theme = 'default'): ?array { return null; }
+                public function getDefaultLayoutForPageType(string $pageType): array { return ['sections' => []]; }
             };
         }
     }
@@ -59,5 +61,17 @@ class LayoutManager implements PageLayoutRepositoryInterface, ApplicationPageLay
     public function getDefaultHomeLayout(): array
     {
         return $this->repository->getDefaultHomeLayout();
+    }
+
+    public function resolveLayout(string|PageType $pageType, ?string $specificKey = null, string $tenantId = 'default', string $theme = 'default'): ?array
+    {
+        $typeStr = $pageType instanceof PageType ? $pageType->value : $pageType;
+        return $this->repository->resolveLayout($typeStr, $specificKey, $tenantId, $theme);
+    }
+
+    public function getDefaultLayoutForPageType(string|PageType $pageType): array
+    {
+        $typeStr = $pageType instanceof PageType ? $pageType->value : $pageType;
+        return $this->repository->getDefaultLayoutForPageType($typeStr);
     }
 }

@@ -7,6 +7,16 @@ describe('admin theme customizer', () => {
     let applyNavMode;
 
     beforeAll(() => {
+        const storageStore = new Map();
+        const mockStorage = {
+            getItem: vi.fn((key) => (storageStore.has(key) ? storageStore.get(key) : null)),
+            setItem: vi.fn((key, value) => { storageStore.set(key, String(value)); }),
+            removeItem: vi.fn((key) => { storageStore.delete(key); }),
+            clear: vi.fn(() => { storageStore.clear(); }),
+        };
+        Object.defineProperty(window, 'localStorage', { value: mockStorage, configurable: true, writable: true });
+        Object.defineProperty(global, 'localStorage', { value: mockStorage, configurable: true, writable: true });
+
         applyNavMode = vi.fn();
         document.body.innerHTML = `
             <button data-theme-customizer-toggle aria-expanded="false"></button>
@@ -52,7 +62,7 @@ describe('admin theme customizer', () => {
         expect(document.documentElement.classList.contains('dark')).toBe(false);
         expect(document.documentElement.classList.contains('theme-switching')).toBe(true);
         expect(document.documentElement.dataset.theme).toBe('light');
-        expect(localStorage.getItem('theme_mode')).toBe('light');
+        expect(localStorage.getItem('admin_theme_mode')).toBe('light');
         expect(document.querySelector('[data-theme-mode="light"]').getAttribute('aria-pressed')).toBe('true');
 
         animationFrames.shift()();

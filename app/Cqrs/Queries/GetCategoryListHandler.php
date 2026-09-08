@@ -18,7 +18,7 @@ class GetCategoryListHandler implements QueryHandlerInterface
 
     public function handle(object $query): array
     {
-        assert($query instanceof GetCategoryListQuery);
+        if (!$query instanceof GetCategoryListQuery) { throw new \InvalidArgumentException('Expected instance of ' . GetCategoryListQuery::class); }
 
         if ($query->parentId !== null) {
             return $this->categories->findBy(['parent_id' => $query->parentId], ['sort_order' => 'ASC']);

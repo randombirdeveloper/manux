@@ -20,16 +20,18 @@ class DatabaseVoteRepository implements VoteRepositoryInterface, LegacyVoteRepos
 
     public function find(int $id): ?Vote
     {
-        return $this->entityStore->find(Vote::class, $id);
+        $res = $this->entityStore->find(Vote::class, $id);
+        return $res instanceof Vote ? $res : null;
     }
 
     public function findByUserAndTarget(int $userId, string $votableType, int $votableId): ?Vote
     {
-        return $this->entityStore->findOneBy(Vote::class, [
+        $res = $this->entityStore->findOneBy(Vote::class, [
             'user_id' => $userId,
             'votable_type' => $votableType,
             'votable_id' => $votableId,
         ]);
+        return $res instanceof Vote ? $res : null;
     }
 
     public function sumByTarget(string $votableType, int $votableId): int

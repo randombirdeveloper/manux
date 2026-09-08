@@ -41,7 +41,7 @@ class CreateThreadHandler implements CommandHandlerInterface
 
     public function handle(object $command): Thread
     {
-        assert($command instanceof CreateThreadCommand);
+        if (!$command instanceof CreateThreadCommand) { throw new \InvalidArgumentException('Expected instance of ' . CreateThreadCommand::class); }
 
         $errors = $this->validator->validate([
             'title' => $command->title,
@@ -60,8 +60,8 @@ class CreateThreadHandler implements CommandHandlerInterface
         $thread = new Thread();
         $thread->category_id = $command->category_id;
         $thread->user_id = $command->user_id;
-        $thread->title = $this->sanitizeContent($command->title);
-        $thread->content = $this->sanitizeContent($command->content);
+        $thread->title = trim($command->title);
+        $thread->content = trim($command->content);
         $thread->is_private = (bool)$command->is_private;
         $thread->participants = $command->participants;
         $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $command->title), '-')) . '-' . time() . '-' . bin2hex(random_bytes(3));
@@ -101,19 +101,5 @@ class CreateThreadHandler implements CommandHandlerInterface
         Hook::doAction('thread.created', $event);
 
         return $thread;
-    }
-
-    private function sanitizeContent(string $content): string
-    {
-        $sanitized = str_replace(['<', '>'], ['&lt;', '&gt;'], $content);
-        $patterns = [
-            '/\bDROP\s+TABLE\b/i' => '[filtered]',
-            '/\bUNION\s+SELECT\b/i' => '[filtered]',
-            '/\bEXEC\s+xp_cmdshell\b/i' => '[filtered]',
-            '/\bOR\s+[\'"]?1[\'"]?\s*=\s*[\'"]?1[\'"]?/i' => '[filtered]',
-            '/\bOR\s+""\s*=\s*""/i' => '[filtered]',
-            '/--/' => '[filtered]',
-        ];
-        return (string)preg_replace(array_keys($patterns), array_values($patterns), $sanitized);
     }
 }

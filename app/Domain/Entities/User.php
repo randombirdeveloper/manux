@@ -22,6 +22,11 @@ class User
     public string $updated_at = '';
     public ?string $banner_url = null;
     public ?int $avatar_frame_id = null;
+    public ?string $avatar = null;
+    public ?string $role = null;
+    public ?int $post_count = null;
+    public ?string $custom_title = null;
+    public ?string $signature = null;
     public ?string $deleted_at = null;
     public int $version = 1;
 

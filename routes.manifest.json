@@ -1,0 +1,46 @@
+{
+  "version": "1.0.0",
+  "generated_at": "2026-09-05T00:00:00Z",
+  "routes": [
+    {
+      "path": "/",
+      "name": "home",
+      "spec": "tests/E2E/pages/home.spec.js"
+    },
+    {
+      "path": "/categories",
+      "name": "categories.index",
+      "spec": "tests/E2E/pages/forum-index.spec.js"
+    },
+    {
+      "path": "/threads",
+      "name": "threads.index",
+      "spec": "tests/E2E/pages/thread-list.spec.js"
+    },
+    {
+      "path": "/threads/{id}",
+      "name": "threads.show",
+      "spec": "tests/E2E/pages/thread-view.spec.js"
+    },
+    {
+      "path": "/login",
+      "name": "login",
+      "spec": "tests/E2E/pages/auth.spec.js"
+    },
+    {
+      "path": "/register",
+      "name": "register",
+      "spec": "tests/E2E/pages/auth.spec.js"
+    },
+    {
+      "path": "/admin/builder/{slug}",
+      "name": "admin.builder",
+      "spec": "tests/E2E/pages/admin-builder.spec.js"
+    },
+    {
+      "path": "/admin/themes/customize",
+      "name": "admin.themes.customize",
+      "spec": "tests/E2E/pages/admin-customizer.spec.js"
+    }
+  ]
+}

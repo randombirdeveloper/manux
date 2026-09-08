@@ -66,7 +66,7 @@ class Connection
                 $port = (int)($this->config['port'] ?? $_ENV['DB_PORT'] ?? getenv('DB_PORT') ?: 3306);
                 $database = $this->config['database'] ?? $_ENV['DB_DATABASE'] ?? getenv('DB_DATABASE') ?: 'manux';
                 $username = !empty($this->config['username']) ? $this->config['username'] : ($_ENV['DB_USERNAME'] ?? getenv('DB_USERNAME') ?: 'forum_user');
-                $password = !empty($this->config['password']) ? $this->config['password'] : ($_ENV['DB_PASSWORD'] ?? getenv('DB_PASSWORD') ?: 'forum_secret');
+                $password = !empty($this->config['password']) ? $this->config['password'] : ($_ENV['DB_PASSWORD'] ?? getenv('DB_PASSWORD') ?: '');
 
                 $hostsToTry = array_values(array_unique([
                     $primaryHost,
@@ -89,6 +89,7 @@ class Connection
                         break;
                     } catch (\Throwable $ex) {
                         $lastException = $ex;
+                        error_log("[Connection] Failed connecting to MariaDB host {$h}:{$port}: " . $ex->getMessage());
                     }
                 }
 

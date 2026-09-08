@@ -31,6 +31,9 @@ module.exports = {
                     text: '#f8fafc',
                     muted: '#94a3b8'
                 }
+            },
+            borderColor: {
+                DEFAULT: 'rgba(255, 255, 255, 0.10)'
             }
         }
     }

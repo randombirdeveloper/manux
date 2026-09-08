@@ -20,7 +20,8 @@ class DatabaseNotificationPreferenceRepository implements NotificationPreference
 
     public function findByUser(int $userId): ?NotificationPreference
     {
-        return $this->entityStore->findOneBy(NotificationPreference::class, ['user_id' => $userId]);
+        $res = $this->entityStore->findOneBy(NotificationPreference::class, ['user_id' => $userId]);
+        return $res instanceof NotificationPreference ? $res : null;
     }
 
     public function save(NotificationPreference $preference): void

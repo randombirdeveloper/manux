@@ -89,14 +89,15 @@ final class ThreadWebControllerFlowTest extends TestCase
         };
 
         $this->controller = new ThreadWebController(
-            $threadRepo,
-            $this->translator,
-            $this->view,
-            $this->bus,
-            $postRepo,
-            $categoryRepo,
-            $prefixRepo,
-            $aiRepo
+            threads: $threadRepo,
+            translator: $this->translator,
+            view: $this->view,
+            commandBus: $this->bus,
+            posts: $postRepo,
+            categories: $categoryRepo,
+            prefixes: $prefixRepo,
+            aiSummaries: $aiRepo,
+            authorization: $this->auth
         );
     }
 
@@ -251,5 +252,133 @@ final class ThreadWebControllerFlowTest extends TestCase
         $updated = $this->store->find(Thread::class, 8);
         self::assertInstanceOf(Thread::class, $updated);
         self::assertSame('Updated Thread Title', $updated->title);
+    }
+
+    public function testShowPrivateThreadReturns403ForGuest(): void
+    {
+        $thread = new Thread();
+        $thread->id = 50;
+        $thread->user_id = 10;
+        $thread->title = 'Secret Discussion';
+        $thread->content = 'Confidential details';
+        $thread->is_private = true;
+        $this->store->save($thread);
+
+        $request = RouteFixtureFactory::createRequest('GET', '/threads/50');
+        $response = $this->controller->show($request, 50);
+
+        self::assertSame(403, $response->getStatusCode());
+    }
+
+    public function testShowPrivateThreadReturns403ForNonParticipant(): void
+    {
+        $thread = new Thread();
+        $thread->id = 51;
+        $thread->user_id = 10;
+        $thread->title = 'Secret Discussion 2';
+        $thread->content = 'Confidential details 2';
+        $thread->is_private = true;
+        $this->store->save($thread);
+
+        $this->auth->deny(99, 'thread.manage');
+        $request = RouteFixtureFactory::createRequest('GET', '/threads/51', [], [], [], 99);
+        $response = $this->controller->show($request, 51);
+
+        self::assertSame(403, $response->getStatusCode());
+    }
+
+    public function testShowPrivateThreadReturns200ForAuthor(): void
+    {
+        $thread = new Thread();
+        $thread->id = 52;
+        $thread->user_id = 10;
+        $thread->title = 'Secret Discussion 3';
+        $thread->content = 'Confidential details 3';
+        $thread->is_private = true;
+        $this->store->save($thread);
+
+        $post = new Post();
+        $post->id = 520;
+        $post->thread_id = 52;
+        $post->user_id = 10;
+        $post->content = 'Confidential details 3';
+        $this->store->save($post);
+
+        $request = RouteFixtureFactory::createRequest('GET', '/threads/52', [], [], [], 10);
+        $response = $this->controller->show($request, 52);
+
+        self::assertSame(200, $response->getStatusCode());
+    }
+
+    public function testShowPrivateThreadReturns200ForParticipant(): void
+    {
+        $thread = new Thread();
+        $thread->id = 53;
+        $thread->user_id = 10;
+        $thread->title = 'Secret Discussion 4';
+        $thread->content = 'Confidential details 4';
+        $thread->is_private = true;
+        $thread->participants = json_encode([15, 16]);
+        $this->store->save($thread);
+
+        $post = new Post();
+        $post->id = 530;
+        $post->thread_id = 53;
+        $post->user_id = 10;
+        $post->content = 'Confidential details 4';
+        $this->store->save($post);
+
+        $this->auth->deny(15, 'thread.manage');
+        $request = RouteFixtureFactory::createRequest('GET', '/threads/53', [], [], [], 15);
+        $response = $this->controller->show($request, 53);
+
+        self::assertSame(200, $response->getStatusCode());
+    }
+
+    public function testShowPrivateThreadReturns200ForManager(): void
+    {
+        $thread = new Thread();
+        $thread->id = 54;
+        $thread->user_id = 10;
+        $thread->title = 'Secret Discussion 5';
+        $thread->content = 'Confidential details 5';
+        $thread->is_private = true;
+        $this->store->save($thread);
+
+        $post = new Post();
+        $post->id = 540;
+        $post->thread_id = 54;
+        $post->user_id = 10;
+        $post->content = 'Confidential details 5';
+        $this->store->save($post);
+
+        $this->auth->allow(77, 'thread.manage');
+        $request = RouteFixtureFactory::createRequest('GET', '/threads/54', [], [], [], 77);
+        $response = $this->controller->show($request, 54);
+
+        self::assertSame(200, $response->getStatusCode());
+    }
+
+    public function testIndexFiltersPrivateThreadsForGuest(): void
+    {
+        $publicThread = new Thread();
+        $publicThread->id = 60;
+        $publicThread->title = 'Public Visible Thread';
+        $publicThread->is_private = false;
+        $this->store->save($publicThread);
+
+        $secretThread = new Thread();
+        $secretThread->id = 61;
+        $secretThread->title = 'Hidden Secret Thread';
+        $secretThread->is_private = true;
+        $this->store->save($secretThread);
+
+        $request = RouteFixtureFactory::createRequest('GET', '/threads');
+        $response = $this->controller->index($request);
+
+        self::assertSame(200, $response->getStatusCode());
+        $body = (string)$response->getBody();
+        self::assertStringContainsString('Public Visible Thread', $body);
+        self::assertStringNotContainsString('Hidden Secret Thread', $body);
     }
 }

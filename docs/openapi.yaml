@@ -184,7 +184,8 @@ paths:
     get:
       operationId: api.v1.get.builder.components
       security:
-        []
+        - BearerAuth: []
+      x-required-permission: theme.pagebuilder.use
       responses:
         '200':
           description: Successful response
@@ -198,7 +199,8 @@ paths:
     get:
       operationId: api.v1.get.builder.layouts
       security:
-        []
+        - BearerAuth: []
+      x-required-permission: theme.pagebuilder.use
       responses:
         '200':
           description: Successful response
@@ -212,7 +214,7 @@ paths:
       operationId: api.v1.post.builder.layouts
       security:
         - BearerAuth: []
-      x-required-permission: theme.customize
+      x-required-permission: theme.pagebuilder.publish
       responses:
         '200':
           description: Successful response
@@ -231,7 +233,7 @@ paths:
       operationId: api.v1.delete.builder.layouts.slug
       security:
         - BearerAuth: []
-      x-required-permission: theme.customize
+      x-required-permission: theme.pagebuilder.publish
       responses:
         '200':
           description: Successful response
@@ -248,7 +250,8 @@ paths:
     get:
       operationId: api.v1.get.builder.layouts.slug
       security:
-        []
+        - BearerAuth: []
+      x-required-permission: theme.pagebuilder.use
       responses:
         '200':
           description: Successful response
@@ -263,7 +266,7 @@ paths:
       operationId: api.v1.post.builder.preview
       security:
         - BearerAuth: []
-      x-required-permission: theme.customize
+      x-required-permission: theme.pagebuilder.use
       responses:
         '200':
           description: Successful response
@@ -1521,6 +1524,53 @@ paths:
           $ref: "#/components/responses/Problem"
         '422':
           $ref: "#/components/responses/Problem"
+  /api/v1/translations/overrides:
+    delete:
+      operationId: api.v1.delete.translations.overrides
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.customize
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
+    get:
+      operationId: api.v1.get.translations.overrides
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.customize
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+    post:
+      operationId: api.v1.post.translations.overrides
+      security:
+        - BearerAuth: []
+      x-required-permission: theme.customize
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+        '422':
+          $ref: "#/components/responses/Problem"
   /api/v1/upload:
     post:
       operationId: api.v1.post.upload
@@ -1550,6 +1600,33 @@ paths:
         '404':
           $ref: "#/components/responses/Problem"
         '422':
+          $ref: "#/components/responses/Problem"
+  /api/v1/user/theme-preferences:
+    get:
+      operationId: api.v1.get.user.theme.preferences
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
+          $ref: "#/components/responses/Problem"
+    put:
+      operationId: api.v1.put.user.theme.preferences
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Successful response
+        '400':
+          $ref: "#/components/responses/Problem"
+        '401':
+          $ref: "#/components/responses/Problem"
+        '403':
           $ref: "#/components/responses/Problem"
   /api/v1/users/mention-search:
     get:

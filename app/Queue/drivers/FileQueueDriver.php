@@ -18,7 +18,11 @@ class FileQueueDriver implements QueueInterface
         $this->storageDir = $storageDir ?? __DIR__ . '/../../../storage/queue';
         $this->serializer = $serializer ?? app(JobSerializerInterface::class);
         if (!is_dir($this->storageDir)) {
-            @mkdir($this->storageDir, 0755, true);
+            try {
+                mkdir($this->storageDir, 0755, true);
+            } catch (\Throwable $e) {
+                error_log($e->getMessage());
+            }
         }
     }
 
@@ -31,7 +35,11 @@ class FileQueueDriver implements QueueInterface
     {
         $queueDir = $this->storageDir . '/' . $queue;
         if (!is_dir($queueDir)) {
-            @mkdir($queueDir, 0755, true);
+            try {
+                mkdir($queueDir, 0755, true);
+            } catch (\Throwable $e) {
+                error_log($e->getMessage());
+            }
         }
 
         $availableAt = $job->availableAt > 0 ? $job->availableAt : time();
@@ -91,7 +99,13 @@ class FileQueueDriver implements QueueInterface
         $files = glob($queueDir . '/*.job');
         if (is_array($files)) {
             foreach ($files as $file) {
-                @unlink($file);
+                if (is_file($file)) {
+                    try {
+                        unlink($file);
+                    } catch (\Throwable $e) {
+                        error_log($e->getMessage());
+                    }
+                }
             }
         }
         return true;

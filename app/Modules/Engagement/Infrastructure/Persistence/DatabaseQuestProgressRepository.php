@@ -20,11 +20,12 @@ class DatabaseQuestProgressRepository implements QuestProgressRepositoryInterfac
 
     public function findProgress(int $userId, int $questId, string $date): ?UserQuestProgress
     {
-        return $this->entityStore->findOneBy(UserQuestProgress::class, [
+        $res = $this->entityStore->findOneBy(UserQuestProgress::class, [
             'user_id' => $userId,
             'quest_id' => $questId,
             'date' => $date,
         ]);
+        return $res instanceof UserQuestProgress ? $res : null;
     }
 
     public function findUserProgresses(int $userId, string $date): array

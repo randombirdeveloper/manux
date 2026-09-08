@@ -19,6 +19,9 @@ use App\Http\Middlewares\CorsMiddleware;
 use App\Http\Middlewares\HtmxMiddleware;
 use App\Application\Contracts\LoginSecurityInterface;
 use App\Http\Middlewares\SecuritySessionMiddleware;
+use App\Http\Router;
+use App\Http\Middlewares\CsrfMiddleware;
+use App\Http\Middlewares\RateLimiterMiddleware;
 
 if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
     require_once __DIR__ . '/../vendor/autoload.php';
@@ -32,9 +35,13 @@ if (file_exists($envPath)) {
         if (str_contains($line, '=')) {
             [$key, $val] = explode('=', $line, 2);
             $val = trim($val, "\"' ");
-            if (!isset($_ENV[trim($key)])) {
-                $_ENV[trim($key)] = $val;
-                putenv(trim($key) . '=' . $val);
+            $k = trim($key);
+            $existing = getenv($k);
+            if ($existing !== false) {
+                $_ENV[$k] = $existing;
+            } elseif (!isset($_ENV[$k])) {
+                $_ENV[$k] = $val;
+                putenv($k . '=' . $val);
             }
         }
     }
@@ -53,19 +60,17 @@ foreach ($providers as $providerClass) {
     $provider->boot();
 }
 
-use App\Http\Router;
-
 $router = new Router($container);
+$container->instance(Router::class, $router);
 if (file_exists(__DIR__ . '/../routes/web.php')) {
     require __DIR__ . '/../routes/web.php';
 }
 if (file_exists(__DIR__ . '/../routes/api.php')) {
     require __DIR__ . '/../routes/api.php';
 }
-$container->instance(Router::class, $router);
-
-use App\Http\Middlewares\CsrfMiddleware;
-use App\Http\Middlewares\RateLimiterMiddleware;
+if ($container->has(\App\Plugins\PluginManager::class)) {
+    $container->get(\App\Plugins\PluginManager::class);
+}
 
 $pipeline = new Pipeline();
 $pipeline->pipe(new ErrorHandlingMiddleware($container));

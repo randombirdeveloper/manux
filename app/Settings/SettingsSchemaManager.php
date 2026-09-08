@@ -28,6 +28,11 @@ class SettingsSchemaManager
             'label' => 'admin.modules.settings.site_description',
             'default' => '',
         ],
+        'site_footer_text' => [
+            'type' => 'textarea',
+            'label' => 'admin.modules.settings.site_footer_text',
+            'default' => '',
+        ],
         'site_keywords' => [
             'type' => 'text',
             'label' => 'admin.modules.settings.site_keywords',
@@ -153,21 +158,28 @@ class SettingsSchemaManager
 
     private function getRepository(): SettingsRepositoryInterface
     {
-        if ($this->repository === null) {
-            if (function_exists('app') && app()->has(SettingsRepositoryInterface::class)) {
-                $this->repository = app(SettingsRepositoryInterface::class);
-            } else {
-                $this->repository = new class implements SettingsRepositoryInterface {
-                    public function findByKey(string $keyName): ?\App\Domain\Entities\SystemSetting { return null; }
-                    public function upsert(string $keyName, string $value): void {}
-                    public function allAsMap(): array { return []; }
-                    public function findAll(): array { return []; }
-                    public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array { return []; }
-                    public function save(object $setting): void {}
-                    public function delete(object $setting): void {}
-                };
+        if ($this->repository !== null) {
+            return $this->repository;
+        }
+
+        if (function_exists('app') && app()->has(SettingsRepositoryInterface::class)) {
+            $repo = app(SettingsRepositoryInterface::class);
+            if ($repo instanceof SettingsRepositoryInterface) {
+                $this->repository = $repo;
+                return $this->repository;
             }
         }
+
+        $this->repository = new class implements SettingsRepositoryInterface {
+            public function findByKey(string $keyName): ?\App\Domain\Entities\SystemSetting { return null; }
+            public function upsert(string $keyName, string $value): void {}
+            public function allAsMap(): array { return []; }
+            public function findAll(): array { return []; }
+            public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array { return []; }
+            public function save(object $setting): void {}
+            public function delete(object $setting): void {}
+        };
+
         return $this->repository;
     }
 
@@ -247,6 +259,11 @@ class SettingsSchemaManager
         }
 
         return $val;
+    }
+
+    public function get(string $key, mixed $default = null): mixed
+    {
+        return $this->getSetting($key, $default);
     }
 
     private function findRoleById(?RoleRepositoryInterface $roleRepo, int $id): ?Role

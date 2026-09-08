@@ -1,62 +1,86 @@
 <?php
 
 declare(strict_types=1);
+
+$notifications = $notifications ?? [];
+$filterMode = (string)($filter ?? 'all');
+$unread = (int)($unreadCount ?? 0);
+$csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
 ?>
-<div class="notification-center-container">
-    <div class="notification-center-header">
-        <h1 class="page-title"><?= htmlspecialchars(__('notifications.center.title')) ?></h1>
-        <div class="notification-center-actions">
-            <div class="filter-group">
-                <a href="/notifications?filter=all" class="filter-btn <?= ($filter ?? 'all') === 'all' ? 'active' : '' ?>">
+<div class="space-y-6">
+    <div class="flex items-center justify-between flex-wrap gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-white mb-1"><?= htmlspecialchars(__('notifications.center.title')) ?></h1>
+        </div>
+        <div class="flex items-center gap-3">
+            <div class="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
+                <a href="<?= htmlspecialchars(route('notifications.index') . '?filter=all') ?>" class="btn btn--sm <?= $filterMode === 'all' ? 'btn--primary' : 'btn--ghost' ?>">
                     <?= htmlspecialchars(__('notifications.center.filter_all')) ?>
                 </a>
-                <a href="/notifications?filter=unread" class="filter-btn <?= ($filter ?? '') === 'unread' ? 'active' : '' ?>">
+                <a href="<?= htmlspecialchars(route('notifications.index') . '?filter=unread') ?>" class="btn btn--sm <?= $filterMode === 'unread' ? 'btn--primary' : 'btn--ghost' ?>">
                     <?= htmlspecialchars(__('notifications.center.filter_unread')) ?>
-                    <?php if (!empty($unreadCount)): ?>
-                        <span class="badge"><?= (int)$unreadCount ?></span>
+                    <?php if ($unread > 0): ?>
+                        <span class="badge badge--danger text-[10px] py-0 px-1 ml-1"><?= $unread ?></span>
                     <?php endif; ?>
                 </a>
             </div>
-            <?php if (!empty($unreadCount)): ?>
+
+            <?php if ($unread > 0): ?>
                 <button type="button"
-                        class="btn btn-secondary"
-                        data-endpoint="/notifications/mark-all-read"
+                        class="btn btn--outline btn--sm"
+                        data-endpoint="<?= htmlspecialchars(route('notifications.mark_all_read')) ?>"
                         data-method="POST"
-                        data-csrf="<?= htmlspecialchars(\App\Http\Middlewares\CsrfMiddleware::getToken(), ENT_QUOTES, 'UTF-8') ?>"
+                        data-csrf="<?= htmlspecialchars($csrfToken) ?>"
                         data-swal-confirm-yes="<?= htmlspecialchars(__('admin.common.confirm_yes')) ?>"
-                        data-swal-confirm-no="<?= htmlspecialchars(__('admin.common.confirm_no')) ?>">
-                    <?= htmlspecialchars(__('notifications.center.mark_all_read')) ?>
+                        data-swal-confirm-no="<?= htmlspecialchars(__('admin.common.confirm_no')) ?>"
+                        data-confirm="<?= htmlspecialchars(__('notifications.center.mark_all_read')) ?>">
+                    <i class="fa-solid fa-check-double mr-1"></i><?= htmlspecialchars(__('notifications.center.mark_all_read')) ?>
                 </button>
             <?php endif; ?>
         </div>
     </div>
 
-    <div class="notification-list">
+    <div class="card p-6">
         <?php if (empty($notifications)): ?>
-            <div class="empty-state">
-                <p><?= htmlspecialchars(__('notifications.center.empty')) ?></p>
+            <div class="p-8 text-center text-muted text-sm">
+                <?= htmlspecialchars(__('notifications.center.empty')) ?>
             </div>
         <?php else: ?>
-            <?php foreach ($notifications as $notification): ?>
-                <div class="notification-item <?= empty($notification['is_read']) ? 'unread' : 'read' ?>" id="notification-<?= (int)$notification['id'] ?>">
-                    <div class="notification-content">
-                        <span class="notification-type"><?= htmlspecialchars($notification['type']) ?></span>
-                        <div class="notification-body">
-                            <?= htmlspecialchars(json_encode($notification['data'], JSON_UNESCAPED_UNICODE)) ?>
+            <div class="space-y-3">
+                <?php foreach ($notifications as $notification): ?>
+                    <?php
+                    $nId = (int)($notification['id'] ?? 0);
+                    $isRead = !empty($notification['is_read']);
+                    $type = (string)($notification['type'] ?? '');
+                    $createdAt = (string)($notification['created_at'] ?? '');
+                    $data = $notification['data'] ?? [];
+                    $payloadStr = is_array($data) ? json_encode($data, JSON_UNESCAPED_UNICODE) : (string)$data;
+                    ?>
+                    <div class="p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 <?= $isRead ? 'bg-subtle border-subtle opacity-75' : 'bg-surface border-subtle shadow-md' ?>" id="notification-<?= $nId ?>">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="badge badge--primary text-[10px] uppercase font-bold"><?= htmlspecialchars($type) ?></span>
+                                <span class="text-xs text-muted font-mono"><?= htmlspecialchars($createdAt) ?></span>
+                            </div>
+                            <div class="text-xs text-white leading-relaxed">
+                                <?= htmlspecialchars((string)$payloadStr) ?>
+                            </div>
                         </div>
-                        <span class="notification-time"><?= htmlspecialchars($notification['created_at']) ?></span>
+
+                        <?php if (!$isRead): ?>
+                            <div>
+                                <button type="button"
+                                        class="btn btn--sm btn--primary"
+                                        data-endpoint="<?= htmlspecialchars(route('notifications.mark_read', ['id' => (string)$nId])) ?>"
+                                        data-method="POST"
+                                        data-csrf="<?= htmlspecialchars($csrfToken) ?>">
+                                    <i class="fa-solid fa-check mr-1"></i><?= htmlspecialchars(__('notifications.mark_as_read')) ?>
+                                </button>
+                            </div>
+                        <?php endif; ?>
                     </div>
-                    <?php if (empty($notification['is_read'])): ?>
-                        <button type="button"
-                                class="btn btn-sm btn-outline"
-                                data-endpoint="/notifications/mark-read/<?= (int)$notification['id'] ?>"
-                                data-method="POST"
-                                data-csrf="<?= htmlspecialchars(\App\Http\Middlewares\CsrfMiddleware::getToken(), ENT_QUOTES, 'UTF-8') ?>">
-                            <?= htmlspecialchars(__('notifications.mark_as_read')) ?>
-                        </button>
-                    <?php endif; ?>
-                </div>
-            <?php endforeach; ?>
+                <?php endforeach; ?>
+            </div>
         <?php endif; ?>
     </div>
 </div>

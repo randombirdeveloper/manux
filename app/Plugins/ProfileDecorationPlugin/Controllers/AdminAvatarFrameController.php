@@ -32,11 +32,9 @@ class AdminAvatarFrameController
             $this->repository = $repository;
         } elseif (function_exists('app') && app()->has(ProfileDecorationRepositoryInterface::class)) {
             $this->repository = app(ProfileDecorationRepositoryInterface::class);
-        } elseif (is_object($repository)) {
-            $repoClass = 'App\Modules\Experience\Infrastructure\Persistence\DatabaseProfileDecorationRepository';
-            $this->repository = class_exists($repoClass) ? new $repoClass($repository) : null;
         } else {
-            $this->repository = null;
+            $created = \App\Infrastructure\Persistence\RepositoryFactory::create('App\Modules\Experience\Infrastructure\Persistence\DatabaseProfileDecorationRepository', $repository);
+            $this->repository = $created instanceof ProfileDecorationRepositoryInterface ? $created : null;
         }
 
         $this->view = $view ?? app(TemplateEngine::class);

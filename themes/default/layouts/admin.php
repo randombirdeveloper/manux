@@ -37,7 +37,7 @@ $swalError = $flash?->get('error') ?? null;
             <div id="sidebar-header-wrapper">
                 <?php if (file_exists($headerPartial)) include $headerPartial; ?>
             </div>
-            <main class="flex-1 p-3.5 sm:p-6 bg-dark-bg min-w-0">
+            <main class="flex-1 p-3.5 sm:p-6 bg-dark-bg min-w-0" id="main-content">
                 <?php if (!empty($swalSuccess)): ?>
                     <div data-swal-type="success" data-swal-toast="true" data-swal-title="<?= htmlspecialchars(__('admin.common.success')) ?>" data-swal-text="<?= htmlspecialchars($swalSuccess) ?>" class="hidden"></div>
                 <?php endif; ?>

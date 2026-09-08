@@ -7,6 +7,7 @@ namespace App\Cqrs\Commands;
 use App\Application\Contracts\PrincipalAuthorizationInterface;
 use App\Cqrs\CommandHandlerInterface;
 use App\Cqrs\Outbox\OutboxDispatcher;
+use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\ThreadPrefix;
 use App\Domain\Events\ThreadUpdatedEvent;
@@ -14,6 +15,7 @@ use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\Exceptions\ValidationException;
 use App\I18n\Translator;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Validation\Validator;
@@ -21,6 +23,7 @@ use App\Validation\Validator;
 final class UpdateThreadHandler implements CommandHandlerInterface
 {
     private readonly ThreadRepositoryInterface $threads;
+    private readonly ?PostRepositoryInterface $posts;
     private readonly ?ThreadPrefixRepositoryInterface $prefixes;
     private readonly Validator $validator;
     private readonly PrincipalAuthorizationInterface $authorization;
@@ -33,7 +36,8 @@ final class UpdateThreadHandler implements CommandHandlerInterface
         ?PrincipalAuthorizationInterface $authorization = null,
         ?OutboxDispatcher $outbox = null,
         ?Translator $translator = null,
-        ?ThreadPrefixRepositoryInterface $prefixes = null
+        ?ThreadPrefixRepositoryInterface $prefixes = null,
+        ?PostRepositoryInterface $posts = null
     ) {
         $this->threads = $threads ?? (function_exists('app') && app()->has(ThreadRepositoryInterface::class) ? app(ThreadRepositoryInterface::class) : null);
         $this->validator = $validator ?? (function_exists('app') && app()->has(Validator::class) ? app(Validator::class) : new Validator());
@@ -41,17 +45,19 @@ final class UpdateThreadHandler implements CommandHandlerInterface
         $this->outbox = $outbox ?? (function_exists('app') && app()->has(OutboxDispatcher::class) ? app(OutboxDispatcher::class) : new OutboxDispatcher());
         $this->translator = $translator ?? (function_exists('app') && app()->has(Translator::class) ? app(Translator::class) : new Translator());
         $this->prefixes = $prefixes ?? (function_exists('app') && app()->has(ThreadPrefixRepositoryInterface::class) ? app(ThreadPrefixRepositoryInterface::class) : null);
+        $this->posts = $posts ?? (function_exists('app') && app()->has(PostRepositoryInterface::class) ? app(PostRepositoryInterface::class) : null);
     }
 
     public function handle(object $command): Thread
     {
-        assert($command instanceof UpdateThreadCommand);
+        if (!$command instanceof UpdateThreadCommand) { throw new \InvalidArgumentException('Expected instance of ' . UpdateThreadCommand::class); }
 
         $this->validate($command);
         $thread = $this->findThread($command->thread_id);
         $this->authorize($thread, $command->user_id);
         $this->applyChanges($thread, $command);
         $this->threads->save($thread);
+        $this->syncFirstPost($thread, $command->content);
         $this->outbox->dispatch(new ThreadUpdatedEvent((int)$thread->id, $command->user_id));
 
         return $thread;
@@ -91,10 +97,25 @@ final class UpdateThreadHandler implements CommandHandlerInterface
         }
     }
 
+    private function syncFirstPost(Thread $thread, string $content): void
+    {
+        if ($this->posts === null || $thread->id === null) {
+            return;
+        }
+
+        $existingPosts = $this->posts->findByThread((int)$thread->id, 1, 0);
+        if ($existingPosts !== [] && isset($existingPosts[0]) && $existingPosts[0] instanceof Post) {
+            $firstPost = $existingPosts[0];
+            $firstPost->content = trim($content);
+            $firstPost->updated_at = date('Y-m-d H:i:s');
+            $this->posts->save($firstPost);
+        }
+    }
+
     private function applyChanges(Thread $thread, UpdateThreadCommand $command): void
     {
-        $thread->title = htmlspecialchars($command->title, ENT_QUOTES, 'UTF-8');
-        $thread->content = htmlspecialchars($command->content, ENT_QUOTES, 'UTF-8');
+        $thread->title = trim($command->title);
+        $thread->content = trim($command->content);
         $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $command->title), '-'));
         $thread->category_id = $command->category_id;
         $thread->prefix_id = $command->prefix_id;

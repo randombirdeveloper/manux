@@ -221,6 +221,12 @@ return array (
         'type' => 'boolean',
         'nullable' => false,
       ),
+      'is_popular' => 
+      array (
+        'name' => 'is_popular',
+        'type' => 'boolean',
+        'nullable' => false,
+      ),
       'created_at' => 
       array (
         'name' => 'created_at',
@@ -691,6 +697,24 @@ return array (
       array (
         'name' => 'layout_data',
         'type' => 'text',
+        'nullable' => false,
+      ),
+      'schema_version' => 
+      array (
+        'name' => 'schema_version',
+        'type' => 'integer',
+        'nullable' => false,
+      ),
+      'theme' => 
+      array (
+        'name' => 'theme',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'page_type' => 
+      array (
+        'name' => 'page_type',
+        'type' => 'string',
         'nullable' => false,
       ),
       'is_active' => 
@@ -1306,6 +1330,12 @@ return array (
       'theme_name' => 
       array (
         'name' => 'theme_name',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'scope' => 
+      array (
+        'name' => 'scope',
         'type' => 'string',
         'nullable' => false,
       ),
@@ -3667,40 +3697,6 @@ return array (
       ),
     ),
   ),
-  'App\\Plugins\\UserBlockPlugin\\Entities\\UserBlock' => 
-  array (
-    'table' => 'user_blocks',
-    'primary_key' => 'id',
-    'version' => NULL,
-    'soft_delete' => NULL,
-    'columns' => 
-    array (
-      'id' => 
-      array (
-        'name' => 'id',
-        'type' => 'int',
-        'nullable' => true,
-      ),
-      'blocker_id' => 
-      array (
-        'name' => 'blocker_id',
-        'type' => 'int',
-        'nullable' => false,
-      ),
-      'blocked_id' => 
-      array (
-        'name' => 'blocked_id',
-        'type' => 'int',
-        'nullable' => false,
-      ),
-      'created_at' => 
-      array (
-        'name' => 'created_at',
-        'type' => 'string',
-        'nullable' => false,
-      ),
-    ),
-  ),
   'App\\Domain\\Entities\\CategorySeoMetadata' => 
   array (
     'table' => 'category_seo_metadata',
@@ -3812,6 +3808,140 @@ return array (
       'created_at' => 
       array (
         'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\TranslationOverride' => 
+  array (
+    'table' => 'translation_overrides',
+    'primary_key' => 'id',
+    'version' => 'version',
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'tenant_id' => 
+      array (
+        'name' => 'tenant_id',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'theme_name' => 
+      array (
+        'name' => 'theme_name',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'locale' => 
+      array (
+        'name' => 'locale',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'translation_key' => 
+      array (
+        'name' => 'translation_key',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'value_text' => 
+      array (
+        'name' => 'value_text',
+        'type' => 'text',
+        'nullable' => false,
+      ),
+      'created_by' => 
+      array (
+        'name' => 'created_by',
+        'type' => 'integer',
+        'nullable' => true,
+      ),
+      'updated_by' => 
+      array (
+        'name' => 'updated_by',
+        'type' => 'integer',
+        'nullable' => true,
+      ),
+      'version' => 
+      array (
+        'name' => 'version',
+        'type' => 'integer',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'updated_at' => 
+      array (
+        'name' => 'updated_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Domain\\Entities\\UserThemePreference' => 
+  array (
+    'table' => 'user_theme_preferences',
+    'primary_key' => 'id',
+    'version' => 'version',
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'integer',
+        'nullable' => false,
+      ),
+      'tenant_id' => 
+      array (
+        'name' => 'tenant_id',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'theme_name' => 
+      array (
+        'name' => 'theme_name',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'preferences' => 
+      array (
+        'name' => 'preferences',
+        'type' => 'text',
+        'nullable' => false,
+      ),
+      'version' => 
+      array (
+        'name' => 'version',
+        'type' => 'integer',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'updated_at' => 
+      array (
+        'name' => 'updated_at',
         'type' => 'string',
         'nullable' => false,
       ),

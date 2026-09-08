@@ -47,13 +47,17 @@ class CardComponent extends AbstractComponent
 
         $title = $this->sanitize($p['title']);
         $content = $this->sanitize($p['content']);
-        $badge = !empty($p['badge']) ? "<span class='badge badge--primary mb-2'>{$this->sanitize($p['badge'])}</span>" : '';
-        $variantClass = $p['variant'] === 'glass' ? 'card--glass' : ($p['variant'] === 'hoverable' ? 'card--hoverable' : '');
+        $badge = !empty($p['badge']) ? "<span class='inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-600/10 text-brand-500 border border-brand-500/20 mb-3'>{$this->sanitize($p['badge'])}</span>" : '';
+        $variantClass = match ($p['variant'] ?? 'default') {
+            'glass' => 'bg-dark-surface/60 backdrop-blur-md border border-white/10 shadow-xl',
+            'hoverable' => 'bg-dark-surface/80 hover:bg-dark-surface border border-white/10 hover:border-brand-500/30 transition-all shadow-lg hover:shadow-xl',
+            default => 'bg-dark-surface/90 border border-white/10 shadow-md',
+        };
 
-        return "<div class='card {$variantClass} mb-4'>
+        return "<div class='rounded-2xl p-6 mb-4 {$variantClass}'>
             {$badge}
-            <h3 class='text-xl mb-2'>{$title}</h3>
-            <p class='text-muted mb-0'>{$content}</p>
+            <h3 class='text-xl font-bold text-white mb-2'>{$title}</h3>
+            <p class='text-sm text-dark-muted mb-0 leading-relaxed'>{$content}</p>
         </div>";
     }
 }

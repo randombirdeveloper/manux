@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+$currentLocale = (string)($_GET['lang'] ?? ($_SESSION['locale'] ?? 'tr'));
+$pageTitle = (string)($title ?? (defined('APP_NAME') ? APP_NAME : 'Manux Forum'));
+$siteTitle = (string)(defined('APP_NAME') ? APP_NAME : 'Manux Forum');
+$themeMode = (string)($_SESSION['theme_mode'] ?? 'dark');
+$csrfToken = class_exists(\App\Http\Middlewares\CsrfMiddleware::class)
+    ? \App\Http\Middlewares\CsrfMiddleware::getToken()
+    : '';
+?>
+<!DOCTYPE html>
+<html lang="<?= htmlspecialchars($currentLocale, ENT_QUOTES, 'UTF-8') ?>" data-theme="<?= htmlspecialchars($themeMode, ENT_QUOTES, 'UTF-8') ?>" class="<?= $themeMode === 'light' ? 'light' : 'dark' ?>">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+    <meta data-swal-config
+          data-swal-ok="<?= htmlspecialchars(__('admin.common.ok')) ?>"
+          data-swal-cancel="<?= htmlspecialchars(__('admin.common.cancel')) ?>"
+          data-swal-confirm-yes="<?= htmlspecialchars(__('admin.common.confirm_yes')) ?>"
+          data-swal-confirm-no="<?= htmlspecialchars(__('admin.common.confirm_no')) ?>"
+          data-swal-success="<?= htmlspecialchars(__('admin.common.success')) ?>"
+          data-swal-error="<?= htmlspecialchars(__('admin.common.error')) ?>"
+          data-swal-warning="<?= htmlspecialchars(__('admin.common.warning')) ?>"
+          data-swal-info="<?= htmlspecialchars(__('admin.common.info')) ?>"
+          data-swal-unauthorized="<?= htmlspecialchars(__('auth.unauthorized')) ?>"
+          data-swal-forbidden="<?= htmlspecialchars(__('auth.forbidden')) ?>">
+    <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?> - <?= htmlspecialchars($siteTitle, ENT_QUOTES, 'UTF-8') ?></title>
+    
+    <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('site_head_meta') ?>
+    <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('thread_head_seo', isset($thread) ? [$thread] : []) ?>
+    <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('category_head_seo', isset($category) ? [$category] : []) ?>
+    
+    <?php \App\View\Theme\StyleLoader::getInstance()->loadDefaults()->enqueue('outfit')->enqueue('inter'); ?>
+    <?= \App\View\Theme\StyleLoader::getInstance()->renderStyles() ?>
+    
+    <?= \App\View\Theme\StyleLoader::getInstance()->renderScripts(false) ?>
+    <script src="<?= htmlspecialchars(asset('js/tailwind-config.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
+    <script src="<?= htmlspecialchars(asset('js/theme-customizer.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
+</head>
+<body class="site-shell bg-dark-bg text-dark-text font-outfit antialiased min-h-screen selection:bg-brand-600 selection:text-white">

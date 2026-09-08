@@ -28,12 +28,17 @@ class DatabaseThemeCustomizationRepository implements ThemeCustomizationReposito
         }
     }
 
-    public function getCustomizations(string $themeName, string $tenantId = 'default'): array
+    public function getCustomizations(string $themeName, string $tenantId = 'default', ?string $scope = null): array
     {
-        $records = $this->entityStore->findBy(ThemeCustomization::class, [
+        $criteria = [
             'theme_name' => $themeName,
             'tenant_id' => $tenantId,
-        ]);
+        ];
+        if ($scope !== null) {
+            $criteria['scope'] = $scope;
+        }
+
+        $records = $this->entityStore->findBy(ThemeCustomization::class, $criteria);
 
         $customizations = [];
         foreach ($records as $row) {
@@ -43,36 +48,39 @@ class DatabaseThemeCustomizationRepository implements ThemeCustomizationReposito
         return $customizations;
     }
 
-    public function saveCustomization(string $themeName, string $section, string $key, string $value, string $tenantId = 'default'): bool
+    public function saveCustomization(string $themeName, string $section, string $key, string $value, string $tenantId = 'default', string $scope = 'tokens'): bool
     {
         $existing = $this->entityStore->findOneBy(ThemeCustomization::class, [
             'theme_name' => $themeName,
+            'scope' => $scope,
             'section' => $section,
             'key_name' => $key,
             'tenant_id' => $tenantId,
         ]);
 
-        if ($existing === null) {
+        if (!($existing instanceof ThemeCustomization)) {
             $existing = new ThemeCustomization();
             $existing->theme_name = $themeName;
+            $existing->scope = $scope;
             $existing->section = $section;
             $existing->key_name = $key;
             $existing->tenant_id = $tenantId;
         }
 
         $existing->value_text = $value;
+        $existing->scope = $scope;
         $existing->updated_at = date('Y-m-d H:i:s');
         $this->entityStore->save($existing);
 
         return true;
     }
 
-    public function saveBatch(string $themeName, array $customizations, string $tenantId = 'default'): void
+    public function saveBatch(string $themeName, array $customizations, string $tenantId = 'default', string $scope = 'tokens'): void
     {
         foreach ($customizations as $section => $fields) {
             if (is_array($fields)) {
                 foreach ($fields as $key => $val) {
-                    $this->saveCustomization($themeName, $section, $key, (string)$val, $tenantId);
+                    $this->saveCustomization($themeName, $section, $key, (string)$val, $tenantId, $scope);
                 }
             }
         }
@@ -80,7 +88,11 @@ class DatabaseThemeCustomizationRepository implements ThemeCustomizationReposito
 
     public function generateCustomCss(string $themeName, string $tenantId = 'default'): string
     {
-        $custom = $this->getCustomizations($themeName, $tenantId);
+        $custom = $this->getCustomizations($themeName, $tenantId, 'tokens');
+        if (empty($custom)) {
+            $custom = $this->getCustomizations($themeName, $tenantId);
+        }
+
         if (empty($custom)) {
             return '';
         }
@@ -105,12 +117,17 @@ class DatabaseThemeCustomizationRepository implements ThemeCustomizationReposito
         return $css;
     }
 
-    public function resetCustomizations(string $themeName, string $tenantId = 'default'): bool
+    public function resetCustomizations(string $themeName, string $tenantId = 'default', ?string $scope = null): bool
     {
-        $this->entityStore->deleteWhere(ThemeCustomization::class, [
+        $criteria = [
             'theme_name' => $themeName,
             'tenant_id' => $tenantId,
-        ]);
+        ];
+        if ($scope !== null) {
+            $criteria['scope'] = $scope;
+        }
+
+        $this->entityStore->deleteWhere(ThemeCustomization::class, $criteria);
         return true;
     }
 }

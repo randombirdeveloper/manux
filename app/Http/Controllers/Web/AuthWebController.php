@@ -106,7 +106,7 @@ class AuthWebController
 
         if ($username === '' || $email === '' || $password === '') {
             if ($isJson) {
-                return new Psr7Response(422, ['Content-Type' => 'application/json'], json_encode(['error' => $this->translator->trans('errors.validation_failed')]));
+                return new Psr7Response(422, ['Content-Type' => 'application/json'], (string)json_encode(['error' => $this->translator->trans('errors.validation_failed')]));
             }
             $html = $this->view->render('auth/register', [
                 'error' => $this->translator->trans('errors.validation_failed'),
@@ -119,7 +119,7 @@ class AuthWebController
             $this->commandBus->dispatch(new RegisterUserCommand($username, $email, $password));
         } catch (ValidationException $e) {
             if ($isJson) {
-                return new Psr7Response(422, ['Content-Type' => 'application/json'], json_encode(['error' => $e->getMessage()]));
+                return new Psr7Response(422, ['Content-Type' => 'application/json'], (string)json_encode(['error' => $e->getMessage()]));
             }
             $html = $this->view->render('auth/register', [
                 'error' => $this->translator->trans('errors.validation_failed'),
@@ -129,7 +129,7 @@ class AuthWebController
         }
 
         if ($isJson) {
-            return new Psr7Response(201, ['Content-Type' => 'application/json'], json_encode(['success' => true, 'message' => 'User registered successfully']));
+            return new Psr7Response(201, ['Content-Type' => 'application/json'], (string)json_encode(['success' => true, 'message' => 'User registered successfully']));
         }
 
         $redirectUrl = function_exists('route') ? route('forum.index') : '/';

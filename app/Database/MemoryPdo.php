@@ -160,7 +160,7 @@ class MemoryPdo
                         $col = ltrim($paramKey, ':');
                         if (str_starts_with($col, 'p_')) {
                             $candidate = preg_replace('/_\d+$/', '', substr($col, 2));
-                            if (array_key_exists($candidate, $row)) {
+                            if (is_string($candidate) && array_key_exists($candidate, $row)) {
                                 $col = $candidate;
                             }
                         }

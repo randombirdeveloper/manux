@@ -25,7 +25,7 @@ final class RecordThreadViewHandler implements CommandHandlerInterface
 
     public function handle(object $command): Thread
     {
-        assert($command instanceof RecordThreadViewCommand);
+        if (!$command instanceof RecordThreadViewCommand) { throw new \InvalidArgumentException('Expected instance of ' . RecordThreadViewCommand::class); }
 
         $thread = $this->threads->find((int)$command->thread_id);
         if (!$thread instanceof Thread) {

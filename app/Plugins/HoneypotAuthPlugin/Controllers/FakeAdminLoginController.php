@@ -28,11 +28,9 @@ final class FakeAdminLoginController
             $this->repository = $repository;
         } elseif (function_exists('app') && app()->has(HoneypotRepositoryInterface::class)) {
             $this->repository = app(HoneypotRepositoryInterface::class);
-        } elseif (is_object($repository)) {
-            $repoClass = 'App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseHoneypotRepository';
-            $this->repository = class_exists($repoClass) ? new $repoClass($repository) : null;
         } else {
-            $this->repository = null;
+            $created = \App\Infrastructure\Persistence\RepositoryFactory::create('App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseHoneypotRepository', $repository);
+            $this->repository = $created instanceof HoneypotRepositoryInterface ? $created : null;
         }
 
         $this->view = $view ?? new TemplateEngine();

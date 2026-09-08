@@ -7,7 +7,7 @@
     "test": "tests"
   },
   "scripts": {
-    "build:css": "cross-env BROWSERSLIST_IGNORE_OLD_DATA=true tailwindcss -c tailwind.config.js -i resources/assets/css/tailwind-input.css -o resources/assets/css/tailwind.css --minify",
+    "build:css": "cross-env BROWSERSLIST_IGNORE_OLD_DATA=true tailwindcss -c tailwind.config.js -i resources/assets/css/tailwind-input.css -o resources/assets/css/tailwind.css --minify && php -r \"file_put_contents('resources/assets/css/tailwind.css', preg_replace('/\\/\\*[\\s\\S]*?\\*\\//', '', file_get_contents('resources/assets/css/tailwind.css')));\"",
     "build": "npm run build:css && php bin/build-assets.php",
     "test:unit": "vitest run",
     "test:js": "vitest run",

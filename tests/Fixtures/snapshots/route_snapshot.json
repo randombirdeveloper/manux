@@ -610,7 +610,7 @@
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
-        "permission": "theme.customize",
+        "permission": "theme.pagebuilder.use",
         "plugin": null
     },
     "admin.categories": {
@@ -3987,7 +3987,7 @@
         ],
         "path": "/api/v1/builder/layouts/{slug}",
         "authenticated": true,
-        "permission": "theme.customize",
+        "permission": "theme.pagebuilder.publish",
         "plugin": null,
         "responses": {
             "success": [
@@ -4160,6 +4160,32 @@
             ]
         }
     },
+    "api.v1.delete.translations.overrides": {
+        "name": "api.v1.delete.translations.overrides",
+        "scope": "api",
+        "methods": [
+            "DELETE"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\TranslationOverrideApiController",
+            "delete"
+        ],
+        "path": "/api/v1/translations/overrides",
+        "authenticated": true,
+        "permission": "theme.customize",
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                422
+            ]
+        }
+    },
     "api.v1.get.admin.audit_logs": {
         "name": "api.v1.get.admin.audit_logs",
         "scope": "api",
@@ -4249,8 +4275,8 @@
             "components"
         ],
         "path": "/api/v1/builder/components",
-        "authenticated": false,
-        "permission": null,
+        "authenticated": true,
+        "permission": "theme.pagebuilder.use",
         "plugin": null,
         "responses": {
             "success": [
@@ -4274,8 +4300,8 @@
             "layouts"
         ],
         "path": "/api/v1/builder/layouts",
-        "authenticated": false,
-        "permission": null,
+        "authenticated": true,
+        "permission": "theme.pagebuilder.use",
         "plugin": null,
         "responses": {
             "success": [
@@ -4299,8 +4325,8 @@
             "showLayout"
         ],
         "path": "/api/v1/builder/layouts/{slug}",
-        "authenticated": false,
-        "permission": null,
+        "authenticated": true,
+        "permission": "theme.pagebuilder.use",
         "plugin": null,
         "responses": {
             "success": [
@@ -5175,6 +5201,56 @@
             ]
         }
     },
+    "api.v1.get.translations.overrides": {
+        "name": "api.v1.get.translations.overrides",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\TranslationOverrideApiController",
+            "index"
+        ],
+        "path": "/api/v1/translations/overrides",
+        "authenticated": true,
+        "permission": "theme.customize",
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403
+            ]
+        }
+    },
+    "api.v1.get.user.theme.preferences": {
+        "name": "api.v1.get.user.theme.preferences",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\UserThemePreferenceApiController",
+            "getPreferences"
+        ],
+        "path": "/api/v1/user/theme-preferences",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403
+            ]
+        }
+    },
     "api.v1.get.users.mention_search": {
         "name": "api.v1.get.users.mention_search",
         "scope": "api",
@@ -5413,7 +5489,7 @@
         ],
         "path": "/api/v1/builder/layouts",
         "authenticated": true,
-        "permission": "theme.customize",
+        "permission": "theme.pagebuilder.publish",
         "plugin": null,
         "responses": {
             "success": [
@@ -5440,7 +5516,7 @@
         ],
         "path": "/api/v1/builder/preview",
         "authenticated": true,
-        "permission": "theme.customize",
+        "permission": "theme.pagebuilder.use",
         "plugin": null,
         "responses": {
             "success": [
@@ -6373,6 +6449,32 @@
             ]
         }
     },
+    "api.v1.post.translations.overrides": {
+        "name": "api.v1.post.translations.overrides",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\TranslationOverrideApiController",
+            "store"
+        ],
+        "path": "/api/v1/translations/overrides",
+        "authenticated": true,
+        "permission": "theme.customize",
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                422
+            ]
+        }
+    },
     "api.v1.post.upload": {
         "name": "api.v1.post.upload",
         "scope": "api",
@@ -6530,6 +6632,31 @@
             ]
         }
     },
+    "api.v1.put.user.theme.preferences": {
+        "name": "api.v1.put.user.theme.preferences",
+        "scope": "api",
+        "methods": [
+            "PUT"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\UserThemePreferenceApiController",
+            "updatePreferences"
+        ],
+        "path": "/api/v1/user/theme-preferences",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403
+            ]
+        }
+    },
     "api.v2.get.version": {
         "name": "api.v2.get.version",
         "scope": "api",
@@ -6586,6 +6713,24 @@
         "href": "routes.oauth_redirect",
         "prefix_href": "",
         "slug": "/auth/oauth/{provider}",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": null
+    },
+    "categories.index": {
+        "name": "categories.index",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Web\\ForumController",
+            "index"
+        ],
+        "href": "routes.categories_index",
+        "prefix_href": "",
+        "slug": "/categories",
         "prefix_slug": "",
         "middlewares": [],
         "permission": null,
@@ -7141,6 +7286,24 @@
         "href": "routes.threads_edit",
         "prefix_href": "",
         "slug": "/threads/{id}/edit",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": null
+    },
+    "threads.index": {
+        "name": "threads.index",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Web\\ThreadWebController",
+            "index"
+        ],
+        "href": "routes.threads",
+        "prefix_href": "",
+        "slug": "/threads",
         "prefix_slug": "",
         "middlewares": [],
         "permission": null,

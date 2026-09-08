@@ -21,8 +21,26 @@ jobs:
           extensions: pdo, pdo_mysql, intl, redis, gd, zip
           coverage: none
 
-      - name: Install Dependencies
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install PHP Dependencies
         run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Install Node Dependencies
+        run: npm ci
+
+      - name: Build Frontend Assets
+        run: npm run build
+
+      - name: Frontend Tests (Vitest)
+        run: npm run test:unit
+
+      - name: E2E Tests (Playwright)
+        run: npx playwright test
 
       - name: Check Code Style (PHP-CS-Fixer)
         run: vendor/bin/php-cs-fixer check --dry-run --diff
@@ -43,8 +61,7 @@ jobs:
         run: php tests/runner.php
 
       - name: Dependency Security Audit
-        run: composer audit --abandoned=report || true
+        run: composer audit --abandoned=report
 
       - name: Build Docker Image Test
         run: docker build -f docker/php/Dockerfile --target prod -t forum-app:latest .
-

@@ -37,13 +37,15 @@ final class UpdateThreadHandlerTest extends TestCase
         $this->translator = new Translator();
         $threadRepo = new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->store);
         $prefixRepo = new \App\Infrastructure\Persistence\EntityManagerThreadPrefixRepository($this->store);
+        $postRepo = new \App\Infrastructure\Persistence\EntityManagerPostRepository($this->store);
         $this->handler = new UpdateThreadHandler(
             $threadRepo,
             $this->validator,
             $this->auth,
             $this->outbox,
             $this->translator,
-            $prefixRepo
+            $prefixRepo,
+            $postRepo
         );
     }
 
@@ -107,7 +109,7 @@ final class UpdateThreadHandlerTest extends TestCase
         self::assertSame(2, $updated->category_id);
     }
 
-    public function testSuccessfulUpdateAppliesHtmlEscapingSlugAndPrefixRules(): void
+    public function testSuccessfulUpdateUpdatesThreadAndFirstPostWithSlugAndPrefixRules(): void
     {
         $prefix = new ThreadPrefix();
         $prefix->id = 3;
@@ -126,6 +128,13 @@ final class UpdateThreadHandlerTest extends TestCase
         $thread->is_pinned = false;
         $this->store->save($thread);
 
+        $post = new \App\Domain\Entities\Post();
+        $post->id = 70;
+        $post->thread_id = 7;
+        $post->user_id = 15;
+        $post->content = 'Old content';
+        $this->store->save($post);
+
         $command = new UpdateThreadCommand(
             7,
             15,
@@ -139,13 +148,17 @@ final class UpdateThreadHandlerTest extends TestCase
 
         $result = $this->handler->handle($command);
 
-        self::assertSame('&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt; Yeni Konu', $result->title);
-        self::assertSame('&lt;b&gt;Bold text&lt;/b&gt; content here', $result->content);
+        self::assertSame('<script>alert("xss")</script> Yeni Konu', $result->title);
+        self::assertSame('<b>Bold text</b> content here', $result->content);
         self::assertSame('script-alert-xss-script-yeni-konu', $result->slug);
         self::assertSame(2, $result->category_id);
         self::assertSame(3, $result->prefix_id);
         self::assertTrue((bool)$result->is_locked);
         self::assertTrue((bool)$result->is_pinned);
+
+        $updatedPost = $this->store->find(\App\Domain\Entities\Post::class, 70);
+        self::assertInstanceOf(\App\Domain\Entities\Post::class, $updatedPost);
+        self::assertSame('<b>Bold text</b> content here', $updatedPost->content);
 
         $messages = $this->store->findAll(OutboxMessage::class);
         self::assertCount(1, $messages);

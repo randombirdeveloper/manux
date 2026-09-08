@@ -46,7 +46,7 @@ class DatabaseWarningReasonRepository implements WarningReasonRepositoryInterfac
         $id = !empty($data['id']) ? (int)$data['id'] : null;
         $record = $id !== null ? $this->entityStore->find(WarningReason::class, $id) : null;
 
-        if ($record === null) {
+        if (!($record instanceof WarningReason)) {
             $record = new WarningReason();
         }
 
@@ -59,7 +59,7 @@ class DatabaseWarningReasonRepository implements WarningReasonRepositoryInterfac
         }
 
         $this->entityStore->save($record);
-        if (isset($reason->id)) {
+        if ($reason instanceof WarningReason || $reason instanceof \stdClass) {
             $reason->id = $record->id;
         }
     }

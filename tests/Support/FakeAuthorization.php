@@ -21,12 +21,16 @@ final class FakeAuthorization implements PrincipalAuthorizationInterface, Permis
 
     public function allows(int $userId, string $permission): bool
     {
+        $key = $userId . ':' . $permission;
+        if (array_key_exists($key, $this->permissions)) {
+            return (bool)$this->permissions[$key];
+        }
+
         if ($this->allowAll) {
             return true;
         }
 
-        $key = $userId . ':' . $permission;
-        return $this->permissions[$key] ?? ($this->permissions['*:' . $permission] ?? false);
+        return $this->permissions['*:' . $permission] ?? false;
     }
 
     public function roleId(int $userId): ?int
@@ -36,12 +40,16 @@ final class FakeAuthorization implements PrincipalAuthorizationInterface, Permis
 
     public function roleHasPermission(int $roleId, string $permissionSlug): bool
     {
+        $key = 'role:' . $roleId . ':' . $permissionSlug;
+        if (array_key_exists($key, $this->permissions)) {
+            return (bool)$this->permissions[$key];
+        }
+
         if ($this->allowAll) {
             return true;
         }
 
-        $key = 'role:' . $roleId . ':' . $permissionSlug;
-        return $this->permissions[$key] ?? ($this->permissions['*:' . $permissionSlug] ?? false);
+        return $this->permissions['*:' . $permissionSlug] ?? false;
     }
 
     public function allow(int $userId, string $permission): self

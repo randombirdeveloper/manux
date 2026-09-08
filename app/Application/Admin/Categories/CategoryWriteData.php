@@ -20,7 +20,8 @@ final readonly class CategoryWriteData
         public ?string $accessType,
         public bool $active,
         public array $roles,
-        public bool $rolesWereProvided
+        public bool $rolesWereProvided,
+        public bool $isPopular = false
     ) {
     }
 }

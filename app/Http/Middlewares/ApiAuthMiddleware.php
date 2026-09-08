@@ -59,8 +59,8 @@ class ApiAuthMiddleware implements MiddlewareInterface
             }
         }
 
-        if (session_status() === PHP_SESSION_NONE) {
-            @session_start();
+        if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+            session_start();
         }
 
         $sessionUserId = (int)($_SESSION['user_id'] ?? $_SESSION['user']['id'] ?? $_SESSION['admin_user_id'] ?? 0);

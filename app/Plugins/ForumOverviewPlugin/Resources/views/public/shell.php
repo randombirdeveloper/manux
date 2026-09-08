@@ -24,15 +24,18 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
     <?php if ($settings->showTitle): ?>
         <div class="overview-header flex items-center justify-between gap-4 pb-4 border-b border-white/5">
             <h2 class="text-lg font-bold text-white tracking-tight flex items-center gap-2.5 m-0">
-                <span class="w-8 h-8 rounded-xl bg-brand-600/20 text-brand-400 flex items-center justify-center text-sm border border-brand-500/30">
-                    <i class="fa-solid fa-table-columns"></i>
+                <span class="w-8 h-8 rounded-lg bg-brand-600/10 border border-white/10 flex items-center justify-center text-brand-500 text-sm">
+                    <i class="fa-solid fa-table-columns text-brand-500"></i>
                 </span>
                 <span><?= htmlspecialchars($settings->getTitle($locale ?? 'en')) ?></span>
             </h2>
+            <button type="button" class="p-1.5 text-dark-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors cursor-pointer" data-collapse-target="#overview-section-body" data-collapse-storage="collapse_section_overview" aria-expanded="true" aria-label="<?= htmlspecialchars($settings->getTitle($locale ?? 'en')) ?>">
+                <i class="fa-solid fa-chevron-up text-xs transition-transform duration-200"></i>
+            </button>
         </div>
     <?php endif; ?>
 
-    <div class="overview-body">
+    <div class="overview-body transition-all duration-200" id="overview-section-body">
         <?php if ($settings->mode->value === 'columns'): ?>
             <?= $templateEngine->render('plugin.forum_overview::public/columns', [
                 'settings' => $settings,

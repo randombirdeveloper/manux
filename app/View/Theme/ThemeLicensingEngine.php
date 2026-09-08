@@ -95,9 +95,17 @@ class ThemeLicensingEngine
     {
         $dir = dirname($this->storagePath);
         if (!is_dir($dir)) {
-            @mkdir($dir, 0755, true);
+            try {
+                mkdir($dir, 0755, true);
+            } catch (\Throwable $e) {
+                error_log($e->getMessage());
+            }
         }
 
-        @file_put_contents($this->storagePath, (string)json_encode($this->licensedThemes, JSON_PRETTY_PRINT));
+        try {
+            file_put_contents($this->storagePath, (string)json_encode($this->licensedThemes, JSON_PRETTY_PRINT));
+        } catch (\Throwable $e) {
+            error_log($e->getMessage());
+        }
     }
 }

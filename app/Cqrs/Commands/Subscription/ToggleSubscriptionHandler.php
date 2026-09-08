@@ -19,7 +19,7 @@ class ToggleSubscriptionHandler implements CommandHandlerInterface
 
     public function handle(object $command): bool
     {
-        assert($command instanceof ToggleSubscriptionCommand);
+        if (!$command instanceof ToggleSubscriptionCommand) { throw new \InvalidArgumentException('Expected instance of ' . ToggleSubscriptionCommand::class); }
 
         $existing = $this->subscriptions->findOneBy([
             'user_id' => $command->userId,

@@ -114,11 +114,11 @@ class AdminPluginController extends AbstractAdminController
                     $parts = explode('.', strtolower($name));
                     foreach ($parts as $p) {
                         if (in_array($p, $dangerous, true)) {
-                            return new Psr7Response(422, ['Content-Type' => 'application/json'], json_encode(['error' => 'Dangerous file extension detected']));
+                            return new Psr7Response(422, ['Content-Type' => 'application/json'], (string)json_encode(['error' => 'Dangerous file extension detected']));
                         }
                     }
                     if ($size > 10 * 1024 * 1024) {
-                        return new Psr7Response(413, ['Content-Type' => 'application/json'], json_encode(['error' => 'File too large']));
+                        return new Psr7Response(413, ['Content-Type' => 'application/json'], (string)json_encode(['error' => 'File too large']));
                     }
                 }
             }

@@ -159,17 +159,25 @@ final class AttachmentService
         if ($attachment instanceof Attachment) {
             $path = "{$this->storageDir}/{$attachment->file_path}";
             if (file_exists($path)) {
-                @unlink($path);
+                $deleted = @unlink($path);
+                if (!$deleted && file_exists($path)) {
+                    error_log((string)__('errors.internal_error') . ": {$path}");
+                }
             }
             foreach (['webp', 'avif'] as $format) {
                 foreach ([320, 640, 1280] as $width) {
                     $variant = $this->getImagePath($attachment, $width, $format);
-                    if ($variant !== null) {
-                        @unlink($variant);
+                    if ($variant !== null && file_exists($variant)) {
+                        $deletedVariant = @unlink($variant);
+                        if (!$deletedVariant && file_exists($variant)) {
+                            error_log((string)__('errors.internal_error') . ": {$variant}");
+                        }
                     }
                 }
             }
-            $this->repository->delete($attachment);
+            if ($this->repository !== null) {
+                $this->repository->delete($attachment);
+            }
             return true;
         }
         return false;

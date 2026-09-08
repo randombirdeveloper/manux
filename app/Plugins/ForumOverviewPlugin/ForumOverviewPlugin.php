@@ -121,6 +121,13 @@ class ForumOverviewPlugin implements PluginInterface, ConfigurablePluginInterfac
 
     public function boot(Container $container): void
     {
+        if (self::$attached) {
+            if ($container->has(Router::class)) {
+                $this->registerRoutes($container->get(Router::class));
+            }
+            return;
+        }
+
         self::$attached = true;
 
         $component = $container->has(ForumOverviewComponent::class)

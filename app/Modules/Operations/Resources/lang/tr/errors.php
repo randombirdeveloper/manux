@@ -65,6 +65,7 @@ return array (
   'unauthorized' => 'Bu kaynağa erişmek için kimlik doğrulaması gereklidir',
   'unhandled_exception' => 'İşlenmeyen bir uygulama hatası oluştu.',
   'validation_failed' => 'Gönderilen veri geçersizdir.',
+  'content_required' => 'İçerik boş olamaz.',
   'webhook_delivery_failed' => 'Webhook teslimat? ba?ar?s?z oldu.',
   'webhook_target_rejected' => 'Webhook hedefi i?in eri?ime izin verilmiyor.',
 );

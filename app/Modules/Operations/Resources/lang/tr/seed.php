@@ -73,6 +73,8 @@ return array (
     'system_logs' => 'Denetim kayıtlarını görüntüleme',
     'theme_customize' => 'Temaları özelleştirme',
     'theme_install' => 'Tema yükleme',
+    'theme_pagebuilder_publish' => 'Sayfa düzenlerini yayınlama',
+    'theme_pagebuilder_use' => 'Sayfa oluşturucuyu kullanma',
     'theme_view' => 'Temaları görüntüleme',
     'thread_create' => 'Konu oluşturma',
     'thread_delete' => 'Kendi konularını silme',

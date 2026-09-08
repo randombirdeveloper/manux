@@ -23,7 +23,7 @@ class UploadApiController extends ApiController
         } elseif (function_exists('app') && app()->has(FilesystemInterface::class)) {
             $this->storage = app(FilesystemInterface::class);
         } else {
-            $this->storage = new \App\Storage\LocalDriver(__DIR__ . '/../../../../public/uploads');
+            $this->storage = \App\Storage\StorageFactory::createDefault();
         }
 
         if ($translator !== null) {
