@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\View\PageBuilder;
 
 use App\View\Components\ComponentRegistry;
+use App\View\Components\Forum\ActiveMembersComponent;
+use App\View\Components\Forum\AnnouncementComponent;
 use App\View\Components\Forum\BreadcrumbComponent;
 use App\View\Components\Forum\CategoryHeaderComponent;
 use App\View\Components\Forum\CategoryListComponent;
 use App\View\Components\Forum\FooterComponent;
 use App\View\Components\Forum\ForumStatsComponent;
 use App\View\Components\Forum\HeaderComponent;
+use App\View\Components\Forum\LastTopicsComponent;
+use App\View\Components\Forum\LeaderboardComponent;
 use App\View\Components\Forum\PinnedThreadsComponent;
 use App\View\Components\Forum\PollWidgetComponent;
 use App\View\Components\Forum\PostListComponent;
@@ -49,13 +53,21 @@ class PageBuilderEngine
             'category-list' => CategoryListComponent::class,
             'thread-header' => ThreadHeaderComponent::class,
             'thread-list' => ThreadListComponent::class,
+            'last-topics' => LastTopicsComponent::class,
             'pinned-threads' => PinnedThreadsComponent::class,
             'post-list' => PostListComponent::class,
             'reply-editor' => ReplyEditorComponent::class,
             'forum-stats' => ForumStatsComponent::class,
+            'announcement' => AnnouncementComponent::class,
+            'active-members' => ActiveMembersComponent::class,
             'search-box' => SearchBoxComponent::class,
             'poll-widget' => PollWidgetComponent::class,
+            'leaderboard' => LeaderboardComponent::class,
         ];
+        if (class_exists(\App\Plugins\ForumOverviewPlugin\Components\ForumOverviewComponent::class)) {
+            $core['forum-overview'] = \App\Plugins\ForumOverviewPlugin\Components\ForumOverviewComponent::class;
+            $core['forum_overview'] = \App\Plugins\ForumOverviewPlugin\Components\ForumOverviewComponent::class;
+        }
         foreach ($core as $name => $class) {
             if ($this->registry->get($name) === null) {
                 $this->registry->register(new $class());
@@ -124,7 +136,7 @@ class PageBuilderEngine
         $fullWidth = !empty($section['settings']['full_width']);
         $containerClass = $fullWidth ? 'container--fluid' : 'container';
 
-        $html = "<section class='builder-section py-6 bg-{$style}'>
+        $html = "<section class='builder-section builder-section--bg-{$style}'>
             <div class='{$containerClass}'>";
 
         foreach ($rows as $row) {
@@ -142,34 +154,34 @@ class PageBuilderEngine
         $settings = $row['settings'] ?? [];
 
         $gapSetting = (string)($settings['gap'] ?? 'md');
-        $gapSize = match ($gapSetting) {
-            'none', '0' => 'gap-0',
-            'sm', '3' => 'gap-3',
-            'lg', '8' => 'gap-8',
-            default => 'gap-6',
+        $semanticGap = match ($gapSetting) {
+            'none', '0' => 'builder-row--gap-0 gap-0',
+            'sm', '3' => 'builder-row--gap-sm gap-3',
+            'lg', '8' => 'builder-row--gap-lg gap-8',
+            default => 'builder-row--gap-md gap-6',
         };
 
         $alignSetting = (string)($settings['alignment'] ?? ($settings['align'] ?? 'stretch'));
-        $alignItems = match ($alignSetting) {
-            'start' => 'items-start',
-            'center' => 'items-center',
-            'end' => 'items-end',
-            default => 'items-stretch',
+        $semanticAlign = match ($alignSetting) {
+            'start' => 'builder-row--align-start items-start',
+            'center' => 'builder-row--align-center items-center',
+            'end' => 'builder-row--align-end items-end',
+            default => 'builder-row--align-stretch items-stretch',
         };
 
         if ($colCount === 2) {
-            $gridClass = "grid grid-cols-1 lg:grid-cols-12 {$gapSize} {$alignItems}";
+            $gridClass = "builder-row--cols-12 {$semanticGap} {$semanticAlign}";
         } elseif ($colCount === 3) {
-            $gridClass = "grid grid-cols-1 md:grid-cols-3 {$gapSize} {$alignItems}";
+            $gridClass = "builder-row--cols-3 {$semanticGap} {$semanticAlign}";
         } elseif ($colCount === 4) {
-            $gridClass = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 {$gapSize} {$alignItems}";
+            $gridClass = "builder-row--cols-4 {$semanticGap} {$semanticAlign}";
         } elseif ($colCount > 1) {
-            $gridClass = "grid grid-cols-1 md:grid-cols-{$colCount} {$gapSize} {$alignItems}";
+            $gridClass = "builder-row--cols-{$colCount} {$semanticGap} {$semanticAlign}";
         } else {
-            $gridClass = "";
+            $gridClass = "{$semanticGap} {$semanticAlign}";
         }
 
-        $html = "<div class='builder-row {$gridClass} mb-6'>";
+        $html = "<div class='builder-row {$gridClass}'>";
         foreach ($columns as $index => $column) {
             $html .= $this->renderColumn($column, $contextData, $colCount, $index);
         }
@@ -186,24 +198,34 @@ class PageBuilderEngine
 
         if (isset($settings['span']) && is_numeric($settings['span'])) {
             $span = max(1, min(12, (int)$settings['span']));
-            $spanClass = "lg:col-span-{$span}";
+            $spanClass = "builder-column--span-{$span} lg:col-span-{$span}";
         } elseif ($colCount === 2) {
-            $spanClass = $colIndex === 0 ? 'lg:col-span-8' : 'lg:col-span-4';
+            $spanClass = $colIndex === 0 ? 'builder-column--span-8 lg:col-span-8' : 'builder-column--span-4 lg:col-span-4';
+        }
+
+        $spanWideClass = '';
+        if (isset($settings['span_wide']) && is_numeric($settings['span_wide'])) {
+            $spanWide = max(1, min(12, (int)$settings['span_wide']));
+            $spanWideClass = "builder-column--span-wide-{$spanWide}";
+        } elseif ($colCount === 2) {
+            $spanWideClass = $colIndex === 0 ? 'builder-column--span-wide-9' : 'builder-column--span-wide-3';
         }
 
         $orderClass = '';
         if (isset($settings['order']) && is_numeric($settings['order'])) {
             $order = (int)$settings['order'];
-            $orderClass = "order-{$order} lg:order-none";
+            $orderClass = "builder-column--order-{$order}";
         }
 
         $alignClass = match ($settings['align'] ?? 'start') {
-            'center' => 'items-center',
-            'end' => 'items-end',
-            default => 'items-start',
+            'center' => 'builder-column--align-center',
+            'end' => 'builder-column--align-end',
+            default => 'builder-column--align-start',
         };
 
-        $html = "<div class='builder-column flex flex-col gap-6 {$spanClass} {$orderClass} {$alignClass} w-full'>";
+        $colClasses = trim("builder-column {$spanClass} {$spanWideClass} {$orderClass} {$alignClass}");
+
+        $html = "<div class='{$colClasses}'>";
         foreach ($widgets as $widget) {
             $html .= $this->renderWidget($widget, $contextData);
         }
@@ -220,6 +242,11 @@ class PageBuilderEngine
         $props['widget_id'] = $widgetId;
 
         $component = $this->registry->get($componentName);
+        if ($component === null && str_contains($componentName, '-')) {
+            $component = $this->registry->get(str_replace('-', '_', $componentName));
+        } elseif ($component === null && str_contains($componentName, '_')) {
+            $component = $this->registry->get(str_replace('_', '-', $componentName));
+        }
         if ($component === null) {
             return '';
         }

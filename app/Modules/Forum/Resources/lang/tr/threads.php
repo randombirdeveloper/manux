@@ -12,6 +12,7 @@ return array (
   'clear_format' => 'Biçimi Temizle',
   'code' => 'Kod Bloğu',
   'create_desc' => 'Düşüncelerinizi toplulukla paylaşın',
+  'create_new' => 'Yeni Konu Aç',
   'create_title' => 'Yeni Konu Oluştur',
   'created_just_now' => 'Az önce oluşturuldu • 1 Görüntülenme',
   'edit_desc' => 'Konu detaylarını, içerik ve ayarlarını güncelleyin.',

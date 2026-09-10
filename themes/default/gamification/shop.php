@@ -1,41 +1,60 @@
 <?php
 
 declare(strict_types=1);
+
+$items = $items ?? [];
 ?>
-<div class="reputation-shop-container">
-    <div class="shop-header">
+<div class="site-container py-6">
+    <div class="page-header mb-6">
         <h1 class="page-title"><?= htmlspecialchars(__('gamification.shop.title')) ?></h1>
     </div>
 
-    <div class="shop-items-grid">
-        <?php if (empty($items)): ?>
-            <div class="empty-state">
-                <p><?= htmlspecialchars(__('gamification.shop.no_results')) ?></p>
-            </div>
-        <?php else: ?>
+    <?php if (empty($items)): ?>
+        <div class="card p-12 text-center">
+            <i class="fa-solid fa-store-slash text-3xl mb-3 text-muted"></i>
+            <p class="text-sm m-0"><?= htmlspecialchars(__('gamification.shop.no_results')) ?></p>
+        </div>
+    <?php else: ?>
+        <div class="shop-grid">
             <?php foreach ($items as $item): ?>
-                <div class="shop-card" id="shop-item-<?= (int)$item['id'] ?>">
-                    <div class="shop-card-body">
-                        <span class="shop-item-type badge"><?= htmlspecialchars($item['type']) ?></span>
-                        <h3 class="shop-item-name"><?= htmlspecialchars($item['name']) ?></h3>
-                        <div class="shop-item-cost">
-                            <span class="cost-value"><?= (int)$item['cost'] ?></span>
-                            <span class="cost-label"><?= htmlspecialchars(__('gamification.shop.cost')) ?></span>
-                        </div>
+                <?php
+                $itemId = (int)($item['id'] ?? 0);
+                $rawName = (string)($item['name'] ?? '');
+                $displayName = str_starts_with($rawName, 'seed.') || str_starts_with($rawName, 'gamification.') || str_starts_with($rawName, 'plugins.')
+                    ? __($rawName)
+                    : $rawName;
+                $itemType = (string)($item['type'] ?? 'item');
+                $typeKey = 'plugins.reputation_store.' . $itemType;
+                $typeLabel = __($typeKey);
+                if ($typeLabel === $typeKey) {
+                    $typeLabel = ucfirst(str_replace('_', ' ', $itemType));
+                }
+                $itemCost = (int)($item['cost'] ?? 0);
+                $purchaseEndpoint = function_exists('url') ? url('/shop/purchase/' . $itemId) : '/shop/purchase/' . $itemId;
+                ?>
+                <div class="shop-card" id="shop-item-<?= $itemId ?>">
+                    <div class="shop-card__icon">
+                        <i class="fa-solid fa-gem"></i>
                     </div>
-                    <div class="shop-card-footer">
+                    <span class="badge badge--primary"><?= htmlspecialchars($typeLabel) ?></span>
+                    <h3 class="shop-card__title"><?= htmlspecialchars($displayName) ?></h3>
+                    <div class="shop-card__price">
+                        <i class="fa-solid fa-coins"></i>
+                        <span><?= $itemCost ?></span>
+                        <span class="shop-card__currency"><?= htmlspecialchars(__('gamification.shop.cost')) ?></span>
+                    </div>
+                    <div class="shop-card__action">
                         <button type="button"
-                                class="btn btn-primary"
-                                data-endpoint="/shop/purchase/<?= (int)$item['id'] ?>"
+                                class="btn btn--primary btn--sm btn--block"
+                                data-endpoint="<?= htmlspecialchars($purchaseEndpoint) ?>"
                                 data-method="POST"
                                 data-csrf="<?= htmlspecialchars(\App\Http\Middlewares\CsrfMiddleware::getToken(), ENT_QUOTES, 'UTF-8') ?>"
-                                data-swal-confirm-yes="<?= htmlspecialchars(__('admin.common.confirm_yes')) ?>"
-                                data-swal-confirm-no="<?= htmlspecialchars(__('admin.common.confirm_no')) ?>">
-                            <?= htmlspecialchars(__('gamification.shop.buy')) ?>
+                                data-confirm="<?= htmlspecialchars(__('gamification.shop.buy')) ?>: <?= htmlspecialchars($displayName) ?>">
+                            <i class="fa-solid fa-cart-shopping mr-1.5"></i><?= htmlspecialchars(__('gamification.shop.buy')) ?>
                         </button>
                     </div>
                 </div>
             <?php endforeach; ?>
-        <?php endif; ?>
-    </div>
+        </div>
+    <?php endif; ?>
 </div>

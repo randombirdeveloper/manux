@@ -1,4 +1,4 @@
-> Son güncelleme: 2026-09-08
+> Son güncelleme: 2026-09-09
 
 # Bilinen Riskler, Tutarsızlıklar ve Korunması Gereken İnvariantlar
 
@@ -6,28 +6,28 @@ Bu kayıt, doğrulanmış kaynak davranışları ile README/mimari iddiaları ar
 
 ## Güncel test baseline'ı
 
-2026-09-08 tarihinde sistem PHP 8.5.9 ile `php tests/runner.php` çalıştırıldı:
+2026-09-09 tarihinde sistem PHP 8.5.10 ile `vendor/bin/phpunit` çalıştırıldı:
 
-- 1.310 test, 13.825 assertion; 0 assertion failure, 0 error, %100 başarılı (Exit Code 0).
-- PHPStan Level 8 analizi 1.617 dosya üzerinde 0 hata ile tamamlandı ([OK] No errors).
+- 1.354 test, 13.987 assertion; 0 assertion failure, 0 error, %100 başarılı (Exit Code 0).
+- PHPStan Level 8 analizi 1.628 dosya üzerinde 0 hata ile tamamlandı ([OK] No errors).
 - Vitest frontend birim testleri (3 dosya, 9 test) %100 başarılı.
-- Playwright E2E testleri (18 test) %100 başarılı; gerçek DOM üzerinde tema özelleştirici testleri tamamlandı.
-- Asset build (`npm run build`): Tailwind CSS derlemesi ve SHA-256 dist hash senkronizasyonu tam uyumlu.
+- Playwright E2E testleri (28 test) %100 başarılı; reflow (320px, 390px, 768px, 1024px, 1440px, 1920px), tema modu, dokunma hedefleri ve kullanıcı akışları doğrulandı.
+- Asset build (`npm run build`): Tailwind forumdan ayrıştırıldı; Vite multi-entry derlemesi ve SHA-384 bütünlük manifesti devrede; CSS gzip 14.96 kB (50 kB bütçesi altında).
 - Test izolasyonu: SQLite geçici veritabanları otomatik temizlenir; test sürecinde disk tüketimi stabilize edilmiştir.
 - Çeviri katalogları: en/tr/de 100% eşitlik; mimari testleri sıfır hardcoded metin onaylı.
 - Strict CSP: `style-src-attr 'none'`, `CspStyleRegistry` kullanımı.
 - HTML Yorum Yasağı: `themes/default` ve `app` altındaki tüm sunum ve mantık şablonları HTML/kod yorumlarından arındırıldı.
 
-## Çözülen ve Güncellenen Maddeler (2026-09-08)
+## Çözülen ve Güncellenen Maddeler (2026-09-09)
 
-- **P0 Eksik Önek Şablonu:** `themes/default/partials/thread_prefix.php` oluşturuldu, veri setleri (`data-prefix-bg`, `data-prefix-color`) ve yerelleştirilmiş erişilebilirlik sağlandı.
-- **P1 Kategori Sayfalama ve Filtreleme:** `CategoryWebController` toplam konu sayısını hesaplayıp `pagination`, `prefixes` ve `selectedPrefixId` verilerini şablona bağlar; `categories/show.php` tam sayfalama bileşeni ve filtre düğmeleriyle donatıldı.
-- **P1 Konu Yanıt Sayacı:** Konu detayındaki yanıt sayısı sayfa içi post sayısından bağımsız olarak gerçek toplam yanıt sayısı (`totalReplies`) üzerinden hesaplanacak şekilde ayrıştırıldı.
-- **P1 N+1 Yazar Sorguları:** `ThreadWebController::show()` içindeki ardışık sorgular tek toplu SQL `IN (...)` sorgusuna dönüştürüldü; `postbit.php` içindeki doğrudan repository erişimi kaldırıldı.
-- **P1 Önek Arayüzü ve PHPStan Seviye 8 Uyumu:** `ThreadPrefixRepositoryInterface::findForCategory(int $categoryId, ?int $roleId = null)` imzası repository implementasyonuyla senkronize edildi; `ThreadWebController` içindeki gereksiz `method_exists` ve tür denetimleri temizlendi (1.617 dosyada 0 PHPStan hatası).
-- **P1 Attachment Silme Güvenliği ve Sıfır Hardcoded Metin:** `AttachmentService::deleteAttachment()` dosya silme başarısızlıklarını bastırmak yerine i18n anahtarıyla loglar hale getirildi; `NoUserVisibleHardcodedTextTest` onayından geçirildi.
-- **P1 E2E Playwright Gerçek Sayfa Testleri:** `tests/E2E/pages/admin-customizer.spec.js` sahte sayfa bağımlılığından arındırılarak gerçek ana sayfa (`/`) DOM'u üzerinde açma/kapama, tema modu ve sıfırlama işlemlerini doğrulayacak şekilde genişletildi (18 test tam yeşil).
-- **P1 Migration Checksum Paritesi:** `database/migration-checksums.php` içine `090` - `095` arası migration'ların SHA-256 özetleri eklendi; `MigrationHistoryImmutabilityTest` ile doğrulandı.
+- **P0 Tailwind Engellendiğinde Üst Alan Taşması:** `base.css` katmanında `[hidden], .hidden { display: none !important; }` kuralları pekiştirildi; StyleLoader forum kapsamında Tailwind CSS/CDN yüklemesini tamamen kesti; görünmez menülerin açığa çıkması engellendi.
+- **P0 390px Mobil Ekran Belge Genişliği ve Taşma:** Belge düzeyinde taşmalar giderildi, 320px - 1920px arası Playwright testleriyle `scrollWidth <= clientWidth` doğrulandı. Dokunma kontrolleri 44x44px hedef boyutuna yükseltildi.
+- **P0 `/leaderboard` DI Çözümlemesi:** `GamificationDIServiceProvider` ve `LeaderboardController` kanonik port bağımlılıkları tamamlandı; sayfa default main yerleşimine bağlandı.
+- **P1 Zenginleştirilmiş Konu Verisi Tutarlılığı:** `ThreadListComponent`, `ForumController` ve `ThreadDataProvider` `ThreadListEnricher` üzerinden toplu yazar, yanıt ve son ileti verisiyle senkronize edildi. Eksik yazar durumunda "Yönetici" yerine `admin.common.unknown_author` atandı.
+- **P1 Profil Gizliliği:** Misafir profil görünümünden e-posta ve kişisel ayarlar formu kaldırıldı; yalnızca profil sahibine (`$isSelf`) sunulması sağlandı.
+- **P1 Boş/Örnek İçeriklerin Temizlenmesi:** Yapılandırılmamış anketler (`question === ''`) çıktıyı baskılayacak şekilde güncellendi; varsayılan ana sayfa düzeninden sahte anket kaldırıldı.
+- **P1 Tekil Header JS:** Tema bileşenleri tekil derlenmiş `themes/default/assets/js/header.js` varlığına bağlandı.
+- **P2 Varlık Derleme ve Manifest Atomikliği:** `bin/build-assets.php --dry-run` tüm yazma ve dizin işlemlerini engelleyecek şekilde düzeltildi; manifest dosyaları atomik rename ile değiştirilir hale getirildi.
 - **P1/P2 Tema Tercihleri ve SweetAlert2 Bildirimleri:** `theme-customizer.js` ve `app.js` `light`, `dark`, `auto` ve `system` modları ile senkronize edildi; bülten formu dahil tüm kullanıcı bildirimleri SweetAlert2 ve HTML5 dataset yapısına bağlandı; boş `catch` blokları temizlendi.
 - **P1 CI Playwright Entegrasyonu:** `.github/workflows/ci.yml` iş akışına Playwright E2E çalıştırma adımı eklendi.
 

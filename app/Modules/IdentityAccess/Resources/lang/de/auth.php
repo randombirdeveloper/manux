@@ -28,5 +28,6 @@ return array (
   'two_factor_prompt' => 'Geben Sie den Code aus Ihrer Authentifikator-App ein',
   'two_factor_required' => 'Zwei-Faktor-Authentifizierungscode ist erforderlich.',
   'two_factor_title' => 'Zwei-Faktor-Authentifizierung',
+  'rate_limit_exceeded' => 'Zu viele Anfragen. Bitte warten Sie einen Moment und versuchen Sie es erneut.',
   'unauthorized' => 'Sie müssen angemeldet sein, um diese Aktion auszuführen.',
 );

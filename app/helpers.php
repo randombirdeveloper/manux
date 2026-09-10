@@ -105,13 +105,42 @@ if (!function_exists('asset_integrity')) {
 if (!function_exists('theme_asset')) {
     function theme_asset(string $path, string $theme = 'default'): string
     {
-        static $settingsManager = null;
-        if ($settingsManager === null) {
-            $settingsManager = new \App\Settings\SettingsSchemaManager();
+        static $themeManager = null;
+        if ($themeManager === null) {
+            $themeManager = new \App\View\ThemeManager();
         }
-        $themesDir = trim((string)$settingsManager->getSetting('themes_dir', 'themes'), '/');
-        $path = ltrim($path, '/');
-        return site_url("{$themesDir}/{$theme}/assets/{$path}");
+        $cleanPath = ltrim($path, '/');
+        $assetPath = str_starts_with($cleanPath, 'assets/') ? $cleanPath : "assets/{$cleanPath}";
+        $activeTheme = $themeManager->getActiveTheme();
+        if ($theme !== $activeTheme) {
+            $themeManager->setActiveTheme($theme);
+        }
+        $resolved = $themeManager->themeAsset($assetPath);
+        if ($theme !== $activeTheme) {
+            $themeManager->setActiveTheme($activeTheme);
+        }
+        return site_url(ltrim($resolved, '/'));
+    }
+}
+
+if (!function_exists('theme_asset_integrity')) {
+    function theme_asset_integrity(string $path, string $theme = 'default'): string
+    {
+        static $themeManager = null;
+        if ($themeManager === null) {
+            $themeManager = new \App\View\ThemeManager();
+        }
+        $cleanPath = ltrim($path, '/');
+        $assetPath = str_starts_with($cleanPath, 'assets/') ? $cleanPath : "assets/{$cleanPath}";
+        $activeTheme = $themeManager->getActiveTheme();
+        if ($theme !== $activeTheme) {
+            $themeManager->setActiveTheme($theme);
+        }
+        $integrity = $themeManager->themeAssetIntegrity($assetPath);
+        if ($theme !== $activeTheme) {
+            $themeManager->setActiveTheme($activeTheme);
+        }
+        return $integrity;
     }
 }
 
@@ -209,15 +238,15 @@ if (!function_exists('render_stat_card')) {
             default => 'text-emerald-400',
         };
 
-        return "<div class='bg-dark-surface border border-dark-border rounded-xl p-5 flex items-center justify-between hover:border-brand-600/60 hover:-translate-y-1 hover:shadow-lg hover:shadow-brand-600/10 transition-all duration-300 group cursor-default shadow-md'>
-            <div>
-                <p class='text-[11px] font-bold uppercase tracking-wider text-dark-muted m-0'>" . htmlspecialchars($title) . "</p>
-                <h2 class='text-3xl font-bold {$valueColorClass} m-0 mt-1 tracking-tight'>" . htmlspecialchars((string)$value) . "</h2>
-                <p class='text-xs {$trendColor} font-medium m-0 mt-2 flex items-center gap-1'>
+        return "<div class='stat-card'>
+            <div class='stat-card__body'>
+                <p class='stat-card__title'>" . htmlspecialchars($title) . "</p>
+                <h2 class='stat-card__value {$valueColorClass}'>" . htmlspecialchars((string)$value) . "</h2>
+                <p class='stat-card__trend stat-card__trend--{$trendType}'>
                     <i class='fa-solid {$trendIcon}'></i> " . htmlspecialchars($trend) . "
                 </p>
             </div>
-            <div class='w-12 h-12 rounded-xl bg-brand-600/15 text-brand-600 text-xl flex items-center justify-center group-hover:scale-110 group-hover:bg-brand-600 group-hover:text-white transition-all duration-300'>
+            <div class='stat-card__icon-box'>
                 <i class='{$icon}'></i>
             </div>
         </div>";
@@ -426,6 +455,67 @@ if (!function_exists('is_logged_in')) {
     function is_logged_in(): bool
     {
         return \App\Http\Helpers\WebAuthHelper::isLoggedIn();
+    }
+}
+
+if (!function_exists('normalize_fa_icon')) {
+    function normalize_fa_icon(?string $icon, string $default = 'fa-folder'): string
+    {
+        $icon = trim((string)($icon ?? ''));
+        if ($icon === '') {
+            $icon = $default;
+        }
+        $icon = (string)preg_replace('/\bfa-fa-/', 'fa-', $icon);
+        if (preg_match('/^fa-(solid|regular|brands|light|thin|duotone)\s+/i', $icon)) {
+            return $icon;
+        }
+        if (str_starts_with($icon, 'fa-')) {
+            return 'fa-solid ' . $icon;
+        }
+        if (preg_match('/^[a-z0-9-]+$/i', $icon)) {
+            return 'fa-solid fa-' . $icon;
+        }
+        return $icon;
+    }
+}
+
+if (!function_exists('is_fa_icon')) {
+    function is_fa_icon(?string $icon): bool
+    {
+        $icon = trim((string)($icon ?? ''));
+        if ($icon === '') {
+            return true;
+        }
+        return str_starts_with($icon, 'fa-') || preg_match('/^[a-z0-9-]+$/i', $icon) === 1;
+    }
+}
+
+if (!function_exists('format_localized_date')) {
+    function format_localized_date(?string $dateTime, ?string $locale = null): string
+    {
+        if (empty($dateTime)) {
+            return '';
+        }
+        $ts = strtotime($dateTime);
+        if ($ts === false || $ts <= 0) {
+            return (string)$dateTime;
+        }
+
+        $loc = strtolower((string)($locale ?? ($_SESSION['locale'] ?? (function_exists('current_locale') ? current_locale() : 'tr'))));
+
+        if ($loc === 'tr') {
+            $monthsTr = [
+                1 => 'Oca', 2 => 'Şub', 3 => 'Mar', 4 => 'Nis',
+                5 => 'May', 6 => 'Haz', 7 => 'Tem', 8 => 'Ağu',
+                9 => 'Eyl', 10 => 'Eki', 11 => 'Kas', 12 => 'Ara'
+            ];
+            $m = (int)date('n', $ts);
+            $day = date('j', $ts);
+            $year = date('Y', $ts);
+            return $day . ' ' . ($monthsTr[$m] ?? date('M', $ts)) . ' ' . $year;
+        }
+
+        return date('M j, Y', $ts);
     }
 }
 

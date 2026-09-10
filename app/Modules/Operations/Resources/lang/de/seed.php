@@ -118,6 +118,13 @@ return array (
       'name' => 'Superadministrator',
     ),
   ),
+  'shop' => 
+  array (
+    'colored_username' => 'Farbiger Benutzername',
+    'hide_ads' => 'Werbung ausblenden',
+    'profile_frame' => 'Profilrahmen',
+    'special_badge' => 'Besonderes Abzeichen',
+  ),
   'tags' => 
   array (
     'general' => 

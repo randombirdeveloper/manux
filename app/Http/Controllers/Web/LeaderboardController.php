@@ -22,15 +22,33 @@ final class LeaderboardController
     public function index(Psr7Request $request): Psr7Response
     {
         $params = $request->getQueryParams();
-        $period = (string)($params['period'] ?? 'all_time');
+        $periodParam = (string)($params['period'] ?? 'all_time');
+        $period = in_array($periodParam, ['all_time', 'monthly', 'weekly'], true)
+            ? $periodParam
+            : 'all_time';
 
-        $leaderboard = $this->queryService->getLeaderboard($period, 50);
+        $sortParam = (string)($params['sort'] ?? 'reputation');
+        $sort = in_array($sortParam, ['reputation', 'posts', 'threads'], true)
+            ? $sortParam
+            : 'reputation';
+
+        $leaderboard = $this->queryService->getLeaderboard($period, 50, $sort);
+
+        if ($request->getHeaderLine('X-Requested-With') === 'XMLHttpRequest' || !empty($params['ajax']) || !empty($params['json'])) {
+            return new Psr7Response(200, ['Content-Type' => 'application/json; charset=utf-8'], (string)json_encode([
+                'success' => true,
+                'period' => $period,
+                'sort' => $sort,
+                'leaderboard' => $leaderboard,
+            ], JSON_UNESCAPED_UNICODE));
+        }
 
         $html = $this->view->render('gamification/leaderboard', [
             'leaderboard' => $leaderboard,
             'period' => $period,
+            'sort' => $sort,
             'title' => $this->translator->trans('gamification.leaderboard.title'),
-        ]);
+        ], 'layouts/main');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }

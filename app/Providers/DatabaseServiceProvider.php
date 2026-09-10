@@ -434,17 +434,29 @@ class DatabaseServiceProvider extends ServiceProvider
         $this->container->singleton(\App\Application\Feed\FeedQueryPortInterface::class, function () {
             return new \App\Infrastructure\Persistence\DatabaseFeedQueryPort($this->container->get(Connection::class));
         });
+        $this->container->singleton(\App\Modules\Discovery\Application\Port\FeedQueryPortInterface::class, function () {
+            return $this->container->get(\App\Application\Feed\FeedQueryPortInterface::class);
+        });
 
         $this->container->singleton(\App\Application\Gamification\LeaderboardQueryPortInterface::class, function () {
             return new \App\Infrastructure\Persistence\DatabaseLeaderboardQueryPort($this->container->get(Connection::class));
+        });
+        $this->container->singleton(\App\Modules\Engagement\Application\Port\LeaderboardQueryPortInterface::class, function () {
+            return $this->container->get(\App\Application\Gamification\LeaderboardQueryPortInterface::class);
         });
 
         $this->container->singleton(\App\Application\Notifications\NotificationQueryPortInterface::class, function () {
             return new \App\Infrastructure\Persistence\DatabaseNotificationQueryPort($this->container->get(Connection::class));
         });
+        $this->container->singleton(\App\Modules\Messaging\Application\Port\NotificationQueryPortInterface::class, function () {
+            return $this->container->get(\App\Application\Notifications\NotificationQueryPortInterface::class);
+        });
 
         $this->container->singleton(\App\Application\Notifications\NotificationCommandPortInterface::class, function () {
             return new \App\Infrastructure\Persistence\DatabaseNotificationCommandPort($this->container->get(Connection::class));
+        });
+        $this->container->singleton(\App\Modules\Messaging\Application\Port\NotificationCommandPortInterface::class, function () {
+            return $this->container->get(\App\Application\Notifications\NotificationCommandPortInterface::class);
         });
 
         $this->registerForumRepositories();

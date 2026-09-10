@@ -14,7 +14,7 @@ return array (
   'marketplace_error' => 'Unable to connect to theme marketplace repository',
   'preset_applied' => 'Theme preset :preset applied successfully',
   'preset_not_found' => 'Theme preset :preset not found',
-  'presets' => 
+  'presets' =>
   array (
     'cyberpunk' => 'Cyberpunk Neon',
     'default_dark' => 'Default Slate Dark',
@@ -28,7 +28,7 @@ return array (
   'postbit_orientation' => 'Postbit Orientation',
   'orientation_horizontal' => 'Horizontal',
   'orientation_vertical' => 'Vertical',
-  'postbit' => 
+  'postbit' =>
   array (
     'original_post' => 'Original Post',
     'reply' => 'Reply',
@@ -45,10 +45,21 @@ return array (
     'report' => 'Report',
     'signature' => 'Signature',
     'edited_at' => 'Edited:',
+    'mark_solution' => 'Mark as Solution',
+    'solution' => 'Solution',
+    'delete_confirm' => 'Are you sure you want to delete this post?',
+    'report_title' => 'Report Post',
+    'report_placeholder' => 'Please explain why you are reporting this post...',
+    'report_success' => 'Your report has been submitted.',
   ),
-  'sidebar' => 
+  'stats' =>
+  array (
+    'no_online_users' => 'No members currently online.',
+  ),
+  'sidebar' =>
   array (
     'member_panel' => 'Member Panel',
+    'welcome_member' => 'Welcome back, :username!',
     'welcome_guest' => 'Join the Discussion',
     'guest_desc' => 'Sign up or log in now to participate in discussions, ask questions, and connect with the community.',
     'statistics' => 'Forum Statistics',
@@ -56,15 +67,74 @@ return array (
     'no_recent_threads' => 'No recent threads created yet.',
     'online_members' => 'Online Members',
     'no_online_members' => 'No members currently online.',
+    'latest_member' => 'Latest Member',
+    'member_topics' => 'My Topics',
+    'member_posts' => 'My Posts',
+    'collapse_widget' => 'Toggle Widget',
+  ),
+  'header' =>
+  array (
+    'search_placeholder' => 'Search the forum...',
+    'notifications' => 'Notifications',
+    'profile' => 'My Profile',
+    'admin_cp' => 'Admin Panel',
+    'mod_cp' => 'Moderator Panel',
+    'logout' => 'Log Out',
+    'login' => 'Log In',
+    'register' => 'Register',
+    'toggle_theme' => 'Toggle Theme',
+    'search' => 'Search',
+    'settings' => 'Settings',
+    'language_select' => 'Language Selection',
+    'toggle_mobile_menu' => 'Toggle Navigation',
+    'popular_categories' => 'Popular Categories',
+    'view_all' => 'View All',
+  ),
+  'empty' =>
+  array (
+    'create_first_thread' => 'Start the discussion by creating the first topic.',
+    'no_content' => 'No content found to display.',
+  ),
+  'thread' =>
+  array (
+    'watch' => 'Watch',
+    'share' => 'Share',
+    'copied' => 'Link copied!',
+    'locked' => 'Locked',
+    'report_success' => 'Your report has been submitted.',
+    'report_title' => 'Report Content',
+    'report_placeholder' => 'Please explain why you are reporting this content...',
+  ),
+  'profile' =>
+  array (
+    'threads' => 'Threads',
+    'replies' => 'Replies',
+    'about' => 'About',
+    'settings' => 'Preferences',
+    'no_threads' => 'No threads created yet.',
+    'joined_date' => 'Joined Date',
+    'total_posts' => 'Total Posts',
+    'reputation_points' => 'Reputation Points',
+    'about_empty' => 'No about information or signature provided yet.',
+    'save_preferences' => 'Save Preferences',
+    'avatar_title' => 'Profile Picture',
+    'stats_title' => 'Overview',
+    'edit_avatar' => 'Change Avatar',
+  ),
+  'pagination' =>
+  array (
+    'previous' => 'Previous',
+    'next' => 'Next',
+    'page' => 'Page',
   ),
   'mobile_menu' => 'Main Menu',
-  'breadcrumbs' => 
+  'breadcrumbs' =>
   array (
     'home' => 'Home',
     'prefix' => 'Threads',
-    'nav' => 'Breadcrumb Navigation',
+    'nav' => 'Breadcrumbs',
   ),
-  'footer' => 
+  'footer' =>
   array (
     'tagline' => 'High-performance, modern and extensible community forum platform.',
     'navigation' => 'Navigation',
@@ -72,12 +142,40 @@ return array (
     'legal' => 'Legal',
     'terms' => 'Terms of Service',
     'privacy' => 'Privacy Policy',
-    'contact' => 'Contact Us',
+    'contact' => 'Contact',
     'palette' => 'Dark Crimson Theme',
     'rights_reserved' => 'All rights reserved.',
-    'back_to_top' => 'Back to Top',
+    'back_to_top' => 'Back to top',
     'quick_links' => 'Quick Links',
     'follow_us' => 'Follow Us',
     'language' => 'Language',
+  ),
+  'auth' =>
+  array (
+    'login_title' => 'Sign In',
+    'register_title' => 'Create Account',
+    'email' => 'Email Address',
+    'username' => 'Username',
+    'password' => 'Password',
+    'password_confirmation' => 'Confirm Password',
+    'remember_me' => 'Remember Me',
+    'forgot_password' => 'Forgot Password?',
+    'already_account' => 'Already have an account?',
+    'no_account' => 'Don\'t have an account?',
+  ),
+  'gamification' =>
+  array (
+    'rank' => 'Rank',
+    'anonymous' => 'Anonymous',
+    'podium_first' => '1st Place',
+    'podium_second' => '2nd Place',
+    'podium_third' => '3rd Place',
+  ),
+  'time' =>
+  array (
+    'just_now' => 'Just now',
+    'minutes_ago' => ':count min ago',
+    'hours_ago' => ':count h ago',
+    'days_ago' => ':count d ago',
   ),
 );

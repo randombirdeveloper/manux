@@ -10,7 +10,8 @@ load_partial('header', get_defined_vars());
 </main>
 
 <?php
-if (!empty($showGlobalStats)) {
+$statsRendered = !empty($has_stats_rendered);
+if ((!isset($showGlobalStats) || (bool)$showGlobalStats) && !$statsRendered && (!isset($hideGlobalStats) || !(bool)$hideGlobalStats)) {
     load_partial('forum-statistics', get_defined_vars());
 }
 load_partial('theme-customizer', get_defined_vars());

@@ -12,25 +12,33 @@ use App\Cqrs\Commands\RegisterUserCommand;
 use App\Domain\Entities\User;
 use App\Exceptions\ValidationException;
 use App\Http\Psr7Request;
+use App\Auth\PasswordResetManager;
+use App\Notifications\MailerInterface;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
 use App\View\TemplateEngine;
 
 class AuthWebController
 {
+    private readonly ?PasswordResetManager $passwordResetManager;
+
     public function __construct(
         private readonly Translator $translator,
         private readonly TemplateEngine $view,
         private readonly CommandBus $commandBus,
         private readonly SessionAuthenticatorInterface $session,
-        private readonly ?LoginSecurityInterface $loginSecurity = null
+        private readonly ?LoginSecurityInterface $loginSecurity = null,
+        ?PasswordResetManager $passwordResetManager = null,
+        private readonly ?MailerInterface $mailer = null
     ) {
+        $this->passwordResetManager = $passwordResetManager ?? (\App\Core\Container::getInstance()->has(PasswordResetManager::class) ? \App\Core\Container::getInstance()->get(PasswordResetManager::class) : null);
     }
 
     public function showLogin(Psr7Request $request): Psr7Response
     {
         $html = $this->view->render('auth/login', [
             'title' => $this->translator->trans('messages.login'),
+            'hideGlobalStats' => true,
         ], 'layouts/main');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
@@ -47,6 +55,7 @@ class AuthWebController
             $html = $this->view->render('auth/login', [
                 'error' => $this->translator->trans((bool)$decision['captcha_required'] ? 'plugins.security_enhancements.captcha_required' : 'plugins.security_enhancements.too_many_attempts'),
                 'title' => $this->translator->trans('messages.login'),
+                'hideGlobalStats' => true,
             ], 'layouts/main');
             return new Psr7Response(429, [
                 'Content-Type' => 'text/html; charset=UTF-8',
@@ -73,6 +82,7 @@ class AuthWebController
         $html = $this->view->render('auth/login', [
             'error' => $this->translator->trans('messages.invalid_credentials'),
             'title' => $this->translator->trans('messages.login'),
+            'hideGlobalStats' => true,
         ], 'layouts/main');
 
         return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
@@ -82,6 +92,7 @@ class AuthWebController
     {
         $html = $this->view->render('auth/register', [
             'title' => $this->translator->trans('messages.register'),
+            'hideGlobalStats' => true,
         ], 'layouts/main');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
@@ -111,6 +122,7 @@ class AuthWebController
             $html = $this->view->render('auth/register', [
                 'error' => $this->translator->trans('errors.validation_failed'),
                 'title' => $this->translator->trans('messages.register'),
+                'hideGlobalStats' => true,
             ], 'layouts/main');
             return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
         }
@@ -124,6 +136,7 @@ class AuthWebController
             $html = $this->view->render('auth/register', [
                 'error' => $this->translator->trans('errors.validation_failed'),
                 'title' => $this->translator->trans('messages.register'),
+                'hideGlobalStats' => true,
             ], 'layouts/main');
             return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
         }
@@ -134,6 +147,114 @@ class AuthWebController
 
         $redirectUrl = function_exists('route') ? route('forum.index') : '/';
         return new Psr7Response(302, ['Location' => $redirectUrl], '');
+    }
+
+    public function showForgotPassword(Psr7Request $request): Psr7Response
+    {
+        $html = $this->view->render('auth/forgot-password', [
+            'title' => $this->translator->trans('auth.password_reset_title'),
+            'hideGlobalStats' => true,
+        ], 'layouts/main');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function forgotPassword(Psr7Request $request): Psr7Response
+    {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $email = trim((string)($body['email'] ?? ''));
+
+        if ($email === '') {
+            $html = $this->view->render('auth/forgot-password', [
+                'error' => $this->translator->trans('validation.required', ['field' => __('validation.fields.email')]),
+                'title' => $this->translator->trans('auth.password_reset_title'),
+                'hideGlobalStats' => true,
+            ], 'layouts/main');
+            return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        }
+
+        $token = $this->passwordResetManager?->createResetToken($email);
+
+        if ($token !== null) {
+            $mailer = $this->mailer;
+            if ($mailer !== null) {
+                $baseUrl = rtrim((string)($_ENV['APP_URL'] ?? ''), '/');
+                if ($baseUrl === '') {
+                    $baseUrl = function_exists('url') ? url('') : '';
+                }
+                $resetUrl = $baseUrl . '/reset-password?token=' . rawurlencode($token);
+                $mailer->send(
+                    $email,
+                    $this->translator->trans('messages.password_reset_subject'),
+                    $this->translator->trans('messages.password_reset_body', ['url' => $resetUrl])
+                );
+            }
+        }
+
+        $html = $this->view->render('auth/forgot-password', [
+            'success' => $this->translator->trans('messages.password_reset_sent'),
+            'title' => $this->translator->trans('auth.password_reset_title'),
+            'hideGlobalStats' => true,
+        ], 'layouts/main');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function showResetPassword(Psr7Request $request): Psr7Response
+    {
+        $params = $request->getQueryParams();
+        $token = (string)($params['token'] ?? '');
+
+        $html = $this->view->render('auth/reset-password', [
+            'token' => $token,
+            'title' => $this->translator->trans('auth.password_reset_title'),
+            'hideGlobalStats' => true,
+        ], 'layouts/main');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    }
+
+    public function resetPassword(Psr7Request $request): Psr7Response
+    {
+        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
+        $token = trim((string)($body['token'] ?? ''));
+        $password = (string)($body['password'] ?? '');
+        $passwordConfirmation = (string)($body['password_confirmation'] ?? '');
+
+        if ($token === '' || $password === '') {
+            $html = $this->view->render('auth/reset-password', [
+                'token' => $token,
+                'error' => $this->translator->trans('validation.required', ['field' => __('validation.fields.token_password')]),
+                'title' => $this->translator->trans('auth.password_reset_title'),
+                'hideGlobalStats' => true,
+            ], 'layouts/main');
+            return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        }
+
+        if ($password !== $passwordConfirmation) {
+            $html = $this->view->render('auth/reset-password', [
+                'token' => $token,
+                'error' => $this->translator->trans('validation.confirmed', ['field' => __('theme.auth.password')]),
+                'title' => $this->translator->trans('auth.password_reset_title'),
+                'hideGlobalStats' => true,
+            ], 'layouts/main');
+            return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        }
+
+        $success = (bool)$this->passwordResetManager?->resetPassword($token, $password);
+
+        if (!$success) {
+            $html = $this->view->render('auth/reset-password', [
+                'token' => $token,
+                'error' => $this->translator->trans('messages.invalid_reset_token'),
+                'title' => $this->translator->trans('auth.password_reset_title'),
+                'hideGlobalStats' => true,
+            ], 'layouts/main');
+            return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        }
+
+        $redirectUrl = function_exists('route') ? route('login') : '/login';
+        return new Psr7Response(302, ['Location' => $redirectUrl . '?reset=1'], '');
     }
 
     public function logout(Psr7Request $request): Psr7Response

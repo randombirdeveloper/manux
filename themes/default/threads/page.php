@@ -11,31 +11,60 @@ declare(strict_types=1);
     $initials = mb_strtoupper(mb_substr($authorName !== '' ? $authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
     $createdAt = substr((string)$thread->created_at, 0, 10);
     $views = (int)$thread->views;
+    $replyCount = (int)($thread->reply_count ?? ($thread->posts_count ?? 0));
     $threadUrl = route('threads.show', ['id' => $threadId]);
+    $isPinned = !empty($thread->is_pinned);
+    $isLocked = !empty($thread->is_locked);
+    $isSolved = !empty($thread->is_solved) || !empty($thread->has_solution);
     ?>
-    <div class="group bg-white/[0.03] hover:bg-white/[0.06] border border-white/5 hover:border-brand-500/30 rounded-xl p-4 flex items-center justify-between gap-4 w-full transition-all duration-200 shadow-sm hover:shadow-md">
-        <div class="flex items-center gap-3.5 min-w-0 flex-1">
+    <div class="thread-row <?= $isPinned ? 'thread-row--pinned' : '' ?>">
+        <div>
             <?php if ($authorAvatar !== ''): ?>
-                <img src="<?= htmlspecialchars($authorAvatar, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($authorName, ENT_QUOTES, 'UTF-8') ?>" class="w-10 h-10 rounded-xl object-cover border border-white/10 shrink-0" />
+                <img src="<?= htmlspecialchars($authorAvatar, ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($authorName, ENT_QUOTES, 'UTF-8') ?>" class="thread-row__avatar" />
             <?php else: ?>
-                <div class="postbit__avatar-fallback w-10 h-10 text-sm rounded-xl shrink-0"><?= htmlspecialchars($initials, ENT_QUOTES, 'UTF-8') ?></div>
+                <div class="avatar-fallback avatar-fallback--md"><?= htmlspecialchars($initials, ENT_QUOTES, 'UTF-8') ?></div>
             <?php endif; ?>
-            <div class="min-w-0 flex-1">
-                <h3 class="text-base font-bold mb-1 leading-snug truncate">
-                    <a href="<?= htmlspecialchars($threadUrl, ENT_QUOTES, 'UTF-8') ?>" class="text-white hover:text-brand-500 transition-colors"><?= htmlspecialchars((string)$thread->title, ENT_QUOTES, 'UTF-8') ?></a>
+        </div>
+        <div class="thread-row__main">
+            <div class="thread-row__title-wrap">
+                <?php if ($isPinned): ?>
+                    <span class="badge badge--primary text-[10px]">
+                        <i class="fa-solid fa-thumbtack mr-1"></i><?= htmlspecialchars((string)__('messages.pinned')) ?>
+                    </span>
+                <?php endif; ?>
+                <?php if (!empty($thread->prefix_id)): ?>
+                    <?php $prefixId = (int)$thread->prefix_id; require dirname(__DIR__) . '/partials/thread_prefix.php'; ?>
+                <?php endif; ?>
+                <h3 class="thread-row__title">
+                    <a href="<?= htmlspecialchars($threadUrl, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string)$thread->title, ENT_QUOTES, 'UTF-8') ?></a>
                 </h3>
-                <div class="flex items-center gap-2 text-xs text-dark-muted">
-                    <span class="font-medium text-white"><?= htmlspecialchars($authorName, ENT_QUOTES, 'UTF-8') ?></span>
-                    <span>&bull;</span>
-                    <span><?= htmlspecialchars($createdAt, ENT_QUOTES, 'UTF-8') ?></span>
-                </div>
+                <?php if ($isSolved): ?>
+                    <span class="badge badge--success text-[10px]">
+                        <i class="fa-solid fa-check mr-1"></i><?= htmlspecialchars((string)__('threads.solution_badge')) ?>
+                    </span>
+                <?php endif; ?>
+                <?php if ($isLocked): ?>
+                    <span class="badge badge--warning text-[10px]">
+                        <i class="fa-solid fa-lock mr-1"></i><?= htmlspecialchars((string)__('theme.thread.locked')) ?>
+                    </span>
+                <?php endif; ?>
+            </div>
+            <div class="thread-row__meta">
+                <span><?= htmlspecialchars($authorName, ENT_QUOTES, 'UTF-8') ?></span>
+                <span>&bull;</span>
+                <span><?= htmlspecialchars($createdAt, ENT_QUOTES, 'UTF-8') ?></span>
+                <span class="thread-row__mobile-stats"><i class="fa-regular fa-comment text-[10px]"></i> <?= number_format($replyCount) ?></span>
             </div>
         </div>
-        <div class="shrink-0">
-            <span class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-dark-muted group-hover:text-white transition-colors">
-                <i class="fa-solid fa-eye text-[11px] text-brand-500"></i>
-                <span><?= $views ?></span>
-            </span>
+        <div class="forum-row__stats">
+            <div><?= number_format($replyCount) ?> <span><?= htmlspecialchars((string)__('messages.replies')) ?></span></div>
+            <div><?= number_format($views) ?> <span><?= htmlspecialchars((string)__('messages.views')) ?></span></div>
+        </div>
+        <div class="forum-row__last-post">
+            <div class="forum-row__last-post-info">
+                <span class="forum-row__last-post-title"><?= htmlspecialchars((string)($thread->last_post_author ?? $authorName)) ?></span>
+                <span class="forum-row__last-post-meta"><?= htmlspecialchars((string)($thread->updated_at ?? $thread->created_at)) ?></span>
+            </div>
         </div>
     </div>
 <?php endforeach; ?>

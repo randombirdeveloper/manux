@@ -71,28 +71,32 @@ class DatabaseSeoMetadataRepository implements SeoMetadataRepositoryInterface, L
 
     public function findSiteSeo(string $page = 'global'): ?array
     {
-        $record = $this->entityStore->findOneBy(SiteSeoSetting::class, ['page_identifier' => $page]);
-        if (!($record instanceof SiteSeoSetting)) {
+        try {
+            $record = $this->entityStore->findOneBy(SiteSeoSetting::class, ['page_identifier' => $page]);
+            if (!($record instanceof SiteSeoSetting)) {
+                return null;
+            }
+
+            return [
+                'id' => (int)($record->id ?? 0),
+                'page_identifier' => $record->page_identifier,
+                'meta_title' => (string)($record->meta_title ?? ''),
+                'meta_description' => (string)($record->meta_description ?? ''),
+                'meta_keywords' => (string)($record->meta_keywords ?? ''),
+                'og_title' => (string)($record->og_title ?? ''),
+                'og_description' => (string)($record->og_description ?? ''),
+                'og_image' => (string)($record->og_image ?? ''),
+                'og_type' => $record->og_type,
+                'twitter_card' => $record->twitter_card,
+                'canonical_url' => (string)($record->canonical_url ?? ''),
+                'robots' => $record->robots,
+                'structured_data' => (string)($record->structured_data ?? ''),
+                'created_at' => $record->created_at,
+                'updated_at' => $record->updated_at,
+            ];
+        } catch (\Throwable) {
             return null;
         }
-
-        return [
-            'id' => (int)($record->id ?? 0),
-            'page_identifier' => $record->page_identifier,
-            'meta_title' => (string)($record->meta_title ?? ''),
-            'meta_description' => (string)($record->meta_description ?? ''),
-            'meta_keywords' => (string)($record->meta_keywords ?? ''),
-            'og_title' => (string)($record->og_title ?? ''),
-            'og_description' => (string)($record->og_description ?? ''),
-            'og_image' => (string)($record->og_image ?? ''),
-            'og_type' => $record->og_type,
-            'twitter_card' => $record->twitter_card,
-            'canonical_url' => (string)($record->canonical_url ?? ''),
-            'robots' => $record->robots,
-            'structured_data' => (string)($record->structured_data ?? ''),
-            'created_at' => $record->created_at,
-            'updated_at' => $record->updated_at,
-        ];
     }
 
     public function saveSiteSeo(string $page, array $data): void
@@ -122,23 +126,27 @@ class DatabaseSeoMetadataRepository implements SeoMetadataRepositoryInterface, L
 
     public function findCategorySeo(int $categoryId): ?array
     {
-        $record = $this->entityStore->findOneBy(CategorySeoMetadata::class, ['category_id' => $categoryId]);
-        if (!($record instanceof CategorySeoMetadata)) {
+        try {
+            $record = $this->entityStore->findOneBy(CategorySeoMetadata::class, ['category_id' => $categoryId]);
+            if (!($record instanceof CategorySeoMetadata)) {
+                return null;
+            }
+
+            return [
+                'id' => (int)($record->id ?? 0),
+                'category_id' => $record->category_id,
+                'meta_title' => (string)($record->meta_title ?? ''),
+                'meta_description' => (string)($record->meta_description ?? ''),
+                'meta_keywords' => (string)($record->meta_keywords ?? ''),
+                'canonical_url' => (string)($record->canonical_url ?? ''),
+                'og_image' => (string)($record->og_image ?? ''),
+                'robots_control' => (string)($record->robots_control ?? 'index, follow'),
+                'created_at' => $record->created_at,
+                'updated_at' => $record->updated_at,
+            ];
+        } catch (\Throwable) {
             return null;
         }
-
-        return [
-            'id' => (int)($record->id ?? 0),
-            'category_id' => $record->category_id,
-            'meta_title' => (string)($record->meta_title ?? ''),
-            'meta_description' => (string)($record->meta_description ?? ''),
-            'meta_keywords' => (string)($record->meta_keywords ?? ''),
-            'canonical_url' => (string)($record->canonical_url ?? ''),
-            'og_image' => (string)($record->og_image ?? ''),
-            'robots_control' => (string)($record->robots_control ?? 'index, follow'),
-            'created_at' => $record->created_at,
-            'updated_at' => $record->updated_at,
-        ];
     }
 
     public function saveCategorySeo(int $categoryId, array $data): void
@@ -168,22 +176,27 @@ class DatabaseSeoMetadataRepository implements SeoMetadataRepositoryInterface, L
 
     public function findThreadSeo(int $threadId): ?array
     {
-        $record = $this->entityStore->findOneBy(ThreadSeoMetadata::class, ['thread_id' => $threadId]);
-        if (!($record instanceof ThreadSeoMetadata)) {
+        try {
+            $record = $this->entityStore->findOneBy(ThreadSeoMetadata::class, ['thread_id' => $threadId]);
+            if (!($record instanceof ThreadSeoMetadata)) {
+                return null;
+            }
+
+            return [
+                'id' => (int)($record->id ?? 0),
+                'thread_id' => $record->thread_id,
+                'meta_title' => (string)($record->meta_title ?? ''),
+                'meta_description' => (string)($record->meta_description ?? ''),
+                'meta_keywords' => (string)($record->meta_keywords ?? ''),
+                'canonical_url' => (string)($record->canonical_url ?? ''),
+                'og_image' => (string)($record->og_image ?? ''),
+                'robots_control' => (string)($record->robots_control ?? 'index, follow'),
+                'created_at' => $record->created_at,
+                'updated_at' => $record->updated_at,
+            ];
+        } catch (\Throwable) {
             return null;
         }
-
-        return [
-            'id' => (int)($record->id ?? 0),
-            'thread_id' => $record->thread_id,
-            'meta_title' => (string)($record->meta_title ?? ''),
-            'meta_description' => (string)($record->meta_description ?? ''),
-            'meta_keywords' => (string)($record->meta_keywords ?? ''),
-            'canonical_url' => (string)($record->canonical_url ?? ''),
-            'og_image' => (string)($record->og_image ?? ''),
-            'created_at' => $record->created_at,
-            'updated_at' => $record->updated_at,
-        ];
     }
 
     public function saveThreadSeo(int $threadId, array $data): void

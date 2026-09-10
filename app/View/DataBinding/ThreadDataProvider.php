@@ -4,16 +4,26 @@ declare(strict_types=1);
 
 namespace App\View\DataBinding;
 
+use App\Application\Contracts\PrincipalAuthorizationInterface;
+use App\Http\Helpers\WebAuthHelper;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use Throwable;
 
 class ThreadDataProvider implements DataProviderInterface
 {
     private ?ThreadRepositoryInterface $threads;
+    private ?CategoryRepositoryInterface $categories;
+    private ?PrincipalAuthorizationInterface $authorization;
 
-    public function __construct(?ThreadRepositoryInterface $threads = null)
-    {
+    public function __construct(
+        ?ThreadRepositoryInterface $threads = null,
+        ?CategoryRepositoryInterface $categories = null,
+        ?PrincipalAuthorizationInterface $authorization = null
+    ) {
         $this->threads = $threads;
+        $this->categories = $categories;
+        $this->authorization = $authorization;
     }
 
     private function resolveRepository(): ?ThreadRepositoryInterface
@@ -22,6 +32,22 @@ class ThreadDataProvider implements DataProviderInterface
             $this->threads = app(ThreadRepositoryInterface::class);
         }
         return $this->threads;
+    }
+
+    private function resolveCategoryRepository(): ?CategoryRepositoryInterface
+    {
+        if ($this->categories === null && function_exists('app') && app()->has(CategoryRepositoryInterface::class)) {
+            $this->categories = app(CategoryRepositoryInterface::class);
+        }
+        return $this->categories;
+    }
+
+    private function resolveAuthorization(): ?PrincipalAuthorizationInterface
+    {
+        if ($this->authorization === null && function_exists('app') && app()->has(PrincipalAuthorizationInterface::class)) {
+            $this->authorization = app(PrincipalAuthorizationInterface::class);
+        }
+        return $this->authorization;
     }
 
     public function getName(): string
@@ -35,10 +61,46 @@ class ThreadDataProvider implements DataProviderInterface
         $offset = max(0, (int)($params['offset'] ?? 0));
         $limit = max(1, min($limit, 100));
 
+        $currentUserId = function_exists('current_user_id') ? (current_user_id() ?? 0) : (WebAuthHelper::getUserId() ?? 0);
+        $auth = $this->resolveAuthorization();
+        $canManageThreads = $auth !== null && $currentUserId > 0 && $auth->allows($currentUserId, 'thread.manage');
+        $canManageCategories = $auth !== null && $currentUserId > 0 && $auth->allows($currentUserId, 'category.manage');
+
+        $categoryRepo = $this->resolveCategoryRepository();
+        $accessibleCategoryIds = [];
+        if ($categoryRepo !== null) {
+            $catCriteria = $canManageCategories ? [] : ['is_active' => 1];
+            $accessibleCats = $categoryRepo->findBy($catCriteria);
+            $accessibleCategoryIds = array_values(array_filter(array_map(
+                static fn(object $c): int => (int)($c->id ?? 0),
+                $accessibleCats
+            )));
+        }
+
         $criteria = [];
         if (!empty($params['category_id']) && (int)$params['category_id'] > 0) {
-            $criteria['category_id'] = (int)$params['category_id'];
+            $targetCatId = (int)$params['category_id'];
+            if (!empty($accessibleCategoryIds) && !in_array($targetCatId, $accessibleCategoryIds, true)) {
+                return [];
+            }
+            $criteria['category_id'] = $targetCatId;
+        } elseif (!empty($accessibleCategoryIds)) {
+            $criteria['category_id'] = $accessibleCategoryIds;
+        } elseif ($categoryRepo !== null) {
+            return [];
         }
+
+        if (!$canManageThreads) {
+            if ($currentUserId > 0) {
+                $criteria['$or'] = [
+                    ['is_private' => 0],
+                    ['user_id' => $currentUserId],
+                ];
+            } else {
+                $criteria['is_private'] = 0;
+            }
+        }
+
         if (!empty($params['exclude_pinned'])) {
             $criteria['is_pinned'] = 0;
         } elseif (!empty($params['only_pinned'])) {
@@ -53,9 +115,9 @@ class ThreadDataProvider implements DataProviderInterface
 
         $sort = (string)($params['sort'] ?? 'recent');
         $orderBy = match ($sort) {
-            'new', 'created_at' => ['created_at' => 'DESC'],
-            'views' => ['views' => 'DESC'],
-            'oldest' => ['id' => 'ASC'],
+            'latest', 'new', 'created_at' => ['created_at' => 'DESC', 'id' => 'DESC'],
+            'views' => ['views' => 'DESC', 'id' => 'DESC'],
+            'oldest' => ['created_at' => 'ASC', 'id' => 'ASC'],
             default => ['id' => 'DESC'],
         };
 
@@ -70,7 +132,7 @@ class ThreadDataProvider implements DataProviderInterface
                 $users = app()->has(\App\Domain\Repositories\UserRepositoryInterface::class) ? app(\App\Domain\Repositories\UserRepositoryInterface::class) : null;
                 $prefixes = app()->has(\App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface::class) ? app(\App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface::class) : null;
                 $posts = app()->has(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class) ? app(\App\Modules\Forum\Domain\Repository\PostRepositoryInterface::class) : null;
-                return \App\Services\ThreadListEnricher::enrich($threads, $translator, $users, $prefixes, $posts);
+                return \App\Services\ThreadListEnricher::enrich($threads, $translator, $users, $prefixes, $posts, $categoryRepo);
             }
             return $threads;
         } catch (Throwable $e) {

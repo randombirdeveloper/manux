@@ -100,6 +100,7 @@ final class ForumOverviewIntegrationTest extends TestCase
             user_id INTEGER NOT NULL,
             category_id INTEGER NOT NULL,
             tenant_id INTEGER NULL,
+            is_private INTEGER NOT NULL DEFAULT 0,
             deleted_at DATETIME NULL,
             created_at DATETIME NOT NULL
         )');
@@ -157,6 +158,7 @@ final class ForumOverviewIntegrationTest extends TestCase
         $this->pdo->exec("INSERT INTO threads (id, title, slug, views, user_id, category_id, tenant_id, created_at) VALUES (1, 'First Thread', 'first-thread', 150, 1, 1, 1, '{$past}')");
         $this->pdo->exec("INSERT INTO threads (id, title, slug, views, user_id, category_id, tenant_id, created_at) VALUES (2, 'Second Thread', 'second-thread', 50, 2, 2, 1, '{$now}')");
         $this->pdo->exec("INSERT INTO threads (id, title, slug, views, user_id, category_id, tenant_id, deleted_at, created_at) VALUES (3, 'Deleted Thread', 'deleted-thread', 5, 1, 1, 1, '{$now}', '{$past}')");
+        $this->pdo->exec("INSERT INTO threads (id, title, slug, views, user_id, category_id, tenant_id, is_private, created_at) VALUES (4, 'Private Thread', 'private-thread', 25, 1, 1, 1, 1, '{$now}')");
 
         $this->pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, tenant_id, created_at) VALUES (1, 1, 2, '<p>This is a reply to the first thread</p>', 1, '{$now}')");
         $this->pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, tenant_id, created_at) VALUES (2, 1, 1, '<p>Another reply with <b>html</b> tags</p>', 1, '{$now}')");
@@ -207,6 +209,7 @@ final class ForumOverviewIntegrationTest extends TestCase
         self::assertSame('Second Thread', $recentTopics[0]['title']);
         self::assertSame('First Thread', $recentTopics[1]['title']);
         self::assertSame(2, (int)$recentTopics[1]['reply_count']);
+        self::assertNotContains('Private Thread', array_column($recentTopics, 'title'));
 
         $recentReplies = $snapshot->get('recent_replies');
         self::assertCount(2, $recentReplies);

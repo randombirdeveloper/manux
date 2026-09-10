@@ -39,14 +39,19 @@ final class BreadcrumbComponent extends AbstractComponent
 
     public function render(array $props = [], array $slots = []): string
     {
+        $p = $this->mergeProps($props);
+        $showHome = !empty($p['show_home']);
+
         $breadcrumbs = $slots['breadcrumbs'] ?? [];
         if (empty($breadcrumbs)) {
             $breadcrumbs = [];
-            $breadcrumbs[] = [
-                'label' => (string)__('theme.breadcrumbs.home'),
-                'url' => function_exists('route') ? route('forum.index') : '/',
-                'active' => false,
-            ];
+            if ($showHome) {
+                $breadcrumbs[] = [
+                    'label' => (string)__('theme.breadcrumbs.home'),
+                    'url' => function_exists('route') ? route('forum.index') : '/',
+                    'active' => false,
+                ];
+            }
 
             if (isset($slots['category'])) {
                 $cat = $slots['category'];
@@ -67,12 +72,16 @@ final class BreadcrumbComponent extends AbstractComponent
             }
         }
 
+        if (empty($breadcrumbs)) {
+            return '';
+        }
+
         if (count($breadcrumbs) <= 1 && empty($breadcrumbs[0]['active'])) {
             $breadcrumbs[0]['active'] = true;
         }
 
-        $html = "<nav class='breadcrumb-bar mb-4' aria-label='" . htmlspecialchars((string)__('theme.breadcrumbs.nav')) . "'>
-            <div class='site-container px-0'>
+        $html = "<nav class='breadcrumb-bar mb-4 w-full' aria-label='" . htmlspecialchars((string)__('theme.breadcrumbs.nav')) . "'>
+            <div class='site-container px-0 w-full'>
                 <ol class='breadcrumb-list flex items-center flex-wrap gap-2 text-xs text-dark-muted m-0 p-0 list-none'>";
 
         $total = count($breadcrumbs);
@@ -82,7 +91,7 @@ final class BreadcrumbComponent extends AbstractComponent
             $url = $this->sanitize((string)($item['url'] ?? '#'));
 
             $html .= "<li class='breadcrumb-item flex items-center gap-2 " . ($isLast ? 'text-white font-semibold' : '') . "' " . ($isLast ? "aria-current='page'" : "") . ">";
-            if ($i === 0) {
+            if ($i === 0 && $showHome) {
                 $html .= "<i class='fa-solid fa-house text-brand-500 text-[11px]'></i>";
             }
             if ($isLast) {

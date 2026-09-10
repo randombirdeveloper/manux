@@ -29,6 +29,54 @@ class PageBuilderRenderer
 
     public function renderLayoutData(array $layoutData, string $slug = 'home', array $contextData = [], ?string $layout = null): string
     {
+        if ($slug === 'home') {
+            $hasBottomStats = false;
+            foreach ($layoutData['sections'] as &$section) {
+                if (($section['id'] ?? '') === 'sec-forum-stats') {
+                    $hasBottomStats = true;
+                    continue;
+                }
+                foreach ($section['rows'] as &$row) {
+                    foreach ($row['columns'] as &$column) {
+                        $colId = (string)($column['id'] ?? '');
+                        $span = (int)($column['settings']['span'] ?? 12);
+                        if (str_contains($colId, 'sidebar') || $span <= 6) {
+                            $key = isset($column['widgets']) ? 'widgets' : 'components';
+                            $column[$key] = array_values(array_filter($column[$key] ?? [],
+                                static fn(array $widget): bool => ($widget['component'] ?? $widget['name'] ?? '') !== 'forum-stats'));
+                        }
+                    }
+                    unset($column);
+                }
+                unset($row);
+            }
+            unset($section);
+
+            if (!$hasBottomStats) {
+                $layoutData['sections'][] = [
+                    'id' => 'sec-forum-stats',
+                    'settings' => ['background' => 'transparent', 'full_width' => false],
+                    'rows' => [
+                        [
+                            'id' => 'row-forum-stats',
+                            'columns' => [
+                                [
+                                    'id' => 'col-forum-stats',
+                                    'settings' => ['span' => 12],
+                                    'widgets' => [
+                                        [
+                                            'id' => 'w-forum-stats',
+                                            'component' => 'forum-stats',
+                                            'props' => ['scope' => 'global', 'columns' => 4],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ];
+            }
+        }
         $slotName = "layout.{$slug}.lead";
         $hasOverviewWidget = $this->hasComponentInLayout($layoutData, 'forum-overview');
 
@@ -36,6 +84,9 @@ class PageBuilderRenderer
         if (!$hasOverviewWidget && \App\View\SlotRegistry::hasSlot($slotName)) {
             $leadHtml = \App\View\SlotRegistry::render($slotName, $contextData);
         }
+
+        $hasStatsWidget = $this->hasComponentInLayout($layoutData, 'forum-stats');
+        $contextData['has_stats_rendered'] = $hasStatsWidget || !empty($contextData['has_stats_rendered']);
 
         $sections = $layoutData['sections'] ?? [];
         if (empty($sections)) {
@@ -119,4 +170,3 @@ class PageBuilderRenderer
         return false;
     }
 }
-

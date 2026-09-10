@@ -40,6 +40,7 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
                 'recent_replies' => $this->fetchRecentReplies($query, $tenantId),
                 'most_replied_topics' => $this->fetchMostRepliedTopics($query, $tenantId),
                 'most_viewed_topics' => $this->fetchMostViewedTopics($query, $tenantId),
+                'unanswered_topics' => $this->fetchUnansweredTopics($query, $tenantId),
                 'online_members' => $this->fetchOnlineMembers($query, $tenantId),
                 'new_members' => $this->fetchNewMembers($query, $tenantId),
                 'top_posters' => $this->fetchTopPosters($query, $tenantId),
@@ -62,6 +63,7 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             $limit = $query->getLimit('recent_topics', 5);
             [$catSql, $catParams] = $this->buildCategoryFilterSql($query, 'c');
             $tenantSql = $this->buildTenantFilterSql('t', $tenantId);
+            $visibilitySql = $this->buildThreadVisibilitySql('t');
 
             $sql = "SELECT t.id, t.title, t.slug, t.views, t.created_at, t.user_id,
                            u.username,
@@ -72,8 +74,9 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
                     JOIN categories c ON c.id = t.category_id AND c.deleted_at IS NULL AND c.is_active = 1
                     WHERE t.deleted_at IS NULL
                       {$tenantSql}
+                      {$visibilitySql}
                       {$catSql}
-                    ORDER BY t.created_at DESC
+                    ORDER BY t.created_at DESC, t.id DESC
                     LIMIT {$limit}";
 
             $stmt = $this->pdo->prepare($sql);
@@ -93,6 +96,7 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             $limit = $query->getLimit('recent_replies', 5);
             [$catSql, $catParams] = $this->buildCategoryFilterSql($query, 'c');
             $tenantSql = $this->buildTenantFilterSql('p', $tenantId);
+            $visibilitySql = $this->buildThreadVisibilitySql('t');
 
             $sql = "SELECT p.id, p.thread_id, p.content, p.created_at, p.user_id,
                            u.username,
@@ -104,6 +108,7 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
                     JOIN categories c ON c.id = t.category_id AND c.deleted_at IS NULL AND c.is_active = 1
                     WHERE p.deleted_at IS NULL
                       {$tenantSql}
+                      {$visibilitySql}
                       {$catSql}
                     ORDER BY p.created_at DESC
                     LIMIT {$limit}";
@@ -136,6 +141,7 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             $limit = $query->getLimit('most_replied_topics', 5);
             [$catSql, $catParams] = $this->buildCategoryFilterSql($query, 'c');
             $tenantSql = $this->buildTenantFilterSql('t', $tenantId);
+            $visibilitySql = $this->buildThreadVisibilitySql('t');
 
             $periodDate = date('Y-m-d H:i:s', max(0, (int)strtotime("-{$query->popularityPeriodDays} days")));
             $params = array_merge($catParams, [':period_date' => $periodDate]);
@@ -150,6 +156,7 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
                     LEFT JOIN posts p ON p.thread_id = t.id AND p.deleted_at IS NULL" . $this->buildTenantFilterSql('p', $tenantId) . "
                     WHERE t.deleted_at IS NULL
                       {$tenantSql}
+                      {$visibilitySql}
                       {$catSql}
                       AND (t.created_at >= :period_date OR p.created_at >= :period_date)
                     GROUP BY t.id, t.title, t.slug, t.views, t.created_at, t.user_id, u.username, c.id, c.name, c.slug, c.icon
@@ -171,6 +178,7 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
                                LEFT JOIN posts p ON p.thread_id = t.id AND p.deleted_at IS NULL" . $this->buildTenantFilterSql('p', $tenantId) . "
                                WHERE t.deleted_at IS NULL
                                  {$tenantSql}
+                                 {$visibilitySql}
                                  {$catSql}
                                GROUP BY t.id, t.title, t.slug, t.views, t.created_at, t.user_id, u.username, c.id, c.name, c.slug, c.icon
                                ORDER BY reply_count DESC, t.created_at DESC
@@ -193,6 +201,7 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             $limit = $query->getLimit('most_viewed_topics', 5);
             [$catSql, $catParams] = $this->buildCategoryFilterSql($query, 'c');
             $tenantSql = $this->buildTenantFilterSql('t', $tenantId);
+            $visibilitySql = $this->buildThreadVisibilitySql('t');
 
             $periodDate = date('Y-m-d H:i:s', max(0, (int)strtotime("-{$query->popularityPeriodDays} days")));
             $params = array_merge($catParams, [':period_date' => $periodDate]);
@@ -206,6 +215,7 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
                     JOIN categories c ON c.id = t.category_id AND c.deleted_at IS NULL AND c.is_active = 1
                     WHERE t.deleted_at IS NULL
                       {$tenantSql}
+                      {$visibilitySql}
                       {$catSql}
                       AND t.created_at >= :period_date
                     ORDER BY t.views DESC, t.created_at DESC
@@ -225,6 +235,7 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
                                JOIN categories c ON c.id = t.category_id AND c.deleted_at IS NULL AND c.is_active = 1
                                WHERE t.deleted_at IS NULL
                                  {$tenantSql}
+                                 {$visibilitySql}
                                  {$catSql}
                                ORDER BY t.views DESC, t.created_at DESC
                                LIMIT {$limit}";
@@ -236,6 +247,43 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             return is_array($rows) ? $rows : [];
         } catch (Throwable $e) {
             error_log('[DatabaseOverviewQueryPort] fetchMostViewedTopics failed: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    private function fetchUnansweredTopics(OverviewQuery $query, ?int $tenantId): array
+    {
+        try {
+            $limit = $query->getLimit('unanswered_topics', 5);
+            [$catSql, $catParams] = $this->buildCategoryFilterSql($query, 'c');
+            $tenantSql = $this->buildTenantFilterSql('t', $tenantId);
+            $visibilitySql = $this->buildThreadVisibilitySql('t');
+
+            $sql = "SELECT t.id, t.title, t.slug, t.views, t.created_at, t.user_id,
+                           u.username,
+                           c.id AS category_id, c.name AS category_name, c.slug AS category_slug, c.icon AS category_icon,
+                           0 AS reply_count
+                    FROM threads t
+                    JOIN users u ON u.id = t.user_id AND u.deleted_at IS NULL
+                    JOIN categories c ON c.id = t.category_id AND c.deleted_at IS NULL AND c.is_active = 1
+                    WHERE t.deleted_at IS NULL
+                      {$tenantSql}
+                      {$visibilitySql}
+                      {$catSql}
+                      AND NOT EXISTS (
+                          SELECT 1 FROM posts p 
+                          WHERE p.thread_id = t.id AND p.deleted_at IS NULL" . $this->buildTenantFilterSql('p', $tenantId) . "
+                      )
+                    ORDER BY t.created_at DESC, t.id DESC
+                    LIMIT {$limit}";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute($catParams);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            return is_array($rows) ? $rows : [];
+        } catch (Throwable $e) {
+            error_log('[DatabaseOverviewQueryPort] fetchUnansweredTopics failed: ' . $e->getMessage());
             return [];
         }
     }
@@ -386,16 +434,20 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
         try {
             $tenantThreadSql = $this->buildTenantFilterSql('t', $tenantId);
             $tenantPostSql = $this->buildTenantFilterSql('p', $tenantId);
+            $visibilitySql = $this->buildThreadVisibilitySql('t');
             [$catSql, $catParams] = $this->buildCategoryFilterSql($query, 'c');
 
             $threadsStmt = $this->pdo->prepare("SELECT COUNT(*) FROM threads t
                                                 JOIN categories c ON c.id = t.category_id AND c.deleted_at IS NULL AND c.is_active = 1
-                                                WHERE t.deleted_at IS NULL {$tenantThreadSql} {$catSql}");
+                                                WHERE t.deleted_at IS NULL {$tenantThreadSql} {$visibilitySql} {$catSql}");
             $threadsStmt->execute($catParams);
             $totalTopics = (int)$threadsStmt->fetchColumn();
 
-            $postsStmt = $this->pdo->prepare("SELECT COUNT(*) FROM posts p WHERE p.deleted_at IS NULL {$tenantPostSql}");
-            $postsStmt->execute();
+            $postsStmt = $this->pdo->prepare("SELECT COUNT(*) FROM posts p
+                                              JOIN threads t ON t.id = p.thread_id AND t.deleted_at IS NULL
+                                              JOIN categories c ON c.id = t.category_id AND c.deleted_at IS NULL AND c.is_active = 1
+                                              WHERE p.deleted_at IS NULL {$tenantPostSql} {$visibilitySql} {$catSql}");
+            $postsStmt->execute($catParams);
             $totalPosts = (int)$postsStmt->fetchColumn();
 
             $membershipWhere = '';
@@ -489,6 +541,11 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
         }
 
         return " AND ({$alias}.tenant_id = {$tenantId} OR {$alias}.tenant_id IS NULL)";
+    }
+
+    private function buildThreadVisibilitySql(string $alias): string
+    {
+        return $this->hasColumn('threads', 'is_private') ? "AND COALESCE({$alias}.is_private, 0) = 0" : '';
     }
 
     private function resolveTenantId(string $tenantKey): int

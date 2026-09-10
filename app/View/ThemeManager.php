@@ -68,12 +68,28 @@ class ThemeManager
             if (isset($manifest[$safePath]['file'])) {
                 return "/build/" . $manifest[$safePath]['file'];
             }
-            if (isset($manifest[$safePath])) {
+            if (isset($manifest[$safePath]) && is_string($manifest[$safePath])) {
                 return "/themes/{$current}/" . $manifest[$safePath];
             }
         }
 
         return "/themes/{$current}/{$safePath}";
+    }
+
+    public function themeAssetIntegrity(string $path): string
+    {
+        $current = \App\Security\PathSanitizer::sanitizeFilename($this->getActiveTheme());
+        $safePath = \App\Security\PathSanitizer::sanitizePath($path);
+
+        $manifestFile = "{$this->themesPath}/{$current}/manifest.json";
+        if (file_exists($manifestFile)) {
+            $manifest = json_decode((string)file_get_contents($manifestFile), true);
+            if (is_array($manifest) && isset($manifest[$safePath]['integrity'])) {
+                return (string)$manifest[$safePath]['integrity'];
+            }
+        }
+
+        return '';
     }
 
     public function getThemeConfig(string $themeName): ?array

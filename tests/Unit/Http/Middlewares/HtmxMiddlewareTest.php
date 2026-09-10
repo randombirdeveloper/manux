@@ -98,4 +98,31 @@ final class HtmxMiddlewareTest extends TestCase
 
         self::assertFalse($response->hasHeader('HX-Push-Url'));
     }
+
+    public function testHtmxBoostedRequestSetsIsBoostedAttribute(): void
+    {
+        $headers = [
+            'HX-Request' => 'true',
+            'HX-Boosted' => 'true',
+        ];
+        $request = new Psr7Request('GET', '/leaderboard', $headers);
+
+        $handler = new class implements RequestHandlerInterface {
+            public ?bool $capturedIsHtmx = null;
+            public ?bool $capturedIsBoosted = null;
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                $this->capturedIsHtmx = $request->getAttribute('is_htmx');
+                $this->capturedIsBoosted = $request->getAttribute('is_boosted');
+                return new Psr7Response(200, [], 'full_html');
+            }
+        };
+
+        $response = $this->middleware->process($request, $handler);
+
+        self::assertTrue($handler->capturedIsHtmx);
+        self::assertTrue($handler->capturedIsBoosted);
+        self::assertSame(200, $response->getStatusCode());
+    }
 }
+

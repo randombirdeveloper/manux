@@ -74,10 +74,10 @@
             "bytes": 2851
         },
         "css/tailwind.css": {
-            "file": "dist/css/tailwind.5a3f61b2e28f.css",
-            "integrity": "sha384-trL20aiOzWY0wAAVCj7v6vNSGtSFtWfTFvorVm8zzfTbOfMmcBTq1MhDdr4SHK3X",
-            "sha256": "5a3f61b2e28f1f4fc6eb4a6475cc5304148a779a6145e673d2bb2e6600d8d667",
-            "bytes": 66745
+            "file": "dist/css/tailwind.aa45e05962d2.css",
+            "integrity": "sha384-v8ygCIQWpUYp2pPhvwMfBOiEc1hPnaZrmnUE0u9g39XNf7K4Xwx6c0z69mAAbGne",
+            "sha256": "aa45e05962d2e673f1e352c08467d869413442d99689409b16ca853edc6a3d9b",
+            "bytes": 58711
         },
         "css/theme-default.min.css": {
             "file": "dist/css/theme-default.min.0bd48d955a40.css",
@@ -248,10 +248,10 @@
             "bytes": 1043
         },
         "js/theme-customizer.js": {
-            "file": "dist/js/theme-customizer.08af619c858c.js",
-            "integrity": "sha384-3CIm4+KjviY7LExf7qFUXwvyhE7ItWUeKaaYMiZnaKpBM17WUeJhItW7XYk+Myvy",
-            "sha256": "08af619c858c0b00c7e73b3893a1f662c3a75a590fa28a32de47c187dad8b0c7",
-            "bytes": 9146
+            "file": "dist/js/theme-customizer.261db26b82ea.js",
+            "integrity": "sha384-OR45Y9O4ye1yzzvHdMKTkr6Y4Rs4XNkQdepOp4/natijcyY62FrV3OESXw0Y/a00",
+            "sha256": "261db26b82ea9ab5594277ba19017f035b40d5325a470e1ac8efeb007fdea6ac",
+            "bytes": 9707
         },
         "js/threads-form.js": {
             "file": "dist/js/threads-form.3539bd72cb88.js",

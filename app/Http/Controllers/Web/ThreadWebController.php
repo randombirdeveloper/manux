@@ -133,7 +133,11 @@ class ThreadWebController
             ],
         ];
 
-        $html = ($request->getAttribute('is_htmx', false) === true || strtolower($request->getHeaderLine('HX-Request')) === 'true')
+        $isBoosted = (bool)$request->getAttribute('is_boosted', false)
+            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true';
+        $isHtmxPartial = ((bool)$request->getAttribute('is_htmx', false) || strtolower($request->getHeaderLine('HX-Request')) === 'true') && !$isBoosted;
+
+        $html = $isHtmxPartial
             ? $this->view->render('threads/index', $contextData, null)
             : $this->renderer->renderPageType(PageType::THREADS_INDEX, $contextData);
 
@@ -320,7 +324,11 @@ class ThreadWebController
             ],
         ];
 
-        $html = ($request->getAttribute('is_htmx', false) === true || strtolower($request->getHeaderLine('HX-Request')) === 'true')
+        $isBoosted = (bool)$request->getAttribute('is_boosted', false)
+            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true';
+        $isHtmxPartial = ((bool)$request->getAttribute('is_htmx', false) || strtolower($request->getHeaderLine('HX-Request')) === 'true') && !$isBoosted;
+
+        $html = $isHtmxPartial
             ? $this->view->render('threads/show', $contextData, null)
             : $this->renderer->renderPageType(PageType::THREAD_DETAIL, $contextData);
 

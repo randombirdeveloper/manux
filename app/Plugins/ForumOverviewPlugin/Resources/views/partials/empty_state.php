@@ -14,11 +14,11 @@ $emptyKey = match ($blockKey ?? '') {
     default => 'plugins.forum_overview.empty.no_topics',
 };
 ?>
-<div class="flex flex-col items-center justify-center text-center p-6 rounded-xl bg-dark-bg/40 border border-white/5 space-y-2">
-    <div class="w-10 h-10 rounded-full bg-white/5 text-dark-muted flex items-center justify-center text-sm border border-white/5">
+<div class="overview-empty">
+    <div class="overview-empty__icon">
         <i class="fa-solid fa-inbox"></i>
     </div>
-    <p class="text-xs text-dark-muted m-0">
+    <p>
         <?= htmlspecialchars(__($emptyKey)) ?>
     </p>
 </div>

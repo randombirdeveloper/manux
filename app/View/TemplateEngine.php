@@ -29,6 +29,11 @@ class TemplateEngine
             $viewPath = $this->themeManager->resolveTemplate($view);
         }
 
+        if (str_starts_with($view, 'errors/') || str_starts_with($view, 'admin/errors/')) {
+            $layout = null;
+        }
+
+        $data['_has_layout'] = ($layout !== null);
         extract($data, EXTR_SKIP);
 
         ob_start();

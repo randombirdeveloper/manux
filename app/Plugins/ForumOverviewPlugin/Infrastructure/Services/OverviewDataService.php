@@ -117,7 +117,8 @@ final class OverviewDataService
         int $visitorRoleId,
         string $locale = 'en',
         ?OverviewSettings $customSettings = null,
-        bool $skipCache = false
+        bool $skipCache = false,
+        string $instanceKey = 'primary'
     ): string {
         $settings = $customSettings ?? $this->getSettings($tenantKey);
         $snapshot = $this->getSnapshot($tenantKey, $visitorRoleId, $settings, $skipCache);
@@ -129,6 +130,7 @@ final class OverviewDataService
             'tenantKey' => $tenantKey,
             'locale' => $locale,
             'templateEngine' => $this->templateEngine,
+            'instanceKey' => $instanceKey,
         ]);
     }
 

@@ -66,6 +66,12 @@ class StyleLoader
             'attributes' => [],
             'in_footer' => false,
         ],
+        'htmx' => [
+            'type' => 'js',
+            'src' => 'https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js',
+            'attributes' => ['defer' => 'defer'],
+            'in_footer' => false,
+        ],
         'theme_core' => [
             'type' => 'css',
             'src' => 'theme_asset:css/style.css',
@@ -88,9 +94,29 @@ class StyleLoader
     private array $enqueuedStyles = [];
     private array $enqueuedScripts = [];
 
+    private string $scope = 'admin';
+
     public function __construct()
     {
         $this->loadDefaults();
+    }
+
+    public function setScope(string $scope): self
+    {
+        $this->scope = $scope;
+        if ($this->scope !== 'admin') {
+            unset(
+                $this->enqueuedStyles['admin_tailwind'],
+                $this->enqueuedStyles['tailwind_cdn'],
+                $this->enqueuedScripts['tailwind_cdn']
+            );
+        }
+        return $this;
+    }
+
+    public function getScope(): string
+    {
+        return $this->scope;
     }
 
     public static function getInstance(): self
@@ -126,8 +152,18 @@ class StyleLoader
         return $this;
     }
 
-    public function loadDefaults(): self
+    public function loadDefaults(?string $scope = null): self
     {
+        if ($scope !== null) {
+            $this->setScope($scope);
+        } elseif ($this->scope !== 'admin') {
+            unset(
+                $this->enqueuedStyles['admin_tailwind'],
+                $this->enqueuedStyles['tailwind_cdn'],
+                $this->enqueuedScripts['tailwind_cdn']
+            );
+        }
+
         $isDebug = false;
         if (isset($_ENV['APP_DEBUG'])) {
             $isDebug = filter_var($_ENV['APP_DEBUG'], FILTER_VALIDATE_BOOLEAN);
@@ -135,12 +171,14 @@ class StyleLoader
             $isDebug = (bool)\App\Core\Config::get('app.debug', false);
         }
         $defaultStyles = ['theme_core', 'fontawesome', 'sweetalert2', 'outfit'];
-        $defaultScripts = ['sweetalert2_js', 'theme_app_js', 'theme_postbit_js'];
+        $defaultScripts = ['sweetalert2_js', 'htmx', 'theme_app_js', 'theme_postbit_js'];
 
-        if ($isDebug) {
-            $this->enqueue('tailwind_cdn');
-        } else {
-            $defaultStyles[] = 'admin_tailwind';
+        if ($this->scope === 'admin') {
+            if ($isDebug) {
+                $this->enqueue('tailwind_cdn');
+            } else {
+                $defaultStyles[] = 'admin_tailwind';
+            }
         }
 
         foreach ($defaultStyles as $handle) {
@@ -218,6 +256,10 @@ class StyleLoader
             $isDebug = (bool)\App\Core\Config::get('app.debug', false);
         }
 
+        if ($this->scope === 'forum' && ($handle === 'admin_tailwind' || $handle === 'tailwind_cdn')) {
+            return $this;
+        }
+
         if ($isDebug && $handle === 'admin_tailwind') {
             return $this;
         }
@@ -276,6 +318,9 @@ class StyleLoader
         }
 
         foreach ($this->enqueuedStyles as $handle => $asset) {
+            if ($this->scope !== 'admin' && ($handle === 'admin_tailwind' || $handle === 'tailwind_cdn')) {
+                continue;
+            }
             $url = $this->resolveSrc((string)$asset['src']);
             $attrStr = $this->renderAttributes((array)($asset['attributes'] ?? []));
             $safeHandle = htmlspecialchars($handle, ENT_QUOTES, 'UTF-8');
@@ -293,6 +338,9 @@ class StyleLoader
 
         $html = '';
         foreach ($this->enqueuedScripts as $handle => $asset) {
+            if ($this->scope !== 'admin' && ($handle === 'admin_tailwind' || $handle === 'tailwind_cdn')) {
+                continue;
+            }
             $inFooter = (bool)($asset['in_footer'] ?? true);
             if ($inFooter === $footer) {
                 $url = $this->resolveSrc((string)$asset['src']);
@@ -307,6 +355,7 @@ class StyleLoader
 
     public function clear(): void
     {
+        $this->scope = 'admin';
         $this->enqueuedStyles = [];
         $this->enqueuedScripts = [];
     }

@@ -41,10 +41,10 @@ final class OverviewAvatarProviderTest extends TestCase
         $provider = new DefaultOverviewAvatarProvider();
         $html = $provider->getAvatar(1, 'Alice Smith', 'sm');
 
-        self::assertStringContainsString('AL', $html);
+        self::assertStringContainsString('AS', $html);
         self::assertStringContainsString('title=\'Alice Smith\'', $html);
-        self::assertStringContainsString('linear-gradient', $html);
-        self::assertStringContainsString('w-8 h-8', $html);
+        self::assertStringContainsString('overview-avatar--sm', $html);
+        self::assertStringNotContainsString('linear-gradient', $html);
     }
 
     public function testPhotoUrlRendersImageTag(): void
@@ -55,7 +55,7 @@ final class OverviewAvatarProviderTest extends TestCase
         self::assertStringContainsString('<img', $html);
         self::assertStringContainsString('src=\'https://example.com/bob.jpg\'', $html);
         self::assertStringContainsString('alt=\'Bob\'', $html);
-        self::assertStringContainsString('w-10 h-10', $html);
+        self::assertStringContainsString('overview-avatar--md', $html);
     }
 
     public function testDifferentSizes(): void
@@ -63,16 +63,39 @@ final class OverviewAvatarProviderTest extends TestCase
         $provider = new DefaultOverviewAvatarProvider();
 
         $xs = $provider->getAvatar(1, 'Charlie', 'xs');
-        self::assertStringContainsString('w-6 h-6', $xs);
+        self::assertStringContainsString('overview-avatar--xs', $xs);
 
         $sm = $provider->getAvatar(1, 'Charlie', 'sm');
-        self::assertStringContainsString('w-8 h-8', $sm);
+        self::assertStringContainsString('overview-avatar--sm', $sm);
 
         $md = $provider->getAvatar(1, 'Charlie', 'md');
-        self::assertStringContainsString('w-10 h-10', $md);
+        self::assertStringContainsString('overview-avatar--md', $md);
 
         $lg = $provider->getAvatar(1, 'Charlie', 'lg');
-        self::assertStringContainsString('w-12 h-12', $lg);
+        self::assertStringContainsString('overview-avatar--lg', $lg);
+    }
+
+    public function testUnicodeAndSingleWordInitials(): void
+    {
+        $provider = new DefaultOverviewAvatarProvider();
+
+        self::assertStringContainsString('ÇÖ', $provider->getAvatar(1, 'Çağrı Öz'));
+        self::assertStringContainsString('ŞE', $provider->getAvatar(2, 'şeyma'));
+        self::assertStringContainsString('Ö', $provider->getAvatar(3, 'Ö'));
+        self::assertStringContainsString('İB', $provider->getAvatar(4, 'ibrahim'));
+        self::assertStringContainsString('IŞ', $provider->getAvatar(5, 'ışık'));
+        self::assertStringContainsString('İY', $provider->getAvatar(6, 'İlker Yılmaz'));
+        self::assertStringContainsString('AY', $provider->getAvatar(7, 'Ahmet Can Yılmaz'));
+        self::assertStringContainsString('SY', $provider->getAvatar(8, 'syrox'));
+    }
+
+    public function testEmptyNameUsesTranslatedFallback(): void
+    {
+        $provider = new DefaultOverviewAvatarProvider();
+        $html = $provider->getAvatar(1, '');
+
+        self::assertStringContainsString('overview-avatar', $html);
+        self::assertStringNotContainsString('title=\'\'', $html);
     }
 
     public function testXssEscapingInUsername(): void

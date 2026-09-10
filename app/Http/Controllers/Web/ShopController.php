@@ -26,7 +26,7 @@ final class ShopController
         $html = $this->view->render('gamification/shop', [
             'items' => $items,
             'title' => $this->translator->trans('gamification.shop.title'),
-        ]);
+        ], 'layouts/main');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }

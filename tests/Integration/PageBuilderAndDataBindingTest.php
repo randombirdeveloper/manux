@@ -52,10 +52,10 @@ final class PageBuilderAndDataBindingTest extends TestCase
 
         $renderer = new PageBuilderRenderer($builderEngine, $layoutManager, $templateEngine);
 
-        
         $rawContent = $renderer->renderLayout('home', [], null);
         $this->assertTrue(is_string($rawContent), 'Raw layout content should be string');
-        $this->assertStringContainsString("class='card card--glass", $rawContent);
+        $this->assertStringContainsString("class='panel category-section", $rawContent);
+        $this->assertStringContainsString("site-statistics-section", $rawContent);
 
         
         $wrappedContent = $renderer->renderLayout('home', []);

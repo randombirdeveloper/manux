@@ -11,32 +11,41 @@ $logoText = !empty($logoConfig['text_key']) ? __((string)$logoConfig['text_key']
 $logoSubtitle = !empty($logoConfig['subtitle_key']) ? __((string)$logoConfig['subtitle_key']) : '';
 $logoIcon = (string)($logoConfig['icon'] ?? 'fa-fire-flame-curved');
 $logoSrc = (string)($logoConfig['src'] ?? '');
+$currentUri = (string)($currentUri ?? ($_SERVER['REQUEST_URI'] ?? '/'));
+$currentLocale = (string)($currentLocale ?? ($_GET['lang'] ?? ($_SESSION['locale'] ?? 'tr')));
+$currentUserId = (int)($currentUserId ?? (current_user_id() ?? 0));
+$currentUsername = (string)($_SESSION['username'] ?? ($_SESSION['user']['username'] ?? ''));
+$currentUserAvatar = (string)($_SESSION['avatar'] ?? ($_SESSION['user']['avatar'] ?? ''));
+$userInitials = mb_strtoupper(mb_substr($currentUsername !== '' ? $currentUsername : 'M', 0, 2, 'UTF-8'), 'UTF-8');
+$unreadNotificationsCount = (int)($unreadNotificationsCount ?? 0);
+$isAdmin = !empty($_SESSION['is_admin'])
+    || !empty($_SESSION['user']['is_admin'])
+    || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'admin');
 ?>
-<div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-    <div class="flex items-center gap-6 shrink-0">
-        <a href="<?= htmlspecialchars(route('forum.index')) ?>" class="site-logo flex items-center gap-3 group no-underline hover:no-underline select-none" aria-label="<?= htmlspecialchars($logoText) ?>">
+<div class="site-header__inner">
+    <div class="site-header__brand">
+        <a href="<?= htmlspecialchars(route('forum.index')) ?>" class="site-header__brand no-underline" aria-label="<?= htmlspecialchars($logoText) ?>">
             <?php if (!empty($logoSrc)): ?>
-                <img src="<?= htmlspecialchars(url($logoSrc)) ?>" alt="<?= htmlspecialchars($logoText) ?>" class="h-10 w-auto object-contain" />
+                <img src="<?= htmlspecialchars(url($logoSrc)) ?>" alt="<?= htmlspecialchars($logoText) ?>" class="site-header__brand-logo" />
             <?php else: ?>
-                <div class="site-logo-icon w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-lg shadow-brand-600/35 border border-white/20 shrink-0 group-hover:scale-105 group-hover:shadow-brand-600/50 transition-all" aria-hidden="true">
-                    <i class="fa-solid <?= htmlspecialchars($logoIcon) ?> text-lg"></i>
+                <div class="site-header__brand-mark" aria-hidden="true">
+                    <i class="<?= htmlspecialchars(normalize_fa_icon($logoIcon, 'fa-comments')) ?>"></i>
                 </div>
             <?php endif; ?>
-            <div class="leading-none">
-                <span class="text-xl font-extrabold font-heading text-white tracking-tight group-hover:text-brand-600 transition-colors flex items-center gap-0.5 no-underline">
-                    <?= htmlspecialchars($logoText) ?><span class="text-brand-600">.</span>
-                </span>
-                <?php if ($logoSubtitle !== ''): ?>
-                    <span class="text-[9px] uppercase font-bold tracking-widest text-dark-dim block mt-0.5 no-underline">
-                        <?= htmlspecialchars($logoSubtitle) ?>
-                    </span>
-                <?php endif; ?>
-            </div>
+            <span class="site-header__brand-title">
+                <?= htmlspecialchars($logoText) ?><span class="text-primary">.</span>
+            </span>
         </a>
     </div>
 
-    <div class="flex items-center gap-3">
-        <nav class="navbar site-header__nav hidden md:flex items-center gap-1" role="navigation" aria-label="<?= htmlspecialchars((string)__('components.navbar.name')) ?>">
+    <form action="<?= htmlspecialchars(url('/search')) ?>" method="get" class="site-header__search" role="search">
+        <i class="fa-solid fa-magnifying-glass site-header__search-icon" aria-hidden="true"></i>
+        <input type="search" name="q" id="global-search-input" class="site-header__search-input" placeholder="<?= htmlspecialchars((string)__('theme.header.search_placeholder')) ?>" autocomplete="off" />
+        <kbd class="site-header__search-kbd">/</kbd>
+    </form>
+
+    <div class="site-header__utilities">
+        <nav class="navbar site-header__nav" role="navigation" aria-label="<?= htmlspecialchars((string)__('components.navbar.name')) ?>">
             <?php foreach ($primaryNav as $navItem): ?>
                 <?php
                 $navUrl = (string)($navItem['url'] ?? '/');
@@ -44,62 +53,126 @@ $logoSrc = (string)($logoConfig['src'] ?? '');
                 $navIcon = (string)($navItem['icon'] ?? '');
                 $isActive = ($navUrl === '/' && ($currentUri === '/' || $currentUri === ''))
                     || ($navUrl !== '/' && str_starts_with($currentUri, $navUrl));
+                $hasChildren = !empty($navItem['children']) && is_array($navItem['children']);
                 ?>
-                <a href="<?= htmlspecialchars(url($navUrl)) ?>" 
-                   class="px-3.5 py-2 rounded-lg text-xs font-semibold transition-all flex items-center gap-2 <?= $isActive ? 'text-white bg-dark-hover border-b-2 border-brand-600 shadow-sm' : 'text-dark-muted hover:text-white hover:bg-dark-hover' ?>">
-                    <?php if ($navIcon !== ''): ?>
-                        <i class="fa-solid <?= htmlspecialchars($navIcon) ?> text-[11px] <?= $isActive ? 'text-brand-600' : 'text-dark-dim' ?>"></i>
-                    <?php endif; ?>
-                    <span><?= htmlspecialchars($navLabel) ?></span>
-                </a>
+                <?php if ($hasChildren): ?>
+                    <div class="dropdown">
+                        <button type="button" class="dropdown-toggle site-header__nav-link <?= $isActive ? 'site-header__nav-link--active' : '' ?>" aria-expanded="false" aria-haspopup="true">
+                            <?php if ($navIcon !== ''): ?>
+                                <i class="<?= htmlspecialchars(normalize_fa_icon($navIcon)) ?> text-[11px] <?= $isActive ? 'text-primary' : 'text-dim' ?>"></i>
+                            <?php endif; ?>
+                            <span><?= htmlspecialchars($navLabel) ?></span>
+                            <i class="fa-solid fa-chevron-down text-[9px] text-dim ml-0.5"></i>
+                        </button>
+                        <div class="dropdown-menu">
+                            <?php foreach ($navItem['children'] as $child): ?>
+                                <?php
+                                $childUrl = (string)($child['url'] ?? '#');
+                                $childLabel = !empty($child['label_key']) ? __((string)$child['label_key']) : (string)($child['label'] ?? '');
+                                $childIcon = (string)($child['icon'] ?? '');
+                                ?>
+                                <a href="<?= htmlspecialchars(url($childUrl)) ?>" class="dropdown-item">
+                                    <?php if ($childIcon !== ''): ?>
+                                        <i class="<?= htmlspecialchars(normalize_fa_icon($childIcon)) ?> text-xs"></i>
+                                    <?php endif; ?>
+                                    <span><?= htmlspecialchars($childLabel) ?></span>
+                                </a>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                <?php else: ?>
+                    <a href="<?= htmlspecialchars(url($navUrl)) ?>"
+                       class="site-header__nav-link <?= $isActive ? 'site-header__nav-link--active' : '' ?>">
+                        <?php if ($navIcon !== ''): ?>
+                            <i class="<?= htmlspecialchars(normalize_fa_icon($navIcon)) ?> text-[11px] <?= $isActive ? 'text-primary' : 'text-dim' ?>"></i>
+                        <?php endif; ?>
+                        <span><?= htmlspecialchars($navLabel) ?></span>
+                    </a>
+                <?php endif; ?>
             <?php endforeach; ?>
         </nav>
 
-        <?php if (!empty($utilityConfig['language_selector'])): ?>
-            <div class="hidden md:block h-5 w-px bg-white/10 mx-1"></div>
-            <div class="flex items-center bg-dark-bg border border-white/10 rounded-lg p-0.5 text-[11px] font-bold" aria-label="<?= htmlspecialchars(__('admin.header.language_select')) ?>">
-                <?php foreach (supported_languages($currentLocale) as $lang): ?>
-                    <a href="<?= htmlspecialchars($lang['url']) ?>" class="px-2 py-1 rounded transition-colors <?= !empty($lang['is_active']) ? 'bg-brand-600 text-white shadow-sm shadow-brand-600/25' : 'text-dark-muted hover:text-white' ?>"><?= htmlspecialchars($lang['label']) ?></a>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="<?= htmlspecialchars((string)__('theme.header.toggle_theme')) ?>">
+            <i class="fa-solid fa-sun theme-toggle__icon-sun text-xs"></i>
+            <i class="fa-solid fa-moon theme-toggle__icon-moon text-xs"></i>
+        </button>
+
+
 
         <?php if ($currentUserId > 0): ?>
             <?php if (!empty($utilityConfig['notifications'])): ?>
-                <a href="<?= htmlspecialchars(route('notifications.index')) ?>" class="relative p-2 rounded-lg text-dark-muted hover:text-white hover:bg-dark-hover transition-colors" title="<?= htmlspecialchars(__('notifications.center.title')) ?>">
+                <a href="<?= htmlspecialchars(route('notifications.index')) ?>" class="btn btn--ghost btn--icon relative" title="<?= htmlspecialchars(__('notifications.center.title')) ?>" aria-label="<?= htmlspecialchars((string)__('theme.header.notifications')) ?>">
                     <i class="fa-regular fa-bell text-sm"></i>
                     <?php if ($unreadNotificationsCount > 0): ?>
-                        <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-brand-600 ring-2 ring-dark-surface"></span>
+                        <span class="notification-indicator"></span>
                     <?php endif; ?>
                 </a>
             <?php endif; ?>
 
             <?php if (!empty($utilityConfig['account_menu'])): ?>
-                <a href="<?= htmlspecialchars(route('user.profile', ['username' => $currentUsername, 'id' => (string)$currentUserId])) ?>" class="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-xl bg-dark-surface hover:bg-dark-hover border border-white/10 hover:border-white/15 transition-all group">
-                    <?php if ($currentUserAvatar !== ''): ?>
-                        <img src="<?= htmlspecialchars($currentUserAvatar) ?>" alt="<?= htmlspecialchars($currentUsername) ?>" class="w-7 h-7 rounded-lg object-cover" />
-                    <?php else: ?>
-                        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-brand-600/30 to-dark-border text-brand-500 font-bold flex items-center justify-center text-[10px]">
-                            <?= htmlspecialchars($userInitials) ?>
+                <div class="dropdown" id="header-user-dropdown">
+                    <button type="button" class="user-chip-btn dropdown-toggle" aria-expanded="false" aria-haspopup="true" id="user-menu-button">
+                        <?php if ($currentUserAvatar !== ''): ?>
+                            <img src="<?= htmlspecialchars($currentUserAvatar) ?>" alt="<?= htmlspecialchars($currentUsername) ?>" class="user-chip-btn__avatar" />
+                        <?php else: ?>
+                            <div class="user-chip-btn__avatar-fallback">
+                                <?= htmlspecialchars($userInitials) ?>
+                            </div>
+                        <?php endif; ?>
+                        <span class="user-chip-btn__name">
+                            <?= htmlspecialchars($currentUsername) ?>
+                        </span>
+                        <i class="fa-solid fa-chevron-down text-[9px] text-dim ml-0.5"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu--right w-52" aria-labelledby="user-menu-button">
+                        <div class="dropdown-header">
+                            <span class="font-bold text-white block truncate"><?= htmlspecialchars($currentUsername) ?></span>
                         </div>
-                    <?php endif; ?>
-                    <span class="text-xs font-semibold text-white group-hover:text-brand-600 transition-colors max-w-[120px] truncate">
-                        <?= htmlspecialchars($currentUsername) ?>
-                    </span>
-                </a>
+                        <a href="<?= htmlspecialchars(route('user.profile', ['username' => $currentUsername, 'id' => (string)$currentUserId])) ?>" class="dropdown-item">
+                            <i class="fa-solid fa-user text-xs"></i>
+                            <span><?= htmlspecialchars((string)__('theme.header.profile')) ?></span>
+                        </a>
+                        <a href="<?= htmlspecialchars(url('/profile/edit')) ?>" class="dropdown-item">
+                            <i class="fa-solid fa-gear text-xs"></i>
+                            <span><?= htmlspecialchars((string)__('theme.header.settings')) ?></span>
+                        </a>
+                        <a href="<?= htmlspecialchars(route('notifications.index')) ?>" class="dropdown-item">
+                            <i class="fa-regular fa-bell text-xs"></i>
+                            <span><?= htmlspecialchars((string)__('notifications.center.title')) ?></span>
+                            <?php if ($unreadNotificationsCount > 0): ?>
+                                <span class="badge badge--primary ml-auto"><?= $unreadNotificationsCount ?></span>
+                            <?php endif; ?>
+                        </a>
+                        <?php if ($isAdmin): ?>
+                            <div class="dropdown-divider"></div>
+                            <a href="<?= htmlspecialchars(url('/admin')) ?>" class="dropdown-item" hx-boost="false">
+                                <i class="fa-solid fa-shield-halved text-xs text-primary"></i>
+                                <span><?= htmlspecialchars((string)__('theme.header.admin_cp')) ?></span>
+                            </a>
+                        <?php endif; ?>
+                        <div class="dropdown-divider"></div>
+                        <form action="<?= htmlspecialchars(route('logout')) ?>" method="post" class="p-0 m-0" hx-boost="false">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars(function_exists('csrf_token') ? csrf_token() : '') ?>" />
+                            <button type="submit" class="dropdown-item dropdown-item--danger">
+                                <i class="fa-solid fa-right-from-bracket text-xs"></i>
+                                <span><?= htmlspecialchars((string)__('theme.header.logout')) ?></span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
             <?php endif; ?>
         <?php else: ?>
-            <div class="flex items-center gap-2">
-                <a href="<?= htmlspecialchars(route('login')) ?>" class="text-xs font-semibold text-dark-muted hover:text-white px-3 py-2 rounded-lg hover:bg-dark-hover transition-colors">
+            <div class="site-header__auth-buttons">
+                <a href="<?= htmlspecialchars(route('login')) ?>" class="btn btn--ghost btn--sm">
                     <i class="fa-solid fa-right-to-bracket mr-1 text-[11px]"></i><?= htmlspecialchars(__('components.navbar.login')) ?>
                 </a>
-                <a href="<?= htmlspecialchars(route('register')) ?>" class="text-xs font-bold text-white bg-gradient-to-r from-brand-600 to-brand-700 hover:from-brand-700 hover:to-rose-900 px-4 py-2 rounded-lg shadow-md shadow-brand-600/25 hover:shadow-brand-600/40 transition-all flex items-center gap-1.5">
-                    <i class="fa-solid fa-user-plus text-[11px]"></i><?= htmlspecialchars(__('components.navbar.register')) ?>
+                <a href="<?= htmlspecialchars(route('register')) ?>" class="btn btn--primary btn--sm">
+                    <i class="fa-solid fa-user-plus text-[11px] mr-1"></i><?= htmlspecialchars(__('components.navbar.register')) ?>
                 </a>
             </div>
         <?php endif; ?>
 
-        <button type="button" id="mobile-menu-toggle" class="md:hidden p-2 rounded-lg text-dark-muted hover:text-white hover:bg-dark-hover transition-colors" aria-label="<?= htmlspecialchars((string)__('admin.header.toggle_sidebar')) ?>" aria-expanded="false" aria-controls="mobile-nav-menu">
+        <button type="button" id="mobile-menu-toggle" class="site-header__mobile-toggle" aria-label="<?= htmlspecialchars((string)__('theme.header.toggle_mobile_menu')) ?>" aria-expanded="false" aria-controls="mobile-nav-menu">
             <i class="fa-solid fa-bars text-base"></i>
         </button>
     </div>

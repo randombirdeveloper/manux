@@ -58,4 +58,31 @@ final class CanonicalLocalizedRouteResolutionTest extends TestCase
         $this->assertContains('/kategori/{slug}', $registeredPaths);
         $this->assertContains('/kategorie/{slug}', $registeredPaths);
     }
+
+    public function testCategoryShowWithOnlySlugOrOnlyIdNeverOutputsUnresolvedPlaceholder(): void
+    {
+        $urlWithSlugOnly = route('categories.show', ['slug' => 'gaming'], 'en');
+        $this->assertSame('http://localhost:8080/category/gaming', $urlWithSlugOnly);
+        $this->assertStringNotContainsString('{slug}', $urlWithSlugOnly);
+        $this->assertStringNotContainsString('%7Bslug%7D', $urlWithSlugOnly);
+
+        $urlWithIdOnly = route('categories.show', ['id' => 9], 'en');
+        $this->assertSame('http://localhost:8080/category/9', $urlWithIdOnly);
+        $this->assertStringNotContainsString('{slug}', $urlWithIdOnly);
+        $this->assertStringNotContainsString('%7Bslug%7D', $urlWithIdOnly);
+
+        $comp = new \App\View\Components\Forum\CategoryListComponent();
+        $cat = (object)[
+            'id' => 15,
+            'name' => 'Tech News',
+            'slug' => 'tech-news',
+            'description' => 'All about tech',
+            'icon' => 'fa-laptop',
+            'layout_type' => 'large',
+        ];
+        $html = $comp->render([], ['categories' => [$cat]]);
+        $this->assertStringContainsString('href=\'http://localhost:8080/category/tech-news\'', $html);
+        $this->assertStringNotContainsString('{slug}', $html);
+        $this->assertStringNotContainsString('%7Bslug%7D', $html);
+    }
 }

@@ -1,9 +1,14 @@
+@layer reset, tokens, base, vendor, layout, components, pages, overrides;
 
+@import url('./tokens.css') layer(tokens);
+@import url('./base.css') layer(base);
+@import url('./layout.css') layer(layout);
+@import url('./components.css') layer(components);
+@import url('./forum.css') layer(pages);
+@import url('./overview.css') layer(pages);
+@import url('./sidebar.css') layer(layout);
+@import url('./postbit.css') layer(components);
+@import url('./pages.css') layer(pages);
+@import url('./animations.css') layer(components);
 
-@import url('./tokens.css');
-@import url('./base.css');
-@import url('./layout.css');
-@import url('./components.css');
-@import url('./sidebar.css');
-@import url('./postbit.css');
-@import url('./animations.css');
+@import url('./community.css') layer(pages);

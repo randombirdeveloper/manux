@@ -118,6 +118,13 @@ return array (
       'name' => 'Süper Yönetici',
     ),
   ),
+  'shop' => 
+  array (
+    'colored_username' => 'Renkli Kullanıcı Adı',
+    'hide_ads' => 'Reklamları Gizle',
+    'profile_frame' => 'Profil Çerçevesi',
+    'special_badge' => 'Özel Rozet',
+  ),
   'tags' => 
   array (
     'general' => 

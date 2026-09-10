@@ -86,6 +86,31 @@ final class StyleLoaderTest extends TestCase
         $_ENV['APP_DEBUG'] = 'true';
     }
 
+    public function testForumScopeDoesNotLoadTailwind(): void
+    {
+        $_ENV['APP_DEBUG'] = 'true';
+        $this->loader->clear();
+        $this->loader->loadDefaults('forum');
+
+        $styles = $this->loader->renderStyles();
+        $headScripts = $this->loader->renderScripts(false);
+
+        $this->assertStringNotContainsString('id="script-tailwind_cdn"', $headScripts);
+        $this->assertStringNotContainsString('id="style-admin_tailwind"', $styles);
+
+        $_ENV['APP_DEBUG'] = 'false';
+        $this->loader->clear();
+        $this->loader->loadDefaults('forum');
+
+        $prodStyles = $this->loader->renderStyles();
+        $prodHeadScripts = $this->loader->renderScripts(false);
+
+        $this->assertStringNotContainsString('id="script-tailwind_cdn"', $prodHeadScripts);
+        $this->assertStringNotContainsString('id="style-admin_tailwind"', $prodStyles);
+
+        $_ENV['APP_DEBUG'] = 'true';
+    }
+
     public function testLoadFontSwitchesActiveFontFamily(): void
     {
         $this->loader->clear();

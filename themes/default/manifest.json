@@ -1,0 +1,58 @@
+{
+    "assets/css/style.css": {
+        "file": "assets/style-Bwaca5zQ.css",
+        "src": "assets/css/style.css",
+        "isEntry": true,
+        "integrity": "sha384-U9Ex7+jkmLt4gGfVORxQI+XEP3ELncFtWmwj4LQm6mzpVzTFg38YRB7OczC/VmvY",
+        "sha256": "741b1c6f0e1656d6b91649f0d7d47de1b7643e89544acbb89e35839dab4a685e",
+        "bytes": 151207
+    },
+    "assets/js/builder/page-builder.js": {
+        "file": "assets/page-builder-M42oMVHu.js",
+        "name": "page-builder",
+        "src": "assets/js/builder/page-builder.js",
+        "isDynamicEntry": true,
+        "integrity": "sha384-HNoksBIFwkZ0YTSR/H2ns94by8Vyyq9aZa1WARt1ijDl829sMzgGUJqDxXpljey7",
+        "sha256": "ecc942ac5ef7e435f0e6f379bd16cf7b15b2e71978605bf74434f7f275127f9b",
+        "bytes": 16089
+    },
+    "assets/js/core/app.js": {
+        "file": "assets/main-C40SSJ2G.js",
+        "name": "main",
+        "src": "assets/js/core/app.js",
+        "isEntry": true,
+        "dynamicImports": [
+            "assets/js/builder/page-builder.js"
+        ],
+        "integrity": "sha384-Cf/MAfT/SEsf9IXkoY/AXmXthT4kq/XM6vadaykYQpZ9HFrbkTHS6wRxhoNbc6JE",
+        "sha256": "c94c9f9f156f5d655017f8b517b4eef347e9b053d9ad57fa3c0952ea54a6b218",
+        "bytes": 15327
+    },
+    "assets/js/header.js": {
+        "file": "assets/header-CWKiPfQB.js",
+        "name": "header",
+        "src": "assets/js/header.js",
+        "isEntry": true,
+        "integrity": "sha384-pEI8lpiiABDO3chvH6tHEA8PQ7VrACmstO0Xdhf9Wf9nBNr39UjCxBvDfS/1jSaa",
+        "sha256": "6c03ee9b6a8365b09fd64cc5715f69238fc0a4df51a8f381c3c19ae4050bdf49",
+        "bytes": 3582
+    },
+    "assets/js/leaderboard.js": {
+        "file": "assets/leaderboard-D1ir3RtM.js",
+        "name": "leaderboard",
+        "src": "assets/js/leaderboard.js",
+        "isEntry": true,
+        "integrity": "sha384-LAR7rW0tRGw/q6kycEXgZtH8qXI+az4qq1LA9pL/r2nB+5e9JEccElpFUt/q6L34",
+        "sha256": "998668a73e0a29a67598aeea24ad5519548cb98ab5a6f196c85d5c445c2175b4",
+        "bytes": 6682
+    },
+    "assets/js/postbit.js": {
+        "file": "assets/postbit-DYCvpGFW.js",
+        "name": "postbit",
+        "src": "assets/js/postbit.js",
+        "isEntry": true,
+        "integrity": "sha384-HUx8pJggoOgmJgz59SU0rHamUq3MpoZ7i7YElV2WkZsjy52w97jZhxhV/pyINq1X",
+        "sha256": "a00b5a62616c82d9c4b811f48bb30be25474555b5af56046eb946f7bc849a59c",
+        "bytes": 7565
+    }
+}

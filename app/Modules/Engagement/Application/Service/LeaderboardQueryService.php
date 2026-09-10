@@ -15,8 +15,8 @@ class LeaderboardQueryService
         $this->port = $port ?? (function_exists('app') && app()->has(LeaderboardQueryPortInterface::class) ? app(LeaderboardQueryPortInterface::class) : null);
     }
 
-    public function getLeaderboard(string $period = 'all_time', int $limit = 50): array
+    public function getLeaderboard(string $period = 'all_time', int $limit = 50, string $sort = 'reputation'): array
     {
-        return $this->port->getLeaderboard($period, $limit);
+        return $this->port->getLeaderboard($period, $limit, $sort);
     }
 }

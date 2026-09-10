@@ -26,18 +26,19 @@ $csrfToken = class_exists(\App\Http\Middlewares\CsrfMiddleware::class)
           data-swal-warning="<?= htmlspecialchars(__('admin.common.warning')) ?>"
           data-swal-info="<?= htmlspecialchars(__('admin.common.info')) ?>"
           data-swal-unauthorized="<?= htmlspecialchars(__('auth.unauthorized')) ?>"
-          data-swal-forbidden="<?= htmlspecialchars(__('auth.forbidden')) ?>">
+          data-swal-forbidden="<?= htmlspecialchars(__('auth.forbidden')) ?>"
+          data-swal-rate-limit="<?= htmlspecialchars(__('auth.rate_limit_exceeded')) ?>">
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?> - <?= htmlspecialchars($siteTitle, ENT_QUOTES, 'UTF-8') ?></title>
     
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('site_head_meta') ?>
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('thread_head_seo', isset($thread) ? [$thread] : []) ?>
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('category_head_seo', isset($category) ? [$category] : []) ?>
     
-    <?php \App\View\Theme\StyleLoader::getInstance()->loadDefaults()->enqueue('outfit')->enqueue('inter'); ?>
+    <?php \App\View\Theme\StyleLoader::getInstance()->loadDefaults('forum')->enqueue('outfit')->enqueue('inter'); ?>
     <?= \App\View\Theme\StyleLoader::getInstance()->renderStyles() ?>
     
     <?= \App\View\Theme\StyleLoader::getInstance()->renderScripts(false) ?>
-    <script src="<?= htmlspecialchars(asset('js/tailwind-config.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
     <script src="<?= htmlspecialchars(asset('js/theme-customizer.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
 </head>
-<body class="site-shell bg-dark-bg text-dark-text font-outfit antialiased min-h-screen selection:bg-brand-600 selection:text-white">
+<body class="site-shell" hx-boost="true" hx-indicator="#spa-progress-bar">
+    <div id="spa-progress-bar" class="spa-progress-bar" aria-hidden="true"></div>

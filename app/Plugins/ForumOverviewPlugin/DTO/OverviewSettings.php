@@ -51,6 +51,7 @@ final class OverviewSettings
             'recent_replies' => 5,
             'most_replied_topics' => 5,
             'most_viewed_topics' => 5,
+            'unanswered_topics' => 5,
             'online_members' => 5,
             'new_members' => 5,
             'top_posters' => 5,

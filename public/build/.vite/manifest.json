@@ -1,0 +1,40 @@
+{
+  "assets/css/style.css": {
+    "file": "assets/style-Bwaca5zQ.css",
+    "src": "assets/css/style.css",
+    "isEntry": true
+  },
+  "assets/js/builder/page-builder.js": {
+    "file": "assets/page-builder-M42oMVHu.js",
+    "name": "page-builder",
+    "src": "assets/js/builder/page-builder.js",
+    "isDynamicEntry": true
+  },
+  "assets/js/core/app.js": {
+    "file": "assets/main-C40SSJ2G.js",
+    "name": "main",
+    "src": "assets/js/core/app.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "assets/js/builder/page-builder.js"
+    ]
+  },
+  "assets/js/header.js": {
+    "file": "assets/header-CWKiPfQB.js",
+    "name": "header",
+    "src": "assets/js/header.js",
+    "isEntry": true
+  },
+  "assets/js/leaderboard.js": {
+    "file": "assets/leaderboard-D1ir3RtM.js",
+    "name": "leaderboard",
+    "src": "assets/js/leaderboard.js",
+    "isEntry": true
+  },
+  "assets/js/postbit.js": {
+    "file": "assets/postbit-DYCvpGFW.js",
+    "name": "postbit",
+    "src": "assets/js/postbit.js",
+    "isEntry": true
+  }
+}

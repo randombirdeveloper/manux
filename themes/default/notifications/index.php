@@ -7,80 +7,174 @@ $filterMode = (string)($filter ?? 'all');
 $unread = (int)($unreadCount ?? 0);
 $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
 ?>
-<div class="space-y-6">
-    <div class="flex items-center justify-between flex-wrap gap-4">
+<div class="site-container py-6">
+    <div class="flex items-center justify-between flex-wrap gap-4 mb-6">
         <div>
             <h1 class="text-2xl font-bold text-white mb-1"><?= htmlspecialchars(__('notifications.center.title')) ?></h1>
         </div>
-        <div class="flex items-center gap-3">
-            <div class="flex items-center gap-1 bg-subtle p-1 rounded-xl border border-subtle">
-                <a href="<?= htmlspecialchars(route('notifications.index') . '?filter=all') ?>" class="btn btn--sm <?= $filterMode === 'all' ? 'btn--primary' : 'btn--ghost' ?>">
-                    <?= htmlspecialchars(__('notifications.center.filter_all')) ?>
-                </a>
-                <a href="<?= htmlspecialchars(route('notifications.index') . '?filter=unread') ?>" class="btn btn--sm <?= $filterMode === 'unread' ? 'btn--primary' : 'btn--ghost' ?>">
-                    <?= htmlspecialchars(__('notifications.center.filter_unread')) ?>
-                    <?php if ($unread > 0): ?>
-                        <span class="badge badge--danger text-[10px] py-0 px-1 ml-1"><?= $unread ?></span>
-                    <?php endif; ?>
-                </a>
-            </div>
-
-            <?php if ($unread > 0): ?>
+        <?php if ($unread > 0): ?>
+            <div>
                 <button type="button"
                         class="btn btn--outline btn--sm"
                         data-endpoint="<?= htmlspecialchars(route('notifications.mark_all_read')) ?>"
                         data-method="POST"
                         data-csrf="<?= htmlspecialchars($csrfToken) ?>"
-                        data-swal-confirm-yes="<?= htmlspecialchars(__('admin.common.confirm_yes')) ?>"
-                        data-swal-confirm-no="<?= htmlspecialchars(__('admin.common.confirm_no')) ?>"
                         data-confirm="<?= htmlspecialchars(__('notifications.center.mark_all_read')) ?>">
-                    <i class="fa-solid fa-check-double mr-1"></i><?= htmlspecialchars(__('notifications.center.mark_all_read')) ?>
+                    <i class="fa-solid fa-check-double mr-1.5"></i><?= htmlspecialchars(__('notifications.center.mark_all_read')) ?>
                 </button>
-            <?php endif; ?>
-        </div>
-    </div>
-
-    <div class="card p-6">
-        <?php if (empty($notifications)): ?>
-            <div class="p-8 text-center text-muted text-sm">
-                <?= htmlspecialchars(__('notifications.center.empty')) ?>
-            </div>
-        <?php else: ?>
-            <div class="space-y-3">
-                <?php foreach ($notifications as $notification): ?>
-                    <?php
-                    $nId = (int)($notification['id'] ?? 0);
-                    $isRead = !empty($notification['is_read']);
-                    $type = (string)($notification['type'] ?? '');
-                    $createdAt = (string)($notification['created_at'] ?? '');
-                    $data = $notification['data'] ?? [];
-                    $payloadStr = is_array($data) ? json_encode($data, JSON_UNESCAPED_UNICODE) : (string)$data;
-                    ?>
-                    <div class="p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 <?= $isRead ? 'bg-subtle border-subtle opacity-75' : 'bg-surface border-subtle shadow-md' ?>" id="notification-<?= $nId ?>">
-                        <div class="space-y-1">
-                            <div class="flex items-center gap-2">
-                                <span class="badge badge--primary text-[10px] uppercase font-bold"><?= htmlspecialchars($type) ?></span>
-                                <span class="text-xs text-muted font-mono"><?= htmlspecialchars($createdAt) ?></span>
-                            </div>
-                            <div class="text-xs text-white leading-relaxed">
-                                <?= htmlspecialchars((string)$payloadStr) ?>
-                            </div>
-                        </div>
-
-                        <?php if (!$isRead): ?>
-                            <div>
-                                <button type="button"
-                                        class="btn btn--sm btn--primary"
-                                        data-endpoint="<?= htmlspecialchars(route('notifications.mark_read', ['id' => (string)$nId])) ?>"
-                                        data-method="POST"
-                                        data-csrf="<?= htmlspecialchars($csrfToken) ?>">
-                                    <i class="fa-solid fa-check mr-1"></i><?= htmlspecialchars(__('notifications.mark_as_read')) ?>
-                                </button>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                <?php endforeach; ?>
             </div>
         <?php endif; ?>
     </div>
+
+    <div class="tabs mb-4">
+        <ul class="tabs-nav" role="tablist">
+            <li class="tab-item">
+                <a href="<?= htmlspecialchars(route('notifications.index') . '?filter=all') ?>" class="tab-link <?= $filterMode === 'all' ? 'tab-link--active' : '' ?>">
+                    <i class="fa-solid fa-list text-xs"></i>
+                    <span><?= htmlspecialchars(__('notifications.center.filter_all')) ?></span>
+                </a>
+            </li>
+            <li class="tab-item">
+                <a href="<?= htmlspecialchars(route('notifications.index') . '?filter=unread') ?>" class="tab-link <?= $filterMode === 'unread' ? 'tab-link--active' : '' ?>">
+                    <i class="fa-solid fa-envelope text-xs"></i>
+                    <span><?= htmlspecialchars(__('notifications.center.filter_unread')) ?></span>
+                    <?php if ($unread > 0): ?>
+                        <span class="badge badge--danger ml-1.5"><?= $unread ?></span>
+                    <?php endif; ?>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <?php if (empty($notifications)): ?>
+        <div class="card p-12 text-center text-dark-muted">
+            <i class="fa-regular fa-bell-slash text-3xl mb-3 block text-dark-dim"></i>
+            <p class="text-sm m-0"><?= htmlspecialchars(__('notifications.center.empty')) ?></p>
+        </div>
+    <?php else: ?>
+        <div class="notifications-container">
+            <?php foreach ($notifications as $notification): ?>
+                <?php
+                $nId = (int)($notification['id'] ?? 0);
+                $isRead = !empty($notification['is_read']);
+                $type = (string)($notification['type'] ?? '');
+                $createdAt = (string)($notification['created_at'] ?? '');
+                $data = is_array($notification['data'] ?? null)
+                    ? $notification['data']
+                    : (json_decode((string)($notification['data'] ?? '{}'), true) ?? []);
+
+                $actorName = (string)($data['user'] ?? ($data['username'] ?? ($data['actor_name'] ?? ($data['reactor_name'] ?? ''))));
+                $threadTitle = (string)($data['thread'] ?? ($data['thread_title'] ?? ($data['title'] ?? '')));
+                $badgeName = (string)($data['badge'] ?? ($data['badge_name'] ?? ''));
+                $threadId = (int)($data['thread_id'] ?? 0);
+                $postId = (int)($data['post_id'] ?? 0);
+
+                $targetUrl = '';
+                if ($threadId > 0) {
+                    $targetUrl = function_exists('route') ? route('threads.show', ['id' => $threadId]) : url('/threads/' . $threadId);
+                    if ($postId > 0) {
+                        $targetUrl .= '#post-' . $postId;
+                    }
+                } elseif (!empty($data['url'])) {
+                    $targetUrl = (string)$data['url'];
+                }
+
+                $typeKey = strtolower(basename(str_replace('\\', '/', $type)));
+                $iconClass = 'fa-bell';
+                $message = '';
+
+                switch ($typeKey) {
+                    case 'new_reply':
+                        $iconClass = 'fa-reply';
+                        $message = __('notifications.new_reply', [
+                            'user' => $actorName !== '' ? $actorName : __('components.forum.author'),
+                            'thread' => $threadTitle !== '' ? $threadTitle : __('messages.threads'),
+                        ]);
+                        break;
+                    case 'new_mention':
+                        $iconClass = 'fa-at';
+                        $message = __('notifications.new_mention', [
+                            'user' => $actorName !== '' ? $actorName : __('components.forum.author'),
+                            'thread' => $threadTitle !== '' ? $threadTitle : __('messages.threads'),
+                        ]);
+                        break;
+                    case 'post_reaction':
+                        $iconClass = 'fa-heart';
+                        $message = __('notifications.post_reaction', [
+                            'user' => $actorName !== '' ? $actorName : __('components.forum.author'),
+                            'thread' => $threadTitle !== '' ? $threadTitle : __('messages.threads'),
+                        ]);
+                        break;
+                    case 'badge_earned':
+                        $iconClass = 'fa-award';
+                        $message = __('notifications.badge_earned', [
+                            'badge' => $badgeName !== '' ? $badgeName : '★',
+                        ]);
+                        break;
+                    case 'new_message':
+                        $iconClass = 'fa-envelope';
+                        $message = __('notifications.new_message', [
+                            'user' => $actorName !== '' ? $actorName : __('components.forum.author'),
+                        ]);
+                        break;
+                    case 'thread_locked':
+                        $iconClass = 'fa-lock';
+                        $message = __('notifications.thread_locked', [
+                            'thread' => $threadTitle !== '' ? $threadTitle : __('messages.threads'),
+                        ]);
+                        break;
+                    case 'subscription_update':
+                        $iconClass = 'fa-rss';
+                        $message = __('notifications.subscription_update', [
+                            'thread' => $threadTitle !== '' ? $threadTitle : __('messages.threads'),
+                        ]);
+                        break;
+                    case 'report_resolved':
+                        $iconClass = 'fa-check';
+                        $message = __('notifications.report_resolved', [
+                            'item' => $threadTitle !== '' ? $threadTitle : __('messages.threads'),
+                        ]);
+                        break;
+                    default:
+                        $message = !empty($data['message'])
+                            ? (string)$data['message']
+                            : (string)__('notifications.system');
+                        break;
+                }
+                ?>
+                <div class="notification-item <?= $isRead ? '' : 'notification-item--unread' ?>" id="notification-<?= $nId ?>">
+                    <div class="notification-icon-wrap">
+                        <i class="fa-solid <?= $iconClass ?>"></i>
+                    </div>
+                    <div class="notification-body">
+                        <?php if ($targetUrl !== ''): ?>
+                            <a href="<?= htmlspecialchars($targetUrl) ?>" class="notification-title block">
+                                <?= htmlspecialchars((string)$message) ?>
+                            </a>
+                        <?php else: ?>
+                            <div class="notification-title">
+                                <?= htmlspecialchars((string)$message) ?>
+                            </div>
+                        <?php endif; ?>
+                        <div class="notification-time">
+                            <?= htmlspecialchars($createdAt) ?>
+                        </div>
+                    </div>
+                    <?php if (!$isRead): ?>
+                        <div class="notification-actions">
+                            <button type="button"
+                                    class="btn btn--sm btn--ghost"
+                                    data-endpoint="<?= htmlspecialchars(route('notifications.mark_read', ['id' => (string)$nId])) ?>"
+                                    data-method="POST"
+                                    data-csrf="<?= htmlspecialchars($csrfToken) ?>"
+                                    title="<?= htmlspecialchars(__('notifications.mark_as_read')) ?>"
+                                    aria-label="<?= htmlspecialchars(__('notifications.mark_as_read')) ?>">
+                                <i class="fa-solid fa-check"></i>
+                            </button>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
 </div>

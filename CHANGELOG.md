@@ -2,6 +2,34 @@
 
 All notable changes to this project are documented in this file.
 
+## [2.9.0] - Modernized Semantic Theme System, Tailwind-Independent Forum Rendering, and Asset Pipeline (2026-09-09)
+
+### Theme Architecture & Tailwind Independence (P0/P1)
+- **Zero Tailwind Runtime Dependency for Public Forum**: Refactored the default forum theme from Tailwind utility dependencies to a modular, semantic design system adhering to CSS cascade layers (`reset, tokens, base, vendor, layout, components, pages, overrides`). Enforced `[hidden], .hidden { display: none !important; }` to prevent element jumping when Tailwind is blocked.
+- **StyleLoader Scope Segregation**: Fixed `StyleLoader` to strictly decouple forum assets from admin assets. In `forum` scope, Tailwind CSS and Tailwind CDN scripts are never enqueued or rendered in either debug or production mode.
+- **Semantic CSS System**: Added `themes/default/assets/css/forum.css` and `themes/default/assets/css/pages.css` providing semantic classes (`.category-grid`, `.category-card`, `.thread-card`, `.pinned-thread-card`, `.site-statistics-section`, `.search-box-form`, `.overview-*`, `.profile-*`, `.leaderboard-*`).
+- **Responsive & Reflow Compliance (P0)**: Eliminated document-level horizontal overflow across 320px, 390px, 768px, 1024px, 1440px, and 1920px viewports (verified with automated Playwright reflow tests).
+- **Accessible Touch Target Sizing**: Updated mobile navigation toggle and interactive controls to satisfy the 44x44px minimum touch target recommendation (WCAG 2.2 AA).
+
+### Component Modernization & Data Presentation (P1)
+- **Consistent Enriched Topic Presentation**: Standardized `ThreadListComponent`, `ForumController`, and `ThreadDataProvider` to utilize `ThreadListEnricher` with batch queries for author resolution, reply counts, prefixes, and last post info. Replaced misleading hardcoded "Yönetici" / 0 reply fallbacks with `admin.common.unknown_author`.
+- **Guest Profile Privacy**: Separated public profile details from personal preferences in `themes/default/user/profile.php`. Email addresses, avatar upload controls, and personal preference forms are strictly restricted to the profile owner (`$isSelf`).
+- **Unconfigured Widget Suppression**: Updated `PollWidgetComponent` and `PageBuilder` to suppress unconfigured widgets with empty questions or absent data, preventing broken or placeholder content from rendering.
+- **Frontend Translation Context**: Corrected login screen, header, and mini-header translation keys from admin namespaces to dedicated frontend namespaces (`theme.header.popular_categories`, `theme.sidebar.welcome_member`, `threads.create_new`).
+- **P0 Leaderboard Route Resolution**: Fixed canonical port DI resolution in `GamificationDIServiceProvider` and `LeaderboardController` ensuring `/leaderboard` cleanly renders with the main theme layout.
+
+### Asset Pipeline & Build Optimization (P2)
+- **Atomic Asset Manifest Replacement**: Refactored `bin/build-assets.php` to strictly honor `--dry-run` without creating directories or writing files. Manifests are updated atomically using temporary file renaming (`rename()`).
+- **Unified Vite Theme Build**: Added multi-entry Vite build (`app.js`, `header.js`, `postbit.js`, `style.css`) producing hashed bundles with SHA-384 integrity and SHA-256 hashes recorded in `themes/default/manifest.json`.
+- **CSS Budget Compliance**: Compiled and minified forum CSS gzip size is 14.96 kB, well below the 50 kB performance budget.
+- **Zero Comments & Strict Clean Architecture**: Verified 100% adherence to `agents.md` zero comments (`//`, `#`, `/* */`) rule across all modified PHP and JS files.
+
+### Quality Gates & Verification
+- **PHPUnit**: 1,354 tests, 13,987 assertions, 0 failures, 0 errors (%100 green).
+- **PHPStan**: Level 8 clean across 1,628 codebase files (`[OK] No errors`).
+- **Vitest**: 9 frontend unit tests passing (%100 green).
+- **Playwright**: 28 end-to-end user journeys passing on real Chromium instances (%100 green).
+
 ## [2.8.1] - Access Boundary Matrix, Content Sanitization Guard, and Event Delegation (2026-09-08)
 
 ### Security & Access Control

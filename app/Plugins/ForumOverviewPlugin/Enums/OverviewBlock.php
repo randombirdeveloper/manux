@@ -10,6 +10,7 @@ enum OverviewBlock: string
     case RecentReplies = 'recent_replies';
     case MostRepliedTopics = 'most_replied_topics';
     case MostViewedTopics = 'most_viewed_topics';
+    case UnansweredTopics = 'unanswered_topics';
     case OnlineMembers = 'online_members';
     case NewMembers = 'new_members';
     case TopPosters = 'top_posters';
@@ -28,6 +29,7 @@ enum OverviewBlock: string
             self::RecentReplies => 'fa-reply',
             self::MostRepliedTopics => 'fa-fire',
             self::MostViewedTopics => 'fa-eye',
+            self::UnansweredTopics => 'fa-circle-question',
             self::OnlineMembers => 'fa-users',
             self::NewMembers => 'fa-user-plus',
             self::TopPosters => 'fa-pen-to-square',
@@ -42,7 +44,8 @@ enum OverviewBlock: string
             self::RecentTopics,
             self::RecentReplies,
             self::MostRepliedTopics,
-            self::MostViewedTopics => 'left',
+            self::MostViewedTopics,
+            self::UnansweredTopics => 'left',
             self::OnlineMembers,
             self::NewMembers,
             self::TopPosters,

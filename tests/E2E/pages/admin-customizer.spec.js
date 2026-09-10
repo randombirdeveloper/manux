@@ -60,7 +60,7 @@ test.describe('Admin Theme Customizer Flow', () => {
 
     test('real forum page customizer toggles and operates on actual DOM', async ({ page }) => {
         await page.goto('/');
-        const toggleBtn = page.locator('[data-theme-customizer-toggle]');
+        const toggleBtn = page.locator('#theme-customizer-toggle');
         await expect(toggleBtn).toBeVisible();
         const panel = page.locator('[data-theme-customizer-panel]');
         await expect(panel).toHaveClass(/hidden/);

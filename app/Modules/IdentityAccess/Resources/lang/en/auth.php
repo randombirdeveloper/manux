@@ -28,5 +28,6 @@ return array (
   'two_factor_prompt' => 'Enter the code from your authenticator app',
   'two_factor_required' => 'Two-factor authentication code is required.',
   'two_factor_title' => 'Two-Factor Authentication',
+  'rate_limit_exceeded' => 'Too many requests. Please slow down and try again later.',
   'unauthorized' => 'You must be signed in to perform this action.',
 );

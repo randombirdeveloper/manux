@@ -287,4 +287,132 @@ final class ForumScreensPageBuilderIntegrationTest extends TestCase
         self::assertNotNull($rendered);
         self::assertStringContainsString('Custom Community Bar', $rendered);
     }
+
+    public function testFooterComponentDoesNotCauseInfiniteRecursion(): void
+    {
+        $customFooterLayout = [
+            'schema_version' => 2,
+            'sections' => [
+                [
+                    'id' => 'sec-footer-custom',
+                    'rows' => [
+                        [
+                            'id' => 'row-f',
+                            'columns' => [
+                                [
+                                    'id' => 'col-f',
+                                    'widgets' => [
+                                        ['id' => 'w-foot', 'component' => 'footer', 'props' => ['show_social' => true, 'show_quick_links' => true]],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        $this->layoutRepo->saveLayout('Custom Footer', 'footer', $customFooterLayout);
+        $rendered = $this->renderer->renderSavedSharedLayout('footer');
+        self::assertNotNull($rendered);
+        self::assertStringContainsString('site-footer', $rendered);
+    }
+
+    public function testReplyEditorRendersCsrfAndRouteWithThreadId(): void
+    {
+        $replyComp = new ReplyEditorComponent();
+        $thread = (object)['id' => 42, 'is_locked' => false];
+
+        $_SESSION['user_id'] = 7;
+        $_SESSION['username'] = 'testuser';
+
+        $html = $replyComp->render([], ['thread' => $thread]);
+        self::assertStringContainsString('thread_id', $html);
+        self::assertStringContainsString("value='42'", $html);
+        self::assertTrue(
+            str_contains($html, 'threadId=42') || str_contains($html, '/threads/42/reply') || str_contains($html, '42'),
+            'Reply form action should contain thread identifier'
+        );
+        self::assertTrue(
+            str_contains($html, '_token') || str_contains($html, 'csrf'),
+            'Reply form should include CSRF token'
+        );
+    }
+
+    public function testReplyEditorLockedThreadAndGuestBehavior(): void
+    {
+        $replyComp = new ReplyEditorComponent();
+        $lockedThread = (object)['id' => 43, 'is_locked' => true];
+
+        $_SESSION['user_id'] = 7;
+        $lockedHtml = $replyComp->render([], ['thread' => $lockedThread]);
+        self::assertStringContainsString('fa-lock', $lockedHtml);
+
+        unset($_SESSION['user_id'], $_SESSION['user']);
+        $openThread = (object)['id' => 44, 'is_locked' => false];
+        $guestHtml = $replyComp->render([], ['thread' => $openThread]);
+        self::assertStringContainsString('fa-user-lock', $guestHtml);
+    }
+
+    public function testThreadListComponentRespectsControllerProvidedEmptyOrPaginatedThreads(): void
+    {
+        $comp = new ThreadListComponent();
+        $cat = (object)['id' => 5, 'name' => 'Support', 'slug' => 'support'];
+
+        $emptyHtml = $comp->render([], [
+            'category' => $cat,
+            'threads' => [],
+            'pagination' => ['total' => 0, 'page' => 1, 'totalPages' => 1],
+        ]);
+        self::assertStringContainsString('0 ', $emptyHtml);
+        self::assertStringNotContainsString('group bg-white', $emptyHtml);
+
+        $testThread = (object)[
+            'id' => 99,
+            'title' => 'Controller Handled Thread',
+            'author_name' => 'Alice',
+            'views' => 10,
+            'reply_count' => 2,
+            'is_pinned' => false,
+        ];
+        $populatedHtml = $comp->render([], [
+            'category' => $cat,
+            'threads' => [$testThread],
+            'pagination' => ['total' => 1, 'page' => 1, 'totalPages' => 1],
+        ]);
+        self::assertStringContainsString('Controller Handled Thread', $populatedHtml);
+        self::assertStringContainsString('Alice', $populatedHtml);
+    }
+
+    public function testCategoryHeaderShowsCreateButtonOnlyWhenAuthorized(): void
+    {
+        $comp = new CategoryHeaderComponent();
+        $cat = (object)['id' => 8, 'name' => 'General', 'slug' => 'general', 'icon' => 'fa-comments'];
+
+        $unauthHtml = $comp->render([], [
+            'category' => $cat,
+            'can_create_thread' => false,
+        ]);
+        self::assertStringNotContainsString('threads/create', $unauthHtml);
+
+        $authHtml = $comp->render([], [
+            'category' => $cat,
+            'can_create_thread' => true,
+        ]);
+        self::assertStringContainsString('threads/create', $authHtml);
+    }
+
+    public function testHeaderComponentAppliesHeaderTypeAndSearchProps(): void
+    {
+        $comp = new HeaderComponent();
+        $html = $comp->render([
+            'header_type' => 'minimal',
+            'sticky' => false,
+            'search' => false,
+        ], []);
+
+        self::assertStringContainsString('site-header--minimal', $html);
+        self::assertStringContainsString('relative z-20', $html);
+        self::assertStringContainsString("data-search-enabled='false'", $html);
+    }
 }

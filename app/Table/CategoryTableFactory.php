@@ -66,8 +66,9 @@ final class CategoryTableFactory
             }, 'left')
             ->addColumn('icon', $this->translator->trans('admin.modules.categories.icon_emoji'), static function($val) {
                 $iconStr = (string)$val;
-                if (str_starts_with($iconStr, 'fa-') || str_contains($iconStr, 'fa-')) {
-                    return "<span class='w-8 h-8 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 text-sm shadow-sm'><i class='fa-solid " . htmlspecialchars($iconStr) . "'></i></span>";
+                if (is_fa_icon($iconStr) || str_starts_with($iconStr, 'fa-') || str_contains($iconStr, 'fa-')) {
+                    $normalized = normalize_fa_icon($iconStr, 'fa-folder');
+                    return "<span class='w-8 h-8 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 text-sm shadow-sm'><i class='" . htmlspecialchars($normalized) . "'></i></span>";
                 }
                 return "<span class='text-xl'>" . htmlspecialchars($iconStr) . "</span>";
             }, 'center')

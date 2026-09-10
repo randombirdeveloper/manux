@@ -20,26 +20,30 @@ class CategoryListComponent extends AbstractComponent
 
     public function getIcon(): string
     {
-        return 'folder';
+        return 'folder-tree';
     }
 
     public function getDefaultProps(): array
     {
         return [
-            'title' => '',
-            'show_icons' => true,
-            'show_subcategories' => true,
             'scope' => 'all',
+            'show_subcategories' => true,
+            'show_icons' => true,
+            'title' => '',
+            'layout' => 'grid',
+            'columns' => 2,
         ];
     }
 
     public function getEditableProps(): array
     {
         return [
-            'title' => 'text',
-            'show_icons' => 'boolean',
-            'show_subcategories' => 'boolean',
             'scope' => 'select:all,root,subcategories',
+            'show_subcategories' => 'boolean',
+            'show_icons' => 'boolean',
+            'title' => 'text',
+            'layout' => 'select:grid,list',
+            'columns' => 'select:1,2,3',
         ];
     }
 
@@ -51,12 +55,15 @@ class CategoryListComponent extends AbstractComponent
 
         $defaultTitle = (string)__('components.navbar.categories');
         $title = !empty($p['title']) ? $this->sanitize((string)$p['title']) : $defaultTitle;
+        $showSub = !empty($p['show_subcategories']);
+        $showIcons = !empty($p['show_icons']);
 
-        $categories = $slots['categories'] ?? [];
         $scope = (string)($p['scope'] ?? 'all');
         $curCatId = isset($slots['category']) ? (int)($slots['category']->id ?? ($slots['category']['id'] ?? 0)) : 0;
 
-        if (empty($categories) || $scope === 'subcategories') {
+        if (array_key_exists('categories', $slots)) {
+            $categories = is_array($slots['categories']) ? $slots['categories'] : [];
+        } else {
             $provider = new \App\View\DataBinding\CategoryDataProvider();
             $categories = $provider->getData([
                 'scope' => $scope,
@@ -85,75 +92,134 @@ class CategoryListComponent extends AbstractComponent
         }
 
         $catsLabel = (string)__('components.navbar.categories');
+        $catsCount = count($parentCategories);
 
-        $html = "<div class='bg-dark-surface/60 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-xl mb-6 w-full'>
-            <div class='flex items-center justify-between mb-5'>
-                <h2 class='text-2xl flex items-center gap-3 font-bold text-white tracking-tight m-0'>
-                    <div class='w-8 h-8 rounded-lg bg-brand-600/10 border border-white/10 flex items-center justify-center text-brand-500 text-sm'>
+        $layoutMode = (string)($p['layout'] ?? 'grid');
+        $cols = (int)($p['columns'] ?? ($layoutMode === 'list' ? 1 : 2));
+        $isGrid = $cols !== 1 && $layoutMode !== 'list';
+
+        $gridColsClass = match ($cols) {
+            1 => 'category-grid category-grid--cols-1 category-grid--list',
+            3 => 'category-grid category-grid--cols-3',
+            default => 'category-grid category-grid--cols-2',
+        };
+        if (!$isGrid && !str_contains($gridColsClass, 'category-grid--list')) {
+            $gridColsClass .= ' category-grid--list';
+        }
+
+        $viewModeLabel = (string)__('components.category_list.view_mode');
+        $viewGridLabel = (string)__('components.category_list.view_grid');
+        $viewListLabel = (string)__('components.category_list.view_list');
+        $gridActive = $isGrid ? ' view-mode-btn--active' : '';
+        $listActive = !$isGrid ? ' view-mode-btn--active' : '';
+        $isGridStr = $isGrid ? 'true' : 'false';
+        $isListStr = !$isGrid ? 'true' : 'false';
+
+        $html = "<section class='panel category-section' id='widget-{$widgetId}'>
+            <div class='panel__header'>
+                <h2 class='panel__title'>
+                    <span class='panel__title-icon'>
                         <i class='fa-solid fa-folder-tree'></i>
-                    </div>
+                    </span>
                     <span>{$title}</span>
                 </h2>
-                <div class='flex items-center gap-2.5'>
-                    <span class='text-xs font-semibold px-2.5 py-1 rounded-full bg-white/5 border border-white/5 text-dark-muted'>" . count($parentCategories) . " {$catsLabel}</span>
-                    <button type='button' class='p-1.5 text-dark-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors cursor-pointer' data-collapse-target='#{$bodyId}' data-collapse-storage='collapse_{$bodyId}' aria-expanded='true' aria-label='{$title}'>
-                        <i class='fa-solid fa-chevron-up text-xs transition-transform duration-200'></i>
+                <div class='panel__actions'>
+                    <div class='view-mode-switcher' role='group' aria-label='{$viewModeLabel}'>
+                        <button type='button' class='view-mode-btn{$gridActive}' data-category-view='grid' data-target='#{$bodyId}' aria-pressed='{$isGridStr}' aria-label='{$viewGridLabel}'>
+                            <i class='fa-solid fa-table-cells-large'></i>
+                        </button>
+                        <button type='button' class='view-mode-btn{$listActive}' data-category-view='list' data-target='#{$bodyId}' aria-pressed='{$isListStr}' aria-label='{$viewListLabel}'>
+                            <i class='fa-solid fa-bars'></i>
+                        </button>
+                    </div>
+                    <span class='badge badge--secondary'>{$catsCount} {$catsLabel}</span>
+                    <button type='button' class='panel__collapse-btn' data-collapse-target='#{$bodyId}' data-collapse-storage='collapse_{$bodyId}' aria-expanded='true' aria-label='{$title}'>
+                        <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
                     </button>
                 </div>
             </div>
-            <div id='{$bodyId}' class='flex flex-col gap-4 w-full'>";
+            <div id='{$bodyId}' class='{$gridColsClass}'>";
+
+        $threadRepo = null;
+        if (function_exists('app') && app()->has(\App\Domain\Repositories\ThreadRepositoryInterface::class)) {
+            $threadRepo = app(\App\Domain\Repositories\ThreadRepositoryInterface::class);
+        }
 
         foreach ($parentCategories as $cat) {
-            $catId = $cat->id ?? 0;
-            $catName = $this->sanitize($cat->name ?? '');
-            $catSlug = $this->sanitize($cat->slug ?? '');
+            $catId = (int)($cat->id ?? 0);
+            $name = $this->sanitize($cat->name ?? '');
+            $catSlug = $this->sanitize((string)($cat->slug ?? $catId));
+            if ($catSlug === '') {
+                $catSlug = (string)$catId;
+            }
             $desc = $this->sanitize($cat->description ?? '');
-            $rawIcon = $this->sanitize($cat->icon ?? 'fa-folder');
+            $rawIcon = (string)($cat->icon ?? 'fa-folder');
             $layoutType = $cat->layout_type ?? 'large';
 
-            $iconMarkup = (str_starts_with($rawIcon, 'fa-') || str_contains($rawIcon, 'fa-'))
-                ? "<i class='fa-solid " . htmlspecialchars($rawIcon) . " text-brand-500'></i>"
-                : "<span class='text-[18px]'>{$rawIcon}</span>";
+            $accentClass = 'category-card__icon--accent-' . ($catId % 6);
 
-            $catUrl = function_exists('route') ? route('categories.show', ['id' => $catId]) : site_url('/category/' . $catSlug);
-            $paddingClass = $layoutType === 'compact' ? 'p-3.5' : 'p-5';
-            $titleSize = $layoutType === 'compact' ? 'text-base font-bold' : 'text-lg font-bold';
+            $iconMarkup = is_fa_icon($rawIcon)
+                ? "<i class='" . htmlspecialchars(normalize_fa_icon($rawIcon, 'fa-folder')) . "'></i>"
+                : "<span>" . htmlspecialchars($rawIcon) . "</span>";
 
-            $html .= "<div class='group bg-white/[0.03] hover:bg-white/[0.05] border border-white/[0.06] hover:border-brand-500/15 rounded-xl {$paddingClass} transition-all duration-200 flex flex-col gap-3.5 w-full shadow-sm hover:shadow-md'>
-                <div class='flex items-center justify-between gap-4'>
-                    <div class='flex items-center gap-3.5 min-w-0 flex-1'>
-                        <div class='text-2xl flex items-center justify-center rounded-xl p-3 bg-brand-600/10 text-brand-500 border border-white/10 shrink-0 group-hover:border-white/20 transition-colors'>
-                            {$iconMarkup}
-                        </div>
-                        <div class='min-w-0 flex-1'>
-                            <h3 class='{$titleSize} mb-0 leading-snug'>
-                                <a href='{$catUrl}' class='text-white hover:text-brand-500 transition-colors'>{$catName}</a>
-                            </h3>
-                        </div>
-                    </div>
-                    <button type='button' class='p-1.5 text-dark-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors cursor-pointer shrink-0' data-collapse-target='#category-body-{$catId}' data-collapse-storage='collapse_cat_{$catId}' aria-expanded='true' aria-label='Kategoriyi Daralt / Geni\xc5\x9flet'>
-                        <i class='fa-solid fa-chevron-up text-xs transition-transform duration-200'></i>
-                    </button>
-                </div>
-                <div id='category-body-{$catId}' class='flex flex-col gap-3 w-full transition-all duration-200'>";
+            $catUrl = function_exists('route')
+                ? route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId])
+                : site_url('/category/' . $catSlug);
+            $compactModifier = $layoutType === 'compact' ? ' category-card--compact' : '';
 
-            if (!empty($desc)) {
-                $html .= "<p class='text-sm text-dark-muted mb-0 leading-relaxed'>{$desc}</p>";
+            $threadCount = (int)($cat->threads_count ?? ($cat->thread_count ?? ($threadRepo !== null ? $threadRepo->count(['category_id' => $catId]) : 0)));
+            $lastAct = $cat->last_activity ?? ($cat->updated_at ?? ($cat->created_at ?? null));
+            $lastActStr = $lastAct && function_exists('format_localized_date') ? format_localized_date((string)$lastAct) : '';
+            $topicsWord = (string)__('admin.nav.topics');
+
+            $html .= "<div class='category-card{$compactModifier}'>
+                <div class='category-card__inner'>";
+
+            if ($showIcons) {
+                $html .= "<div class='category-card__icon {$accentClass}'>{$iconMarkup}</div>";
             }
 
-            if (!empty($subCategoriesMap[$catId])) {
-                $html .= "<div class='flex flex-wrap gap-2 pt-1 pl-3 border-l-2 border-brand-500/15'>";
+            $html .= "<div class='category-card__content'>
+                    <div class='category-card__top'>
+                        <h3 class='category-card__title'>
+                            <a href='{$catUrl}'>{$name}</a>
+                        </h3>
+                    </div>";
+
+            if ($desc !== '') {
+                $html .= "<p class='category-card__desc'>{$desc}</p>";
+            }
+
+            $html .= "<div class='category-card__meta'>
+                <span class='category-card__meta-item'>
+                    <i class='fa-regular fa-comments text-[11px] mr-1'></i>{$threadCount} {$topicsWord}
+                </span>";
+            if ($lastActStr !== '') {
+                $html .= "<span class='category-card__meta-separator'>·</span>
+                <span class='category-card__meta-item'>
+                    <i class='fa-regular fa-clock text-[11px] mr-1'></i>{$lastActStr}
+                </span>";
+            }
+            $html .= "</div>";
+
+            if ($showSub && !empty($subCategoriesMap[$catId])) {
+                $html .= "<div class='category-card__subcategories'>";
                 foreach ($subCategoriesMap[$catId] as $subCat) {
                     $subName = $this->sanitize($subCat->name ?? '');
                     $subId = (int)($subCat->id ?? 0);
                     $subSlug = (string)($subCat->slug ?? $subId);
+                    if ($subSlug === '') {
+                        $subSlug = (string)$subId;
+                    }
                     $rawSubIcon = (string)($subCat->icon ?? 'fa-folder');
-                    $subIconMarkup = (str_starts_with($rawSubIcon, 'fa-') || str_contains($rawSubIcon, 'fa-'))
-                        ? "<i class='fa-solid " . htmlspecialchars($rawSubIcon) . " text-[10px] text-brand-500 group-hover:text-white transition-colors'></i>"
-                        : "<span class='text-[12px]'>" . htmlspecialchars($rawSubIcon) . "</span>";
-                    $subUrl = function_exists('route') ? route('categories.show', ['id' => $subId]) : site_url('/category/' . $subSlug);
+                    $subIconMarkup = is_fa_icon($rawSubIcon)
+                        ? "<i class='" . htmlspecialchars(normalize_fa_icon($rawSubIcon, 'fa-folder')) . " subcategory-pill__icon'></i>"
+                        : "<span class='subcategory-pill__icon'>" . htmlspecialchars($rawSubIcon) . "</span>";
+                    $subUrl = function_exists('route')
+                        ? route('categories.show', ['slug' => $subSlug, 'id' => (string)$subId])
+                        : site_url('/category/' . $subSlug);
 
-                    $html .= "<a href='{$subUrl}' class='group inline-flex items-center gap-1.5 py-1 px-2.5 text-xs font-medium rounded-lg bg-white/[0.04] text-dark-muted hover:bg-brand-600 hover:text-white border border-white/5 transition-all duration-150'>
+                    $html .= "<a href='{$subUrl}' class='subcategory-pill'>
                         {$subIconMarkup}
                         <span>{$subName}</span>
                     </a>";
@@ -161,10 +227,10 @@ class CategoryListComponent extends AbstractComponent
                 $html .= "</div>";
             }
 
-            $html .= "</div></div>";
+            $html .= "</div></div></div>";
         }
 
-        $html .= "</div></div>";
+        $html .= "</div></section>";
         return $html;
     }
 }

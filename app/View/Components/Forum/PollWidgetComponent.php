@@ -26,14 +26,16 @@ class PollWidgetComponent extends AbstractComponent
     public function getDefaultProps(): array
     {
         return [
-            'question' => __('components.forum.poll'),
-            'options' => ['Option 1', 'Option 2'],
+            'poll_id' => 0,
+            'question' => '',
+            'options' => [],
         ];
     }
 
     public function getEditableProps(): array
     {
         return [
+            'poll_id' => 'number',
             'question' => 'text',
         ];
     }
@@ -42,28 +44,41 @@ class PollWidgetComponent extends AbstractComponent
     {
         $p = $this->mergeProps($props);
 
-        $question = $this->sanitize($p['question']);
-        $options = $p['options'];
+        $question = trim($this->sanitize((string)($p['question'] ?? '')));
+        $options = is_array($p['options'] ?? null) ? $p['options'] : [];
+        $pollId = (int)($p['poll_id'] ?? 0);
 
-        $html = "<div class='bg-dark-surface/60 backdrop-blur-md border border-white/10 rounded-2xl p-5 shadow-xl mb-6'>
-            <div class='flex items-center gap-2.5 mb-4'>
-                <div class='w-7 h-7 rounded-lg bg-brand-600/10 border border-white/10 flex items-center justify-center text-brand-500 text-xs'>
+        if ($question === '') {
+            return '';
+        }
+
+        if (empty($options)) {
+            $options = ['Option 1', 'Option 2'];
+        }
+
+        $html = "<div class='poll-card card p-5 mb-6'>
+            <div class='poll-card__header flex items-center gap-2.5 mb-4'>
+                <div class='poll-card__icon w-7 h-7 rounded-lg bg-brand-subtle flex items-center justify-center text-primary text-xs'>
                     <i class='fa-solid fa-chart-simple'></i>
                 </div>
-                <h4 class='text-base font-bold text-white m-0'>{$question}</h4>
+                <h4 class='poll-card__title text-base font-bold text-main m-0'>{$question}</h4>
             </div>
-            <div class='flex flex-col gap-2.5'>";
+            <form class='poll-card__options flex flex-col gap-2.5'>";
 
-        foreach ($options as $opt) {
-            $optText = $this->sanitize(is_string($opt) ? $opt : ($opt->text ?? ''));
-            $html .= "<label class='group flex items-center gap-3 p-3 rounded-xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.05] hover:border-brand-500/15 transition-all cursor-pointer'>
-                <input type='radio' name='poll_option' value='1' class='text-brand-600 focus:ring-brand-500 h-4 w-4 bg-dark-bg border-white/20' />
-                <span class='text-sm text-dark-muted group-hover:text-white transition-colors font-medium'>{$optText}</span>
+        foreach ($options as $idx => $opt) {
+            $optId = is_array($opt) ? ($opt['id'] ?? ($idx + 1)) : ($idx + 1);
+            $optText = $this->sanitize(is_string($opt) ? $opt : (string)($opt['text'] ?? ($opt->text ?? '')));
+            if ($optText === '') {
+                continue;
+            }
+            $inputName = "poll_option_{$pollId}";
+            $html .= "<label class='poll-option-item group flex items-center gap-3 p-3 rounded-xl border border-subtle bg-subtle hover:bg-hover transition-all cursor-pointer'>
+                <input type='radio' name='{$inputName}' value='{$optId}' class='form-radio text-primary focus:ring-primary h-4 w-4' />
+                <span class='poll-option-item__text text-sm text-muted group-hover:text-main transition-colors font-medium'>{$optText}</span>
             </label>";
         }
 
-        $html .= "</div></div>";
+        $html .= "</form></div>";
         return $html;
     }
 }
-

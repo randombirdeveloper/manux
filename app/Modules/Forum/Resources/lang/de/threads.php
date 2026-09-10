@@ -12,6 +12,7 @@ return array (
   'clear_format' => 'Formatierung löschen',
   'code' => 'Code-Block',
   'create_desc' => 'Teilen Sie Ihre Gedanken mit der Community',
+  'create_new' => 'Neues Thema erstellen',
   'create_title' => 'Neues Thema erstellen',
   'created_just_now' => 'Gerade erstellt • 1 Aufruf',
   'edit_desc' => 'Themendetails, Inhalte und Einstellungen aktualisieren.',

@@ -11,11 +11,14 @@ return array (
   'new_message' => ':user hat Ihnen eine private Nachricht gesendet.',
   'new_reply' => ':user hat auf Ihr Thema ":thread" geantwortet.',
   'no_notifications' => 'Sie haben derzeit keine Benachrichtigungen.',
+  'post_reaction' => ':user hat auf Ihren Beitrag in ":thread" reagiert.',
   'report_resolved' => 'Ihre Meldung zu ":item" wurde bearbeitet.',
   'subscription_update' => 'Neue Aktivität im abonnierten Thema ":thread".',
+  'system' => 'Systembenachrichtigung',
   'thread_locked' => 'Ihr Thema ":thread" wurde von einem Moderator gesperrt.',
   'title' => 'Benachrichtigungen',
   'unread_count' => ':count ungelesene Benachrichtigungen',
+  'user_banned' => 'Ihr Konto wurde eingeschränkt: :reason',
   'center' => 
   array (
     'title' => 'Benachrichtigungszentrum',

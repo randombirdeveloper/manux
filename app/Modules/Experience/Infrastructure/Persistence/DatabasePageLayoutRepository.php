@@ -309,13 +309,23 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                         'settings' => ['background' => 'transparent', 'full_width' => false],
                         'rows' => [
                             [
+                                'id' => 'row-cat-breadcrumb',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-cat-breadcrumb',
+                                        'widgets' => [
+                                            ['id' => 'w-breadcrumb', 'component' => 'breadcrumb', 'props' => []],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                            [
                                 'id' => 'row-cat-body',
                                 'columns' => [
                                     [
                                         'id' => 'col-cat-content',
                                         'settings' => ['span' => 8],
                                         'widgets' => [
-                                            ['id' => 'w-breadcrumb', 'component' => 'breadcrumb', 'props' => []],
                                             ['id' => 'w-cat-header', 'component' => 'category-header', 'props' => []],
                                             ['id' => 'w-subcategories', 'component' => 'category-list', 'props' => ['scope' => 'subcategories', 'show_icons' => true]],
                                             ['id' => 'w-pinned-threads', 'component' => 'pinned-threads', 'props' => []],
@@ -326,8 +336,24 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                                         'id' => 'col-cat-sidebar',
                                         'settings' => ['span' => 4],
                                         'widgets' => [
-                                            ['id' => 'w-cat-stats', 'component' => 'forum-stats', 'props' => ['scope' => 'category']],
                                             ['id' => 'w-cat-search', 'component' => 'search-box', 'props' => []],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 'sec-category-stats',
+                        'settings' => ['background' => 'transparent', 'full_width' => false],
+                        'rows' => [
+                            [
+                                'id' => 'row-category-stats',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-category-stats',
+                                        'widgets' => [
+                                            ['id' => 'w-category-stats', 'component' => 'forum-stats', 'props' => ['scope' => 'global']],
                                         ],
                                     ],
                                 ],
@@ -343,13 +369,23 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                         'settings' => ['background' => 'transparent', 'full_width' => false],
                         'rows' => [
                             [
+                                'id' => 'row-categories-breadcrumb',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-categories-breadcrumb',
+                                        'widgets' => [
+                                            ['id' => 'w-breadcrumb', 'component' => 'breadcrumb', 'props' => []],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                            [
                                 'id' => 'row-categories',
                                 'columns' => [
                                     [
                                         'id' => 'col-categories-content',
                                         'settings' => ['span' => 8],
                                         'widgets' => [
-                                            ['id' => 'w-breadcrumb', 'component' => 'breadcrumb', 'props' => []],
                                             ['id' => 'w-categories-all', 'component' => 'category-list', 'props' => ['scope' => 'all', 'show_icons' => true]],
                                         ],
                                     ],
@@ -357,8 +393,24 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                                         'id' => 'col-categories-sidebar',
                                         'settings' => ['span' => 4],
                                         'widgets' => [
-                                            ['id' => 'w-cat-index-stats', 'component' => 'forum-stats', 'props' => ['scope' => 'global']],
                                             ['id' => 'w-cat-index-search', 'component' => 'search-box', 'props' => []],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 'sec-categories-stats',
+                        'settings' => ['background' => 'transparent', 'full_width' => false],
+                        'rows' => [
+                            [
+                                'id' => 'row-categories-stats',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-categories-stats',
+                                        'widgets' => [
+                                            ['id' => 'w-categories-stats', 'component' => 'forum-stats', 'props' => ['scope' => 'global']],
                                         ],
                                     ],
                                 ],
@@ -374,13 +426,23 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                         'settings' => ['background' => 'transparent', 'full_width' => false],
                         'rows' => [
                             [
+                                'id' => 'row-threads-breadcrumb',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-threads-breadcrumb',
+                                        'widgets' => [
+                                            ['id' => 'w-breadcrumb', 'component' => 'breadcrumb', 'props' => []],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                            [
                                 'id' => 'row-threads-body',
                                 'columns' => [
                                     [
                                         'id' => 'col-threads-content',
                                         'settings' => ['span' => 8],
                                         'widgets' => [
-                                            ['id' => 'w-breadcrumb', 'component' => 'breadcrumb', 'props' => []],
                                             ['id' => 'w-threads-list', 'component' => 'thread-list', 'props' => ['limit' => 20, 'show_filters' => true]],
                                         ],
                                     ],
@@ -389,6 +451,22 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                                         'settings' => ['span' => 4],
                                         'widgets' => [
                                             ['id' => 'w-threads-search', 'component' => 'search-box', 'props' => []],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 'sec-threads-stats',
+                        'settings' => ['background' => 'transparent', 'full_width' => false],
+                        'rows' => [
+                            [
+                                'id' => 'row-threads-stats',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-threads-stats',
+                                        'widgets' => [
                                             ['id' => 'w-threads-stats', 'component' => 'forum-stats', 'props' => ['scope' => 'global']],
                                         ],
                                     ],
@@ -405,13 +483,23 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                         'settings' => ['background' => 'transparent', 'full_width' => false],
                         'rows' => [
                             [
+                                'id' => 'row-thread-detail-breadcrumb',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-thread-detail-breadcrumb',
+                                        'widgets' => [
+                                            ['id' => 'w-breadcrumb', 'component' => 'breadcrumb', 'props' => []],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                            [
                                 'id' => 'row-thread-detail-body',
                                 'columns' => [
                                     [
                                         'id' => 'col-thread-content',
                                         'settings' => ['span' => 8],
                                         'widgets' => [
-                                            ['id' => 'w-breadcrumb', 'component' => 'breadcrumb', 'props' => []],
                                             ['id' => 'w-thread-header', 'component' => 'thread-header', 'props' => []],
                                             ['id' => 'w-post-list', 'component' => 'post-list', 'props' => []],
                                             ['id' => 'w-reply-editor', 'component' => 'reply-editor', 'props' => []],
@@ -422,6 +510,22 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                                         'settings' => ['span' => 4],
                                         'widgets' => [
                                             ['id' => 'w-thread-search', 'component' => 'search-box', 'props' => []],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    [
+                        'id' => 'sec-thread-stats',
+                        'settings' => ['background' => 'transparent', 'full_width' => false],
+                        'rows' => [
+                            [
+                                'id' => 'row-thread-stats',
+                                'columns' => [
+                                    [
+                                        'id' => 'col-thread-stats',
+                                        'widgets' => [
                                             ['id' => 'w-thread-stats', 'component' => 'forum-stats', 'props' => ['scope' => 'global']],
                                         ],
                                     ],
@@ -446,11 +550,7 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                                             [
                                                 'id' => 'w-hero',
                                                 'component' => 'hero',
-                                                'props' => [
-                                                    'title' => 'Welcome to Manux',
-                                                    'subtitle' => 'The next-generation forum platform',
-                                                    'align' => 'center',
-                                                ],
+                                                'props' => ['align' => 'left'],
                                             ],
                                         ],
                                     ],
@@ -461,19 +561,17 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                     [
                         'id' => 'sec-overview',
                         'settings' => ['background' => 'transparent', 'full_width' => false],
-                        'rows' => [
-                            [
-                                'id' => 'row-overview',
-                                'columns' => [
-                                    [
-                                        'id' => 'col-overview',
-                                        'widgets' => [
-                                            ['id' => 'w-overview', 'component' => 'forum-overview', 'props' => ['mode' => 'inherit', 'density' => 'inherit']],
-                                        ],
-                                    ],
-                                ],
-                            ],
-                        ],
+                        'rows' => [[
+                            'id' => 'row-overview',
+                            'columns' => [[
+                                'id' => 'col-overview',
+                                'widgets' => [[
+                                    'id' => 'w-overview',
+                                    'component' => 'forum-overview',
+                                    'props' => ['mode' => 'tabs'],
+                                ]],
+                            ]],
+                        ]],
                     ],
                     [
                         'id' => 'sec-main',
@@ -484,18 +582,36 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                                 'columns' => [
                                     [
                                         'id' => 'col-content',
-                                        'settings' => ['span' => 8],
+                                        'settings' => ['span' => 8, 'span_wide' => 8],
                                         'widgets' => [
-                                            ['id' => 'w-categories', 'component' => 'category-list', 'props' => ['show_icons' => true, 'show_subcategories' => true]],
+                                            [
+                                                'id' => 'w-categories',
+                                                'component' => 'category-list',
+                                                'props' => ['show_icons' => true, 'show_subcategories' => true, 'columns' => 1, 'layout' => 'list'],
+                                            ],
                                         ],
                                     ],
                                     [
                                         'id' => 'col-sidebar',
-                                        'settings' => ['span' => 4],
+                                        'settings' => ['span' => 4, 'span_wide' => 4],
                                         'widgets' => [
-                                            ['id' => 'w-threads', 'component' => 'thread-list', 'props' => ['limit' => 6]],
-                                            ['id' => 'w-poll', 'component' => 'poll-widget', 'props' => []],
-                                            ['id' => 'w-search', 'component' => 'search-box', 'props' => []],
+                                            [
+                                                'id' => 'w-announcement',
+                                                'component' => 'announcement',
+                                                'props' => [
+                                                    'title' => 'Topluluk Duyurusu',
+                                                    'content' => 'Topluluğumuza hoş geldiniz! Yeni tartışmalara katılabilir, deneyimlerinizi paylaşabilir ve sorularınızı sorabilirsiniz.',
+                                                    'badge' => 'Duyuru',
+                                                ],
+                                            ],
+                                            [
+                                                'id' => 'w-active-members',
+                                                'component' => 'active-members',
+                                                'props' => [
+                                                    'title' => 'Topluluk Üyeleri',
+                                                    'limit' => 12,
+                                                ],
+                                            ],
                                         ],
                                     ],
                                 ],
@@ -503,16 +619,20 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                         ],
                     ],
                     [
-                        'id' => 'sec-stats',
+                        'id' => 'sec-forum-stats',
                         'settings' => ['background' => 'transparent', 'full_width' => false],
                         'rows' => [
                             [
-                                'id' => 'row-stats',
+                                'id' => 'row-forum-stats',
                                 'columns' => [
                                     [
-                                        'id' => 'col-stats',
+                                        'id' => 'col-forum-stats',
                                         'widgets' => [
-                                            ['id' => 'w-forum-stats', 'component' => 'forum-stats', 'props' => ['scope' => 'global']],
+                                            [
+                                                'id' => 'w-forum-stats',
+                                                'component' => 'forum-stats',
+                                                'props' => ['scope' => 'global', 'columns' => 4],
+                                            ],
                                         ],
                                     ],
                                 ],

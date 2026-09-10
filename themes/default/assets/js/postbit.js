@@ -97,17 +97,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (typeof Swal !== 'undefined') {
           const lang = document.querySelector('[data-swal-config]')?.dataset || {};
-          let msg = lang.swalError || 'Bir hata oluştu.';
+          let msg = lang.swalError || '';
 
           if (res.status === 401) {
-            msg = lang.swalUnauthorized || lang.swalInfo || 'Oturum açmanız gerekiyor.';
+            msg = lang.swalUnauthorized || lang.swalInfo || '';
           } else if (res.status === 403) {
-            msg = lang.swalForbidden || lang.swalInfo || 'Bu işlem için yetkiniz yok.';
+            msg = lang.swalForbidden || lang.swalInfo || '';
           } else if (res.status === 429) {
-            const retryAfter = res.headers.get('Retry-After');
-            msg = retryAfter
-              ? `Çok fazla istek gönderildi. Lütfen ${retryAfter} saniye sonra tekrar deneyin.`
-              : 'Çok fazla istek gönderildi. Lütfen biraz bekleyin.';
+            msg = lang.swalRateLimit || lang.swalError || '';
           } else if (res.status === 422) {
             try {
               const errData = await res.json();
@@ -144,7 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const lang = document.querySelector('[data-swal-config]')?.dataset || {};
         Swal.fire({
           icon: 'error',
-          title: lang.swalError || 'İstek gerçekleştirilemedi.',
+          title: lang.swalError || '',
           text: '',
           toast: true,
           position: 'top-end',
@@ -166,12 +163,234 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const author = quoteBtn.dataset.author || '';
     const text = quoteBtn.dataset.content || '';
-    const replyArea = document.querySelector('textarea[name="content"]');
+    const replyArea = document.querySelector('#thread-reply-textarea') || document.querySelector('textarea[name="content"]');
     if (replyArea) {
-      const quoteText = `[quote="${author}"]\n${text}\n[/quote]\n\n`;
+      const quoteText = `> **${author}:**\n> ${text.split('\n').join('\n> ')}\n\n`;
       replyArea.value += quoteText;
       replyArea.focus();
-      replyArea.scrollIntoView({ behavior: 'smooth' });
+      const editorCard = document.querySelector('#reply-editor');
+      if (editorCard) {
+        editorCard.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        replyArea.scrollIntoView({ behavior: 'smooth' });
+      }
     }
   });
+
+  document.addEventListener('click', (e) => {
+    const formatBtn = e.target.closest('[data-format]');
+    if (!formatBtn) return;
+    e.preventDefault();
+
+    const format = formatBtn.dataset.format;
+    const textarea = document.querySelector('#thread-reply-textarea') || document.querySelector('textarea[name="content"]');
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selected = textarea.value.substring(start, end);
+    let replacement = '';
+    let cursorOffset = 0;
+
+    switch (format) {
+      case 'bold':
+        replacement = `**${selected || 'bold text'}**`;
+        cursorOffset = selected ? replacement.length : 2;
+        break;
+      case 'italic':
+        replacement = `*${selected || 'italic text'}*`;
+        cursorOffset = selected ? replacement.length : 1;
+        break;
+      case 'code':
+        replacement = selected.includes('\n') ? `\`\`\`\n${selected}\n\`\`\`` : `\`${selected || 'code'}\``;
+        cursorOffset = selected ? replacement.length : 1;
+        break;
+      case 'link':
+        replacement = `[${selected || 'link text'}](url)`;
+        cursorOffset = selected ? replacement.length : 1;
+        break;
+      case 'quote':
+        replacement = `> ${selected || 'quote text'}\n`;
+        cursorOffset = selected ? replacement.length : 2;
+        break;
+    }
+
+    textarea.setRangeText(replacement, start, end, 'end');
+    textarea.focus();
+  });
+
+  document.addEventListener('click', async (e) => {
+    const shareBtn = e.target.closest('[data-action="share"]');
+    if (!shareBtn) return;
+    e.preventDefault();
+
+    const url = shareBtn.dataset.url || window.location.href;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else {
+        const dummy = document.createElement('input');
+        document.body.appendChild(dummy);
+        dummy.value = url;
+        dummy.select();
+        document.execCommand('copy');
+        document.body.removeChild(dummy);
+      }
+
+      if (typeof Swal !== 'undefined') {
+        Swal.fire({
+          icon: 'success',
+          title: 'Bağlantı panoya kopyalandı!',
+          toast: true,
+          position: 'top-end',
+          timer: 2500,
+          showConfirmButton: false,
+        });
+      }
+    } catch (err) {
+      console.error('Copy failed:', err);
+    }
+  });
+
+  document.addEventListener('click', async (e) => {
+    const delBtn = e.target.closest('[data-action="delete-post"]');
+    if (!delBtn) return;
+    e.preventDefault();
+
+    const postId = delBtn.dataset.postId;
+    const confirmMsg = delBtn.dataset.confirm || 'Bu mesajı silmek istediğinize emin misiniz?';
+    if (!postId) return;
+
+    if (typeof Swal !== 'undefined') {
+      const result = await Swal.fire({
+        title: confirmMsg,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Sil',
+        cancelButtonText: 'İptal',
+        confirmButtonColor: '#e11d48',
+      });
+      if (!result.isConfirmed) return;
+    }
+
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    try {
+      const res = await fetch(`/api/v1/posts/${postId}`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-TOKEN': csrf,
+          'Accept': 'application/json',
+        },
+      });
+      if (res.ok) {
+        const postElement = document.querySelector(`#post-${postId}`);
+        if (postElement) {
+          postElement.remove();
+        }
+        if (typeof Swal !== 'undefined') {
+          Swal.fire({
+            icon: 'success',
+            title: 'Mesaj silindi.',
+            toast: true,
+            position: 'top-end',
+            timer: 2000,
+            showConfirmButton: false,
+          });
+        }
+      }
+    } catch (err) {
+      console.error('Delete post error:', err);
+    }
+  });
+
+  document.addEventListener('click', async (e) => {
+    const reportBtn = e.target.closest('[data-report-post]');
+    if (!reportBtn) return;
+    e.preventDefault();
+
+    const postId = reportBtn.dataset.postId || reportBtn.dataset.reportPost;
+    if (!postId) return;
+
+    if (typeof Swal !== 'undefined') {
+      const { value: reason } = await Swal.fire({
+        title: 'İçeriği Raporla',
+        input: 'textarea',
+        inputPlaceholder: 'Raporlama gerekçenizi yazın...',
+        showCancelButton: true,
+        confirmButtonText: 'Gönder',
+        cancelButtonText: 'İptal',
+        inputValidator: (value) => {
+          if (!value || !value.trim()) {
+            return 'Lütfen bir gerekçe belirtin.';
+          }
+        }
+      });
+
+      if (reason) {
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        try {
+          const res = await fetch('/api/v1/reports', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRF-TOKEN': csrf,
+              'Accept': 'application/json',
+            },
+            body: JSON.stringify({
+              target_type: 'post',
+              target_id: parseInt(postId, 10),
+              reason: reason.trim(),
+            }),
+          });
+          Swal.fire({
+            icon: res.ok ? 'success' : 'error',
+            title: res.ok ? 'Raporunuz iletildi.' : 'İşlem başarısız oldu.',
+            toast: true,
+            position: 'top-end',
+            timer: 3000,
+            showConfirmButton: false,
+          });
+        } catch (err) {
+          console.error('Report error:', err);
+        }
+      }
+    }
+  });
+
+  const setupCodeCopyButtons = () => {
+    document.querySelectorAll('.postbit__message pre').forEach((pre) => {
+      if (pre.querySelector('.code-copy-btn')) return;
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'code-copy-btn';
+      copyBtn.setAttribute('aria-label', 'Kodu Kopyala');
+
+      const copyIcon = document.createElement('i');
+      copyIcon.className = 'fa-regular fa-copy';
+      copyBtn.appendChild(copyIcon);
+
+      copyBtn.addEventListener('click', async () => {
+        const code = pre.querySelector('code')?.innerText || pre.innerText;
+        try {
+          await navigator.clipboard.writeText(code);
+          const checkIcon = document.createElement('i');
+          checkIcon.className = 'fa-solid fa-check text-emerald-400';
+          copyBtn.replaceChildren(checkIcon);
+          setTimeout(() => {
+            const resetIcon = document.createElement('i');
+            resetIcon.className = 'fa-regular fa-copy';
+            copyBtn.replaceChildren(resetIcon);
+          }, 2000);
+        } catch (copyErr) {
+          console.error(copyErr);
+        }
+      });
+
+      pre.appendChild(copyBtn);
+    });
+  };
+
+  setupCodeCopyButtons();
 });

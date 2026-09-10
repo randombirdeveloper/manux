@@ -13,29 +13,34 @@ if ($isMember && !in_array('member', $settings->visitorVisibility, true)) {
     return;
 }
 
+$safeInstanceKey = preg_replace('/[^a-zA-Z0-9_-]/', '-', (string)($instanceKey ?? 'primary')) ?: 'primary';
+$overviewId = 'overview-' . substr(hash('sha256', $tenantKey . ':' . $safeInstanceKey), 0, 12);
+$activeTab = in_array($settings->defaultTab, $settings->enabledTabs, true) ? $settings->defaultTab : ($settings->enabledTabs[0] ?? 'recent_topics');
+$activePaneId = $overviewId . '-panel-' . $activeTab;
+$collapseStorageKey = 'overview:' . $tenantKey . ':' . $safeInstanceKey . ':collapsed';
 $autoRefreshAttrs = '';
 if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30) {
     $interval = $settings->autoRefreshIntervalSeconds;
     $fragmentUrl = function_exists('route') ? route('plugins_forum_overview_fragment') : '/overview/fragment';
-    $autoRefreshAttrs = ' hx-get="' . htmlspecialchars($fragmentUrl) . '" hx-trigger="every ' . $interval . 's" hx-swap="outerHTML"';
+    $autoRefreshAttrs = ' hx-get="' . htmlspecialchars($fragmentUrl . '?tab=' . rawurlencode($activeTab)) . '" hx-trigger="every ' . $interval . 's" hx-target="#' . htmlspecialchars($activePaneId) . '" hx-swap="innerHTML"';
 }
 ?>
-<section class="overview-shell bg-dark-surface/60 backdrop-blur-md rounded-2xl border border-dark-border p-6 shadow-xl space-y-5" data-overview-density="<?= htmlspecialchars($settings->density->value) ?>"<?= $autoRefreshAttrs ?>>
+<section class="overview-shell" id="<?= htmlspecialchars($overviewId) ?>" data-overview-root data-overview-density="<?= htmlspecialchars($settings->density->value) ?>"<?= $autoRefreshAttrs ?>>
     <?php if ($settings->showTitle): ?>
-        <div class="overview-header flex items-center justify-between gap-4 pb-4 border-b border-white/5">
-            <h2 class="text-lg font-bold text-white tracking-tight flex items-center gap-2.5 m-0">
-                <span class="w-8 h-8 rounded-lg bg-brand-600/10 border border-white/10 flex items-center justify-center text-brand-500 text-sm">
-                    <i class="fa-solid fa-table-columns text-brand-500"></i>
+        <div class="overview-header">
+            <h2 class="overview-header__title">
+                <span class="overview-header__icon">
+                    <i class="fa-solid fa-table-columns"></i>
                 </span>
                 <span><?= htmlspecialchars($settings->getTitle($locale ?? 'en')) ?></span>
             </h2>
-            <button type="button" class="p-1.5 text-dark-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors cursor-pointer" data-collapse-target="#overview-section-body" data-collapse-storage="collapse_section_overview" aria-expanded="true" aria-label="<?= htmlspecialchars($settings->getTitle($locale ?? 'en')) ?>">
-                <i class="fa-solid fa-chevron-up text-xs transition-transform duration-200"></i>
+            <button type="button" class="overview-collapse" data-overview-collapse aria-expanded="true" aria-controls="<?= htmlspecialchars($overviewId . '-body') ?>" data-collapse-storage="<?= htmlspecialchars($collapseStorageKey) ?>" aria-label="<?= htmlspecialchars($settings->getTitle($locale ?? 'en')) ?>">
+                <i class="fa-solid fa-chevron-up"></i>
             </button>
         </div>
     <?php endif; ?>
 
-    <div class="overview-body transition-all duration-200" id="overview-section-body">
+    <div class="overview-body" id="<?= htmlspecialchars($overviewId . '-body') ?>">
         <?php if ($settings->mode->value === 'columns'): ?>
             <?= $templateEngine->render('plugin.forum_overview::public/columns', [
                 'settings' => $settings,
@@ -44,6 +49,7 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
                 'tenantKey' => $tenantKey,
                 'locale' => $locale ?? 'en',
                 'templateEngine' => $templateEngine,
+                'overviewId' => $overviewId,
             ]) ?>
         <?php else: ?>
             <?= $templateEngine->render('plugin.forum_overview::public/tabs', [
@@ -53,6 +59,7 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
                 'tenantKey' => $tenantKey,
                 'locale' => $locale ?? 'en',
                 'templateEngine' => $templateEngine,
+                'overviewId' => $overviewId,
             ]) ?>
         <?php endif; ?>
     </div>

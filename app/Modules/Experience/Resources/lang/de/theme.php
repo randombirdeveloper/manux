@@ -14,7 +14,7 @@ return array (
   'marketplace_error' => 'Keine Verbindung zum Theme-Marketplace-Repository möglich',
   'preset_applied' => 'Theme-Voreinstellung :preset erfolgreich angewendet',
   'preset_not_found' => 'Theme-Voreinstellung :preset nicht gefunden',
-  'presets' => 
+  'presets' =>
   array (
     'cyberpunk' => 'Cyberpunk Neon',
     'default_dark' => 'Standard Dunkel',
@@ -28,7 +28,7 @@ return array (
   'postbit_orientation' => 'Postbit-Ausrichtung',
   'orientation_horizontal' => 'Horizontal',
   'orientation_vertical' => 'Vertikal',
-  'postbit' => 
+  'postbit' =>
   array (
     'original_post' => 'Themenersteller',
     'reply' => 'Antwort',
@@ -45,10 +45,21 @@ return array (
     'report' => 'Melden',
     'signature' => 'Signatur',
     'edited_at' => 'Bearbeitet am:',
+    'mark_solution' => 'Als Lösung markieren',
+    'solution' => 'Lösung',
+    'delete_confirm' => 'Möchten Sie diesen Beitrag wirklich löschen?',
+    'report_title' => 'Inhalt melden',
+    'report_placeholder' => 'Bitte erklären Sie den Grund für die Meldung...',
+    'report_success' => 'Ihre Meldung wurde erfolgreich übermittelt.',
   ),
-  'sidebar' => 
+  'stats' =>
+  array (
+    'no_online_users' => 'Derzeit sind keine Mitglieder online.',
+  ),
+  'sidebar' =>
   array (
     'member_panel' => 'Mitglieder-Bereich',
+    'welcome_member' => 'Willkommen zurück, :username!',
     'welcome_guest' => 'Der Diskussion beitreten',
     'guest_desc' => 'Registrieren Sie sich oder melden Sie sich an, um an Diskussionen teilzunehmen und sich mit der Community zu vernetzen.',
     'statistics' => 'Forum-Statistiken',
@@ -56,15 +67,74 @@ return array (
     'no_recent_threads' => 'Noch keine neuen Themen eröffnet.',
     'online_members' => 'Aktive Mitglieder',
     'no_online_members' => 'Derzeit sind keine Mitglieder online.',
+    'latest_member' => 'Neuestes Mitglied',
+    'member_topics' => 'Meine Themen',
+    'member_posts' => 'Meine Beiträge',
+    'collapse_widget' => 'Widget umschalten',
+  ),
+  'header' =>
+  array (
+    'search_placeholder' => 'Forum durchsuchen...',
+    'notifications' => 'Benachrichtigungen',
+    'profile' => 'Mein Profil',
+    'admin_cp' => 'Admin-Bereich',
+    'mod_cp' => 'Moderator-Bereich',
+    'logout' => 'Abmelden',
+    'login' => 'Anmelden',
+    'register' => 'Registrieren',
+    'toggle_theme' => 'Design wechseln',
+    'search' => 'Suchen',
+    'settings' => 'Einstellungen',
+    'language_select' => 'Sprachauswahl',
+    'toggle_mobile_menu' => 'Menü umschalten',
+    'popular_categories' => 'Beliebte Kategorien',
+    'view_all' => 'Alle anzeigen',
+  ),
+  'empty' =>
+  array (
+    'create_first_thread' => 'Starten Sie die Diskussion, indem Sie das erste Thema erstellen.',
+    'no_content' => 'Keine Inhalte zum Anzeigen vorhanden.',
+  ),
+  'thread' =>
+  array (
+    'watch' => 'Abonnieren',
+    'share' => 'Teilen',
+    'copied' => 'Link kopiert!',
+    'locked' => 'Gesperrt',
+    'report_success' => 'Ihre Meldung wurde übermittelt.',
+    'report_title' => 'Inhalt melden',
+    'report_placeholder' => 'Bitte geben Sie den Grund für die Meldung an...',
+  ),
+  'profile' =>
+  array (
+    'threads' => 'Themen',
+    'replies' => 'Antworten',
+    'about' => 'Über mich',
+    'settings' => 'Einstellungen',
+    'no_threads' => 'Noch keine Themen erstellt.',
+    'joined_date' => 'Beigetreten am',
+    'total_posts' => 'Beiträge gesamt',
+    'reputation_points' => 'Reputationspunkte',
+    'about_empty' => 'Noch keine Informationen oder Signatur vorhanden.',
+    'save_preferences' => 'Einstellungen speichern',
+    'avatar_title' => 'Profilbild',
+    'stats_title' => 'Übersicht',
+    'edit_avatar' => 'Avatar ändern',
+  ),
+  'pagination' =>
+  array (
+    'previous' => 'Vorherige',
+    'next' => 'Nächste',
+    'page' => 'Seite',
   ),
   'mobile_menu' => 'Hauptmenü',
-  'breadcrumbs' => 
+  'breadcrumbs' =>
   array (
     'home' => 'Startseite',
     'prefix' => 'Themen',
     'nav' => 'Brotkrümelnavigation',
   ),
-  'footer' => 
+  'footer' =>
   array (
     'tagline' => 'Leistungsstarke, moderne und anpassbare Forum-Plattform.',
     'navigation' => 'Navigation',
@@ -79,5 +149,33 @@ return array (
     'quick_links' => 'Schnellzugriff',
     'follow_us' => 'Folgen Sie uns',
     'language' => 'Sprachauswahl',
+  ),
+  'auth' =>
+  array (
+    'login_title' => 'Anmelden',
+    'register_title' => 'Konto erstellen',
+    'email' => 'E-Mail-Adresse',
+    'username' => 'Benutzername',
+    'password' => 'Passwort',
+    'password_confirmation' => 'Passwort bestätigen',
+    'remember_me' => 'Angemeldet bleiben',
+    'forgot_password' => 'Passwort vergessen?',
+    'already_account' => 'Haben Sie bereits ein Konto?',
+    'no_account' => 'Noch kein Konto?',
+  ),
+  'gamification' =>
+  array (
+    'rank' => 'Rang',
+    'anonymous' => 'Anonym',
+    'podium_first' => '1. Platz',
+    'podium_second' => '2. Platz',
+    'podium_third' => '3. Platz',
+  ),
+  'time' =>
+  array (
+    'just_now' => 'Gerade eben',
+    'minutes_ago' => 'vor :count Min.',
+    'hours_ago' => 'vor :count Std.',
+    'days_ago' => 'vor :count T.',
   ),
 );

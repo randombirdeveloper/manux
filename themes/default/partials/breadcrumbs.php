@@ -26,18 +26,19 @@ if (empty($breadcrumbs)) {
 ?>
 <nav class="breadcrumb-bar" aria-label="<?= htmlspecialchars((string)__('theme.breadcrumbs.nav')) ?>">
     <div class="site-container">
-        <ol class="breadcrumb-list">
+        <ol class="breadcrumb-list" itemscope itemtype="https://schema.org/BreadcrumbList">
             <?php foreach ($breadcrumbs as $i => $item): ?>
                 <?php $isLast = ($i === count($breadcrumbs) - 1) || !empty($item['active']); ?>
-                <li class="breadcrumb-item <?= $isLast ? 'breadcrumb-item--active' : '' ?>"<?= $isLast ? ' aria-current="page"' : '' ?>>
+                <li class="breadcrumb-item <?= $isLast ? 'breadcrumb-item--active' : '' ?>"<?= $isLast ? ' aria-current="page"' : '' ?> itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
                     <?php if ($i === 0): ?>
                         <i class="fa-solid fa-house mr-1 text-primary"></i>
                     <?php endif; ?>
                     <?php if (!$isLast && !empty($item['url'])): ?>
-                        <a href="<?= htmlspecialchars((string)$item['url']) ?>"><?= htmlspecialchars((string)$item['label']) ?></a>
+                        <a itemprop="item" href="<?= htmlspecialchars((string)$item['url']) ?>"><span itemprop="name"><?= htmlspecialchars((string)$item['label']) ?></span></a>
                     <?php else: ?>
-                        <span><?= htmlspecialchars((string)$item['label']) ?></span>
+                        <span itemprop="name"><?= htmlspecialchars((string)$item['label']) ?></span>
                     <?php endif; ?>
+                    <meta itemprop="position" content="<?= $i + 1 ?>" />
                 </li>
                 <?php if (!$isLast): ?>
                     <li class="breadcrumb-separator" aria-hidden="true">

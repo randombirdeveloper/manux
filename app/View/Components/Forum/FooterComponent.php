@@ -41,9 +41,15 @@ final class FooterComponent extends AbstractComponent
 
     public function render(array $props = [], array $slots = []): string
     {
+        $p = $this->mergeProps($props);
+        $renderData = array_merge($slots, [
+            'show_social' => (bool)($p['show_social'] ?? true),
+            'show_quick_links' => (bool)($p['show_quick_links'] ?? true),
+        ]);
+
         ob_start();
         if (function_exists('load_partial')) {
-            load_partial('footer', $slots);
+            load_partial('footer-content', $renderData);
         }
         return (string)ob_get_clean();
     }

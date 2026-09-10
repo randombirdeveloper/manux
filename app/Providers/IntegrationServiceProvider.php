@@ -45,6 +45,8 @@ final class IntegrationServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->container->singleton(\App\View\Components\ComponentRegistry::class,
+            static fn() => \App\View\Components\ComponentRegistry::getInstance());
         $this->container->singleton(HttpClientInterface::class, CurlHttpClient::class);
         $this->container->singleton(FilesystemInterface::class, function () {
             $config = require __DIR__ . '/../../config/filesystems.php';

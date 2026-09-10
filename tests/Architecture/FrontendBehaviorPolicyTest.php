@@ -106,6 +106,48 @@ final class FrontendBehaviorPolicyTest extends TestCase
         }
     }
 
+    public function testPublicForumTemplatesDoNotReferenceTailwind(): void
+    {
+        $violations = [];
+        $publicForumRoots = [
+            'themes/default/auth',
+            'themes/default/categories',
+            'themes/default/errors',
+            'themes/default/gamification',
+            'themes/default/layouts',
+            'themes/default/notifications',
+            'themes/default/partials',
+            'themes/default/threads',
+            'themes/default/user',
+        ];
+
+        foreach ($this->files($publicForumRoots, ['php']) as $file) {
+            $contents = (string)file_get_contents($file);
+            if (preg_match('/tailwind(?:\.min)?\.css|cdn\.tailwindcss\.com/i', $contents) === 1) {
+                $violations[] = $file;
+            }
+        }
+
+        self::assertSame([], $violations);
+    }
+
+    public function testStyleLoaderForumScopeDoesNotRenderTailwind(): void
+    {
+        $loader = \App\View\Theme\StyleLoader::getInstance();
+        $loader->clear();
+        $loader->loadDefaults('forum');
+
+        $styles = $loader->renderStyles();
+        $scripts = $loader->renderScripts(false);
+
+        self::assertStringNotContainsString('admin_tailwind', $styles);
+        self::assertStringNotContainsString('tailwind_cdn', $scripts);
+        self::assertStringNotContainsString('tailwind', strtolower($styles));
+        self::assertStringNotContainsString('tailwindcss', strtolower($scripts));
+
+        $loader->clear();
+    }
+
     private function files(array $roots, array $extensions): array
     {
         $files = [];

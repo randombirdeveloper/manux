@@ -1,6 +1,16 @@
-> Son güncelleme: 2026-09-01
+> Son güncelleme: 2026-09-09
 
 # Hafıza Güncelleme Geçmişi
+
+## [2026-09-09 02:35 +03] TEMA MODERNİZASYONU VE TAILWIND BAĞIMSIZLIĞI (V2.9.0)
+
+- Default tema Tailwind çalışma zamanı bağımlılığından arındırıldı; semantic CSS katmanları (`tokens`, `base`, `layout`, `components`, `pages`) tam oturtuldu.
+- `StyleLoader` forum kapsamında Tailwind ve Tailwind CDN enqueuing/rendering engellendi.
+- Mobil taşma (320px, 390px) tamamen giderildi; dokunma kontrolleri 44x44px standardına yükseltildi.
+- Giriş, kayıt, profil gizliliği (misafirde e-posta ve tercih formu gizleme), mini-header ve anket bileşeni işlevselleştirildi.
+- Varlık derleme boru hattı (`npm run build`, `vite`, `bin/build-assets.php`) atomik manifest ve SHA-384 bütünlük özetleriyle sabitlendi.
+- Test doğrulaması: 1.354 PHPUnit testi (%100 yeşil), 1.628 dosya PHPStan Level 8 (0 hata), 9 Vitest testi, 28 Playwright E2E testi (%100 yeşil).
+
 
 ## [2026-09-01 19:44 +03] İLK TAM TARAMA
 

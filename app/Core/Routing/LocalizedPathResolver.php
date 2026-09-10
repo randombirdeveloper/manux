@@ -93,6 +93,13 @@ final class LocalizedPathResolver
             $pathTemplate = (string)preg_replace('/\{' . preg_quote((string)$key, '/') . '(?::[^}]+)?\}/', rawurlencode((string)$val), $pathTemplate);
         }
 
+        if (str_contains($pathTemplate, '{slug}') && isset($params['id'])) {
+            $pathTemplate = str_replace('{slug}', rawurlencode((string)$params['id']), $pathTemplate);
+        }
+        if (str_contains($pathTemplate, '{id}') && isset($params['slug'])) {
+            $pathTemplate = str_replace('{id}', rawurlencode((string)$params['slug']), $pathTemplate);
+        }
+
         return site_url($pathTemplate);
     }
 }

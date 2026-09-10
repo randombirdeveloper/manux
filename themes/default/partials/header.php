@@ -4,15 +4,6 @@ declare(strict_types=1);
 
 load_partial('head', get_defined_vars());
 
-$builderRenderer = function_exists('app') && app()->has(\App\View\PageBuilder\PageBuilderRenderer::class)
-    ? app(\App\View\PageBuilder\PageBuilderRenderer::class)
-    : new \App\View\PageBuilder\PageBuilderRenderer();
-$customHeaderHtml = $builderRenderer->renderSavedSharedLayout('header', get_defined_vars());
-if ($customHeaderHtml !== null && $customHeaderHtml !== '') {
-    echo $customHeaderHtml;
-    return;
-}
-
 $currentUserId = current_user_id() ?? 0;
 $currentUsername = (string)($_SESSION['username'] ?? ($_SESSION['user']['username'] ?? ''));
 $currentUserAvatar = (string)($_SESSION['avatar'] ?? ($_SESSION['user']['avatar'] ?? ''));
@@ -24,15 +15,27 @@ $siteName = (string)($siteName ?? $siteTitle);
 $unreadNotificationsCount = (int)($unreadNotificationsCount ?? 0);
 
 $headerConfig = header_config();
-$stickyClass = $headerConfig->isSticky() ? 'sticky top-0 z-50' : 'relative z-20';
+$stickyClass = $headerConfig->isSticky() ? 'site-header--sticky' : '';
 $skipText = (string)__('theme.skip_to_content');
+
+$builderRenderer = function_exists('app') && app()->has(\App\View\PageBuilder\PageBuilderRenderer::class)
+    ? app(\App\View\PageBuilder\PageBuilderRenderer::class)
+    : new \App\View\PageBuilder\PageBuilderRenderer();
+$customHeaderHtml = $builderRenderer->renderSavedSharedLayout('header', get_defined_vars());
+
+if ($customHeaderHtml !== null && $customHeaderHtml !== '') {
+    echo $customHeaderHtml;
+} else {
 ?>
-<a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-600 focus:text-white focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white">
+<a href="#main-content" class="skip-to-content sr-only">
     <?= htmlspecialchars($skipText) ?>
 </a>
-<header class="site-header navbar header-navbar w-full bg-dark-surface/95 backdrop-blur-md border-b border-white/10 <?= $stickyClass ?> transition-all duration-200" id="site-header">
+<header class="site-header <?= $stickyClass ?>" id="site-header">
     <?php load_partial('header-nav', get_defined_vars()); ?>
     <?php load_partial('mini-header', get_defined_vars()); ?>
     <?php load_partial('header-mobile-menu', get_defined_vars()); ?>
 </header>
-<script src="<?= htmlspecialchars(asset('js/header.js')) ?>" defer></script>
+<?php
+}
+?>
+<script src="<?= htmlspecialchars(theme_asset('js/header.js')) ?>" defer></script>

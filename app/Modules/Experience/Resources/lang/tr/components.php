@@ -10,6 +10,12 @@ return array (
     'name' => 'İçerik Kartı',
     'title' => 'Kart Başlığı',
   ),
+  'category_list' => 
+  array (
+    'view_mode' => 'Görünüm Modu',
+    'view_grid' => 'İkili Grid Görünümü',
+    'view_list' => 'Alt Alta Liste Görünümü',
+  ),
   'footer' => 
   array (
     'about' => 'Hakkımızda',
@@ -28,7 +34,9 @@ return array (
     'author' => 'Yazar',
     'categories' => 'Kategori Listesi',
     'created_at' => 'Tarih',
+    'last_topics' => 'Son Konular',
     'leaderboard' => 'Liderlik Tablosu',
+    'load_error' => 'Konular yüklenirken bir sorun oluştu.',
     'new_thread_form' => 'Yeni Tartışma Formu',
     'no_threads' => 'Bu bölümde henüz tartışma bulunmuyor.',
     'online_users' => 'Çevrimiçi Üyeler',
@@ -36,11 +44,13 @@ return array (
     'post' => 'Forum Mesajı',
     'recent_activity' => 'Son Aktiviteler',
     'replies' => 'Yanıtlar',
+    'retry' => 'Yeniden Dene',
     'search_box' => 'Forumda Ara',
     'tag_cloud' => 'Popüler Etiketler',
     'thread_card' => 'Tartışma Kartı',
     'thread_list' => 'Tartışma Listesi',
     'user_profile' => 'Kullanıcı Profil Kartı',
+    'view_all_topics' => 'Tüm konular →',
     'views' => 'Görüntüleme',
   ),
   'hero' => 
@@ -48,7 +58,7 @@ return array (
     'cta_primary' => 'Tartışmaları İncele',
     'cta_secondary' => 'Topluluğa Katıl',
     'name' => 'Ana Karşılama Afişi',
-    'subtitle' => 'Modern, ölçeklenebilir ve olay odaklı topluluk platformu',
+    'subtitle' => 'Fikirlerinizi paylaşın, sorular sorun ve toplulukla etkileşimde bulunun.',
     'title' => 'Manux Platformuna Hoş Geldiniz',
   ),
   'navbar' => 

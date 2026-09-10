@@ -10,6 +10,12 @@ return array (
     'name' => 'Content Card',
     'title' => 'Card Title',
   ),
+  'category_list' => 
+  array (
+    'view_mode' => 'View Mode',
+    'view_grid' => 'Grid View',
+    'view_list' => 'List View',
+  ),
   'footer' => 
   array (
     'about' => 'About Community',
@@ -28,7 +34,9 @@ return array (
     'author' => 'Author',
     'categories' => 'Category List',
     'created_at' => 'Created',
+    'last_topics' => 'Last Topics',
     'leaderboard' => 'Top Contributors',
+    'load_error' => 'Failed to load topics.',
     'new_thread_form' => 'New Discussion Form',
     'no_threads' => 'No discussions found in this section.',
     'online_users' => 'Online Members',
@@ -36,11 +44,13 @@ return array (
     'post' => 'Forum Post',
     'recent_activity' => 'Recent Activity',
     'replies' => 'Replies',
+    'retry' => 'Retry',
     'search_box' => 'Search Forum',
     'tag_cloud' => 'Popular Tags',
     'thread_card' => 'Discussion Card',
     'thread_list' => 'Discussion List',
     'user_profile' => 'User Profile Card',
+    'view_all_topics' => 'All topics →',
     'views' => 'Views',
   ),
   'hero' => 
@@ -48,7 +58,7 @@ return array (
     'cta_primary' => 'Explore Discussions',
     'cta_secondary' => 'Join Community',
     'name' => 'Hero Banner',
-    'subtitle' => 'Modern, scalable, event-driven community platform',
+    'subtitle' => 'Share your ideas, ask questions, and engage with the community.',
     'title' => 'Welcome to Manux',
   ),
   'navbar' => 

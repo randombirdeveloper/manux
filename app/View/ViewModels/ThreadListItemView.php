@@ -25,7 +25,9 @@ final class ThreadListItemView
         public readonly bool $isSolved,
         public readonly string $createdAt,
         public readonly string $updatedAt,
-        public readonly string $lastPostAuthor
+        public readonly string $lastPostAuthor,
+        public readonly ?string $categoryName = null,
+        public readonly ?string $categorySlug = null
     ) {
     }
 
@@ -53,6 +55,8 @@ final class ThreadListItemView
             'created_at' => $this->createdAt,
             'updated_at' => $this->updatedAt,
             'last_post_author' => $this->lastPostAuthor,
+            'category_name' => $this->categoryName,
+            'category_slug' => $this->categorySlug,
             default => null,
         };
     }

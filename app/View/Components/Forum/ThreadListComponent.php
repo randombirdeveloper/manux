@@ -31,6 +31,7 @@ class ThreadListComponent extends AbstractComponent
             'title' => '',
             'exclude_pinned' => false,
             'sort' => 'recent',
+            'show_filters' => true,
         ];
     }
 
@@ -42,6 +43,7 @@ class ThreadListComponent extends AbstractComponent
             'title' => 'text',
             'exclude_pinned' => 'boolean',
             'sort' => 'select:recent,new,views,oldest',
+            'show_filters' => 'boolean',
         ];
     }
 
@@ -59,11 +61,23 @@ class ThreadListComponent extends AbstractComponent
             $catId = (int)($slots['category']->id ?? ($slots['category']['id'] ?? 0));
         }
 
-        $threads = $slots['threads'] ?? [];
-        if (empty($threads) || $catId > 0 || !empty($p['exclude_pinned'])) {
+        if (array_key_exists('threads', $slots)) {
+            $threads = is_array($slots['threads']) ? $slots['threads'] : [];
+            if (!isset($slots['pagination'])) {
+                $limit = isset($p['limit']) ? max(1, (int)$p['limit']) : 10;
+                if (count($threads) > $limit) {
+                    $threads = array_slice($threads, 0, $limit);
+                }
+            }
+        } else {
+            $page = max(1, (int)($slots['pagination']['page'] ?? ($_GET['page'] ?? 1)));
+            $limit = max(1, (int)($p['limit'] ?? 10));
+            $offset = max(0, (int)($slots['pagination']['offset'] ?? (($page - 1) * $limit)));
+
             $provider = new \App\View\DataBinding\ThreadDataProvider();
             $params = [
-                'limit' => max(1, (int)($p['limit'] ?? 10)),
+                'limit' => $limit,
+                'offset' => $offset,
                 'sort' => (string)($p['sort'] ?? 'recent'),
                 'enrich' => true,
             ];
@@ -77,13 +91,6 @@ class ThreadListComponent extends AbstractComponent
                 $params['prefix_id'] = (int)$slots['selectedPrefixId'];
             }
             $threads = $provider->getData($params);
-        } else {
-            if (!isset($slots['pagination'])) {
-                $limit = isset($p['limit']) ? max(1, (int)$p['limit']) : 10;
-                if (count($threads) > $limit) {
-                    $threads = array_slice($threads, 0, $limit);
-                }
-            }
         }
 
         $prefixes = $slots['prefixes'] ?? [];
@@ -97,31 +104,32 @@ class ThreadListComponent extends AbstractComponent
 
         $noThreadsMsg = (string)__('components.forum.no_threads');
         $topicsLabel = (string)__('admin.nav.topics');
+        $totalCount = isset($slots['pagination']['total']) ? (int)$slots['pagination']['total'] : count($threads);
 
-        $html = "<div class='bg-dark-surface/60 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-xl mb-6 w-full'>
-            <div class='flex items-center justify-between mb-5'>
-                <h2 class='text-2xl font-bold flex items-center gap-3 m-0 text-white tracking-tight'>
-                    <div class='w-8 h-8 rounded-lg bg-brand-600/10 border border-white/10 flex items-center justify-center text-brand-500 text-sm'>
+        $html = "<section class='panel thread-section' id='widget-{$widgetId}'>
+            <div class='panel__header'>
+                <h2 class='panel__title'>
+                    <span class='panel__title-icon'>
                         <i class='fa-solid fa-comments'></i>
-                    </div>
+                    </span>
                     <span>{$title}</span>
                 </h2>
-                <div class='flex items-center gap-2.5'>
-                    <span class='text-xs font-semibold px-2.5 py-1 rounded-full bg-white/5 border border-white/5 text-dark-muted'>" . (isset($slots['pagination']['total']) ? (int)$slots['pagination']['total'] : count($threads)) . " {$topicsLabel}</span>
-                    <button type='button' class='p-1.5 text-dark-muted hover:text-white rounded-lg hover:bg-white/5 transition-colors cursor-pointer' data-collapse-target='#{$bodyId}' data-collapse-storage='collapse_{$bodyId}' aria-expanded='true' aria-label='{$title}'>
-                        <i class='fa-solid fa-chevron-up text-xs transition-transform duration-200'></i>
+                <div class='panel__actions'>
+                    <span class='badge badge--secondary'>{$totalCount} {$topicsLabel}</span>
+                    <button type='button' class='panel__collapse-btn' data-collapse-target='#{$bodyId}' data-collapse-storage='collapse_{$bodyId}' aria-expanded='true' aria-label='{$title}'>
+                        <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
                     </button>
                 </div>
             </div>";
 
-        if (!empty($prefixes) && $catBaseUrl !== '') {
-            $html .= "<div class='flex items-center gap-2 flex-wrap pb-1 mb-4'>";
+        if (!empty($p['show_filters']) && !empty($prefixes) && $catBaseUrl !== '') {
+            $html .= "<div class='filter-toolbar'>";
             $allActive = $selectedPrefixId === 0 ? 'btn--primary' : 'btn--outline';
             $allLabel = htmlspecialchars((string)__('notifications.center.filter_all'));
             $html .= "<a href='{$catBaseUrl}' class='btn btn--sm {$allActive}'>{$allLabel}</a>";
-            foreach ($prefixes as $p) {
-                $pId = is_object($p) ? (int)($p->id ?? 0) : (int)($p['id'] ?? 0);
-                $pName = htmlspecialchars(is_object($p) ? (string)($p->name ?? '') : (string)($p['name'] ?? ''));
+            foreach ($prefixes as $pref) {
+                $pId = is_object($pref) ? (int)($pref->id ?? 0) : (int)($pref['id'] ?? 0);
+                $pName = htmlspecialchars(is_object($pref) ? (string)($pref->name ?? '') : (string)($pref['name'] ?? ''));
                 $isActive = $selectedPrefixId === $pId ? 'btn--primary' : 'btn--outline';
                 $prefixUrl = htmlspecialchars($catBaseUrl . '?prefix=' . $pId);
                 $html .= "<a href='{$prefixUrl}' class='btn btn--sm {$isActive}'><i class='fa-solid fa-tag mr-1 text-[10px]'></i>{$pName}</a>";
@@ -130,9 +138,9 @@ class ThreadListComponent extends AbstractComponent
         }
 
         if (empty($threads)) {
-            $html .= "<div id='{$bodyId}' class='flex flex-col gap-3 w-full transition-all duration-200'><p class='text-dark-muted p-6 text-center text-sm'>{$noThreadsMsg}</p></div>";
+            $html .= "<div id='{$bodyId}' class='profile-thread-list w-full'><p class='text-muted p-6 text-center text-sm'>{$noThreadsMsg}</p></div>";
         } else {
-            $html .= "<div id='{$bodyId}' class='flex flex-col gap-3 w-full transition-all duration-200'>";
+            $html .= "<div id='{$bodyId}' class='profile-thread-list w-full'>";
             foreach ($threads as $thread) {
                 $threadTitle = $this->sanitize((string)($thread->title ?? ''));
                 $threadId = (int)($thread->id ?? 0);
@@ -150,47 +158,40 @@ class ThreadListComponent extends AbstractComponent
                 $threadUrl = function_exists('route') ? route('threads.show', ['id' => $threadId]) : '/threads/' . $threadId;
 
                 $avatarMarkup = $authorAvatar !== ''
-                    ? "<img src='" . htmlspecialchars($authorAvatar) . "' alt='{$authorName}' class='w-10 h-10 rounded-xl object-cover border border-white/10 shrink-0' />"
-                    : "<div class='postbit__avatar-fallback w-10 h-10 text-sm rounded-xl shrink-0'>{$initials}</div>";
+                    ? "<img src='" . htmlspecialchars($authorAvatar) . "' alt='{$authorName}' class='thread-card__avatar' />"
+                    : "<span class='avatar-fallback avatar-fallback--md'>{$initials}</span>";
 
-                $html .= "<div class='group bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] hover:border-brand-500/15 rounded-xl p-4 flex items-center justify-between gap-4 w-full transition-all duration-200 shadow-sm hover:shadow-md'>
-                    <div class='flex items-center gap-3.5 min-w-0 flex-1'>
+                $pinnedBadge = $isPinned ? "<span class='badge badge--primary text-[10px]'><i class='fa-solid fa-thumbtack mr-1'></i>" . htmlspecialchars((string)__('messages.pinned')) . "</span>" : "";
+                $solvedBadge = $isSolved ? "<span class='badge badge--success text-[10px]'><i class='fa-solid fa-check mr-1'></i>" . htmlspecialchars((string)__('threads.solution_badge')) . "</span>" : "";
+                $lockedBadge = $isLocked ? "<span class='badge badge--warning text-[10px]'><i class='fa-solid fa-lock mr-1'></i>" . htmlspecialchars((string)__('theme.thread.locked')) . "</span>" : "";
+                $prefixBadge = $prefixName !== null ? "<span class='badge badge--outline text-[10px]'>{$prefixName}</span>" : "";
+
+                $html .= "<div class='thread-card " . ($isPinned ? 'thread-card--pinned' : '') . "'>
+                    <div class='thread-card__body'>
                         {$avatarMarkup}
-                        <div class='min-w-0 flex-1'>
-                            <div class='flex items-center gap-1.5 flex-wrap mb-1'>";
-
-                if ($isPinned) {
-                    $html .= "<span class='badge badge--primary text-[10px] font-bold px-1.5 py-0.5'>
-                        <i class='fa-solid fa-thumbtack mr-1'></i>" . htmlspecialchars((string)__('messages.pinned')) . "
-                    </span>";
-                }
-                if ($prefixName !== null) {
-                    $html .= "<span class='prefix-badge text-[10px] font-semibold px-2 py-0.5 rounded bg-white/10 text-white'>{$prefixName}</span>";
-                }
-                if ($isSolved) {
-                    $html .= "<span class='badge badge--success text-[10px] px-1.5 py-0.5'><i class='fa-solid fa-check mr-1'></i>" . htmlspecialchars((string)__('threads.solution_badge')) . "</span>";
-                }
-                if ($isLocked) {
-                    $html .= "<span class='badge badge--warning text-[10px] px-1.5 py-0.5'><i class='fa-solid fa-lock mr-1'></i>" . htmlspecialchars((string)__('admin.common.locked')) . "</span>";
-                }
-
-                $html .= "</div>
-                            <h3 class='text-base font-bold mb-1 leading-snug truncate m-0'>
-                                <a href='{$threadUrl}' class='text-white hover:text-brand-500 transition-colors'>{$threadTitle}</a>
-                            </h3>
-                            <div class='flex items-center gap-2 text-xs text-dark-muted'>
-                                <span class='font-medium text-white'>{$authorName}</span>
+                        <div class='thread-card__content'>
+                            <div class='thread-card__header'>
+                                {$pinnedBadge}
+                                {$prefixBadge}
+                                <h3 class='thread-card__title'>
+                                    <a href='{$threadUrl}'>{$threadTitle}</a>
+                                </h3>
+                                {$solvedBadge}
+                                {$lockedBadge}
+                            </div>
+                            <div class='thread-card__meta'>
+                                <span>{$authorName}</span>
                                 <span>&bull;</span>
                                 <span>{$createdAt}</span>
                             </div>
                         </div>
                     </div>
-                    <div class='flex items-center gap-3 text-xs text-dark-muted shrink-0'>
-                        <div class='text-right'>
-                            <span class='font-bold text-white'>{$replyCount}</span> " . htmlspecialchars((string)__('messages.replies')) . "
+                    <div class='thread-card__stats'>
+                        <div class='thread-card__replies'>
+                            <span class='thread-card__replies-count'>{$replyCount}</span> " . htmlspecialchars((string)__('messages.replies')) . "
                         </div>
-                        <span class='inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-dark-muted group-hover:text-white transition-colors'>
-                            <i class='fa-solid fa-eye text-[11px] text-brand-500'></i>
+                        <span class='thread-card__views-badge'>
+                            <i class='fa-solid fa-eye text-primary'></i>
                             <span>{$views}</span>
                         </span>
                     </div>
@@ -210,17 +211,17 @@ class ThreadListComponent extends AbstractComponent
             $prevLabel = htmlspecialchars((string)__('messages.previous'));
             $nextLabel = htmlspecialchars((string)__('messages.next'));
 
-            $html .= "<nav class='flex items-center justify-center gap-2 py-4' aria-label='{$navLabel}'>";
+            $html .= "<nav class='pagination-nav' aria-label='{$navLabel}'>";
             if ($curPage > 1) {
                 $prevUrl = htmlspecialchars($catBaseUrl . '?' . http_build_query(array_merge($queryArgs, ['page' => $curPage - 1])));
                 $html .= "<a href='{$prevUrl}' class='btn btn--sm btn--outline'><i class='fa-solid fa-chevron-left mr-1'></i>{$prevLabel}</a>";
             }
-            for ($p = 1; $p <= $totalPages; $p++) {
-                if ($p === 1 || $p === $totalPages || abs($p - $curPage) <= 2) {
-                    $pUrl = htmlspecialchars($catBaseUrl . '?' . http_build_query(array_merge($queryArgs, ['page' => $p])));
-                    $btnClass = $p === $curPage ? 'btn--primary' : 'btn--outline';
-                    $html .= "<a href='{$pUrl}' class='btn btn--sm {$btnClass}'>{$p}</a>";
-                } elseif (abs($p - $curPage) === 3) {
+            for ($pNum = 1; $pNum <= $totalPages; $pNum++) {
+                if ($pNum === 1 || $pNum === $totalPages || abs($pNum - $curPage) <= 2) {
+                    $pUrl = htmlspecialchars($catBaseUrl . '?' . http_build_query(array_merge($queryArgs, ['page' => $pNum])));
+                    $btnClass = $pNum === $curPage ? 'btn--primary' : 'btn--outline';
+                    $html .= "<a href='{$pUrl}' class='btn btn--sm {$btnClass}'>{$pNum}</a>";
+                } elseif (abs($pNum - $curPage) === 3) {
                     $html .= "<span class='text-xs text-muted px-1'>&hellip;</span>";
                 }
             }
@@ -238,7 +239,7 @@ class ThreadListComponent extends AbstractComponent
             $html .= "<div class='py-3 text-center text-xs text-muted' hx-get='{$url}' hx-trigger='revealed' hx-swap='outerHTML' hx-indicator='this' aria-live='polite'><span class='htmx-indicator'>" . $this->sanitize((string)__('messages.loading')) . "</span></div>";
         }
 
-        $html .= "</div>";
+        $html .= "</section>";
         return $html;
     }
 }

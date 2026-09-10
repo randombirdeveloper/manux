@@ -42,7 +42,7 @@ final class NotificationCenterController
             'perPage' => $data['per_page'],
             'filter' => $filter,
             'title' => $this->translator->trans('notifications.center.title'),
-        ]);
+        ], 'layouts/main');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }

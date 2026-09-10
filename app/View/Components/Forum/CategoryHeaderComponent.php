@@ -50,17 +50,34 @@ final class CategoryHeaderComponent extends AbstractComponent
         $catId = is_object($cat) ? (int)($cat->id ?? 0) : (int)($cat['id'] ?? 0);
         $catName = $this->sanitize(is_object($cat) ? (string)($cat->name ?? '') : (string)($cat['name'] ?? ''));
         $catDesc = $this->sanitize(is_object($cat) ? (string)($cat->description ?? '') : (string)($cat['description'] ?? ''));
-        $catIcon = $this->sanitize(is_object($cat) ? (string)($cat->icon ?? 'fa-folder-open') : (string)($cat['icon'] ?? 'fa-folder-open'));
-        $canCreate = !empty($slots['can_create_thread']);
+        $catIcon = trim((string)(is_object($cat) ? ($cat->icon ?? 'fa-folder-open') : ($cat['icon'] ?? 'fa-folder-open')));
+        if ($catIcon === '') {
+            $catIcon = 'fa-folder-open';
+        }
+
+        $canCreate = array_key_exists('can_create_thread', $slots)
+            ? !empty($slots['can_create_thread'])
+            : ((current_user_id() ?? 0) > 0);
+
         $createUrl = function_exists('route')
             ? route('threads.create') . ($catId > 0 ? '?category_id=' . $catId : '')
             : '/threads/create' . ($catId > 0 ? '?category_id=' . $catId : '');
+
+        $iconHtml = '';
+        if (str_starts_with($catIcon, 'http://') || str_starts_with($catIcon, 'https://') || str_starts_with($catIcon, '/')) {
+            $iconHtml = "<img src='" . htmlspecialchars($catIcon) . "' alt='{$catName}' class='w-7 h-7 object-contain' />";
+        } elseif (is_fa_icon($catIcon) || preg_match('/^fa[srbld]?\s|fa-/', $catIcon)) {
+            $faClass = normalize_fa_icon($catIcon, 'fa-folder-open');
+            $iconHtml = "<i class='" . htmlspecialchars($faClass) . "'></i>";
+        } else {
+            $iconHtml = "<span class='text-lg leading-none'>" . htmlspecialchars($catIcon) . "</span>";
+        }
 
         $html = "<div class='bg-dark-surface/60 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-xl mb-6 w-full'>
             <div class='flex items-center justify-between flex-wrap gap-4'>
                 <div class='flex items-center gap-4 min-w-0'>
                     <div class='w-12 h-12 rounded-xl bg-brand-600/10 border border-white/10 flex items-center justify-center text-brand-500 text-xl shrink-0'>
-                        <i class='fa-solid " . htmlspecialchars($catIcon) . "'></i>
+                        {$iconHtml}
                     </div>
                     <div class='min-w-0'>
                         <h1 class='text-2xl font-bold text-white tracking-tight m-0 truncate'>{$catName}</h1>";

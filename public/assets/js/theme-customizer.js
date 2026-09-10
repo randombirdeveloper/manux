@@ -61,11 +61,12 @@
     }
 
     const setupCustomizer = () => {
+        let lastActiveToggle = null;
         const panel = document.querySelector('[data-theme-customizer-panel]');
-        const toggleBtn = document.querySelector('[data-theme-customizer-toggle]');
+        const toggleButtons = Array.from(document.querySelectorAll('[data-theme-customizer-toggle]'));
         const closeBtn = document.querySelector('[data-theme-customizer-close]');
-        const modeButtons = Array.from(document.querySelectorAll('[data-theme-mode]'));
-        const accentButtons = Array.from(document.querySelectorAll('[data-theme-accent]'));
+        const modeButtons = Array.from(document.querySelectorAll('button[data-theme-mode]'));
+        const accentButtons = Array.from(document.querySelectorAll('button[data-theme-accent]'));
         const resetBtn = document.querySelector('[data-theme-reset]');
 
         const updateButtonStates = () => {
@@ -81,6 +82,10 @@
             accentButtons.forEach(btn => {
                 const isActive = btn.dataset.themeAccent === currentAccent;
                 btn.setAttribute('aria-pressed', String(isActive));
+                const check = btn.querySelector('.check-icon');
+                if (check) {
+                    check.classList.toggle('opacity-0', !isActive);
+                }
             });
         };
 
@@ -155,16 +160,19 @@
             const willOpen = show !== undefined ? show : panel.classList.contains('hidden');
             if (willOpen) {
                 panel.classList.remove('hidden');
-                toggleBtn?.setAttribute('aria-expanded', 'true');
+                toggleButtons.forEach(btn => btn.setAttribute('aria-expanded', 'true'));
             } else {
                 panel.classList.add('hidden');
-                toggleBtn?.setAttribute('aria-expanded', 'false');
+                toggleButtons.forEach(btn => btn.setAttribute('aria-expanded', 'false'));
             }
         };
 
-        toggleBtn?.addEventListener('click', (e) => {
-            e.stopPropagation();
-            togglePanel();
+        toggleButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                lastActiveToggle = btn;
+                togglePanel();
+            });
         });
 
         closeBtn?.addEventListener('click', (e) => {
@@ -194,7 +202,7 @@
 
         document.addEventListener('click', (e) => {
             if (panel && !panel.classList.contains('hidden')) {
-                if (!panel.contains(e.target) && !toggleBtn?.contains(e.target)) {
+                if (!panel.contains(e.target) && !toggleButtons.some(b => b.contains(e.target))) {
                     togglePanel(false);
                 }
             }
@@ -203,6 +211,9 @@
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && panel && !panel.classList.contains('hidden')) {
                 togglePanel(false);
+                if (lastActiveToggle && typeof lastActiveToggle.focus === 'function') {
+                    lastActiveToggle.focus();
+                }
             }
         });
 

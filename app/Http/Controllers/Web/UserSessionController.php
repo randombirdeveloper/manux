@@ -32,7 +32,7 @@ final class UserSessionController
         $html = $this->view->render('user/sessions', [
             'sessions' => $sessions,
             'title' => $this->translator->trans('sessions.title'),
-        ]);
+        ], 'layouts/main');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }

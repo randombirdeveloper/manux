@@ -34,9 +34,14 @@ class ForumController
     public function index(Psr7Request $request): Psr7Response
     {
         $page = max(1, (int)($request->getQueryParams()['page'] ?? 1));
-        $threads = $this->threadProvider->getData(['limit' => 10, 'offset' => ($page - 1) * 10]);
+        $threads = $this->threadProvider->getData(['limit' => 10, 'offset' => ($page - 1) * 10, 'enrich' => true]);
         $hasMore = count($threads) === 10;
-        if ($request->getAttribute('is_htmx', false) === true || strtolower($request->getHeaderLine('HX-Request')) === 'true') {
+        $isBoosted = (bool)$request->getAttribute('is_boosted', false)
+            || strtolower($request->getHeaderLine('HX-Boosted')) === 'true';
+        $isHtmx = (bool)$request->getAttribute('is_htmx', false)
+            || strtolower($request->getHeaderLine('HX-Request')) === 'true';
+
+        if ($isHtmx && !$isBoosted) {
             $html = $this->view->render('threads/page', [
                 'threads' => $threads,
                 'page' => $page,

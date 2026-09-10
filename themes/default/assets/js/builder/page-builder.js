@@ -174,14 +174,45 @@ export class PageBuilderApp {
   }
 
   addWidgetToColumn(columnId, componentName) {
-    let targetSection = this.layoutData.sections[0];
-    if (!targetSection) {
-      targetSection = { id: 's-' + Date.now(), settings: {}, rows: [{ id: 'r-' + Date.now(), columns: [{ id: 'c-' + Date.now(), widgets: [] }] }] };
-      this.layoutData.sections.push(targetSection);
+    let targetCol = null;
+    if (columnId && Array.isArray(this.layoutData.sections)) {
+      for (const section of this.layoutData.sections) {
+        for (const row of (section.rows || [])) {
+          for (const col of (row.columns || [])) {
+            if (col.id === columnId) {
+              targetCol = col;
+              break;
+            }
+          }
+          if (targetCol) break;
+        }
+        if (targetCol) break;
+      }
     }
 
-    const column = targetSection.rows[0].columns[0];
-    column.widgets.push({
+    if (!targetCol) {
+      if (!Array.isArray(this.layoutData.sections)) {
+        this.layoutData.sections = [];
+      }
+      let targetSection = this.layoutData.sections[0];
+      if (!targetSection) {
+        targetSection = { id: 's-' + Date.now(), settings: {}, rows: [{ id: 'r-' + Date.now(), columns: [{ id: 'c-' + Date.now(), widgets: [] }] }] };
+        this.layoutData.sections.push(targetSection);
+      }
+      if (!Array.isArray(targetSection.rows) || targetSection.rows.length === 0) {
+        targetSection.rows = [{ id: 'r-' + Date.now(), columns: [{ id: 'c-' + Date.now(), widgets: [] }] }];
+      }
+      if (!Array.isArray(targetSection.rows[0].columns) || targetSection.rows[0].columns.length === 0) {
+        targetSection.rows[0].columns = [{ id: 'c-' + Date.now(), widgets: [] }];
+      }
+      targetCol = targetSection.rows[0].columns[0];
+    }
+
+    if (!Array.isArray(targetCol.widgets)) {
+      targetCol.widgets = [];
+    }
+
+    targetCol.widgets.push({
       id: 'w-' + Date.now(),
       component: componentName,
       props: {},

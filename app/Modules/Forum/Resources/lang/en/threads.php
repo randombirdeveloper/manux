@@ -12,6 +12,7 @@ return array (
   'clear_format' => 'Clear Formatting',
   'code' => 'Code Block',
   'create_desc' => 'Share your thoughts with the community',
+  'create_new' => 'Create New Thread',
   'create_title' => 'Create New Thread',
   'created_just_now' => 'Created just now • 1 View',
   'edit_desc' => 'Update thread details, content, and settings.',

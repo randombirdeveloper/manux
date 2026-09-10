@@ -123,8 +123,17 @@ class Router implements RequestHandlerInterface
             }
         }
         $matchedMethods = [];
+        $sortedRoutes = $this->routes;
+        usort($sortedRoutes, function (array $a, array $b): int {
+            $aHasParam = str_contains($a['path'], '{');
+            $bHasParam = str_contains($b['path'], '{');
+            if ($aHasParam !== $bHasParam) {
+                return $aHasParam ? 1 : -1;
+            }
+            return 0;
+        });
 
-        foreach ($this->routes as $route) {
+        foreach ($sortedRoutes as $route) {
             $pattern = preg_replace_callback('/\{([a-zA-Z0-9_]+)(?::([^}]+))?\}/', function ($matches) {
                 $param = $matches[1];
                 $regex = $matches[2] ?? '[^/]+';
@@ -286,6 +295,10 @@ class Router implements RequestHandlerInterface
                     $val = $attributes['id'];
                 } elseif ($paramName === 'id' && isset($attributes['conversationId'])) {
                     $val = $attributes['conversationId'];
+                } elseif ($paramName === 'username' && isset($attributes['id'])) {
+                    $val = $attributes['id'];
+                } elseif ($paramName === 'id' && isset($attributes['username'])) {
+                    $val = $attributes['username'];
                 }
             }
 

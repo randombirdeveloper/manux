@@ -14,7 +14,7 @@ return array (
   'marketplace_error' => 'Tema pazarı sunucusuna bağlanılamadı',
   'preset_applied' => ':preset tema önayarı başarıyla uygulandı',
   'preset_not_found' => ':preset tema önayarı bulunamadı',
-  'presets' => 
+  'presets' =>
   array (
     'cyberpunk' => 'Siberpunk Neon',
     'default_dark' => 'Koyu Şerit Tema',
@@ -28,7 +28,7 @@ return array (
   'postbit_orientation' => 'Mesaj Düzeni (Postbit)',
   'orientation_horizontal' => 'Yatay',
   'orientation_vertical' => 'Dikey',
-  'postbit' => 
+  'postbit' =>
   array (
     'original_post' => 'Konu Başlatıcı',
     'reply' => 'Yanıt',
@@ -45,10 +45,21 @@ return array (
     'report' => 'Raporla',
     'signature' => 'İmza',
     'edited_at' => 'Düzenlendi:',
+    'mark_solution' => 'Çözüm Olarak İşaretle',
+    'solution' => 'Çözüm',
+    'delete_confirm' => 'Bu mesajı silmek istediğinize emin misiniz?',
+    'report_title' => 'İçeriği Raporla',
+    'report_placeholder' => 'Bu mesajı neden raporladığınızı belirtin...',
+    'report_success' => 'Raporunuz başarıyla iletildi.',
   ),
-  'sidebar' => 
+  'stats' =>
+  array (
+    'no_online_users' => 'Şu anda çevrimiçi üye bulunmuyor.',
+  ),
+  'sidebar' =>
   array (
     'member_panel' => 'Kullanıcı Paneli',
+    'welcome_member' => 'Hoş geldiniz, :username!',
     'welcome_guest' => 'Aramıza Katılın',
     'guest_desc' => 'Tartışmalara katılmak, sorular sormak ve toplulukla etkileşime geçmek için hemen kayıt olun veya giriş yapın.',
     'statistics' => 'Forum İstatistikleri',
@@ -56,15 +67,74 @@ return array (
     'no_recent_threads' => 'Henüz yeni bir konu açılmadı.',
     'online_members' => 'Çevrimiçi Üyeler',
     'no_online_members' => 'Şu anda aktif üye bulunmuyor.',
+    'latest_member' => 'Son Üye',
+    'member_topics' => 'Konularım',
+    'member_posts' => 'Mesajlarım',
+    'collapse_widget' => 'Pencereyi Daralt/Aç',
+  ),
+  'header' =>
+  array (
+    'search_placeholder' => 'Forumda ara...',
+    'notifications' => 'Bildirimler',
+    'profile' => 'Profilim',
+    'admin_cp' => 'Yönetici Paneli',
+    'mod_cp' => 'Moderatör Paneli',
+    'logout' => 'Çıkış Yap',
+    'login' => 'Giriş Yap',
+    'register' => 'Kayıt Ol',
+    'toggle_theme' => 'Tema Değiştir',
+    'search' => 'Ara',
+    'settings' => 'Ayarlar',
+    'language_select' => 'Dil Seçimi',
+    'toggle_mobile_menu' => 'Menüyü Aç/Kapat',
+    'popular_categories' => 'Popüler Kategoriler',
+    'view_all' => 'Tümünü Gör',
+  ),
+  'empty' =>
+  array (
+    'create_first_thread' => 'İlk konuyu açarak tartışmayı başlatın.',
+    'no_content' => 'Görüntülenecek içerik bulunamadı.',
+  ),
+  'thread' =>
+  array (
+    'watch' => 'Takip Et',
+    'share' => 'Paylaş',
+    'copied' => 'Bağlantı kopyalandı!',
+    'locked' => 'Kilitli',
+    'report_success' => 'Bildiriminiz iletildi.',
+    'report_title' => 'İçeriği Raporla',
+    'report_placeholder' => 'Raporlama gerekçenizi yazın...',
+  ),
+  'profile' =>
+  array (
+    'threads' => 'Konular',
+    'replies' => 'Yanıtlar',
+    'about' => 'Hakkında',
+    'settings' => 'Tercihler',
+    'no_threads' => 'Henüz açılmış bir konu bulunmuyor.',
+    'joined_date' => 'Katılım Tarihi',
+    'total_posts' => 'Toplam Mesaj',
+    'reputation_points' => 'İtibar Puanı',
+    'about_empty' => 'Henüz hakkında bilgisi veya imza girilmemiş.',
+    'save_preferences' => 'Tercihleri Kaydet',
+    'avatar_title' => 'Profil Resmi',
+    'stats_title' => 'Genel Bakış',
+    'edit_avatar' => 'Avatar Değiştir',
+  ),
+  'pagination' =>
+  array (
+    'previous' => 'Önceki',
+    'next' => 'Sonraki',
+    'page' => 'Sayfa',
   ),
   'mobile_menu' => 'Ana Menü',
-  'breadcrumbs' => 
+  'breadcrumbs' =>
   array (
     'home' => 'Ana Sayfa',
     'prefix' => 'Konular',
     'nav' => 'Gezinme Yolu',
   ),
-  'footer' => 
+  'footer' =>
   array (
     'tagline' => 'Yüksek performanslı, modern ve esnek topluluk forum platformu.',
     'navigation' => 'Navigasyon',
@@ -79,5 +149,33 @@ return array (
     'quick_links' => 'Hızlı Bağlantılar',
     'follow_us' => 'Bizi Takip Edin',
     'language' => 'Dil Seçimi',
+  ),
+  'auth' =>
+  array (
+    'login_title' => 'Giriş Yap',
+    'register_title' => 'Kayıt Ol',
+    'email' => 'E-posta Adresi',
+    'username' => 'Kullanıcı Adı',
+    'password' => 'Şifre',
+    'password_confirmation' => 'Şifre Tekrarı',
+    'remember_me' => 'Beni Hatırla',
+    'forgot_password' => 'Şifremi Unuttum',
+    'already_account' => 'Zaten hesabınız var mı?',
+    'no_account' => 'Hesabınız yok mu?',
+  ),
+  'gamification' =>
+  array (
+    'rank' => 'Sıra',
+    'anonymous' => 'Anonim',
+    'podium_first' => '1. Sıra',
+    'podium_second' => '2. Sıra',
+    'podium_third' => '3. Sıra',
+  ),
+  'time' =>
+  array (
+    'just_now' => 'Az önce',
+    'minutes_ago' => ':count dk önce',
+    'hours_ago' => ':count saat önce',
+    'days_ago' => ':count gün önce',
   ),
 );

@@ -4,16 +4,22 @@ declare(strict_types=1);
 
 namespace App\View\DataBinding;
 
+use App\Application\Contracts\PrincipalAuthorizationInterface;
+use App\Http\Helpers\WebAuthHelper;
 use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use Throwable;
 
 class CategoryDataProvider implements DataProviderInterface
 {
     private ?CategoryRepositoryInterface $categories;
+    private ?PrincipalAuthorizationInterface $authorization;
 
-    public function __construct(?CategoryRepositoryInterface $categories = null)
-    {
+    public function __construct(
+        ?CategoryRepositoryInterface $categories = null,
+        ?PrincipalAuthorizationInterface $authorization = null
+    ) {
         $this->categories = $categories;
+        $this->authorization = $authorization;
     }
 
     private function resolveRepository(): ?CategoryRepositoryInterface
@@ -24,6 +30,14 @@ class CategoryDataProvider implements DataProviderInterface
         return $this->categories;
     }
 
+    private function resolveAuthorization(): ?PrincipalAuthorizationInterface
+    {
+        if ($this->authorization === null && function_exists('app') && app()->has(PrincipalAuthorizationInterface::class)) {
+            $this->authorization = app(PrincipalAuthorizationInterface::class);
+        }
+        return $this->authorization;
+    }
+
     public function getName(): string
     {
         return 'categories';
@@ -31,10 +45,17 @@ class CategoryDataProvider implements DataProviderInterface
 
     public function getData(array $params = []): array
     {
+        $currentUserId = function_exists('current_user_id') ? (current_user_id() ?? 0) : (WebAuthHelper::getUserId() ?? 0);
+        $auth = $this->resolveAuthorization();
+        $canManage = $auth !== null && $currentUserId > 0 && $auth->allows($currentUserId, 'category.manage');
+
         $criteria = [];
         if (isset($params['is_active'])) {
             $criteria['is_active'] = (int)$params['is_active'];
+        } elseif (!$canManage) {
+            $criteria['is_active'] = 1;
         }
+
         if (isset($params['parent_id'])) {
             $criteria['parent_id'] = $params['parent_id'] === 0 ? null : (int)$params['parent_id'];
         } elseif (($params['scope'] ?? '') === 'root') {

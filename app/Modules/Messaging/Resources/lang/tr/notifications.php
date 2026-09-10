@@ -11,11 +11,14 @@ return array (
   'new_message' => ':user size özel bir mesaj gönderdi.',
   'new_reply' => ':user ":thread" konunuza yanıt verdi.',
   'no_notifications' => 'Şu anda herhangi bir bildiriminiz yok.',
+  'post_reaction' => ':user ":thread" konusundaki mesajınıza tepki verdi.',
   'report_resolved' => '":item" hakkındaki raporunuz sonuçlandırıldı.',
   'subscription_update' => 'Abonelik yapılan ":thread" konusunda yeni hareketlilik var.',
+  'system' => 'Sistem bildirimi',
   'thread_locked' => '":thread" konunuz bir moderatör tarafından kilitlendi.',
   'title' => 'Bildirimler',
   'unread_count' => ':count okunmamış bildirim',
+  'user_banned' => 'Hesabınız kısıtlandı: :reason',
   'center' => 
   array (
     'title' => 'Bildirim Merkezi',

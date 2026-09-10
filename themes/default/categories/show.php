@@ -29,11 +29,11 @@ $catBaseUrl = function_exists('route') ? route('categories.show', ['slug' => $ca
 <div class="site-container py-6">
     <div class="forum-grid">
     <div class="forum-content">
-        <div class="flex items-center justify-between flex-wrap gap-4 mb-2">
+        <div class="page-header">
             <div>
-                <h1 class="text-2xl font-bold text-white mb-1"><?= htmlspecialchars($catTitle) ?></h1>
+                <h1 class="page-title"><?= htmlspecialchars($catTitle) ?></h1>
                 <?php if ($catDesc !== ''): ?>
-                    <p class="text-xs text-muted mb-0"><?= htmlspecialchars($catDesc) ?></p>
+                    <p class="page-subtitle"><?= htmlspecialchars($catDesc) ?></p>
                 <?php endif; ?>
             </div>
             <div>
@@ -44,7 +44,7 @@ $catBaseUrl = function_exists('route') ? route('categories.show', ['slug' => $ca
         </div>
 
         <?php if (!empty($prefixes)): ?>
-            <div class="flex items-center gap-2 flex-wrap pb-1 mb-3">
+            <div class="filter-toolbar">
                 <a href="<?= htmlspecialchars($catBaseUrl) ?>" class="btn btn--sm <?= $selectedPrefixId === 0 ? 'btn--primary' : 'btn--outline' ?>">
                     <?= htmlspecialchars((string)__('notifications.center.filter_all')) ?>
                 </a>
@@ -70,7 +70,7 @@ $catBaseUrl = function_exists('route') ? route('categories.show', ['slug' => $ca
             $catForums = $isCatObj ? ($cat->forums ?? []) : ($cat['forums'] ?? []);
             ?>
             <?php if (!empty($catForums)): ?>
-                <div class="category-block">
+                <div class="category-block mb-6">
                     <div class="category-block__header">
                         <h2 class="category-block__title">
                             <i class="fa-solid fa-folder-tree"></i>
@@ -93,7 +93,7 @@ $catBaseUrl = function_exists('route') ? route('categories.show', ['slug' => $ca
                         ?>
                         <div class="forum-row">
                             <div class="forum-row__icon-wrap">
-                                <i class="fa-solid <?= htmlspecialchars($fIcon) ?>"></i>
+                                <i class="<?= htmlspecialchars(normalize_fa_icon($fIcon, 'fa-comments')) ?>"></i>
                             </div>
 
                             <div class="forum-row__main">
@@ -124,8 +124,8 @@ $catBaseUrl = function_exists('route') ? route('categories.show', ['slug' => $ca
                             </div>
 
                             <div class="forum-row__stats">
-                                <div><?= $fThreads ?> <span><?= htmlspecialchars((string)__('messages.threads')) ?></span></div>
-                                <div><?= $fPosts ?> <span><?= htmlspecialchars((string)__('admin.analytics.posts')) ?></span></div>
+                                <div><?= number_format($fThreads) ?> <span><?= htmlspecialchars((string)__('messages.threads')) ?></span></div>
+                                <div><?= number_format($fPosts) ?> <span><?= htmlspecialchars((string)__('admin.analytics.posts')) ?></span></div>
                             </div>
 
                             <div class="forum-row__last-post">
@@ -150,8 +150,15 @@ $catBaseUrl = function_exists('route') ? route('categories.show', ['slug' => $ca
             </div>
 
             <?php if (empty($threads)): ?>
-                <div class="p-8 text-center text-muted text-sm">
-                    <?= htmlspecialchars((string)__('messages.no_threads_found')) ?>
+                <div class="empty-state">
+                    <div class="empty-state__icon">
+                        <i class="fa-regular fa-folder-open"></i>
+                    </div>
+                    <div class="empty-state__title"><?= htmlspecialchars((string)__('messages.no_threads_found')) ?></div>
+                    <div class="empty-state__description"><?= htmlspecialchars((string)__('theme.empty.create_first_thread')) ?></div>
+                    <a href="<?= htmlspecialchars(route('threads.create') . ($catId > 0 ? '?category_id=' . $catId : '')) ?>" class="btn btn--primary btn--sm">
+                        <i class="fa-solid fa-plus mr-1"></i><?= htmlspecialchars((string)__('threads.create_title')) ?>
+                    </a>
                 </div>
             <?php else: ?>
                 <?php foreach ($threads as $thread): ?>
@@ -177,12 +184,12 @@ $catBaseUrl = function_exists('route') ? route('categories.show', ['slug' => $ca
                     $isPinned = !empty($isTObj ? ($thread->is_pinned ?? false) : ($thread['is_pinned'] ?? false));
                     $isSolved = !empty($isTObj ? ($thread->is_solved ?? false) : ($thread['is_solved'] ?? false));
                     ?>
-                    <div class="thread-row <?= $isPinned ? 'thread-row--pinned bg-primary/5 border-l-2 border-l-primary' : '' ?>">
+                    <div class="thread-row <?= $isPinned ? 'thread-row--pinned' : '' ?>">
                         <div>
                             <?php if ($authorAvatar !== ''): ?>
                                 <img src="<?= htmlspecialchars($authorAvatar) ?>" alt="<?= htmlspecialchars($authorName) ?>" class="thread-row__avatar" />
                             <?php else: ?>
-                                <div class="postbit__avatar-fallback w-10 h-10 text-sm"><?= htmlspecialchars($initials) ?></div>
+                                <div class="avatar-fallback avatar-fallback--md"><?= htmlspecialchars($initials) ?></div>
                             <?php endif; ?>
                         </div>
 
@@ -214,12 +221,13 @@ $catBaseUrl = function_exists('route') ? route('categories.show', ['slug' => $ca
                                 <span><?= htmlspecialchars($authorName) ?></span>
                                 <span>&bull;</span>
                                 <span><?= htmlspecialchars(substr($createdAt, 0, 10)) ?></span>
+                                <span class="thread-row__mobile-stats"><i class="fa-regular fa-comment text-[10px]"></i> <?= number_format($replyCount) ?></span>
                             </div>
                         </div>
 
                         <div class="forum-row__stats">
-                            <div><?= $replyCount ?> <span><?= htmlspecialchars((string)__('messages.replies')) ?></span></div>
-                            <div><?= $viewCount ?> <span><?= htmlspecialchars((string)__('messages.views')) ?></span></div>
+                            <div><?= number_format($replyCount) ?> <span><?= htmlspecialchars((string)__('messages.replies')) ?></span></div>
+                            <div><?= number_format($viewCount) ?> <span><?= htmlspecialchars((string)__('messages.views')) ?></span></div>
                         </div>
 
                         <div class="forum-row__last-post">
@@ -237,37 +245,13 @@ $catBaseUrl = function_exists('route') ? route('categories.show', ['slug' => $ca
             <?php
             $curPage = (int)($pagination['page'] ?? 1);
             $totalPages = (int)($pagination['totalPages'] ?? 1);
+            $baseUrl = $catBaseUrl;
             $queryArgs = [];
             if (!empty($selectedPrefixId)) {
                 $queryArgs['prefix'] = $selectedPrefixId;
             }
+            require dirname(__DIR__) . '/partials/pagination.php';
             ?>
-            <nav class="flex items-center justify-center gap-2 py-4" aria-label="<?= htmlspecialchars((string)__('admin.nav.topics')) ?>">
-                <?php if ($curPage > 1): ?>
-                    <?php $prevUrl = $catBaseUrl . '?' . http_build_query(array_merge($queryArgs, ['page' => $curPage - 1])); ?>
-                    <a href="<?= htmlspecialchars($prevUrl) ?>" class="btn btn--sm btn--outline">
-                        <i class="fa-solid fa-chevron-left mr-1"></i><?= htmlspecialchars((string)__('messages.previous')) ?>
-                    </a>
-                <?php endif; ?>
-
-                <?php for ($p = 1; $p <= $totalPages; $p++): ?>
-                    <?php if ($p === 1 || $p === $totalPages || abs($p - $curPage) <= 2): ?>
-                        <?php $pUrl = $catBaseUrl . '?' . http_build_query(array_merge($queryArgs, ['page' => $p])); ?>
-                        <a href="<?= htmlspecialchars($pUrl) ?>" class="btn btn--sm <?= $p === $curPage ? 'btn--primary' : 'btn--outline' ?>">
-                            <?= $p ?>
-                        </a>
-                    <?php elseif (abs($p - $curPage) === 3): ?>
-                        <span class="text-xs text-muted px-1">&hellip;</span>
-                    <?php endif; ?>
-                <?php endfor; ?>
-
-                <?php if ($curPage < $totalPages): ?>
-                    <?php $nextUrl = $catBaseUrl . '?' . http_build_query(array_merge($queryArgs, ['page' => $curPage + 1])); ?>
-                    <a href="<?= htmlspecialchars($nextUrl) ?>" class="btn btn--sm btn--outline">
-                        <?= htmlspecialchars((string)__('messages.next')) ?><i class="fa-solid fa-chevron-right ml-1"></i>
-                    </a>
-                <?php endif; ?>
-            </nav>
         <?php endif; ?>
     </div>
 

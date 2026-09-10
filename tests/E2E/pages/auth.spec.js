@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test.describe('Authentication Pages Flow', () => {
     test('login page renders email and password inputs with csrf protection', async ({ page }) => {
         await page.goto('/login');
-        await expect(page.locator('form')).toBeVisible();
+        await expect(page.locator('form.auth-form')).toBeVisible();
 
         const emailInput = page.locator('input[name="email"]');
         const passwordInput = page.locator('input[name="password"]');
@@ -16,7 +16,7 @@ test.describe('Authentication Pages Flow', () => {
 
     test('register page renders username, email, and password inputs with csrf protection', async ({ page }) => {
         await page.goto('/register');
-        await expect(page.locator('form')).toBeVisible();
+        await expect(page.locator('form.auth-form')).toBeVisible();
 
         const usernameInput = page.locator('input[name="username"]');
         const emailInput = page.locator('input[name="email"]');

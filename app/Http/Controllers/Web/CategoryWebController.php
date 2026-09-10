@@ -135,6 +135,8 @@ class CategoryWebController
 
         $subcategories = $this->categories->findBy(['parent_id' => (int)$category->id, 'is_active' => 1]);
 
+        $canCreateThread = $currentUserId > 0 && ($this->authorization === null || $this->authorization->allows($currentUserId, 'thread.create'));
+
         $contextData = [
             'category' => $category,
             'subcategories' => $subcategories,
@@ -143,6 +145,7 @@ class CategoryWebController
             'title' => $category->name,
             'prefixes' => $prefixes,
             'selectedPrefixId' => $prefixId ?? 0,
+            'can_create_thread' => $canCreateThread,
             'pagination' => [
                 'page' => $page,
                 'perPage' => $perPage,

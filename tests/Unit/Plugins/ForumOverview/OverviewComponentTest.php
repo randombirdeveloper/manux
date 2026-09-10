@@ -92,9 +92,13 @@ final class OverviewComponentTest extends TestCase
         );
 
         $component = new ForumOverviewComponent($service);
-        $html = $component->render(['mode' => 'inherit', 'density' => 'inherit']);
+        $html = $component->render(['mode' => 'inherit', 'density' => 'inherit'], ['widget_id' => 'overview-test']);
 
         self::assertNotEmpty($html);
         self::assertStringContainsString('overview-shell', $html);
+        self::assertStringContainsString('data-overview-root', $html);
+        self::assertStringContainsString('role="tablist"', $html);
+        self::assertStringContainsString('aria-selected="true"', $html);
+        self::assertStringContainsString('data-overview-collapse', $html);
     }
 }

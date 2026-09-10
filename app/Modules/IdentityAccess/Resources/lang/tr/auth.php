@@ -28,5 +28,6 @@ return array (
   'two_factor_prompt' => 'Doğrulama uygulamanızdaki kodu girin',
   'two_factor_required' => 'İki faktörlü doğrulama kodu gereklidir.',
   'two_factor_title' => 'İki Faktörlü Doğrulama',
+  'rate_limit_exceeded' => 'Çok fazla istek yapıldı. Lütfen biraz bekleyip tekrar deneyin.',
   'unauthorized' => 'Bu işlemi gerçekleştirmek için giriş yapmalısınız.',
 );

@@ -7,6 +7,7 @@ namespace App\Services;
 use App\Domain\Entities\Thread;
 use App\Domain\Repositories\UserRepositoryInterface;
 use App\I18n\Translator;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
 use App\Settings\SettingsSchemaManager;
@@ -30,10 +31,15 @@ final class ThreadListEnricher
         Translator $translator,
         ?UserRepositoryInterface $users = null,
         ?ThreadPrefixRepositoryInterface $prefixes = null,
-        ?PostRepositoryInterface $posts = null
+        ?PostRepositoryInterface $posts = null,
+        ?CategoryRepositoryInterface $categories = null
     ): array {
         if (empty($threads)) {
             return [];
+        }
+
+        if ($categories === null && function_exists('app') && app()->has(CategoryRepositoryInterface::class)) {
+            $categories = app(CategoryRepositoryInterface::class);
         }
 
         $authorIds = array_values(array_unique(array_filter(array_map(
@@ -58,6 +64,22 @@ final class ThreadListEnricher
             }
         }
 
+        $categoryIds = array_values(array_unique(array_filter(array_map(
+            static fn(object $t): int => (int)($t->category_id ?? 0),
+            $threads
+        ))));
+
+        $categoriesMap = [];
+        if (!empty($categoryIds) && $categories !== null) {
+            $catList = $categories->findBy(['id' => $categoryIds]);
+            foreach ($catList as $c) {
+                $cId = is_object($c) ? (int)($c->id ?? 0) : (int)($c['id'] ?? 0);
+                if ($cId > 0) {
+                    $categoriesMap[$cId] = $c;
+                }
+            }
+        }
+
         $threadIds = array_map(static fn(object $t): int => (int)($t->id ?? 0), $threads);
         $replyCounts = $posts !== null ? $posts->getReplyCountsForThreads($threadIds) : [];
         $lastPosts = $posts !== null ? $posts->getLastPostsForThreads($threadIds) : [];
@@ -67,7 +89,8 @@ final class ThreadListEnricher
             $tid = (int)($t->id ?? 0);
             $uid = (int)($t->user_id ?? 0);
             $u = $authorsMap[$uid] ?? null;
-            $authorName = $u !== null ? (string)$u->username : (string)($t->author_name ?? $t->username ?? $translator->trans('admin.common.admin_user'));
+            $fallbackAuthor = !empty($t->author_name) ? (string)$t->author_name : (!empty($t->username) ? (string)$t->username : $translator->trans('admin.common.unknown_author'));
+            $authorName = $u !== null ? (string)$u->username : $fallbackAuthor;
             $authorAvatar = $u !== null ? (string)($u->avatar ?? '') : (string)($t->author_avatar ?? $t->avatar ?? '');
 
             $p = $prefixesMap[(int)($t->prefix_id ?? 0)] ?? null;
@@ -80,6 +103,10 @@ final class ThreadListEnricher
             $lastPostInfo = $lastPosts[$tid] ?? null;
             $lastPostAuthor = !empty($lastPostInfo['username']) ? (string)$lastPostInfo['username'] : $authorName;
             $updatedAt = !empty($lastPostInfo['created_at']) ? (string)$lastPostInfo['created_at'] : (string)($t->updated_at ?? ($t->created_at ?? ''));
+
+            $cObj = $categoriesMap[(int)($t->category_id ?? 0)] ?? null;
+            $catName = $cObj !== null ? (string)($cObj->name ?? ($cObj['name'] ?? '')) : null;
+            $catSlug = $cObj !== null ? (string)($cObj->slug ?? ($cObj['slug'] ?? '')) : null;
 
             $views[] = new ThreadListItemView(
                 id: $tid,
@@ -100,7 +127,9 @@ final class ThreadListEnricher
                 isSolved: !empty($t->is_solved) || !empty($t->has_solution),
                 createdAt: (string)($t->created_at ?? ''),
                 updatedAt: $updatedAt,
-                lastPostAuthor: $lastPostAuthor
+                lastPostAuthor: $lastPostAuthor,
+                categoryName: $catName,
+                categorySlug: $catSlug
             );
         }
 

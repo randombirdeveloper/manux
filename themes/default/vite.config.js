@@ -5,10 +5,14 @@ export default defineConfig({
   root: __dirname,
   build: {
     outDir: '../../public/build',
+    emptyOutDir: false,
     manifest: true,
     rollupOptions: {
       input: {
         main: path.resolve(__dirname, 'assets/js/core/app.js'),
+        header: path.resolve(__dirname, 'assets/js/header.js'),
+        postbit: path.resolve(__dirname, 'assets/js/postbit.js'),
+        leaderboard: path.resolve(__dirname, 'assets/js/leaderboard.js'),
         style: path.resolve(__dirname, 'assets/css/style.css'),
       },
     },

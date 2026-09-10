@@ -67,19 +67,26 @@ final class ForumOverviewComponent extends AbstractComponent
 
         $p = $this->mergeProps($props);
         $customSettings = null;
+        $instanceKey = (string)($slots['widget_id'] ?? ($props['widget_id'] ?? 'primary'));
 
-        if (($p['mode'] ?? 'inherit') !== 'inherit' || ($p['density'] ?? 'inherit') !== 'inherit') {
+        if (($p['mode'] ?? 'inherit') !== 'inherit' || ($p['density'] ?? 'inherit') !== 'inherit' || !empty($p['enabled_tabs']) || !empty($p['title'])) {
             $baseSettings = $service->getSettings($tenantKey);
-            $mode = $p['mode'] !== 'inherit' ? (OverviewLayoutMode::tryFrom($p['mode']) ?? $baseSettings->mode) : $baseSettings->mode;
-            $density = $p['density'] !== 'inherit' ? (OverviewDensity::tryFrom($p['density']) ?? $baseSettings->density) : $baseSettings->density;
+            $mode = ($p['mode'] ?? 'inherit') !== 'inherit' ? (OverviewLayoutMode::tryFrom($p['mode']) ?? $baseSettings->mode) : $baseSettings->mode;
+            $density = ($p['density'] ?? 'inherit') !== 'inherit' ? (OverviewDensity::tryFrom($p['density']) ?? $baseSettings->density) : $baseSettings->density;
 
             $arr = $baseSettings->toArray();
             $arr['mode'] = $mode->value;
             $arr['density'] = $density->value;
+            if (!empty($p['enabled_tabs']) && is_array($p['enabled_tabs'])) {
+                $arr['enabled_tabs'] = $p['enabled_tabs'];
+            }
+            if (!empty($p['title']) && is_string($p['title'])) {
+                $arr['titles'][$locale] = $p['title'];
+            }
             $customSettings = \App\Plugins\ForumOverviewPlugin\DTO\OverviewSettings::fromArray($arr);
         }
 
-        return $service->renderOverview($tenantKey, $roleId, $locale, $customSettings);
+        return $service->renderOverview($tenantKey, $roleId, $locale, $customSettings, false, $instanceKey);
     }
 
     private function resolveService(): ?OverviewDataService
