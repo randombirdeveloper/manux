@@ -1,6 +1,13 @@
-> Son güncelleme: 2026-09-09
+> Son güncelleme: 2026-09-10
 
 # Hafıza Güncelleme Geçmişi
+
+## [2026-09-10] Ana sayfa tasarım planı
+
+- Mevcut çalışma `08c2eb2` başlangıç commit’i ile kaydedildi; `scratch/` ve `tests/artifacts/` yerelde bırakıldı.
+- `docs/roadmap/ana-sayfa-tasarim-plani.md`: kabul edilen sekiz öneri, altı uygulama aşaması ve doğrulama/teslim aşaması olarak dosyalar ve kabul ölçütleriyle planlandı.
+- Kayıtlı Page Builder düzeni, Overview aktif konu tekilleştirmesi, üye verisinin anlamı ve geri alma yolu plana dahil edildi.
+- Bu aşamada uygulama kodu değiştirilmedi; test paketleri yeniden çalıştırılmadı.
 
 ## [2026-09-09 02:35 +03] TEMA MODERNİZASYONU VE TAILWIND BAĞIMSIZLIĞI (V2.9.0)
 

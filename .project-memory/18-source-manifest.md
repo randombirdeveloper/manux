@@ -1,4 +1,4 @@
-> Son güncelleme: 2026-09-08
+> Son güncelleme: 2026-09-10 (kısmi dokümantasyon güncellemesi)
 
 # Kaynak Snapshot Manifesti
 
@@ -2785,3 +2785,12 @@ M .github/workflows/ci.yml
 | `themes/default/user/sessions.php` | 4110 | `0c5342ba348892409456df7c062bddd34c6d4b0cdbfa2e5528b94dabd357b7b7` |
 | `themes/default/vite.config.js` | 444 | `b7dd1d0efe8497129b2ea6df68602ce31280ef56270aa41835aee2c26ed1c094` |
 | `themes/light/theme.json` | 411 | `850479a0a69a51cdeff8d8e91fb52984f4db91e65e4dcbe5b47f27e71bef85bc` |
+
+## 2026-09-10 tasarım planı ek kaydı
+
+Bu ek yalnız bu oturumda eklenen planı ve güncellenen kök CHANGELOG dosyasını kapsar. Yukarıdaki kaynak envanteri tam olarak yeniden üretilmemiştir; önceki kaynak hashleri kendi snapshot tarihine aittir. Uygulama kodunun başlangıç referansı `08c2eb2` commit’idir.
+
+| Dosya | Bayt | SHA-256 |
+| --- | --- | --- |
+| `docs/roadmap/ana-sayfa-tasarim-plani.md` | 13162 | `5477b6cd72e75c47d3306e55631a853ef9a68868763c6d938b956e7cf109a2bb` |
+| `CHANGELOG.md` | 32518 | `accdd814c85a92d6ec15caacf6215813660385793dbdf6d24f70f0cdf4fe6ad3` |
