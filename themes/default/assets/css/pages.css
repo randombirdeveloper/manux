@@ -788,6 +788,9 @@ a.notification-title:hover {
 }
 
 .leaderboard-content {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     transition: opacity var(--transition-fast);
 }
 

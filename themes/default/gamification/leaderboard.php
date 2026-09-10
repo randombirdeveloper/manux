@@ -181,6 +181,7 @@ $formatTurkishInitials = static function (string $name): string {
             <?php endif; ?>
 
             <div class="card overflow-hidden">
+                <div class="overflow-x-auto">
                 <table class="table leaderboard-table m-0">
                     <thead>
                         <tr>
@@ -239,6 +240,7 @@ $formatTurkishInitials = static function (string $name): string {
                         <?php endforeach; ?>
                     </tbody>
                 </table>
+                </div>
             </div>
         <?php endif; ?>
     </div>

@@ -378,6 +378,15 @@
     background-color: var(--color-surface);
 }
 
+.overflow-x-auto,
+.table-responsive {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
 .table {
     width: 100%;
     border-collapse: collapse;
