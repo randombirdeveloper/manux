@@ -73,10 +73,102 @@ class ViewComponentsDeepRenderingTest extends TestCase
         $alert = new AlertComponent();
         $htmlSuccess = $alert->render(['message' => 'Operation successful!', 'type' => 'success']);
         $htmlDanger = $alert->render(['message' => 'Critical error!', 'type' => 'danger']);
+        $htmlAdvanced = $alert->render([
+            'type' => 'warning',
+            'icon' => 'fa-solid fa-lock',
+            'title' => 'Konu Kilitlendi',
+            'message' => 'Bu konu yeni yanıtlara kapalıdır.',
+            'compact' => true,
+            'motion' => true,
+            'actions' => [
+                ['label' => 'Detaylar', 'url' => '/help', 'class' => 'btn btn--sm'],
+            ],
+        ]);
 
         $this->assertStringContainsString('badge--success', $htmlSuccess);
         $this->assertStringContainsString('Operation successful!', $htmlSuccess);
         $this->assertStringContainsString('badge--danger', $htmlDanger);
+        $this->assertStringContainsString('status-card--compact', $htmlAdvanced);
+        $this->assertStringContainsString('status-card--motion', $htmlAdvanced);
+        $this->assertStringContainsString('fa-lock', $htmlAdvanced);
+        $this->assertStringContainsString('Konu Kilitlendi', $htmlAdvanced);
+        $this->assertStringContainsString("href='/help'", $htmlAdvanced);
+    }
+
+    public function testThreadHeaderComponentRendering(): void
+    {
+        $header = new \App\View\Components\Forum\ThreadHeaderComponent();
+        $thread = (object)[
+            'id' => 42,
+            'title' => 'Tasarım Hedefi ve Sayfa Düzeni',
+            'author_name' => 'Caner',
+            'role_name' => 'Geliştirici',
+            'created_at' => '2026-09-10 12:00:00',
+            'views' => 217,
+            'is_pinned' => true,
+            'is_locked' => true,
+            'is_solved' => true,
+        ];
+        $category = (object)[
+            'id' => 3,
+            'name' => 'Genel Tartışma',
+            'color' => '#3b82f6',
+        ];
+
+        $html = $header->render([], [
+            'thread' => $thread,
+            'category' => $category,
+            'totalReplies' => 14,
+            'replyAvailability' => [
+                'status' => 'locked',
+                'can_reply' => false,
+                'is_locked' => true,
+            ],
+        ]);
+
+        $this->assertStringContainsString('thread-header-title', $html);
+        $this->assertStringContainsString('Tasarım Hedefi ve Sayfa Düzeni', $html);
+        $this->assertStringContainsString('Caner', $html);
+        $this->assertStringContainsString('Geliştirici', $html);
+        $this->assertStringContainsString('Genel Tartışma', $html);
+        $this->assertStringContainsString("data-action='share'", $html);
+        $this->assertStringContainsString('thread-toolbar__search', $html);
+    }
+
+    public function testReplyEditorComponentVariants(): void
+    {
+        $editor = new \App\View\Components\Forum\ReplyEditorComponent();
+        $htmlLocked = $editor->render([], [
+            'replyAvailability' => [
+                'status' => 'locked',
+                'can_reply' => false,
+                'is_locked' => true,
+                'reason' => 'Konu kilitlendi.',
+            ],
+        ]);
+        $this->assertStringContainsString('status-card--compact', $htmlLocked);
+        $this->assertStringNotContainsString("id='reply-form'", $htmlLocked);
+
+        $htmlGuest = $editor->render([], [
+            'replyAvailability' => [
+                'status' => 'guest',
+                'can_reply' => false,
+                'is_guest' => true,
+                'login_url' => '/login?return_to=%2Fthreads%2F1',
+            ],
+        ]);
+        $this->assertStringContainsString('/login?return_to=', $htmlGuest);
+
+        $htmlAuthorized = $editor->render([], [
+            'replyAvailability' => [
+                'status' => 'authorized',
+                'can_reply' => true,
+            ],
+            'threadId' => 10,
+        ]);
+        $this->assertStringContainsString("id='reply-form'", $htmlAuthorized);
+        $this->assertStringContainsString("id='thread-reply-textarea'", $htmlAuthorized);
+        $this->assertStringContainsString("id='reply-attachments-input'", $htmlAuthorized);
     }
 
     public function testCardComponentHeaderFooterBody(): void

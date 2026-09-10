@@ -52,29 +52,45 @@ final class PostListComponent extends AbstractComponent
 
         $html = "<div class='thread-posts-flow flex flex-col gap-5 w-full mb-6'>";
 
+        $alertComp = new \App\View\Components\AlertComponent();
+        $isLocked = !empty(is_object($thread) ? ($thread->is_locked ?? false) : ($thread['is_locked'] ?? false));
+        if ($isLocked) {
+            $html .= "<div class='mb-2'>" . $alertComp->render([
+                'type' => 'warning',
+                'icon' => 'fa-solid fa-lock',
+                'title' => (string)__('theme.thread.locked'),
+                'message' => (string)__('threads.locked_notice_full'),
+                'motion' => true,
+                'dismissible' => false,
+            ]) . "</div>";
+        }
+
         if (!empty($slots['solutionPost']) && !empty($slots['solutionJumpUrl'])) {
             $sol = $slots['solutionPost'];
             $solAuthor = htmlspecialchars((string)($sol->author_name ?? ''));
             $solUrl = htmlspecialchars((string)$slots['solutionJumpUrl']);
-            $solSnippet = htmlspecialchars(mb_substr(strip_tags((string)($sol->content ?? '')), 0, 160));
-            $solutionBadge = (string)__('threads.solution_badge');
+            $solSnippet = htmlspecialchars(mb_substr(strip_tags((string)($sol->content ?? '')), 0, 200));
             $jumpText = (string)__('threads.jump_to_solution');
+            $solvedTitle = (string)__('threads.solved_notice_title');
 
-            $html .= "<div class='solution-banner bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-5 shadow-lg flex items-center justify-between gap-4 flex-wrap'>
-                <div class='flex items-center gap-3.5 min-w-0'>
-                    <div class='w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-lg shrink-0'>
-                        <i class='fa-solid fa-check'></i>
-                    </div>
-                    <div class='min-w-0'>
-                        <span class='badge badge--success text-[10px] font-bold'>{$solutionBadge}</span>
-                        <p class='text-sm text-white/90 mt-1 mb-0 font-medium truncate'>{$solSnippet} &hellip;</p>
-                        <span class='text-xs text-dark-muted'>{$solAuthor}</span>
-                    </div>
-                </div>
-                <a href='{$solUrl}' class='btn btn--sm btn--outline text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20 shrink-0'>
-                    {$jumpText} <i class='fa-solid fa-arrow-down ml-1 text-xs'></i>
-                </a>
-            </div>";
+            $authorSnippet = $solAuthor !== '' ? "<span class='block text-xs text-dark-muted mt-1'>{$solAuthor}</span>" : '';
+            $messageContent = "<p class='mb-0'>{$solSnippet}&hellip;</p>{$authorSnippet}";
+
+            $html .= "<div class='mb-2'>" . $alertComp->render([
+                'type' => 'success',
+                'icon' => 'fa-solid fa-circle-check',
+                'title' => $solvedTitle,
+                'message' => $messageContent,
+                'actions' => [
+                    [
+                        'label' => $jumpText,
+                        'url' => $solUrl,
+                        'class' => 'btn btn--sm btn--outline text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/20',
+                    ],
+                ],
+                'motion' => true,
+                'dismissible' => false,
+            ]) . "</div>";
         }
 
         $postIndex = 1;

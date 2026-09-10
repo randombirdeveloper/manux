@@ -18,6 +18,22 @@ if (!function_exists('app')) {
     }
 }
 
+if (!function_exists('current_locale')) {
+    function current_locale(): string
+    {
+        if (class_exists(\App\Domain\LocaleContext::class)) {
+            $loc = \App\Domain\LocaleContext::get();
+            if ($loc !== '') {
+                return $loc;
+            }
+        }
+        if (function_exists('app') && app()->has(Translator::class)) {
+            return app()->get(Translator::class)->getLocale();
+        }
+        return (string)($_SESSION['locale'] ?? ($_SESSION['lang'] ?? 'tr'));
+    }
+}
+
 if (!function_exists('__')) {
     function __(string $key, array $replace = [], ?string $locale = null): string
     {

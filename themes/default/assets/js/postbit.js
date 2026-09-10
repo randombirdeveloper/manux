@@ -26,6 +26,31 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
+  const showToastNotification = (type, title, message = '') => {
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({
+        icon: type,
+        title: title,
+        text: message,
+        toast: true,
+        position: 'top-end',
+        timer: 3500,
+        showConfirmButton: false,
+      });
+      return;
+    }
+
+    const toast = document.createElement('div');
+    toast.className = `fixed bottom-4 right-4 z-50 px-4 py-3 rounded-lg text-sm text-white shadow-lg ${type === 'success' ? 'bg-emerald-600' : type === 'warning' ? 'bg-amber-600' : 'bg-rose-600'}`;
+    toast.textContent = title + (message ? `: ${message}` : '');
+    document.body.appendChild(toast);
+    setTimeout(() => {
+      if (toast.parentNode) {
+        toast.parentNode.removeChild(toast);
+      }
+    }, 3500);
+  };
+
   document.addEventListener('click', async (e) => {
     const btn = e.target.closest('.reaction-btn');
     if (!btn) return;
@@ -95,41 +120,28 @@ document.addEventListener('DOMContentLoaded', () => {
           countSpan.textContent = prevCount > 0 ? String(prevCount) : '';
         }
 
-        if (typeof Swal !== 'undefined') {
-          const lang = document.querySelector('[data-swal-config]')?.dataset || {};
-          let msg = lang.swalError || '';
+        const lang = document.querySelector('[data-swal-config]')?.dataset || {};
+        let msg = lang.swalError || 'Bir hata oluştu.';
 
-          if (res.status === 401) {
-            msg = lang.swalUnauthorized || lang.swalInfo || '';
-          } else if (res.status === 403) {
-            msg = lang.swalForbidden || lang.swalInfo || '';
-          } else if (res.status === 429) {
-            msg = lang.swalRateLimit || lang.swalError || '';
-          } else if (res.status === 422) {
-            try {
-              const errData = await res.json();
-              msg = errData?.error?.message || errData?.message || msg;
-            } catch (jsonErr) {
-              console.error('Failed to parse 422 error response:', jsonErr);
-            }
-          }
-
-          Swal.fire({
-            icon: (res.status === 401 || res.status === 403) ? 'warning' : 'error',
-            title: msg,
-            text: '',
-            toast: true,
-            position: 'top-end',
-            timer: 3500,
-            showConfirmButton: false,
-          });
+        if (res.status === 401) {
+          msg = lang.swalUnauthorized || lang.swalInfo || 'Giriş yapmanız gerekiyor.';
+        } else if (res.status === 403) {
+          msg = lang.swalForbidden || lang.swalInfo || 'Bu işlem için yetkiniz yok.';
+        } else if (res.status === 429) {
+          msg = lang.swalRateLimit || lang.swalError || 'Çok fazla istek gönderildi.';
+        } else if (res.status === 422) {
+          try {
+            const errData = await res.json();
+            msg = errData?.error?.message || errData?.message || msg;
+          } catch (jsonErr) {}
         }
+
+        showToastNotification((res.status === 401 || res.status === 403) ? 'warning' : 'error', msg);
       }
     } catch (err) {
       if (err.name === 'AbortError') {
         return;
       }
-      console.error('Reaction request error:', err);
 
       btn.dataset.active = wasActive ? 'true' : 'false';
       btn.classList.toggle('reaction-btn--active', wasActive);
@@ -137,18 +149,8 @@ document.addEventListener('DOMContentLoaded', () => {
         countSpan.textContent = prevCount > 0 ? String(prevCount) : '';
       }
 
-      if (typeof Swal !== 'undefined') {
-        const lang = document.querySelector('[data-swal-config]')?.dataset || {};
-        Swal.fire({
-          icon: 'error',
-          title: lang.swalError || '',
-          text: '',
-          toast: true,
-          position: 'top-end',
-          timer: 3000,
-          showConfirmButton: false,
-        });
-      }
+      const lang = document.querySelector('[data-swal-config]')?.dataset || {};
+      showToastNotification('error', lang.swalError || 'İşlem başarısız oldu.');
     } finally {
       if (activeControllers.get(requestKey) === controller) {
         activeControllers.delete(requestKey);
@@ -166,7 +168,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const replyArea = document.querySelector('#thread-reply-textarea') || document.querySelector('textarea[name="content"]');
     if (replyArea) {
       const quoteText = `> **${author}:**\n> ${text.split('\n').join('\n> ')}\n\n`;
-      replyArea.value += quoteText;
+      const current = replyArea.value;
+      replyArea.value = current ? `${current}\n${quoteText}` : quoteText;
       replyArea.focus();
       const editorCard = document.querySelector('#reply-editor');
       if (editorCard) {
@@ -174,6 +177,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         replyArea.scrollIntoView({ behavior: 'smooth' });
       }
+      replyArea.dispatchEvent(new Event('input', { bubbles: true }));
     }
   });
 
@@ -190,33 +194,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const end = textarea.selectionEnd;
     const selected = textarea.value.substring(start, end);
     let replacement = '';
-    let cursorOffset = 0;
 
     switch (format) {
       case 'bold':
-        replacement = `**${selected || 'bold text'}**`;
-        cursorOffset = selected ? replacement.length : 2;
+        replacement = `**${selected || 'kalın metin'}**`;
         break;
       case 'italic':
-        replacement = `*${selected || 'italic text'}*`;
-        cursorOffset = selected ? replacement.length : 1;
+        replacement = `*${selected || 'italik metin'}*`;
         break;
       case 'code':
-        replacement = selected.includes('\n') ? `\`\`\`\n${selected}\n\`\`\`` : `\`${selected || 'code'}\``;
-        cursorOffset = selected ? replacement.length : 1;
+        replacement = selected.includes('\n') ? `\`\`\`\n${selected}\n\`\`\`` : `\`${selected || 'kod'}\``;
         break;
       case 'link':
-        replacement = `[${selected || 'link text'}](url)`;
-        cursorOffset = selected ? replacement.length : 1;
+        replacement = `[${selected || 'bağlantı metni'}](https://)`;
         break;
       case 'quote':
-        replacement = `> ${selected || 'quote text'}\n`;
-        cursorOffset = selected ? replacement.length : 2;
+        replacement = `> ${selected || 'alıntı metni'}\n`;
         break;
     }
 
     textarea.setRangeText(replacement, start, end, 'end');
     textarea.focus();
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
   document.addEventListener('click', async (e) => {
@@ -225,6 +224,21 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault();
 
     const url = shareBtn.dataset.url || window.location.href;
+    const title = document.title || 'Forum';
+    const copiedMsg = shareBtn.dataset.copiedMsg || 'Bağlantı panoya kopyalandı!';
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: title,
+          url: url,
+        });
+        return;
+      } catch (shareErr) {
+        if (shareErr.name === 'AbortError') return;
+      }
+    }
+
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(url);
@@ -236,21 +250,287 @@ document.addEventListener('DOMContentLoaded', () => {
         document.execCommand('copy');
         document.body.removeChild(dummy);
       }
-
+      showToastNotification('success', copiedMsg);
+    } catch (err) {
       if (typeof Swal !== 'undefined') {
         Swal.fire({
-          icon: 'success',
-          title: 'Bağlantı panoya kopyalandı!',
-          toast: true,
-          position: 'top-end',
-          timer: 2500,
-          showConfirmButton: false,
+          title: 'Paylaş',
+          text: 'Bağlantıyı kopyalayabilirsiniz:',
+          input: 'text',
+          inputValue: url,
+          confirmButtonText: 'Kapat',
+          inputAttributes: {
+            readonly: 'readonly',
+            autofocus: 'autofocus',
+          },
         });
+      } else {
+        const modal = document.createElement('div');
+        modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4';
+        const inner = document.createElement('div');
+        inner.className = 'bg-white dark:bg-slate-800 p-4 rounded-xl max-w-md w-full shadow-xl';
+        const label = document.createElement('p');
+        label.className = 'text-sm font-semibold mb-2';
+        label.textContent = 'Bağlantıyı kopyalayabilirsiniz:';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.className = 'w-full p-2 border rounded text-sm mb-3';
+        input.value = url;
+        input.readOnly = true;
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'btn btn--primary btn--sm';
+        closeBtn.textContent = 'Kapat';
+        closeBtn.addEventListener('click', () => modal.remove());
+        inner.appendChild(label);
+        inner.appendChild(input);
+        inner.appendChild(closeBtn);
+        modal.appendChild(inner);
+        document.body.appendChild(modal);
+        input.select();
       }
-    } catch (err) {
-      console.error('Copy failed:', err);
     }
   });
+
+  document.addEventListener('click', (e) => {
+    const toggleBtn = e.target.closest('[data-action="toggle-signature"]');
+    if (!toggleBtn) return;
+    e.preventDefault();
+
+    const targetSelector = toggleBtn.dataset.target;
+    if (!targetSelector) return;
+    const sigElement = document.querySelector(targetSelector);
+    if (!sigElement) return;
+
+    const isExpanded = sigElement.classList.toggle('is-expanded');
+    const expandLabel = toggleBtn.dataset.expandLabel || 'İmzayı Genişlet';
+    const collapseLabel = toggleBtn.dataset.collapseLabel || 'İmzayı Daralt';
+
+    toggleBtn.textContent = isExpanded ? collapseLabel : expandLabel;
+    toggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
+  });
+
+  const replyTextarea = document.querySelector('#thread-reply-textarea');
+  const replyForm = document.querySelector('#reply-form');
+  const threadIdMatch = window.location.pathname.match(/\/threads\/(\d+)/);
+  const threadId = threadIdMatch ? threadIdMatch[1] : 'current';
+  const draftStorageKey = `forum_reply_draft_thread_${threadId}`;
+
+  if (replyTextarea) {
+    const savedDraft = localStorage.getItem(draftStorageKey);
+    if (savedDraft && !replyTextarea.value.trim()) {
+      replyTextarea.value = savedDraft;
+    }
+
+    replyTextarea.addEventListener('input', () => {
+      const val = replyTextarea.value;
+      if (val.trim()) {
+        localStorage.setItem(draftStorageKey, val);
+      } else {
+        localStorage.removeItem(draftStorageKey);
+      }
+    });
+  }
+
+  const attachmentsInput = document.querySelector('#reply-attachments');
+  const attachmentsNamesContainer = document.querySelector('#reply-attachments-names');
+  if (attachmentsInput && attachmentsNamesContainer) {
+    attachmentsInput.addEventListener('change', () => {
+      attachmentsNamesContainer.innerHTML = '';
+      if (!attachmentsInput.files || attachmentsInput.files.length === 0) return;
+
+      Array.from(attachmentsInput.files).forEach((file) => {
+        const span = document.createElement('span');
+        span.className = 'reply-editor__file-pill';
+        const sizeKb = Math.round(file.size / 1024);
+        const sizeStr = sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
+        span.textContent = `📎 ${file.name} (${sizeStr})`;
+        attachmentsNamesContainer.appendChild(span);
+      });
+    });
+  }
+
+  const renderSimpleMarkdownFallback = (text) => {
+    let out = text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+
+    out = out.replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>');
+    out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+    const dStarRegex = new RegExp('\\*\\*([^*]+)\\*\\*', 'g');
+    out = out.replace(dStarRegex, '<strong>$1</strong>');
+    const sStarRegex = new RegExp('\\*([^*]+)\\*', 'g');
+    out = out.replace(sStarRegex, '<em>$1</em>');
+    out = out.replace(/^> (.*)$/gm, '<blockquote>$1</blockquote>');
+    out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+    out = out.replace(/\n{2,}/g, '</p><p>');
+    out = out.replace(/\n/g, '<br>');
+    return `<p>${out}</p>`;
+  };
+
+  document.addEventListener('click', async (e) => {
+    const previewBtn = e.target.closest('[data-action="toggle-reply-preview"]');
+    if (!previewBtn) return;
+    e.preventDefault();
+
+    const previewBox = document.querySelector('#reply-preview-box');
+    const textarea = document.querySelector('#thread-reply-textarea');
+    if (!previewBox || !textarea) return;
+
+    if (previewBox.style.display === 'none' || !previewBox.style.display) {
+      previewBox.style.display = 'block';
+      previewBtn.classList.add('btn--active');
+      const text = textarea.value.trim();
+
+      if (!text) {
+        previewBox.innerHTML = '<p class="text-muted" style="font-style:italic;color:var(--forum-text-secondary, #64748b);">Önizlenecek metin henüz yazılmadı...</p>';
+        return;
+      }
+
+      previewBox.innerHTML = '<div style="color:var(--forum-text-secondary, #64748b);font-size:14px;"><i class="fa-solid fa-spinner fa-spin"></i> Önizleme yükleniyor...</div>';
+
+      const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+      try {
+        const res = await fetch('/api/v1/markdown/preview', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': csrf,
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify({ content: text }),
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.html) {
+            previewBox.innerHTML = data.html;
+            return;
+          }
+        }
+        previewBox.innerHTML = renderSimpleMarkdownFallback(text);
+      } catch (apiErr) {
+        previewBox.innerHTML = renderSimpleMarkdownFallback(text);
+      }
+    } else {
+      previewBox.style.display = 'none';
+      previewBtn.classList.remove('btn--active');
+    }
+  });
+
+  if (replyForm) {
+    replyForm.addEventListener('submit', async (e) => {
+      const submitBtn = replyForm.querySelector('#reply-submit-btn') || replyForm.querySelector('button[type="submit"]');
+      if (replyForm.dataset.submitting === 'true') {
+        e.preventDefault();
+        return;
+      }
+
+      const textarea = replyForm.querySelector('#thread-reply-textarea');
+      if (textarea && !textarea.value.trim()) {
+        e.preventDefault();
+        showToastNotification('warning', 'Lütfen bir yanıt metni girin.');
+        textarea.focus();
+        return;
+      }
+
+      e.preventDefault();
+      replyForm.dataset.submitting = 'true';
+
+      let originalBtnText = '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        originalBtnText = submitBtn.innerHTML;
+        const submittingLabel = submitBtn.dataset.submittingLabel || 'Gönderiliyor...';
+        submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${submittingLabel}`;
+      }
+
+      const formData = new FormData(replyForm);
+      const actionUrl = replyForm.action;
+      const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+      try {
+        const response = await fetch(actionUrl, {
+          method: 'POST',
+          body: formData,
+          headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRF-TOKEN': csrf,
+          },
+        });
+
+        if (response.status === 422) {
+          let errorData = null;
+          try {
+            errorData = await response.json();
+          } catch (jsonErr) {
+            errorData = null;
+          }
+
+          const errorCode = errorData?.error?.code || '';
+          const errorMsg = errorData?.error?.message || 'Yanıt gönderilemedi.';
+
+          replyForm.dataset.submitting = 'false';
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnText;
+          }
+
+          if (errorCode === 'thread_locked') {
+            if (typeof Swal !== 'undefined') {
+              Swal.fire({
+                icon: 'warning',
+                title: 'Konu Kilitlendi',
+                text: 'Siz yanıtınızı yazarken bu konu kilitlendi. Yazdığınız metin korundu; panoya kopyalayabilirsiniz.',
+                confirmButtonText: 'Anladım',
+              });
+            } else {
+              showToastNotification('warning', 'Konu Kilitlendi', 'Siz yazarken konu kilitlendi. Metniniz korundu.');
+            }
+            return;
+          }
+
+          showToastNotification('error', errorMsg);
+          return;
+        }
+
+        if (response.redirected) {
+          localStorage.removeItem(draftStorageKey);
+          window.location.href = response.url;
+          return;
+        }
+
+        if (response.ok) {
+          localStorage.removeItem(draftStorageKey);
+          const redirectHeader = response.headers.get('Location');
+          if (redirectHeader) {
+            window.location.href = redirectHeader;
+          } else {
+            window.location.reload();
+          }
+          return;
+        }
+
+        replyForm.dataset.submitting = 'false';
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnText;
+        }
+
+        showToastNotification('error', 'Yanıt gönderilirken bir hata oluştu.');
+      } catch (fetchErr) {
+        replyForm.dataset.submitting = 'false';
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnText;
+        }
+
+        showToastNotification('error', 'Bağlantı hatası oluştu. Yazdığınız metin korundu.');
+      }
+    });
+  }
 
   document.addEventListener('click', async (e) => {
     const delBtn = e.target.closest('[data-action="delete-post"]');
@@ -288,20 +568,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (postElement) {
           postElement.remove();
         }
-        if (typeof Swal !== 'undefined') {
-          Swal.fire({
-            icon: 'success',
-            title: 'Mesaj silindi.',
-            toast: true,
-            position: 'top-end',
-            timer: 2000,
-            showConfirmButton: false,
-          });
-        }
+        showToastNotification('success', 'Mesaj silindi.');
       }
-    } catch (err) {
-      console.error('Delete post error:', err);
-    }
+    } catch (err) {}
   });
 
   document.addEventListener('click', async (e) => {
@@ -343,17 +612,8 @@ document.addEventListener('DOMContentLoaded', () => {
               reason: reason.trim(),
             }),
           });
-          Swal.fire({
-            icon: res.ok ? 'success' : 'error',
-            title: res.ok ? 'Raporunuz iletildi.' : 'İşlem başarısız oldu.',
-            toast: true,
-            position: 'top-end',
-            timer: 3000,
-            showConfirmButton: false,
-          });
-        } catch (err) {
-          console.error('Report error:', err);
-        }
+          showToastNotification(res.ok ? 'success' : 'error', res.ok ? 'Raporunuz iletildi.' : 'İşlem başarısız oldu.');
+        } catch (err) {}
       }
     }
   });
@@ -383,9 +643,7 @@ document.addEventListener('DOMContentLoaded', () => {
             resetIcon.className = 'fa-regular fa-copy';
             copyBtn.replaceChildren(resetIcon);
           }, 2000);
-        } catch (copyErr) {
-          console.error(copyErr);
-        }
+        } catch (copyErr) {}
       });
 
       pre.appendChild(copyBtn);

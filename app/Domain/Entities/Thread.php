@@ -21,6 +21,12 @@ class Thread
     public int $version = 1;
     public bool $is_private = false;
     public ?string $participants = null;
+    public ?string $author_name = null;
+    public ?string $author_avatar = null;
+    public ?string $role_name = null;
+    public ?string $username = null;
+    public ?int $reply_count = null;
+    public bool $is_solved = false;
 
     public function __construct()
     {

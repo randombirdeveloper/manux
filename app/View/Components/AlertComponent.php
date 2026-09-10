@@ -27,15 +27,24 @@ class AlertComponent extends AbstractComponent
             'type' => 'info',
             'title' => '',
             'message' => __('components.alert_default_message'),
+            'icon' => '',
+            'actions' => [],
+            'dismissible' => false,
+            'motion' => true,
+            'compact' => false,
         ];
     }
 
     public function getEditableProps(): array
     {
         return [
-            'type' => 'select:info,success,warning,danger',
+            'type' => 'select:info,success,warning,danger,neutral',
             'title' => 'text',
             'message' => 'textarea',
+            'icon' => 'text',
+            'dismissible' => 'boolean',
+            'motion' => 'boolean',
+            'compact' => 'boolean',
         ];
     }
 
@@ -43,13 +52,90 @@ class AlertComponent extends AbstractComponent
     {
         $p = $this->mergeProps($props);
 
-        $type = $p['type'];
-        $title = !empty($p['title']) ? "<strong class='block mb-1'>{$this->sanitize($p['title'])}</strong>" : '';
-        $message = $this->sanitize($p['message']);
+        $type = (string)($p['type'] ?? 'info');
+        $validTypes = ['info', 'success', 'warning', 'danger', 'neutral'];
+        if (!in_array($type, $validTypes, true)) {
+            $type = 'info';
+        }
 
-        return "<div class='card badge--{$type} p-4 mb-4'>
-            {$title}
-            <span class='text-sm'>{$message}</span>
+        $iconClass = (string)($p['icon'] ?? '');
+        if ($iconClass === '') {
+            $iconClass = match ($type) {
+                'warning' => 'fa-solid fa-lock',
+                'success' => 'fa-solid fa-circle-check',
+                'danger' => 'fa-solid fa-triangle-exclamation',
+                'neutral' => 'fa-solid fa-shield-halved',
+                default => 'fa-solid fa-circle-info',
+            };
+        }
+
+        $titleText = (string)($p['title'] ?? '');
+        $titleHtml = '';
+        if ($titleText !== '') {
+            $titleHtml = "<h4 class='status-card__title'>{$this->sanitize($titleText)}</h4>";
+        }
+
+        $messageRaw = (string)($p['message'] ?? '');
+        $messageHtml = "<div class='status-card__message'>{$this->sanitize($messageRaw)}</div>";
+
+        $actions = $p['actions'] ?? [];
+        $actionsHtml = '';
+        if (is_array($actions) && !empty($actions)) {
+            $renderedActions = [];
+            foreach ($actions as $action) {
+                if (is_string($action)) {
+                    $renderedActions[] = $action;
+                    continue;
+                }
+                if (is_array($action)) {
+                    $label = $this->sanitize((string)($action['label'] ?? ''));
+                    $url = $this->sanitize((string)($action['url'] ?? '#'));
+                    $btnClass = $this->sanitize((string)($action['class'] ?? 'btn btn--sm btn--primary'));
+                    $renderedActions[] = "<a href='{$url}' class='{$btnClass}'>{$label}</a>";
+                }
+            }
+            if (!empty($renderedActions)) {
+                $actionsHtml = "<div class='status-card__actions'>" . implode('', $renderedActions) . "</div>";
+            }
+        } elseif (is_string($actions) && trim($actions) !== '') {
+            $actionsHtml = "<div class='status-card__actions'>{$actions}</div>";
+        }
+
+        $dismissible = !empty($p['dismissible']);
+        $closeHtml = '';
+        if ($dismissible) {
+            $closeLabel = htmlspecialchars((string)__('theme.search.clear'));
+            $closeHtml = "<button type='button' class='status-card__close' aria-label='{$closeLabel}' data-dismiss='alert'><i class='fa-solid fa-xmark'></i></button>";
+        }
+
+        $isCompact = !empty($p['compact']);
+        $hasMotion = !empty($p['motion']);
+
+        $classes = [
+            'card',
+            'status-card',
+            "status-card--{$type}",
+            "badge--{$type}",
+        ];
+        if ($isCompact) {
+            $classes[] = 'status-card--compact';
+        }
+        if ($hasMotion) {
+            $classes[] = 'status-card--motion';
+        }
+
+        $classAttr = implode(' ', $classes);
+
+        return "<div class='{$classAttr}' role='status'>
+            <div class='status-card__icon-wrap' aria-hidden='true'>
+                <i class='{$this->sanitize($iconClass)}'></i>
+            </div>
+            <div class='status-card__content'>
+                {$titleHtml}
+                {$messageHtml}
+            </div>
+            {$actionsHtml}
+            {$closeHtml}
         </div>";
     }
 }

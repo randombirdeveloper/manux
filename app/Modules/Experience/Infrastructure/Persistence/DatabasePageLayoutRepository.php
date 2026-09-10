@@ -324,19 +324,13 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                                 'columns' => [
                                     [
                                         'id' => 'col-cat-content',
-                                        'settings' => ['span' => 8],
+                                        'settings' => ['span' => 12],
                                         'widgets' => [
                                             ['id' => 'w-cat-header', 'component' => 'category-header', 'props' => []],
+                                            ['id' => 'w-cat-search', 'component' => 'search-box', 'props' => []],
                                             ['id' => 'w-subcategories', 'component' => 'category-list', 'props' => ['scope' => 'subcategories', 'show_icons' => true]],
                                             ['id' => 'w-pinned-threads', 'component' => 'pinned-threads', 'props' => []],
                                             ['id' => 'w-cat-threads', 'component' => 'thread-list', 'props' => ['category_id' => 0, 'exclude_pinned' => true, 'limit' => 20]],
-                                        ],
-                                    ],
-                                    [
-                                        'id' => 'col-cat-sidebar',
-                                        'settings' => ['span' => 4],
-                                        'widgets' => [
-                                            ['id' => 'w-cat-search', 'component' => 'search-box', 'props' => []],
                                         ],
                                     ],
                                 ],
@@ -491,18 +485,11 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                                 'columns' => [
                                     [
                                         'id' => 'col-thread-content',
-                                        'settings' => ['span' => 8],
+                                        'settings' => ['span' => 12],
                                         'widgets' => [
                                             ['id' => 'w-thread-header', 'component' => 'thread-header', 'props' => []],
                                             ['id' => 'w-post-list', 'component' => 'post-list', 'props' => []],
                                             ['id' => 'w-reply-editor', 'component' => 'reply-editor', 'props' => []],
-                                        ],
-                                    ],
-                                    [
-                                        'id' => 'col-thread-sidebar',
-                                        'settings' => ['span' => 4],
-                                        'widgets' => [
-                                            ['id' => 'w-thread-search', 'component' => 'search-box', 'props' => []],
                                         ],
                                     ],
                                 ],
@@ -567,7 +554,14 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                                                 'component' => 'forum-overview',
                                                 'props' => [
                                                     'mode' => 'tabs',
-                                                    'enabled_tabs' => ['recent_topics', 'active_topics', 'most_replied_topics'],
+                                                    'enabled_tabs' => [
+                                                        'recent_topics',
+                                                        'active_topics',
+                                                        'recent_replies',
+                                                        'most_replied_topics',
+                                                        'most_viewed_topics',
+                                                        'unanswered_topics',
+                                                    ],
                                                 ],
                                             ],
                                             [

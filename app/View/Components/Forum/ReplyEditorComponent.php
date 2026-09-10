@@ -41,55 +41,75 @@ final class ReplyEditorComponent extends AbstractComponent
 
     public function render(array $props = [], array $slots = []): string
     {
-        $thread = $slots['thread'] ?? null;
-        if ($thread === null) {
+        $thread = $slots['thread'] ?? (isset($slots['threadId']) ? (object)['id' => (int)$slots['threadId']] : null);
+        if ($thread === null && empty($slots['replyAvailability'])) {
             return '';
+        }
+        if ($thread === null) {
+            $thread = (object)['id' => 0];
         }
 
         $p = $this->mergeProps($props);
         $showPreview = !empty($p['show_preview']);
         $showAttachments = !empty($p['show_attachments']);
 
-        $isLocked = !empty(is_object($thread) ? ($thread->is_locked ?? false) : ($thread['is_locked'] ?? false));
-        if ($isLocked) {
-            $lockedMsg = (string)__('threads.locked_message');
-            $lockedTitle = (string)__('admin.common.locked');
-            return "<div class='card p-6 mb-6 w-full text-center'>
-                <div class='locked-icon-wrap'>
-                    <i class='fa-solid fa-lock'></i>
-                </div>
-                <h3 class='page-title text-lg mb-1'>{$lockedTitle}</h3>
-                <p class='text-sm text-muted mb-0'>{$lockedMsg}</p>
-            </div>";
-        }
-
-        $userId = current_user_id() ?? 0;
-        if ($userId <= 0) {
-            $loginUrl = function_exists('route') ? route('login') : '/login';
-            $registerUrl = function_exists('route') ? route('register') : '/register';
-            $guestPrompt = (string)__('theme.sidebar.guest_desc');
-            $loginText = (string)__('auth.login_title');
-            $registerText = (string)__('auth.register_title');
-
-            return "<div class='card p-8 mb-6 w-full text-center'>
-                <div class='guest-icon-wrap'>
-                    <i class='fa-solid fa-user-lock'></i>
-                </div>
-                <h3 class='page-title text-lg mb-2'>" . htmlspecialchars((string)__('theme.sidebar.welcome_guest')) . "</h3>
-                <p class='text-sm text-muted mb-5 guest-prompt'>{$guestPrompt}</p>
-                <div class='flex items-center justify-center gap-3'>
-                    <a href='{$loginUrl}' class='btn btn--primary'>{$loginText}</a>
-                    <a href='{$registerUrl}' class='btn btn--outline'>{$registerText}</a>
-                </div>
-            </div>";
-        }
-
         $tId = is_object($thread) ? (int)($thread->id ?? 0) : (int)($thread['id'] ?? 0);
+        $isLocked = !empty(is_object($thread) ? ($thread->is_locked ?? false) : ($thread['is_locked'] ?? false));
+        $currentUserId = current_user_id() ?? 0;
+        $replyAvail = $slots['replyAvailability'] ?? [];
+
+        $threadUrl = (string)($slots['threadUrl'] ?? (function_exists('route') ? route('threads.show', ['id' => $tId]) : "/threads/{$tId}"));
+        $loginUrl = (string)($replyAvail['login_url'] ?? ((function_exists('route') ? route('login') : '/login') . '?return_to=' . urlencode($threadUrl . '#reply-editor')));
+        $registerUrl = function_exists('route') ? route('register') : '/register';
+
+        $status = $replyAvail['status'] ?? ($isLocked ? 'locked' : ($currentUserId <= 0 ? 'guest' : 'authorized'));
+
+        if ($status === 'locked' || $isLocked) {
+            $alert = new \App\View\Components\AlertComponent();
+            return "<div id='reply-editor' class='reply-editor-wrapper mb-6 w-full'>" . $alert->render([
+                'type' => 'warning',
+                'icon' => 'fa-solid fa-lock',
+                'title' => (string)__('admin.common.locked'),
+                'message' => (string)__('threads.locked_notice_compact'),
+                'compact' => true,
+                'motion' => false,
+            ]) . "</div>";
+        }
+
+        if ($status === 'guest') {
+            $alert = new \App\View\Components\AlertComponent();
+            return "<div id='reply-editor' class='reply-editor-wrapper mb-6 w-full'>" . $alert->render([
+                'type' => 'info',
+                'icon' => 'fa-solid fa-user-lock',
+                'title' => (string)__('threads.guest_reply_notice'),
+                'message' => (string)__('threads.guest_reply_desc'),
+                'actions' => [
+                    ['label' => (string)__('auth.login_title'), 'url' => $loginUrl, 'class' => 'btn btn--sm btn--primary'],
+                    ['label' => (string)__('auth.register_title'), 'url' => $registerUrl, 'class' => 'btn btn--sm btn--outline'],
+                ],
+                'motion' => true,
+            ]) . "</div>";
+        }
+
+        if ($status === 'unauthorized') {
+            $reason = (string)($replyAvail['reason'] ?? __('threads.reply_not_authorized'));
+            $alert = new \App\View\Components\AlertComponent();
+            return "<div id='reply-editor' class='reply-editor-wrapper mb-6 w-full'>" . $alert->render([
+                'type' => 'neutral',
+                'icon' => 'fa-solid fa-shield-halved',
+                'title' => (string)__('threads.reply_not_authorized'),
+                'message' => $reason,
+                'compact' => true,
+                'motion' => false,
+            ]) . "</div>";
+        }
+
         $replyAction = function_exists('route') && $tId > 0
             ? route('posts.store', ['threadId' => $tId])
             : ($tId > 0 ? "/threads/{$tId}/reply" : '/posts');
         $replyLabel = (string)__('messages.leave_reply');
         $placeholder = (string)__('messages.write_your_reply');
+
         $csrfField = function_exists('csrf_field') ? csrf_field() : '';
         if ($csrfField === '' && function_exists('csrf_token')) {
             $token = csrf_token();
@@ -99,7 +119,7 @@ final class ReplyEditorComponent extends AbstractComponent
         $previewBtnHtml = '';
         if ($showPreview) {
             $previewText = (string)__('editor.preview');
-            $previewBtnHtml = "<button type='button' class='btn btn--ghost btn--sm text-xs text-muted hover:text-white inline-flex items-center gap-1.5' data-action='toggle-reply-preview'>
+            $previewBtnHtml = "<button type='button' class='btn btn--ghost btn--sm text-xs inline-flex items-center gap-1.5' data-action='toggle-reply-preview'>
                 <i class='fa-solid fa-eye text-[11px]'></i>
                 <span>{$previewText}</span>
             </button>";
@@ -108,37 +128,51 @@ final class ReplyEditorComponent extends AbstractComponent
         $attachmentsHtml = '';
         if ($showAttachments) {
             $attachText = (string)__('admin.common.upload');
-            $attachmentsHtml = "<label for='reply-attachments-input' class='btn btn--ghost btn--sm text-xs text-muted hover:text-white inline-flex items-center gap-1.5 cursor-pointer'>
+            $attachmentsHtml = "<label for='reply-attachments-input' class='btn btn--ghost btn--sm text-xs cursor-pointer inline-flex items-center gap-1.5'>
                 <i class='fa-solid fa-paperclip text-[11px]'></i>
                 <span>{$attachText}</span>
                 <input type='file' id='reply-attachments-input' name='attachments[]' multiple class='hidden' />
-            </label>";
+            </label>
+            <span id='reply-attachments-names' class='text-xs text-muted truncate max-w-xs'></span>";
         }
 
-        return "<div class='thread-reply-card card p-6 mb-6 w-full' id='reply-form-section'>
-            <div class='thread-reply-card__header flex items-center justify-between pb-4 mb-4 border-b'>
+        $boldText = htmlspecialchars((string)__('threads.bold'));
+        $italicText = htmlspecialchars((string)__('threads.italic'));
+        $codeText = htmlspecialchars((string)__('threads.code'));
+        $linkText = htmlspecialchars((string)__('threads.link'));
+        $quoteText = htmlspecialchars((string)__('threads.quote'));
+
+        return "<div class='thread-reply-card card p-6 mb-6 w-full' id='reply-editor'>
+            <div class='thread-reply-card__header flex items-center justify-between pb-4 mb-4 border-b flex-wrap gap-2'>
                 <div class='flex items-center gap-3'>
                     <div class='category-card__icon category-card__icon--sm text-sm'>
                         <i class='fa-solid fa-reply'></i>
                     </div>
-                    <h2 class='page-title text-lg m-0'>{$replyLabel}</h2>
+                    <h3 class='page-title text-lg m-0'>{$replyLabel}</h3>
                 </div>
                 <div class='flex items-center gap-2'>
                     {$previewBtnHtml}
-                    {$attachmentsHtml}
                 </div>
             </div>
-            <form action='{$replyAction}' method='POST' enctype='multipart/form-data' class='flex flex-col gap-4' data-validate='true'>
+            <form action='{$replyAction}' method='POST' enctype='multipart/form-data' class='reply-card__form flex flex-col gap-4' data-validate='true' id='reply-form'>
                 {$csrfField}
                 <input type='hidden' name='thread_id' value='{$tId}' />
-                <div class='form-group w-full mb-0'>
-                    <textarea name='content' id='reply-content' class='form-textarea form-textarea--reply' placeholder='{$placeholder}' required></textarea>
+                <div class='reply-toolbar flex items-center gap-1 p-1.5 rounded-lg bg-surface-elevated border border-white/10 flex-wrap'>
+                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='bold' title='{$boldText}' aria-label='{$boldText}'><i class='fa-solid fa-bold'></i></button>
+                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='italic' title='{$italicText}' aria-label='{$italicText}'><i class='fa-solid fa-italic'></i></button>
+                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='code' title='{$codeText}' aria-label='{$codeText}'><i class='fa-solid fa-code'></i></button>
+                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='link' title='{$linkText}' aria-label='{$linkText}'><i class='fa-solid fa-link'></i></button>
+                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='quote' title='{$quoteText}' aria-label='{$quoteText}'><i class='fa-solid fa-quote-left'></i></button>
                 </div>
+                <div class='form-group w-full mb-0'>
+                    <textarea name='content' id='thread-reply-textarea' rows='5' class='form-textarea form-textarea--reply w-full rounded-xl p-4' placeholder='{$placeholder}' required></textarea>
+                </div>
+                <div id='reply-preview-box' class='reply-preview-box hidden p-4 rounded-xl bg-surface-elevated border border-white/10 text-sm leading-relaxed' role='region' aria-label='Preview'></div>
                 <div class='flex items-center justify-between flex-wrap gap-4 pt-2'>
-                    <div class='text-xs text-muted'>
-                        <i class='fa-brands fa-markdown mr-1'></i>Markdown
+                    <div class='flex items-center gap-3'>
+                        {$attachmentsHtml}
                     </div>
-                    <button type='submit' class='btn btn--primary'>
+                    <button type='submit' class='btn btn--primary inline-flex items-center gap-2' id='reply-submit-btn'>
                         <i class='fa-solid fa-paper-plane text-xs'></i>
                         <span>{$replyLabel}</span>
                     </button>

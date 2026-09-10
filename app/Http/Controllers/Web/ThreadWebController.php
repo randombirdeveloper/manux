@@ -202,25 +202,36 @@ class ThreadWebController
 
         $userId = current_user_id();
         $tenantId = (int)$request->getAttribute('tenant_id', 1);
+        $category = $this->categories?->find((int)$thread->category_id);
+
         $postIds = array_map(static fn(object $p): int => (int)($p->id ?? 0), $posts);
         $reactionsMap = $this->reactions?->summariesForPosts($tenantId, $postIds, $userId > 0 ? $userId : null) ?? [];
 
         $authorsMap = [];
         if ($this->users !== null) {
             $authorIds = array_values(array_unique(array_filter(array_map(static fn(object $p): int => (int)($p->user_id ?? 0), $posts))));
-            if (!empty($authorIds)) {
-                $usersList = $this->users->findBy(['id' => $authorIds]);
-                foreach ($usersList as $u) {
-                    $authorsMap[(int)$u->id] = $u;
-                }
+            if (!in_array((int)$thread->user_id, $authorIds, true)) {
+                $authorIds[] = (int)$thread->user_id;
+            }
+            $usersList = $this->users->findBy(['id' => $authorIds]);
+            foreach ($usersList as $u) {
+                $authorsMap[(int)$u->id] = $u;
             }
         }
 
+        $threadAuthorObj = $authorsMap[(int)$thread->user_id] ?? null;
+        if ($threadAuthorObj !== null) {
+            $thread->author_name = (string)$threadAuthorObj->username;
+            $thread->author_avatar = (string)($threadAuthorObj->avatar ?? '');
+            $thread->role_name = (string)($threadAuthorObj->role ?? '');
+        }
+
+        $anonFallback = $this->translator->trans('threads.anonymous_author');
         $postViews = [];
         foreach ($posts as $post) {
             $uid = (int)($post->user_id ?? 0);
             $u = $authorsMap[$uid] ?? null;
-            $authorName = $u !== null ? (string)$u->username : (string)($post->author_name ?? $post->username ?? $this->translator->trans('admin.common.admin_user'));
+            $authorName = $u !== null ? (string)$u->username : (string)($post->author_name ?? $post->username ?? $anonFallback);
             $authorAvatar = $u !== null ? (string)($u->avatar ?? '') : (string)($post->author_avatar ?? $post->avatar ?? '');
             $roleName = $u !== null ? (string)($u->role ?? '') : (string)($post->role_name ?? '');
             $customTitle = $u !== null ? (string)($u->custom_title ?? '') : (string)($post->custom_title ?? '');
@@ -262,8 +273,8 @@ class ThreadWebController
                 $solutionJumpUrl = $baseUrl . '?page=' . $solPage . '#post-' . $solId;
 
                 $solUserId = (int)($solutionPostRaw->user_id ?? 0);
-                $solAuthor = $this->users?->find($solUserId);
-                $solAuthorName = $solAuthor !== null ? (string)$solAuthor->username : $this->translator->trans('admin.common.admin_user');
+                $solAuthor = $authorsMap[$solUserId] ?? ($this->users?->find($solUserId));
+                $solAuthorName = $solAuthor !== null ? (string)$solAuthor->username : $anonFallback;
                 $solAuthorAvatar = $solAuthor !== null ? (string)($solAuthor->avatar ?? '') : '';
 
                 $solutionPost = (object)[
@@ -304,8 +315,57 @@ class ThreadWebController
             ? (bool)$this->settings->getSetting('ai_enabled', $aiDefault)
             : $aiDefault;
 
+        $threadUrl = function_exists('route') ? route('threads.show', ['id' => $id]) : "/threads/{$id}";
+        $isLocked = !empty($thread->is_locked);
+        $isSolved = !empty($thread->is_solved) || $solutionPost !== null;
+        $isGuest = ($userId === null || $userId <= 0);
+
+        $canReply = false;
+        $replyStatus = 'unauthorized';
+        $unauthorizedReason = '';
+
+        if ($isLocked) {
+            $replyStatus = 'locked';
+            $unauthorizedReason = $this->translator->trans('threads.locked_message');
+        } elseif ($isGuest) {
+            $replyStatus = 'guest';
+        } else {
+            $allowsReply = $this->authorization === null || $this->authorization->allows($userId, 'post.create');
+            if ($allowsReply) {
+                $canReply = true;
+                $replyStatus = 'authorized';
+            } else {
+                $replyStatus = 'unauthorized';
+                $unauthorizedReason = $this->translator->trans('threads.reply_not_authorized');
+            }
+        }
+
+        $loginUrl = (function_exists('route') ? route('login') : '/login') . '?return_to=' . urlencode($threadUrl . '#reply-editor');
+        $replyAvailability = [
+            'status' => $replyStatus,
+            'can_reply' => $canReply,
+            'is_locked' => $isLocked,
+            'is_solved' => $isSolved,
+            'is_guest' => $isGuest,
+            'login_url' => $loginUrl,
+            'reason' => $unauthorizedReason,
+        ];
+
+        $canManageThreads = $this->authorization !== null && $userId !== null && $userId > 0 && ($this->authorization->allows($userId, 'thread.manage') || $this->authorization->allows($userId, 'post.edit_any'));
+        $canDeleteAnyPost = $this->authorization !== null && $userId !== null && $userId > 0 && ($this->authorization->allows($userId, 'post.delete_any') || $this->authorization->allows($userId, 'thread.manage'));
+        $canEditOwnPost = $this->authorization !== null && $userId !== null && $userId > 0 ? $this->authorization->allows($userId, 'post.edit') : ($userId !== null && $userId > 0);
+        $canDeleteOwnPost = $this->authorization !== null && $userId !== null && $userId > 0 ? $this->authorization->allows($userId, 'post.delete') : ($userId !== null && $userId > 0);
+
+        $postsPermissions = [
+            'can_manage_threads' => $canManageThreads,
+            'can_delete_any_post' => $canDeleteAnyPost,
+            'can_edit_own_post' => $canEditOwnPost,
+            'can_delete_own_post' => $canDeleteOwnPost,
+        ];
+
         $contextData = [
             'thread' => $thread,
+            'category' => $category,
             'posts' => $postViews,
             'solutionPost' => $solutionPost,
             'solutionJumpUrl' => $solutionJumpUrl,
@@ -315,6 +375,9 @@ class ThreadWebController
             'aiSummary' => $this->aiSummaries?->findByThreadId($id),
             'aiEnabled' => $aiEnabled,
             'title' => $thread->title,
+            'threadUrl' => $threadUrl,
+            'replyAvailability' => $replyAvailability,
+            'postsPermissions' => $postsPermissions,
             'pagination' => [
                 'page' => $page,
                 'perPage' => $perPage,
@@ -485,6 +548,23 @@ class ThreadWebController
         $thread = $this->threads->find($threadId);
         if (!$thread instanceof Thread) {
             return new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8'], $this->translator->trans('messages.thread_not_found'));
+        }
+
+        if (!empty($thread->is_locked)) {
+            $isJson = $request->getHeaderLine('Accept') === 'application/json'
+                || str_contains((string)$request->getHeaderLine('Content-Type'), 'application/json')
+                || strtolower((string)$request->getHeaderLine('X-Requested-With')) === 'xmlhttprequest';
+            if ($isJson) {
+                return new Psr7Response(422, ['Content-Type' => 'application/json'], (string)json_encode([
+                    'error' => [
+                        'code' => 'thread_locked',
+                        'message' => $this->translator->trans('threads.locked_message'),
+                    ],
+                ]));
+            }
+            $_SESSION['flash_error'] = $this->translator->trans('threads.locked_message');
+            $redirectUrl = function_exists('route') ? route('threads.show', ['id' => $threadId]) : "/threads/{$threadId}";
+            return new Psr7Response(302, ['Location' => $redirectUrl], '');
         }
 
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];

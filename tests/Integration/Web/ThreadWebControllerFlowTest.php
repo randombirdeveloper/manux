@@ -381,4 +381,105 @@ final class ThreadWebControllerFlowTest extends TestCase
         self::assertStringContainsString('Public Visible Thread', $body);
         self::assertStringNotContainsString('Hidden Secret Thread', $body);
     }
+
+    public function testShowLockedThreadDisplaysLockedStatus(): void
+    {
+        $thread = new Thread();
+        $thread->id = 70;
+        $thread->user_id = 10;
+        $thread->title = 'Locked Discussion';
+        $thread->content = 'Locked original content';
+        $thread->is_locked = true;
+        $this->store->save($thread);
+
+        $post = new Post();
+        $post->id = 701;
+        $post->thread_id = 70;
+        $post->user_id = 10;
+        $post->content = 'Locked original content';
+        $this->store->save($post);
+
+        $request = RouteFixtureFactory::createRequest('GET', '/threads/70', [], [], [], 10);
+        $response = $this->controller->show($request, 70);
+
+        self::assertSame(200, $response->getStatusCode());
+        $body = (string)$response->getBody();
+        self::assertStringContainsString('Locked Discussion', $body);
+        self::assertStringContainsString('status-card--compact', $body);
+        self::assertStringNotContainsString('id="reply-form"', $body);
+    }
+
+    public function testStoreReplyRejectsLockedThreadWith422ForJsonRequest(): void
+    {
+        $thread = new Thread();
+        $thread->id = 71;
+        $thread->user_id = 10;
+        $thread->title = 'Locked For Reply';
+        $thread->content = 'Initial post';
+        $thread->is_locked = true;
+        $this->store->save($thread);
+
+        $request = RouteFixtureFactory::createRequest(
+            method: 'POST',
+            path: '/threads/71/reply',
+            queryParams: [],
+            parsedBody: ['content' => 'Trying to reply to locked thread'],
+            headers: ['Accept' => 'application/json'],
+            userId: 10
+        );
+        $response = $this->controller->storeReply($request, 71);
+
+        self::assertSame(422, $response->getStatusCode());
+        $data = json_decode((string)$response->getBody(), true);
+        self::assertSame('thread_locked', $data['error']['code'] ?? null);
+    }
+
+    public function testStoreReplyRejectsLockedThreadWithRedirectForHtmlRequest(): void
+    {
+        $thread = new Thread();
+        $thread->id = 72;
+        $thread->user_id = 10;
+        $thread->title = 'Locked For Form Post';
+        $thread->content = 'Initial post';
+        $thread->is_locked = true;
+        $this->store->save($thread);
+
+        $request = RouteFixtureFactory::createRequest(
+            method: 'POST',
+            path: '/threads/72/reply',
+            queryParams: [],
+            parsedBody: ['content' => 'Trying to reply to locked thread via form'],
+            headers: ['Accept' => 'text/html'],
+            userId: 10
+        );
+        $response = $this->controller->storeReply($request, 72);
+
+        self::assertSame(302, $response->getStatusCode());
+        self::assertNotEmpty($_SESSION['flash_error'] ?? null);
+    }
+
+    public function testShowThreadForGuestProvidesLoginPrompt(): void
+    {
+        $thread = new Thread();
+        $thread->id = 73;
+        $thread->user_id = 10;
+        $thread->title = 'Guest Reading Thread';
+        $thread->content = 'Initial post';
+        $thread->is_locked = false;
+        $this->store->save($thread);
+
+        $post = new Post();
+        $post->id = 731;
+        $post->thread_id = 73;
+        $post->user_id = 10;
+        $post->content = 'Initial post';
+        $this->store->save($post);
+
+        $request = RouteFixtureFactory::createRequest('GET', '/threads/73', [], [], [], null);
+        $response = $this->controller->show($request, 73);
+
+        self::assertSame(200, $response->getStatusCode());
+        $body = (string)$response->getBody();
+        self::assertStringContainsString('return_to=', $body);
+    }
 }

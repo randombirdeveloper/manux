@@ -11,11 +11,12 @@ if (!isset($post)) {
 $isObj = is_object($post);
 $postId = (int)($isObj ? ($post->id ?? 0) : ($post['id'] ?? 0));
 $postAuthorId = (int)($isObj ? ($post->user_id ?? 0) : ($post['user_id'] ?? 0));
+$anonFallback = (string)__('threads.anonymous_author');
 $postAuthorName = (string)($isObj
     ? ($post->author_name ?? ($post->username ?? ''))
     : ($post['author_name'] ?? ($post['username'] ?? '')));
 if ($postAuthorName === '') {
-    $postAuthorName = (string)__('components.forum.author');
+    $postAuthorName = $anonFallback;
 }
 $postAuthorAvatar = (string)($isObj
     ? ($post->author_avatar ?? ($post->avatar ?? ''))
@@ -25,9 +26,10 @@ if ($postAuthorRole === '') {
     $postAuthorRole = (string)__('components.navbar.members');
 }
 $postAuthorTitle = (string)($isObj ? ($post->custom_title ?? '') : ($post['custom_title'] ?? ''));
-$postAuthorPostsCount = (int)($isObj ? ($post->author_posts_count ?? 1) : ($post['author_posts_count'] ?? 1));
+$postAuthorPostsCount = (int)($isObj ? ($post->author_posts_count ?? 0) : ($post['author_posts_count'] ?? 0));
 $postAuthorJoined = (string)($isObj ? ($post->author_joined ?? '') : ($post['author_joined'] ?? ''));
 $postAuthorRep = (int)($isObj ? ($post->author_reputation ?? 0) : ($post['author_reputation'] ?? 0));
+$hasVerifiedOnline = $isObj ? isset($post->is_online) : isset($post['is_online']);
 $postIsOnline = !empty($isObj ? ($post->is_online ?? false) : ($post['is_online'] ?? false));
 $postCreatedAt = (string)($isObj ? ($post->created_at ?? '') : ($post['created_at'] ?? ''));
 $postNumber = (int)($postIndex ?? 1);
@@ -38,10 +40,6 @@ $postSignature = (string)($isObj ? ($post->signature ?? '') : ($post['signature'
 $currentUserId = current_user_id() ?? 0;
 $currentUserRoleId = (int)($_SESSION['role_id'] ?? 2);
 $currentUserRep = (int)($_SESSION['reputation'] ?? 0);
-$isAdmin = !empty($_SESSION['is_admin'])
-    || !empty($_SESSION['user']['is_admin'])
-    || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'admin');
-$isModerator = $isAdmin || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'moderator');
 $isAuthor = $currentUserId > 0 && $currentUserId === $postAuthorId;
 
 $postbitConfig = (array)($postbitConfig ?? []);
@@ -69,7 +67,7 @@ $signatureVisible = (bool)($postbitConfig['signature_visible'] ?? true);
 
 if ($postAuthorId > 0 && isset($authorsMap[$postAuthorId]) && $authorsMap[$postAuthorId]) {
     $authorObj = $authorsMap[$postAuthorId];
-    if ($postAuthorName === (string)__('components.forum.author') || $postAuthorName === '') {
+    if ($postAuthorName === $anonFallback || $postAuthorName === '') {
         $postAuthorName = (string)($authorObj->username ?? $postAuthorName);
     }
     if ($postAuthorAvatar === '') {
@@ -81,10 +79,28 @@ if ($postAuthorId > 0 && isset($authorsMap[$postAuthorId]) && $authorsMap[$postA
     if ($postAuthorJoined === '') {
         $postAuthorJoined = (string)($authorObj->created_at ?? '');
     }
-    if ($postAuthorRep === 0) {
-        $postAuthorRep = (int)($authorObj->reputation ?? 0);
+    if ($postAuthorRep === 0 && isset($authorObj->reputation)) {
+        $postAuthorRep = (int)$authorObj->reputation;
+    }
+    if (isset($authorObj->is_online)) {
+        $hasVerifiedOnline = true;
+        $postIsOnline = !empty($authorObj->is_online);
     }
 }
+
+$isLocked = !empty($thread->is_locked);
+$replyAvail = $replyAvailability ?? [];
+$isGuest = !empty($replyAvail['is_guest']) || ($currentUserId <= 0);
+$canReply = !empty($replyAvail['can_reply']) || (empty($replyAvail) && !$isLocked && $currentUserId > 0);
+$threadIdVal = isset($thread) && is_object($thread) ? (int)$thread->id : (int)($post->thread_id ?? 0);
+$threadUrl = function_exists('route') ? route('threads.show', ['id' => $threadIdVal]) : "/threads/{$threadIdVal}";
+$loginUrl = (string)($replyAvail['login_url'] ?? ((function_exists('route') ? route('login') : '/login') . '?return_to=' . urlencode($threadUrl . '#reply-editor')));
+
+$postsPerms = $postsPermissions ?? [];
+$canManageThreads = !empty($postsPerms['can_manage_threads']);
+$canDeleteAnyPost = !empty($postsPerms['can_delete_any_post']);
+$canEditOwnPost = !empty($postsPerms['can_edit_own_post']) || ($currentUserId > 0);
+$canDeleteOwnPost = !empty($postsPerms['can_delete_own_post']) || ($currentUserId > 0);
 
 $filteredContent = class_exists(Hook::class)
     ? Hook::applyFilters('post.content.filter', $postContent, ['viewer_reputation' => $currentUserRep, 'viewer_role_id' => $currentUserRoleId])
@@ -105,13 +121,13 @@ $authorInitials = mb_strtoupper(mb_substr($postAuthorName !== '' ? $postAuthorNa
             <time datetime="<?= htmlspecialchars($postCreatedAt) ?>"><?= htmlspecialchars($postCreatedAt) ?></time>
             <?php if ($isSolution): ?>
                 <span class="badge badge--success">
-                    <i class="fa-solid fa-check mr-1"></i><?= htmlspecialchars(__('theme.postbit.solution')) ?>
+                    <i class="fa-solid fa-check mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.solution')) ?>
                 </span>
             <?php endif; ?>
         </div>
         <div>
             <a href="#post-<?= $postId ?>" class="postbit__permalink" aria-label="<?= htmlspecialchars((string)__('threads.link_to_post')) ?>" title="<?= htmlspecialchars((string)__('threads.link_to_post')) ?>">
-                <i class="fa-solid fa-link text-xs"></i>
+                <i class="fa-solid fa-link text-xs" aria-hidden="true"></i>
             </a>
         </div>
     </div>
@@ -133,7 +149,7 @@ $authorInitials = mb_strtoupper(mb_substr($postAuthorName !== '' ? $postAuthorNa
                             <div class="postbit__avatar-fallback"><?= htmlspecialchars($authorInitials) ?></div>
                         <?php endif; ?>
                     </a>
-                    <?php if (!empty($visibleUserFields['online_status'])): ?>
+                    <?php if (!empty($visibleUserFields['online_status']) && $hasVerifiedOnline): ?>
                         <span class="postbit__online-dot <?= $postIsOnline ? 'postbit__online-dot--online' : 'postbit__online-dot--offline' ?>" title="<?= htmlspecialchars($postIsOnline ? __('theme.postbit.online') : __('theme.postbit.offline')) ?>"></span>
                     <?php endif; ?>
                 </div>
@@ -141,7 +157,7 @@ $authorInitials = mb_strtoupper(mb_substr($postAuthorName !== '' ? $postAuthorNa
 
             <div class="postbit__user-details">
                 <?php if (!empty($visibleUserFields['username'])): ?>
-                    <a href="<?= htmlspecialchars($authorProfileUrl) ?>" class="postbit__username hover:text-primary">
+                    <a href="<?= htmlspecialchars($authorProfileUrl) ?>" class="postbit__username hover:text-primary font-bold">
                         <?= htmlspecialchars($postAuthorName) ?>
                     </a>
                 <?php endif; ?>
@@ -153,8 +169,34 @@ $authorInitials = mb_strtoupper(mb_substr($postAuthorName !== '' ? $postAuthorNa
                 <?php endif; ?>
             </div>
 
-            <div class="postbit__stats-list">
-                <?php if (!empty($visibleUserFields['posts_count'])): ?>
+            <details class="postbit__mobile-stats-toggle md:hidden w-full mt-2">
+                <summary class="postbit__mobile-stats-btn text-xs text-primary cursor-pointer select-none py-1">
+                    <i class="fa-solid fa-circle-info mr-1" aria-hidden="true"></i><?= htmlspecialchars((string)__('threads.member_info')) ?>
+                </summary>
+                <div class="postbit__stats-list mt-2">
+                    <?php if (!empty($visibleUserFields['posts_count']) && $postAuthorPostsCount > 0): ?>
+                        <div class="postbit__stat-row">
+                            <span class="postbit__stat-label"><?= htmlspecialchars(__('theme.postbit.posts')) ?>:</span>
+                            <span class="postbit__stat-value"><?= $postAuthorPostsCount ?></span>
+                        </div>
+                    <?php endif; ?>
+                    <?php if (!empty($visibleUserFields['reputation'])): ?>
+                        <div class="postbit__stat-row">
+                            <span class="postbit__stat-label"><?= htmlspecialchars(__('theme.postbit.reputation')) ?>:</span>
+                            <span class="postbit__stat-value"><?= $postAuthorRep ?></span>
+                        </div>
+                    <?php endif; ?>
+                    <?php if (!empty($visibleUserFields['join_date']) && $postAuthorJoined !== ''): ?>
+                        <div class="postbit__stat-row">
+                            <span class="postbit__stat-label"><?= htmlspecialchars(__('theme.postbit.joined')) ?>:</span>
+                            <span class="postbit__stat-value"><?= htmlspecialchars(substr($postAuthorJoined, 0, 10)) ?></span>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </details>
+
+            <div class="postbit__stats-list hidden md:flex">
+                <?php if (!empty($visibleUserFields['posts_count']) && $postAuthorPostsCount > 0): ?>
                     <div class="postbit__stat-row">
                         <span class="postbit__stat-label"><?= htmlspecialchars(__('theme.postbit.posts')) ?>:</span>
                         <span class="postbit__stat-value"><?= $postAuthorPostsCount ?></span>
@@ -185,8 +227,16 @@ $authorInitials = mb_strtoupper(mb_substr($postAuthorName !== '' ? $postAuthorNa
             <?php endif; ?>
 
             <?php if ($signatureVisible && $postSignature !== ''): ?>
-                <div class="postbit__signature">
-                    <?= nl2br(htmlspecialchars($postSignature)) ?>
+                <div class="postbit__signature-wrap">
+                    <div class="postbit__signature" id="signature-<?= $postId ?>">
+                        <?= nl2br(htmlspecialchars($postSignature)) ?>
+                    </div>
+                    <?php if (mb_strlen($postSignature) > 120 || substr_count($postSignature, "\n") >= 3): ?>
+                        <button type="button" class="postbit__signature-toggle" data-action="toggle-signature" data-target="signature-<?= $postId ?>" aria-expanded="false">
+                            <span class="signature-toggle-text"><?= htmlspecialchars((string)__('threads.expand_signature')) ?></span>
+                            <i class="fa-solid fa-chevron-down text-[10px] ml-1" aria-hidden="true"></i>
+                        </button>
+                    <?php endif; ?>
                 </div>
             <?php endif; ?>
 
@@ -229,7 +279,7 @@ $authorInitials = mb_strtoupper(mb_substr($postAuthorName !== '' ? $postAuthorNa
                                 data-csrf="<?= htmlspecialchars(csrf_token()) ?>"
                                 title="<?= htmlspecialchars($typeItem['label']) ?>"
                                 aria-label="<?= htmlspecialchars($typeItem['label']) ?>">
-                                <span class="reaction-btn__icon"><?= $typeItem['emoji'] ?></span>
+                                <span class="reaction-btn__icon" aria-hidden="true"><?= $typeItem['emoji'] ?></span>
                                 <span class="reaction-btn__count count"><?= $count > 0 ? $count : '' ?></span>
                             </button>
                         <?php endforeach; ?>
@@ -237,43 +287,55 @@ $authorInitials = mb_strtoupper(mb_substr($postAuthorName !== '' ? $postAuthorNa
                 <?php endif; ?>
 
                 <div class="postbit__actions-group">
-                    <?php if (isset($thread) && $currentUserId === (int)($thread->user_id ?? 0) && !$isSolution && $currentUserId !== $postAuthorId): ?>
+                    <?php if (isset($thread) && $currentUserId === (int)($thread->user_id ?? 0) && !$isSolution && $currentUserId !== $postAuthorId && !$isLocked): ?>
                         <?php $solutionUrl = route('posts.accept_solution', ['threadId' => (int)$thread->id, 'postId' => $postId]); ?>
                         <form action="<?= htmlspecialchars($solutionUrl) ?>" method="POST" class="postbit__action-form" data-confirm="<?= htmlspecialchars(__('theme.postbit.mark_solution')) ?>" <?= confirmation_dataset($solutionUrl) ?>>
                             <?= csrf_field() ?>
                             <button type="submit" class="btn btn--sm btn--primary">
-                                <i class="fa-solid fa-check mr-1"></i><?= htmlspecialchars(__('theme.postbit.mark_solution')) ?>
+                                <i class="fa-solid fa-check mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.mark_solution')) ?>
                             </button>
                         </form>
                     <?php endif; ?>
 
-                    <?php if (!empty($visibleActions['quote'])): ?>
-                        <button type="button" class="btn btn--ghost btn--sm" data-action="quote" data-author="<?= htmlspecialchars($postAuthorName) ?>" data-content="<?= htmlspecialchars((string)$filteredContent) ?>">
-                            <i class="fa-solid fa-quote-left mr-1"></i><?= htmlspecialchars(__('theme.postbit.quote')) ?>
-                        </button>
+                    <?php if (!$isLocked && !empty($visibleActions['quote'])): ?>
+                        <?php if ($canReply): ?>
+                            <button type="button" class="btn btn--ghost btn--sm" data-action="quote" data-author="<?= htmlspecialchars($postAuthorName) ?>" data-content="<?= htmlspecialchars((string)$filteredContent) ?>">
+                                <i class="fa-solid fa-quote-left mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.quote')) ?>
+                            </button>
+                        <?php elseif ($isGuest): ?>
+                            <a href="<?= htmlspecialchars($loginUrl) ?>" class="btn btn--ghost btn--sm" title="<?= htmlspecialchars((string)__('threads.guest_reply_notice')) ?>">
+                                <i class="fa-solid fa-quote-left mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.quote')) ?>
+                            </a>
+                        <?php endif; ?>
                     <?php endif; ?>
 
-                    <?php if (!empty($visibleActions['reply'])): ?>
-                        <a href="#reply-form" class="btn btn--ghost btn--sm">
-                            <i class="fa-solid fa-reply mr-1"></i><?= htmlspecialchars(__('theme.postbit.reply')) ?>
-                        </a>
+                    <?php if (!$isLocked && !empty($visibleActions['reply'])): ?>
+                        <?php if ($canReply): ?>
+                            <a href="#reply-editor" class="btn btn--ghost btn--sm">
+                                <i class="fa-solid fa-reply mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.reply')) ?>
+                            </a>
+                        <?php elseif ($isGuest): ?>
+                            <a href="<?= htmlspecialchars($loginUrl) ?>" class="btn btn--ghost btn--sm">
+                                <i class="fa-solid fa-reply mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.reply')) ?>
+                            </a>
+                        <?php endif; ?>
                     <?php endif; ?>
 
-                    <?php if (!empty($visibleActions['edit']) && ($isAuthor || $isModerator) && $postNumber === 1 && isset($thread) && is_object($thread)): ?>
+                    <?php if (!empty($visibleActions['edit']) && (($isAuthor && $canEditOwnPost && !$isLocked) || $canManageThreads) && $postNumber === 1 && isset($thread) && is_object($thread)): ?>
                         <a href="<?= htmlspecialchars(route('threads.edit', ['id' => $thread->id])) ?>" class="btn btn--ghost btn--sm">
-                            <i class="fa-solid fa-pen-to-square mr-1"></i><?= htmlspecialchars(__('theme.postbit.edit')) ?>
+                            <i class="fa-solid fa-pen-to-square mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.edit')) ?>
                         </a>
                     <?php endif; ?>
 
-                    <?php if (!empty($visibleActions['delete']) && ($isAuthor || $isModerator) && $postNumber > 1): ?>
+                    <?php if (!empty($visibleActions['delete']) && (($isAuthor && $canDeleteOwnPost && !$isLocked) || $canDeleteAnyPost) && $postNumber > 1): ?>
                         <button type="button" class="btn btn--ghost btn--sm text-danger" data-action="delete-post" data-post-id="<?= $postId ?>" data-confirm="<?= htmlspecialchars(__('theme.postbit.delete_confirm')) ?>">
-                            <i class="fa-solid fa-trash mr-1"></i><?= htmlspecialchars(__('theme.postbit.delete')) ?>
+                            <i class="fa-solid fa-trash mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.delete')) ?>
                         </button>
                     <?php endif; ?>
 
                     <?php if (!empty($visibleActions['report']) && $currentUserId > 0 && !$isAuthor): ?>
                         <button type="button" class="btn btn--ghost btn--sm text-dim" data-report-post="<?= $postId ?>" data-post-id="<?= $postId ?>" aria-label="<?= htmlspecialchars(__('theme.postbit.report')) ?>">
-                            <i class="fa-solid fa-flag mr-1"></i><?= htmlspecialchars(__('theme.postbit.report')) ?>
+                            <i class="fa-solid fa-flag mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.report')) ?>
                         </button>
                     <?php endif; ?>
                 </div>
@@ -281,3 +343,4 @@ $authorInitials = mb_strtoupper(mb_substr($postAuthorName !== '' ? $postAuthorNa
         </div>
     </div>
 </article>
+

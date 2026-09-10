@@ -29,6 +29,7 @@ class ActiveMembersComponent extends AbstractComponent
         return [
             'title' => '',
             'limit' => 12,
+            'badge' => '',
         ];
     }
 
@@ -37,6 +38,7 @@ class ActiveMembersComponent extends AbstractComponent
         return [
             'title' => 'text',
             'limit' => 'number',
+            'badge' => 'text',
         ];
     }
 
@@ -65,15 +67,50 @@ class ActiveMembersComponent extends AbstractComponent
             }
         }
 
+        $widgetId = (string)($slots['widget_id'] ?? uniqid('am_', false));
+        $bodyId = "active-members-body-{$widgetId}";
+        $collapseLabel = (string)__('theme.sections.collapse');
+        $expandLabel = (string)__('theme.sections.expand');
+        $storageKey = "collapse_am_{$widgetId}";
         $memberCount = count($members);
-        $html = "<div class='panel community-widget' data-widget-id='active-members'>
+
+        $totalMembers = 0;
+        if ($userRepo instanceof UserRepositoryInterface) {
+            $totalMembers = (int)$userRepo->count(['is_active' => 1]);
+        }
+        if ($totalMembers <= 0) {
+            $totalMembers = $memberCount;
+        }
+
+        $badgeProp = trim((string)($p['badge'] ?? ''));
+        if ($badgeProp !== '') {
+            $badgeText = $this->sanitize($badgeProp);
+        } elseif ($totalMembers > 0) {
+            $badgeText = $totalMembers === 1
+                ? (string)__('components.active_members.count_single', ['count' => (string)$totalMembers])
+                : (string)__('components.active_members.count_multiple', ['count' => (string)$totalMembers]);
+            if ($badgeText === 'components.active_members.count_single' || $badgeText === 'components.active_members.count_multiple') {
+                $badgeText = "{$totalMembers} üye";
+            }
+        } else {
+            $badgeText = '';
+        }
+        $badgeHtml = $badgeText !== '' ? "<span class='badge badge--secondary'>{$badgeText}</span>" : '';
+
+        $html = "<div class='panel forum-card community-widget' data-widget-id='active-members'>
             <div class='panel__header'>
                 <h3 class='panel__title'>
                     <span class='panel__title-icon'><i class='fa-solid fa-users'></i></span>
                     <span>{$title}</span>
                 </h3>
+                <div class='panel__actions'>
+                    {$badgeHtml}
+                    <button type='button' class='panel__collapse-btn' data-collapse-target='#{$bodyId}' aria-controls='{$bodyId}' data-collapse-storage='{$storageKey}' aria-expanded='true' aria-label='{$collapseLabel}' data-collapse-expand-label='{$expandLabel}' data-collapse-collapse-label='{$collapseLabel}'>
+                        <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
+                    </button>
+                </div>
             </div>
-            <div class='panel__body'>";
+            <div id='{$bodyId}' class='panel__body'>";
 
         if (empty($members)) {
             $emptyText = $this->sanitize((string)__('components.active_members.empty'));
