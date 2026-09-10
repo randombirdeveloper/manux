@@ -15,6 +15,24 @@ return array (
     'view_mode' => 'Görünüm Modu',
     'view_grid' => 'İkili Grid Görünümü',
     'view_list' => 'Alt Alta Liste Görünümü',
+    'count_single' => ':count kategori',
+    'count_multiple' => ':count kategori',
+    'topics_count_single' => ':count konu',
+    'topics_count_multiple' => ':count konu',
+  ),
+  'active_members' => 
+  array (
+    'title' => 'Topluluk üyeleri',
+    'empty' => 'Henüz üye bulunmuyor.',
+    'show_all' => 'Tümünü gör',
+    'show_less' => 'Daha az göster',
+  ),
+  'announcement' => 
+  array (
+    'title' => 'Topluluk Duyurusu',
+    'badge' => 'Duyuru',
+    'read_more' => 'Devamını oku',
+    'read_less' => 'Daha az göster',
   ),
   'footer' => 
   array (
@@ -55,11 +73,17 @@ return array (
   ),
   'hero' => 
   array (
-    'cta_primary' => 'Tartışmaları İncele',
-    'cta_secondary' => 'Topluluğa Katıl',
+    'cta_primary' => 'Topluluğa Katıl',
+    'cta_secondary' => 'Kategorileri Keşfet',
+    'explore' => 'Kategorileri Keşfet',
     'name' => 'Ana Karşılama Afişi',
-    'subtitle' => 'Fikirlerinizi paylaşın, sorular sorun ve toplulukla etkileşimde bulunun.',
-    'title' => 'Manux Platformuna Hoş Geldiniz',
+    'subtitle' => 'Fikirlerinizi paylaşın, yeni tartışmalar başlatın ve toplulukla bağlantıda kalın.',
+    'title' => 'Topluluğun gündemine katıl',
+    'welcome_back' => 'Tekrar hoş geldin, :username!',
+    'welcome_member' => 'Hoş geldin, :username!',
+    'welcome_guest_prefix' => 'Topluluğumuza katılın',
+    'member_subtitle' => 'Topluluktaki en son tartışmaları keşfedin veya yeni bir konu başlatın.',
+    'new_topic' => '+ Yeni konu',
   ),
   'navbar' => 
   array (

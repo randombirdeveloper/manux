@@ -15,6 +15,24 @@ return array (
     'view_mode' => 'Ansichtsmodus',
     'view_grid' => 'Rasteransicht',
     'view_list' => 'Listenansicht',
+    'count_single' => ':count Kategorie',
+    'count_multiple' => ':count Kategorien',
+    'topics_count_single' => ':count Thema',
+    'topics_count_multiple' => ':count Themen',
+  ),
+  'active_members' => 
+  array (
+    'title' => 'Community-Mitglieder',
+    'empty' => 'Keine Mitglieder gefunden.',
+    'show_all' => 'Alle anzeigen',
+    'show_less' => 'Weniger anzeigen',
+  ),
+  'announcement' => 
+  array (
+    'title' => 'Community-Ankündigung',
+    'badge' => 'Ankündigung',
+    'read_more' => 'Mehr lesen',
+    'read_less' => 'Weniger anzeigen',
   ),
   'footer' => 
   array (
@@ -55,11 +73,17 @@ return array (
   ),
   'hero' => 
   array (
-    'cta_primary' => 'Diskussionen durchsuchen',
-    'cta_secondary' => 'Community beitreten',
+    'cta_primary' => 'Community beitreten',
+    'cta_secondary' => 'Kategorien entdecken',
+    'explore' => 'Kategorien entdecken',
     'name' => 'Hero-Banner',
-    'subtitle' => 'Teilen Sie Ihre Ideen, stellen Sie Fragen und tauschen Sie sich mit der Community aus.',
-    'title' => 'Willkommen bei Manux',
+    'subtitle' => 'Teilen Sie Ideen, beteiligen Sie sich an Diskussionen und vernetzen Sie sich.',
+    'title' => 'Beteiligen Sie sich am Diskurs',
+    'welcome_back' => 'Willkommen zurück, :username!',
+    'welcome_member' => 'Willkommen, :username!',
+    'welcome_guest_prefix' => 'Treten Sie unserer Community bei',
+    'member_subtitle' => 'Entdecken Sie die neuesten Diskussionen oder starten Sie ein neues Thema.',
+    'new_topic' => '+ Neues Thema',
   ),
   'navbar' => 
   array (
