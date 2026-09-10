@@ -248,6 +248,13 @@ class PageBuilderEngine
             $component = $this->registry->get(str_replace('_', '-', $componentName));
         }
         if ($component === null) {
+            if ($componentName === 'forum-overview' || $componentName === 'forum_overview') {
+                $fallback = $this->registry->get('last-topics') ?? $this->registry->get('thread-list');
+                if ($fallback !== null) {
+                    $widgetContext = array_merge($contextData, ['widget_id' => $widgetId]);
+                    return $fallback->render($props, $widgetContext);
+                }
+            }
             return '';
         }
 

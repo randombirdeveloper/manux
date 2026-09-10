@@ -559,21 +559,6 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                         ],
                     ],
                     [
-                        'id' => 'sec-overview',
-                        'settings' => ['background' => 'transparent', 'full_width' => false],
-                        'rows' => [[
-                            'id' => 'row-overview',
-                            'columns' => [[
-                                'id' => 'col-overview',
-                                'widgets' => [[
-                                    'id' => 'w-overview',
-                                    'component' => 'forum-overview',
-                                    'props' => ['mode' => 'tabs'],
-                                ]],
-                            ]],
-                        ]],
-                    ],
-                    [
                         'id' => 'sec-main',
                         'settings' => ['background' => 'transparent', 'full_width' => false],
                         'rows' => [
@@ -584,6 +569,14 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                                         'id' => 'col-content',
                                         'settings' => ['span' => 8, 'span_wide' => 8],
                                         'widgets' => [
+                                            [
+                                                'id' => 'w-overview',
+                                                'component' => 'forum-overview',
+                                                'props' => [
+                                                    'mode' => 'tabs',
+                                                    'enabled_tabs' => ['recent_topics', 'active_topics', 'most_replied_topics'],
+                                                ],
+                                            ],
                                             [
                                                 'id' => 'w-categories',
                                                 'component' => 'category-list',

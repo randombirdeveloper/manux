@@ -31,6 +31,7 @@ class PageBuilderRenderer
     {
         if ($slug === 'home') {
             $hasBottomStats = false;
+            $hasOverviewRendered = false;
             foreach ($layoutData['sections'] as &$section) {
                 if (($section['id'] ?? '') === 'sec-forum-stats') {
                     $hasBottomStats = true;
@@ -44,6 +45,22 @@ class PageBuilderRenderer
                             $key = isset($column['widgets']) ? 'widgets' : 'components';
                             $column[$key] = array_values(array_filter($column[$key] ?? [],
                                 static fn(array $widget): bool => ($widget['component'] ?? $widget['name'] ?? '') !== 'forum-stats'));
+                        }
+
+                        $wKey = isset($column['widgets']) ? 'widgets' : (isset($column['components']) ? 'components' : null);
+                        if ($wKey !== null && !empty($column[$wKey])) {
+                            $deduped = [];
+                            foreach ($column[$wKey] as $w) {
+                                $wName = $w['component'] ?? ($w['name'] ?? '');
+                                if ($wName === 'forum-overview' || $wName === 'forum_overview') {
+                                    if ($hasOverviewRendered) {
+                                        continue;
+                                    }
+                                    $hasOverviewRendered = true;
+                                }
+                                $deduped[] = $w;
+                            }
+                            $column[$wKey] = $deduped;
                         }
                     }
                     unset($column);
