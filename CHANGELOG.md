@@ -1,5 +1,15 @@
 # Changelog
 
+## [2026-09-10] Ana sayfa tasarım geliştirme uygulaması (Faz 1 - 7)
+
+- **Faz 1 (Yerleşim ve Page Builder Uyumu)**: Varsayılan ana sayfa masaüstünde ~70/30 iki sütunlu düzene alındı; `forum-overview` tartışmaları ana sütunun en üstüne, `category-list` altına taşındı; yan sütuna duyuru ve üye özeti yerleştirildi. Page Builder renderer ve overview deduplication mekanizmalarıyla çift widget üretimi engellendi.
+- **Faz 2 (Karşılama ve Katılım Eylemleri)**: Giriş yapan üyeler için tek satırlık kompakt karşılama kartı (`hero-card--member`) ve "+ Yeni konu" butonu; misafirler için sade başlık ve "Topluluğa katıl" birincil CTA'sı uygulandı.
+- **Faz 3 (Tartışma Sekmeleri ve Konu Satırları)**: "Yeni", "Aktif", "Popüler" sekmeleri eklendi; `DatabaseOverviewQueryPort::fetchActiveTopics` ile son aktiviteye göre tekil konular listelendi. Konu satırlarında iki satırlık başlık kırpma, belirgin yanıt rozetleri ve deterministik WCAG AA uyumlu 6 renkli avatar paleti (`overview-avatar--palette-1..6`) sunuldu.
+- **Faz 4 (Kategori, Duyuru, Üyeler ve İstatistik)**: Kategori kartları iç içe kutulardan arındırılarak ince ayırıcılarla sadeleştirildi; duyuru bileşenine erişilebilir `data-announcement-toggle` genişletmesi eklendi; üye bileşeni "Topluluk üyeleri" başlığıyla mobilde tek sıraya alındı ve `data-members-toggle` eklendi; istatistikler mobilde 2x2 kompakt grid düzenine geçirildi.
+- **Faz 5 (Görsel Sistem, Tipografi ve Metinler)**: `--text-dark-dim` değeri `#8896ab` yapılarak ikincil metin kontrastı WCAG AA (>= 4.5:1) düzeyine yükseltildi; Türkçe çoğul uyumsuzlukları ("2 kategoriler" yerine "2 kategori") düzeltildi ve TR/EN/DE katalogları senkronize edildi.
+- **Faz 6 (Footer ve Son Mobil Düzenlemeler)**: Mobilde marka açıklaması ve hızlı bağlantılar kompaktlaştırıldı; bülten formu ve dil seçimi taşmadan dikey alan tasarrufu sağlandı; liderlik tablosu yatay taşmaya karşı korundu.
+- **Faz 7 (Doğrulama ve Teslim)**: Playwright E2E testleri (320px - 1920px), PHPUnit (1366 test, 14054 assertions), PHPStan seviye 5 ve Vitest %100 yeşil; mobil sayfa yüksekliği 3299 px'den 2889 px'e indirildi (410 px tasarruf), ilk konuya erişim 625.7 px'den 594.7 px'e çekildi; CSS gzip 23.60 kB ile 50 kB bütçesi korundu.
+
 ## [2026-09-10] Ana sayfa tasarım planı
 
 - Mevcut çalışma `08c2eb2` başlangıç commit’i ile kaydedildi; `scratch/` ve `tests/artifacts/` yerelde bırakıldı.
