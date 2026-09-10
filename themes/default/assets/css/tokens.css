@@ -16,7 +16,7 @@
     --text-white: #ffffff;
     --text-dark-text: #eef2f7;
     --text-dark-muted: #a0abbc;
-    --text-dark-dim: #718096;
+    --text-dark-dim: #8896ab;
 
     --color-bg-base: var(--bg-dark-bg);
     --color-bg: var(--bg-dark-bg);
@@ -211,8 +211,8 @@ html.light,
     --bg-dark-border: rgba(15, 23, 42, 0.10);
     --text-white: #0f172a;
     --text-dark-text: #0f172a;
-    --text-dark-muted: #64748b;
-    --text-dark-dim: #94a3b8;
+    --text-dark-muted: #475569;
+    --text-dark-dim: #64748b;
 
     --color-bg-base: var(--bg-dark-bg);
     --color-bg: var(--bg-dark-bg);
