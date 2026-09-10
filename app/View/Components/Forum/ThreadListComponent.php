@@ -356,7 +356,7 @@ class ThreadListComponent extends AbstractComponent
                 <span class='badge badge--secondary discussion-header__count'>{$topicsCountText}</span>
             </div>
             <div class='discussion-header__right'>
-                <a href='{$createUrl}' class='btn btn--primary btn--md'>
+                <a href='{$createUrl}' class='btn btn--primary btn--md discussion-header__btn'>
                     <i class='fa-solid fa-plus mr-1'></i><span>{$newTopicText}</span>
                 </a>
             </div>

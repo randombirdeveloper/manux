@@ -70,6 +70,18 @@ final class BreadcrumbComponent extends AbstractComponent
                 $tUrl = function_exists('route') ? route('threads.show', ['id' => $tId]) : '/threads/' . $tId;
                 $breadcrumbs[] = ['label' => $tTitle, 'url' => $tUrl, 'active' => true];
             }
+
+            if (!isset($slots['category']) && !isset($slots['thread'])) {
+                $isDiscussion = isset($slots['threads']) || (isset($slots['title']) && !empty($slots['title']));
+                if ($isDiscussion) {
+                    $discLabel = !empty($slots['title']) ? (string)$slots['title'] : (string)__('theme.discussions.title');
+                    $breadcrumbs[] = [
+                        'label' => $discLabel,
+                        'url' => function_exists('route') ? route('threads.index') : '/threads',
+                        'active' => true,
+                    ];
+                }
+            }
         }
 
         if (empty($breadcrumbs)) {
@@ -80,30 +92,41 @@ final class BreadcrumbComponent extends AbstractComponent
             $breadcrumbs[0]['active'] = true;
         }
 
-        $html = "<nav class='breadcrumb-bar mb-4 w-full' aria-label='" . htmlspecialchars((string)__('theme.breadcrumbs.nav')) . "'>
-            <div class='site-container px-0 w-full'>
-                <ol class='breadcrumb-list flex items-center flex-wrap gap-2 text-xs text-dark-muted m-0 p-0 list-none'>";
+        $html = "<nav class='breadcrumb-bar w-full' aria-label='" . htmlspecialchars((string)__('theme.breadcrumbs.nav')) . "'>
+            <ol class='breadcrumb-list' itemscope itemtype='https://schema.org/BreadcrumbList'>";
 
         $total = count($breadcrumbs);
         foreach ($breadcrumbs as $i => $item) {
             $isLast = ($i === $total - 1) || !empty($item['active']);
             $label = $this->sanitize((string)($item['label'] ?? ''));
             $url = $this->sanitize((string)($item['url'] ?? '#'));
+            $pos = $i + 1;
 
-            $html .= "<li class='breadcrumb-item flex items-center gap-2 " . ($isLast ? 'text-white font-semibold' : '') . "' " . ($isLast ? "aria-current='page'" : "") . ">";
-            if ($i === 0 && $showHome) {
-                $html .= "<i class='fa-solid fa-house text-brand-500 text-[11px]'></i>";
-            }
+            $activeClass = $isLast ? ' breadcrumb-item--active' : '';
+            $ariaCurrent = $isLast ? " aria-current='page'" : '';
+
+            $html .= "<li class='breadcrumb-item{$activeClass}'{$ariaCurrent} itemprop='itemListElement' itemscope itemtype='https://schema.org/ListItem'>";
             if ($isLast) {
-                $html .= "<span>{$label}</span>";
+                if ($i === 0 && $showHome) {
+                    $html .= "<i class='fa-solid fa-house breadcrumb-item__icon mr-1' aria-hidden='true'></i>";
+                }
+                $html .= "<span itemprop='name'>{$label}</span>";
             } else {
-                $html .= "<a href='{$url}' class='hover:text-white transition-colors'>{$label}</a>
-                    <i class='fa-solid fa-chevron-right text-[9px] text-white/30'></i>";
+                $html .= "<a itemprop='item' href='{$url}'>";
+                if ($i === 0 && $showHome) {
+                    $html .= "<i class='fa-solid fa-house breadcrumb-item__icon mr-1' aria-hidden='true'></i>";
+                }
+                $html .= "<span itemprop='name'>{$label}</span></a>";
             }
+            $html .= "<meta itemprop='position' content='{$pos}' />";
             $html .= "</li>";
+
+            if (!$isLast) {
+                $html .= "<li class='breadcrumb-separator' aria-hidden='true'><i class='fa-solid fa-chevron-right'></i></li>";
+            }
         }
 
-        $html .= "</ol></div></nav>";
+        $html .= "</ol></nav>";
         return $html;
     }
 }

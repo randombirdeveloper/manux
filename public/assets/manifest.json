@@ -74,10 +74,10 @@
             "bytes": 2851
         },
         "css/tailwind.css": {
-            "file": "dist/css/tailwind.aa45e05962d2.css",
-            "integrity": "sha384-v8ygCIQWpUYp2pPhvwMfBOiEc1hPnaZrmnUE0u9g39XNf7K4Xwx6c0z69mAAbGne",
-            "sha256": "aa45e05962d2e673f1e352c08467d869413442d99689409b16ca853edc6a3d9b",
-            "bytes": 58711
+            "file": "dist/css/tailwind.adbe387a0e39.css",
+            "integrity": "sha384-JS/k2hfT/3lJinW7EfYA449n5Geg93Ln531f6D7CcmL+x2HFWeUHzinUC0geVUK/",
+            "sha256": "adbe387a0e3950398bf7ca4cde0063faec514e81ff8081b5bd67b70f48513c4a",
+            "bytes": 58633
         },
         "css/theme-default.min.css": {
             "file": "dist/css/theme-default.min.0bd48d955a40.css",

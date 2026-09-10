@@ -1,5 +1,13 @@
 # Changelog
 
+## [2026-09-10] Breadcrumb ve sayfa başlığı: ortak hiza, sadeleştirme ve boşluk yönetimi
+
+- **Gri Bandın Kaldırılması ve Sayfa Zemini**: `.breadcrumb-bar` üzerindeki gri arka plan ve alt çizgi kaldırılarak sayfanın doğal zeminine oturtuldu. `ev ikonu · Ana Sayfa › Tartışmalar` akışı sağlandı; Ana Sayfa tıklanabilir linke, Tartışmalar ise `aria-current="page"` aktif elemanına kavuşturuldu.
+- **Yatay Hiza ve Çift Container Temizliği**: `BreadcrumbComponent` içerisindeki mükerrer `<div class="site-container">` kaldırılarak breadcrumb, sayfa başlığı ("Tartışmalar"), arama araç çubuğu ve konu panelinin tam olarak aynı sol çizgide (desktop 32px, mobile 16px) başlaması sağlandı.
+- **Boşlukların Tek Düzenden Yönetimi**: Navbar → breadcrumb (24px desktop / 16px mobil), breadcrumb → başlık satırı (16px desktop / 12px mobil), başlık → araç çubuğu (24px desktop / 20px mobil) ve başlık → konu sayısı rozeti (12px desktop / 8px mobil) mesafeleri tek elden hizalandı; margin çakışmaları giderildi.
+- **Başlık, Sakin Rozet ve 44px Buton**: Konu sayısı rozeti sakin ve nötr bir tasarıma geçirildi; "+ Yeni konu" butonuna en az 44 px yükseklik verilerek dikeyde ortalandı ve dar ekranda başlığı sıkıştırmadan 12 px boşlukla alt satıra geçmesi sağlandı.
+- **Tipografi ve İki Çıktı Uyumu**: Metinler 13 px normal ağırlığa, mevcut sayfa 500 font-weight'e getirildi; küçük nötr oklar ve FontAwesome ev ikonu ortalandı. `BreadcrumbComponent` ile `partials/breadcrumbs.php` çıktıları ortaklaştırıldı.
+
 ## [2026-09-10] Tartışmalar sayfası: ferah tasarım ve Tekli / İkili görünüm
 
 - **Tam Genişlikli Yerleşim (1440 px)**: 8/4 bölünmüş ve sağ tarafı boş arama sütunu olan eski düzen kaldırıldı; `DatabasePageLayoutRepository` varsayılan `threads_index` düzeni tek sütuna (span 12) alındı.

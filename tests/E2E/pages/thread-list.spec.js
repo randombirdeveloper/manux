@@ -18,6 +18,30 @@ test.describe('Discussion Index Page Flow and Layout', () => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto('/threads');
 
+        const breadcrumb = page.locator('.breadcrumb-bar');
+        await expect(breadcrumb).toBeVisible();
+        const homeLink = breadcrumb.locator('.breadcrumb-item a').first();
+        await expect(homeLink).toBeVisible();
+        await expect(homeLink.locator('.breadcrumb-item__icon')).toBeVisible();
+
+        const activeItem = breadcrumb.locator('.breadcrumb-item--active');
+        await expect(activeItem).toBeVisible();
+        await expect(activeItem).toHaveAttribute('aria-current', 'page');
+
+        const breadcrumbLeft = await page.locator('.breadcrumb-list').evaluate(el => Math.round(el.getBoundingClientRect().left));
+        const titleLeft = await page.locator('.discussion-header__title').evaluate(el => Math.round(el.getBoundingClientRect().left));
+        const toolbarLeft = await page.locator('.threads-toolbar').evaluate(el => Math.round(el.getBoundingClientRect().left));
+        const panelLeft = await page.locator('[data-threads-list]').evaluate(el => Math.round(el.getBoundingClientRect().left));
+
+        expect(Math.abs(breadcrumbLeft - titleLeft)).toBeLessThanOrEqual(1);
+        expect(Math.abs(titleLeft - toolbarLeft)).toBeLessThanOrEqual(1);
+        expect(Math.abs(toolbarLeft - panelLeft)).toBeLessThanOrEqual(1);
+
+        const newTopicBtn = page.locator('.discussion-header__btn');
+        await expect(newTopicBtn).toBeVisible();
+        const btnHeight = await newTopicBtn.evaluate(el => el.getBoundingClientRect().height);
+        expect(btnHeight).toBeGreaterThanOrEqual(44);
+
         await expect(page.locator('.discussion-header__title')).toBeVisible();
         await expect(page.locator('.discussion-header__count')).toBeVisible();
         await expect(page.locator('.discussion-header__right a')).toBeVisible();

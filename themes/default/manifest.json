@@ -1,11 +1,11 @@
 {
     "assets/css/style.css": {
-        "file": "assets/style-BURgtuse.css",
+        "file": "assets/style-Biy_kdGg.css",
         "src": "assets/css/style.css",
         "isEntry": true,
-        "integrity": "sha384-PJcag8fPbBhT/VroyaTJHpy9LqbszaZG5dmotwFcvAHgCy9/IMG8Nc8IPpxGiCji",
-        "sha256": "b77ee95bfdeb06a6a33dbf7d9664cd349e875572de4035e9ee5c1902fd6f31fc",
-        "bytes": 165216
+        "integrity": "sha384-mdb9QixXtos+paFh4xXMbf1m2824FAaDAxaHuEWeXNDTxGpJQ8oX8vQVCNDsuXxJ",
+        "sha256": "4b1d9dd7069c69eee473879b5373e9b5a8a7080591bb6a4c1b4c64249d7bc99b",
+        "bytes": 166182
     },
     "assets/js/builder/page-builder.js": {
         "file": "assets/page-builder-M42oMVHu.js",
