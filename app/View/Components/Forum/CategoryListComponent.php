@@ -91,8 +91,10 @@ class CategoryListComponent extends AbstractComponent
             $parentCategories = $categories;
         }
 
-        $catsLabel = (string)__('components.navbar.categories');
         $catsCount = count($parentCategories);
+        $catsCountBadge = $catsCount === 1
+            ? (string)__('components.category_list.count_single', ['count' => (string)$catsCount])
+            : (string)__('components.category_list.count_multiple', ['count' => (string)$catsCount]);
 
         $layoutMode = (string)($p['layout'] ?? 'grid');
         $cols = (int)($p['columns'] ?? ($layoutMode === 'list' ? 1 : 2));
@@ -132,7 +134,7 @@ class CategoryListComponent extends AbstractComponent
                             <i class='fa-solid fa-bars'></i>
                         </button>
                     </div>
-                    <span class='badge badge--secondary'>{$catsCount} {$catsLabel}</span>
+                    <span class='badge badge--secondary'>{$catsCountBadge}</span>
                     <button type='button' class='panel__collapse-btn' data-collapse-target='#{$bodyId}' data-collapse-storage='collapse_{$bodyId}' aria-expanded='true' aria-label='{$title}'>
                         <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
                     </button>
@@ -170,7 +172,9 @@ class CategoryListComponent extends AbstractComponent
             $threadCount = (int)($cat->threads_count ?? ($cat->thread_count ?? ($threadRepo !== null ? $threadRepo->count(['category_id' => $catId]) : 0)));
             $lastAct = $cat->last_activity ?? ($cat->updated_at ?? ($cat->created_at ?? null));
             $lastActStr = $lastAct && function_exists('format_localized_date') ? format_localized_date((string)$lastAct) : '';
-            $topicsWord = (string)__('admin.nav.topics');
+            $topicsWord = $threadCount === 1
+                ? (string)__('components.category_list.topics_count_single', ['count' => (string)$threadCount])
+                : (string)__('components.category_list.topics_count_multiple', ['count' => (string)$threadCount]);
 
             $html .= "<div class='category-card{$compactModifier}'>
                 <div class='category-card__inner'>";
@@ -192,7 +196,7 @@ class CategoryListComponent extends AbstractComponent
 
             $html .= "<div class='category-card__meta'>
                 <span class='category-card__meta-item'>
-                    <i class='fa-regular fa-comments text-[11px] mr-1'></i>{$threadCount} {$topicsWord}
+                    <i class='fa-regular fa-comments text-[11px] mr-1'></i>{$topicsWord}
                 </span>";
             if ($lastActStr !== '') {
                 $html .= "<span class='category-card__meta-separator'>·</span>

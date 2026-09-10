@@ -27,7 +27,7 @@ class ActiveMembersComponent extends AbstractComponent
     public function getDefaultProps(): array
     {
         return [
-            'title' => 'Aktif Üyeler',
+            'title' => '',
             'limit' => 12,
         ];
     }
@@ -43,7 +43,9 @@ class ActiveMembersComponent extends AbstractComponent
     public function render(array $props = [], array $slots = []): string
     {
         $p = $this->mergeProps($props);
-        $title = $this->sanitize((string)($p['title'] ?? 'Aktif Üyeler'));
+        $defaultTitle = (string)__('components.active_members.title');
+        $rawTitle = trim((string)($p['title'] ?? ''));
+        $title = ($rawTitle !== '' && $rawTitle !== 'Aktif Üyeler') ? $this->sanitize($rawTitle) : $defaultTitle;
         $limit = max(1, min(24, (int)($p['limit'] ?? 12)));
 
         $members = [];
@@ -70,14 +72,14 @@ class ActiveMembersComponent extends AbstractComponent
                     <span class='panel__title-icon'><i class='fa-solid fa-users'></i></span>
                     <span>{$title}</span>
                 </h3>
-                <span class='badge badge--secondary'>{$memberCount}</span>
             </div>
             <div class='panel__body'>";
 
         if (empty($members)) {
-            $html .= "<p class='community-widget__text'>Aktif üye bulunmuyor.</p>";
+            $emptyText = $this->sanitize((string)__('components.active_members.empty'));
+            $html .= "<p class='community-widget__text'>{$emptyText}</p>";
         } else {
-            $html .= "<div class='community-members'>";
+            $html .= "<div class='community-members' data-community-members>";
             foreach ($members as $mem) {
                 $mName = $this->sanitize($mem['username']);
                 $mAvatar = $mem['avatar'];
@@ -91,6 +93,12 @@ class ActiveMembersComponent extends AbstractComponent
                 $html .= "<a href='{$mUrl}' class='community-member' title='{$mName}'>{$avatarEl}</a>";
             }
             $html .= "</div>";
+
+            if ($memberCount > 6) {
+                $showAllText = $this->sanitize((string)__('components.active_members.show_all'));
+                $showLessText = $this->sanitize((string)__('components.active_members.show_less'));
+                $html .= "<button type='button' class='community-widget__expand-btn' data-members-toggle aria-expanded='false' data-text-more='{$showAllText}' data-text-less='{$showLessText}'><span>{$showAllText}</span> <i class='fa-solid fa-chevron-down'></i></button>";
+            }
         }
 
         $html .= "</div></div>";

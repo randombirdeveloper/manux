@@ -47,8 +47,15 @@ class AnnouncementComponent extends AbstractComponent
         $title = $this->sanitize((string)($p['title'] ?? 'Topluluk Duyurusu'));
         $content = $this->sanitize((string)($p['content'] ?? ''));
         $badge = $this->sanitize((string)($p['badge'] ?? ''));
+        $badgeHtml = $badge !== '' ? "<span class='badge badge--primary text-[10px]'>{$badge}</span>" : '';
 
-        $badgeHtml = $badge !== '' ? "<span class='badge badge--primary text-[10px]'>{$badge}</span>" : "";
+        $isLong = mb_strlen($content, 'UTF-8') > 130;
+        $readMoreText = $this->sanitize((string)__('components.announcement.read_more'));
+        $readLessText = $this->sanitize((string)__('components.announcement.read_less'));
+        $textClass = $isLong ? 'community-widget__text community-widget__text--clamped' : 'community-widget__text';
+        $expandBtn = $isLong
+            ? "<button type='button' class='community-widget__expand-btn' data-announcement-toggle aria-expanded='false' data-text-more='{$readMoreText}' data-text-less='{$readLessText}'><span>{$readMoreText}</span> <i class='fa-solid fa-chevron-down'></i></button>"
+            : '';
 
         return "<div class='panel community-widget' data-widget-id='announcement'>
             <div class='panel__header'>
@@ -59,7 +66,8 @@ class AnnouncementComponent extends AbstractComponent
                 {$badgeHtml}
             </div>
             <div class='panel__body'>
-                <p class='community-widget__text'>{$content}</p>
+                <p class='{$textClass}'>{$content}</p>
+                {$expandBtn}
             </div>
         </div>";
     }

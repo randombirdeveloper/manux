@@ -398,6 +398,43 @@ const initApp = () => {
     const backBtn = e.target.closest('#back-to-top');
     if (backBtn) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const annBtn = e.target.closest('[data-announcement-toggle]');
+    if (annBtn) {
+      const panel = annBtn.closest('.community-widget') || annBtn.parentElement;
+      const text = panel ? panel.querySelector('.community-widget__text') : null;
+      if (text) {
+        const isExpanded = annBtn.getAttribute('aria-expanded') === 'true';
+        annBtn.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
+        text.classList.toggle('community-widget__text--expanded', !isExpanded);
+        const labelSpan = annBtn.querySelector('span');
+        if (labelSpan) {
+          labelSpan.textContent = isExpanded
+            ? (annBtn.getAttribute('data-text-more') || labelSpan.textContent)
+            : (annBtn.getAttribute('data-text-less') || labelSpan.textContent);
+        }
+      }
+      return;
+    }
+
+    const memBtn = e.target.closest('[data-members-toggle]');
+    if (memBtn) {
+      const panel = memBtn.closest('.community-widget') || memBtn.parentElement;
+      const list = panel ? panel.querySelector('[data-community-members]') : null;
+      if (list) {
+        const isExpanded = memBtn.getAttribute('aria-expanded') === 'true';
+        memBtn.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
+        list.classList.toggle('community-members--expanded', !isExpanded);
+        const labelSpan = memBtn.querySelector('span');
+        if (labelSpan) {
+          labelSpan.textContent = isExpanded
+            ? (memBtn.getAttribute('data-text-more') || labelSpan.textContent)
+            : (memBtn.getAttribute('data-text-less') || labelSpan.textContent);
+        }
+      }
+      return;
     }
   });
 
