@@ -100,5 +100,6 @@ final class OverviewComponentTest extends TestCase
         self::assertStringContainsString('role="tablist"', $html);
         self::assertStringContainsString('aria-selected="true"', $html);
         self::assertStringContainsString('data-overview-collapse', $html);
+        self::assertStringContainsString('overview-new-topic-btn', $html);
     }
 }

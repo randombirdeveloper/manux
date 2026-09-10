@@ -123,4 +123,16 @@ final class OverviewAvatarProviderTest extends TestCase
         self::assertStringContainsString('custom-avatar-frame', $html);
         self::assertStringContainsString('Daisy', $html);
     }
+
+    public function testDeterministicPaletteAssignment(): void
+    {
+        $provider = new DefaultOverviewAvatarProvider();
+        $avatar1 = $provider->getAvatar(1, 'User One', 'sm');
+        $avatar2 = $provider->getAvatar(2, 'User Two', 'sm');
+
+        self::assertMatchesRegularExpression('/overview-avatar--palette-[1-6]/', $avatar1);
+        self::assertMatchesRegularExpression('/overview-avatar--palette-[1-6]/', $avatar2);
+        self::assertStringContainsString('overview-avatar--palette-2', $avatar1);
+        self::assertStringContainsString('overview-avatar--palette-3', $avatar2);
+    }
 }

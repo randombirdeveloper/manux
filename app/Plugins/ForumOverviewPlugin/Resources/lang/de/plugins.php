@@ -73,10 +73,13 @@ return [
         'cache_ttl_seconds' => 'Cache TTL (Sekunden)',
         'auto_refresh_enabled' => 'Automatisches HTMX-Aktualisieren',
         'auto_refresh_interval_seconds' => 'Aktualisierungsintervall (Sekunden, min 30)',
+        'new_topic' => '+ Neues Thema',
+        'discussions_title' => 'Neueste Diskussionen',
         'blocks' => [
-            'recent_topics' => 'Aktuelle Themen',
+            'recent_topics' => 'Neu',
+            'active_topics' => 'Aktiv',
             'recent_replies' => 'Aktuelle Antworten',
-            'most_replied_topics' => 'Meist beantwortete Themen',
+            'most_replied_topics' => 'Beliebt',
             'most_viewed_topics' => 'Meist gesehene Themen',
             'unanswered_topics' => 'Unbeantwortete Themen',
             'online_members' => 'Online-Mitglieder',
@@ -95,6 +98,7 @@ return [
         ],
         'empty' => [
             'no_topics' => 'Keine aktuellen Themen gefunden.',
+            'no_active_topics' => 'Keine aktiven Diskussionen gefunden.',
             'no_replies' => 'Keine aktuellen Antworten gefunden.',
             'no_popular_topics' => 'Keine beliebten Themen in diesem Zeitraum gefunden.',
             'no_viewed_topics' => 'Keine aufgerufenen Themen gefunden.',

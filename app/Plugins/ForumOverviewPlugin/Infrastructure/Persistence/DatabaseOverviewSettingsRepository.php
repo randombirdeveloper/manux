@@ -37,7 +37,7 @@ final class DatabaseOverviewSettingsRepository implements OverviewSettingsReposi
         try {
             $stmt = $this->pdo->prepare('SELECT config_json, schema_version FROM forum_overview_settings WHERE tenant_key = :tenant_key LIMIT 1');
             $stmt->execute([':tenant_key' => $tenantKey]);
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            $row = $stmt->fetch();
 
             if (!is_array($row) || empty($row['config_json'])) {
                 return OverviewSettings::default();

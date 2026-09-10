@@ -7,6 +7,7 @@ namespace App\Plugins\ForumOverviewPlugin\Enums;
 enum OverviewBlock: string
 {
     case RecentTopics = 'recent_topics';
+    case ActiveTopics = 'active_topics';
     case RecentReplies = 'recent_replies';
     case MostRepliedTopics = 'most_replied_topics';
     case MostViewedTopics = 'most_viewed_topics';
@@ -26,6 +27,7 @@ enum OverviewBlock: string
     {
         return match ($this) {
             self::RecentTopics => 'fa-comments',
+            self::ActiveTopics => 'fa-bolt',
             self::RecentReplies => 'fa-reply',
             self::MostRepliedTopics => 'fa-fire',
             self::MostViewedTopics => 'fa-eye',
@@ -42,6 +44,7 @@ enum OverviewBlock: string
     {
         return match ($this) {
             self::RecentTopics,
+            self::ActiveTopics,
             self::RecentReplies,
             self::MostRepliedTopics,
             self::MostViewedTopics,

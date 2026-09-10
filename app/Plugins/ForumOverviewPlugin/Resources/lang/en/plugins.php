@@ -73,8 +73,11 @@ return [
         'cache_ttl_seconds' => 'Cache TTL (Seconds)',
         'auto_refresh_enabled' => 'Auto HTMX Refresh',
         'auto_refresh_interval_seconds' => 'Refresh Interval (Seconds, min 30)',
+        'new_topic' => '+ New topic',
+        'discussions_title' => 'Recent discussions',
         'blocks' => [
-            'recent_topics' => 'Recent',
+            'recent_topics' => 'New',
+            'active_topics' => 'Active',
             'recent_replies' => 'Recent Replies',
             'most_replied_topics' => 'Popular',
             'most_viewed_topics' => 'Most Viewed',
@@ -95,6 +98,7 @@ return [
         ],
         'empty' => [
             'no_topics' => 'No recent topics found.',
+            'no_active_topics' => 'No active discussions found.',
             'no_replies' => 'No recent replies found.',
             'no_popular_topics' => 'No popular topics found in this period.',
             'no_viewed_topics' => 'No viewed topics found.',

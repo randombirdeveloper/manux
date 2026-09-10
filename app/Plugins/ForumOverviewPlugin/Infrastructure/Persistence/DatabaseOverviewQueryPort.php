@@ -37,6 +37,7 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
         foreach ($query->blocks as $block) {
             $data[$block] = match ($block) {
                 'recent_topics' => $this->fetchRecentTopics($query, $tenantId),
+                'active_topics' => $this->fetchActiveTopics($query, $tenantId),
                 'recent_replies' => $this->fetchRecentReplies($query, $tenantId),
                 'most_replied_topics' => $this->fetchMostRepliedTopics($query, $tenantId),
                 'most_viewed_topics' => $this->fetchMostViewedTopics($query, $tenantId),
@@ -86,6 +87,42 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
             return is_array($rows) ? $rows : [];
         } catch (Throwable $e) {
             error_log('[DatabaseOverviewQueryPort] fetchRecentTopics failed: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    private function fetchActiveTopics(OverviewQuery $query, ?int $tenantId): array
+    {
+        try {
+            $limit = $query->getLimit('active_topics', 5);
+            [$catSql, $catParams] = $this->buildCategoryFilterSql($query, 'c');
+            $tenantSql = $this->buildTenantFilterSql('t', $tenantId);
+            $visibilitySql = $this->buildThreadVisibilitySql('t');
+            $postTenantSql = $this->buildTenantFilterSql('p', $tenantId);
+            $postTenantSql2 = $this->buildTenantFilterSql('p2', $tenantId);
+
+            $sql = "SELECT t.id, t.title, t.slug, t.views, t.created_at, t.user_id,
+                           u.username,
+                           c.id AS category_id, c.name AS category_name, c.slug AS category_slug, c.icon AS category_icon,
+                           (SELECT COUNT(*) FROM posts p WHERE p.thread_id = t.id AND p.deleted_at IS NULL {$postTenantSql}) AS reply_count,
+                           COALESCE((SELECT MAX(p2.created_at) FROM posts p2 WHERE p2.thread_id = t.id AND p2.deleted_at IS NULL {$postTenantSql2}), t.created_at) AS last_active_at
+                    FROM threads t
+                    JOIN users u ON u.id = t.user_id AND u.deleted_at IS NULL
+                    JOIN categories c ON c.id = t.category_id AND c.deleted_at IS NULL AND c.is_active = 1
+                    WHERE t.deleted_at IS NULL
+                      {$tenantSql}
+                      {$visibilitySql}
+                      {$catSql}
+                    ORDER BY last_active_at DESC, t.id DESC
+                    LIMIT {$limit}";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute($catParams);
+            $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            return is_array($rows) ? $rows : [];
+        } catch (Throwable $e) {
+            error_log('[DatabaseOverviewQueryPort] fetchActiveTopics failed: ' . $e->getMessage());
             return [];
         }
     }
@@ -481,7 +518,7 @@ final class DatabaseOverviewQueryPort implements OverviewQueryPortInterface
                                                ORDER BY u.created_at DESC
                                                LIMIT 1");
             $latestStmt->execute();
-            $latestRow = $latestStmt->fetch(PDO::FETCH_ASSOC);
+            $latestRow = $latestStmt->fetch();
             if (is_array($latestRow) && !empty($latestRow['username'])) {
                 $latestMember = $latestRow;
             }

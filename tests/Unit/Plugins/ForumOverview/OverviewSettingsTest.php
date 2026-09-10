@@ -21,8 +21,10 @@ final class OverviewSettingsTest extends TestCase
         self::assertTrue($settings->autoHomePlacement);
         self::assertTrue($settings->showTitle);
         self::assertSame('recent_topics', $settings->defaultTab);
-        self::assertCount(9, $settings->enabledTabs);
-        self::assertCount(4, $settings->leftBlocks);
+        self::assertCount(10, $settings->enabledTabs);
+        self::assertContains('active_topics', $settings->enabledTabs);
+        self::assertCount(5, $settings->leftBlocks);
+        self::assertContains('active_topics', $settings->leftBlocks);
         self::assertCount(5, $settings->rightBlocks);
         self::assertSame(OverviewColumnRatio::FiftyFifty, $settings->columnRatio);
         self::assertSame('left', $settings->mobileFirstColumn);

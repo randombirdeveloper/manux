@@ -73,8 +73,11 @@ return [
         'cache_ttl_seconds' => 'Önbellek TTL (Saniye)',
         'auto_refresh_enabled' => 'Otomatik HTMX Yenileme',
         'auto_refresh_interval_seconds' => 'Yenileme Aralığı (Saniye, min 30)',
+        'new_topic' => '+ Yeni konu',
+        'discussions_title' => 'Son tartışmalar',
         'blocks' => [
             'recent_topics' => 'Yeni',
+            'active_topics' => 'Aktif',
             'recent_replies' => 'Son Yanıtlar',
             'most_replied_topics' => 'Popüler',
             'most_viewed_topics' => 'En Çok Görüntülenenler',
@@ -95,6 +98,7 @@ return [
         ],
         'empty' => [
             'no_topics' => 'Henüz konu bulunmuyor.',
+            'no_active_topics' => 'Henüz aktif tartışma bulunmuyor.',
             'no_replies' => 'Henüz yanıt bulunmuyor.',
             'no_popular_topics' => 'Bu dönemde popüler konu bulunamadı.',
             'no_viewed_topics' => 'Görüntülenen konu bulunamadı.',

@@ -21,6 +21,7 @@ final class OverviewSettings
         public array $titles = ['en' => '', 'tr' => '', 'de' => ''],
         public array $enabledTabs = [
             'recent_topics',
+            'active_topics',
             'recent_replies',
             'most_replied_topics',
             'most_viewed_topics',
@@ -33,6 +34,7 @@ final class OverviewSettings
         public string $defaultTab = 'recent_topics',
         public array $leftBlocks = [
             'recent_topics',
+            'active_topics',
             'recent_replies',
             'most_replied_topics',
             'most_viewed_topics',
@@ -48,6 +50,7 @@ final class OverviewSettings
         public string $mobileFirstColumn = 'left',
         public array $perBlockLimits = [
             'recent_topics' => 5,
+            'active_topics' => 5,
             'recent_replies' => 5,
             'most_replied_topics' => 5,
             'most_viewed_topics' => 5,
@@ -295,7 +298,12 @@ final class OverviewSettings
         if ($custom !== '') {
             return $custom;
         }
-        return __('plugins.forum_overview.title', [], $locale);
+        $discussionsTitleKey = 'plugins.forum_overview.discussions_title';
+        $translated = function_exists('__') ? __($discussionsTitleKey, [], $locale) : $discussionsTitleKey;
+        if ($translated !== $discussionsTitleKey) {
+            return $translated;
+        }
+        return function_exists('__') ? __('plugins.forum_overview.title', [], $locale) : 'Discussions';
     }
 
     public function getActiveBlocks(): array

@@ -63,16 +63,16 @@ $catUrl = function_exists('route')
 
     <div class="overview-item__metrics">
         <?php if ($settings->showReplies): ?>
-            <span class="overview-item__metric">
+            <span class="overview-item__metric overview-item__metric--replies" title="<?= htmlspecialchars(__('plugins.forum_overview.ui.replies')) ?>">
                 <i class="fa-regular fa-comment"></i>
-                <span><?= (int)($row['reply_count'] ?? 0) ?></span>
+                <span class="overview-item__metric-value"><?= (int)($row['reply_count'] ?? 0) ?></span>
             </span>
         <?php endif; ?>
 
         <?php if ($settings->showViews): ?>
-            <span class="overview-item__metric">
+            <span class="overview-item__metric overview-item__metric--views" title="<?= htmlspecialchars(__('plugins.forum_overview.ui.views')) ?>">
                 <i class="fa-regular fa-eye"></i>
-                <span><?= (int)($row['views'] ?? 0) ?></span>
+                <span class="overview-item__metric-value"><?= (int)($row['views'] ?? 0) ?></span>
             </span>
         <?php endif; ?>
     </div>

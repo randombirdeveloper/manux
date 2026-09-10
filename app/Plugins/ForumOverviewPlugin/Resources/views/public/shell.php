@@ -30,13 +30,25 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
         <div class="overview-header">
             <h2 class="overview-header__title">
                 <span class="overview-header__icon">
-                    <i class="fa-solid fa-table-columns"></i>
+                    <i class="fa-solid fa-comments"></i>
                 </span>
                 <span><?= htmlspecialchars($settings->getTitle($locale ?? 'en')) ?></span>
             </h2>
-            <button type="button" class="overview-collapse" data-overview-collapse aria-expanded="true" aria-controls="<?= htmlspecialchars($overviewId . '-body') ?>" data-collapse-storage="<?= htmlspecialchars($collapseStorageKey) ?>" aria-label="<?= htmlspecialchars($settings->getTitle($locale ?? 'en')) ?>">
-                <i class="fa-solid fa-chevron-up"></i>
-            </button>
+            <div class="overview-header__actions">
+                <?php
+                $createTopicUrl = function_exists('route') ? route('threads.create') : '/threads/create';
+                $newTopicUrl = $isMember
+                    ? $createTopicUrl
+                    : (function_exists('route') ? route('login') . '?return=' . urlencode($createTopicUrl) : '/login?return=' . urlencode($createTopicUrl));
+                ?>
+                <a href="<?= htmlspecialchars($newTopicUrl) ?>" class="btn btn-sm btn-primary overview-new-topic-btn">
+                    <i class="fa-solid fa-plus"></i>
+                    <span><?= htmlspecialchars(__('plugins.forum_overview.new_topic')) ?></span>
+                </a>
+                <button type="button" class="overview-collapse" data-overview-collapse aria-expanded="true" aria-controls="<?= htmlspecialchars($overviewId . '-body') ?>" data-collapse-storage="<?= htmlspecialchars($collapseStorageKey) ?>" aria-label="<?= htmlspecialchars($settings->getTitle($locale ?? 'en')) ?>">
+                    <i class="fa-solid fa-chevron-up"></i>
+                </button>
+            </div>
         </div>
     <?php endif; ?>
 
