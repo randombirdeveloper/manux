@@ -441,16 +441,9 @@ class DatabasePageLayoutRepository implements PageLayoutRepositoryInterface, Lay
                                 'columns' => [
                                     [
                                         'id' => 'col-threads-content',
-                                        'settings' => ['span' => 8],
+                                        'settings' => ['span' => 12],
                                         'widgets' => [
-                                            ['id' => 'w-threads-list', 'component' => 'thread-list', 'props' => ['limit' => 20, 'show_filters' => true]],
-                                        ],
-                                    ],
-                                    [
-                                        'id' => 'col-threads-sidebar',
-                                        'settings' => ['span' => 4],
-                                        'widgets' => [
-                                            ['id' => 'w-threads-search', 'component' => 'search-box', 'props' => []],
+                                            ['id' => 'w-threads-list', 'component' => 'thread-list', 'props' => ['limit' => 20, 'show_filters' => true, 'presentation' => 'discussion-index']],
                                         ],
                                     ],
                                 ],

@@ -1,5 +1,14 @@
 # Changelog
 
+## [2026-09-10] Tartışmalar sayfası: ferah tasarım ve Tekli / İkili görünüm
+
+- **Tam Genişlikli Yerleşim (1440 px)**: 8/4 bölünmüş ve sağ tarafı boş arama sütunu olan eski düzen kaldırıldı; `DatabasePageLayoutRepository` varsayılan `threads_index` düzeni tek sütuna (span 12) alındı.
+- **Tek Panel Tasarımı (`.discussion-panel`)**: Ayrı kutu çerçeveleri, kırmızı çevre çizgileri ve hover sırasındaki zıplama hareketleri kaldırılarak ince ayırıcılarla ayrılmış, 12 px yuvarlatılmış tek dış çerçeve içinde ferah liste yapısı uygulandı.
+- **Tekli / İkili Görünüm Geçişi (`threads_view_mode`)**: Masaüstünde kullanıcının tek sütun veya iki sütunlu ızgaraya anında geçiş yapabilmesi sağlandı; tercih tarayıcı `localStorage`'ında saklandı ve sayfa yenilemelerinde korundu. 1024 px altında görünüm seçici gizlenerek otomatik tek sütuna geçildi.
+- **Gelişmiş Araç Çubuğu (`.threads-toolbar`)**: "Forumda ara..." yer tutuculu `/search` formu, Sıralama ("En yeni", "En eski", "En çok görüntülenen"), Durum ("Tümü", "Sabitlenmiş", "Çözülmüş", "Kilitli") ve Önek filtreleri tek satırda birleştirildi; mobilde erişilebilir filtre aç/kapa butonu sağlandı.
+- **Bileşen Uyumluluğu**: `ThreadListComponent` için `presentation=discussion-index` seçeneği eklendi; Page Builder ve HTMX kısmi yanıtlarında tam liste şablonu birliği sağlandı.
+- **Çoklu Dil & Doğrulama**: TR/EN/DE katalogları güncellendi (`translation_snapshot.json` senkronize edildi); Playwright E2E testleri (320px–1920px), PHPUnit (1367 test), PHPStan ve Vitest testleri %100 yeşil tamamlandı.
+
 ## [2026-09-10] Ana sayfa tasarım geliştirme uygulaması (Faz 1 - 7)
 
 - **Faz 1 (Yerleşim ve Page Builder Uyumu)**: Varsayılan ana sayfa masaüstünde ~70/30 iki sütunlu düzene alındı; `forum-overview` tartışmaları ana sütunun en üstüne, `category-list` altına taşındı; yan sütuna duyuru ve üye özeti yerleştirildi. Page Builder renderer ve overview deduplication mekanizmalarıyla çift widget üretimi engellendi.

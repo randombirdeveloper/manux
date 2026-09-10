@@ -1,11 +1,11 @@
 {
     "assets/css/style.css": {
-        "file": "assets/style-BTDGRk27.css",
+        "file": "assets/style-BURgtuse.css",
         "src": "assets/css/style.css",
         "isEntry": true,
-        "integrity": "sha384-62bbo1O+EZyGKA7ywCVMUrybfWwKCaK+4pXyQQ/YFT1LxBLUXiHXe0wWipALoOEK",
-        "sha256": "c69c6cc323ff2fe03343bb1ebeb4d54355805566fa77438196687b27e7917567",
-        "bytes": 158029
+        "integrity": "sha384-PJcag8fPbBhT/VroyaTJHpy9LqbszaZG5dmotwFcvAHgCy9/IMG8Nc8IPpxGiCji",
+        "sha256": "b77ee95bfdeb06a6a33dbf7d9664cd349e875572de4035e9ee5c1902fd6f31fc",
+        "bytes": 165216
     },
     "assets/js/builder/page-builder.js": {
         "file": "assets/page-builder-M42oMVHu.js",
@@ -17,16 +17,16 @@
         "bytes": 16089
     },
     "assets/js/core/app.js": {
-        "file": "assets/main-cC11j1_8.js",
+        "file": "assets/main-B5qvy5M3.js",
         "name": "main",
         "src": "assets/js/core/app.js",
         "isEntry": true,
         "dynamicImports": [
             "assets/js/builder/page-builder.js"
         ],
-        "integrity": "sha384-l7iiheYnW6Lj83ASHVXGYUimYUfddxZiDJRDPDp2LVffAJgjmCOQnRLWzHQXqnVN",
-        "sha256": "f7dc789b7a45b93f2db77c4fcad47c345b988a30ec0afe80789de587fadaa95a",
-        "bytes": 16303
+        "integrity": "sha384-gzWwFCUSVechLaobsmSXrYKvl4vnYHVS0XvR6nvNPURwDjfFr1RMyAbvtBgDBpDj",
+        "sha256": "f01bb16029a796d4f4e8169d722ed9e168bdaf1eb3a40f1763bde702dd8f06a9",
+        "bytes": 17788
     },
     "assets/js/header.js": {
         "file": "assets/header-CWKiPfQB.js",

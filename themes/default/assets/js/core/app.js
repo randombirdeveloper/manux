@@ -191,6 +191,26 @@ const applyStoredStates = (root = document) => {
     console.warn(err);
   }
 
+  try {
+    const savedThreadsMode = localStorage.getItem('threads_view_mode') || 'single';
+    root.querySelectorAll('.threads-view-mode-switcher').forEach((switcher) => {
+      const activeBtn = switcher.querySelector('[data-threads-view="' + savedThreadsMode + '"]');
+      if (activeBtn) {
+        switcher.querySelectorAll('[data-threads-view]').forEach((b) => {
+          const isActive = b === activeBtn;
+          b.classList.toggle('view-mode-btn--active', isActive);
+          b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+      }
+    });
+    root.querySelectorAll('[data-threads-list]').forEach((list) => {
+      list.classList.toggle('threads-panel--double', savedThreadsMode === 'double');
+      list.classList.toggle('threads-panel--single', savedThreadsMode !== 'double');
+    });
+  } catch (err) {
+    console.warn(err);
+  }
+
   if (document.querySelector('#page-builder-root')) {
     import('../builder/page-builder.js').then(({ PageBuilderApp }) => {
       window.builderApp = new PageBuilderApp();
@@ -433,6 +453,42 @@ const initApp = () => {
             ? (memBtn.getAttribute('data-text-more') || labelSpan.textContent)
             : (memBtn.getAttribute('data-text-less') || labelSpan.textContent);
         }
+      }
+      return;
+    }
+
+    const threadsViewBtn = e.target.closest('[data-threads-view]');
+    if (threadsViewBtn) {
+      const mode = threadsViewBtn.getAttribute('data-threads-view') || 'single';
+      const switcher = threadsViewBtn.closest('.threads-view-mode-switcher');
+      if (switcher) {
+        switcher.querySelectorAll('[data-threads-view]').forEach((b) => {
+          const isActive = b === threadsViewBtn;
+          b.classList.toggle('view-mode-btn--active', isActive);
+          b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+      }
+      const section = threadsViewBtn.closest('.discussion-index-section') || document;
+      section.querySelectorAll('[data-threads-list]').forEach((list) => {
+        list.classList.toggle('threads-panel--double', mode === 'double');
+        list.classList.toggle('threads-panel--single', mode !== 'double');
+      });
+      try {
+        localStorage.setItem('threads_view_mode', mode);
+      } catch (err) {
+        console.warn(err);
+      }
+      return;
+    }
+
+    const filterToggleBtn = e.target.closest('[data-threads-filter-toggle]');
+    if (filterToggleBtn) {
+      const toolbar = filterToggleBtn.closest('.threads-toolbar');
+      const filters = toolbar ? toolbar.querySelector('[data-threads-filters]') : null;
+      if (filters) {
+        const isExpanded = filterToggleBtn.getAttribute('aria-expanded') === 'true';
+        filterToggleBtn.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
+        filters.classList.toggle('threads-toolbar__filters--expanded', !isExpanded);
       }
       return;
     }
