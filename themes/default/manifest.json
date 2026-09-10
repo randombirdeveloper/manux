@@ -1,11 +1,11 @@
 {
     "assets/css/style.css": {
-        "file": "assets/style-C5DchufH.css",
+        "file": "assets/style-BTDGRk27.css",
         "src": "assets/css/style.css",
         "isEntry": true,
-        "integrity": "sha384-QQ5OGWno1VpX+zoQmxonOCqAdw1nJtqAcJ9VhbOEjGHpaUivU6b45APEes8xRMYK",
-        "sha256": "57802a29d45e4748efa9ac6f5bc2a62db8fb670b8a9cf45256e65a964b2ba194",
-        "bytes": 157969
+        "integrity": "sha384-62bbo1O+EZyGKA7ywCVMUrybfWwKCaK+4pXyQQ/YFT1LxBLUXiHXe0wWipALoOEK",
+        "sha256": "c69c6cc323ff2fe03343bb1ebeb4d54355805566fa77438196687b27e7917567",
+        "bytes": 158029
     },
     "assets/js/builder/page-builder.js": {
         "file": "assets/page-builder-M42oMVHu.js",
