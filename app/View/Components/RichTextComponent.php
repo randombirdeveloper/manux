@@ -25,8 +25,9 @@ class RichTextComponent extends AbstractComponent
 
     public function getDefaultProps(): array
     {
+        $defaultText = function_exists('__') ? (string)__('builder.rich_text_default') : 'Rich text content block. Double-click to edit using custom WYSIWYG editor.';
         return [
-            'content' => '<p>Rich text content block. Double-click to edit using custom WYSIWYG editor.</p>',
+            'content' => '<p>' . htmlspecialchars($defaultText, ENT_QUOTES, 'UTF-8') . '</p>',
         ];
     }
 

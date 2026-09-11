@@ -5,6 +5,7 @@ declare(strict_types=1);
 $leaderboard = $leaderboard ?? [];
 $period = (string)($period ?? 'all_time');
 $sort = (string)($sort ?? 'reputation');
+$leaderboardBaseUrl = function_exists('route') ? route('leaderboard.index') : url('/leaderboard');
 $topThree = array_slice($leaderboard, 0, 3);
 $formatTurkishInitials = static function (string $name): string {
     $clean = trim((string)preg_replace('/^@/', '', $name));
@@ -41,15 +42,15 @@ $formatTurkishInitials = static function (string $name): string {
 
     <div class="leaderboard-toolbar">
         <div class="leaderboard-toolbar__periods" role="tablist">
-            <a href="<?= htmlspecialchars(url('/leaderboard?period=all_time&sort=' . $sort)) ?>" data-period="all_time" class="leaderboard-filter-btn <?= $period === 'all_time' ? 'leaderboard-filter-btn--active' : '' ?>">
+            <a href="<?= htmlspecialchars($leaderboardBaseUrl . '?period=all_time&sort=' . $sort) ?>" data-period="all_time" class="leaderboard-filter-btn <?= $period === 'all_time' ? 'leaderboard-filter-btn--active' : '' ?>">
                 <i class="fa-solid fa-clock-rotate-left"></i>
                 <span><?= htmlspecialchars(__('gamification.leaderboard.all_time')) ?></span>
             </a>
-            <a href="<?= htmlspecialchars(url('/leaderboard?period=monthly&sort=' . $sort)) ?>" data-period="monthly" class="leaderboard-filter-btn <?= $period === 'monthly' ? 'leaderboard-filter-btn--active' : '' ?>">
+            <a href="<?= htmlspecialchars($leaderboardBaseUrl . '?period=monthly&sort=' . $sort) ?>" data-period="monthly" class="leaderboard-filter-btn <?= $period === 'monthly' ? 'leaderboard-filter-btn--active' : '' ?>">
                 <i class="fa-solid fa-calendar"></i>
                 <span><?= htmlspecialchars(__('gamification.leaderboard.monthly')) ?></span>
             </a>
-            <a href="<?= htmlspecialchars(url('/leaderboard?period=weekly&sort=' . $sort)) ?>" data-period="weekly" class="leaderboard-filter-btn <?= $period === 'weekly' ? 'leaderboard-filter-btn--active' : '' ?>">
+            <a href="<?= htmlspecialchars($leaderboardBaseUrl . '?period=weekly&sort=' . $sort) ?>" data-period="weekly" class="leaderboard-filter-btn <?= $period === 'weekly' ? 'leaderboard-filter-btn--active' : '' ?>">
                 <i class="fa-solid fa-calendar-week"></i>
                 <span><?= htmlspecialchars(__('gamification.leaderboard.weekly')) ?></span>
             </a>
@@ -61,15 +62,15 @@ $formatTurkishInitials = static function (string $name): string {
                 <span><?= htmlspecialchars(__('gamification.leaderboard.sort_criteria')) ?>:</span>
             </span>
             <div class="leaderboard-toolbar__sorts">
-                <a href="<?= htmlspecialchars(url('/leaderboard?period=' . $period . '&sort=reputation')) ?>" data-sort="reputation" class="leaderboard-sort-btn <?= $sort === 'reputation' ? 'leaderboard-sort-btn--active' : '' ?>">
+                <a href="<?= htmlspecialchars($leaderboardBaseUrl . '?period=' . $period . '&sort=reputation') ?>" data-sort="reputation" class="leaderboard-sort-btn <?= $sort === 'reputation' ? 'leaderboard-sort-btn--active' : '' ?>">
                     <i class="fa-solid fa-fire text-amber-500"></i>
                     <span><?= htmlspecialchars(__('gamification.leaderboard.sort_active')) ?></span>
                 </a>
-                <a href="<?= htmlspecialchars(url('/leaderboard?period=' . $period . '&sort=posts')) ?>" data-sort="posts" class="leaderboard-sort-btn <?= $sort === 'posts' ? 'leaderboard-sort-btn--active' : '' ?>">
+                <a href="<?= htmlspecialchars($leaderboardBaseUrl . '?period=' . $period . '&sort=posts') ?>" data-sort="posts" class="leaderboard-sort-btn <?= $sort === 'posts' ? 'leaderboard-sort-btn--active' : '' ?>">
                     <i class="fa-solid fa-comments text-cyan-500"></i>
                     <span><?= htmlspecialchars(__('gamification.leaderboard.sort_posts')) ?></span>
                 </a>
-                <a href="<?= htmlspecialchars(url('/leaderboard?period=' . $period . '&sort=threads')) ?>" data-sort="threads" class="leaderboard-sort-btn <?= $sort === 'threads' ? 'leaderboard-sort-btn--active' : '' ?>">
+                <a href="<?= htmlspecialchars($leaderboardBaseUrl . '?period=' . $period . '&sort=threads') ?>" data-sort="threads" class="leaderboard-sort-btn <?= $sort === 'threads' ? 'leaderboard-sort-btn--active' : '' ?>">
                     <i class="fa-solid fa-file-lines text-emerald-500"></i>
                     <span><?= htmlspecialchars(__('gamification.leaderboard.sort_threads')) ?></span>
                 </a>

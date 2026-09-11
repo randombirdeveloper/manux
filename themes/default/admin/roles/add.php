@@ -33,7 +33,7 @@ use App\Form\FormBuilder;
             <?= $formHtml ?>
         </div>
 
-        <?php require __DIR__ . '/partials/badge_designer.php'; ?>
+        <?php \App\View\ViewRenderer::include(__DIR__ . '/partials/badge_designer.php', get_defined_vars()); ?>
 
         <div class="flex justify-end gap-3 pt-2">
             <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs py-3 px-6 rounded-xl transition-all shadow-md shadow-brand-600/30 cursor-pointer border-0">

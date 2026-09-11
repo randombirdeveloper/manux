@@ -12,13 +12,13 @@ class StorageFactory
             return app(FilesystemInterface::class);
         }
 
-        $configFile = dirname(__DIR__, 2) . '/config/filesystems.php';
+        $configFile = \App\Core\Path::filesystemsConfig();
         $root = null;
         if (file_exists($configFile)) {
-            $config = require $configFile;
+            $config = \App\Core\ConfigLoader::loadFile($configFile);
             $root = $config['disks']['local']['root'] ?? null;
         }
 
-        return new LocalDriver($root ?? dirname(__DIR__, 2) . '/public/uploads');
+        return new LocalDriver($root ?? \App\Core\Path::public('uploads'));
     }
 }

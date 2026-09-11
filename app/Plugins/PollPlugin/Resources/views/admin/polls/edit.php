@@ -23,7 +23,7 @@ $form = FormBuilder::create(route('admin.polls.update', ['id' => $poll->id]), 'P
         'checked' => !empty($poll->is_closed),
     ])
     ->checkbox('is_multiple_choice', [
-        'label' => 'Multiple choice allowed',
+        'label' => __('admin.modules.polls.multiple_choice'),
         'checked' => !empty($poll->is_multiple_choice),
     ]);
 ?>

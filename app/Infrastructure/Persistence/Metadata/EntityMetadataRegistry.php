@@ -12,7 +12,7 @@ final class EntityMetadataRegistry
 
     public function __construct(?array $definitions = null)
     {
-        $definitions ??= require __DIR__ . '/entity_metadata.php';
+        $definitions ??= (array)\App\Core\ConfigLoader::loadFile(\App\Core\Path::entityMetadata());
 
         foreach ($definitions as $entityClass => $definition) {
             $this->metadata[$entityClass] = new EntityMetadata(

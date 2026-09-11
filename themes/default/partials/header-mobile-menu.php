@@ -14,7 +14,7 @@ $isAdmin = !empty($_SESSION['is_admin'])
     || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'admin');
 ?>
 <nav id="mobile-nav-menu" class="mobile-nav-menu hidden" role="navigation" aria-label="<?= htmlspecialchars((string)__('theme.mobile_menu')) ?>">
-    <form action="<?= htmlspecialchars(url('/search')) ?>" method="get" class="site-header__search" role="search">
+    <form action="<?= htmlspecialchars(function_exists('route') ? route('search.results') : url('/search')) ?>" method="get" class="site-header__search" role="search">
         <i class="fa-solid fa-magnifying-glass site-header__search-icon" aria-hidden="true"></i>
         <input type="search" name="q" class="site-header__search-input" placeholder="<?= htmlspecialchars((string)__('theme.header.search_placeholder')) ?>" autocomplete="off" />
     </form>
@@ -90,7 +90,7 @@ $isAdmin = !empty($_SESSION['is_admin'])
                     <i class="fa-solid fa-user text-xs"></i>
                     <span><?= htmlspecialchars((string)__('theme.header.profile')) ?></span>
                 </a>
-                <a href="<?= htmlspecialchars(url('/profile/edit')) ?>" class="mobile-nav-link">
+                <a href="<?= htmlspecialchars((function_exists('route') ? route('user.profile', ['username' => $currentUsername, 'id' => (string)$currentUserId]) : url('/profile/' . $currentUserId)) . '#tab-settings') ?>" class="mobile-nav-link">
                     <i class="fa-solid fa-gear text-xs"></i>
                     <span><?= htmlspecialchars((string)__('theme.header.settings')) ?></span>
                 </a>
@@ -104,7 +104,7 @@ $isAdmin = !empty($_SESSION['is_admin'])
                     <?php endif; ?>
                 </a>
                 <?php if ($isAdmin): ?>
-                    <a href="<?= htmlspecialchars(url('/admin')) ?>" class="mobile-nav-link text-primary">
+                    <a href="<?= htmlspecialchars(function_exists('route') ? route('admin.dashboard') : url('/admin')) ?>" class="mobile-nav-link text-primary">
                         <i class="fa-solid fa-shield-halved text-xs"></i>
                         <span><?= htmlspecialchars((string)__('theme.header.admin_cp')) ?></span>
                     </a>

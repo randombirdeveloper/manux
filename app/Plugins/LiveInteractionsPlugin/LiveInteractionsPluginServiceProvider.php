@@ -28,32 +28,10 @@ final class LiveInteractionsPluginServiceProvider implements FeatureProviderInte
     {
         $definitions = [];
         $webFile = __DIR__ . '/Infrastructure/Http/Routes/web.php';
-        if (file_exists($webFile)) {
-            $routes = require $webFile;
-            if (is_array($routes)) {
-                foreach ($routes as $route) {
-                    if ($route instanceof RouteDefinition) {
-                        $definitions[] = $route;
-                    } elseif (is_array($route)) {
-                        $definitions[] = RouteDefinition::fromArray($route, RouteScope::WEB, 'live_interactions');
-                    }
-                }
-            }
-        }
+        $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($webFile, RouteScope::WEB, 'live_interactions'));
 
         $apiFile = __DIR__ . '/Infrastructure/Http/Routes/api.php';
-        if (file_exists($apiFile)) {
-            $routes = require $apiFile;
-            if (is_array($routes)) {
-                foreach ($routes as $route) {
-                    if ($route instanceof RouteDefinition) {
-                        $definitions[] = $route;
-                    } elseif (is_array($route)) {
-                        $definitions[] = RouteDefinition::fromArray($route, RouteScope::API, 'live_interactions');
-                    }
-                }
-            }
-        }
+        $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($apiFile, RouteScope::API, 'live_interactions'));
 
         return $definitions;
     }

@@ -308,6 +308,59 @@ final class AdminCategoryCommandServiceTest extends TestCase
                 return $operation();
             }
 
+            public function countGroupedBy(string $entityClass, string $groupByField, array $criteria = []): array
+            {
+                return [];
+            }
+
+            public function findLatestGroupedWithUser(string $entityClass, string $groupField, array $parentIds, string $userField = 'user_id'): array
+            {
+                return [];
+            }
+
+            public function pluck(string $entityClass, string $column, array $criteria = [], array $orderBy = [], ?int $limit = null): array
+            {
+                return [];
+            }
+
+            public function increment(string $entityClass, string $field, int|float $amount = 1, array $criteria = []): int
+            {
+                return 0;
+            }
+
+            public function decrement(string $entityClass, string $field, int|float $amount = 1, array $criteria = []): int
+            {
+                return 0;
+            }
+
+            public function syncPivot(string $table, string $foreignKey, int|string $foreignId, string $relatedKey, array $relatedIds): void
+            {
+            }
+
+            public function getPivotColumn(string $table, string $foreignKey, int|string $foreignId, string $valueColumn): array
+            {
+                return [];
+            }
+
+            public function deletePivot(string $table, string $foreignKey, int|string $foreignId): int
+            {
+                return 0;
+            }
+
+            public function tableUpsert(string $table, array $data, array $uniqueKeys): void
+            {
+            }
+
+            public function tableFindOne(string $table, array $criteria = []): ?array
+            {
+                return null;
+            }
+
+            public function tableDelete(string $table, array $criteria = []): int
+            {
+                return 0;
+            }
+
             public function clear(): void
             {
                 $this->items = [];

@@ -14,7 +14,7 @@ $siteAuthor = (string)($siteAuthor ?? '');
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($_SESSION['locale'] ?? 'en') ?>" class="dark">
 <head>
-    <?php if (file_exists($headPartial)) include $headPartial; ?>
+    <?php \App\View\ViewRenderer::include($headPartial, get_defined_vars()); ?>
 </head>
 <body class="bg-dark-bg text-dark-text font-outfit antialiased min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
     <canvas id="particles-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>

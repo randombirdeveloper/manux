@@ -14,6 +14,7 @@ return array (
       'edit_member' => 'Üyeyi Düzenle',
       'email' => 'E-posta',
       'mute' => 'Sustur',
+      'password_placeholder_edit' => 'Değiştirmemek için boş bırakın',
       'role' => 'Rol',
       'stat_active' => 'Aktif Üyeler',
       'stat_admins' => 'Yöneticiler',

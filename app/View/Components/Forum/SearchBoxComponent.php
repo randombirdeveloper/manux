@@ -43,14 +43,28 @@ class SearchBoxComponent extends AbstractComponent
     {
         $p = $this->mergeProps($props);
 
-        $placeholder = $this->sanitize($p['placeholder']);
-        $actionUrl = $this->sanitize($p['action_url']);
-        $buttonText = (string)__('components.forum.search_box');
+        $placeholder = $this->sanitize((string)($p['placeholder'] ?: __('theme.header.search_placeholder')));
+        $actionUrl = $this->sanitize((string)($p['action_url'] ?: (function_exists('route') ? route('search.results') : (function_exists('url') ? url('/search') : '/search'))));
+        $label = (string)__('theme.search.label');
+        $buttonText = (string)__('theme.search.button');
+        $clearText = (string)__('theme.search.clear');
+        $errorEmpty = (string)__('theme.search.validation_empty');
+        $inputId = 'search-input-' . uniqid('', false);
+        $curQuery = isset($_GET['q']) ? $this->sanitize((string)$_GET['q']) : '';
 
-        return "<div class='card p-5 mb-6'>
-            <form action='{$actionUrl}' method='GET' class='search-box-form'>
-                <input type='text' name='q' class='form-input' placeholder='{$placeholder}' required />
-                <button type='submit' class='btn btn--primary'>{$buttonText}</button>
+        return "<div class='forum-card search-card w-full'>
+            <form action='{$actionUrl}' method='GET' class='search-card__form' data-error-empty='" . htmlspecialchars($errorEmpty) . "' novalidate role='search'>
+                <label for='{$inputId}' class='search-card__label'>{$label}</label>
+                <div class='search-card__controls'>
+                    <div class='search-card__input-wrap'>
+                        <i class='fa-solid fa-magnifying-glass search-card__icon' aria-hidden='true'></i>
+                        <input type='search' id='{$inputId}' name='q' class='search-card__input' placeholder='{$placeholder}' value='{$curQuery}' autocomplete='off' />
+                        <button type='button' class='search-card__clear-btn' aria-label='{$clearText}'" . ($curQuery === '' ? ' hidden' : '') . ">
+                            <i class='fa-solid fa-xmark' aria-hidden='true'></i>
+                        </button>
+                    </div>
+                    <button type='submit' class='btn btn--primary search-card__btn'>{$buttonText}</button>
+                </div>
             </form>
         </div>";
     }

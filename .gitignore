@@ -29,3 +29,5 @@ __pycache__/
 test-results/
 playwright-report/
 /public/themes
+scratch/
+tests/artifacts/

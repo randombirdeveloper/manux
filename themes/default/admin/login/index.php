@@ -34,7 +34,7 @@ $loginForm = FormBuilder::create(route('admin.login.post'), 'POST')
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($_SESSION['locale'] ?? 'tr') ?>" class="dark">
 <head>
-    <?php if (file_exists($headPartial)) include $headPartial; ?>
+    <?php \App\View\ViewRenderer::include($headPartial, get_defined_vars()); ?>
 </head>
 <body class="bg-dark-bg text-dark-text font-outfit antialiased min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
 
@@ -62,7 +62,7 @@ $loginForm = FormBuilder::create(route('admin.login.post'), 'POST')
         </p>
     </div>
 
-    <?php if (file_exists($customizerPartial)) include $customizerPartial; ?>
+    <?php \App\View\ViewRenderer::include($customizerPartial, get_defined_vars()); ?>
 
     <script src="<?= asset('js/admin.js') ?>" defer></script>
     <script src="<?= asset('js/admin-login.js') ?>" defer></script>

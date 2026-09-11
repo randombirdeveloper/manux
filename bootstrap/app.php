@@ -49,11 +49,11 @@ if (file_exists($envPath)) {
 
 GlobalErrorHandler::register();
 
-Config::load(__DIR__ . '/../config');
+Config::load(\App\Core\Path::config());
 
 $container = Container::getInstance();
 
-$providers = require __DIR__ . '/../config/providers.php';
+$providers = \App\Core\ConfigLoader::loadFile(\App\Core\Path::providersConfig());
 foreach ($providers as $providerClass) {
     $provider = new $providerClass($container);
     $provider->register();
@@ -62,11 +62,11 @@ foreach ($providers as $providerClass) {
 
 $router = new Router($container);
 $container->instance(Router::class, $router);
-if (file_exists(__DIR__ . '/../routes/web.php')) {
-    require __DIR__ . '/../routes/web.php';
+if (file_exists(\App\Core\Path::webRoutes())) {
+    \App\Core\Routing\RouteFileLoader::loadForRouter($router, \App\Core\Path::webRoutes());
 }
-if (file_exists(__DIR__ . '/../routes/api.php')) {
-    require __DIR__ . '/../routes/api.php';
+if (file_exists(\App\Core\Path::apiRoutes())) {
+    \App\Core\Routing\RouteFileLoader::loadForRouter($router, \App\Core\Path::apiRoutes());
 }
 if ($container->has(\App\Plugins\PluginManager::class)) {
     $container->get(\App\Plugins\PluginManager::class);

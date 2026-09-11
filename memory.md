@@ -4,6 +4,25 @@ Bu dosya, projenin anlık durumunu, geçmişte alınan mimari kararları ve tekn
 
 ---
 
+## 2026-09-11 — DM Yetkilendirme, Arama Doğruluğu, İstatistik ve Sunum İyileştirmeleri
+
+Kapsamlı kalite ve kullanıcı deneyimi yol haritası 6 ana aşamada tamamlandı:
+1. **DM Yetki ve Katılımcılık Kontrolü**: `DefaultDirectMessageManager` ve `DmChatApiController` üzerinde katılımcılık (`isParticipant`), engelleme (`isBlockedBetween`) ve kiracı (`tenant_id`) izolasyon kontrolleri eklendi; yetkisiz erişimler 403, engelli mesaj gönderimleri 422 ile sınırlandırıldı. Konuşma listeleme sorguları N+1'den toplu (batch) sorguya geçirildi. Entegrasyon testleri `DmAuthorizationTest.php` ile doğrulandı.
+2. **Kullanıcı Bazlı Taslak İzolasyonu**: `postbit.js` içindeki yerel taslak saklama anahtarı `forum_reply_draft_u${userId}_thread_${threadId}` olarak izole edildi; `<meta name="user-id">` şablon başlığına eklendi; çıkış yapıldığında oturum taslaklarının temizlenmesi sağlandı. Vitest `draft-isolation.test.js` ile doğrulandı.
+3. **Arama Doğruluğu ve Mesaj Konumlandırma**: Sabit 20 gönderi varsayımı kaldırılarak ortak `PostPageResolver` servisi oluşturuldu; veritabanı ve web denetleyicisi dinamik sayfalama boyutuna bağlandı; yetkisiz konu ve arama hata durumları için açık şablon kartları ve çoklu dil anahtarları (`thread_not_accessible`, `search_failed`) eklendi.
+4. **Standart Forum İstatistikleri**: `ForumStatsComponent::getGlobalStats()` fallback mantığı Repository sözleşmeleri üzerinden genişletildi; arama ve kullanıcı profili sayfalarına standart `forumStats` aktarıldı; `ForumStatsConsistencyTest.php` ile doğrulandı.
+5. **Sunum Tutarlılığı**: `TextPresenter` servisi geliştirildi (`normalizeTitle`, `safeText`, `pluralize`, `formatMetricCount`); `ThreadListComponent` ve profil/arama şablonlarındaki çift HTML entity kodlaması önlendi; `TextPresenterTest.php` birim testleri tamamlandı.
+6. **Arama ve Profil Tasarımı**: Arama sonuç kartları gönderi/konu rozetleri ve iyileştirilmiş kart hiyerarşisi ile zenginleştirildi; profil kapak yüksekliği kompaktlaştırıldı (110px), istatistik kartları görsel ikonlarla güçlendirildi. Playwright test veritabanı `test_playwright.sqlite` olarak izole edildi.
+
+---
+
+## 2026-09-11 — Konu detay arayüzü
+
+Konu başlığı/arama, kilit badge'i ve postbit görünüm seçimi yenilendi. Üye kartının çalışmama nedeni, `threads/show.php` içinde bulunup aktif Page Builder render yolunda bulunmamasıydı; kart artık `PostListComponent` tarafından eklenir. Yatay/dikey seçim `postbit-layout.js` içinde, tenant/tema/kullanıcı anahtarıyla saklanır. Mobil kart native dialog ve klavye odak döngüsü kullanır; konumlandırma `CspStyleRegistry` üzerinden yapılır. Mevcut DM/engelleme altyapısının tamamlandığı iddia edilmez.
+
+Güncel test ve ekran kanıtı: `tests/artifacts/thread-refresh/validation.md`. Bu çalışma kapsamlı yol haritasının tüm aşamalarını tamamlamaz.
+
+
 ## 📌 Proje Özeti
 Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, Hexagonal Architecture, CQRS, Outbox Pattern) uygun olarak geliştirilmiş kurumsal düzeyde modüler bir PHP 8.3+ forum altyapısıdır. Proje; bağımsız veritabanı sürücüsü, özel ORM/EntityManager, çoklu kiracılık (multi-tenancy), çoklu dil (i18n), Meilisearch düşme (fallback) mekanizması, **WordPress Elementor benzeri Visual Page Builder**, **Özel WYSIWYG Zengin Metin Editörü**, **Kurumsal Çoklu Tema Mimarisi, Global Error Handler, Fatal Interceptor ve SQLite Kilit Dayanıklılığı** sunar.
 

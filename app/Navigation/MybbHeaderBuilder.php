@@ -60,8 +60,8 @@ class MybbHeaderBuilder
 
         $tabsHtml = $this->renderTabs($this->config->getTabs());
 
-        $notifUrl = function_exists('url') ? url('/api/v1/notifications') : '/api/v1/notifications';
-        $convUrl = function_exists('url') ? url('/api/v1/conversations') : '/api/v1/conversations';
+        $notifUrl = function_exists('route') ? route('api.v1.get.notifications') : (function_exists('url') ? url('/api/v1/notifications') : '/api/v1/notifications');
+        $convUrl = function_exists('route') ? route('api.v1.get.conversations') : (function_exists('url') ? url('/api/v1/conversations') : '/api/v1/conversations');
         $viewMsgUrl = function_exists('route') ? route('admin.private_messages.view', ['id' => 0]) : '/admin/ozel-mesajlar/view/0';
 
         $locale = strtolower(\App\Domain\LocaleContext::get() ?: ($_SESSION['locale'] ?? 'tr'));
@@ -232,12 +232,7 @@ HTML;
 
         static $routeRegistry = null;
         if ($routeRegistry === null) {
-            $routeRegistryFile = dirname(__DIR__, 2) . '/routes/route_registry.php';
-            if (file_exists($routeRegistryFile)) {
-                $routeRegistry = require $routeRegistryFile;
-            } else {
-                $routeRegistry = [];
-            }
+            $routeRegistry = (array)\App\Core\ConfigLoader::loadFile(\App\Core\Path::routeRegistry());
         }
 
         $activeClean = str_replace(['admin.', 'admin_'], '', $this->activeRoute);

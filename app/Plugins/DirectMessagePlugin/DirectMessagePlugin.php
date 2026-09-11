@@ -61,13 +61,12 @@ class DirectMessagePlugin implements PluginInterface
             $sendLabel = __('plugins.direct_message.send');
 
             $componentPath = __DIR__ . '/Resources/views/components/chat_popover.php';
-            if (file_exists($componentPath)) {
-                ob_start();
-                require $componentPath;
-                return (string)ob_get_clean();
-            }
-
-            return '';
+            return \App\View\ViewRenderer::capture($componentPath, [
+                'chatTitle' => $chatTitle,
+                'newMsgLabel' => $newMsgLabel,
+                'typePlaceholder' => $typePlaceholder,
+                'sendLabel' => $sendLabel,
+            ]);
         });
 
         if ($container->has(Router::class)) {

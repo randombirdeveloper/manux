@@ -63,7 +63,7 @@ final class ForumOverviewComponent extends AbstractComponent
         }
 
         $roleId = isset($_SESSION['user']['role_id']) ? (int)$_SESSION['user']['role_id'] : (isset($slots['visitor_role_id']) ? (int)$slots['visitor_role_id'] : 2);
-        $locale = function_exists('current_locale') ? current_locale() : 'en';
+        $locale = (string)($slots['locale'] ?? (function_exists('current_locale') ? current_locale() : 'tr'));
 
         $p = $this->mergeProps($props);
         $customSettings = null;

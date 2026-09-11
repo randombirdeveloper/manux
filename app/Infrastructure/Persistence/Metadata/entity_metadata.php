@@ -491,9 +491,21 @@ return array (
         'type' => 'string',
         'nullable' => false,
       ),
+      'is_read' => 
+      array (
+        'name' => 'is_read',
+        'type' => 'int',
+        'nullable' => false,
+      ),
       'read_at' => 
       array (
         'name' => 'read_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'group_key' => 
+      array (
+        'name' => 'group_key',
         'type' => 'string',
         'nullable' => true,
       ),
@@ -2831,6 +2843,260 @@ return array (
       ),
     ),
   ),
+  'App\\Plugins\\ReputationStorePlugin\\Entities\\DailyQuest' => 
+  array (
+    'table' => 'daily_quests',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'name' => 
+      array (
+        'name' => 'name',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'description' => 
+      array (
+        'name' => 'description',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'criteria_json' => 
+      array (
+        'name' => 'criteria_json',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'reward_points' => 
+      array (
+        'name' => 'reward_points',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'is_active' => 
+      array (
+        'name' => 'is_active',
+        'type' => 'bool',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\ReputationStorePlugin\\Entities\\ReputationShopItem' => 
+  array (
+    'table' => 'reputation_shop_items',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'name' => 
+      array (
+        'name' => 'name',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'type' => 
+      array (
+        'name' => 'type',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'cost' => 
+      array (
+        'name' => 'cost',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'config_json' => 
+      array (
+        'name' => 'config_json',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'is_active' => 
+      array (
+        'name' => 'is_active',
+        'type' => 'bool',
+        'nullable' => false,
+      ),
+      'created_at' => 
+      array (
+        'name' => 'created_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\ReputationStorePlugin\\Entities\\UserQuestProgress' => 
+  array (
+    'table' => 'user_quest_progress',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'quest_id' => 
+      array (
+        'name' => 'quest_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'progress' => 
+      array (
+        'name' => 'progress',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'completed_at' => 
+      array (
+        'name' => 'completed_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'rewarded_at' => 
+      array (
+        'name' => 'rewarded_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'date' => 
+      array (
+        'name' => 'date',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\ReputationStorePlugin\\Entities\\ReputationPurchase' => 
+  array (
+    'table' => 'reputation_purchases',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'item_id' => 
+      array (
+        'name' => 'item_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'cost' => 
+      array (
+        'name' => 'cost',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'item_type' => 
+      array (
+        'name' => 'item_type',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'config_json' => 
+      array (
+        'name' => 'config_json',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'expires_at' => 
+      array (
+        'name' => 'expires_at',
+        'type' => 'string',
+        'nullable' => true,
+      ),
+      'purchased_at' => 
+      array (
+        'name' => 'purchased_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
+  'App\\Plugins\\ReputationStorePlugin\\Entities\\UserStreak' => 
+  array (
+    'table' => 'user_streaks',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'current_streak' => 
+      array (
+        'name' => 'current_streak',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'longest_streak' => 
+      array (
+        'name' => 'longest_streak',
+        'type' => 'int',
+        'nullable' => false,
+      ),
+      'last_activity_date' => 
+      array (
+        'name' => 'last_activity_date',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
   'App\\Domain\\Entities\\PostReaction' => 
   array (
     'table' => 'post_reactions',
@@ -3116,6 +3382,12 @@ return array (
         'name' => 'title',
         'type' => 'string',
         'nullable' => false,
+      ),
+      'tenant_id' => 
+      array (
+        'name' => 'tenant_id',
+        'type' => 'int',
+        'nullable' => true,
       ),
       'created_at' => 
       array (

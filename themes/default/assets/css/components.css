@@ -31,19 +31,22 @@
     pointer-events: none;
 }
 
-.btn--sm {
+.btn.btn--sm,
+.btn-sm {
     padding: 5px 12px;
     font-size: var(--font-size-xs);
     border-radius: var(--radius-sm);
 }
 
-.btn--md {
+.btn--md,
+.btn-md {
     padding: 8px 16px;
     font-size: var(--font-size-xs);
     border-radius: var(--radius-md);
 }
 
-.btn--lg {
+.btn--lg,
+.btn-lg {
     padding: 12px 24px;
     font-size: var(--font-size-sm);
     border-radius: var(--radius-lg);
@@ -56,27 +59,31 @@
     border-radius: var(--radius-md);
 }
 
-.btn--icon.btn--sm {
+.btn--icon.btn--sm,
+.btn--icon.btn-sm {
     padding: 6px;
     width: 30px;
     height: 30px;
 }
 
-.btn--primary {
+.btn--primary,
+.btn-primary {
     background: var(--color-primary-gradient);
     color: #ffffff;
     border-color: var(--color-primary);
     box-shadow: 0 2px 8px var(--brand-shadow);
 }
 
-.btn--primary:hover {
+.btn--primary:hover,
+.btn-primary:hover {
     filter: brightness(1.1);
     color: #ffffff;
     box-shadow: var(--shadow-glow);
     transform: translateY(-1px);
 }
 
-.btn--primary:active {
+.btn--primary:active,
+.btn-primary:active {
     transform: translateY(0);
 }
 
@@ -1610,24 +1617,77 @@ html.light .social-link-btn {
     font-size: var(--font-size-base) !important;
 }
 
-.panel {
+.panel,
+.forum-card {
     width: 100%;
-    margin-bottom: var(--gap-mobile-section, 20px);
+    margin-bottom: 24px;
+    box-sizing: border-box;
 }
 
-@media (min-width: 1024px) {
-    .panel {
-        margin-bottom: var(--gap-desktop, 24px);
+@media (max-width: 768px) {
+    .panel,
+    .forum-card {
+        margin-bottom: 16px;
     }
 }
 
-.panel__header {
+.forum-card,
+.panel.forum-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card, 12px);
+    overflow: hidden;
+}
+
+.panel__header,
+.forum-card__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    margin-bottom: var(--gap-category-cards, 16px);
     min-height: 44px;
+    padding: 14px 20px;
+    margin: 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .panel__header,
+    .forum-card__header {
+        padding: 12px 16px;
+    }
+}
+
+.panel--collapsed .panel__header,
+.forum-card.panel--collapsed .panel__header,
+.forum-card.is-collapsed .forum-card__header {
+    border-bottom: none;
+    margin-bottom: 0;
+}
+
+.panel--collapsed,
+.forum-card.panel--collapsed,
+.forum-card.is-collapsed {
+    padding-bottom: 0 !important;
+}
+
+.forum-card__body,
+.panel__body {
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+    .forum-card__body,
+    .panel__body {
+        padding: 16px;
+    }
+}
+
+.forum-card__body.p-0,
+.panel__body.p-0 {
+    padding: 0 !important;
 }
 
 .panel__title {
@@ -1660,27 +1720,31 @@ html.light .social-link-btn {
 .panel__actions {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-2, 8px);
 }
 
+.panel__actions .view-mode-switcher,
 .view-mode-switcher {
     display: inline-flex;
     align-items: center;
+    height: 36px;
     background: var(--color-bg-subtle, rgba(255, 255, 255, 0.04));
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-control, 8px);
     padding: 2px;
     gap: 2px;
+    box-sizing: border-box;
+    vertical-align: middle;
 }
 
 .view-mode-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    min-height: 32px;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    min-height: 30px;
     border-radius: calc(var(--radius-control, 8px) - 2px);
     background: transparent;
     border: 0;
@@ -1712,20 +1776,37 @@ html.light .social-link-btn {
     color: #ffffff;
 }
 
+.panel__actions .badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: var(--font-weight-semibold, 600);
+    line-height: 1;
+    border-radius: var(--radius-control, 8px);
+    box-sizing: border-box;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
 .panel__collapse-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    min-height: 36px;
     border-radius: var(--radius-control, 8px);
     background: transparent;
     border: 1px solid transparent;
     color: var(--color-text-muted);
     cursor: pointer;
     transition: all var(--transition-fast);
+    box-sizing: border-box;
+    vertical-align: middle;
 }
 
 .panel__collapse-btn:hover {
@@ -1752,14 +1833,18 @@ html.light .social-link-btn {
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card, 12px);
-    padding: 16px;
+    padding: 0;
     display: flex;
     flex-direction: column;
 }
 
-@media (min-width: 1024px) {
-    .category-section {
-        padding: 20px;
+.category-section .category-grid {
+    padding: 20px;
+}
+
+@media (max-width: 768px) {
+    .category-section .category-grid {
+        padding: 16px;
     }
 }
 
@@ -1767,22 +1852,18 @@ html.light .social-link-btn {
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card, 12px);
-    padding: 16px;
+    padding: 0;
     display: flex;
     flex-direction: column;
 }
 
-@media (min-width: 1024px) {
-    .last-topics {
-        padding: 20px;
-    }
+.last-topics .last-topics__list {
+    padding: 0;
 }
 
 .category-section .panel__header,
 .last-topics .panel__header {
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--color-border-subtle);
-    margin-bottom: 16px;
+    margin-bottom: 0;
 }
 
 .last-topics__list {
@@ -1970,6 +2051,24 @@ html.light .social-link-btn {
 
 .opacity-0 {
     opacity: 0 !important;
+}
+
+.search-result-card {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card, 12px);
+    padding: 20px;
+    transition: border-color var(--transition-fast);
+}
+
+.search-result-card:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.search-result-snippet {
+    color: var(--color-text-muted);
+    font-size: 14px;
+    line-height: 1.6;
 }
 
 

@@ -18,22 +18,10 @@ final class RawSqlAllowlistTest extends TestCase
         'DatabaseSearchFallback',
         'DatabaseFeedQueryPort',
         'DatabaseAnalyticsQueryPort',
-        'DefaultSimilarTopicFinder',
-        'DefaultDirectMessageManager',
-        'DatabaseDirectMessageRepository',
-        'DatabasePostReactionRepository',
-        'DatabaseQuestRepository',
-        'DatabaseShopRepository',
         'DatabaseLeaderboardQueryPort',
-        'DatabaseNotificationQueryPort',
-        'DatabaseNotificationCommandPort',
-        'DatabasePurchaseRepository',
-        'EntityManagerThreadPrefixRepository',
-        'DatabaseReputationStoreRepository',
         'SystemReadinessProbe',
         'DatabaseOverviewQueryPort',
-        'DatabaseOverviewSettingsRepository',
-        'EntityManagerPostRepository',
+        'DatabaseSearchQueryPort',
     ];
 
     public function testOnlyAllowlistedInfrastructureAdaptersExecuteRawSql(): void

@@ -15,7 +15,7 @@ class ThemeManager
     {
         $this->activeTheme = $activeTheme;
         $this->parentTheme = 'default';
-        $this->themesPath = $themesPath ?? __DIR__ . '/../../themes';
+        $this->themesPath = $themesPath ?? \App\Core\Path::themes();
     }
 
     public function getActiveTheme(): string

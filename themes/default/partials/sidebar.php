@@ -60,7 +60,7 @@ $sidebarThreads = (array)($forumStats['latest_threads'] ?? []);
                     </div>
 
                     <div class="btn--block mt-2">
-                        <a href="<?= htmlspecialchars(url('/threads/create')) ?>" class="btn btn--primary btn--sm btn--block">
+                        <a href="<?= htmlspecialchars(function_exists('route') ? route('threads.create') : url('/threads/create')) ?>" class="btn btn--primary btn--sm btn--block">
                             <i class="fa-solid fa-plus mr-1"></i><?= htmlspecialchars(__('threads.create_title')) ?>
                         </a>
                     </div>
@@ -74,10 +74,10 @@ $sidebarThreads = (array)($forumStats['latest_threads'] ?? []);
                         <?= htmlspecialchars(__('theme.sidebar.guest_desc')) ?>
                     </p>
                     <div class="guest-welcome-card__actions">
-                        <a href="<?= htmlspecialchars(url('/login')) ?>" class="btn btn--outline btn--sm btn--block">
+                        <a href="<?= htmlspecialchars(function_exists('route') ? route('login') : url('/login')) ?>" class="btn btn--outline btn--sm btn--block">
                             <i class="fa-solid fa-right-to-bracket mr-1"></i><?= htmlspecialchars(__('components.navbar.login')) ?>
                         </a>
-                        <a href="<?= htmlspecialchars(url('/register')) ?>" class="btn btn--primary btn--sm btn--block">
+                        <a href="<?= htmlspecialchars(function_exists('route') ? route('register') : url('/register')) ?>" class="btn btn--primary btn--sm btn--block">
                             <i class="fa-solid fa-user-plus mr-1"></i><?= htmlspecialchars(__('components.navbar.register')) ?>
                         </a>
                     </div>

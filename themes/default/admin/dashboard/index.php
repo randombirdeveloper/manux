@@ -22,14 +22,14 @@ declare(strict_types=1);
     </div>
 
     
-    <?php include __DIR__ . '/partials/stat_cards.php'; ?>
+    <?php \App\View\ViewRenderer::include(__DIR__ . '/partials/stat_cards.php', get_defined_vars()); ?>
 
     
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <?php include __DIR__ . '/partials/system_health.php'; ?>
-        <?php include __DIR__ . '/partials/recent_threads.php'; ?>
+        <?php \App\View\ViewRenderer::include(__DIR__ . '/partials/system_health.php', get_defined_vars()); ?>
+        <?php \App\View\ViewRenderer::include(__DIR__ . '/partials/recent_threads.php', get_defined_vars()); ?>
     </div>
 
     
-    <?php include __DIR__ . '/partials/recent_members.php'; ?>
+    <?php \App\View\ViewRenderer::include(__DIR__ . '/partials/recent_members.php', get_defined_vars()); ?>
 </div>

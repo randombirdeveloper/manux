@@ -156,24 +156,22 @@ final class RouteCatalog
     private function loadBootstrapManifests(): void
     {
         $registry = FeatureRegistry::getDefaultInstance();
-        $modulesConfigFile = dirname(__DIR__, 3) . '/config/modules.php';
-        if (file_exists($modulesConfigFile)) {
-            $providers = require $modulesConfigFile;
-            if (is_array($providers)) {
-                foreach ($providers as $providerClass) {
-                    if (is_string($providerClass) && class_exists($providerClass) && method_exists($providerClass, 'manifest')) {
-                        $manifest = $providerClass::manifest();
-                        if ($manifest instanceof \App\Core\Features\FeatureManifest && !$registry->hasManifest($manifest->getId())) {
-                            $registry->registerManifest($manifest);
-                        }
+        $modulesConfigFile = \App\Core\Path::modulesConfig();
+        $providers = \App\Core\ConfigLoader::loadFile($modulesConfigFile);
+        if (is_array($providers)) {
+            foreach ($providers as $providerClass) {
+                if (is_string($providerClass) && class_exists($providerClass) && method_exists($providerClass, 'manifest')) {
+                    $manifest = $providerClass::manifest();
+                    if ($manifest instanceof \App\Core\Features\FeatureManifest && !$registry->hasManifest($manifest->getId())) {
+                        $registry->registerManifest($manifest);
                     }
                 }
             }
         }
 
-        $pluginManifests = glob(dirname(__DIR__, 3) . '/app/Plugins/*/manifest.php') ?: [];
+        $pluginManifests = glob(\App\Core\Path::app('Plugins/*/manifest.php')) ?: [];
         foreach ($pluginManifests as $manifestFile) {
-            $manifest = require $manifestFile;
+            $manifest = \App\Core\ConfigLoader::loadFile($manifestFile);
             if ($manifest instanceof \App\Core\Features\FeatureManifest && !$registry->hasManifest($manifest->getId())) {
                 $registry->registerManifest($manifest);
             }

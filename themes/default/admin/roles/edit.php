@@ -89,7 +89,7 @@ $groupIcons = [
 
         <?php
         $badgeDesign = isset($role) && method_exists($role, 'getBadgeDesign') ? $role->getBadgeDesign() : new \App\Domain\ValueObjects\RoleBadgeDesign();
-        require __DIR__ . '/partials/badge_designer.php';
+        \App\View\ViewRenderer::include(__DIR__ . '/partials/badge_designer.php', get_defined_vars());
         ?>
 
         <?php if (!empty($permissionGroups)): ?>

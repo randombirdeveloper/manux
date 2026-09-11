@@ -13,9 +13,7 @@ class ProfanityFilter
         $baseDir = dirname(__DIR__) . '/Modules/Moderation/Resources/dictionaries';
         foreach (['en', 'tr', 'de'] as $loc) {
             $file = "{$baseDir}/{$loc}/profanity.php";
-            if (file_exists($file)) {
-                $this->words[$loc] = require $file;
-            }
+                $this->words[$loc] = (array)\App\Core\ConfigLoader::loadFile($file);
         }
 
         if (empty($this->words['en'])) {

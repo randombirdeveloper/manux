@@ -8,6 +8,7 @@ class DmConversation
 {
     public ?int $id = null;
     public string $title = '';
+    public ?int $tenant_id = 0;
     public string $created_at = '';
     public string $updated_at = '';
 

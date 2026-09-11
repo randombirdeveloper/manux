@@ -34,11 +34,11 @@ class TemplateEngine
         }
 
         $data['_has_layout'] = ($layout !== null);
-        extract($data, EXTR_SKIP);
+        $data['themeManager'] = $data['themeManager'] ?? $this->themeManager;
 
         ob_start();
         if (file_exists($viewPath)) {
-            require $viewPath;
+            ViewRenderer::include($viewPath, $data);
         } else {
             echo "<div class='error'>" . __('errors.not_found') . "</div>";
         }
@@ -54,7 +54,7 @@ class TemplateEngine
             $layoutPath = $this->themeManager->resolveTemplate($layoutName);
             if (file_exists($layoutPath)) {
                 ob_start();
-                require $layoutPath;
+                ViewRenderer::include($layoutPath, array_merge($data, ['content' => $content]));
                 $content = (string)ob_get_clean();
             }
         }

@@ -16,5 +16,7 @@ return array (
     'recipient_not_found' => 'Alıcı kullanıcı bulunamadı.',
     'send' => 'Gönder',
     'type_message' => 'Bir mesaj yazın...',
+    'unauthorized' => 'Bu konuşmaya erişim yetkiniz yok.',
+    'user_blocked' => 'Engelleme ayarları nedeniyle bu kullanıcıya mesaj gönderemezsiniz.',
   ),
 );

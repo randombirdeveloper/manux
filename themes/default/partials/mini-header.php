@@ -28,7 +28,7 @@ $popularCategories = header_config()->getPopularCategories(10);
                     </a>
                 <?php endforeach; ?>
             <?php else: ?>
-                <a href="<?= htmlspecialchars(url('/categories')) ?>" class="mini-header__item">
+                <a href="<?= htmlspecialchars(function_exists('route') ? route('categories.index') : url('/categories')) ?>" class="mini-header__item">
                     <i class="fa-solid fa-folder-open text-[10px]"></i>
                     <span><?= htmlspecialchars(__('components.navbar.categories')) ?></span>
                 </a>
@@ -36,7 +36,7 @@ $popularCategories = header_config()->getPopularCategories(10);
         </div>
 
         <div class="mini-header__cta">
-            <a href="<?= htmlspecialchars(url('/threads/create')) ?>" class="btn btn--primary btn--sm">
+            <a href="<?= htmlspecialchars(function_exists('route') ? route('threads.create') : url('/threads/create')) ?>" class="btn btn--primary btn--sm">
                 <i class="fa-solid fa-plus text-[10px] mr-1"></i>
                 <span><?= htmlspecialchars(__('threads.create_title')) ?></span>
             </a>

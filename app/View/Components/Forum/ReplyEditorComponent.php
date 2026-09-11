@@ -65,15 +65,14 @@ final class ReplyEditorComponent extends AbstractComponent
         $status = $replyAvail['status'] ?? ($isLocked ? 'locked' : ($currentUserId <= 0 ? 'guest' : 'authorized'));
 
         if ($status === 'locked' || $isLocked) {
-            $alert = new \App\View\Components\AlertComponent();
-            return "<div id='reply-editor' class='reply-editor-wrapper mb-6 w-full'>" . $alert->render([
-                'type' => 'warning',
-                'icon' => 'fa-solid fa-lock',
-                'title' => (string)__('admin.common.locked'),
-                'message' => (string)__('threads.locked_notice_compact'),
-                'compact' => true,
-                'motion' => false,
-            ]) . "</div>";
+            $lockedMsg = htmlspecialchars((string)__('threads.locked_reply_closed'));
+            $lockedTitle = htmlspecialchars((string)__('theme.thread_locked_title'));
+            return "<div id='reply-editor' class='reply-editor-wrapper'>
+                <div class='thread-locked-notice'>
+                    <span class='thread-lock-icon' aria-hidden='true'><i class='fa-solid fa-lock'></i></span>
+                    <div><strong>{$lockedTitle}</strong><p>{$lockedMsg}</p></div>
+                </div>
+            </div>";
         }
 
         if ($status === 'guest') {

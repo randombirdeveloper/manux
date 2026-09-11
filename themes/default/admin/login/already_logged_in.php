@@ -6,16 +6,17 @@ $themeManager = $themeManager ?? ($this instanceof \App\View\TemplateEngine ? $t
 $headPartial = $themeManager->resolveTemplate('admin/partials/head');
 $customizerPartial = $themeManager->resolveTemplate('admin/partials/theme-customizer');
 $siteName = (string)($siteName ?? __('admin.common.default_site_name'));
+$adminDashboardUrl = $redirectUrl ?? (function_exists('route') ? route('admin.dashboard') : admin_url());
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($_SESSION['locale'] ?? 'tr') ?>" class="dark">
 <head>
-    <?php if (file_exists($headPartial)) include $headPartial; ?>
-    <meta http-equiv="refresh" content="5;url=<?= htmlspecialchars($redirectUrl ?? admin_url()) ?>">
+    <?php \App\View\ViewRenderer::include($headPartial, get_defined_vars()); ?>
+    <meta http-equiv="refresh" content="5;url=<?= htmlspecialchars($adminDashboardUrl) ?>">
     <title><?= htmlspecialchars($pageTitle ?? __('admin.login.already_logged_in_title')) ?></title>
 </head>
 <body class="bg-dark-bg text-white font-outfit min-h-screen flex items-center justify-center p-4 selection:bg-brand-600 selection:text-white"
-      data-countdown-url="<?= htmlspecialchars($redirectUrl ?? admin_url()) ?>"
+      data-countdown-url="<?= htmlspecialchars($adminDashboardUrl) ?>"
       data-countdown-template="<?= htmlspecialchars(__('admin.login.redirecting_in')) ?>"
       data-countdown-seconds="5">
 
@@ -66,7 +67,7 @@ $siteName = (string)($siteName ?? __('admin.common.default_site_name'));
         </div>
 
         <div>
-            <a href="<?= htmlspecialchars($redirectUrl ?? admin_url()) ?>" class="group w-full py-3 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition-all shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2.5 no-underline cursor-pointer">
+            <a href="<?= htmlspecialchars($adminDashboardUrl) ?>" class="group w-full py-3 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition-all shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2.5 no-underline cursor-pointer">
                 <span><?= htmlspecialchars(__('admin.login.redirect_now')) ?></span>
                 <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
@@ -75,7 +76,7 @@ $siteName = (string)($siteName ?? __('admin.common.default_site_name'));
         </div>
     </div>
 
-    <?php if (file_exists($customizerPartial)) include $customizerPartial; ?>
+    <?php \App\View\ViewRenderer::include($customizerPartial, get_defined_vars()); ?>
 
     <script src="<?= asset('js/admin.js') ?>" defer></script>
     <script src="<?= asset('js/admin-login.js') ?>" defer></script>

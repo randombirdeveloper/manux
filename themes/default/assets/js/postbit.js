@@ -1,4 +1,15 @@
-document.addEventListener('DOMContentLoaded', () => {
+import './user-hover-card.js';
+import './postbit-layout.js';
+
+(() => {
+  if (window.__postbitScriptLoaded) {
+    if (window.initPostbit) {
+      window.initPostbit();
+    }
+    return;
+  }
+  window.__postbitScriptLoaded = true;
+
   const activeControllers = new Map();
 
   const syncPostReactions = (postId, reactionsList) => {
@@ -310,46 +321,6 @@ document.addEventListener('DOMContentLoaded', () => {
     toggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
   });
 
-  const replyTextarea = document.querySelector('#thread-reply-textarea');
-  const replyForm = document.querySelector('#reply-form');
-  const threadIdMatch = window.location.pathname.match(/\/threads\/(\d+)/);
-  const threadId = threadIdMatch ? threadIdMatch[1] : 'current';
-  const draftStorageKey = `forum_reply_draft_thread_${threadId}`;
-
-  if (replyTextarea) {
-    const savedDraft = localStorage.getItem(draftStorageKey);
-    if (savedDraft && !replyTextarea.value.trim()) {
-      replyTextarea.value = savedDraft;
-    }
-
-    replyTextarea.addEventListener('input', () => {
-      const val = replyTextarea.value;
-      if (val.trim()) {
-        localStorage.setItem(draftStorageKey, val);
-      } else {
-        localStorage.removeItem(draftStorageKey);
-      }
-    });
-  }
-
-  const attachmentsInput = document.querySelector('#reply-attachments');
-  const attachmentsNamesContainer = document.querySelector('#reply-attachments-names');
-  if (attachmentsInput && attachmentsNamesContainer) {
-    attachmentsInput.addEventListener('change', () => {
-      attachmentsNamesContainer.innerHTML = '';
-      if (!attachmentsInput.files || attachmentsInput.files.length === 0) return;
-
-      Array.from(attachmentsInput.files).forEach((file) => {
-        const span = document.createElement('span');
-        span.className = 'reply-editor__file-pill';
-        const sizeKb = Math.round(file.size / 1024);
-        const sizeStr = sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
-        span.textContent = `📎 ${file.name} (${sizeStr})`;
-        attachmentsNamesContainer.appendChild(span);
-      });
-    });
-  }
-
   const renderSimpleMarkdownFallback = (text) => {
     let out = text
       .replace(/&/g, '&amp;')
@@ -378,17 +349,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const textarea = document.querySelector('#thread-reply-textarea');
     if (!previewBox || !textarea) return;
 
-    if (previewBox.style.display === 'none' || !previewBox.style.display) {
-      previewBox.style.display = 'block';
+    const isHidden = previewBox.classList.contains('hidden') || previewBox.hidden;
+    if (isHidden) {
+      previewBox.classList.remove('hidden');
+      previewBox.hidden = false;
       previewBtn.classList.add('btn--active');
       const text = textarea.value.trim();
 
       if (!text) {
-        previewBox.innerHTML = '<p class="text-muted" style="font-style:italic;color:var(--forum-text-secondary, #64748b);">Önizlenecek metin henüz yazılmadı...</p>';
+        previewBox.innerHTML = '<p class="text-muted italic text-slate-400">Önizlenecek metin henüz yazılmadı...</p>';
         return;
       }
 
-      previewBox.innerHTML = '<div style="color:var(--forum-text-secondary, #64748b);font-size:14px;"><i class="fa-solid fa-spinner fa-spin"></i> Önizleme yükleniyor...</div>';
+      previewBox.innerHTML = '<div class="text-sm text-slate-400"><i class="fa-solid fa-spinner fa-spin"></i> Önizleme yükleniyor...</div>';
 
       const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
       try {
@@ -414,13 +387,66 @@ document.addEventListener('DOMContentLoaded', () => {
         previewBox.innerHTML = renderSimpleMarkdownFallback(text);
       }
     } else {
-      previewBox.style.display = 'none';
+      previewBox.classList.add('hidden');
+      previewBox.hidden = true;
       previewBtn.classList.remove('btn--active');
     }
   });
 
-  if (replyForm) {
-    replyForm.addEventListener('submit', async (e) => {
+  const setupReplyEditor = () => {
+    const replyTextarea = document.querySelector('#thread-reply-textarea');
+    const replyForm = document.querySelector('#reply-form');
+    const threadIdMatch = window.location.pathname.match(/\/threads\/(\d+)/);
+    const threadId = threadIdMatch ? threadIdMatch[1] : 'current';
+    const userIdMeta = document.querySelector('meta[name="user-id"]');
+    const currentUserId = userIdMeta ? (userIdMeta.getAttribute('content') || '0') : '0';
+    if (currentUserId === '0') {
+      return;
+    }
+    const draftStorageKey = `forum_reply_draft_u${currentUserId}_thread_${threadId}`;
+
+    if (replyTextarea && !replyTextarea.dataset.draftBound) {
+      replyTextarea.dataset.draftBound = 'true';
+      const savedDraft = localStorage.getItem(draftStorageKey);
+      if (savedDraft && !replyTextarea.value.trim()) {
+        replyTextarea.value = savedDraft;
+      }
+
+      replyTextarea.addEventListener('input', () => {
+        const val = replyTextarea.value;
+        if (val.trim()) {
+          localStorage.setItem(draftStorageKey, val);
+        } else {
+          localStorage.removeItem(draftStorageKey);
+        }
+      });
+    }
+
+    const attachmentsInput = document.querySelector('#reply-attachments');
+    const attachmentsNamesContainer = document.querySelector('#reply-attachments-names');
+    if (attachmentsInput && attachmentsNamesContainer && !attachmentsInput.dataset.bound) {
+      attachmentsInput.dataset.bound = 'true';
+      attachmentsInput.addEventListener('change', () => {
+        attachmentsNamesContainer.innerHTML = '';
+        if (!attachmentsInput.files || attachmentsInput.files.length === 0) return;
+
+        Array.from(attachmentsInput.files).forEach((file) => {
+          const span = document.createElement('span');
+          span.className = 'reply-editor__file-pill inline-flex items-center gap-1.5';
+          const sizeKb = Math.round(file.size / 1024);
+          const sizeStr = sizeKb > 1024 ? `${(sizeKb / 1024).toFixed(1)} MB` : `${sizeKb} KB`;
+          const icon = document.createElement('i');
+          icon.className = 'fa-solid fa-paperclip text-xs text-muted';
+          span.appendChild(icon);
+          span.appendChild(document.createTextNode(` ${file.name} (${sizeStr})`));
+          attachmentsNamesContainer.appendChild(span);
+        });
+      });
+    }
+
+    if (replyForm && !replyForm.dataset.submitBound) {
+      replyForm.dataset.submitBound = 'true';
+      replyForm.addEventListener('submit', async (e) => {
       const submitBtn = replyForm.querySelector('#reply-submit-btn') || replyForm.querySelector('button[type="submit"]');
       if (replyForm.dataset.submitting === 'true') {
         e.preventDefault();
@@ -531,6 +557,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   }
+  };
 
   document.addEventListener('click', async (e) => {
     const delBtn = e.target.closest('[data-action="delete-post"]');
@@ -650,5 +677,37 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   };
 
-  setupCodeCopyButtons();
-});
+  window.initPostbit = () => {
+    setupCodeCopyButtons();
+    setupReplyEditor();
+    if (window.initUserHoverCard) {
+      window.initUserHoverCard();
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      window.initPostbit();
+    });
+  } else {
+    window.initPostbit();
+  }
+
+  document.addEventListener('submit', (e) => {
+    const target = e.target;
+    if (target && target instanceof HTMLFormElement && typeof target.action === 'string' && target.action.includes('/logout')) {
+      const keysToRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('forum_reply_draft_')) {
+          keysToRemove.push(key);
+        }
+      }
+      keysToRemove.forEach((k) => localStorage.removeItem(k));
+    }
+  });
+
+  document.addEventListener('htmx:afterSwap', () => {
+    window.initPostbit();
+  });
+})();

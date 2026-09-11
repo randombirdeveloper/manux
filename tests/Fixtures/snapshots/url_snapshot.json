@@ -1654,6 +1654,11 @@
         "tr": "http://localhost:8080/register",
         "de": "http://localhost:8080/register"
     },
+    "search.results": {
+        "en": "http://localhost:8080/search",
+        "tr": "http://localhost:8080/arama",
+        "de": "http://localhost:8080/suche"
+    },
     "shop.index": {
         "en": "http://localhost:8080/shop",
         "tr": "http://localhost:8080/magaza",

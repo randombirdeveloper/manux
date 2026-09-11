@@ -14,6 +14,7 @@ return array (
       'edit_member' => 'Mitglied bearbeiten',
       'email' => 'E-Mail',
       'mute' => 'Stummschalten',
+      'password_placeholder_edit' => 'Leer lassen, um nicht zu ändern',
       'role' => 'Rolle',
       'stat_active' => 'Aktive Mitglieder',
       'stat_admins' => 'Administratoren',

@@ -7183,6 +7183,24 @@
         "permission": null,
         "plugin": null
     },
+    "search.results": {
+        "name": "search.results",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Modules\\Discovery\\Infrastructure\\Http\\Controllers\\SearchResultsController",
+            "index"
+        ],
+        "href": "routes.search",
+        "prefix_href": "",
+        "slug": "/search",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": null
+    },
     "shop.index": {
         "name": "shop.index",
         "scope": "web",

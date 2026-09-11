@@ -1,22 +1,17 @@
-> Son güncelleme: 2026-09-09
+> Son güncelleme: 2026-09-11
 
 # Bilinen Riskler, Tutarsızlıklar ve Korunması Gereken İnvariantlar
 
 Bu kayıt, doğrulanmış kaynak davranışları ile README/mimari iddiaları arasındaki farkları gelecekte yeniden keşfetmemek içindir. “Risk” her zaman açık bug anlamına gelmez; değişiklik sırasında özellikle doğrulanması gereken sınırı gösterir.
 
-## Güncel test baseline'ı
+## Çözülen ve Güncellenen Maddeler (2026-09-11)
 
-2026-09-09 tarihinde sistem PHP 8.5.10 ile `vendor/bin/phpunit` çalıştırıldı:
-
-- 1.354 test, 13.987 assertion; 0 assertion failure, 0 error, %100 başarılı (Exit Code 0).
-- PHPStan Level 8 analizi 1.628 dosya üzerinde 0 hata ile tamamlandı ([OK] No errors).
-- Vitest frontend birim testleri (3 dosya, 9 test) %100 başarılı.
-- Playwright E2E testleri (28 test) %100 başarılı; reflow (320px, 390px, 768px, 1024px, 1440px, 1920px), tema modu, dokunma hedefleri ve kullanıcı akışları doğrulandı.
-- Asset build (`npm run build`): Tailwind forumdan ayrıştırıldı; Vite multi-entry derlemesi ve SHA-384 bütünlük manifesti devrede; CSS gzip 14.96 kB (50 kB bütçesi altında).
-- Test izolasyonu: SQLite geçici veritabanları otomatik temizlenir; test sürecinde disk tüketimi stabilize edilmiştir.
-- Çeviri katalogları: en/tr/de 100% eşitlik; mimari testleri sıfır hardcoded metin onaylı.
-- Strict CSP: `style-src-attr 'none'`, `CspStyleRegistry` kullanımı.
-- HTML Yorum Yasağı: `themes/default` ve `app` altındaki tüm sunum ve mantık şablonları HTML/kod yorumlarından arındırıldı.
+- **P0 DM Yetki ve Katılımcılık Denetimi:** `DefaultDirectMessageManager` ve `DmChatApiController` üzerinde katılımcılık (`isParticipant`), engel (`isBlockedBetween`) ve kiracı (`tenant_id`) kontrolleri bağlandı. Yetkisiz mesaj okuma ve okundu işaretlemeler engellendi; engellenen kullanıcı gönderimlerine 422, katılımcı olmayan isteklere 403 döndürüldü. Konuşma listeleme sorguları batched sorgularla optimize edildi.
+- **P0 Yanıt Taslağı Kullanıcı İzolasyonu:** `postbit.js` yanıt taslağı localStorage anahtarları `forum_reply_draft_u${userId}_thread_${threadId}` şeklinde izole edildi; anonim kullanıcılar için taslak yazımı devre dışı bırakıldı ve oturum kapatma formunda taslak anahtarlarının temizlenmesi garanti altına alındı.
+- **P1 Arama Doğruluğu ve Sayfalama Konumlandırması:** Sabit `20` gönderi varsayımı yerine merkezi `PostPageResolver` kullanılarak gönderi sayfa konumlandırması dinamikleştirildi; arama sonuçlarında erişilemeyen veya silinmiş konular için açık hata ve boş durum kartları oluşturuldu.
+- **P1 Forum İstatistikleri Tutarlılığı:** `ForumStatsComponent::getGlobalStats()` fallback mantığı Repository sözleşmeleri üzerinden yapılandırıldı; arama ve kullanıcı profili sayfalarına veri aktarımı standartlaştırıldı.
+- **P1 Çift HTML Kodlaması ve Sunum Tutarlılığı:** `TextPresenter` servisi devreye alınarak (`normalizeTitle`, `safeText`) hem `ThreadListComponent` hem de arama/profil ekranlarında önceden kodlanmış entity'lerin ikinci kez `htmlspecialchars` ile bozulması engellendi.
+- **P2 Playwright Test Ortamı İzolasyonu:** `playwright.config.js` geliştirme veritabanından bağımsız `test_playwright.sqlite` kullanacak şekilde yapılandırıldı.
 
 ## Çözülen ve Güncellenen Maddeler (2026-09-09)
 

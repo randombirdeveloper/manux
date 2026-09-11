@@ -28,7 +28,7 @@ $memberForm = FormBuilder::create($updateUrl, 'POST')
     ])
     ->password('password', [
         'label' => __('admin.common.password'),
-        'placeholder' => 'Leave blank to keep unchanged',
+        'placeholder' => __('admin.modules.members.password_placeholder_edit'),
         'icon' => 'fa-lock',
     ])
     ->select('role_id', $roleOptions, [

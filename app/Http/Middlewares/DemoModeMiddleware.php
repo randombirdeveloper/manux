@@ -52,7 +52,7 @@ class DemoModeMiddleware implements MiddlewareInterface
 
                     $msg = __('errors.forbidden');
                     $view = new \App\View\TemplateEngine();
-                    $innerHtml = "<div class='card text-center p-8 my-8'><h1 class='text-4xl text-warning mb-4'>⚠️ " . htmlspecialchars(__('admin.modules.settings.demo_mode')) . "</h1><p class='text-lg text-muted mb-6'>" . htmlspecialchars($msg) . "</p><a href='" . htmlspecialchars(url('/')) . "' class='btn btn--primary'>" . htmlspecialchars(__('admin.error_page.back_to_home')) . "</a></div>";
+                    $innerHtml = "<div class='card text-center p-8 my-8'><h1 class='text-4xl text-warning mb-4'><i class='fa-solid fa-triangle-exclamation mr-2 text-warning'></i>" . htmlspecialchars(__('admin.modules.settings.demo_mode')) . "</h1><p class='text-lg text-muted mb-6'>" . htmlspecialchars($msg) . "</p><a href='" . htmlspecialchars(function_exists('route') ? route('forum.index') : url('/')) . "' class='btn btn--primary'>" . htmlspecialchars(__('admin.error_page.back_to_home')) . "</a></div>";
                     
                     try {
                         $html = $view->render('errors/404', ['message' => $msg], 'layouts/main');

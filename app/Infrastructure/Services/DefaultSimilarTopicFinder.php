@@ -4,19 +4,33 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Services;
 
+use App\Application\Contracts\EntityStoreInterface;
 use App\Application\Contracts\SimilarTopicFinderInterface;
 use App\Database\Connection;
-use PDO;
-use Throwable;
+use App\Database\EntityManager;
+use App\Domain\Entities\Post;
+use App\Domain\Entities\Thread;
 use App\Search\SemanticTextVectorizer;
+use Throwable;
 
 class DefaultSimilarTopicFinder implements SimilarTopicFinderInterface
 {
-    private Connection $connection;
+    private EntityStoreInterface $em;
 
-    public function __construct(?Connection $connection = null, private readonly ?SemanticTextVectorizer $vectorizer = null)
-    {
-        $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
+    public function __construct(
+        ?Connection $connection = null,
+        private readonly ?SemanticTextVectorizer $vectorizer = null,
+        ?EntityStoreInterface $em = null
+    ) {
+        if ($em !== null) {
+            $this->em = $em;
+        } elseif ($connection !== null) {
+            $this->em = new EntityManager($connection);
+        } elseif (function_exists('app') && app()->has(EntityStoreInterface::class)) {
+            $this->em = app(EntityStoreInterface::class);
+        } else {
+            $this->em = new EntityManager();
+        }
     }
 
     public function findSimilar(string $title, int $limit = 5): array
@@ -28,28 +42,35 @@ class DefaultSimilarTopicFinder implements SimilarTopicFinderInterface
 
         $results = [];
         try {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->query('SELECT t.id, t.title, t.slug, t.views, COUNT(p.id) AS reply_count FROM threads t LEFT JOIN posts p ON p.thread_id = t.id AND p.deleted_at IS NULL WHERE t.deleted_at IS NULL GROUP BY t.id, t.title, t.slug, t.views ORDER BY t.id DESC LIMIT 200');
-            if ($stmt !== false) {
-                while ($row = $stmt->fetch()) {
-                    $existingTitle = (string)$row['title'];
-                    $score = $this->calculateSimilarity($cleanTitle, $existingTitle);
-                    if ($score >= 35.0) {
-                        $results[] = [
-                            'id' => (int)$row['id'],
-                            'title' => $existingTitle,
-                            'slug' => (string)($row['slug'] ?? ''),
-                            'similarity_score' => round($score, 1),
-                            'reply_count' => (int)($row['reply_count'] ?? 0),
-                        ];
-                    }
+            $threads = $this->em->findBy(Thread::class, [], ['id' => 'DESC'], 200);
+            $threadIds = array_values(array_filter(
+                array_map(static fn(Thread $t): int => (int)($t->id ?? 0), $threads),
+                static fn(int $id): bool => $id > 0
+            ));
+
+            $replyCounts = !empty($threadIds)
+                ? $this->em->countGroupedBy(Post::class, 'thread_id', ['thread_id' => $threadIds])
+                : [];
+
+            foreach ($threads as $thread) {
+                $existingTitle = (string)$thread->title;
+                $score = $this->calculateSimilarity($cleanTitle, $existingTitle);
+                if ($score >= 35.0) {
+                    $tid = (int)$thread->id;
+                    $results[] = [
+                        'id' => $tid,
+                        'title' => $existingTitle,
+                        'slug' => (string)$thread->slug,
+                        'similarity_score' => round($score, 1),
+                        'reply_count' => (int)($replyCounts[$tid] ?? 0),
+                    ];
                 }
             }
-        } catch (Throwable $e) {
+        } catch (Throwable) {
             return [];
         }
 
-        usort($results, function (array $a, array $b): int {
+        usort($results, static function (array $a, array $b): int {
             return ($b['similarity_score'] <=> $a['similarity_score']);
         });
 

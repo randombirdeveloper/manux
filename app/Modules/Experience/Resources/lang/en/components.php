@@ -23,6 +23,8 @@ return array (
   'active_members' => 
   array (
     'title' => 'Community members',
+    'count_single' => ':count member',
+    'count_multiple' => ':count members',
     'empty' => 'No members found.',
     'show_all' => 'View all',
     'show_less' => 'Show less',

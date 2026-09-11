@@ -50,20 +50,24 @@ final class PostListComponent extends AbstractComponent
             ? (string)$p['postbit_orientation']
             : (string)($slots['postbitOrientation'] ?? 'horizontal');
 
-        $html = "<div class='thread-posts-flow flex flex-col gap-5 w-full mb-6'>";
+        $orientation = in_array($orientation, ['horizontal', 'vertical'], true) ? $orientation : 'horizontal';
+        $config = (array)($slots['postbitConfig'] ?? []);
+        $allowOverride = !isset($config['user_override_allowed']) || in_array($config['user_override_allowed'], [true, 1, '1'], true);
+        $preferenceKey = htmlspecialchars((string)($slots['postbitPreferenceKey'] ?? ''));
+        $html = "<div class='thread-posts-flow' data-postbit-list data-orientation='{$orientation}' data-preference-key='{$preferenceKey}'>";
+        if ($allowOverride) {
+            $label = htmlspecialchars((string)__('theme.postbit_layout_label'));
+            $html .= "<div class='postbit-layout-toolbar'><span class='postbit-layout-toolbar__label'>{$label}</span><div class='postbit-layout-switch' role='group' aria-label='{$label}' hidden>";
+            foreach (['horizontal' => 'columns', 'vertical' => 'bars'] as $mode => $icon) {
+                $name = htmlspecialchars((string)($mode === 'horizontal' ? __('theme.orientation_horizontal') : __('theme.orientation_vertical')));
+                $description = htmlspecialchars((string)($mode === 'horizontal' ? __('theme.postbit_side_by_side') : __('theme.postbit_stacked')));
+                $pressed = $orientation === $mode ? 'true' : 'false';
+                $html .= "<button type='button' class='postbit-layout-switch__button' data-postbit-mode='{$mode}' aria-pressed='{$pressed}' title='{$description}'><i class='fa-solid fa-{$icon}' aria-hidden='true'></i><span>{$name}<small>{$description}</small></span></button>";
+            }
+            $html .= "</div></div>";
+        }
 
         $alertComp = new \App\View\Components\AlertComponent();
-        $isLocked = !empty(is_object($thread) ? ($thread->is_locked ?? false) : ($thread['is_locked'] ?? false));
-        if ($isLocked) {
-            $html .= "<div class='mb-2'>" . $alertComp->render([
-                'type' => 'warning',
-                'icon' => 'fa-solid fa-lock',
-                'title' => (string)__('theme.thread.locked'),
-                'message' => (string)__('threads.locked_notice_full'),
-                'motion' => true,
-                'dismissible' => false,
-            ]) . "</div>";
-        }
 
         if (!empty($slots['solutionPost']) && !empty($slots['solutionJumpUrl'])) {
             $sol = $slots['solutionPost'];
@@ -104,6 +108,7 @@ final class PostListComponent extends AbstractComponent
                 'post' => $post,
                 'postIndex' => $currentPostIndex,
                 'postbitOrientation' => $orientation,
+                'postbitConfig' => (array)($slots['postbitConfig'] ?? []),
             ]);
 
             ob_start();
@@ -113,6 +118,11 @@ final class PostListComponent extends AbstractComponent
             $html .= (string)ob_get_clean();
         }
 
+        if (function_exists('load_partial')) {
+            ob_start();
+            load_partial('user-hover-card', $slots);
+            $html .= (string)ob_get_clean();
+        }
         $html .= "</div>";
 
         if (isset($slots['pagination']) && (int)($slots['pagination']['totalPages'] ?? 1) > 1) {

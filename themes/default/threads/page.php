@@ -33,7 +33,7 @@ declare(strict_types=1);
                     </span>
                 <?php endif; ?>
                 <?php if (!empty($thread->prefix_id)): ?>
-                    <?php $prefixId = (int)$thread->prefix_id; require dirname(__DIR__) . '/partials/thread_prefix.php'; ?>
+                    <?php \App\View\ViewRenderer::include(\App\Core\Path::themePartial('default', 'thread_prefix.php'), array_merge(get_defined_vars(), ['prefixId' => (int)$thread->prefix_id])); ?>
                 <?php endif; ?>
                 <h3 class="thread-row__title">
                     <a href="<?= htmlspecialchars($threadUrl, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string)$thread->title, ENT_QUOTES, 'UTF-8') ?></a>

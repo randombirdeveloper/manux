@@ -16,5 +16,7 @@ return array (
     'recipient_not_found' => 'Empfänger nicht gefunden.',
     'send' => 'Senden',
     'type_message' => 'Nachricht eingeben...',
+    'unauthorized' => 'Sie sind nicht berechtigt, auf diese Unterhaltung zuzugreifen.',
+    'user_blocked' => 'Aufgrund von Blockiereinstellungen können Sie diesem Benutzer keine Nachrichten senden.',
   ),
 );

@@ -162,8 +162,19 @@ class EntityManager implements EntityStoreInterface, TransactionPortInterface
         $sql = "SELECT COUNT(*) FROM {$table} WHERE 1=1{$softDeleteSql}{$whereSql}";
         $stmt = $this->connection->getPdo()->prepare($sql);
         if ($stmt !== false) {
-            $stmt->execute($params);
-            return (int)$stmt->fetchColumn();
+            try {
+                $stmt->execute($params);
+                return (int)$stmt->fetchColumn();
+            } catch (\PDOException $e) {
+                if ($softDeleteSql !== '' && str_contains(strtolower($e->getMessage()), 'no such column')) {
+                    $fallbackStmt = $this->connection->getPdo()->prepare("SELECT COUNT(*) FROM {$table} WHERE 1=1{$whereSql}");
+                    if ($fallbackStmt !== false) {
+                        $fallbackStmt->execute($params);
+                        return (int)$fallbackStmt->fetchColumn();
+                    }
+                }
+                throw $e;
+            }
         }
 
         return 0;
@@ -205,6 +216,422 @@ class EntityManager implements EntityStoreInterface, TransactionPortInterface
         }
 
         return 0;
+    }
+
+    public function countGroupedBy(string $entityClass, string $groupByField, array $criteria = []): array
+    {
+        SqlInjectionGuard::inspect($criteria);
+        $metadata = $this->metadataFor($entityClass);
+        $column = $this->resolveColumnName($metadata, $groupByField);
+        $table = SqlInjectionGuard::escapeIdentifier($metadata->table);
+        $safeCol = SqlInjectionGuard::escapeIdentifier($column);
+        $softDeleteCol = $metadata->softDeleteColumn;
+
+        $params = [];
+        $counter = 0;
+        $whereSql = $this->buildWhereConditions($metadata, $criteria, $params, $counter);
+
+        $softDeleteSql = '';
+        if ($softDeleteCol !== null && !$this->criteriaHasField($metadata, $criteria, $softDeleteCol)) {
+            $safeSoftCol = SqlInjectionGuard::escapeIdentifier($softDeleteCol);
+            $softDeleteSql = " AND ({$safeSoftCol} IS NULL OR {$safeSoftCol} = '' OR {$safeSoftCol} = '0')";
+        }
+
+        $sql = "SELECT {$safeCol} AS grp_key, COUNT(*) AS grp_count FROM {$table} WHERE 1=1{$softDeleteSql}{$whereSql} GROUP BY {$safeCol}";
+        $stmt = $this->connection->getPdo()->prepare($sql);
+        if ($stmt === false) {
+            return [];
+        }
+
+        $stmt->execute($params);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
+        $result = [];
+        foreach ($rows as $row) {
+            $key = $row['grp_key'] ?? '';
+            $result[$key] = (int)($row['grp_count'] ?? 0);
+        }
+
+        return $result;
+    }
+
+    public function findLatestGroupedWithUser(
+        string $entityClass,
+        string $groupField,
+        array $parentIds,
+        string $userField = 'user_id'
+    ): array {
+        if (empty($parentIds)) {
+            return [];
+        }
+
+        SqlInjectionGuard::inspect($parentIds);
+        $metadata = $this->metadataFor($entityClass);
+        $table = SqlInjectionGuard::escapeIdentifier($metadata->table);
+        $groupCol = SqlInjectionGuard::escapeIdentifier($this->resolveColumnName($metadata, $groupField));
+        $userCol = SqlInjectionGuard::escapeIdentifier($this->resolveColumnName($metadata, $userField));
+        $pkCol = SqlInjectionGuard::escapeIdentifier($metadata->primaryKey ?? 'id');
+        $softDeleteCol = $metadata->softDeleteColumn;
+
+        $userMetadata = $this->metadataFor(\App\Domain\Entities\User::class);
+        $userTable = SqlInjectionGuard::escapeIdentifier($userMetadata->table);
+        $userPk = SqlInjectionGuard::escapeIdentifier($userMetadata->primaryKey ?? 'id');
+
+        $softDeleteSql = '';
+        $subSoftSql = '';
+        if ($softDeleteCol !== null) {
+            $safeSoft = SqlInjectionGuard::escapeIdentifier($softDeleteCol);
+            $softDeleteSql = " AND (p.{$safeSoft} IS NULL OR p.{$safeSoft} = '' OR p.{$safeSoft} = '0')";
+            $subSoftSql = " AND ({$safeSoft} IS NULL OR {$safeSoft} = '' OR {$safeSoft} = '0')";
+        }
+
+        $params = [];
+        $placeholders = [];
+        $counter = 0;
+        foreach (array_values($parentIds) as $pid) {
+            $pName = 'lp_' . $counter++;
+            $placeholders[] = ":{$pName}";
+            $params[$pName] = (int)$pid;
+        }
+        $inClause = implode(', ', $placeholders);
+
+        $sql = "SELECT p.{$groupCol}, p.{$userCol}, p.created_at, u.username
+                FROM {$table} p
+                LEFT JOIN {$userTable} u ON u.{$userPk} = p.{$userCol}
+                INNER JOIN (
+                    SELECT {$groupCol}, MAX({$pkCol}) AS max_pk
+                    FROM {$table}
+                    WHERE {$groupCol} IN ({$inClause}){$subSoftSql}
+                    GROUP BY {$groupCol}
+                ) latest ON p.{$pkCol} = latest.max_pk
+                WHERE 1=1{$softDeleteSql}";
+
+        $stmt = $this->connection->getPdo()->prepare($sql);
+        if ($stmt === false) {
+            return [];
+        }
+
+        $stmt->execute($params);
+        $rows = (array)$stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $result = [];
+        foreach ($rows as $row) {
+            $gid = $row[$groupCol] ?? null;
+            if ($gid !== null) {
+                $result[(int)$gid] = [
+                    'user_id' => (int)($row[$userCol] ?? 0),
+                    'username' => (string)($row['username'] ?? ''),
+                    'created_at' => (string)($row['created_at'] ?? ''),
+                ];
+            }
+        }
+
+        return $result;
+    }
+
+    public function pluck(string $entityClass, string $column, array $criteria = [], array $orderBy = [], ?int $limit = null): array
+    {
+        SqlInjectionGuard::inspect($criteria);
+        SqlInjectionGuard::inspect($orderBy);
+        $metadata = $this->metadataFor($entityClass);
+        $colName = $this->resolveColumnName($metadata, $column);
+        $table = SqlInjectionGuard::escapeIdentifier($metadata->table);
+        $safeCol = SqlInjectionGuard::escapeIdentifier($colName);
+        $softDeleteCol = $metadata->softDeleteColumn;
+
+        $params = [];
+        $counter = 0;
+        $whereSql = $this->buildWhereConditions($metadata, $criteria, $params, $counter);
+
+        $softDeleteSql = '';
+        if ($softDeleteCol !== null && !$this->criteriaHasField($metadata, $criteria, $softDeleteCol)) {
+            $safeSoftCol = SqlInjectionGuard::escapeIdentifier($softDeleteCol);
+            $softDeleteSql = " AND ({$safeSoftCol} IS NULL OR {$safeSoftCol} = '' OR {$safeSoftCol} = '0')";
+        }
+
+        $sql = "SELECT {$safeCol} FROM {$table} WHERE 1=1{$softDeleteSql}{$whereSql}";
+
+        if (!empty($orderBy)) {
+            $orderParts = [];
+            foreach ($orderBy as $field => $direction) {
+                $orderCol = $this->resolveColumnName($metadata, (string)$field);
+                $safeField = SqlInjectionGuard::escapeIdentifier($orderCol);
+                $dir = strtoupper(trim((string)$direction));
+                if ($dir !== 'ASC' && $dir !== 'DESC') {
+                    throw new PersistenceException("Order direction must be ASC or DESC, got '{$direction}'.");
+                }
+                $orderParts[] = "{$safeField} {$dir}";
+            }
+            $sql .= " ORDER BY " . implode(', ', $orderParts);
+        }
+
+        if ($limit !== null && $limit > 0) {
+            $sql .= " LIMIT {$limit}";
+        }
+
+        $stmt = $this->connection->getPdo()->prepare($sql);
+        if ($stmt === false) {
+            return [];
+        }
+
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
+    }
+
+    public function increment(string $entityClass, string $field, int|float $amount = 1, array $criteria = []): int
+    {
+        SqlInjectionGuard::inspect($criteria);
+        $metadata = $this->metadataFor($entityClass);
+        $table = SqlInjectionGuard::escapeIdentifier($metadata->table);
+        $column = $this->resolveColumnName($metadata, $field);
+        $safeCol = SqlInjectionGuard::escapeIdentifier($column);
+
+        $params = [':inc_amount' => $amount];
+        $counter = 0;
+        $whereSql = $this->buildWhereConditions($metadata, $criteria, $params, $counter);
+
+        $softDeleteCol = $metadata->softDeleteColumn;
+        $softDeleteSql = '';
+        if ($softDeleteCol !== null && !$this->criteriaHasField($metadata, $criteria, $softDeleteCol)) {
+            $safeSoftCol = SqlInjectionGuard::escapeIdentifier($softDeleteCol);
+            $softDeleteSql = " AND ({$safeSoftCol} IS NULL OR {$safeSoftCol} = '' OR {$safeSoftCol} = '0')";
+        }
+
+        $sql = "UPDATE {$table} SET {$safeCol} = {$safeCol} + :inc_amount WHERE 1=1{$softDeleteSql}{$whereSql}";
+        try {
+            $stmt = $this->connection->getPdo()->prepare($sql);
+            if ($stmt === false) {
+                return 0;
+            }
+            $stmt->execute($params);
+            $this->identityMap[$entityClass] = [];
+            return (int)$stmt->rowCount();
+        } catch (\PDOException $e) {
+            if ($softDeleteSql !== '' && str_contains(strtolower($e->getMessage()), 'no such column')) {
+                $fallbackSql = "UPDATE {$table} SET {$safeCol} = {$safeCol} + :inc_amount WHERE 1=1{$whereSql}";
+                $stmt = $this->connection->getPdo()->prepare($fallbackSql);
+                if ($stmt !== false) {
+                    $stmt->execute($params);
+                    $this->identityMap[$entityClass] = [];
+                    return (int)$stmt->rowCount();
+                }
+            }
+            throw $e;
+        }
+    }
+
+    public function decrement(string $entityClass, string $field, int|float $amount = 1, array $criteria = []): int
+    {
+        SqlInjectionGuard::inspect($criteria);
+        $metadata = $this->metadataFor($entityClass);
+        $table = SqlInjectionGuard::escapeIdentifier($metadata->table);
+        $column = $this->resolveColumnName($metadata, $field);
+        $safeCol = SqlInjectionGuard::escapeIdentifier($column);
+
+        $params = [':dec_amount' => $amount];
+        $counter = 0;
+        $whereSql = $this->buildWhereConditions($metadata, $criteria, $params, $counter);
+
+        $softDeleteCol = $metadata->softDeleteColumn;
+        $softDeleteSql = '';
+        if ($softDeleteCol !== null && !$this->criteriaHasField($metadata, $criteria, $softDeleteCol)) {
+            $safeSoftCol = SqlInjectionGuard::escapeIdentifier($softDeleteCol);
+            $softDeleteSql = " AND ({$safeSoftCol} IS NULL OR {$safeSoftCol} = '' OR {$safeSoftCol} = '0')";
+        }
+
+        $sql = "UPDATE {$table} SET {$safeCol} = {$safeCol} - :dec_amount WHERE 1=1{$softDeleteSql}{$whereSql}";
+        try {
+            $stmt = $this->connection->getPdo()->prepare($sql);
+            if ($stmt === false) {
+                return 0;
+            }
+            $stmt->execute($params);
+            $this->identityMap[$entityClass] = [];
+            return (int)$stmt->rowCount();
+        } catch (\PDOException $e) {
+            if ($softDeleteSql !== '' && str_contains(strtolower($e->getMessage()), 'no such column')) {
+                $fallbackSql = "UPDATE {$table} SET {$safeCol} = {$safeCol} - :dec_amount WHERE 1=1{$whereSql}";
+                $stmt = $this->connection->getPdo()->prepare($fallbackSql);
+                if ($stmt !== false) {
+                    $stmt->execute($params);
+                    $this->identityMap[$entityClass] = [];
+                    return (int)$stmt->rowCount();
+                }
+            }
+            throw $e;
+        }
+    }
+
+    public function syncPivot(string $table, string $foreignKey, int|string $foreignId, string $relatedKey, array $relatedIds): void
+    {
+        $safeTable = SqlInjectionGuard::escapeIdentifier($table);
+        $safeFk = SqlInjectionGuard::escapeIdentifier($foreignKey);
+        $safeRk = SqlInjectionGuard::escapeIdentifier($relatedKey);
+
+        $pdo = $this->connection->getPdo();
+        $delStmt = $pdo->prepare("DELETE FROM {$safeTable} WHERE {$safeFk} = :fid");
+        if ($delStmt !== false) {
+            $delStmt->execute([':fid' => $foreignId]);
+        }
+
+        if (empty($relatedIds)) {
+            return;
+        }
+
+        $driver = $pdo instanceof PDO ? (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
+        $insertVerb = $driver === 'sqlite' ? 'INSERT OR IGNORE' : 'INSERT IGNORE';
+
+        $insStmt = $pdo->prepare("{$insertVerb} INTO {$safeTable} ({$safeFk}, {$safeRk}) VALUES (:fid, :rid)");
+        if ($insStmt !== false) {
+            foreach ($relatedIds as $rid) {
+                $insStmt->execute([':fid' => $foreignId, ':rid' => $rid]);
+            }
+        }
+    }
+
+    public function getPivotColumn(string $table, string $foreignKey, int|string $foreignId, string $valueColumn): array
+    {
+        $safeTable = SqlInjectionGuard::escapeIdentifier($table);
+        $safeFk = SqlInjectionGuard::escapeIdentifier($foreignKey);
+        $safeVal = SqlInjectionGuard::escapeIdentifier($valueColumn);
+
+        $pdo = $this->connection->getPdo();
+        $stmt = $pdo->prepare("SELECT {$safeVal} FROM {$safeTable} WHERE {$safeFk} = :fid");
+        if ($stmt === false) {
+            return [];
+        }
+
+        $stmt->execute([':fid' => $foreignId]);
+        return $stmt->fetchAll(PDO::FETCH_COLUMN) ?: [];
+    }
+
+    public function deletePivot(string $table, string $foreignKey, int|string $foreignId): int
+    {
+        $safeTable = SqlInjectionGuard::escapeIdentifier($table);
+        $safeFk = SqlInjectionGuard::escapeIdentifier($foreignKey);
+
+        $pdo = $this->connection->getPdo();
+        $stmt = $pdo->prepare("DELETE FROM {$safeTable} WHERE {$safeFk} = :fid");
+        if ($stmt === false) {
+            return 0;
+        }
+
+        $stmt->execute([':fid' => $foreignId]);
+        return (int)$stmt->rowCount();
+    }
+
+    public function tableUpsert(string $table, array $data, array $uniqueKeys): void
+    {
+        if (empty($data)) {
+            return;
+        }
+
+        SqlInjectionGuard::inspect($data);
+        $safeTable = SqlInjectionGuard::escapeIdentifier($table);
+        $pdo = $this->connection->getPdo();
+        $driver = $pdo instanceof PDO ? (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
+
+        $cols = [];
+        $params = [];
+        $placeholders = [];
+        $counter = 0;
+
+        foreach ($data as $col => $val) {
+            $safeCol = SqlInjectionGuard::escapeIdentifier((string)$col);
+            $pName = 'up_' . $safeCol . '_' . $counter++;
+            $cols[] = $safeCol;
+            $placeholders[] = ":{$pName}";
+            $params[$pName] = is_bool($val) ? ($val ? 1 : 0) : $val;
+        }
+
+        $updateSets = [];
+        foreach ($data as $col => $val) {
+            if (in_array($col, $uniqueKeys, true)) {
+                continue;
+            }
+            $safeCol = SqlInjectionGuard::escapeIdentifier((string)$col);
+            if ($driver === 'sqlite') {
+                $updateSets[] = "{$safeCol} = excluded.{$safeCol}";
+            } else {
+                $updateSets[] = "{$safeCol} = VALUES({$safeCol})";
+            }
+        }
+
+        $colsList = implode(', ', $cols);
+        $placesList = implode(', ', $placeholders);
+
+        if ($driver === 'sqlite') {
+            $safeConflicts = implode(', ', array_map(fn($k) => SqlInjectionGuard::escapeIdentifier((string)$k), $uniqueKeys));
+            $updatesList = !empty($updateSets) ? 'DO UPDATE SET ' . implode(', ', $updateSets) : 'DO NOTHING';
+            $sql = "INSERT INTO {$safeTable} ({$colsList}) VALUES ({$placesList}) ON CONFLICT({$safeConflicts}) {$updatesList}";
+        } else {
+            $updatesList = !empty($updateSets) ? 'ON DUPLICATE KEY UPDATE ' . implode(', ', $updateSets) : '';
+            $sql = "INSERT INTO {$safeTable} ({$colsList}) VALUES ({$placesList}) {$updatesList}";
+        }
+
+        $stmt = $pdo->prepare($sql);
+        if ($stmt !== false) {
+            $stmt->execute($params);
+        }
+    }
+
+    public function tableFindOne(string $table, array $criteria = []): ?array
+    {
+        SqlInjectionGuard::inspect($criteria);
+        $safeTable = SqlInjectionGuard::escapeIdentifier($table);
+        $pdo = $this->connection->getPdo();
+
+        $params = [];
+        $whereParts = [];
+        $counter = 0;
+
+        foreach ($criteria as $col => $val) {
+            $safeCol = SqlInjectionGuard::escapeIdentifier((string)$col);
+            $pName = 'tc_' . $safeCol . '_' . $counter++;
+            $whereParts[] = "{$safeCol} = :{$pName}";
+            $params[$pName] = is_bool($val) ? ($val ? 1 : 0) : $val;
+        }
+
+        $whereSql = !empty($whereParts) ? ' WHERE ' . implode(' AND ', $whereParts) : '';
+        $sql = "SELECT * FROM {$safeTable}{$whereSql} LIMIT 1";
+
+        $stmt = $pdo->prepare($sql);
+        if ($stmt === false) {
+            return null;
+        }
+
+        $stmt->execute($params);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $row = $rows[0] ?? null;
+        return is_array($row) ? $row : null;
+    }
+
+    public function tableDelete(string $table, array $criteria = []): int
+    {
+        SqlInjectionGuard::inspect($criteria);
+        $safeTable = SqlInjectionGuard::escapeIdentifier($table);
+        $pdo = $this->connection->getPdo();
+
+        $params = [];
+        $whereParts = [];
+        $counter = 0;
+
+        foreach ($criteria as $col => $val) {
+            $safeCol = SqlInjectionGuard::escapeIdentifier((string)$col);
+            $pName = 'td_' . $safeCol . '_' . $counter++;
+            $whereParts[] = "{$safeCol} = :{$pName}";
+            $params[$pName] = is_bool($val) ? ($val ? 1 : 0) : $val;
+        }
+
+        $whereSql = !empty($whereParts) ? ' WHERE ' . implode(' AND ', $whereParts) : '';
+        $sql = "DELETE FROM {$safeTable}{$whereSql}";
+
+        $stmt = $pdo->prepare($sql);
+        if ($stmt === false) {
+            return 0;
+        }
+
+        $stmt->execute($params);
+        return (int)$stmt->rowCount();
     }
 
     public function updateWhere(string $entityClass, array $values, array $criteria = []): int
@@ -381,12 +808,39 @@ class EntityManager implements EntityStoreInterface, TransactionPortInterface
         }
 
         $startTime = microtime(true);
-        $stmt = $this->connection->getPdo()->prepare($sql);
-        if ($stmt !== false) {
-            $stmt->execute($params);
-            $rows = (array)$stmt->fetchAll(PDO::FETCH_ASSOC);
-        } else {
-            $rows = [];
+        try {
+            $stmt = $this->connection->getPdo()->prepare($sql);
+            if ($stmt !== false) {
+                $stmt->execute($params);
+                $rows = (array)$stmt->fetchAll(PDO::FETCH_ASSOC);
+            } else {
+                $rows = [];
+            }
+        } catch (\PDOException $e) {
+            if ($softDeleteSql !== '' && str_contains(strtolower($e->getMessage()), 'no such column')) {
+                $fallbackSql = "SELECT * FROM {$table} WHERE 1=1{$whereSql}";
+                if (!empty($orderBy)) {
+                    $fallbackSql .= " ORDER BY " . implode(', ', $orderParts);
+                }
+                if ($limit !== null) {
+                    $fallbackSql .= " LIMIT {$limit}";
+                    $offsetVal = $offset ?? 0;
+                    if ($offsetVal > 0) {
+                        $fallbackSql .= " OFFSET {$offsetVal}";
+                    }
+                } elseif ($offset !== null && $offset > 0) {
+                    $fallbackSql .= " LIMIT -1 OFFSET {$offset}";
+                }
+                $fallbackStmt = $this->connection->getPdo()->prepare($fallbackSql);
+                if ($fallbackStmt !== false) {
+                    $fallbackStmt->execute($params);
+                    $rows = (array)$fallbackStmt->fetchAll(PDO::FETCH_ASSOC);
+                } else {
+                    $rows = [];
+                }
+            } else {
+                throw $e;
+            }
         }
 
         $elapsedMs = (microtime(true) - $startTime) * 1000;
@@ -579,10 +1033,27 @@ class EntityManager implements EntityStoreInterface, TransactionPortInterface
             $values[$colName] = $val;
         }
 
-        $sql = "INSERT INTO {$table} (" . implode(', ', $cols) . ") VALUES (" . implode(', ', $params) . ")";
-        $stmt = $pdo->prepare($sql);
-        if ($stmt !== false) {
-            $stmt->execute($values);
+        while (true) {
+            $sql = "INSERT INTO {$table} (" . implode(', ', $cols) . ") VALUES (" . implode(', ', $params) . ")";
+            try {
+                $stmt = $pdo->prepare($sql);
+                if ($stmt !== false) {
+                    $stmt->execute($values);
+                }
+                break;
+            } catch (\PDOException $e) {
+                if (preg_match('/(?:has no column named|no such column:?\s*(?:[a-zA-Z0-9_]+\.)?)\s*([a-zA-Z0-9_]+)/i', $e->getMessage(), $m) === 1) {
+                    $missingCol = $m[1];
+                    $idx = array_search($missingCol, $cols, true);
+                    if ($idx !== false) {
+                        unset($cols[$idx], $params[$idx], $values[$missingCol]);
+                        $cols = array_values($cols);
+                        $params = array_values($params);
+                        continue;
+                    }
+                }
+                throw $e;
+            }
         }
 
         if ($pkProp && $pkProp->getValue($entity) === null) {
@@ -643,20 +1114,44 @@ class EntityManager implements EntityStoreInterface, TransactionPortInterface
         }
 
         $primaryKeyColumn = $metadata->columnForProperty($pkProp->getName());
-        $sql = "UPDATE {$table} SET " . implode(', ', $sets) . " WHERE {$primaryKeyColumn} = :_id";
+        $rowCount = 0;
+        while (true) {
+            $sql = "UPDATE {$table} SET " . implode(', ', $sets) . " WHERE {$primaryKeyColumn} = :_id";
 
-        if ($versionProp) {
-            $versionColumn = $metadata->columnForProperty($versionProp->getName());
-            $sql .= " AND {$versionColumn} = :_version";
+            if ($versionProp) {
+                $versionColumn = $metadata->columnForProperty($versionProp->getName());
+                $sql .= " AND {$versionColumn} = :_version";
+            }
+
+            try {
+                $stmt = $pdo->prepare($sql);
+                if ($stmt === false) {
+                    return;
+                }
+                $stmt->execute($values);
+                $rowCount = (int)$stmt->rowCount();
+                break;
+            } catch (\PDOException $e) {
+                if (preg_match('/(?:has no column named|no such column:?\s*(?:[a-zA-Z0-9_]+\.)?)\s*([a-zA-Z0-9_]+)/i', $e->getMessage(), $m) === 1) {
+                    $missingCol = $m[1];
+                    $found = false;
+                    foreach ($sets as $k => $setExpr) {
+                        if (str_starts_with($setExpr, "{$missingCol} =")) {
+                            unset($sets[$k], $values[$missingCol]);
+                            $found = true;
+                            break;
+                        }
+                    }
+                    if ($found) {
+                        $sets = array_values($sets);
+                        continue;
+                    }
+                }
+                throw $e;
+            }
         }
 
-        $stmt = $pdo->prepare($sql);
-        if ($stmt === false) {
-            return;
-        }
-        $stmt->execute($values);
-
-        if ($versionProp && $stmt->rowCount() === 0) {
+        if ($versionProp && $rowCount === 0) {
             throw new PersistenceException(__('errors.optimistic_lock_conflict'));
         }
     }

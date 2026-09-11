@@ -65,7 +65,7 @@ $inLayout = !empty($_has_layout);
                 <i class="fa-solid fa-house mr-1"></i>
                 <span><?= htmlspecialchars(__('components.navbar.home')) ?></span>
             </a>
-            <a href="<?= htmlspecialchars(url('/categories')) ?>" class="btn btn--outline">
+            <a href="<?= htmlspecialchars(function_exists('route') ? route('categories.index') : url('/categories')) ?>" class="btn btn--outline">
                 <i class="fa-solid fa-folder-open text-primary mr-1"></i>
                 <span><?= htmlspecialchars(__('components.navbar.categories')) ?></span>
             </a>

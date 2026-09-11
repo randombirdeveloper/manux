@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 $templateEngine = $templateEngine ?? (function_exists('app') && app()->has(\App\View\TemplateEngine::class) ? app(\App\View\TemplateEngine::class) : new \App\View\TemplateEngine());
+$locale = $locale ?? (function_exists('current_locale') ? current_locale() : 'tr');
 
 $isMember = !empty($_SESSION['user']);
 $isGuest = !$isMember;
@@ -32,7 +33,7 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
                 <span class="overview-header__icon">
                     <i class="fa-solid fa-comments"></i>
                 </span>
-                <span><?= htmlspecialchars($settings->getTitle($locale ?? 'en')) ?></span>
+                <span><?= htmlspecialchars($settings->getTitle($locale)) ?></span>
             </h2>
             <div class="overview-header__actions">
                 <?php
@@ -41,11 +42,11 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
                     ? $createTopicUrl
                     : (function_exists('route') ? route('login') . '?return=' . urlencode($createTopicUrl) : '/login?return=' . urlencode($createTopicUrl));
                 ?>
-                <a href="<?= htmlspecialchars($newTopicUrl) ?>" class="btn btn-sm btn-primary overview-new-topic-btn">
+                <a href="<?= htmlspecialchars($newTopicUrl) ?>" class="btn btn--primary btn--sm overview-new-topic-btn">
                     <i class="fa-solid fa-plus"></i>
-                    <span><?= htmlspecialchars(__('plugins.forum_overview.new_topic')) ?></span>
+                    <span><?= htmlspecialchars(ltrim((string)__('plugins.forum_overview.new_topic', [], $locale), '+ ')) ?></span>
                 </a>
-                <button type="button" class="overview-collapse" data-overview-collapse aria-expanded="true" aria-controls="<?= htmlspecialchars($overviewId . '-body') ?>" data-collapse-storage="<?= htmlspecialchars($collapseStorageKey) ?>" aria-label="<?= htmlspecialchars($settings->getTitle($locale ?? 'en')) ?>">
+                <button type="button" class="overview-collapse" data-overview-collapse aria-expanded="true" aria-controls="<?= htmlspecialchars($overviewId . '-body') ?>" data-collapse-storage="<?= htmlspecialchars($collapseStorageKey) ?>" aria-label="<?= htmlspecialchars($settings->getTitle($locale)) ?>">
                     <i class="fa-solid fa-chevron-up"></i>
                 </button>
             </div>

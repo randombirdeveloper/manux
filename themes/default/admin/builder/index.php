@@ -8,7 +8,7 @@ $escape = static fn(mixed $value): string => htmlspecialchars((string)$value, EN
     <div class="flex justify--between items--center mb-4 card p-4 card--glass">
         <h1 class="text-2xl m-0"><?= $escape(__('builder.title')) ?> (<?= $escape($slug) ?>)</h1>
         <div class="flex gap--sm">
-            <a href="<?= $escape(site_url('/')) ?>" class="btn btn--ghost btn--sm" target="_blank" rel="noopener noreferrer"><?= $escape(__('builder.preview')) ?></a>
+            <a href="<?= $escape(function_exists('route') ? route('forum.index') : site_url('/')) ?>" class="btn btn--ghost btn--sm" target="_blank" rel="noopener noreferrer"><?= $escape(__('builder.preview')) ?></a>
         </div>
     </div>
     <div id="page-builder-root"

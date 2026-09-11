@@ -215,7 +215,7 @@ class DatabaseServiceProvider extends ServiceProvider
         });
 
         $this->container->singleton(Connection::class, function () {
-            $config = require __DIR__ . '/../../config/database.php';
+            $config = (array) \App\Core\Config::get('database', []);
             $default = $config['default'] ?? 'mariadb';
             $connConfig = $config['connections'][$default] ?? ($config['connections']['mariadb'] ?? []);
             return new Connection($connConfig);

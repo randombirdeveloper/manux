@@ -46,6 +46,9 @@ $componentSlots = [
     'replyAvailability' => $replyAvailability ?? [],
     'postsPermissions' => $postsPermissions ?? [],
     'pagination' => $pagination ?? [],
+    'postbitConfig' => $postbitConfig ?? [],
+    'postbitPreferenceKey' => $postbitPreferenceKey ?? '',
+    'isThreadDetail' => true,
 ];
 
 $breadcrumbComp = new \App\View\Components\Forum\BreadcrumbComponent();
@@ -54,7 +57,7 @@ $postListComp = new \App\View\Components\Forum\PostListComponent();
 $replyEditorComp = new \App\View\Components\Forum\ReplyEditorComponent();
 $forumStatsComp = new \App\View\Components\Forum\ForumStatsComponent();
 ?>
-<div class="site-container py-6 max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8">
+<div class="site-container py-6 max-w-[1248px] mx-auto w-full px-4 sm:px-6 lg:px-8">
     <div class="thread-detail-stream w-full flex flex-col gap-6" data-live-thread="<?= $threadId ?>">
         <div class="thread-detail__breadcrumb w-full">
             <?= $breadcrumbComp->render([], $componentSlots) ?>

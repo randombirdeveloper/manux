@@ -88,13 +88,9 @@ class Kernel
             $this->commands['db:seed'] = new SeedCommand($conn, $this->translator);
         } else {
             
-            $dbConfig = [];
-            $configPath = __DIR__ . '/../../config/database.php';
-            if (file_exists($configPath)) {
-                $allDbConfig = require $configPath;
-                $default = $allDbConfig['default'] ?? 'mariadb';
-                $dbConfig = $allDbConfig['connections'][$default] ?? $allDbConfig['connections']['mariadb'] ?? [];
-            }
+            $allDbConfig = (array)\App\Core\ConfigLoader::loadFile(\App\Core\Path::databaseConfig());
+            $default = $allDbConfig['default'] ?? 'mariadb';
+            $dbConfig = $allDbConfig['connections'][$default] ?? $allDbConfig['connections']['mariadb'] ?? [];
             $conn = new Connection($dbConfig);
             $this->commands['db:seed'] = new SeedCommand($conn, $this->translator);
         }

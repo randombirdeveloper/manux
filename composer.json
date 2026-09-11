@@ -10,7 +10,8 @@
             "Database\\Seeders\\": "database/seeders/"
         },
         "files": [
-            "app/helpers.php"
+            "app/helpers.php",
+            "app/Modules/module_aliases.php"
         ]
     },
     "autoload-dev": {

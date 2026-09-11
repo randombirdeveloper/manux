@@ -40,7 +40,7 @@ class MigrationRunner
                     continue;
                 }
 
-                $migration = require $file;
+                $migration = \App\Core\ConfigLoader::loadFile($file);
                 if (!$migration instanceof Migration) {
                     continue;
                 }
@@ -93,7 +93,7 @@ class MigrationRunner
                 $migrationName = is_array($name) ? ($name['migration'] ?? '') : (string)$name;
                 $file = $this->migrationsDir . '/' . $migrationName . '.php';
                 if (file_exists($file)) {
-                    $migration = require $file;
+                    $migration = \App\Core\ConfigLoader::loadFile($file);
                     if ($migration instanceof Migration) {
                         $migration->down($migrationDatabase);
                     }

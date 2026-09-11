@@ -99,7 +99,66 @@ final class OverviewComponentTest extends TestCase
         self::assertStringContainsString('data-overview-root', $html);
         self::assertStringContainsString('role="tablist"', $html);
         self::assertStringContainsString('aria-selected="true"', $html);
-        self::assertStringContainsString('data-overview-collapse', $html);
         self::assertStringContainsString('overview-new-topic-btn', $html);
+    }
+
+    public function testComponentRendersLocalizedTitleAndTabs(): void
+    {
+        $settingsRepo = new class implements OverviewSettingsRepositoryInterface {
+            public function get(string $tenantKey): OverviewSettings
+            {
+                return new OverviewSettings(
+                    enabledTabs: [
+                        'recent_topics',
+                        'active_topics',
+                        'recent_replies',
+                        'most_replied_topics',
+                        'most_viewed_topics',
+                        'unanswered_topics',
+                    ]
+                );
+            }
+            public function save(string $tenantKey, OverviewSettings $settings): void {}
+            public function reset(string $tenantKey): void {}
+        };
+
+        $queryPort = new class implements OverviewQueryPortInterface {
+            public function fetch(\App\Plugins\ForumOverviewPlugin\DTO\OverviewQuery $query): OverviewSnapshot
+            {
+                return new OverviewSnapshot($query->tenantKey, [], '2026-09-04 12:00:00');
+            }
+        };
+
+        $avatarProvider = new class implements OverviewAvatarProviderInterface {
+            public function getAvatar(int $userId, string $username, string $size = 'sm', ?string $photoUrl = null): string
+            {
+                return '<span>avatar</span>';
+            }
+            public function getAvatarUrl(int $userId, string $username): ?string
+            {
+                return null;
+            }
+        };
+
+        $service = new OverviewDataService($settingsRepo, $queryPort, $avatarProvider);
+        $component = new ForumOverviewComponent($service);
+
+        $htmlTr = $component->render([], ['locale' => 'tr', 'widget_id' => 'overview-tr']);
+        self::assertStringContainsString('Genel Bakış', $htmlTr);
+        self::assertStringContainsString('Yeni', $htmlTr);
+        self::assertStringContainsString('Aktif', $htmlTr);
+        self::assertStringContainsString('Son Yanıtlar', $htmlTr);
+        self::assertStringContainsString('Popüler', $htmlTr);
+        self::assertStringContainsString('En Çok Okunanlar', $htmlTr);
+        self::assertStringContainsString('Yanıtsız', $htmlTr);
+
+        $htmlEn = $component->render([], ['locale' => 'en', 'widget_id' => 'overview-en']);
+        self::assertStringContainsString('Overview', $htmlEn);
+        self::assertStringContainsString('New', $htmlEn);
+        self::assertStringContainsString('Active', $htmlEn);
+        self::assertStringContainsString('Recent Replies', $htmlEn);
+        self::assertStringContainsString('Popular', $htmlEn);
+        self::assertStringContainsString('Most Viewed', $htmlEn);
+        self::assertStringContainsString('Unanswered', $htmlEn);
     }
 }

@@ -70,29 +70,29 @@ final class CategoryHeaderComponent extends AbstractComponent
             $faClass = normalize_fa_icon($catIcon, 'fa-folder-open');
             $iconHtml = "<i class='" . htmlspecialchars($faClass) . "'></i>";
         } else {
-            $iconHtml = "<span class='text-lg leading-none'>" . htmlspecialchars($catIcon) . "</span>";
+            $iconHtml = "<i class='fa-solid fa-folder-open'></i>";
         }
 
-        $html = "<div class='bg-dark-surface/60 backdrop-blur-md border border-white/10 rounded-2xl p-6 shadow-xl mb-6 w-full'>
-            <div class='flex items-center justify-between flex-wrap gap-4'>
-                <div class='flex items-center gap-4 min-w-0'>
-                    <div class='w-12 h-12 rounded-xl bg-brand-600/10 border border-white/10 flex items-center justify-center text-brand-500 text-xl shrink-0'>
+        $html = "<div class='forum-card category-header-card w-full'>
+            <div class='category-header__content'>
+                <div class='category-header__left'>
+                    <div class='category-header__icon-box'>
                         {$iconHtml}
                     </div>
-                    <div class='min-w-0'>
-                        <h1 class='text-2xl font-bold text-white tracking-tight m-0 truncate'>{$catName}</h1>";
+                    <div class='category-header__meta'>
+                        <h1 class='category-header__title'>{$catName}</h1>";
 
         if (!empty($p['show_description']) && $catDesc !== '') {
-            $html .= "<p class='text-sm text-dark-muted mt-1 mb-0'>{$catDesc}</p>";
+            $html .= "<p class='category-header__desc'>{$catDesc}</p>";
         }
 
         $html .= "</div></div>";
 
         if (!empty($p['show_actions']) && $canCreate) {
             $btnText = (string)__('threads.create_title');
-            $html .= "<div class='shrink-0'>
-                <a href='" . htmlspecialchars($createUrl) . "' class='btn btn--primary inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl'>
-                    <i class='fa-solid fa-plus text-xs'></i>
+            $html .= "<div class='category-header__right'>
+                <a href='" . htmlspecialchars($createUrl) . "' class='btn btn--primary category-header__action'>
+                    <i class='fa-solid fa-plus mr-1'></i>
                     <span>" . htmlspecialchars($btnText) . "</span>
                 </a>
             </div>";

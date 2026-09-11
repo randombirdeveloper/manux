@@ -19,6 +19,6 @@ $emptyKey = match ($blockKey ?? '') {
         <i class="fa-solid fa-inbox"></i>
     </div>
     <p>
-        <?= htmlspecialchars(__($emptyKey)) ?>
+        <?= htmlspecialchars(__($emptyKey, [], $locale ?? (function_exists('current_locale') ? current_locale() : 'tr'))) ?>
     </p>
 </div>

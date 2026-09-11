@@ -31,7 +31,7 @@ $form = FormBuilder::create(route('admin.polls.store'), 'POST')
         'icon' => 'fa-calendar',
     ])
     ->checkbox('is_multiple_choice', [
-        'label' => 'Multiple choice allowed',
+        'label' => __('admin.modules.polls.multiple_choice'),
         'checked' => false,
     ]);
 ?>

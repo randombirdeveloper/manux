@@ -89,7 +89,7 @@ class MyAnimeListProfileSidebarComponent extends AbstractComponent
                     <span class='text-[10px] text-dark-muted font-medium'>{$mangaLabel}</span>
                 </div>
                 <div class='bg-dark-bg/60 p-2 rounded-xl border border-dark-border/40'>
-                    <span class='block font-black text-amber-400 text-sm'>★ {$meanScore}</span>
+                    <span class='block font-black text-amber-400 text-sm'><i class='fa-solid fa-star text-xs mr-1'></i>{$meanScore}</span>
                     <span class='text-[10px] text-dark-muted font-medium'>{$scoreLabel}</span>
                 </div>
                 <div class='bg-dark-bg/60 p-2 rounded-xl border border-dark-border/40'>

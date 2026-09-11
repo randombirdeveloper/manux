@@ -16,7 +16,7 @@ final class MailServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->container->singleton(MailerInterface::class, function (): MailerInterface {
-            $config = require __DIR__ . '/../../config/mail.php';
+            $config = (array) \App\Core\Config::get('mail', []);
             $driver = $config['driver'] ?? 'disabled';
             $environment = strtolower((string)($_ENV['APP_ENV'] ?? 'production'));
 

@@ -32,7 +32,18 @@ if ($customHeaderHtml !== null && $customHeaderHtml !== '') {
 </a>
 <header class="site-header <?= $stickyClass ?>" id="site-header">
     <?php load_partial('header-nav', get_defined_vars()); ?>
-    <?php load_partial('mini-header', get_defined_vars()); ?>
+    <div id="mobile-search-bar" class="site-header__mobile-search-bar hidden" role="region" aria-label="<?= htmlspecialchars((string)__('theme.header.search_placeholder')) ?>">
+        <form action="<?= htmlspecialchars(function_exists('route') ? route('search.results') : url('/search')) ?>" method="get" class="site-header__mobile-search-form" role="search">
+            <i class="fa-solid fa-magnifying-glass site-header__mobile-search-icon" aria-hidden="true"></i>
+            <input type="search" name="q" id="mobile-search-input" class="site-header__mobile-search-input" placeholder="<?= htmlspecialchars((string)__('theme.header.search_placeholder')) ?>" autocomplete="off" />
+            <button type="button" id="mobile-search-close" class="site-header__mobile-search-close" aria-label="<?= htmlspecialchars((string)__('search_engine.clear_search')) ?>">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </form>
+    </div>
+    <?php if (empty($isThreadDetail)): ?>
+        <?php load_partial('mini-header', get_defined_vars()); ?>
+    <?php endif; ?>
     <?php load_partial('header-mobile-menu', get_defined_vars()); ?>
 </header>
 <?php

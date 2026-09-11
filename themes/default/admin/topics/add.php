@@ -143,7 +143,7 @@ $storeUrl = route('admin.topics.store');
                     </div>
 
                     
-                    <?php include __DIR__ . '/../partials/wysiwyg-toolbar.php'; ?>
+                    <?php \App\View\ViewRenderer::include(__DIR__ . '/../partials/wysiwyg-toolbar.php', get_defined_vars()); ?>
 
                     
                     <div id="adminEditorVisual" contenteditable="true" 

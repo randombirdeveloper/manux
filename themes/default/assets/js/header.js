@@ -70,10 +70,62 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 
         window.addEventListener('resize', function() {
-            if (window.innerWidth >= 1280 && !menu.classList.contains('hidden')) {
+            if (window.innerWidth >= 1200 && !menu.classList.contains('hidden')) {
                 menu.classList.add('hidden');
                 btn.setAttribute('aria-expanded', 'false');
                 document.body.classList.remove('menu-open');
+            }
+        });
+    }
+
+    var searchToggle = document.getElementById('mobile-search-toggle');
+    var searchBar = document.getElementById('mobile-search-bar');
+    var searchClose = document.getElementById('mobile-search-close');
+    var searchInput = document.getElementById('mobile-search-input');
+
+    if (searchToggle && searchBar) {
+        function openSearchBar() {
+            searchBar.classList.remove('hidden');
+            searchToggle.setAttribute('aria-expanded', 'true');
+            if (searchInput) {
+                searchInput.focus();
+            }
+        }
+
+        function closeSearchBar() {
+            if (!searchBar.classList.contains('hidden')) {
+                searchBar.classList.add('hidden');
+                searchToggle.setAttribute('aria-expanded', 'false');
+                searchToggle.focus();
+            }
+        }
+
+        searchToggle.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (searchBar.classList.contains('hidden')) {
+                openSearchBar();
+            } else {
+                closeSearchBar();
+            }
+        });
+
+        if (searchClose) {
+            searchClose.addEventListener('click', function(e) {
+                e.stopPropagation();
+                closeSearchBar();
+            });
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && !searchBar.classList.contains('hidden')) {
+                closeSearchBar();
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 1200 && !searchBar.classList.contains('hidden')) {
+                searchBar.classList.add('hidden');
+                searchToggle.setAttribute('aria-expanded', 'false');
             }
         });
     }

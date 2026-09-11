@@ -10,17 +10,7 @@ class Config
 
     public static function load(string $configDir): void
     {
-        if (!is_dir($configDir)) {
-            return;
-        }
-
-        $files = glob($configDir . '/*.php');
-        if (is_array($files)) {
-            foreach ($files as $file) {
-                $key = pathinfo($file, PATHINFO_FILENAME);
-                self::$items[$key] = require $file;
-            }
-        }
+        self::$items = \App\Core\ConfigLoader::loadDirectory($configDir);
     }
 
     public static function get(string $key, mixed $default = null): mixed

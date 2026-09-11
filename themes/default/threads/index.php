@@ -22,8 +22,7 @@ if ($isHtmx) {
     return;
 }
 ?>
-<?php require dirname(__DIR__) . '/partials/breadcrumbs.php'; ?>
-
 <div class="site-container py-6">
+    <?php \App\View\ViewRenderer::include(\App\Core\Path::themePartial('default', 'breadcrumbs.php'), get_defined_vars()); ?>
     <?= $listHtml ?>
 </div>

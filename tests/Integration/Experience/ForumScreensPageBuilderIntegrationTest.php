@@ -254,6 +254,17 @@ final class ForumScreensPageBuilderIntegrationTest extends TestCase
             ['posts' => [$post], 'postbitOrientation' => 'vertical']
         );
         self::assertStringContainsString('postbit--horizontal', $explicitHtml);
+        self::assertSame(1, substr_count($explicitHtml, 'id="user-hover-card"'));
+        self::assertStringContainsString('data-postbit-mode=', $explicitHtml);
+
+        $fixedHtml = $postListComp->render([], [
+            'posts' => [$post],
+            'postbitOrientation' => 'vertical',
+            'postbitConfig' => ['user_override_allowed' => false, 'visible_user_fields' => ['reputation' => false]],
+        ]);
+        self::assertStringNotContainsString('data-postbit-mode=', $fixedHtml);
+        self::assertStringContainsString('postbit--vertical', $fixedHtml);
+        self::assertStringContainsString('data-reputation=""', $fixedHtml);
     }
 
     public function testSharedLayoutRenderingAndFallback(): void

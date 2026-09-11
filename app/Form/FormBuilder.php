@@ -156,12 +156,23 @@ class FormBuilder
         return $this->add('file', $name, $options);
     }
 
+    private function translateIfKey(mixed $value): string
+    {
+        if (!is_string($value) || $value === '') {
+            return '';
+        }
+        if (function_exists('__') && preg_match('/^[a-z0-9_]+(?:\.[a-z0-9_]+)+$/', $value) === 1) {
+            return (string)__($value);
+        }
+        return $value;
+    }
+
     private function encodeOptionsDataset(array $options): string
     {
         $items = [];
         foreach ($options as $val => $optData) {
-            $label = is_array($optData) ? (string)($optData['label'] ?? '') : (string)$optData;
-            $items[] = ['value' => (string)$val, 'label' => $label];
+            $rawLabel = is_array($optData) ? (string)($optData['label'] ?? '') : (string)$optData;
+            $items[] = ['value' => (string)$val, 'label' => $this->translateIfKey($rawLabel)];
         }
         $encoded = json_encode($items, JSON_UNESCAPED_UNICODE);
         return htmlspecialchars(is_string($encoded) ? $encoded : '[]', ENT_QUOTES, 'UTF-8');
@@ -171,10 +182,10 @@ class FormBuilder
     {
         $type = $field['type'];
         $name = htmlspecialchars($field['name']);
-        $label = htmlspecialchars($field['label']);
+        $label = htmlspecialchars($this->translateIfKey((string)($field['label'] ?? '')));
         $value = is_array($field['value'] ?? '') ? '' : htmlspecialchars((string)($field['value'] ?? ''));
-        $placeholder = htmlspecialchars((string)($field['placeholder'] ?? ''));
-        $help = htmlspecialchars((string)($field['help'] ?? ''));
+        $placeholder = htmlspecialchars($this->translateIfKey((string)($field['placeholder'] ?? '')));
+        $help = htmlspecialchars($this->translateIfKey((string)($field['help'] ?? '')));
         $required = $field['required'] ? 'required' : '';
         $icon = !empty($field['icon']) ? htmlspecialchars((string)$field['icon']) : null;
         $idAttr = !empty($field['id']) ? "id='" . htmlspecialchars((string)$field['id']) . "'" : "";
@@ -214,7 +225,8 @@ class FormBuilder
                     $html .= "<select name='{$name}' {$idAttr} {$required} class='{$selectStyles}'>";
                     foreach ($field['options'] as $val => $optLabel) {
                         $selected = (string)$val === (string)$field['value'] ? 'selected' : '';
-                        $html .= "<option value='" . htmlspecialchars((string)$val) . "' {$selected} class='bg-dark-surface text-white'>" . htmlspecialchars((string)$optLabel) . "</option>";
+                        $renderedLabel = htmlspecialchars($this->translateIfKey((string)$optLabel));
+                        $html .= "<option value='" . htmlspecialchars((string)$val) . "' {$selected} class='bg-dark-surface text-white'>{$renderedLabel}</option>";
                     }
                     $html .= "</select>";
                     $html .= "<span class='absolute right-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none'><i class='fa-solid fa-chevron-down'></i></span>";
@@ -269,9 +281,10 @@ class FormBuilder
                 $html .= "<div class='grid grid-cols-2 gap-3'>";
                 foreach ($field['options'] as $val => $optLabel) {
                     $checked = (string)$val === (string)$field['value'] ? 'checked' : '';
+                    $renderedLabel = htmlspecialchars($this->translateIfKey((string)$optLabel));
                     $html .= "<label class='flex items-center gap-3 p-3 rounded-xl bg-dark-bg border border-dark-border hover:border-brand-600/50 cursor-pointer transition-all'>
                         <input type='radio' name='{$name}' value='" . htmlspecialchars((string)$val) . "' {$checked} class='w-4 h-4 text-brand-600 bg-dark-surface border-dark-border focus:ring-brand-600'>
-                        <span class='text-xs font-semibold text-white'>" . htmlspecialchars((string)$optLabel) . "</span>
+                        <span class='text-xs font-semibold text-white'>{$renderedLabel}</span>
                     </label>";
                 }
                 $html .= "</div>";
@@ -396,7 +409,7 @@ class FormBuilder
             $html .= "<span class='flex flex-wrap gap-1.5 flex-1 min-w-0' data-select-display>";
             foreach ($displayParts as $idx => $dp) {
                 $sv = $selectedValues[$idx] ?? '';
-                $html .= "<span class='custom-select-tag inline-flex items-center gap-1 bg-brand-600/15 border border-brand-600/40 text-brand-400 text-[11px] font-semibold px-2 py-0.5 rounded-lg'>{$dp}<span class='custom-select-tag-remove cursor-pointer hover:text-white' data-tag-remove='" . htmlspecialchars($sv) . "'>&times;</span></span>";
+                $html .= "<span class='custom-select-tag inline-flex items-center gap-1 bg-brand-600/15 border border-brand-600/40 text-brand-400 text-[11px] font-semibold px-2 py-0.5 rounded-lg'>{$dp}<span class='custom-select-tag-remove cursor-pointer hover:text-white inline-flex items-center' data-tag-remove='" . htmlspecialchars($sv) . "'><i class='fa-solid fa-xmark text-[10px] ml-0.5'></i></span></span>";
             }
             $html .= "</span>";
         } else {
@@ -467,11 +480,8 @@ class FormBuilder
 
     private function getCustomSelectOptionLabel(mixed $option): string
     {
-        if (!is_array($option)) {
-            return (string)$option;
-        }
-
-        return (string)($option['label'] ?? '');
+        $label = is_array($option) ? (string)($option['label'] ?? '') : (string)$option;
+        return $this->translateIfKey($label);
     }
 
     private function getCustomSelectIconName(mixed $icon): string

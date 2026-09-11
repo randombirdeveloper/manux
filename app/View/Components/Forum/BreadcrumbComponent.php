@@ -102,10 +102,12 @@ final class BreadcrumbComponent extends AbstractComponent
             $url = $this->sanitize((string)($item['url'] ?? '#'));
             $pos = $i + 1;
 
+            $isThreadItem = isset($slots['thread']) && $isLast;
+            $threadClass = $isThreadItem ? ' breadcrumb-item--thread' : '';
             $activeClass = $isLast ? ' breadcrumb-item--active' : '';
             $ariaCurrent = $isLast ? " aria-current='page'" : '';
 
-            $html .= "<li class='breadcrumb-item{$activeClass}'{$ariaCurrent} itemprop='itemListElement' itemscope itemtype='https://schema.org/ListItem'>";
+            $html .= "<li class='breadcrumb-item{$activeClass}{$threadClass}'{$ariaCurrent} itemprop='itemListElement' itemscope itemtype='https://schema.org/ListItem'>";
             if ($isLast) {
                 if ($i === 0 && $showHome) {
                     $html .= "<i class='fa-solid fa-house breadcrumb-item__icon mr-1' aria-hidden='true'></i>";

@@ -7,7 +7,7 @@ $siteDesc = (string)($siteDesc ?? '');
 $siteKeywords = (string)($siteKeywords ?? '');
 $siteAuthor = (string)($siteAuthor ?? '');
 
-$themeManager = $themeManager ?? ($this instanceof \App\View\TemplateEngine ? $this->getThemeManager() : throw new \RuntimeException('ThemeManager not provided to layout'));
+$themeManager = $themeManager ?? new \App\View\ThemeManager();
 $headPartial = $themeManager->resolveTemplate('admin/partials/head');
 $sidebarPartial = $themeManager->resolveTemplate('admin/partials/sidebar');
 $headerPartial = $themeManager->resolveTemplate('admin/partials/header');
@@ -22,20 +22,20 @@ $swalError = $flash?->get('error') ?? null;
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($_SESSION['locale'] ?? $locale ?? 'tr') ?>" class="dark">
 <head>
-    <?php if (file_exists($headPartial)) include $headPartial; ?>
+    <?php \App\View\ViewRenderer::include($headPartial, get_defined_vars()); ?>
 </head>
 <body class="bg-dark-bg text-dark-text font-outfit antialiased">
     <div id="sidebar-overlay" class="hidden"></div>
     <div id="mybb-nav-wrapper" class="hidden">
-        <?php if (file_exists($mybbHeaderPartial)) include $mybbHeaderPartial; ?>
+        <?php \App\View\ViewRenderer::include($mybbHeaderPartial, get_defined_vars()); ?>
     </div>
     <div id="admin-layout-container" class="flex min-h-screen bg-dark-bg relative overflow-x-hidden">
         <div id="sidebar-nav-wrapper" class="contents">
-            <?php if (file_exists($sidebarPartial)) include $sidebarPartial; ?>
+            <?php \App\View\ViewRenderer::include($sidebarPartial, get_defined_vars()); ?>
         </div>
         <div class="flex-1 flex flex-col min-w-0 min-h-screen">
             <div id="sidebar-header-wrapper">
-                <?php if (file_exists($headerPartial)) include $headerPartial; ?>
+                <?php \App\View\ViewRenderer::include($headerPartial, get_defined_vars()); ?>
             </div>
             <main class="flex-1 p-3.5 sm:p-6 bg-dark-bg min-w-0" id="main-content">
                 <?php if (!empty($swalSuccess)): ?>
@@ -47,10 +47,10 @@ $swalError = $flash?->get('error') ?? null;
                 <?= \App\Navigation\Breadcrumb::render($activeRoute ?? '') ?>
                 <?= $content ?>
             </main>
-            <?php if (file_exists($footerPartial)) include $footerPartial; ?>
+            <?php \App\View\ViewRenderer::include($footerPartial, get_defined_vars()); ?>
         </div>
     </div>
-    <?php if (file_exists($customizerPartial)) { $showNavMode = true; include $customizerPartial; } ?>
-    <?php if (file_exists($scriptsPartial)) include $scriptsPartial; ?>
+    <?php \App\View\ViewRenderer::include($customizerPartial, array_merge(get_defined_vars(), ['showNavMode' => true])); ?>
+    <?php \App\View\ViewRenderer::include($scriptsPartial, get_defined_vars()); ?>
 </body>
 </html>

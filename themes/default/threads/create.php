@@ -3,4 +3,4 @@
 declare(strict_types=1);
 
 $isEdit = false;
-require __DIR__ . '/partials/form.php';
+\App\View\ViewRenderer::include(__DIR__ . '/partials/form.php', get_defined_vars());

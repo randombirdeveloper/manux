@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     'forum_overview' => [
         'name' => 'Forum Overview',
-        'title' => 'Forum Overview',
+        'title' => 'Overview',
         'author' => 'Forum Core Team',
         'description' => 'Comprehensive activity and statistics overview for the forum home page and Page Builder.',
         'admin_title' => 'Forum Overview Settings',
@@ -73,8 +73,8 @@ return [
         'cache_ttl_seconds' => 'Cache TTL (Seconds)',
         'auto_refresh_enabled' => 'Auto HTMX Refresh',
         'auto_refresh_interval_seconds' => 'Refresh Interval (Seconds, min 30)',
-        'new_topic' => '+ New topic',
-        'discussions_title' => 'Recent discussions',
+        'new_topic' => 'New topic',
+        'discussions_title' => 'Overview',
         'blocks' => [
             'recent_topics' => 'New',
             'active_topics' => 'Active',

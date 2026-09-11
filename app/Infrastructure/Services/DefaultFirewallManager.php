@@ -73,7 +73,7 @@ class DefaultFirewallManager implements FirewallManagerInterface
 
     public function getSecurityChecklist(): array
     {
-        $securityConfig = require dirname(__DIR__, 3) . '/config/security.php';
+        $securityConfig = \App\Core\Config::get('security') ?? \App\Core\ConfigLoader::loadFile(\App\Core\Path::securityConfig());
         $csp = (string)($securityConfig['headers']['Content-Security-Policy'] ?? '');
         $hsts = (string)($securityConfig['headers']['Strict-Transport-Security'] ?? '');
 

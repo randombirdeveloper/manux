@@ -177,11 +177,7 @@ class Translator
 
         $file = "{$this->langPath}/{$safeLocale}/{$safeGroup}.php";
 
-        if (file_exists($file)) {
-            $this->loaded[$safeLocale][$safeGroup] = require $file;
-        } else {
-            $this->loaded[$safeLocale][$safeGroup] = [];
-        }
+        $this->loaded[$safeLocale][$safeGroup] = (array)\App\Core\ConfigLoader::loadFile($file);
 
         if ($safeLocale !== $locale || $safeGroup !== $group) {
             $this->loaded[$locale][$group] = $this->loaded[$safeLocale][$safeGroup];

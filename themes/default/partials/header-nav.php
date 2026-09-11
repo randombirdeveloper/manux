@@ -38,7 +38,7 @@ $isAdmin = !empty($_SESSION['is_admin'])
         </a>
     </div>
 
-    <form action="<?= htmlspecialchars(url('/search')) ?>" method="get" class="site-header__search" role="search">
+    <form action="<?= htmlspecialchars(function_exists('route') ? route('search.results') : url('/search')) ?>" method="get" class="site-header__search" role="search">
         <i class="fa-solid fa-magnifying-glass site-header__search-icon" aria-hidden="true"></i>
         <input type="search" name="q" id="global-search-input" class="site-header__search-input" placeholder="<?= htmlspecialchars((string)__('theme.header.search_placeholder')) ?>" autocomplete="off" />
         <kbd class="site-header__search-kbd">/</kbd>
@@ -132,7 +132,7 @@ $isAdmin = !empty($_SESSION['is_admin'])
                             <i class="fa-solid fa-user text-xs"></i>
                             <span><?= htmlspecialchars((string)__('theme.header.profile')) ?></span>
                         </a>
-                        <a href="<?= htmlspecialchars(url('/profile/edit')) ?>" class="dropdown-item">
+                        <a href="<?= htmlspecialchars((function_exists('route') ? route('user.profile', ['username' => $currentUsername, 'id' => (string)$currentUserId]) : url('/profile/' . $currentUserId)) . '#tab-settings') ?>" class="dropdown-item">
                             <i class="fa-solid fa-gear text-xs"></i>
                             <span><?= htmlspecialchars((string)__('theme.header.settings')) ?></span>
                         </a>
@@ -145,7 +145,7 @@ $isAdmin = !empty($_SESSION['is_admin'])
                         </a>
                         <?php if ($isAdmin): ?>
                             <div class="dropdown-divider"></div>
-                            <a href="<?= htmlspecialchars(url('/admin')) ?>" class="dropdown-item" hx-boost="false">
+                            <a href="<?= htmlspecialchars(function_exists('route') ? route('admin.dashboard') : url('/admin')) ?>" class="dropdown-item" hx-boost="false">
                                 <i class="fa-solid fa-shield-halved text-xs text-primary"></i>
                                 <span><?= htmlspecialchars((string)__('theme.header.admin_cp')) ?></span>
                             </a>
@@ -171,6 +171,10 @@ $isAdmin = !empty($_SESSION['is_admin'])
                 </a>
             </div>
         <?php endif; ?>
+
+        <button type="button" id="mobile-search-toggle" class="site-header__mobile-search-toggle site-header__mobile-toggle" aria-label="<?= htmlspecialchars((string)__('theme.header.search_placeholder')) ?>" aria-expanded="false" aria-controls="mobile-search-bar">
+            <i class="fa-solid fa-magnifying-glass text-sm"></i>
+        </button>
 
         <button type="button" id="mobile-menu-toggle" class="site-header__mobile-toggle" aria-label="<?= htmlspecialchars((string)__('theme.header.toggle_mobile_menu')) ?>" aria-expanded="false" aria-controls="mobile-nav-menu">
             <i class="fa-solid fa-bars text-base"></i>

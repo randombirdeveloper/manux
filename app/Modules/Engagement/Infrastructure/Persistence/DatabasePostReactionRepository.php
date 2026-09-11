@@ -4,54 +4,70 @@ declare(strict_types=1);
 
 namespace App\Modules\Engagement\Infrastructure\Persistence;
 
+use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Connection;
+use App\Database\EntityManager;
+use App\Domain\Entities\PostReaction;
+use App\Domain\Entities\User;
 use App\Modules\Engagement\Domain\Repository\PostReactionRepositoryInterface;
 use App\Shared\Domain\Clock\ClockInterface;
 use App\Shared\Infrastructure\Clock\SystemClock;
-use PDO;
 
 class DatabasePostReactionRepository implements PostReactionRepositoryInterface
 {
+    private EntityStoreInterface $em;
     private ClockInterface $clock;
 
     public function __construct(
-        private Connection $connection,
-        ?ClockInterface $clock = null
+        ?Connection $connection = null,
+        ?ClockInterface $clock = null,
+        ?EntityStoreInterface $em = null
     ) {
+        if ($em !== null) {
+            $this->em = $em;
+        } elseif ($connection !== null) {
+            $this->em = new EntityManager($connection);
+        } elseif (function_exists('app') && app()->has(EntityStoreInterface::class)) {
+            $this->em = app(EntityStoreInterface::class);
+        } else {
+            $this->em = new EntityManager();
+        }
         $this->clock = $clock ?? new SystemClock();
     }
 
     public function addIfAbsent(int $tenantId, int $postId, int $userId, string $reactionType): bool
     {
-        $pdo = $this->connection->getPdo();
-        $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        $sql = $driver === 'sqlite'
-            ? 'INSERT OR IGNORE INTO post_reactions (tenant_id, post_id, user_id, reaction_type, created_at) VALUES (:tenant_id, :post_id, :user_id, :reaction_type, :created_at)'
-            : 'INSERT IGNORE INTO post_reactions (tenant_id, post_id, user_id, reaction_type, created_at) VALUES (:tenant_id, :post_id, :user_id, :reaction_type, :created_at)';
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([
-            ':tenant_id' => $tenantId,
-            ':post_id' => $postId,
-            ':user_id' => $userId,
-            ':reaction_type' => $reactionType,
-            ':created_at' => $this->clock->now()->format('Y-m-d H:i:s'),
+        $exists = $this->em->exists(PostReaction::class, [
+            'tenant_id' => $tenantId,
+            'post_id' => $postId,
+            'user_id' => $userId,
+            'reaction_type' => $reactionType,
         ]);
 
-        return $stmt->rowCount() > 0;
+        if ($exists) {
+            return false;
+        }
+
+        $reaction = new PostReaction();
+        $reaction->tenant_id = $tenantId;
+        $reaction->post_id = $postId;
+        $reaction->user_id = $userId;
+        $reaction->reaction_type = $reactionType;
+        $reaction->created_at = $this->clock->now()->format('Y-m-d H:i:s');
+
+        $this->em->save($reaction);
+
+        return true;
     }
 
     public function removeIfExists(int $tenantId, int $postId, int $userId, string $reactionType): bool
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare('DELETE FROM post_reactions WHERE tenant_id = :tenant_id AND post_id = :post_id AND user_id = :user_id AND reaction_type = :reaction_type');
-        $stmt->execute([
-            ':tenant_id' => $tenantId,
-            ':post_id' => $postId,
-            ':user_id' => $userId,
-            ':reaction_type' => $reactionType,
-        ]);
-
-        return $stmt->rowCount() > 0;
+        return $this->em->deleteWhere(PostReaction::class, [
+            'tenant_id' => $tenantId,
+            'post_id' => $postId,
+            'user_id' => $userId,
+            'reaction_type' => $reactionType,
+        ]) > 0;
     }
 
     public function remove(int $tenantId, int $postId, int $userId, string $reactionType): bool
@@ -61,50 +77,49 @@ class DatabasePostReactionRepository implements PostReactionRepositoryInterface
 
     public function summariesForPosts(int $tenantId, array $postIds, ?int $currentUserId = null): array
     {
-        if (empty($postIds)) {
+        $cleanIds = array_values(array_filter(array_map('intval', $postIds), static fn(int $id): bool => $id > 0));
+        if (empty($cleanIds)) {
             return [];
         }
 
-        $pdo = $this->connection->getPdo();
-        $inClause = implode(',', array_map('intval', $postIds));
+        $reactions = $this->em->findBy(PostReaction::class, [
+            'tenant_id' => $tenantId,
+            'post_id' => $cleanIds,
+        ]);
 
-        $sql = "SELECT post_id, reaction_type, COUNT(*) as count FROM post_reactions WHERE tenant_id = :tenant_id AND post_id IN ({$inClause}) GROUP BY post_id, reaction_type";
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([':tenant_id' => $tenantId]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $postReactionCounts = [];
+        $userReacted = [];
 
-        $userReactions = [];
-        if ($currentUserId !== null && $currentUserId > 0) {
-            $uSql = "SELECT post_id, reaction_type FROM post_reactions WHERE tenant_id = :tenant_id AND user_id = :user_id AND post_id IN ({$inClause})";
-            $uStmt = $pdo->prepare($uSql);
-            $uStmt->execute([
-                ':tenant_id' => $tenantId,
-                ':user_id' => $currentUserId,
-            ]);
-            foreach ($uStmt->fetchAll(PDO::FETCH_ASSOC) as $ur) {
-                $userReactions[(int)$ur['post_id']][(string)$ur['reaction_type']] = true;
+        foreach ($reactions as $r) {
+            $pid = (int)$r->post_id;
+            $type = (string)$r->reaction_type;
+            $postReactionCounts[$pid][$type] = ($postReactionCounts[$pid][$type] ?? 0) + 1;
+            if ($currentUserId !== null && (int)$r->user_id === $currentUserId) {
+                $userReacted[$pid][$type] = true;
             }
         }
 
         $summaries = [];
-        foreach ($postIds as $pid) {
-            $summaries[(int)$pid] = [
-                'post_id' => (int)$pid,
+        foreach ($cleanIds as $pid) {
+            $summaries[$pid] = [
+                'post_id' => $pid,
                 'total' => 0,
                 'reactions' => [],
             ];
         }
 
-        foreach ($rows as $row) {
-            $pId = (int)$row['post_id'];
-            $type = (string)$row['reaction_type'];
-            $count = (int)$row['count'];
-            $summaries[$pId]['total'] += $count;
-            $summaries[$pId]['reactions'][] = [
-                'type' => $type,
-                'count' => $count,
-                'reacted_by_me' => isset($userReactions[$pId][$type]),
-            ];
+        foreach ($postReactionCounts as $pid => $types) {
+            if (!isset($summaries[$pid])) {
+                continue;
+            }
+            foreach ($types as $type => $count) {
+                $summaries[$pid]['total'] += $count;
+                $summaries[$pid]['reactions'][] = [
+                    'type' => $type,
+                    'count' => $count,
+                    'reacted_by_me' => isset($userReacted[$pid][$type]),
+                ];
+            }
         }
 
         return $summaries;
@@ -112,38 +127,72 @@ class DatabasePostReactionRepository implements PostReactionRepositoryInterface
 
     public function userReactionsForPost(int $tenantId, int $postId, int $userId): array
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare('SELECT reaction_type FROM post_reactions WHERE tenant_id = :tenant_id AND post_id = :post_id AND user_id = :user_id');
-        $stmt->execute([
-            ':tenant_id' => $tenantId,
-            ':post_id' => $postId,
-            ':user_id' => $userId,
-        ]);
-
-        return array_column($stmt->fetchAll(PDO::FETCH_ASSOC), 'reaction_type');
+        return array_map('strval', $this->em->pluck(PostReaction::class, 'reaction_type', [
+            'tenant_id' => $tenantId,
+            'post_id' => $postId,
+            'user_id' => $userId,
+        ]));
     }
 
     public function reactors(int $tenantId, int $postId, ?string $type = null, int $limit = 50, ?string $lastCreatedAt = null, ?int $lastId = null): array
     {
-        $pdo = $this->connection->getPdo();
-        $sql = 'SELECT pr.id, pr.user_id, pr.reaction_type, pr.created_at, u.username FROM post_reactions pr JOIN users u ON pr.user_id = u.id WHERE pr.tenant_id = :tenant_id AND pr.post_id = :post_id';
-        $params = [':tenant_id' => $tenantId, ':post_id' => $postId];
+        $criteria = [
+            'tenant_id' => $tenantId,
+            'post_id' => $postId,
+        ];
         if ($type !== null && $type !== '') {
-            $sql .= ' AND pr.reaction_type = :type';
-            $params[':type'] = $type;
+            $criteria['reaction_type'] = $type;
         }
+
+        $safeLimit = max(1, min($limit, 100));
+
+        $allReactions = $this->em->findBy(
+            PostReaction::class,
+            $criteria,
+            ['created_at' => 'DESC', 'id' => 'DESC']
+        );
+
         if ($lastCreatedAt !== null && $lastId !== null) {
-            $sql .= ' AND (pr.created_at < :last_created_at OR (pr.created_at = :last_created_at AND pr.id < :last_id))';
-            $params[':last_created_at'] = $lastCreatedAt;
-            $params[':last_id'] = $lastId;
+            $allReactions = array_values(array_filter($allReactions, static function (PostReaction $r) use ($lastCreatedAt, $lastId): bool {
+                $c = (string)($r->created_at ?? '');
+                $id = (int)($r->id ?? 0);
+                return $c < $lastCreatedAt || ($c === $lastCreatedAt && $id < $lastId);
+            }));
         }
-        $sql .= ' ORDER BY pr.created_at DESC, pr.id DESC LIMIT :limit';
-        $stmt = $pdo->prepare($sql);
-        foreach ($params as $k => $v) {
-            $stmt->bindValue($k, $v);
+
+        $reactions = array_slice($allReactions, 0, $safeLimit);
+
+        if (empty($reactions)) {
+            return [];
         }
-        $stmt->bindValue(':limit', max(1, min($limit, 100)), PDO::PARAM_INT);
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $userIds = array_values(array_unique(array_filter(
+            array_map(static fn(PostReaction $r): int => (int)$r->user_id, $reactions),
+            static fn(int $id): bool => $id > 0
+        )));
+
+        $userMap = [];
+        if (!empty($userIds)) {
+            $users = $this->em->findBy(User::class, ['id' => $userIds]);
+            foreach ($users as $u) {
+                if ($u->id !== null) {
+                    $userMap[$u->id] = (string)$u->username;
+                }
+            }
+        }
+
+        $results = [];
+        foreach ($reactions as $r) {
+            $uid = (int)$r->user_id;
+            $results[] = [
+                'id' => (int)($r->id ?? 0),
+                'user_id' => $uid,
+                'reaction_type' => (string)$r->reaction_type,
+                'created_at' => (string)$r->created_at,
+                'username' => $userMap[$uid] ?? '',
+            ];
+        }
+
+        return $results;
     }
 }

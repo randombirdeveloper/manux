@@ -4,32 +4,45 @@ declare(strict_types=1);
 
 namespace App\Modules\Messaging\Infrastructure\Persistence;
 
+use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Connection;
+use App\Database\EntityManager;
+use App\Domain\Entities\NotificationEntity;
 use App\Modules\Messaging\Application\Port\NotificationCommandPortInterface;
-use PDO;
 
 class DatabaseNotificationCommandPort implements NotificationCommandPortInterface
 {
-    public function __construct(private Connection $connection)
+    private EntityStoreInterface $em;
+
+    public function __construct(?Connection $connection = null, ?EntityStoreInterface $em = null)
     {
+        if ($em !== null) {
+            $this->em = $em;
+        } elseif ($connection !== null) {
+            $this->em = new EntityManager($connection);
+        } elseif (function_exists('app') && app()->has(EntityStoreInterface::class)) {
+            $this->em = app(EntityStoreInterface::class);
+        } else {
+            $this->em = new EntityManager();
+        }
     }
 
     public function markAllRead(int $userId): int
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare('UPDATE notifications SET is_read = 1 WHERE user_id = :user_id AND is_read = 0');
-        $stmt->execute([':user_id' => $userId]);
-        return $stmt->rowCount();
+        return $this->em->updateWhere(
+            NotificationEntity::class,
+            ['is_read' => 1],
+            ['user_id' => $userId, 'is_read' => 0]
+        );
     }
 
     public function markRead(int $userId, int $notificationId): bool
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare('UPDATE notifications SET is_read = 1 WHERE id = :id AND user_id = :user_id');
-        $stmt->execute([
-            ':id' => $notificationId,
-            ':user_id' => $userId,
-        ]);
-        return $stmt->rowCount() > 0;
+        $updated = $this->em->updateWhere(
+            NotificationEntity::class,
+            ['is_read' => 1],
+            ['id' => $notificationId, 'user_id' => $userId]
+        );
+        return $updated > 0;
     }
 }

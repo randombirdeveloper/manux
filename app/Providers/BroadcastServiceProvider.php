@@ -15,7 +15,7 @@ class BroadcastServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->container->singleton(BroadcastManager::class, function () {
-            $config = require __DIR__ . '/../../config/broadcasting.php';
+            $config = (array) \App\Core\Config::get('broadcasting', []);
             $driverName = $config['default'] ?? 'mercure';
             $driverConfig = $config['connections'][$driverName] ?? [];
 

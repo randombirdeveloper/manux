@@ -91,7 +91,7 @@ class SidebarBuilder
 
         static $routeRegistry = null;
         if ($routeRegistry === null) {
-            $routeRegistry = require dirname(__DIR__, 2) . '/routes/route_registry.php';
+            $routeRegistry = \App\Core\ConfigLoader::loadFile(\App\Core\Path::routeRegistry());
         }
 
         foreach ($sections as $sectionKey => $section) {

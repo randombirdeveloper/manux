@@ -1,5 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const testDbPath = process.env.TEST_DB_PATH || (process.cwd() + '/storage/test_playwright.sqlite');
+
 export default defineConfig({
   testDir: './tests/E2E',
   timeout: 30 * 1000,
@@ -20,7 +22,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'DB_CONNECTION=sqlite DB_DATABASE=' + JSON.stringify(process.cwd() + '/storage/database.sqlite') + ' QUEUE_DRIVER=sync php -S 127.0.0.1:8000 -t public server.php',
+    command: 'DB_CONNECTION=sqlite DB_DATABASE=' + JSON.stringify(testDbPath) + ' QUEUE_DRIVER=sync php -S 127.0.0.1:8000 -t public server.php',
     port: 8000,
     reuseExistingServer: !process.env.CI,
     timeout: 30 * 1000,

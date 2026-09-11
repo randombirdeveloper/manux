@@ -3,6 +3,7 @@ import { initOverview } from './overview.js';
 if (typeof window !== 'undefined' && window.htmx) {
   window.htmx.config.defaultSwapStyle = 'innerHTML';
   window.htmx.config.allowScriptTags = true;
+  window.htmx.config.includeIndicatorStyles = false;
 }
 
 const setupProgressBar = () => {
@@ -10,16 +11,19 @@ const setupProgressBar = () => {
 
   const getBar = () => document.getElementById('spa-progress-bar');
 
+  const resetBar = (bar) => {
+    bar.classList.remove('is-active', 'is-loading', 'is-swapping', 'is-finished', 'is-error');
+  };
+
   document.addEventListener('htmx:beforeRequest', () => {
     const bar = getBar();
     if (!bar) return;
     clearTimeout(timer);
-    bar.classList.remove('is-finished', 'is-error');
+    resetBar(bar);
     bar.classList.add('is-active');
-    bar.style.width = '30%';
     timer = setTimeout(() => {
-      if (bar.classList.contains('is-active')) {
-        bar.style.width = '75%';
+      if (bar.classList.contains('is-active') && !bar.classList.contains('is-finished')) {
+        bar.classList.add('is-loading');
       }
     }, 200);
   });
@@ -28,18 +32,16 @@ const setupProgressBar = () => {
     const bar = getBar();
     if (!bar) return;
     clearTimeout(timer);
-    bar.style.width = '95%';
+    bar.classList.add('is-swapping');
   });
 
   document.addEventListener('htmx:afterSwap', () => {
     const bar = getBar();
     if (!bar) return;
     clearTimeout(timer);
-    bar.style.width = '100%';
     bar.classList.add('is-finished');
     timer = setTimeout(() => {
-      bar.classList.remove('is-active', 'is-finished');
-      bar.style.width = '0%';
+      resetBar(bar);
     }, 300);
   });
 
@@ -47,11 +49,10 @@ const setupProgressBar = () => {
     const bar = getBar();
     if (!bar) return;
     clearTimeout(timer);
-    bar.classList.remove('is-active');
+    bar.classList.remove('is-active', 'is-loading', 'is-swapping');
     bar.classList.add('is-error');
     timer = setTimeout(() => {
-      bar.classList.remove('is-error');
-      bar.style.width = '0%';
+      resetBar(bar);
     }, 600);
   });
 
@@ -59,11 +60,10 @@ const setupProgressBar = () => {
     const bar = getBar();
     if (!bar) return;
     clearTimeout(timer);
-    bar.classList.remove('is-active');
+    bar.classList.remove('is-active', 'is-loading', 'is-swapping');
     bar.classList.add('is-error');
     timer = setTimeout(() => {
-      bar.classList.remove('is-error');
-      bar.style.width = '0%';
+      resetBar(bar);
     }, 600);
   });
 };
@@ -78,7 +78,7 @@ document.addEventListener('htmx:configRequest', (event) => {
 const bindFormValidation = (root = document) => {
   const forms = root.querySelectorAll('form:not([novalidate])');
   forms.forEach(form => {
-    if (form.dataset.validationBound) return;
+    if (form.dataset.validationBound || form.classList.contains('search-card__form') || form.hasAttribute('data-no-inline-error')) return;
     form.dataset.validationBound = 'true';
 
     const inputs = form.querySelectorAll('input, textarea, select');
@@ -162,18 +162,94 @@ const bindFormValidation = (root = document) => {
   });
 };
 
+const setupSearchCards = (root = document) => {
+  root.querySelectorAll('.search-card__form').forEach(form => {
+    if (form.dataset.searchBound) return;
+    form.dataset.searchBound = 'true';
+    const input = form.querySelector('.search-card__input');
+    const clearBtn = form.querySelector('.search-card__clear-btn');
+    if (!input) return;
+
+    const clearError = () => {
+      input.removeAttribute('aria-invalid');
+      input.classList.remove('search-card__input--invalid');
+    };
+
+    const updateClear = () => {
+      if (clearBtn) {
+        clearBtn.hidden = input.value.length === 0;
+      }
+    };
+
+    updateClear();
+
+    input.addEventListener('input', () => {
+      clearError();
+      updateClear();
+    });
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        input.value = '';
+        clearError();
+        updateClear();
+        input.focus();
+      });
+    }
+
+    form.addEventListener('submit', (e) => {
+      const val = input.value.trim();
+      if (val === '') {
+        e.preventDefault();
+        input.setAttribute('aria-invalid', 'true');
+        input.classList.add('search-card__input--invalid');
+        input.focus();
+        const emptyMsg = form.dataset.errorEmpty || 'Lütfen bir arama terimi girin.';
+        if (typeof Swal !== 'undefined') {
+          Swal.fire({
+            icon: 'warning',
+            text: emptyMsg,
+            timer: 2500,
+            showConfirmButton: false,
+            toast: true,
+            position: 'top-end'
+          });
+        }
+      }
+    });
+  });
+};
+
 const applyStoredStates = (root = document) => {
+  setupSearchCards(root);
   root.querySelectorAll('[data-collapse-target]:not([data-overview-collapse])').forEach(btn => {
     const storageKey = btn.getAttribute('data-collapse-storage');
-    if (!storageKey || localStorage.getItem(storageKey) !== 'collapsed') return;
+    let isCollapsed = false;
+    if (storageKey) {
+      try {
+        isCollapsed = localStorage.getItem(storageKey) === 'collapsed';
+      } catch (e) {
+        isCollapsed = false;
+      }
+    }
+    if (!isCollapsed) return;
     const targetSelector = btn.getAttribute('data-collapse-target');
     const target = document.querySelector(targetSelector);
     if (!target) return;
+    target.hidden = true;
     target.classList.add('hidden');
     btn.setAttribute('aria-expanded', 'false');
-    const icon = btn.querySelector('.fa-chevron-up, .fa-chevron-down');
+    const expandLabel = btn.getAttribute('data-collapse-expand-label');
+    if (expandLabel) {
+      btn.setAttribute('aria-label', expandLabel);
+    }
+    const icon = btn.querySelector('.fa-chevron-up, .fa-chevron-down, .panel__collapse-icon');
     if (icon) {
       icon.classList.add('rotate-180');
+    }
+    const card = btn.closest('.forum-card, .panel');
+    if (card) {
+      card.classList.add('panel--collapsed');
     }
   });
 
@@ -372,13 +448,25 @@ const initApp = () => {
     if (!target) return;
 
     const isHidden = target.classList.toggle('hidden');
+    target.hidden = isHidden;
     btn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
-    const icon = btn.querySelector('.fa-chevron-up, .fa-chevron-down');
+    const expandLabel = btn.getAttribute('data-collapse-expand-label');
+    const collapseLabel = btn.getAttribute('data-collapse-collapse-label');
+    if (expandLabel && collapseLabel) {
+      btn.setAttribute('aria-label', isHidden ? expandLabel : collapseLabel);
+    }
+    const icon = btn.querySelector('.fa-chevron-up, .fa-chevron-down, .panel__collapse-icon');
     if (icon) {
       icon.classList.toggle('rotate-180', isHidden);
     }
+    const card = btn.closest('.forum-card, .panel');
+    if (card) {
+      card.classList.toggle('panel--collapsed', isHidden);
+    }
     if (storageKey) {
-      localStorage.setItem(storageKey, isHidden ? 'collapsed' : 'expanded');
+      try {
+        localStorage.setItem(storageKey, isHidden ? 'collapsed' : 'expanded');
+      } catch (err) {}
     }
   });
 

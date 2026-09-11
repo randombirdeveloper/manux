@@ -14,6 +14,7 @@ return array (
       'create_poll' => 'Create Poll',
       'edit_poll' => 'Edit Poll',
       'expires_at' => 'Expires At',
+      'multiple_choice' => 'Multiple choice allowed',
       'open' => 'Open',
       'options' => 'Poll Options',
       'question' => 'Question',

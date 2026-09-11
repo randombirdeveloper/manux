@@ -46,21 +46,11 @@ final class PwaPlugin implements PluginInterface
         $registry = \App\Core\View\ViewRegistry::getDefaultInstance();
         $registry->registerSlot(new \App\Core\View\ViewSlotContribution('head', 'pwa', static function (): string {
             $fragment = __DIR__ . '/Resources/views/fragments/head.php';
-            if (file_exists($fragment)) {
-                ob_start();
-                require $fragment;
-                return (string)ob_get_clean();
-            }
-            return '';
+            return \App\View\ViewRenderer::capture($fragment);
         }));
         $registry->registerSlot(new \App\Core\View\ViewSlotContribution('scripts', 'pwa', static function (): string {
             $fragment = __DIR__ . '/Resources/views/fragments/scripts.php';
-            if (file_exists($fragment)) {
-                ob_start();
-                require $fragment;
-                return (string)ob_get_clean();
-            }
-            return '';
+            return \App\View\ViewRenderer::capture($fragment);
         }));
     }
 

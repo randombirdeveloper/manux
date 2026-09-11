@@ -28,9 +28,19 @@ interface EntityStoreInterface
 
     public function count(string $entityClass, array $criteria = []): int;
 
+    public function countGroupedBy(string $entityClass, string $groupByField, array $criteria = []): array;
+
+    public function findLatestGroupedWithUser(string $entityClass, string $groupField, array $parentIds, string $userField = 'user_id'): array;
+
+    public function pluck(string $entityClass, string $column, array $criteria = [], array $orderBy = [], ?int $limit = null): array;
+
     public function exists(string $entityClass, array $criteria = []): bool;
 
     public function sum(string $entityClass, string $field, array $criteria = []): int|float;
+
+    public function increment(string $entityClass, string $field, int|float $amount = 1, array $criteria = []): int;
+
+    public function decrement(string $entityClass, string $field, int|float $amount = 1, array $criteria = []): int;
 
     public function updateWhere(string $entityClass, array $values, array $criteria = []): int;
 
@@ -39,4 +49,16 @@ interface EntityStoreInterface
     public function transactional(callable $operation): mixed;
 
     public function clear(): void;
+
+    public function syncPivot(string $table, string $foreignKey, int|string $foreignId, string $relatedKey, array $relatedIds): void;
+
+    public function getPivotColumn(string $table, string $foreignKey, int|string $foreignId, string $valueColumn): array;
+
+    public function deletePivot(string $table, string $foreignKey, int|string $foreignId): int;
+
+    public function tableUpsert(string $table, array $data, array $uniqueKeys): void;
+
+    public function tableFindOne(string $table, array $criteria = []): ?array;
+
+    public function tableDelete(string $table, array $criteria = []): int;
 }

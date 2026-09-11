@@ -72,4 +72,26 @@ return array (
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
+  'search.results' => 
+  array (
+    'name' => 'search.results',
+    'callback' => 
+    array (
+      0 => 'App\\Modules\\Discovery\\Infrastructure\\Http\\Controllers\\SearchResultsController',
+      1 => 'index',
+    ),
+    'methods' => 
+    array (
+      0 => 'GET',
+    ),
+    'href' => 'routes.search',
+    'prefix_href' => '',
+    'slug' => '/search',
+    'prefix_slug' => '',
+    'middlewares' => 
+    array (
+    ),
+    'permission' => NULL,
+    'plugin' => NULL,
+  ),
 );

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\View\Components;
 
+use App\Services\TextPresenter;
+
 abstract class AbstractComponent implements ComponentInterface
 {
     protected function mergeProps(array $props): array
@@ -13,7 +15,7 @@ abstract class AbstractComponent implements ComponentInterface
 
     protected function sanitize(string $value): string
     {
-        return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        return TextPresenter::safeText($value);
     }
 
     public function renderEditor(array $props = []): string

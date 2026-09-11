@@ -181,7 +181,18 @@
 #spa-progress-bar.is-active,
 .spa-progress-bar.is-active {
     opacity: 1;
+    width: 30%;
     animation: shimmer 1.5s infinite linear;
+}
+
+#spa-progress-bar.is-loading,
+.spa-progress-bar.is-loading {
+    width: 75%;
+}
+
+#spa-progress-bar.is-swapping,
+.spa-progress-bar.is-swapping {
+    width: 95%;
 }
 
 #spa-progress-bar.is-finished,
@@ -193,8 +204,19 @@
 
 #spa-progress-bar.is-error,
 .spa-progress-bar.is-error {
+    width: 100% !important;
     background: #ef4444 !important;
     box-shadow: 0 0 10px rgba(239, 68, 68, 0.8) !important;
+    opacity: 1;
+}
+
+.htmx-indicator {
+    opacity: 0;
+    transition: opacity 200ms ease-in;
+}
+
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
     opacity: 1;
 }
 

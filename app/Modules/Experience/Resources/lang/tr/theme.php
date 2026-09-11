@@ -28,6 +28,10 @@ return array (
   'postbit_orientation' => 'Mesaj Düzeni (Postbit)',
   'orientation_horizontal' => 'Yatay',
   'orientation_vertical' => 'Dikey',
+  'postbit_layout_label' => 'Mesaj görünümü',
+  'postbit_side_by_side' => 'Yan yana',
+  'postbit_stacked' => 'Alt alta',
+  'thread_locked_title' => 'Konu kilitli',
   'postbit' =>
   array (
     'original_post' => 'Konu Başlatıcı',
@@ -51,6 +55,19 @@ return array (
     'report_title' => 'İçeriği Raporla',
     'report_placeholder' => 'Bu mesajı neden raporladığınızı belirtin...',
     'report_success' => 'Raporunuz başarıyla iletildi.',
+    'view_profile' => 'Profili Görüntüle',
+  ),
+  'user_card' =>
+  array (
+    'view_profile' => 'Profili Görüntüle',
+    'send_message' => 'Mesaj Gönder',
+    'block' => 'Engelle',
+    'unblock' => 'Engeli Kaldır',
+    'block_confirm' => ':username adlı üyeyi engellemek istediğinize emin misiniz?',
+    'blocked_notice' => 'Engellediğiniz üyeye ait içerik',
+    'show_content' => 'İçeriği Göster',
+    'hide_content' => 'İçeriği Gizle',
+    'close' => 'Kapat',
   ),
   'stats' =>
   array (
@@ -198,5 +215,17 @@ return array (
     'view_double' => 'İkili görünüm',
     'range_info' => ':total konudan :from–:to',
     'topics_count' => ':count konu',
+  ),
+  'sections' =>
+  array (
+    'collapse' => 'Bölümü daralt',
+    'expand' => 'Bölümü genişlet',
+  ),
+  'search' =>
+  array (
+    'label' => 'Forumda ara',
+    'button' => 'Ara',
+    'clear' => 'Temizle',
+    'validation_empty' => 'Lütfen bir arama terimi girin.',
   ),
 );

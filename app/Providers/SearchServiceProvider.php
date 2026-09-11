@@ -24,7 +24,7 @@ class SearchServiceProvider extends ServiceProvider
         });
 
         $this->container->singleton(SearchManager::class, function () {
-            $config = require __DIR__ . '/../../config/search.php';
+            $config = (array) \App\Core\Config::get('search', []);
             $driverName = $config['default'] ?? 'sql';
             $driverConfig = $config['drivers'][$driverName] ?? [];
             $fallbackToSql = ($config['fallback_to_sql'] ?? false) === true || $driverName === 'sql';

@@ -20,7 +20,7 @@ $icons = ThreadPrefixIcon::options();
      data-preview-fallback="<?= htmlspecialchars(__('admin.modules.roles.designer_preview_fallback'), ENT_QUOTES, 'UTF-8') ?>"
      class="bg-dark-surface border border-dark-border rounded-2xl p-6 shadow-xl space-y-6">
 
-    <?php require __DIR__ . '/designer_mode_selector.php'; ?>
+    <?php \App\View\ViewRenderer::include(__DIR__ . '/designer_mode_selector.php', get_defined_vars()); ?>
 
     <input type="hidden" name="badge_mode" id="designer-mode" value="<?= htmlspecialchars($badgeDesign->mode, ENT_QUOTES, 'UTF-8') ?>">
     <input type="hidden" name="badge_bg_color" id="designer-bg-color" value="<?= htmlspecialchars($badgeDesign->bgColor, ENT_QUOTES, 'UTF-8') ?>">
@@ -66,15 +66,15 @@ $icons = ThreadPrefixIcon::options();
                     </button>
                 </div>
 
-                <?php require __DIR__ . '/designer_preset_panel.php'; ?>
-                <?php require __DIR__ . '/designer_controls.php'; ?>
-                <?php require __DIR__ . '/designer_icon_picker.php'; ?>
+                <?php \App\View\ViewRenderer::include(__DIR__ . '/designer_preset_panel.php', get_defined_vars()); ?>
+                <?php \App\View\ViewRenderer::include(__DIR__ . '/designer_controls.php', get_defined_vars()); ?>
+                <?php \App\View\ViewRenderer::include(__DIR__ . '/designer_icon_picker.php', get_defined_vars()); ?>
             </div>
 
-            <?php require __DIR__ . '/designer_html_editor.php'; ?>
+            <?php \App\View\ViewRenderer::include(__DIR__ . '/designer_html_editor.php', get_defined_vars()); ?>
         </div>
 
-        <?php require __DIR__ . '/designer_preview.php'; ?>
+        <?php \App\View\ViewRenderer::include(__DIR__ . '/designer_preview.php', get_defined_vars()); ?>
     </div>
 </div>
 <script src="<?= asset('js/badge-designer.js') ?>"></script>

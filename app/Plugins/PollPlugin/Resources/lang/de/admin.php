@@ -14,6 +14,7 @@ return array (
       'create_poll' => 'Umfrage erstellen',
       'edit_poll' => 'Umfrage bearbeiten',
       'expires_at' => 'Ablaufdatum',
+      'multiple_choice' => 'Mehrfachauswahl erlauben',
       'open' => 'Offen',
       'options' => 'Optionen',
       'question' => 'Frage',

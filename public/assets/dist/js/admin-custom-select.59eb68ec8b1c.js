@@ -226,9 +226,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     tag.className = 'custom-select-tag inline-flex items-center gap-1 bg-brand-600/15 border border-brand-600/40 text-brand-400 text-[11px] font-semibold px-2 py-0.5 rounded-lg';
                     tag.appendChild(document.createTextNode(label));
                     const remove = document.createElement('span');
-                    remove.className = 'custom-select-tag-remove cursor-pointer hover:text-white';
+                    remove.className = 'custom-select-tag-remove cursor-pointer hover:text-white inline-flex items-center';
                     remove.dataset.tagRemove = v;
-                    remove.textContent = '×';
+                    const removeIcon = document.createElement('i');
+                    removeIcon.className = 'fa-solid fa-xmark text-[10px] ml-0.5';
+                    remove.appendChild(removeIcon);
                     tag.appendChild(remove);
                     display.appendChild(tag);
                 });

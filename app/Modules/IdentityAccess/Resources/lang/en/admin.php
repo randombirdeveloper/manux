@@ -14,6 +14,7 @@ return array (
       'edit_member' => 'Edit Member',
       'email' => 'Email',
       'mute' => 'Mute',
+      'password_placeholder_edit' => 'Leave blank to keep unchanged',
       'role' => 'Role',
       'stat_active' => 'Active Members',
       'stat_admins' => 'Administrators',

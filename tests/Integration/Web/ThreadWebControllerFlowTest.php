@@ -405,7 +405,9 @@ final class ThreadWebControllerFlowTest extends TestCase
         self::assertSame(200, $response->getStatusCode());
         $body = (string)$response->getBody();
         self::assertStringContainsString('Locked Discussion', $body);
-        self::assertStringContainsString('status-card--compact', $body);
+        self::assertStringContainsString('thread-locked-notice', $body);
+        self::assertSame(1, substr_count($body, 'id="user-hover-card"'));
+        self::assertStringContainsString('data-postbit-mode=', $body);
         self::assertStringNotContainsString('id="reply-form"', $body);
     }
 

@@ -21,12 +21,13 @@ $showBlockHeader = !empty($showBlockHeader);
             'settings' => $settings,
             'avatarProvider' => $avatarProvider,
         ]) ?>
-    <?php elseif (in_array($blockKey, ['recent_topics', 'most_replied_topics', 'most_viewed_topics', 'unanswered_topics'], true)): ?>
+    <?php elseif (in_array($blockKey, ['recent_topics', 'active_topics', 'most_replied_topics', 'most_viewed_topics', 'unanswered_topics'], true)): ?>
         <?php $rows = is_array($data) ? $data : []; ?>
         <?php if (empty($rows)): ?>
             <?= $templateEngine->render('plugin.forum_overview::partials/empty_state', [
                 'blockKey' => $blockKey,
                 'settings' => $settings,
+                'locale' => $locale ?? null,
             ]) ?>
         <?php else: ?>
             <div class="overview-list">
@@ -46,6 +47,7 @@ $showBlockHeader = !empty($showBlockHeader);
             <?= $templateEngine->render('plugin.forum_overview::partials/empty_state', [
                 'blockKey' => $blockKey,
                 'settings' => $settings,
+                'locale' => $locale ?? null,
             ]) ?>
         <?php else: ?>
             <div class="overview-list">
@@ -65,6 +67,7 @@ $showBlockHeader = !empty($showBlockHeader);
             <?= $templateEngine->render('plugin.forum_overview::partials/empty_state', [
                 'blockKey' => $blockKey,
                 'settings' => $settings,
+                'locale' => $locale ?? null,
             ]) ?>
         <?php else: ?>
             <div class="overview-list">

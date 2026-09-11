@@ -24,7 +24,8 @@ final class DmChatApiController extends ApiController
             return $this->jsonError('errors.unauthorized', 401);
         }
 
-        $conversations = $this->manager->getConversations($userId);
+        $tenantId = (int)$request->getAttribute('tenant_id', 0);
+        $conversations = $this->manager->getConversations($userId, 20, $tenantId);
 
         return $this->jsonResponse([
             'count' => count($conversations),
@@ -40,7 +41,13 @@ final class DmChatApiController extends ApiController
         }
 
         $cId = (int)$id;
-        $messages = $this->manager->getMessages($cId, $userId);
+        $tenantId = (int)$request->getAttribute('tenant_id', 0);
+
+        if (method_exists($this->manager, 'isParticipant') && !$this->manager->isParticipant($cId, $userId)) {
+            return $this->jsonError('plugins.direct_message.unauthorized', 403);
+        }
+
+        $messages = $this->manager->getMessages($cId, $userId, 50, $tenantId);
 
         return $this->jsonResponse([
             'conversation_id' => $cId,
@@ -65,11 +72,16 @@ final class DmChatApiController extends ApiController
             return $this->jsonError('validation.required', 422, ['field' => 'content']);
         }
 
-        $result = $this->manager->sendMessage($userId, $recipientId, $conversationId, $messageText);
+        $tenantId = (int)$request->getAttribute('tenant_id', 0);
+        $result = $this->manager->sendMessage($userId, $recipientId, $conversationId, $messageText, $tenantId);
 
         if (!empty($result['error'])) {
             $err = (string)$result['error'];
-            $code = ($err === 'plugins.direct_message.recipient_not_found') ? 404 : 422;
+            $code = match ($err) {
+                'plugins.direct_message.recipient_not_found' => 404,
+                'plugins.direct_message.unauthorized' => 403,
+                default => 422,
+            };
             return $this->jsonError($err, $code);
         }
 
@@ -84,7 +96,13 @@ final class DmChatApiController extends ApiController
         }
 
         $cId = (int)$id;
-        $success = $this->manager->markAsRead($cId, $userId);
+        $tenantId = (int)$request->getAttribute('tenant_id', 0);
+
+        if (method_exists($this->manager, 'isParticipant') && !$this->manager->isParticipant($cId, $userId)) {
+            return $this->jsonError('plugins.direct_message.unauthorized', 403);
+        }
+
+        $success = $this->manager->markAsRead($cId, $userId, $tenantId);
 
         return $this->jsonResponse(['success' => $success]);
     }
@@ -104,6 +122,6 @@ final class DmChatApiController extends ApiController
             return (int)$_SESSION['admin_user_id'];
         }
 
-        return 1;
+        return $this->currentUserId($request);
     }
 }

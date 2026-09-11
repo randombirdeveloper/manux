@@ -169,7 +169,7 @@ $rawTracePayload = $debugDetails !== null
             </nav>
         </section>
     </div>
-    <?php include __DIR__ . '/../partials/theme-customizer.php'; ?>
+    <?php \App\View\ViewRenderer::include(__DIR__ . '/../partials/theme-customizer.php', get_defined_vars()); ?>
     <script src="<?= htmlspecialchars(asset('js/error-page.js')) ?>" defer></script>
 </body>
 </html>

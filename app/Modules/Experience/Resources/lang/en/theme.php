@@ -28,6 +28,10 @@ return array (
   'postbit_orientation' => 'Postbit Orientation',
   'orientation_horizontal' => 'Horizontal',
   'orientation_vertical' => 'Vertical',
+  'postbit_layout_label' => 'Post layout',
+  'postbit_side_by_side' => 'Side by side',
+  'postbit_stacked' => 'Stacked',
+  'thread_locked_title' => 'Thread locked',
   'postbit' =>
   array (
     'original_post' => 'Original Post',
@@ -51,6 +55,19 @@ return array (
     'report_title' => 'Report Post',
     'report_placeholder' => 'Please explain why you are reporting this post...',
     'report_success' => 'Your report has been submitted.',
+    'view_profile' => 'View Profile',
+  ),
+  'user_card' =>
+  array (
+    'view_profile' => 'View Profile',
+    'send_message' => 'Send Message',
+    'block' => 'Block',
+    'unblock' => 'Unblock',
+    'block_confirm' => 'Are you sure you want to block :username?',
+    'blocked_notice' => 'Content from a blocked user',
+    'show_content' => 'Show Content',
+    'hide_content' => 'Hide Content',
+    'close' => 'Close',
   ),
   'stats' =>
   array (
@@ -198,5 +215,17 @@ return array (
     'view_double' => 'Double column',
     'range_info' => 'Showing :from–:to of :total topics',
     'topics_count' => ':count topics',
+  ),
+  'sections' =>
+  array (
+    'collapse' => 'Collapse section',
+    'expand' => 'Expand section',
+  ),
+  'search' =>
+  array (
+    'label' => 'Search forum',
+    'button' => 'Search',
+    'clear' => 'Clear',
+    'validation_empty' => 'Please enter a search term.',
   ),
 );

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\View\Components\Forum;
 
+use App\Services\TextPresenter;
 use App\View\Components\AbstractComponent;
 
 class ThreadListComponent extends AbstractComponent
@@ -123,7 +124,12 @@ class ThreadListComponent extends AbstractComponent
             );
         }
 
-        $html = "<section class='panel thread-section' id='widget-{$widgetId}'>
+        $collapseLabel = (string)__('theme.sections.collapse');
+        $expandLabel = (string)__('theme.sections.expand');
+        $contextKey = $catId > 0 ? "cat_{$catId}" : 'home';
+        $storageKey = "collapse_{$contextKey}_{$widgetId}";
+
+        $html = "<section class='panel thread-section forum-card' id='widget-{$widgetId}'>
             <div class='panel__header'>
                 <h2 class='panel__title'>
                     <span class='panel__title-icon'>
@@ -133,7 +139,7 @@ class ThreadListComponent extends AbstractComponent
                 </h2>
                 <div class='panel__actions'>
                     <span class='badge badge--secondary'>{$totalCount} {$topicsLabel}</span>
-                    <button type='button' class='panel__collapse-btn' data-collapse-target='#{$bodyId}' data-collapse-storage='collapse_{$bodyId}' aria-expanded='true' aria-label='{$title}'>
+                    <button type='button' class='panel__collapse-btn' data-collapse-target='#{$bodyId}' aria-controls='{$bodyId}' data-collapse-storage='{$storageKey}' aria-expanded='true' aria-label='{$collapseLabel}' data-collapse-expand-label='{$expandLabel}' data-collapse-collapse-label='{$collapseLabel}'>
                         <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
                     </button>
                 </div>
@@ -159,7 +165,7 @@ class ThreadListComponent extends AbstractComponent
         } else {
             $html .= "<div id='{$bodyId}' class='profile-thread-list w-full'>";
             foreach ($threads as $thread) {
-                $threadTitle = $this->sanitize((string)($thread->title ?? ''));
+                $threadTitle = TextPresenter::normalizeTitle((string)($thread->title ?? ''));
                 $threadId = (int)($thread->id ?? 0);
                 $views = (int)($thread->views ?? 0);
                 $replyCount = (int)($thread->reply_count ?? ($thread->posts_count ?? 0));
@@ -273,28 +279,35 @@ class ThreadListComponent extends AbstractComponent
     ): string {
         $pageTitle = !empty($p['title']) ? $this->sanitize((string)$p['title']) : (string)__('theme.discussions.title');
         $topicsCountText = (string)__('theme.discussions.topics_count', ['count' => (string)$totalCount]);
+        $collapseLabel = (string)__('theme.sections.collapse');
+        $expandLabel = (string)__('theme.sections.expand');
+        $discussionBodyId = "threads-discussion-body-{$widgetId}";
+        $catIdVal = is_object($cat) ? (int)($cat->id ?? 0) : (int)($cat['id'] ?? 0);
+        $contextKey = $catIdVal > 0 ? "cat_{$catIdVal}" : 'threads';
+        $storageKey = "collapse_{$contextKey}_{$widgetId}";
 
         $currentUserId = function_exists('current_user_id') ? (current_user_id() ?? 0) : 0;
         $createRoute = function_exists('route') ? route('threads.create') : '/threads/create';
         if ($cat !== null) {
-            $catIdVal = is_object($cat) ? (int)($cat->id ?? 0) : (int)($cat['id'] ?? 0);
             if ($catIdVal > 0) {
                 $createRoute .= '?category_id=' . $catIdVal;
             }
         }
         $createUrl = $currentUserId > 0
             ? $createRoute
-            : (function_exists('url') ? url('/login?return=' . urlencode($createRoute)) : '/login?return=' . urlencode($createRoute));
+            : (function_exists('route') ? route('login') . '?return=' . urlencode($createRoute) : (function_exists('url') ? url('/login?return=' . urlencode($createRoute)) : '/login?return=' . urlencode($createRoute)));
         $newTopicText = (string)__('theme.discussions.new_topic');
 
-        $searchUrl = function_exists('url') ? url('/search') : '/search';
+        $searchUrl = function_exists('route') ? route('search.results') : (function_exists('url') ? url('/search') : '/search');
         $searchPlaceholder = (string)__('theme.discussions.search_placeholder');
         $filterToggleText = (string)__('theme.discussions.filters_toggle');
+        $filterBtnLabel = (string)__('admin.common.filter');
+        $viewModeLabel = (string)__('components.category_list.view_mode');
 
         $selectedSort = (string)($slots['selectedSort'] ?? ($_GET['sort'] ?? 'recent'));
         $selectedStatus = (string)($slots['selectedStatus'] ?? ($_GET['status'] ?? ''));
 
-        $baseUrl = $catBaseUrl !== '' ? $catBaseUrl : (function_exists('url') ? url('/threads') : '/threads');
+        $baseUrl = $catBaseUrl !== '' ? $catBaseUrl : (function_exists('route') ? route('threads.index') : (function_exists('url') ? url('/threads') : '/threads'));
 
         $sortOptions = [
             'recent' => (string)__('theme.discussions.sort_recent'),
@@ -380,9 +393,9 @@ class ThreadListComponent extends AbstractComponent
                     {$sortSelect}
                     {$statusSelect}
                     {$prefixSelect}
-                    <noscript><button type='submit' class='btn btn--sm btn--secondary'>Filter</button></noscript>
+                    <noscript><button type='submit' class='btn btn--sm btn--secondary'>" . htmlspecialchars($filterBtnLabel) . "</button></noscript>
                 </form>
-                <div class='threads-view-mode-switcher' role='group' aria-label='View Mode'>
+                <div class='threads-view-mode-switcher' role='group' aria-label='" . htmlspecialchars($viewModeLabel) . "'>
                     <button type='button' class='btn btn--icon btn--sm view-mode-btn view-mode-btn--active' data-threads-view='single' aria-pressed='true' title='{$viewSingleLabel}' aria-label='{$viewSingleLabel}'>
                         <i class='fa-solid fa-bars'></i>
                     </button>
@@ -390,10 +403,13 @@ class ThreadListComponent extends AbstractComponent
                         <i class='fa-solid fa-table-columns'></i>
                     </button>
                 </div>
+                <button type='button' class='panel__collapse-btn' data-collapse-target='#{$discussionBodyId}' aria-controls='{$discussionBodyId}' data-collapse-storage='{$storageKey}' aria-expanded='true' aria-label='{$collapseLabel}' data-collapse-expand-label='{$expandLabel}' data-collapse-collapse-label='{$collapseLabel}'>
+                    <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
+                </button>
             </div>
         </div>";
 
-        $html .= "<div class='discussion-panel'>
+        $html .= "<div class='discussion-panel' id='{$discussionBodyId}'>
             <div class='discussion-list threads-panel--single' data-threads-list>";
 
         if (empty($threads)) {
@@ -411,7 +427,7 @@ class ThreadListComponent extends AbstractComponent
             foreach ($threads as $thread) {
                 $tId = (int)($thread->id ?? 0);
                 $tTitle = (string)($thread->title ?? '');
-                $tTitleSanitized = $this->sanitize($tTitle);
+                $tTitleSanitized = TextPresenter::normalizeTitle($tTitle);
                 $tUrl = function_exists('route') ? route('threads.show', ['id' => $tId]) : '/threads/' . $tId;
                 $replyCount = (int)($thread->reply_count ?? ($thread->posts_count ?? 0));
                 $views = (int)($thread->views ?? 0);

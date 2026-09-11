@@ -30,7 +30,7 @@ $items = $items ?? [];
                     $typeLabel = ucfirst(str_replace('_', ' ', $itemType));
                 }
                 $itemCost = (int)($item['cost'] ?? 0);
-                $purchaseEndpoint = function_exists('url') ? url('/shop/purchase/' . $itemId) : '/shop/purchase/' . $itemId;
+                $purchaseEndpoint = function_exists('route') ? route('shop.purchase', ['id' => (string)$itemId]) : (function_exists('url') ? url('/shop/purchase/' . $itemId) : '/shop/purchase/' . $itemId);
                 ?>
                 <div class="shop-card" id="shop-item-<?= $itemId ?>">
                     <div class="shop-card__icon">

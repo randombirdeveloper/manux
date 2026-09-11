@@ -23,6 +23,8 @@ return array (
   'active_members' => 
   array (
     'title' => 'Community-Mitglieder',
+    'count_single' => ':count Mitglied',
+    'count_multiple' => ':count Mitglieder',
     'empty' => 'Keine Mitglieder gefunden.',
     'show_all' => 'Alle anzeigen',
     'show_less' => 'Weniger anzeigen',

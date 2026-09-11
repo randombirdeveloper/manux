@@ -230,6 +230,50 @@ class FakeEntityStore implements EntityStoreInterface, TransactionPortInterface,
         return $this->count($entityClass, $criteria) > 0;
     }
 
+    public function countGroupedBy(string $entityClass, string $groupByField, array $criteria = []): array
+    {
+        $list = $this->findBy($entityClass, $criteria);
+        $counts = [];
+        foreach ($list as $item) {
+            $val = $item->{$groupByField} ?? '';
+            $key = is_scalar($val) ? (string)$val : '';
+            $counts[$key] = ($counts[$key] ?? 0) + 1;
+        }
+        return $counts;
+    }
+
+    public function findLatestGroupedWithUser(string $entityClass, string $groupField, array $parentIds, string $userField = 'user_id'): array
+    {
+        $cleanIds = array_map('intval', $parentIds);
+        $list = $this->findBy($entityClass, [$groupField => $cleanIds], ['id' => 'DESC']);
+        $result = [];
+        foreach ($list as $item) {
+            $gid = (int)($item->{$groupField} ?? 0);
+            if (!isset($result[$gid])) {
+                $uid = (int)($item->{$userField} ?? 0);
+                $u = $this->find(\App\Domain\Entities\User::class, $uid);
+                $result[$gid] = [
+                    'user_id' => $uid,
+                    'username' => $u ? (string)$u->username : '',
+                    'created_at' => (string)($item->created_at ?? ''),
+                ];
+            }
+        }
+        return $result;
+    }
+
+    public function pluck(string $entityClass, string $column, array $criteria = [], array $orderBy = [], ?int $limit = null): array
+    {
+        $list = $this->findBy($entityClass, $criteria, $orderBy, $limit);
+        $vals = [];
+        foreach ($list as $item) {
+            if (isset($item->{$column})) {
+                $vals[] = $item->{$column};
+            }
+        }
+        return $vals;
+    }
+
     public function sum(string $entityClass, string $field, array $criteria = []): int|float
     {
         $list = $this->findBy($entityClass, $criteria);
@@ -238,6 +282,24 @@ class FakeEntityStore implements EntityStoreInterface, TransactionPortInterface,
             $total += (float)($item->{$field} ?? 0);
         }
         return (float)(int)$total == $total ? (int)$total : $total;
+    }
+
+    public function increment(string $entityClass, string $field, int|float $amount = 1, array $criteria = []): int
+    {
+        $list = $this->findBy($entityClass, $criteria);
+        foreach ($list as $item) {
+            $item->{$field} = ($item->{$field} ?? 0) + $amount;
+        }
+        return count($list);
+    }
+
+    public function decrement(string $entityClass, string $field, int|float $amount = 1, array $criteria = []): int
+    {
+        $list = $this->findBy($entityClass, $criteria);
+        foreach ($list as $item) {
+            $item->{$field} = ($item->{$field} ?? 0) - $amount;
+        }
+        return count($list);
     }
 
     public function updateWhere(string $entityClass, array $values, array $criteria = []): int
@@ -269,6 +331,34 @@ class FakeEntityStore implements EntityStoreInterface, TransactionPortInterface,
     {
         $this->entities = [];
         $this->autoIncrements = [];
+    }
+
+    public function syncPivot(string $table, string $foreignKey, int|string $foreignId, string $relatedKey, array $relatedIds): void
+    {
+    }
+
+    public function getPivotColumn(string $table, string $foreignKey, int|string $foreignId, string $valueColumn): array
+    {
+        return [];
+    }
+
+    public function deletePivot(string $table, string $foreignKey, int|string $foreignId): int
+    {
+        return 0;
+    }
+
+    public function tableUpsert(string $table, array $data, array $uniqueKeys): void
+    {
+    }
+
+    public function tableFindOne(string $table, array $criteria = []): ?array
+    {
+        return null;
+    }
+
+    public function tableDelete(string $table, array $criteria = []): int
+    {
+        return 0;
     }
 
     private function extractId(object $entity): mixed

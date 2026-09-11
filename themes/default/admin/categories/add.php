@@ -34,7 +34,7 @@ $cancelUrl = route('admin.categories');
 
     <form id="categoryAddForm" action="<?= $storeUrl ?>" method="POST" enctype="multipart/form-data" class="space-y-6">
         <?= function_exists('csrf_field') ? csrf_field() : '' ?>
-        <?php include __DIR__ . '/partials/form.php'; ?>
+        <?php \App\View\ViewRenderer::include(__DIR__ . '/partials/form.php', get_defined_vars()); ?>
     </form>
 </div>
 <script src="<?= htmlspecialchars(asset('js/admin-categories.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>

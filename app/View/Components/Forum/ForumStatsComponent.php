@@ -65,49 +65,28 @@ final class ForumStatsComponent extends AbstractComponent
         $membersLabel = (string)__('admin.nav.members');
         $latestMemberLabel = (string)__('plugins.forum_overview.totals.latest_member');
 
-        if ($scope === 'compact') {
-            $summaryTitle = (string)__('theme.sidebar.statistics');
-            return "<div class='panel sidebar-widget mb-6' data-widget-id='community-summary'>
-                <div class='panel__header'>
-                    <h3 class='panel__title'>
-                        <span class='panel__title-icon'><i class='fa-solid fa-chart-pie'></i></span>
-                        <span>{$summaryTitle}</span>
-                    </h3>
-                </div>
-                <div class='panel__body p-4'>
-                    <div class='grid grid-cols-2 gap-3 text-center'>
-                        <div class='p-3 rounded-lg bg-[var(--color-bg-base)] border border-[var(--color-border-subtle)]'>
-                            <div class='text-lg font-bold text-[var(--color-text)]'>" . number_format($threadsCount) . "</div>
-                            <div class='text-xs text-[var(--color-text-secondary)]'>{$topicsLabel}</div>
-                        </div>
-                        <div class='p-3 rounded-lg bg-[var(--color-bg-base)] border border-[var(--color-border-subtle)]'>
-                            <div class='text-lg font-bold text-[var(--color-text)]'>" . number_format($postsCount) . "</div>
-                            <div class='text-xs text-[var(--color-text-secondary)]'>{$postsLabel}</div>
-                        </div>
-                        <div class='p-3 rounded-lg bg-[var(--color-bg-base)] border border-[var(--color-border-subtle)]'>
-                            <div class='text-lg font-bold text-[var(--color-text)]'>" . number_format($membersCount) . "</div>
-                            <div class='text-xs text-[var(--color-text-secondary)]'>{$membersLabel}</div>
-                        </div>
-                        <div class='p-3 rounded-lg bg-[var(--color-bg-base)] border border-[var(--color-border-subtle)]'>
-                            <div class='text-sm font-semibold truncate text-[var(--color-text)]' title='" . htmlspecialchars($latestMemberName) . "'>" . htmlspecialchars($latestMemberName) . "</div>
-                            <div class='text-xs text-[var(--color-text-secondary)]'>{$latestMemberLabel}</div>
-                        </div>
-                    </div>
-                </div>
-            </div>";
-        }
+        $widgetId = (string)($slots['widget_id'] ?? ($props['widget_id'] ?? uniqid('fs_', false)));
+        $bodyId = "stats-body-{$widgetId}";
+        $collapseLabel = (string)__('theme.sections.collapse');
+        $expandLabel = (string)__('theme.sections.expand');
+        $storageKey = "collapse_stats_{$widgetId}";
 
         return "<section class='site-statistics-section w-full' aria-label='{$title}'>
-            <div class='statistics-shell'>
-                <div class='statistics-header'>
-                    <h2 class='statistics-header__title'>
-                        <span class='statistics-header__icon'>
+            <div class='statistics-shell forum-card panel'>
+                <div class='panel__header statistics-header'>
+                    <h2 class='panel__title statistics-header__title'>
+                        <span class='panel__title-icon statistics-header__icon'>
                             <i class='fa-solid fa-chart-pie'></i>
                         </span>
                         <span>{$title}</span>
                     </h2>
+                    <div class='panel__actions'>
+                        <button type='button' class='panel__collapse-btn' data-collapse-target='#{$bodyId}' aria-controls='{$bodyId}' data-collapse-storage='{$storageKey}' aria-expanded='true' aria-label='{$collapseLabel}' data-collapse-expand-label='{$expandLabel}' data-collapse-collapse-label='{$collapseLabel}'>
+                            <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
+                        </button>
+                    </div>
                 </div>
-                <div class='{$gridClass}'>
+                <div id='{$bodyId}' class='{$gridClass}'>
                     <div class='stat-metric-card'>
                         <div class='stat-metric-icon'>
                             <i class='fa-solid fa-layer-group'></i>
@@ -140,7 +119,7 @@ final class ForumStatsComponent extends AbstractComponent
                             <i class='fa-solid fa-user-plus'></i>
                         </div>
                         <div class='stat-metric-content'>
-                            <div class='stat-metric-value stat-metric-value--text'>" . htmlspecialchars($latestMemberName) . "</div>
+                            <div class='stat-metric-value text-sm truncate' title='" . htmlspecialchars($latestMemberName) . "'>" . htmlspecialchars($latestMemberName) . "</div>
                             <div class='stat-metric-label'>{$latestMemberLabel}</div>
                         </div>
                     </div>
@@ -152,38 +131,61 @@ final class ForumStatsComponent extends AbstractComponent
     private function renderCategoryStats(mixed $cat, array $slots): string
     {
         $catId = is_object($cat) ? (int)($cat->id ?? 0) : (int)($cat['id'] ?? 0);
-        $threadsCount = -1;
-
-        if ($catId > 0 && function_exists('app') && app()->has(ThreadRepositoryInterface::class)) {
-            try {
-                $repo = app(ThreadRepositoryInterface::class);
-                $threadsCount = (int)$repo->count(['category_id' => $catId]);
-            } catch (\Throwable $e) {
-                error_log('[ForumStatsComponent] ' . $e->getMessage());
-                $threadsCount = -1;
-            }
-        }
-
-        if ($threadsCount < 0) {
-            $threadsCount = (int)($slots['total_threads'] ?? (is_object($cat) ? ($cat->thread_count ?? 0) : ($cat['thread_count'] ?? 0)));
-            if ($threadsCount <= 0 && isset($slots['pagination']['total'])) {
+        $threadsCount = 0;
+        if (function_exists('app') && app()->has(ThreadRepositoryInterface::class)) {
+            $repo = app(ThreadRepositoryInterface::class);
+            $threadsCount = (int)$repo->count(['category_id' => $catId]);
+        } else {
+            if (isset($slots['pagination']['total'])) {
                 $threadsCount = (int)$slots['pagination']['total'];
             }
         }
 
         $title = (string)__('theme.sidebar.statistics');
         $topicsLabel = (string)__('admin.nav.topics');
+        $widgetId = (string)($slots['widget_id'] ?? uniqid('cs_', false));
+        $bodyId = "cat-stats-body-{$widgetId}";
+        $collapseLabel = (string)__('theme.sections.collapse');
+        $expandLabel = (string)__('theme.sections.expand');
+        $storageKey = "collapse_catstats_{$widgetId}";
 
-        return "<div class='card p-5 mb-6 w-full'>
-            <div class='flex items-center gap-2.5 pb-3 mb-3 border-b'>
-                <i class='fa-solid fa-chart-pie text-primary text-sm'></i>
-                <h3 class='text-sm font-bold m-0 tracking-tight'>{$title}</h3>
+        return "<div class='panel forum-card w-full' data-widget-id='category-stats'>
+            <div class='panel__header'>
+                <h3 class='panel__title'>
+                    <span class='panel__title-icon'><i class='fa-solid fa-chart-pie'></i></span>
+                    <span>{$title}</span>
+                </h3>
+                <div class='panel__actions'>
+                    <button type='button' class='panel__collapse-btn' data-collapse-target='#{$bodyId}' aria-controls='{$bodyId}' data-collapse-storage='{$storageKey}' aria-expanded='true' aria-label='{$collapseLabel}' data-collapse-expand-label='{$expandLabel}' data-collapse-collapse-label='{$collapseLabel}'>
+                        <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
+                    </button>
+                </div>
             </div>
-            <div class='stat-metric-card'>
-                <span class='stat-metric-label'>{$topicsLabel}</span>
-                <span class='stat-metric-value'>" . number_format($threadsCount) . "</span>
+            <div id='{$bodyId}' class='panel__body'>
+                <div class='stat-metric-card'>
+                    <span class='stat-metric-label'>{$topicsLabel}</span>
+                    <span class='stat-metric-value'>" . number_format($threadsCount) . "</span>
+                </div>
             </div>
         </div>";
+    }
+
+    public static function getGlobalStats(): array
+    {
+        $threads = self::resolveFallbackCount(ThreadRepositoryInterface::class);
+        $posts = self::resolveFallbackCount(PostRepositoryInterface::class);
+        $members = self::resolveFallbackCount(UserRepositoryInterface::class);
+        $latestMember = self::resolveGlobalLatestMemberName();
+
+        return [
+            'threads' => $threads,
+            'posts' => $posts,
+            'members' => $members,
+            'latest_member' => $latestMember,
+            'threads_count' => $threads,
+            'posts_count' => $posts,
+            'members_count' => $members,
+        ];
     }
 
     private function resolveLatestMemberName(array $slots): string
@@ -193,23 +195,15 @@ final class ForumStatsComponent extends AbstractComponent
             return is_object($m) ? (string)($m->username ?? '') : (string)($m['username'] ?? '');
         }
 
-        if (function_exists('app') && app()->has(UserRepositoryInterface::class)) {
-            try {
-                $repo = app(UserRepositoryInterface::class);
-                $latest = $repo->findBy([], ['id' => 'DESC'], 1);
-                if (!empty($latest[0])) {
-                    $u = $latest[0];
-                    return is_object($u) ? (string)($u->username ?? '') : (string)($u['username'] ?? '');
-                }
-            } catch (\Throwable $e) {
-                error_log('[ForumStatsComponent] ' . $e->getMessage());
-            }
-        }
-
-        return (string)__('admin.common.admin_user');
+        return self::resolveGlobalLatestMemberName();
     }
 
     private function resolveCount(string $repoClass): int
+    {
+        return self::resolveFallbackCount($repoClass);
+    }
+
+    private static function resolveFallbackCount(string $repoClass): int
     {
         if (function_exists('app') && app()->has($repoClass)) {
             try {
@@ -221,6 +215,27 @@ final class ForumStatsComponent extends AbstractComponent
                 error_log('[ForumStatsComponent] ' . $e->getMessage());
             }
         }
+
         return 0;
+    }
+
+    private static function resolveGlobalLatestMemberName(): string
+    {
+        if (function_exists('app') && app()->has(UserRepositoryInterface::class)) {
+            try {
+                $repo = app(UserRepositoryInterface::class);
+                if (is_object($repo) && method_exists($repo, 'findBy')) {
+                    $latest = $repo->findBy([], ['id' => 'DESC'], 1);
+                    if (!empty($latest[0])) {
+                        $u = $latest[0];
+                        return is_object($u) ? (string)($u->username ?? '') : (string)($u['username'] ?? '');
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log('[ForumStatsComponent] ' . $e->getMessage());
+            }
+        }
+
+        return (string)__('admin.common.admin_user');
     }
 }

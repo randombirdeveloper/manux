@@ -8,8 +8,11 @@ final class AssetManifest
 {
     private ?array $manifest = null;
 
-    public function __construct(private readonly string $manifestPath = __DIR__ . '/../../public/assets/manifest.json')
+    private readonly string $manifestPath;
+
+    public function __construct(?string $manifestPath = null)
     {
+        $this->manifestPath = $manifestPath ?? \App\Core\Path::assetManifest();
     }
 
     public function url(string $path): string

@@ -42,7 +42,7 @@ class NavbarComponent extends AbstractComponent
         $p = $this->mergeProps($props);
 
         $brand = $this->sanitize($p['brand']);
-        $homeUrl = url($p['home_url']);
+        $homeUrl = ($p['home_url'] === '/' || $p['home_url'] === '') ? (function_exists('route') ? route('forum.index') : url('/')) : url($p['home_url']);
 
         $homeText = __('components.navbar.home');
         $threadsText = __('components.navbar.threads');
@@ -50,7 +50,7 @@ class NavbarComponent extends AbstractComponent
         $registerText = __('components.navbar.register');
 
         $urlHome = function_exists('route') ? route('forum.index') : site_url('/');
-        $urlThreads = function_exists('route') ? route('forum.index') : site_url('/threads');
+        $urlThreads = function_exists('route') ? route('threads.index') : site_url('/threads');
         $urlLogin = function_exists('route') ? route('login') : site_url('/login');
         $urlRegister = function_exists('route') ? route('register') : site_url('/register');
 

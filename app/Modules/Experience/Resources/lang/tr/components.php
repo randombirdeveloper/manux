@@ -23,6 +23,8 @@ return array (
   'active_members' => 
   array (
     'title' => 'Topluluk üyeleri',
+    'count_single' => ':count üye',
+    'count_multiple' => ':count üye',
     'empty' => 'Henüz üye bulunmuyor.',
     'show_all' => 'Tümünü gör',
     'show_less' => 'Daha az göster',

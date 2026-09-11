@@ -8,6 +8,7 @@
 @import url('./overview.css') layer(pages);
 @import url('./sidebar.css') layer(layout);
 @import url('./postbit.css') layer(components);
+@import url('./user-hover-card.css') layer(components);
 @import url('./pages.css') layer(pages);
 @import url('./animations.css') layer(components);
 

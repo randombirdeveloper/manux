@@ -63,7 +63,9 @@ class HeroComponent extends AbstractComponent
         $exploreText = !empty($props['cta_secondary_text'])
             ? $this->sanitize((string)$props['cta_secondary_text'])
             : $this->sanitize((string)__('components.hero.cta_secondary'));
-        $exploreUrl = $this->sanitize(url(!empty($props['cta_secondary_url']) ? (string)$props['cta_secondary_url'] : '/categories'));
+        $exploreUrl = !empty($props['cta_secondary_url'])
+            ? $this->sanitize(url((string)$props['cta_secondary_url']))
+            : (function_exists('route') ? route('categories.index') : $this->sanitize(url('/categories')));
 
         if ($isLoggedIn) {
             $rawUsername = (string)($_SESSION['username'] ?? ($_SESSION['user']['username'] ?? ''));
@@ -99,7 +101,8 @@ class HeroComponent extends AbstractComponent
         $customUrl = !empty($props['cta_primary_url']) ? (string)$props['cta_primary_url'] : (!empty($props['ctaUrl']) ? (string)$props['ctaUrl'] : '');
         $customText = !empty($props['cta_primary_text']) ? (string)$props['cta_primary_text'] : (!empty($props['ctaText']) ? (string)$props['ctaText'] : '');
 
-        $actionUrl = $this->sanitize(url($customUrl !== '' ? $customUrl : '/register'));
+        $defaultRegisterUrl = function_exists('route') ? route('register') : url('/register');
+        $actionUrl = $this->sanitize($customUrl !== '' ? url($customUrl) : $defaultRegisterUrl);
         $actionText = $this->sanitize($customText !== '' ? $customText : (string)__('components.hero.cta_primary'));
 
         return "<section class='hero-card hero-card--community' data-hero-guest>

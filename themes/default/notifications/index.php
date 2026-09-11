@@ -108,7 +108,7 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
                     case 'badge_earned':
                         $iconClass = 'fa-award';
                         $message = __('notifications.badge_earned', [
-                            'badge' => $badgeName !== '' ? $badgeName : '★',
+                            'badge' => $badgeName !== '' ? $badgeName : 'Badge',
                         ]);
                         break;
                     case 'new_message':

@@ -6,6 +6,7 @@ $currentLocale = (string)($_GET['lang'] ?? ($_SESSION['locale'] ?? 'tr'));
 $pageTitle = (string)($title ?? (defined('APP_NAME') ? APP_NAME : 'Manux Forum'));
 $siteTitle = (string)(defined('APP_NAME') ? APP_NAME : 'Manux Forum');
 $themeMode = (string)($_SESSION['theme_mode'] ?? 'dark');
+$currentUserId = (int)($_SESSION['user_id'] ?? ($_SESSION['user']['id'] ?? ($_SESSION['auth_user_id'] ?? 0)));
 $csrfToken = class_exists(\App\Http\Middlewares\CsrfMiddleware::class)
     ? \App\Http\Middlewares\CsrfMiddleware::getToken()
     : '';
@@ -16,6 +17,7 @@ $csrfToken = class_exists(\App\Http\Middlewares\CsrfMiddleware::class)
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+    <meta name="user-id" content="<?= htmlspecialchars((string)$currentUserId, ENT_QUOTES, 'UTF-8') ?>">
     <meta data-swal-config
           data-swal-ok="<?= htmlspecialchars(__('admin.common.ok')) ?>"
           data-swal-cancel="<?= htmlspecialchars(__('admin.common.cancel')) ?>"

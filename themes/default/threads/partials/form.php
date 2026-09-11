@@ -29,16 +29,15 @@ $authorName = (string)($_SESSION['username'] ?? ($_SESSION['user']['username'] ?
 $authorAvatar = (string)($_SESSION['avatar'] ?? ($_SESSION['user']['avatar'] ?? ''));
 $authorInitials = mb_strtoupper(mb_substr($authorName !== '' ? $authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
 ?>
-<?php require dirname(__DIR__, 2) . '/partials/breadcrumbs.php'; ?>
-
 <div class="site-container py-6">
+    <?php \App\View\ViewRenderer::include(\App\Core\Path::themePartial('default', 'breadcrumbs.php'), get_defined_vars()); ?>
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl lg:text-3xl font-bold text-white mb-1 tracking-tight"><?= htmlspecialchars((string)$pageHeaderTitle) ?></h1>
             <p class="text-xs text-muted mb-0"><?= htmlspecialchars((string)$pageHeaderDesc) ?></p>
         </div>
         <div class="flex items-center gap-2">
-            <a href="<?= htmlspecialchars($isEdit && isset($thread->id) ? url('/threads/' . $thread->id) : url('/threads')) ?>" class="btn btn--outline btn--sm">
+            <a href="<?= htmlspecialchars($isEdit && isset($thread->id) ? (function_exists('route') ? route('threads.show', ['id' => (string)$thread->id]) : url('/threads/' . $thread->id)) : (function_exists('route') ? route('threads.index') : url('/threads'))) ?>" class="btn btn--outline btn--sm">
                 <i class="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i><?= htmlspecialchars((string)__('theme.pagination.previous')) ?>
             </a>
         </div>

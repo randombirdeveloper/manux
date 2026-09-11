@@ -11,6 +11,7 @@ use App\Domain\Repositories\UserRepositoryInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\View\Components\Forum\ForumStatsComponent;
 use App\View\TemplateEngine;
 
 class UserWebController
@@ -51,6 +52,7 @@ class UserWebController
             'user' => $user,
             'threads' => $threads,
             'title' => $user->username,
+            'forumStats' => ForumStatsComponent::getGlobalStats(),
         ], 'layouts/main');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);

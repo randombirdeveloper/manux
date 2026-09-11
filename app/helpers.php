@@ -172,12 +172,7 @@ if (!function_exists('load_partial')) {
             $cleanName = "partials/{$cleanName}";
         }
         $partialPath = $themeManager->resolveTemplate($cleanName);
-        if (file_exists($partialPath)) {
-            if (!empty($data)) {
-                extract($data, EXTR_SKIP);
-            }
-            include $partialPath;
-        }
+        \App\View\ViewRenderer::include($partialPath, $data);
     }
 }
 
@@ -535,7 +530,7 @@ if (!function_exists('format_localized_date')) {
     }
 }
 
-require_once __DIR__ . '/Modules/module_aliases.php';
+
 
 
 

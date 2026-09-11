@@ -74,9 +74,14 @@ final class PinnedThreadsComponent extends AbstractComponent
         $widgetId = (string)($slots['widget_id'] ?? ($props['widget_id'] ?? uniqid('pt_', false)));
         $bodyId = "pinned-threads-body-{$widgetId}";
         $title = $this->sanitize((string)($p['title'] ?: __('messages.pinned')));
+        $collapseLabel = (string)__('theme.sections.collapse');
+        $expandLabel = (string)__('theme.sections.expand');
+        $catId = isset($slots['category']) ? (int)($slots['category']->id ?? ($slots['category']['id'] ?? 0)) : 0;
+        $contextKey = $catId > 0 ? "cat_{$catId}" : 'home';
+        $storageKey = "collapse_{$contextKey}_{$widgetId}";
         $pinnedCount = count($pinnedThreads);
 
-        $html = "<section class='panel pinned-thread-section' id='widget-{$widgetId}'>
+        $html = "<section class='panel pinned-thread-section forum-card' id='widget-{$widgetId}'>
             <div class='panel__header'>
                 <h2 class='panel__title'>
                     <span class='panel__title-icon'>
@@ -86,7 +91,7 @@ final class PinnedThreadsComponent extends AbstractComponent
                 </h2>
                 <div class='panel__actions'>
                     <span class='badge badge--primary'>{$pinnedCount}</span>
-                    <button type='button' class='panel__collapse-btn' data-collapse-target='#{$bodyId}' data-collapse-storage='collapse_{$bodyId}' aria-expanded='true' aria-label='{$title}'>
+                    <button type='button' class='panel__collapse-btn' data-collapse-target='#{$bodyId}' aria-controls='{$bodyId}' data-collapse-storage='{$storageKey}' aria-expanded='true' aria-label='{$collapseLabel}' data-collapse-expand-label='{$expandLabel}' data-collapse-collapse-label='{$collapseLabel}'>
                         <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
                     </button>
                 </div>

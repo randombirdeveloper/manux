@@ -59,7 +59,7 @@ $userThreads = is_array($threads ?? null) ? $threads : [];
 
             <?php if ($isSelf): ?>
                 <div class="profile-header__action">
-                    <a href="<?= htmlspecialchars(url('/profile/edit')) ?>" class="btn btn--outline btn--sm">
+                    <a href="#tab-settings" class="btn btn--outline btn--sm tab-link" data-target="#tab-settings">
                         <i class="fa-solid fa-pen-to-square mr-1.5"></i><?= htmlspecialchars(__('theme.profile.edit_avatar')) ?>
                     </a>
                 </div>
@@ -69,19 +69,31 @@ $userThreads = is_array($threads ?? null) ? $threads : [];
 
     <div class="profile-stats-grid">
         <div class="profile-stat-card">
-            <span class="profile-stat-label"><?= htmlspecialchars(__('theme.profile.joined_date')) ?></span>
+            <div class="flex items-center justify-between">
+                <span class="profile-stat-label"><?= htmlspecialchars(__('theme.profile.joined_date')) ?></span>
+                <i class="fa-regular fa-calendar text-muted text-xs"></i>
+            </div>
             <span class="profile-stat-value"><?= htmlspecialchars(substr($uJoined, 0, 10)) ?></span>
         </div>
         <div class="profile-stat-card">
-            <span class="profile-stat-label"><?= htmlspecialchars(__('theme.profile.reputation_points')) ?></span>
+            <div class="flex items-center justify-between">
+                <span class="profile-stat-label"><?= htmlspecialchars(__('theme.profile.reputation_points')) ?></span>
+                <i class="fa-solid fa-award text-primary text-xs"></i>
+            </div>
             <span class="profile-stat-value profile-stat-value--primary"><?= $uRep ?></span>
         </div>
         <div class="profile-stat-card">
-            <span class="profile-stat-label"><?= htmlspecialchars(__('theme.profile.threads')) ?></span>
+            <div class="flex items-center justify-between">
+                <span class="profile-stat-label"><?= htmlspecialchars(__('theme.profile.threads')) ?></span>
+                <i class="fa-regular fa-comment-dots text-muted text-xs"></i>
+            </div>
             <span class="profile-stat-value"><?= count($userThreads) ?></span>
         </div>
         <div class="profile-stat-card">
-            <span class="profile-stat-label"><?= htmlspecialchars(__('theme.profile.total_posts')) ?></span>
+            <div class="flex items-center justify-between">
+                <span class="profile-stat-label"><?= htmlspecialchars(__('theme.profile.total_posts')) ?></span>
+                <i class="fa-solid fa-pen-nib text-muted text-xs"></i>
+            </div>
             <span class="profile-stat-value"><?= $uPostCount > 0 ? $uPostCount : count($userThreads) ?></span>
         </div>
     </div>
@@ -132,7 +144,7 @@ $userThreads = is_array($threads ?? null) ? $threads : [];
                             <div class="profile-thread-item">
                                 <div class="profile-thread-item__main">
                                     <a href="<?= htmlspecialchars($thUrl) ?>" class="profile-thread-item__title">
-                                        <?= htmlspecialchars($thTitle) ?>
+                                        <?= \App\Services\TextPresenter::normalizeTitle($thTitle) ?>
                                     </a>
                                     <span class="profile-thread-item__date"><?= htmlspecialchars(substr($thDate, 0, 10)) ?></span>
                                 </div>
@@ -199,4 +211,10 @@ $userThreads = is_array($threads ?? null) ? $threads : [];
             <?php endif; ?>
         </div>
     </div>
+
+    <?php if (isset($forumStats) && is_array($forumStats)): ?>
+        <div class="mt-8">
+            <?php \App\View\ViewRenderer::include(dirname(__DIR__) . '/partials/forum-statistics.php', array_merge(get_defined_vars(), ['stats' => $forumStats])); ?>
+        </div>
+    <?php endif; ?>
 </div>

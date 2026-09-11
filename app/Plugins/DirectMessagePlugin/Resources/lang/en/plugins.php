@@ -16,5 +16,7 @@ return array (
     'recipient_not_found' => 'Recipient user not found.',
     'send' => 'Send',
     'type_message' => 'Type a message...',
+    'unauthorized' => 'You are not authorized to access this conversation.',
+    'user_blocked' => 'You cannot send messages to this user because of block settings.',
   ),
 );

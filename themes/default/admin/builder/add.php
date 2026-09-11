@@ -7,12 +7,12 @@ use App\Form\FormBuilder;
 $form = FormBuilder::create(route('admin.builder.layouts.save'), 'POST')
     ->setSubmitLabel(__('admin.common.save'))
     ->text('slug', [
-        'label' => 'Page Slug (e.g. home, about, landing)',
+        'label' => __('builder.page_slug_hint'),
         'required' => true,
         'icon' => 'fa-file-code',
     ])
     ->textarea('layout_json', [
-        'label' => 'Layout Schema (JSON)',
+        'label' => __('builder.layout_schema_json'),
         'value' => "{\n  \"components\": []\n}",
         'required' => true,
         'rows' => 8,

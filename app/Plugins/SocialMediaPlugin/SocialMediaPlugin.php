@@ -133,13 +133,7 @@ class SocialMediaPlugin implements PluginInterface
         }
 
         $componentPath = __DIR__ . '/Resources/views/components/links.php';
-        if (file_exists($componentPath)) {
-            ob_start();
-            require $componentPath;
-            return (string)ob_get_clean();
-        }
-
-        return '';
+        return \App\View\ViewRenderer::capture($componentPath, ['links' => $links]);
     }
 
     public function getMigrations(): array

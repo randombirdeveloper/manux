@@ -48,8 +48,8 @@ final class TranslationSource
 
     public function getData(): array
     {
-        if (empty($this->data) && $this->path !== null && file_exists($this->path)) {
-            $this->data = require $this->path;
+        if (empty($this->data) && is_string($this->path)) {
+            $this->data = (array)\App\Core\ConfigLoader::loadFile($this->path);
         }
 
         return $this->data;

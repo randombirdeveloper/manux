@@ -12,7 +12,7 @@ final class VersionApiController
 {
     public function show(Psr7Request $request): Psr7Response
     {
-        $apiConfig = require __DIR__ . '/../../../../../config/api.php';
+        $apiConfig = (array)(Config::get('api') ?? \App\Core\ConfigLoader::loadFile(\App\Core\Path::apiConfig()));
         $payload = json_encode([
             'version' => Config::get('api.v2.version', $apiConfig['v2']['version']),
             'status' => __('messages.active'),

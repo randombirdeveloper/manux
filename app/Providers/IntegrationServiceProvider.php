@@ -49,7 +49,7 @@ final class IntegrationServiceProvider extends ServiceProvider
             static fn() => \App\View\Components\ComponentRegistry::getInstance());
         $this->container->singleton(HttpClientInterface::class, CurlHttpClient::class);
         $this->container->singleton(FilesystemInterface::class, function () {
-            $config = require __DIR__ . '/../../config/filesystems.php';
+            $config = (array) \App\Core\Config::get('filesystems', []);
             $driver = $config['default'] ?? 'local';
             $disks = is_array($config['disks'] ?? null) ? $config['disks'] : [];
             if ($driver === 's3') {

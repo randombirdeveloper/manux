@@ -58,7 +58,7 @@ final class AiAssistantPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
-        $config = require dirname(__DIR__, 3) . '/config/ai.php';
+        $config = (array) \App\Core\Config::get('ai', []);
         $settings = $container->has(SettingsSchemaManager::class)
             ? $container->get(SettingsSchemaManager::class)
             : ($container->has(\App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class)

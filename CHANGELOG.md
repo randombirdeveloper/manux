@@ -1,5 +1,51 @@
 # Changelog
 
+## [2026-09-11] Konu detayında standart forum istatistikleri
+
+- Sayfanın altındaki özel kompakt görünüm kaldırıldı; normal şablon ve Page Builder, diğer forum sayfalarıyla aynı `ForumStatsComponent` global görünümünü kullanır. Eski kayıtlı `compact` değeri de standart görünüme düşer; veritabanı düzeni değiştirilmez.
+
+## [2026-09-11] Konu detay görünümü ve üye kartı düzeltmesi
+
+- Başlık, durum rozetleri ve konu içi arama semantik tema sınıflarıyla yenilendi; konu sayfasının header, içerik ve footer hizası 1248 px genişlikte birleştirildi.
+- Kilit bildirimi amber zemin, dairesel ikon ve yavaş opaklık animasyonuyla badge görünümüne geçti; azaltılmış hareket tercihinde animasyon kapatılır.
+- Mesaj listesinin üstüne Yatay (yan yana) / Dikey (alt alta) seçicisi eklendi. Tercih tenant, tema ve kullanıcı ayrımıyla tarayıcıda saklanır; yönetici override ayarı korunur. Dar ekranda mesaj okunabilirliği için iki düzen de dikey akışa uyarlanır.
+- Üye kartının Page Builder yolunda eksik olması giderildi. Klavye, hover, mobil modal odak yönetimi ve HTMX temizliği düzeltildi; konumlandırma CSP stil kaydını kullanır. Doğrulanmış açma sözleşmesi olmayan sosyal eylemler gösterilmez.
+- Doğrulama: ayrı SQLite fixture üzerinde 8 Playwright testi, 9 Vitest testi, ilgili PHP testleri ve PHPStan. Tam PHP koşusu ve kalan eski snapshot farklarının ayrıntıları `tests/artifacts/thread-refresh/validation.md` dosyasındadır.
+
+## [2026-09-10] Ortak forum kart standardı, dengeli boşluk sistemi, katlanabilir bölümler ve tam genişlikli arama
+
+- **Ortak Kart Standardı (`.forum-card`, `.panel`)**:
+  - Tema rengine uygun zemin (`--color-surface`), ince çerçeve (`--color-border`) ve 12 px köşe yuvarlaklığı (`--radius-card, 12px`).
+  - En az 44 px yükseklikte başlık satırı (solda ikon ve bölüm adı; sağda sayaç, görünüm kontrolleri ve aç/kapat butonu).
+  - Başlık ile içerik arasında ince ayırıcı; kapanmış kartta (`.panel--collapsed`) yalnız başlık satırı görünür ve altındaki fazladan boşluklar (`padding-bottom: 0 !important; border-bottom: none;`) sıfırlanır.
+  - Konu satırları tek dış kart içerisinde ayırıcılarla listelenir, mükerrer kalın çerçeveler kaldırıldı.
+- **Kompakt Breadcrumb Kartı**:
+  - Sayfa içerik genişliğinde, kendi zemin ve çerçevesi olan kompakt bir kart (`.breadcrumb-bar.forum-card.w-full`) olarak yapılandırıldı.
+  - Masaüstünde 12 px dikey / 20 px yatay, mobilde 8 px dikey / 16px yatay padding; 16 px masaüstü / 12 px mobil alt margin uygulandı.
+  - `Ana Sayfa › Duyurular & Güncellemeler` ve `Ana Sayfa › Tartışmalar` zinciri sunuldu; mevcut sayfa bağlantısız ve `aria-current="page"` olarak işaretlendi.
+  - İç içe container kaynaklı girinti kaldırıldı; breadcrumb, sayfa başlığı ve içerik kartlarının dış kenarları tam hizada buluştu.
+- **Boşluk Sistemi Standartlaştırması**:
+  - Üst menüden ilk karta mesafe: 24 px masaüstü / 16 px mobil.
+  - Breadcrumb ile başlık kartı arası: 16 px masaüstü / 12 px mobil.
+  - Diğer kartlar arası mesafe: 24 px masaüstü / 16 px mobil.
+  - İçerik kartı iç boşluğu (padding): 24 px masaüstü / 16 px mobil.
+  - Başlık–içerik aralığı (kart içi): 16 px masaüstü / 12 px mobil.
+  - Son kart ile footer arası: 24 px masaüstü / 20 px mobil.
+  - Kart margin’i ile container padding’inin çakışması (`.site-main > .site-container { padding-top: 0 !important; padding-bottom: 0 !important; }`) önlendi.
+- **Sayfa Başlığı ve Aç/Kapat Yönetimi**:
+  - Kategori başlığındaki klasör ikonu 44×44 px ikon alanına (`.category-header__icon-box`) alındı; başlık ve açıklama aynı kartta toplandı, "+ Yeni konu" butonu sağda yer alıp dar ekranda (<= 640px) 12 px boşlukla alt satıra geçecek şekilde esnetildi.
+  - İçerik kartları (Kategoriler, Sabit konular, Tartışma listesi, Forum istatistikleri, Duyuru ve Üye özeti) bağlam ve widget kimliğine duyarlı (`collapse_${contextKey}_${widgetId}`) aç/kapat butonlarına kavuşturuldu; bir kategorideki tercih diğerini etkilemez.
+  - Butonlarda `aria-expanded`, `aria-controls`, `aria-label` ("Bölümü daralt" / "Bölümü genişlet") ve klavye erişilebilirliği sağlandı; gizlenen gövdeler (`hidden`, `display: none !important`) klavyeyle odaklanamaz.
+  - Boş sabit konu varsa bölüm gizlenir; tartışma yoksa boş durum mesajı kartın gövdesinde kalır.
+- **Tam Genişlikli Arama ve Ayrıştırılmış Doğrulama**:
+  - Kategori sayfasındaki 8/4 grid ve sağ sütun (`col-cat-sidebar`) kaldırılarak arama kartı başlığın altında tam genişliğe (span 12) alındı.
+  - 16 px yazı boyutu, 48 px input ve buton yüksekliği; mobilde (<= 480px) buton inputun altına tam genişlikte yerleşir.
+  - Arama alanına metin girildiğinde erişilebilir temizle butonu (`.search-card__clear-btn`) belirir; temizleme sonrası odak inputta kalır.
+  - Boş arama gönderiminde istek engellenir, `aria-invalid="true"` set edilir, input odaklanır ve çevrilmiş uyarı SweetAlert2 toast bildirimiyle gösterilir; genel form içi flex satırını bozan inline hata yerleşimi devre dışı bırakıldı.
+- **Test ve Kalite Güvencesi**:
+  - E2E Playwright testleri (`category-detail.spec.js`, `thread-list.spec.js`) 320, 390, 587, 768, 1024, 1440 ve 1920 px genişliklerde, 0 px yatay taşma (reflow) ile doğrulandı.
+  - PHPStan seviye 5 (0 hata), Architecture testleri (Zero comments kuralı ve çeviri snapshot paritesi), Vitest frontend testleri ve PHPUnit testleri %100 yeşil tamamlandı.
+
 ## [2026-09-10] Breadcrumb ve sayfa başlığı: ortak hiza, sadeleştirme ve boşluk yönetimi
 
 - **Gri Bandın Kaldırılması ve Sayfa Zemini**: `.breadcrumb-bar` üzerindeki gri arka plan ve alt çizgi kaldırılarak sayfanın doğal zeminine oturtuldu. `ev ikonu · Ana Sayfa › Tartışmalar` akışı sağlandı; Ana Sayfa tıklanabilir linke, Tartışmalar ise `aria-current="page"` aktif elemanına kavuşturuldu.

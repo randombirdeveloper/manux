@@ -1,0 +1,53 @@
+.user-hover-card {
+    position: fixed;
+    z-index: 1050;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-text);
+    max-width: 100vw;
+    max-height: 100dvh;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 160ms ease, visibility 160ms;
+}
+.user-hover-card[aria-hidden="false"]:not([hidden]) { opacity: 1; visibility: visible; pointer-events: auto; }
+.user-hover-card[hidden], .user-hover-card [hidden] { display: none; }
+.user-hover-card::backdrop { background: transparent; }
+.user-hover-card__panel { background: var(--color-surface-elevated); border: 1px solid var(--color-border); padding: 18px; border-radius: 16px; box-shadow: 0 12px 36px rgb(0 0 0 / 24%); }
+.user-hover-card__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.user-hover-card__identity { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.user-hover-card__avatar-wrap { width: 48px; height: 48px; flex: 0 0 auto; }
+.user-hover-card__avatar, .user-hover-card__avatar-fallback { width: 100%; height: 100%; border-radius: 14px; border: 1px solid var(--color-border); object-fit: cover; }
+.user-hover-card__avatar-fallback { display: flex; align-items: center; justify-content: center; background: var(--color-surface); color: var(--color-primary); font-size: 16px; font-weight: 700; }
+.user-hover-card__user-info { min-width: 0; }
+.user-hover-card__username { font-size: 18px; font-weight: 700; color: var(--color-text); overflow-wrap: anywhere; }
+.user-hover-card__role { margin-top: 3px; font-size: 12px; color: var(--color-text-muted); }
+.user-hover-card__title { margin-top: 3px; font-size: 13px; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.user-hover-card__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 18px 0; }
+.user-hover-card__stat { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--color-border-subtle); border-radius: 10px; background: var(--color-surface); font-size: 13px; }
+.user-hover-card__stat:last-child { grid-column: 1 / -1; }
+.user-hover-card__stat > span:first-child { color: var(--color-text-muted); font-size: 12px; }
+.user-hover-card__stat > span:last-child { color: var(--color-text); font-weight: 650; }
+.user-hover-card__actions { display: flex; flex-direction: column; gap: 8px; }
+.user-hover-card__actions .btn { min-height: 44px; display: flex; justify-content: center; gap: 8px; font-size: 13px; border-radius: 10px; }
+.user-hover-card__close-btn { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; color: var(--color-text-muted); }
+.user-hover-card__close-btn:hover { color: var(--color-text); }
+.user-hover-card button:focus-visible, .user-hover-card a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.user-hover-card__footer { padding-top: 12px; margin-top: 12px; border-top: 1px solid var(--color-border); }
+@media (min-width: 768px) {
+    .user-hover-card { width: 320px; top: 12px; left: 12px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+    .user-hover-card__backdrop { display: none; }
+}
+@media (max-width: 767px) {
+    .user-hover-card { inset: 0; width: 100%; height: 100dvh; display: flex; flex-direction: column; justify-content: flex-end; }
+    .user-hover-card__backdrop { position: absolute; inset: 0; background: rgb(0 0 0 / 65%); backdrop-filter: blur(2px); }
+    .user-hover-card__panel { position: relative; width: 100%; max-height: 85dvh; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom, 0px)); }
+}
+.postbit--blocked-user .postbit__body-wrap { display: none; }
+.postbit--blocked-user .postbit__body-wrap--revealed { display: flex; }
+.postbit--blocked-user .postbit__blocked-banner { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--color-surface-elevated); border-top: 1px solid var(--color-border-subtle); color: var(--color-text-muted); font-size: 13px; }
+.postbit--blocked-user .postbit__blocked-banner button { border: 0; background: none; color: var(--color-primary); cursor: pointer; text-decoration: underline; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .user-hover-card { transition: none; } }

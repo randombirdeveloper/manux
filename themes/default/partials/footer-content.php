@@ -45,7 +45,7 @@ $showQuickLinks = !isset($show_quick_links) || (bool)$show_quick_links;
                             </a>
                         </li>
                         <li>
-                            <a href="<?= htmlspecialchars(url('/threads')) ?>" class="inline-flex items-center gap-2">
+                            <a href="<?= htmlspecialchars(function_exists('route') ? route('threads.index') : url('/threads')) ?>" class="inline-flex items-center gap-2">
                                 <i class="fa-solid fa-angle-right text-[10px] text-primary"></i>
                                 <span><?= htmlspecialchars((string)__('theme.breadcrumbs.prefix')) ?></span>
                             </a>

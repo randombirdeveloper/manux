@@ -22,13 +22,13 @@ class GenerateApiDocsCommand implements CommandInterface
 
     public function execute(array $args): int
     {
-        $registry = require __DIR__ . '/../../../routes/route_registry.php';
-        $targetFile = __DIR__ . '/../../../docs/openapi.yaml';
+        $registry = (array)\App\Core\ConfigLoader::loadFile(\App\Core\Path::routeRegistry());
+        $targetFile = \App\Core\Path::base('docs/openapi.yaml');
         $generator = new OpenApiGenerator(new Translator('en'));
         $contents = $generator->generate($registry);
         $written = file_put_contents($targetFile, $contents);
 
-        $jsonFile = __DIR__ . '/../../../public/openapi.json';
+        $jsonFile = \App\Core\Path::public('openapi.json');
         $jsonPayload = [
             'openapi' => '3.0.0',
             'info' => [

@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     'forum_overview' => [
         'name' => 'Topluluk Akışı',
-        'title' => 'Topluluk Akışı',
+        'title' => 'Genel Bakış',
         'author' => 'Forum Çekirdek Ekibi',
         'description' => 'Forum ana sayfası ve Page Builder için kapsamlı etkinlik ve istatistik görünümü.',
         'admin_title' => 'Topluluk Akışı Ayarları',
@@ -73,20 +73,20 @@ return [
         'cache_ttl_seconds' => 'Önbellek TTL (Saniye)',
         'auto_refresh_enabled' => 'Otomatik HTMX Yenileme',
         'auto_refresh_interval_seconds' => 'Yenileme Aralığı (Saniye, min 30)',
-        'new_topic' => '+ Yeni konu',
-        'discussions_title' => 'Son tartışmalar',
+        'new_topic' => 'Yeni konu',
+        'discussions_title' => 'Genel Bakış',
         'blocks' => [
             'recent_topics' => 'Yeni',
             'active_topics' => 'Aktif',
             'recent_replies' => 'Son Yanıtlar',
             'most_replied_topics' => 'Popüler',
-            'most_viewed_topics' => 'En Çok Görüntülenenler',
+            'most_viewed_topics' => 'En Çok Okunanlar',
             'unanswered_topics' => 'Yanıtsız',
             'online_members' => 'Çevrimiçi Üyeler',
             'new_members' => 'Yeni Üyeler',
             'top_posters' => 'En Çok Mesaj Yazanlar',
             'highest_reputation_members' => 'Lider Üyeler',
-            'forum_totals' => 'Forum Toplamları',
+            'forum_totals' => 'Forum İstatistikleri',
         ],
         'totals' => [
             'topics' => 'Toplam Konu',

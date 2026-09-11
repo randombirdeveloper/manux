@@ -28,13 +28,13 @@ test.describe('Discussion Index Page Flow and Layout', () => {
         await expect(activeItem).toBeVisible();
         await expect(activeItem).toHaveAttribute('aria-current', 'page');
 
-        const breadcrumbLeft = await page.locator('.breadcrumb-list').evaluate(el => Math.round(el.getBoundingClientRect().left));
-        const titleLeft = await page.locator('.discussion-header__title').evaluate(el => Math.round(el.getBoundingClientRect().left));
+        const breadcrumbCardLeft = await page.locator('.breadcrumb-bar').evaluate(el => Math.round(el.getBoundingClientRect().left));
+        const headerCardLeft = await page.locator('.discussion-header').evaluate(el => Math.round(el.getBoundingClientRect().left));
         const toolbarLeft = await page.locator('.threads-toolbar').evaluate(el => Math.round(el.getBoundingClientRect().left));
-        const panelLeft = await page.locator('[data-threads-list]').evaluate(el => Math.round(el.getBoundingClientRect().left));
+        const panelLeft = await page.locator('.discussion-panel').evaluate(el => Math.round(el.getBoundingClientRect().left));
 
-        expect(Math.abs(breadcrumbLeft - titleLeft)).toBeLessThanOrEqual(1);
-        expect(Math.abs(titleLeft - toolbarLeft)).toBeLessThanOrEqual(1);
+        expect(Math.abs(breadcrumbCardLeft - headerCardLeft)).toBeLessThanOrEqual(1);
+        expect(Math.abs(headerCardLeft - toolbarLeft)).toBeLessThanOrEqual(1);
         expect(Math.abs(toolbarLeft - panelLeft)).toBeLessThanOrEqual(1);
 
         const newTopicBtn = page.locator('.discussion-header__btn');

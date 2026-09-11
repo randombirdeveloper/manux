@@ -11,7 +11,7 @@ class LocalDriver implements FilesystemInterface
 
     public function __construct(?string $storageDir = null, string $baseUrl = '/storage/uploads')
     {
-        $this->storageDir = $storageDir ?? __DIR__ . '/../../storage/uploads';
+        $this->storageDir = $storageDir ?? \App\Core\Path::storage('uploads');
         $this->baseUrl = $baseUrl;
         if (!is_dir($this->storageDir)) {
             @mkdir($this->storageDir, 0755, true);

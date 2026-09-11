@@ -14,6 +14,7 @@ return array (
       'create_poll' => 'Yeni Anket Oluştur',
       'edit_poll' => 'Anketi Düzenle',
       'expires_at' => 'Bitiş Tarihi',
+      'multiple_choice' => 'Birden fazla seçeneğe izin ver',
       'open' => 'Açık',
       'options' => 'Seçenekler',
       'question' => 'Soru',

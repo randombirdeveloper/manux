@@ -5,22 +5,17 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
-use App\Database\Connection;
 use App\Domain\Entities\ThreadPrefix;
 use App\Domain\Repositories\ThreadPrefixRepositoryInterface;
-use PDO;
 
 class EntityManagerThreadPrefixRepository implements ThreadPrefixRepositoryInterface
 {
     private EntityStoreInterface $em;
-    private Connection $connection;
 
     public function __construct(
-        ?EntityStoreInterface $em = null,
-        ?Connection $connection = null
+        ?EntityStoreInterface $em = null
     ) {
         $this->em = $em ?? app(EntityStoreInterface::class);
-        $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
     }
 
     public function find(int $id): ?ThreadPrefix
@@ -46,19 +41,7 @@ class EntityManagerThreadPrefixRepository implements ThreadPrefixRepositoryInter
 
     public function syncCategories(int $prefixId, array $categoryIds): void
     {
-        $pdo = $this->connection->getPdo();
-        $delCat = $pdo->prepare("DELETE FROM `thread_prefix_categories` WHERE `prefix_id` = ?");
-        if ($delCat !== false) {
-            $delCat->execute([$prefixId]);
-        }
-        if (!empty($categoryIds)) {
-            $insCat = $pdo->prepare("INSERT OR IGNORE INTO `thread_prefix_categories` (`prefix_id`, `category_id`) VALUES (?, ?)");
-            if ($insCat !== false) {
-                foreach ($categoryIds as $catId) {
-                    $insCat->execute([$prefixId, (int)$catId]);
-                }
-            }
-        }
+        $this->em->syncPivot('thread_prefix_categories', 'prefix_id', $prefixId, 'category_id', $categoryIds);
     }
 
     public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
@@ -80,15 +63,8 @@ class EntityManagerThreadPrefixRepository implements ThreadPrefixRepositoryInter
     public function delete(object $entity): void
     {
         if ($entity instanceof ThreadPrefix && $entity->id !== null) {
-            $pdo = $this->connection->getPdo();
-            $stmt = $pdo->prepare("DELETE FROM `thread_prefix_categories` WHERE `prefix_id` = ?");
-            if ($stmt !== false) {
-                $stmt->execute([$entity->id]);
-            }
-            $stmtRole = $pdo->prepare("DELETE FROM `thread_prefix_roles` WHERE `prefix_id` = ?");
-            if ($stmtRole !== false) {
-                $stmtRole->execute([$entity->id]);
-            }
+            $this->em->deletePivot('thread_prefix_categories', 'prefix_id', $entity->id);
+            $this->em->deletePivot('thread_prefix_roles', 'prefix_id', $entity->id);
         }
         $this->em->delete($entity);
     }
@@ -132,54 +108,17 @@ class EntityManagerThreadPrefixRepository implements ThreadPrefixRepositoryInter
             return;
         }
 
-        $pdo = $this->connection->getPdo();
-
-        $delCat = $pdo->prepare("DELETE FROM `thread_prefix_categories` WHERE `prefix_id` = ?");
-        if ($delCat !== false) {
-            $delCat->execute([$prefix->id]);
-        }
-        if (!empty($categoryIds)) {
-            $insCat = $pdo->prepare("INSERT OR IGNORE INTO `thread_prefix_categories` (`prefix_id`, `category_id`) VALUES (?, ?)");
-            if ($insCat !== false) {
-                foreach ($categoryIds as $catId) {
-                    $insCat->execute([$prefix->id, (int)$catId]);
-                }
-            }
-        }
-
-        $delRole = $pdo->prepare("DELETE FROM `thread_prefix_roles` WHERE `prefix_id` = ?");
-        if ($delRole !== false) {
-            $delRole->execute([$prefix->id]);
-        }
-        if (!empty($roleIds)) {
-            $insRole = $pdo->prepare("INSERT OR IGNORE INTO `thread_prefix_roles` (`prefix_id`, `role_id`) VALUES (?, ?)");
-            if ($insRole !== false) {
-                foreach ($roleIds as $rId) {
-                    $insRole->execute([$prefix->id, (int)$rId]);
-                }
-            }
-        }
+        $this->em->syncPivot('thread_prefix_categories', 'prefix_id', $prefix->id, 'category_id', $categoryIds);
+        $this->em->syncPivot('thread_prefix_roles', 'prefix_id', $prefix->id, 'role_id', $roleIds);
     }
 
     public function getCategoryIds(int $prefixId): array
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("SELECT `category_id` FROM `thread_prefix_categories` WHERE `prefix_id` = ?");
-        if ($stmt === false) {
-            return [];
-        }
-        $stmt->execute([$prefixId]);
-        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+        return array_map('intval', $this->em->getPivotColumn('thread_prefix_categories', 'prefix_id', $prefixId, 'category_id'));
     }
 
     public function getRoleIds(int $prefixId): array
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare("SELECT `role_id` FROM `thread_prefix_roles` WHERE `prefix_id` = ?");
-        if ($stmt === false) {
-            return [];
-        }
-        $stmt->execute([$prefixId]);
-        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+        return array_map('intval', $this->em->getPivotColumn('thread_prefix_roles', 'prefix_id', $prefixId, 'role_id'));
     }
 }

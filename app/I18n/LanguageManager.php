@@ -34,14 +34,7 @@ final class LanguageManager
 
     private function loadConfiguration(): void
     {
-        $config = [];
-        $configFile = dirname(__DIR__, 2) . '/config/localization.php';
-        if (file_exists($configFile)) {
-            $loaded = require $configFile;
-            if (is_array($loaded)) {
-                $config = $loaded;
-            }
-        }
+        $config = (array)(\App\Core\Config::get('localization') ?? \App\Core\ConfigLoader::loadFile(\App\Core\Path::localizationConfig()));
 
         $this->defaultLocale = (string)($config['default'] ?? ($_ENV['APP_LOCALE'] ?? 'tr'));
         $this->fallbackLocale = (string)($config['fallback'] ?? 'en');

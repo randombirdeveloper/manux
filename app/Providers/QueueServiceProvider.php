@@ -19,7 +19,7 @@ class QueueServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->container->singleton(JobSerializerInterface::class, function () {
-            $config = require __DIR__ . '/../../config/queue.php';
+            $config = (array) \App\Core\Config::get('queue', []);
             return new PhpJobSerializer($config['allowed_jobs'] ?? []);
         });
 
@@ -28,7 +28,7 @@ class QueueServiceProvider extends ServiceProvider
         });
 
         $this->container->singleton(QueueInterface::class, function () {
-            $config = require __DIR__ . '/../../config/queue.php';
+            $config = (array) \App\Core\Config::get('queue', []);
             $driver = $config['default'] ?? 'sync';
 
             if ($driver === 'redis' && extension_loaded('redis')) {

@@ -3,14 +3,6 @@ import fs from 'node:fs';
 
 test.describe('Thread Detail Page Layout and Interactions', () => {
     test.beforeEach(async () => {
-        if (fs.existsSync('storage/cache')) {
-            const files = fs.readdirSync('storage/cache');
-            for (const f of files) {
-                if (f.endsWith('.cache')) {
-                    fs.unlinkSync(`storage/cache/${f}`);
-                }
-            }
-        }
         fs.mkdirSync('tests/artifacts', { recursive: true });
     });
 
@@ -51,7 +43,7 @@ test.describe('Thread Detail Page Layout and Interactions', () => {
         const avatar = authorCol.locator('.postbit__avatar-wrap');
         await expect(avatar).toBeVisible();
         const avatarWidth = await avatar.evaluate(el => el.getBoundingClientRect().width);
-        expect(Math.round(avatarWidth)).toBeCloseTo(64, -1);
+        expect(Math.round(avatarWidth)).toBeCloseTo(56, -1);
 
         const replyWrapper = page.locator('#reply-editor');
         await expect(replyWrapper).toBeVisible();
@@ -61,20 +53,20 @@ test.describe('Thread Detail Page Layout and Interactions', () => {
         await page.screenshot({ path: 'tests/artifacts/thread-detail-desktop-open.png', fullPage: false });
     });
 
-    test('renders locked thread with persistent banner and compact bottom notification', async ({ page }) => {
+    test('renders locked thread with a status badge and lock notice', async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto('/threads/3');
 
         const titleCard = page.locator('.thread-header-card');
         await expect(titleCard).toBeVisible();
 
-        const lockedAlert = page.locator('.status-card--warning').first();
-        await expect(lockedAlert).toBeVisible();
+        const lockedAlerts = page.locator('.thread-locked-notice');
+        expect(await lockedAlerts.count()).toBe(1);
+        await expect(lockedAlerts.first()).toBeVisible();
 
         const replyWrapper = page.locator('#reply-editor');
         await expect(replyWrapper).toBeVisible();
-        const compactAlert = replyWrapper.locator('.status-card--compact');
-        await expect(compactAlert).toBeVisible();
+        await expect(replyWrapper.locator('i.fa-lock')).toBeVisible();
 
         const replyForm = page.locator('#reply-form');
         expect(await replyForm.count()).toBe(0);

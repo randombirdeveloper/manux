@@ -65,10 +65,10 @@ class AdminBuilderWebController
             'pageTitle' => __('builder.title'),
             'activeRoute' => 'builder',
             'slug' => $slug,
-            'componentsUrl' => url('/api/v1/builder/components'),
-            'layoutsUrl' => url('/api/v1/builder/layouts'),
-            'previewUrl' => url('/api/v1/builder/preview'),
-            'saveLayoutUrl' => url('/api/v1/builder/layouts'),
+            'componentsUrl' => function_exists('route') ? route('api.v1.get.builder.components') : url('/api/v1/builder/components'),
+            'layoutsUrl' => function_exists('route') ? route('api.v1.get.builder.layouts') : url('/api/v1/builder/layouts'),
+            'previewUrl' => function_exists('route') ? route('api.v1.post.builder.preview') : url('/api/v1/builder/preview'),
+            'saveLayoutUrl' => function_exists('route') ? route('api.v1.post.builder.layouts') : url('/api/v1/builder/layouts'),
         ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);

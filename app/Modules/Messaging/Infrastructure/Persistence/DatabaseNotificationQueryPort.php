@@ -4,68 +4,91 @@ declare(strict_types=1);
 
 namespace App\Modules\Messaging\Infrastructure\Persistence;
 
+use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Connection;
+use App\Database\EntityManager;
+use App\Domain\Entities\NotificationEntity;
 use App\Modules\Messaging\Application\Port\NotificationQueryPortInterface;
-use PDO;
 
 class DatabaseNotificationQueryPort implements NotificationQueryPortInterface
 {
-    public function __construct(private Connection $connection)
+    private EntityStoreInterface $em;
+
+    public function __construct(?Connection $connection = null, ?EntityStoreInterface $em = null)
     {
+        if ($em !== null) {
+            $this->em = $em;
+        } elseif ($connection !== null) {
+            $this->em = new EntityManager($connection);
+        } elseif (function_exists('app') && app()->has(EntityStoreInterface::class)) {
+            $this->em = app(EntityStoreInterface::class);
+        } else {
+            $this->em = new EntityManager();
+        }
     }
 
     public function getNotifications(int $userId, int $limit = 20, int $offset = 0): array
     {
-        $pdo = $this->connection->getPdo();
         $safeLimit = max(1, min($limit, 100));
         $safeOffset = max(0, $offset);
 
-        $stmt = $pdo->prepare('SELECT id, user_id, type, data, is_read, created_at FROM notifications WHERE user_id = :user_id ORDER BY created_at DESC LIMIT :limit OFFSET :offset');
-        $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
-        $stmt->bindValue(':limit', $safeLimit, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $safeOffset, PDO::PARAM_INT);
-        $stmt->execute();
+        $entities = $this->em->findBy(
+            NotificationEntity::class,
+            ['user_id' => $userId],
+            ['created_at' => 'DESC'],
+            $safeLimit,
+            $safeOffset
+        );
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return array_map(static fn(NotificationEntity $n): array => [
+            'id' => $n->id,
+            'user_id' => $n->user_id,
+            'type' => $n->type,
+            'data' => $n->data,
+            'is_read' => $n->is_read,
+            'created_at' => $n->created_at,
+        ], $entities);
     }
 
     public function getUnreadCount(int $userId): int
     {
-        $pdo = $this->connection->getPdo();
-        $stmt = $pdo->prepare('SELECT COUNT(*) FROM notifications WHERE user_id = :user_id AND is_read = 0');
-        $stmt->execute([':user_id' => $userId]);
-
-        return (int)$stmt->fetchColumn();
+        return $this->em->count(NotificationEntity::class, [
+            'user_id' => $userId,
+            'is_read' => 0,
+        ]);
     }
 
     public function getUserNotifications(int $userId, string $filter = 'all', int $page = 1, int $perPage = 20): array
     {
-        $pdo = $this->connection->getPdo();
         $offset = max(0, ($page - 1) * $perPage);
 
-        $where = 'user_id = :user_id';
-        $params = [':user_id' => $userId];
+        $criteria = ['user_id' => $userId];
         if ($filter === 'unread') {
-            $where .= ' AND is_read = 0';
+            $criteria['is_read'] = 0;
         }
 
-        $countStmt = $pdo->prepare("SELECT COUNT(*) FROM notifications WHERE {$where}");
-        $countStmt->execute($params);
-        $total = (int)$countStmt->fetchColumn();
+        $total = $this->em->count(NotificationEntity::class, $criteria);
+        $unreadCount = $this->em->count(NotificationEntity::class, [
+            'user_id' => $userId,
+            'is_read' => 0,
+        ]);
 
-        $unreadStmt = $pdo->prepare('SELECT COUNT(*) FROM notifications WHERE user_id = :user_id AND is_read = 0');
-        $unreadStmt->execute([':user_id' => $userId]);
-        $unreadCount = (int)$unreadStmt->fetchColumn();
+        $entities = $this->em->findBy(
+            NotificationEntity::class,
+            $criteria,
+            ['created_at' => 'DESC'],
+            $perPage,
+            $offset
+        );
 
-        $sql = "SELECT id, user_id, type, data, is_read, created_at FROM notifications WHERE {$where} ORDER BY created_at DESC LIMIT :limit OFFSET :offset";
-        $stmt = $pdo->prepare($sql);
-        foreach ($params as $k => $v) {
-            $stmt->bindValue($k, $v);
-        }
-        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
-        $stmt->execute();
-        $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $items = array_map(static fn(NotificationEntity $n): array => [
+            'id' => $n->id,
+            'user_id' => $n->user_id,
+            'type' => $n->type,
+            'data' => $n->data,
+            'is_read' => $n->is_read,
+            'created_at' => $n->created_at,
+        ], $entities);
 
         return [
             'items' => $items,

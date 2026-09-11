@@ -6,9 +6,11 @@ use App\Plugins\ForumOverviewPlugin\Enums\OverviewBlock;
 
 $templateEngine = $templateEngine ?? (function_exists('app') && app()->has(\App\View\TemplateEngine::class) ? app(\App\View\TemplateEngine::class) : new \App\View\TemplateEngine());
 
+$locale = $locale ?? (function_exists('current_locale') ? current_locale() : 'tr');
 $visibleTabs = [];
 foreach ($settings->enabledTabs as $tabKey) {
-    if ($settings->hideEmptyBlocks) {
+    $isTopicBlock = in_array($tabKey, ['recent_topics', 'active_topics', 'recent_replies', 'most_replied_topics', 'most_viewed_topics', 'unanswered_topics'], true);
+    if ($settings->hideEmptyBlocks && !$isTopicBlock) {
         $blockData = $snapshot->get($tabKey);
         if ($tabKey === 'forum_totals') {
             $totalCount = (int)($blockData['total_topics'] ?? 0) + (int)($blockData['total_posts'] ?? 0) + (int)($blockData['total_members'] ?? 0);
@@ -51,7 +53,7 @@ $overviewId = (string)($overviewId ?? 'overview-primary');
                     <i class="fa-solid <?= htmlspecialchars($iconClass) ?>"></i>
                 <?php endif; ?>
                 <?php $tabLabelKey = $blockEnum !== null ? $blockEnum->labelKey() : ('plugins.forum_overview.blocks.' . $tabKey); ?>
-                <span><?= htmlspecialchars(__($tabLabelKey)) ?></span>
+                <span><?= htmlspecialchars(__($tabLabelKey, [], $locale)) ?></span>
             </button>
         <?php endforeach; ?>
     </div>
@@ -72,6 +74,7 @@ $overviewId = (string)($overviewId ?? 'overview-primary');
                     'avatarProvider' => $avatarProvider,
                     'templateEngine' => $templateEngine,
                     'showBlockHeader' => false,
+                    'locale' => $locale,
                 ]) ?>
             </div>
         <?php endforeach; ?>

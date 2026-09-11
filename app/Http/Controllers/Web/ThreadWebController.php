@@ -26,6 +26,7 @@ use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Plugins\AiAssistantPlugin\Repositories\AiSummaryRepositoryInterface;
+use App\Services\PostPageResolver;
 use App\Settings\SettingsSchemaManager;
 use App\View\PageBuilder\PageBuilderRenderer;
 use App\View\PageBuilder\PageType;
@@ -266,9 +267,7 @@ class ThreadWebController
             $solutionPostRaw = $solutionPosts[0];
             $solId = is_object($solutionPostRaw) && isset($solutionPostRaw->id) ? (int)$solutionPostRaw->id : 0;
             if ($solId > 0) {
-                $earlierPostsCount = $this->posts?->count(['thread_id' => $id, 'id' => ['<=' => $solId]]) ?? 1;
-                $solIndex = max(0, $earlierPostsCount - 1);
-                $solPage = (int)floor($solIndex / $perPage) + 1;
+                $solPage = PostPageResolver::resolvePageForPost($id, $solId, $this->posts, $this->settings, $perPage);
                 $baseUrl = function_exists('route') ? route('threads.show', ['id' => $id]) : "/threads/{$id}";
                 $solutionJumpUrl = $baseUrl . '?page=' . $solPage . '#post-' . $solId;
 
@@ -363,6 +362,8 @@ class ThreadWebController
             'can_delete_own_post' => $canDeleteOwnPost,
         ];
 
+        $postbitConfig = (array)($customs['postbit'] ?? []);
+
         $contextData = [
             'thread' => $thread,
             'category' => $category,
@@ -370,6 +371,9 @@ class ThreadWebController
             'solutionPost' => $solutionPost,
             'solutionJumpUrl' => $solutionJumpUrl,
             'postbitOrientation' => $postbitOrientation,
+            'postbitConfig' => $postbitConfig,
+            'postbitPreferenceKey' => 'postbit:' . $tenantId . ':' . $themeName . ':' . ($userId ?? 0),
+            'isThreadDetail' => true,
             'totalReplies' => $totalReplies,
             'reactions' => $reactionsMap,
             'aiSummary' => $this->aiSummaries?->findByThreadId($id),
@@ -580,17 +584,7 @@ class ThreadWebController
         $newPost = $this->commandBus->dispatch($command);
         $newPostId = is_object($newPost) && isset($newPost->id) ? (int)$newPost->id : 0;
 
-        $perPage = 20;
-        if ($this->settings !== null) {
-            $configured = $this->settings->get('threads_per_page');
-            if (is_numeric($configured) && (int)$configured > 0) {
-                $perPage = (int)$configured;
-            }
-        }
-        $earlierPosts = ($newPostId > 0 && $this->posts !== null)
-            ? $this->posts->count(['thread_id' => $threadId, 'id' => ['<=' => $newPostId]])
-            : ($this->posts?->count(['thread_id' => $threadId]) ?? 1);
-        $targetPage = max(1, (int)ceil($earlierPosts / $perPage));
+        $targetPage = PostPageResolver::resolvePageForPost($threadId, $newPostId, $this->posts, $this->settings);
 
         $baseUrl = function_exists('route') ? route('threads.show', ['id' => $threadId]) : "/threads/{$threadId}";
         $redirectUrl = $baseUrl . '?page=' . $targetPage . ($newPostId > 0 ? '#post-' . $newPostId : '');

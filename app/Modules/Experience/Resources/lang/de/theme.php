@@ -28,6 +28,10 @@ return array (
   'postbit_orientation' => 'Postbit-Ausrichtung',
   'orientation_horizontal' => 'Horizontal',
   'orientation_vertical' => 'Vertikal',
+  'postbit_layout_label' => 'Beitragsansicht',
+  'postbit_side_by_side' => 'Nebeneinander',
+  'postbit_stacked' => 'Untereinander',
+  'thread_locked_title' => 'Thema gesperrt',
   'postbit' =>
   array (
     'original_post' => 'Themenersteller',
@@ -51,6 +55,19 @@ return array (
     'report_title' => 'Inhalt melden',
     'report_placeholder' => 'Bitte erklären Sie den Grund für die Meldung...',
     'report_success' => 'Ihre Meldung wurde erfolgreich übermittelt.',
+    'view_profile' => 'Profil anzeigen',
+  ),
+  'user_card' =>
+  array (
+    'view_profile' => 'Profil anzeigen',
+    'send_message' => 'Nachricht senden',
+    'block' => 'Blockieren',
+    'unblock' => 'Entsperren',
+    'block_confirm' => 'Möchten Sie :username wirklich blockieren?',
+    'blocked_notice' => 'Inhalt eines blockierten Benutzers',
+    'show_content' => 'Inhalt anzeigen',
+    'hide_content' => 'Inhalt verbergen',
+    'close' => 'Schließen',
   ),
   'stats' =>
   array (
@@ -198,5 +215,17 @@ return array (
     'view_double' => 'Zweispaltig',
     'range_info' => ':from–:to von :total Themen',
     'topics_count' => ':count Themen',
+  ),
+  'sections' =>
+  array (
+    'collapse' => 'Bereich einklappen',
+    'expand' => 'Bereich ausklappen',
+  ),
+  'search' =>
+  array (
+    'label' => 'Forum durchsuchen',
+    'button' => 'Suchen',
+    'clear' => 'Löschen',
+    'validation_empty' => 'Bitte geben Sie einen Suchbegriff ein.',
   ),
 );

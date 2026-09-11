@@ -60,7 +60,7 @@ declare(strict_types=1);
         ?>
 
         
-        <div class="relative" id="header-messages-container" data-conversations-url="<?= function_exists('url') ? url('/api/v1/conversations') : '/api/v1/conversations' ?>" data-view-message-url="<?= function_exists('route') ? route('admin.private_messages.view', ['id' => 0]) : '/admin/ozel-mesajlar/view/0' ?>">
+        <div class="relative" id="header-messages-container" data-conversations-url="<?= function_exists('route') ? route('api.v1.get.conversations') : (function_exists('url') ? url('/api/v1/conversations') : '/api/v1/conversations') ?>" data-view-message-url="<?= function_exists('route') ? route('admin.private_messages.view', ['id' => 0]) : '/admin/ozel-mesajlar/view/0' ?>">
             <button type="button" id="header-messages-toggle" aria-label="<?= htmlspecialchars(__('admin.header.messages'), ENT_QUOTES, 'UTF-8') ?>" aria-expanded="false" aria-controls="header-messages-dropdown" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0" title="<?= htmlspecialchars(__('admin.header.messages'), ENT_QUOTES, 'UTF-8') ?>">
                 <i class="fa-solid fa-envelope text-base"></i>
                 <span id="header-messages-badge" class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1 shadow-md shadow-brand-600/40 <?= $headerUnreadMsgCount === 0 ? 'hidden' : '' ?>"><?= $headerUnreadMsgCount ?></span>
@@ -96,7 +96,7 @@ declare(strict_types=1);
         </div>
 
         
-        <div class="relative" id="header-notifications-container" data-notifications-url="<?= function_exists('url') ? url('/api/v1/notifications') : '/api/v1/notifications' ?>">
+        <div class="relative" id="header-notifications-container" data-notifications-url="<?= function_exists('route') ? route('api.v1.get.notifications') : (function_exists('url') ? url('/api/v1/notifications') : '/api/v1/notifications') ?>">
             <button type="button" id="header-notifications-toggle" aria-label="<?= htmlspecialchars(__('admin.header.notifications'), ENT_QUOTES, 'UTF-8') ?>" aria-expanded="false" aria-controls="header-notifications-dropdown" class="w-10 h-10 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0" title="<?= htmlspecialchars(__('admin.header.notifications'), ENT_QUOTES, 'UTF-8') ?>">
                 <i class="fa-solid fa-bell text-base"></i>
                 <span id="header-notifications-badge" class="w-4 h-4 bg-brand-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1 shadow-md shadow-brand-600/40 <?= $headerUnreadNotifCount === 0 ? 'hidden' : '' ?>"><?= $headerUnreadNotifCount ?></span>

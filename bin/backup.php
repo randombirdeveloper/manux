@@ -3,21 +3,12 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../app/helpers.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use App\Core\Container;
+use App\Core\CliBootstrap;
 use App\Database\Connection;
 
-$container = new Container();
-$providers = require __DIR__ . '/../config/providers.php';
-foreach ($providers as $providerClass) {
-    if (class_exists($providerClass)) {
-        $provider = new $providerClass($container);
-        $provider->register();
-        $provider->boot();
-    }
-}
+$container = CliBootstrap::init();
 
 /** @var Connection $connection */
 $connection = $container->get(Connection::class);

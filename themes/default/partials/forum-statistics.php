@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 $forumStats = $forumStats ?? ($stats ?? []);
+if (empty($forumStats['threads']) && empty($forumStats['posts']) && empty($forumStats['members'])) {
+    $forumStats = \App\View\Components\Forum\ForumStatsComponent::getGlobalStats();
+}
 
 $statThreads = (int)($forumStats['threads'] ?? 0);
 $statPosts = (int)($forumStats['posts'] ?? 0);

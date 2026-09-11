@@ -116,8 +116,12 @@ class CategoryListComponent extends AbstractComponent
         $listActive = !$isGrid ? ' view-mode-btn--active' : '';
         $isGridStr = $isGrid ? 'true' : 'false';
         $isListStr = !$isGrid ? 'true' : 'false';
+        $collapseLabel = (string)__('theme.sections.collapse');
+        $expandLabel = (string)__('theme.sections.expand');
+        $contextKey = $curCatId > 0 ? "cat_{$curCatId}" : 'home';
+        $storageKey = "collapse_{$contextKey}_{$widgetId}";
 
-        $html = "<section class='panel category-section' id='widget-{$widgetId}'>
+        $html = "<section class='panel category-section forum-card' id='widget-{$widgetId}'>
             <div class='panel__header'>
                 <h2 class='panel__title'>
                     <span class='panel__title-icon'>
@@ -135,7 +139,7 @@ class CategoryListComponent extends AbstractComponent
                         </button>
                     </div>
                     <span class='badge badge--secondary'>{$catsCountBadge}</span>
-                    <button type='button' class='panel__collapse-btn' data-collapse-target='#{$bodyId}' data-collapse-storage='collapse_{$bodyId}' aria-expanded='true' aria-label='{$title}'>
+                    <button type='button' class='panel__collapse-btn' data-collapse-target='#{$bodyId}' aria-controls='{$bodyId}' data-collapse-storage='{$storageKey}' aria-expanded='true' aria-label='{$collapseLabel}' data-collapse-expand-label='{$expandLabel}' data-collapse-collapse-label='{$collapseLabel}'>
                         <i class='fa-solid fa-chevron-up panel__collapse-icon'></i>
                     </button>
                 </div>

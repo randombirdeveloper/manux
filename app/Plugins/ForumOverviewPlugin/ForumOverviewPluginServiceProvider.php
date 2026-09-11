@@ -28,18 +28,7 @@ final class ForumOverviewPluginServiceProvider implements FeatureProviderInterfa
     {
         $definitions = [];
         $webFile = __DIR__ . '/Infrastructure/Http/Routes/web.php';
-        if (file_exists($webFile)) {
-            $routes = require $webFile;
-            if (is_array($routes)) {
-                foreach ($routes as $route) {
-                    if ($route instanceof RouteDefinition) {
-                        $definitions[] = $route;
-                    } elseif (is_array($route)) {
-                        $definitions[] = RouteDefinition::fromArray($route, RouteScope::WEB, 'forum_overview');
-                    }
-                }
-            }
-        }
+        $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($webFile, RouteScope::WEB, 'forum_overview'));
 
         return $definitions;
     }

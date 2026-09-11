@@ -130,7 +130,7 @@ class ViewComponentsDeepRenderingTest extends TestCase
         $this->assertStringContainsString('Tasarım Hedefi ve Sayfa Düzeni', $html);
         $this->assertStringContainsString('Caner', $html);
         $this->assertStringContainsString('Geliştirici', $html);
-        $this->assertStringContainsString('Genel Tartışma', $html);
+        $this->assertStringContainsString('thread-status-badge--locked', $html);
         $this->assertStringContainsString("data-action='share'", $html);
         $this->assertStringContainsString('thread-toolbar__search', $html);
     }
@@ -146,7 +146,7 @@ class ViewComponentsDeepRenderingTest extends TestCase
                 'reason' => 'Konu kilitlendi.',
             ],
         ]);
-        $this->assertStringContainsString('status-card--compact', $htmlLocked);
+        $this->assertStringContainsString('thread-locked-notice', $htmlLocked);
         $this->assertStringNotContainsString("id='reply-form'", $htmlLocked);
 
         $htmlGuest = $editor->render([], [

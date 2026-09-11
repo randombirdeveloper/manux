@@ -7,7 +7,7 @@ $siteTitle = (string)(defined('APP_NAME') ? APP_NAME : 'Forum');
 $resolvedTitle = (string)($pageTitle ?? __('messages.not_found_404'));
 $resolvedContent = (string)($pageContent ?? ($message ?? __('messages.not_found')));
 $homeUrl = function_exists('route') ? route('forum.index') : url('/');
-$categoriesUrl = function_exists('url') ? url('/categories') : '/categories';
+$categoriesUrl = function_exists('route') ? route('categories.index') : (function_exists('url') ? url('/categories') : '/categories');
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($currentLocale) ?>" class="dark" data-theme="dark">
