@@ -143,6 +143,14 @@ $isAdmin = !empty($_SESSION['is_admin'])
                                 <span class="badge badge--primary ml-auto"><?= $unreadNotificationsCount ?></span>
                             <?php endif; ?>
                         </a>
+                        <a href="<?= htmlspecialchars(route('bookmarks.index')) ?>" class="dropdown-item">
+                            <i class="fa-regular fa-bookmark text-xs"></i>
+                            <span><?= htmlspecialchars((string)__('theme.header.bookmarks')) ?></span>
+                        </a>
+                        <a href="<?= htmlspecialchars(route('subscriptions.index')) ?>" class="dropdown-item">
+                            <i class="fa-solid fa-bell text-xs"></i>
+                            <span><?= htmlspecialchars((string)__('theme.header.subscriptions')) ?></span>
+                        </a>
                         <?php if ($isAdmin): ?>
                             <div class="dropdown-divider"></div>
                             <a href="<?= htmlspecialchars(function_exists('route') ? route('admin.dashboard') : url('/admin')) ?>" class="dropdown-item" hx-boost="false">

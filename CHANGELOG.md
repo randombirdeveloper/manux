@@ -1,5 +1,17 @@
 # Changelog
 
+## [2026-09-11] URL ve tarih yönetimi planı — kapsam tamamlama (sürüm 2)
+
+- Planın altı URL kombinasyonu, bağımlı tarih seçenekleri, admin istek/hata sözleşmeleri ve yalnız tarih/yalnız URL değişiminde bağımsız legacy geçişi tamamlandı.
+- Tenant/worker revision etkinleştirmesi, tema pathname bağımlılıkları, 12 somut uygulama işi ve 301 cache'i sonrası döngüsüz geri alma koşulları eklendi.
+- Yalnız plan ve hafıza kayıtları güncellendi; uygulama kodu/aktif ayar/veritabanı değiştirilmedi, test/build çalıştırılmadı.
+
+## [2026-09-11] Yönetilebilir URL dili ve tarih gösterimi planı
+
+- `docs/roadmap/dil-url-ve-tarih-yonetimi-plani.md`: arayüzü izleyen veya sabit URL dili, bağımsız dil öneki, yerel/sabit/sayısal tarih biçimleri, bölge ve saat dilimi seçenekleri planlandı.
+- Yönetim paneli önizlemesi, tenant kapsamlı revizyonlu kayıt, eski URL alias'ları, SEO/cache uyumu, merkezi tarih servisi ve doğrulama/geri alma koşulları tanımlandı.
+- Yalnız dokümantasyon hazırlandı; uygulama kodu, aktif ayarlar ve veritabanı değiştirilmedi. Test/build çalıştırılmadı.
+
 ## [2026-09-11] Konu detayında standart forum istatistikleri
 
 - Sayfanın altındaki özel kompakt görünüm kaldırıldı; normal şablon ve Page Builder, diğer forum sayfalarıyla aynı `ForumStatsComponent` global görünümünü kullanır. Eski kayıtlı `compact` değeri de standart görünüme düşer; veritabanı düzeni değiştirilmez.

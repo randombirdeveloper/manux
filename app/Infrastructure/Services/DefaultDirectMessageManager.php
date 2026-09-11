@@ -73,7 +73,12 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
             if ($tenantId > 0) {
                 $convs = array_values(array_filter($convs, static function (DmConversation $c) use ($tenantId): bool {
                     $convTenant = (int)($c->tenant_id ?? 0);
-                    return $convTenant === 0 || $convTenant === $tenantId;
+                    return $convTenant === $tenantId;
+                }));
+            } else {
+                $convs = array_values(array_filter($convs, static function (DmConversation $c): bool {
+                    $convTenant = (int)($c->tenant_id ?? 0);
+                    return $convTenant === 0;
                 }));
             }
 
@@ -179,7 +184,7 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
             return [];
         }
 
-        if ($tenantId > 0 && !$this->isTenantAllowed($conversationId, $tenantId)) {
+        if (!$this->isTenantAllowed($conversationId, $tenantId)) {
             return [];
         }
 
@@ -231,7 +236,7 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
                 return ['error' => 'plugins.direct_message.unauthorized'];
             }
 
-            if ($tenantId > 0 && !$this->isTenantAllowed($conversationId, $tenantId)) {
+            if (!$this->isTenantAllowed($conversationId, $tenantId)) {
                 return ['error' => 'plugins.direct_message.unauthorized'];
             }
 
@@ -303,7 +308,7 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
             return false;
         }
 
-        if ($tenantId > 0 && !$this->isTenantAllowed($conversationId, $tenantId)) {
+        if (!$this->isTenantAllowed($conversationId, $tenantId)) {
             return false;
         }
 
@@ -351,8 +356,8 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
 
     public function isTenantAllowed(int $conversationId, int $tenantId): bool
     {
-        if ($tenantId <= 0 || $conversationId <= 0) {
-            return true;
+        if ($conversationId <= 0) {
+            return false;
         }
 
         $conv = $this->em->find(DmConversation::class, $conversationId);
@@ -361,7 +366,11 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
         }
 
         $convTenant = (int)($conv->tenant_id ?? 0);
-        return $convTenant === 0 || $convTenant === $tenantId;
+        if ($tenantId <= 0) {
+            return $convTenant === 0;
+        }
+
+        return $convTenant === $tenantId;
     }
 
     public function isUserInTenant(int $userId, int $tenantId): bool
@@ -392,7 +401,24 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
                 'user_id' => $user2,
             ]);
             if (!empty($p2List)) {
-                return (int)$p2List[0]->conversation_id;
+                $candidateCids = array_values(array_unique(array_filter(
+                    array_map(static fn(DmParticipant $p): int => (int)$p->conversation_id, $p2List),
+                    static fn(int $id): bool => $id > 0
+                )));
+                if (!empty($candidateCids)) {
+                    $conversations = $this->em->findBy(DmConversation::class, [
+                        'id' => $candidateCids,
+                    ]);
+                    foreach ($conversations as $conv) {
+                        $cTenant = (int)($conv->tenant_id ?? 0);
+                        if ($tenantId > 0 && $cTenant === $tenantId) {
+                            return (int)$conv->id;
+                        }
+                        if ($tenantId === 0 && $cTenant === 0) {
+                            return (int)$conv->id;
+                        }
+                    }
+                }
             }
         }
 

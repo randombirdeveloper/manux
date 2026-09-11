@@ -54,4 +54,59 @@ class EntityManagerBookmarkRepository implements BookmarkRepositoryInterface
     {
         return $this->findOneBy(['user_id' => $userId, 'thread_id' => $threadId]) !== null;
     }
+
+    public function count(array $criteria = []): int
+    {
+        return $this->em->count(Bookmark::class, $criteria);
+    }
+
+    public function findWithThreadsByUser(int $userId, int $limit = 20, int $offset = 0): array
+    {
+        $bookmarks = $this->em->findBy(Bookmark::class, ['user_id' => $userId], ['created_at' => 'DESC'], $limit, $offset);
+        if (empty($bookmarks)) {
+            return [];
+        }
+
+        $results = [];
+        foreach ($bookmarks as $b) {
+            $threadId = (int)$b->thread_id;
+            $thread = $this->em->find(\App\Domain\Entities\Thread::class, $threadId);
+            if (!$thread instanceof \App\Domain\Entities\Thread || $thread->deleted_at !== null) {
+                continue;
+            }
+
+            $category = $this->em->find(\App\Domain\Entities\Category::class, (int)$thread->category_id);
+            $author = $this->em->find(\App\Domain\Entities\User::class, (int)$thread->user_id);
+            $replyCount = max(0, $this->em->count(\App\Domain\Entities\Post::class, ['thread_id' => $threadId, 'deleted_at' => null]) - 1);
+            $posts = $this->em->findBy(\App\Domain\Entities\Post::class, ['thread_id' => $threadId, 'deleted_at' => null], ['id' => 'DESC'], 1);
+            $lastPost = $posts[0] ?? null;
+            $lastPostAuthor = null;
+            if ($lastPost !== null) {
+                $lastAuthorUser = $this->em->find(\App\Domain\Entities\User::class, (int)$lastPost->user_id);
+                $lastPostAuthor = $lastAuthorUser?->username ?? null;
+            }
+
+            $results[] = [
+                'bookmarked_at' => $b->created_at,
+                'id' => (int)$thread->id,
+                'title' => (string)$thread->title,
+                'slug' => (string)$thread->slug,
+                'category_id' => (int)$thread->category_id,
+                'author_id' => (int)$thread->user_id,
+                'views' => (int)$thread->views,
+                'is_locked' => !empty($thread->is_locked),
+                'is_pinned' => !empty($thread->is_pinned),
+                'created_at' => (string)$thread->created_at,
+                'updated_at' => (string)$thread->updated_at,
+                'category_name' => $category?->name ?? '',
+                'category_slug' => $category?->slug ?? '',
+                'author_username' => $author?->username ?? '',
+                'reply_count' => $replyCount,
+                'last_active_at' => $lastPost?->created_at ?? $thread->created_at,
+                'last_post_author' => $lastPostAuthor,
+            ];
+        }
+
+        return $results;
+    }
 }

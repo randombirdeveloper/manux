@@ -167,6 +167,46 @@ final class QueryCountRegressionTest extends TestCase
         self::assertSame(2, $summaries[1]['total']);
     }
 
+    public function testSearchThreadBatchQueryCountBudgetDoesNotExceedFourQueriesForTwentyResults(): void
+    {
+        $conn = new \App\Database\Connection(['driver' => 'sqlite', 'database' => ':memory:']);
+        $runner = new \App\Database\MigrationRunner($conn);
+        $runner->runUp();
+
+        $pdo = $conn->getPdo();
+        $pdo->exec("INSERT INTO categories (id, name, slug, created_at, updated_at) VALUES (1, 'Test Cat', 'test-cat', '2026-09-01 12:00:00', '2026-09-01 12:00:00')");
+        $pdo->exec("INSERT INTO users (id, username, email, password_hash, created_at, updated_at) VALUES (1, 'author1', 'author1@test.com', 'hash', '2026-09-01 12:00:00', '2026-09-01 12:00:00')");
+        $pdo->exec("INSERT INTO threads (id, category_id, user_id, title, slug, content, created_at, updated_at) VALUES (1, 1, 1, 'Batch Search Thread', 'batch-search-thread', 'Hello thread', '2026-09-01 12:00:00', '2026-09-01 12:00:00')");
+
+        for ($i = 1; $i <= 20; $i++) {
+            $pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, created_at, updated_at) VALUES ({$i}, 1, 1, 'Searchable keyword reply {$i}', '2026-09-01 12:00:00', '2026-09-01 12:00:00')");
+        }
+
+        $queryCount = 0;
+        $countingPdo = new class($pdo, $queryCount) extends \PDO {
+            public function __construct(private \PDO $p, private int &$c) {
+                parent::__construct('sqlite::memory:');
+            }
+            public function prepare(string $query, array $options = []): \PDOStatement {
+                $this->c++;
+                return $this->p->prepare($query, $options);
+            }
+            public function query(string $query, ?int $fetchMode = null, mixed ...$fetchModeArgs): \PDOStatement {
+                $this->c++;
+                return $this->p->query($query, ...$fetchModeArgs);
+            }
+            public function getAttribute(int $attribute): mixed {
+                return $this->p->getAttribute($attribute);
+            }
+        };
+
+        $port = new \App\Modules\Discovery\Infrastructure\Persistence\DatabaseSearchQueryPort(null, $countingPdo);
+        $result = $port->searchThread(1, 'Searchable keyword', 1, 1, 1, 20, 10);
+
+        self::assertCount(20, $result['results']);
+        self::assertLessThanOrEqual(4, $queryCount);
+    }
+
     private function query(string $sql): \PDOStatement
     {
         $this->queryCount++;

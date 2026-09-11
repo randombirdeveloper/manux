@@ -68,6 +68,14 @@ return array (
     'show_content' => 'İçeriği Göster',
     'hide_content' => 'İçeriği Gizle',
     'close' => 'Kapat',
+    'blocked_success' => ':username başarıyla engellendi.',
+    'unblocked_success' => ':username üzerindeki engel kaldırıldı.',
+    'block_title' => 'Üyeyi Engelle',
+    'confirm_btn' => 'Evet, Engelle',
+    'cancel_btn' => 'Vazgeç',
+    'unauthorized' => 'Bu işlem için giriş yapmalısınız.',
+    'forbidden' => 'Bu işlemi gerçekleştirmek için yetkiniz yok.',
+    'rate_limited' => 'Çok fazla istek gönderildi. Lütfen daha sonra tekrar deneyin.',
   ),
   'stats' =>
   array (
@@ -106,6 +114,8 @@ return array (
     'toggle_mobile_menu' => 'Menüyü Aç/Kapat',
     'popular_categories' => 'Popüler Kategoriler',
     'view_all' => 'Tümünü Gör',
+    'bookmarks' => 'Yer İmleri',
+    'subscriptions' => 'Takip Edilen Konular',
   ),
   'empty' =>
   array (
@@ -227,5 +237,38 @@ return array (
     'button' => 'Ara',
     'clear' => 'Temizle',
     'validation_empty' => 'Lütfen bir arama terimi girin.',
+    'scope_thread' => 'Bu Konu',
+    'scope_forum' => 'Tüm Konular',
+    'jump_to_post' => 'Mesaja git',
+  ),
+  'bookmarks' =>
+  array (
+    'title' => 'Yer İmleri',
+    'description' => 'Daha sonra kolayca erişebilmek için kaydettiğiniz konular',
+    'empty' => 'Henüz yer imlerine eklenmiş bir konu bulunmuyor.',
+    'browse_threads' => 'Konulara Göz At',
+    'remove' => 'Kaldır',
+    'remove_confirm' => 'Bu yer imini kaldırmak istediğinize emin misiniz?',
+    'removed_success' => 'Yer imi başarıyla kaldırıldı.',
+    'added_success' => 'Konu yer imlerine eklendi.',
+    'confirm_yes' => 'Evet',
+    'cancel' => 'İptal',
+  ),
+  'subscriptions' =>
+  array (
+    'title' => 'Takip Edilen Konular',
+    'description' => 'Yeni yanıtlardan haberdar olmak için takip ettiğiniz konular',
+    'empty' => 'Henüz takip ettiğiniz bir konu bulunmuyor.',
+    'unfollow' => 'Takibi Bırak',
+    'unfollow_confirm' => 'Bu konunun takibini bırakmak istediğinize emin misiniz?',
+    'unfollowed_success' => 'Konu takibi başarıyla bırakıldı.',
+    'followed_success' => 'Konu takibe alındı.',
+    'confirm_yes' => 'Evet',
+    'cancel' => 'İptal',
+  ),
+  'read_position' =>
+  array (
+    'jump_to_unread' => 'İlk okunmamış mesaja git',
+    'new_posts' => 'Yeni',
   ),
 );

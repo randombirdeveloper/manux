@@ -2794,3 +2794,25 @@ Bu ek yalnız bu oturumda eklenen planı ve güncellenen kök CHANGELOG dosyası
 | --- | --- | --- |
 | `docs/roadmap/ana-sayfa-tasarim-plani.md` | 13162 | `5477b6cd72e75c47d3306e55631a853ef9a68868763c6d938b956e7cf109a2bb` |
 | `CHANGELOG.md` | 32518 | `accdd814c85a92d6ec15caacf6215813660385793dbdf6d24f70f0cdf4fe6ad3` |
+
+
+## 2026-09-11 — URL dili ve tarih planı dokümantasyon eki
+
+Bu ek yalnız aşağıdaki dokümantasyon dosyalarının bu görev sonundaki durumunu kaydeder. Eski kaynak envanteri yeniden üretilmemiştir; kodun veya önceki test sonuçlarının güncellendiği anlamına gelmez.
+
+| Dosya | Bayt | SHA-256 |
+| --- | --- | --- |
+| `docs/roadmap/dil-url-ve-tarih-yonetimi-plani.md` | 33037 | `9a2931ec2326dd7bb360bb82cb61dcac919b4a6fe0ce03bdaada652a4a65c03e` |
+| `CHANGELOG.md` | 44435 | `61c135a262941e603b103bb594d8fb57e42376aad06755c9ed35f858d79c48a1` |
+| `memory.md` | 8263 | `e34858395111d4d78febeedcb369372a8c61f8ee6b66a9af3daf21003fb94315` |
+
+
+## 2026-09-11 — URL/tarih planı sürüm 2 dokümantasyon eki
+
+Bu ek aşağıdaki dosyalar için önceki planlama ekinin yerini alan güncel hashleri verir. Kaynak kod envanteri yeniden oluşturulmamıştır; uygulama ve test doğrulaması iddiası içermez.
+
+| Dosya | Bayt | SHA-256 |
+| --- | --- | --- |
+| `docs/roadmap/dil-url-ve-tarih-yonetimi-plani.md` | 52940 | `338efc4117d5634e991abe988af235ab24630859839ae125bee7bdbbefe872de` |
+| `CHANGELOG.md` | 45005 | `cafd12298d6f65734a3ea9ffb8d0adffe9d8d8f28bddb80cec23bba62f81f14c` |
+| `memory.md` | 11507 | `2ab98ca075bb6e96777724bcada1ae5b863efafab3572cdcce4a5bc6b4e76499` |

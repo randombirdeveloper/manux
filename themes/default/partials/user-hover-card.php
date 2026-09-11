@@ -3,6 +3,25 @@
 declare(strict_types=1);
 
 $currentUserId = function_exists('current_user_id') ? (current_user_id() ?? 0) : 0;
+$blockPluginEnabled = function_exists('plugin_active') ? plugin_active('user_block') : false;
+$dmPluginEnabled = function_exists('plugin_active') ? plugin_active('direct_message') : false;
+
+$userCardI18n = [
+    'block' => (string)__('theme.user_card.block'),
+    'unblock' => (string)__('theme.user_card.unblock'),
+    'blockConfirm' => (string)__('theme.user_card.block_confirm'),
+    'blockedSuccess' => (string)__('theme.user_card.blocked_success'),
+    'unblockedSuccess' => (string)__('theme.user_card.unblocked_success'),
+    'blockTitle' => (string)__('theme.user_card.block_title'),
+    'confirmBtn' => (string)__('theme.user_card.confirm_btn'),
+    'cancelBtn' => (string)__('theme.user_card.cancel_btn'),
+    'unauthorized' => (string)__('theme.user_card.unauthorized'),
+    'forbidden' => (string)__('theme.user_card.forbidden'),
+    'rateLimited' => (string)__('theme.user_card.rate_limited'),
+    'blockedNotice' => (string)__('theme.user_card.blocked_notice'),
+    'showContent' => (string)__('theme.user_card.show_content'),
+    'hideContent' => (string)__('theme.user_card.hide_content'),
+];
 ?>
 <dialog id="user-hover-card" 
      class="user-hover-card" 
@@ -11,6 +30,9 @@ $currentUserId = function_exists('current_user_id') ? (current_user_id() ?? 0) :
      aria-hidden="true" 
      tabindex="-1"
      data-current-user-id="<?= $currentUserId ?>"
+     data-block-enabled="<?= $blockPluginEnabled ? 'true' : 'false' ?>"
+     data-dm-enabled="<?= $dmPluginEnabled ? 'true' : 'false' ?>"
+     data-i18n="<?= htmlspecialchars((string)json_encode($userCardI18n, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8') ?>"
      hidden>
     <div class="user-hover-card__backdrop" data-user-card-close></div>
     <div class="user-hover-card__panel">

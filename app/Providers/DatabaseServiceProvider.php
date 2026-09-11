@@ -47,6 +47,7 @@ use App\Domain\Repositories\QuestProgressRepositoryInterface as LegacyQuestProgr
 use App\Domain\Repositories\QuestRepositoryInterface as LegacyQuestRepositoryInterface;
 use App\Domain\Repositories\RecoveryCodeRepositoryInterface as LegacyRecoveryCodeRepositoryInterface;
 use App\Domain\Repositories\RolePermissionRepositoryInterface as LegacyRolePermissionRepositoryInterface;
+use App\Domain\Repositories\ReadPositionRepositoryInterface;
 use App\Domain\Repositories\RoleRepositoryInterface as LegacyRoleRepositoryInterface;
 use App\Domain\Repositories\SeoMetadataRepositoryInterface as LegacySeoMetadataRepositoryInterface;
 use App\Domain\Repositories\SettingsRepositoryInterface as LegacySettingsRepositoryInterface;
@@ -82,6 +83,7 @@ use App\Infrastructure\Persistence\EntityManagerPermissionRepository;
 use App\Infrastructure\Persistence\EntityManagerPollOptionRepository;
 use App\Infrastructure\Persistence\EntityManagerPollRepository;
 use App\Infrastructure\Persistence\EntityManagerPostRepository;
+use App\Infrastructure\Persistence\EntityManagerReadPositionRepository;
 use App\Infrastructure\Persistence\EntityManagerRoleRepository;
 use App\Infrastructure\Persistence\EntityManagerSettingsRepository;
 use App\Infrastructure\Persistence\EntityManagerSubscriptionRepository;
@@ -734,6 +736,10 @@ class DatabaseServiceProvider extends ServiceProvider
 
         $this->container->singleton(SubscriptionRepositoryInterface::class, function () {
             return new EntityManagerSubscriptionRepository($this->container->get(EntityStoreInterface::class));
+        });
+
+        $this->container->singleton(ReadPositionRepositoryInterface::class, function () {
+            return new EntityManagerReadPositionRepository($this->container->get(EntityStoreInterface::class));
         });
     }
 

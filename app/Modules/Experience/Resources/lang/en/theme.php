@@ -68,6 +68,14 @@ return array (
     'show_content' => 'Show Content',
     'hide_content' => 'Hide Content',
     'close' => 'Close',
+    'blocked_success' => ':username has been blocked.',
+    'unblocked_success' => ':username has been unblocked.',
+    'block_title' => 'Block Member',
+    'confirm_btn' => 'Yes, Block',
+    'cancel_btn' => 'Cancel',
+    'unauthorized' => 'You must be logged in to perform this action.',
+    'forbidden' => 'You do not have permission to perform this action.',
+    'rate_limited' => 'Too many requests. Please try again later.',
   ),
   'stats' =>
   array (
@@ -106,6 +114,8 @@ return array (
     'toggle_mobile_menu' => 'Toggle Navigation',
     'popular_categories' => 'Popular Categories',
     'view_all' => 'View All',
+    'bookmarks' => 'Bookmarks',
+    'subscriptions' => 'Followed Topics',
   ),
   'empty' =>
   array (
@@ -227,5 +237,38 @@ return array (
     'button' => 'Search',
     'clear' => 'Clear',
     'validation_empty' => 'Please enter a search term.',
+    'scope_thread' => 'This Topic',
+    'scope_forum' => 'All Topics',
+    'jump_to_post' => 'Jump to post',
+  ),
+  'bookmarks' =>
+  array (
+    'title' => 'Bookmarks',
+    'description' => 'Topics you have saved for quick access',
+    'empty' => 'You haven\'t bookmarked any topics yet.',
+    'browse_threads' => 'Browse Topics',
+    'remove' => 'Remove',
+    'remove_confirm' => 'Remove this bookmark?',
+    'removed_success' => 'Bookmark removed successfully.',
+    'added_success' => 'Topic bookmarked successfully.',
+    'confirm_yes' => 'Yes',
+    'cancel' => 'Cancel',
+  ),
+  'subscriptions' =>
+  array (
+    'title' => 'Followed Topics',
+    'description' => 'Topics you follow to stay updated on new replies',
+    'empty' => 'You are not following any topics yet.',
+    'unfollow' => 'Unfollow',
+    'unfollow_confirm' => 'Unfollow this topic?',
+    'unfollowed_success' => 'Topic unfollowed successfully.',
+    'followed_success' => 'Topic followed successfully.',
+    'confirm_yes' => 'Yes',
+    'cancel' => 'Cancel',
+  ),
+  'read_position' =>
+  array (
+    'jump_to_unread' => 'Jump to first unread',
+    'new_posts' => 'New',
   ),
 );

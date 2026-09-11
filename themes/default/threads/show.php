@@ -48,6 +48,8 @@ $componentSlots = [
     'pagination' => $pagination ?? [],
     'postbitConfig' => $postbitConfig ?? [],
     'postbitPreferenceKey' => $postbitPreferenceKey ?? '',
+    'lastReadPostId' => $lastReadPostId ?? null,
+    'jumpToUnreadUrl' => $jumpToUnreadUrl ?? null,
     'isThreadDetail' => true,
 ];
 

@@ -14,6 +14,7 @@ use App\Cqrs\Commands\RecordThreadViewCommand;
 use App\Cqrs\Commands\UpdateThreadCommand;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
+use App\Domain\Repositories\ReadPositionRepositoryInterface;
 use App\Domain\Repositories\UserRepositoryInterface;
 use App\Http\Helpers\WebAuthHelper;
 use App\Http\Psr7Request;
@@ -39,6 +40,7 @@ class ThreadWebController
 {
     private readonly ?PrincipalAuthorizationInterface $authorization;
     private readonly PageBuilderRenderer $renderer;
+    private readonly ?ReadPositionRepositoryInterface $readPositions;
 
     public function __construct(
         private readonly ThreadRepositoryInterface $threads,
@@ -54,11 +56,13 @@ class ThreadWebController
         private readonly ?SettingsSchemaManager $settings = null,
         private readonly ?bool $aiDefaultEnabled = null,
         private readonly ?UserThemePreferenceRepositoryInterface $userPreferences = null,
+        ?ReadPositionRepositoryInterface $readPositions = null,
         ?PrincipalAuthorizationInterface $authorization = null,
         ?PageBuilderRenderer $renderer = null
     ) {
         $this->authorization = $authorization ?? (Container::getInstance()->has(PrincipalAuthorizationInterface::class) ? Container::getInstance()->get(PrincipalAuthorizationInterface::class) : null);
         $this->renderer = $renderer ?? (Container::getInstance()->has(PageBuilderRenderer::class) ? Container::getInstance()->get(PageBuilderRenderer::class) : new PageBuilderRenderer());
+        $this->readPositions = $readPositions ?? (Container::getInstance()->has(ReadPositionRepositoryInterface::class) ? Container::getInstance()->get(ReadPositionRepositoryInterface::class) : null);
     }
 
     public function index(Psr7Request $request): Psr7Response
@@ -203,7 +207,25 @@ class ThreadWebController
 
         $userId = current_user_id();
         $tenantId = (int)$request->getAttribute('tenant_id', 1);
+        $tenantIdStr = (string)$request->getAttribute('tenant_id', 'default');
         $category = $this->categories?->find((int)$thread->category_id);
+
+        $lastReadPostId = null;
+        if ($userId !== null && $userId > 0 && $this->readPositions !== null) {
+            $lastReadPostId = $this->readPositions->getReadPosition($userId, $id, $tenantIdStr);
+
+            $maxPostIdOnPage = 0;
+            foreach ($posts as $p) {
+                $pId = (int)($p->id ?? 0);
+                if ($pId > $maxPostIdOnPage) {
+                    $maxPostIdOnPage = $pId;
+                }
+            }
+
+            if ($maxPostIdOnPage > 0) {
+                $this->readPositions->setReadPosition($userId, $id, $maxPostIdOnPage, $tenantIdStr);
+            }
+        }
 
         $postIds = array_map(static fn(object $p): int => (int)($p->id ?? 0), $posts);
         $reactionsMap = $this->reactions?->summariesForPosts($tenantId, $postIds, $userId > 0 ? $userId : null) ?? [];
@@ -315,6 +337,26 @@ class ThreadWebController
             : $aiDefault;
 
         $threadUrl = function_exists('route') ? route('threads.show', ['id' => $id]) : "/threads/{$id}";
+
+        $jumpToUnreadUrl = null;
+        if ($userId !== null && $userId > 0 && $this->readPositions !== null && $lastReadPostId !== null && $lastReadPostId > 0 && $totalPosts > 0) {
+            $firstUnreadPosts = $this->posts?->findBy(
+                ['thread_id' => $id],
+                ['id' => 'ASC']
+            ) ?? [];
+            $firstUnreadPostId = null;
+            foreach ($firstUnreadPosts as $p) {
+                $pId = (int)($p->id ?? 0);
+                if ($pId > $lastReadPostId) {
+                    $firstUnreadPostId = $pId;
+                    break;
+                }
+            }
+            if ($firstUnreadPostId !== null) {
+                $unreadPage = PostPageResolver::resolvePageForPost($id, $firstUnreadPostId, $this->posts, $this->settings, $perPage);
+                $jumpToUnreadUrl = $threadUrl . '?page=' . $unreadPage . '#post-' . $firstUnreadPostId;
+            }
+        }
         $isLocked = !empty($thread->is_locked);
         $isSolved = !empty($thread->is_solved) || $solutionPost !== null;
         $isGuest = ($userId === null || $userId <= 0);
@@ -380,6 +422,8 @@ class ThreadWebController
             'aiEnabled' => $aiEnabled,
             'title' => $thread->title,
             'threadUrl' => $threadUrl,
+            'lastReadPostId' => $lastReadPostId,
+            'jumpToUnreadUrl' => $jumpToUnreadUrl,
             'replyAvailability' => $replyAvailability,
             'postsPermissions' => $postsPermissions,
             'pagination' => [

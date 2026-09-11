@@ -6718,6 +6718,24 @@
         "permission": null,
         "plugin": null
     },
+    "bookmarks.index": {
+        "name": "bookmarks.index",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Web\\BookmarksController",
+            "index"
+        ],
+        "href": "routes.bookmarks",
+        "prefix_href": "",
+        "slug": "/bookmarks",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": null
+    },
     "categories.index": {
         "name": "categories.index",
         "scope": "web",
@@ -7268,6 +7286,24 @@
         "href": "routes.static_themes",
         "prefix_href": "",
         "slug": "/themes/{path:.*}",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": null
+    },
+    "subscriptions.index": {
+        "name": "subscriptions.index",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Web\\SubscriptionsController",
+            "index"
+        ],
+        "href": "routes.subscriptions",
+        "prefix_href": "",
+        "slug": "/subscriptions",
         "prefix_slug": "",
         "middlewares": [],
         "permission": null,

@@ -43,7 +43,7 @@ jobs:
         run: npx playwright test
 
       - name: Check Code Style (PHP-CS-Fixer)
-        run: vendor/bin/php-cs-fixer check --dry-run --diff
+        run: vendor/bin/php-cs-fixer check --diff
 
       - name: Static Analysis (PHPStan Level 8)
         run: vendor/bin/phpstan analyse --memory-limit=1G

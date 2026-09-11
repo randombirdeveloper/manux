@@ -97,6 +97,12 @@ final class PostListComponent extends AbstractComponent
             ]) . "</div>";
         }
 
+        if (!empty($slots['jumpToUnreadUrl'])) {
+            $jumpUnreadText = htmlspecialchars((string)__('theme.read_position.jump_to_unread'));
+            $unreadUrl = htmlspecialchars((string)$slots['jumpToUnreadUrl']);
+            $html .= "<div class='mb-3 flex justify-end'><a href='{$unreadUrl}' class='btn btn--outline btn--sm text-brand-400 border-brand-500/30 hover:bg-brand-500/10'><i class='fa-solid fa-arrow-down mr-1.5' aria-hidden='true'></i>{$jumpUnreadText}</a></div>";
+        }
+
         $postIndex = 1;
         $page = max(1, (int)($slots['pagination']['page'] ?? 1));
         $perPage = max(1, (int)($slots['pagination']['perPage'] ?? 20));

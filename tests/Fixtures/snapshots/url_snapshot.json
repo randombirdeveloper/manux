@@ -1529,6 +1529,11 @@
         "tr": "http://localhost:8080/auth/oauth/{provider}",
         "de": "http://localhost:8080/auth/oauth/{provider}"
     },
+    "bookmarks.index": {
+        "en": "http://localhost:8080/bookmarks",
+        "tr": "http://localhost:8080/yer-imleri",
+        "de": "http://localhost:8080/lesezeichen"
+    },
     "categories.index": {
         "en": "http://localhost:8080/categories",
         "tr": "http://localhost:8080/categories",
@@ -1678,6 +1683,11 @@
         "en": "http://localhost:8080/themes/{path:.*}",
         "tr": "http://localhost:8080/themes/{path:.*}",
         "de": "http://localhost:8080/themes/{path:.*}"
+    },
+    "subscriptions.index": {
+        "en": "http://localhost:8080/subscriptions",
+        "tr": "http://localhost:8080/takip-edilenler",
+        "de": "http://localhost:8080/abonnements"
     },
     "threads.create": {
         "en": "http://localhost:8080/threads/create",

@@ -11,6 +11,7 @@ $page = (int)($page ?? 1);
 $perPage = (int)($perPage ?? 20);
 $totalPages = (int)($totalPages ?? 0);
 $error = (string)($error ?? '');
+$warning = (string)($warning ?? '');
 
 $searchAction = function_exists('route') ? route('search.results') : url('/search');
 $entireForumUrl = $searchAction . ($query !== '' ? '?q=' . urlencode($query) . '&scope=forum' : '');
@@ -80,6 +81,12 @@ $entireForumUrl = $searchAction . ($query !== '' ? '?q=' . urlencode($query) . '
         </div>
 
         <div class="search-page__body flex flex-col gap-4 w-full">
+            <?php if ($warning !== ''): ?>
+                <div class="card p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-center gap-3 text-amber-200 text-sm">
+                    <i class="fa-solid fa-circle-info text-base text-amber-400 shrink-0"></i>
+                    <span><?= htmlspecialchars((string)__('search_engine.scope_changed_warning')) ?></span>
+                </div>
+            <?php endif; ?>
             <?php if ($error === 'thread_not_accessible'): ?>
                 <div class="card p-8 text-center bg-surface border border-rose-500/20 rounded-2xl">
                     <i class="fa-solid fa-lock text-3xl mb-3 text-rose-400 block" aria-hidden="true"></i>

@@ -1089,6 +1089,52 @@ return array (
       ),
     ),
   ),
+  'App\\Domain\\Entities\\ReadPosition' => 
+  array (
+    'table' => 'read_positions',
+    'primary_key' => 'id',
+    'version' => NULL,
+    'soft_delete' => NULL,
+    'columns' => 
+    array (
+      'id' => 
+      array (
+        'name' => 'id',
+        'type' => 'int',
+        'nullable' => true,
+      ),
+      'user_id' => 
+      array (
+        'name' => 'user_id',
+        'type' => 'integer',
+        'nullable' => false,
+      ),
+      'thread_id' => 
+      array (
+        'name' => 'thread_id',
+        'type' => 'integer',
+        'nullable' => false,
+      ),
+      'tenant_id' => 
+      array (
+        'name' => 'tenant_id',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+      'last_read_post_id' => 
+      array (
+        'name' => 'last_read_post_id',
+        'type' => 'integer',
+        'nullable' => false,
+      ),
+      'updated_at' => 
+      array (
+        'name' => 'updated_at',
+        'type' => 'string',
+        'nullable' => false,
+      ),
+    ),
+  ),
   'App\\Domain\\Entities\\Report' => 
   array (
     'table' => 'reports',

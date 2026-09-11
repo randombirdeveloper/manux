@@ -1,32 +1,33 @@
 {
     "assets/css/style.css": {
-        "file": "assets/style-Dw1wGp8f.css",
+        "file": "assets/style-Bgp-mlf3.css",
         "src": "assets/css/style.css",
         "isEntry": true,
-        "integrity": "sha384-AL6rGLBRtl4ya+9kDdw+C4z2hYoAyt7lI7df8vgPl2KDogj+DQm3/gKm9zkmGdTq",
-        "sha256": "60280f13c1621a46bb548ed9cb96a0d084fa4bd836cddbf27edef776e92917e1",
+        "integrity": "sha384-XmaZjatgov6RKE5lrUZW9V/fEvc2kYKsjyu9nu6SMe/APOgOu6TNc+p/0CQB6i+D",
+        "sha256": "dba563c6c5f9054d08c0d725d057566c70b3d0195f19021c8bc05b0ba566a36e",
         "bytes": 189462
     },
     "assets/js/builder/page-builder.js": {
-        "file": "assets/page-builder-M42oMVHu.js",
-        "name": "page-builder",
+        "file": "assets/pageBuilder-M42oMVHu.js",
+        "name": "pageBuilder",
         "src": "assets/js/builder/page-builder.js",
+        "isEntry": true,
         "isDynamicEntry": true,
         "integrity": "sha384-HNoksBIFwkZ0YTSR/H2ns94by8Vyyq9aZa1WARt1ijDl829sMzgGUJqDxXpljey7",
         "sha256": "ecc942ac5ef7e435f0e6f379bd16cf7b15b2e71978605bf74434f7f275127f9b",
         "bytes": 16089
     },
     "assets/js/core/app.js": {
-        "file": "assets/main-CG7whawh.js",
+        "file": "assets/main-BEwVRACH.js",
         "name": "main",
         "src": "assets/js/core/app.js",
         "isEntry": true,
         "dynamicImports": [
             "assets/js/builder/page-builder.js"
         ],
-        "integrity": "sha384-RKHqJJnn71yUsS879YIo6q2z/RkJbmdax1JMY9/dp7iwCE3JXgo8SnsG3G85N41B",
-        "sha256": "37a9cbbd56a06b2fd8ab8cd46fbb8b27fb366703cc8244a13ff1d86cf5073e9c",
-        "bytes": 19239
+        "integrity": "sha384-PbZ/FBRS8u55VdktxezQlCESEwV//5r17ftPA2XjMftUOl6gW+iLC0vRw/x/jqao",
+        "sha256": "f73a0e3d67ea8a45ae7b7cfce6bf7a61183292b93578ed3a2871c42afa4a2871",
+        "bytes": 19238
     },
     "assets/js/header.js": {
         "file": "assets/header-Bknr9Zi_.js",
@@ -47,12 +48,12 @@
         "bytes": 6682
     },
     "assets/js/postbit.js": {
-        "file": "assets/postbit-Go0Q7YKh.js",
+        "file": "assets/postbit-JPgM2VV0.js",
         "name": "postbit",
         "src": "assets/js/postbit.js",
         "isEntry": true,
-        "integrity": "sha384-7s0C8/WrtwE2ugY3dlNImOHPa7IyGpz/g8lYkyWD0xjmccQzgwin+8JF0BNYFkcU",
-        "sha256": "ea6e9b117116a66ed995b7510e809b1a066c2391d9a2a756d318331e0e2ad2eb",
-        "bytes": 26476
+        "integrity": "sha384-L0/EQUl5+aNmnWdQLEJJdl2s6zsZ9NMzUaAezRzlBQVIpSXwfusA3PKYvmcMUYr0",
+        "sha256": "882e324379e0964360827aefb859da27c8398cf6a2e8ab70c6fd9104a07307dc",
+        "bytes": 28281
     }
 }

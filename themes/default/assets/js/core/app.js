@@ -1,4 +1,5 @@
 import { initOverview } from './overview.js';
+import { initTopicActions } from '../topic-actions.js';
 
 if (typeof window !== 'undefined' && window.htmx) {
   window.htmx.config.defaultSwapStyle = 'innerHTML';
@@ -753,6 +754,7 @@ const initApp = () => {
   });
 
   initOverview();
+  initTopicActions();
   applyStoredStates();
   bindFormValidation();
 

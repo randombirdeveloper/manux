@@ -1,6 +1,17 @@
-> Son güncelleme: 2026-09-10
+> Son güncelleme: 2026-09-11
 
 # Hafıza Güncelleme Geçmişi
+
+## [2026-09-11] URL/tarih planı sürüm 2 bütünlük tamamlaması
+
+- `docs/roadmap/dil-url-ve-tarih-yonetimi-plani.md` 18 bölüme genişletildi: ayar birleşimleri, admin sözleşmeleri, tema/eklenti entegrasyonu, bağımsız legacy geçişi, worker revizyonları, uygulama işleri ve geri alma sınırları tamamlandı.
+- Kök CHANGELOG/memory ve kısmi dokümantasyon hash eki güncellendi. Uygulama veya veri değişikliği yok; yeni test/build sonucu yok.
+
+## [2026-09-11] URL dili ve tarih gösterimi yönetim planı
+
+- `docs/roadmap/dil-url-ve-tarih-yonetimi-plani.md` eklendi: mevcut resolver/locale/ayar/tarih kaynaklarına dayalı yönetim ekranı, bağımsız URL ve tarih politikaları, tenant revizyonları, alias ve SEO geçişi, test ve geri alma planı.
+- Kök CHANGELOG ve memory kaydı güncellendi; manifestte yalnız bu dokümantasyon değişikliğinin hash eki tutulur, eski kaynak snapshot'ı yenilenmiş sayılmaz.
+- Uygulama kodu, aktif ayarlar, veritabanı ve Page Builder düzeni değişmedi. Yeni test/build çalıştırılmadı.
 
 ## [2026-09-10] Ana sayfa tasarım planı
 
@@ -123,4 +134,3 @@
 - P1 Asset Boru Hattı ve Script Enqueue: `StyleLoader` içine `postbit.js` (`theme_postbit_js`) script kaydı ve defer özniteliği eklendi; istemci tarafı reaksiyon REST senkronizasyonu ve alıntı ekleme canlı DOM'a bağlandı.
 - P1 Güvenlik ve Yetki Entegrasyon Testleri: `ThreadWebControllerFlowTest` (13 test), `CategoryWebControllerTest` (5 test) ve `AccessMatrixBoundaryTest` (6 test) özel konu ve pasif kategori erişim sınırlarını doğrulayacak şekilde genişletildi.
 - Nihai Kalite Doğrulaması: **1.339 PHPUnit testi (13.925 assertion, 0 hata, 0 başarısızlık)**; PHPStan Seviye 8 (1.617 dosya, 0 hata); Vitest (9 test); Playwright (19 test); 32 Mimari test (111 test, 4.873 assertion); sıfır yorum kuralı tam uyumlu.
-

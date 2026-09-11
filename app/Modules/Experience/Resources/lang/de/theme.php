@@ -68,6 +68,14 @@ return array (
     'show_content' => 'Inhalt anzeigen',
     'hide_content' => 'Inhalt verbergen',
     'close' => 'Schließen',
+    'blocked_success' => ':username wurde erfolgreich blockiert.',
+    'unblocked_success' => 'Die Blockierung von :username wurde aufgehoben.',
+    'block_title' => 'Mitglied blockieren',
+    'confirm_btn' => 'Ja, blockieren',
+    'cancel_btn' => 'Abbrechen',
+    'unauthorized' => 'Sie müssen angemeldet sein, um diese Aktion durchzuführen.',
+    'forbidden' => 'Sie haben keine Berechtigung, diese Aktion durchzuführen.',
+    'rate_limited' => 'Zu viele Anfragen. Bitte versuchen Sie es später erneut.',
   ),
   'stats' =>
   array (
@@ -106,6 +114,8 @@ return array (
     'toggle_mobile_menu' => 'Menü umschalten',
     'popular_categories' => 'Beliebte Kategorien',
     'view_all' => 'Alle anzeigen',
+    'bookmarks' => 'Lesezeichen',
+    'subscriptions' => 'Abonnierte Themen',
   ),
   'empty' =>
   array (
@@ -227,5 +237,38 @@ return array (
     'button' => 'Suchen',
     'clear' => 'Löschen',
     'validation_empty' => 'Bitte geben Sie einen Suchbegriff ein.',
+    'scope_thread' => 'Dieses Thema',
+    'scope_forum' => 'Alle Themen',
+    'jump_to_post' => 'Zum Beitrag',
+  ),
+  'bookmarks' =>
+  array (
+    'title' => 'Lesezeichen',
+    'description' => 'Themen, die Sie für den schnellen Zugriff gespeichert haben',
+    'empty' => 'Sie haben noch keine Themen als Lesezeichen gespeichert.',
+    'browse_threads' => 'Themen durchsuchen',
+    'remove' => 'Entfernen',
+    'remove_confirm' => 'Dieses Lesezeichen wirklich entfernen?',
+    'removed_success' => 'Lesezeichen erfolgreich entfernt.',
+    'added_success' => 'Thema erfolgreich zu den Lesezeichen hinzugefügt.',
+    'confirm_yes' => 'Ja',
+    'cancel' => 'Abbrechen',
+  ),
+  'subscriptions' =>
+  array (
+    'title' => 'Abonnierte Themen',
+    'description' => 'Themen, die Sie abonniert haben, um über neue Antworten informiert zu werden',
+    'empty' => 'Sie folgen derzeit keinen Themen.',
+    'unfollow' => 'Deabonnieren',
+    'unfollow_confirm' => 'Dieses Thema wirklich nicht mehr abonnieren?',
+    'unfollowed_success' => 'Thema erfolgreich deabonniert.',
+    'followed_success' => 'Thema erfolgreich abonniert.',
+    'confirm_yes' => 'Ja',
+    'cancel' => 'Abbrechen',
+  ),
+  'read_position' =>
+  array (
+    'jump_to_unread' => 'Zum ersten ungelesenen Beitrag',
+    'new_posts' => 'Neu',
   ),
 );

@@ -47,6 +47,10 @@ final class DmChatApiController extends ApiController
             return $this->jsonError('plugins.direct_message.unauthorized', 403);
         }
 
+        if (method_exists($this->manager, 'isTenantAllowed') && !$this->manager->isTenantAllowed($cId, $tenantId)) {
+            return $this->jsonError('plugins.direct_message.unauthorized', 403);
+        }
+
         $messages = $this->manager->getMessages($cId, $userId, 50, $tenantId);
 
         return $this->jsonResponse([
@@ -99,6 +103,10 @@ final class DmChatApiController extends ApiController
         $tenantId = (int)$request->getAttribute('tenant_id', 0);
 
         if (method_exists($this->manager, 'isParticipant') && !$this->manager->isParticipant($cId, $userId)) {
+            return $this->jsonError('plugins.direct_message.unauthorized', 403);
+        }
+
+        if (method_exists($this->manager, 'isTenantAllowed') && !$this->manager->isTenantAllowed($cId, $tenantId)) {
             return $this->jsonError('plugins.direct_message.unauthorized', 403);
         }
 

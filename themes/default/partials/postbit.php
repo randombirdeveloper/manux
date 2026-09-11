@@ -150,6 +150,11 @@ if ($postCreatedAt !== '') {
         <div class="postbit__header-meta">
             <span class="postbit__number">#<?= $postNumber ?></span>
             <time datetime="<?= htmlspecialchars($postCreatedAt) ?>"><?= htmlspecialchars($displayDate) ?></time>
+            <?php if (!empty($lastReadPostId) && $postId > (int)$lastReadPostId): ?>
+                <span class="badge badge--primary text-[10px]">
+                    <i class="fa-solid fa-sparkles mr-1" aria-hidden="true"></i><?= htmlspecialchars((string)__('theme.read_position.new_posts')) ?>
+                </span>
+            <?php endif; ?>
             <?php if ($isSolution): ?>
                 <span class="badge badge--success">
                     <i class="fa-solid fa-check mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.solution')) ?>

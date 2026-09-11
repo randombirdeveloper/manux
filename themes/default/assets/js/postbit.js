@@ -1,5 +1,6 @@
 import './user-hover-card.js';
 import './postbit-layout.js';
+import './dm-chat-bridge.js';
 
 (() => {
   if (window.__postbitScriptLoaded) {
@@ -403,7 +404,10 @@ import './postbit-layout.js';
     if (currentUserId === '0') {
       return;
     }
-    const draftStorageKey = `forum_reply_draft_u${currentUserId}_thread_${threadId}`;
+    const tenantMeta = document.querySelector('meta[name="tenant-id"]');
+    const tenantId = tenantMeta ? (tenantMeta.getAttribute('content') || '0') : '0';
+    const tenantPrefix = tenantId !== '0' && tenantId !== '' ? `t${tenantId}_` : '';
+    const draftStorageKey = `forum_reply_draft_${tenantPrefix}u${currentUserId}_thread_${threadId}`;
 
     if (replyTextarea && !replyTextarea.dataset.draftBound) {
       replyTextarea.dataset.draftBound = 'true';

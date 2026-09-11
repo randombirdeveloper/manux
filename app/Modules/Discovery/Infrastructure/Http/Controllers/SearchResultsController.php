@@ -31,11 +31,7 @@ final class SearchResultsController
             $scope = 'forum';
         }
 
-        $threadId = isset($params['thread_id']) ? (int)$params['thread_id'] : null;
-        if ($scope === 'thread' && ($threadId === null || $threadId <= 0)) {
-            $scope = 'forum';
-            $threadId = null;
-        }
+        $threadId = isset($params['thread_id']) && is_numeric($params['thread_id']) ? (int)$params['thread_id'] : null;
 
         $page = max(1, (int)($params['page'] ?? 1));
         $perPage = 20;
@@ -56,11 +52,12 @@ final class SearchResultsController
 
         $contextData = [
             'query' => $query,
-            'scope' => $scope,
-            'thread_id' => $threadId,
+            'scope' => (string)($searchData['scope'] ?? $scope),
+            'thread_id' => $searchData['thread_id'] ?? $threadId,
             'results' => $searchData['results'] ?? [],
             'total' => (int)($searchData['total'] ?? 0),
             'error' => (string)($searchData['error'] ?? ''),
+            'warning' => (string)($searchData['warning'] ?? ''),
             'page' => $page,
             'per_page' => $perPage,
             'total_pages' => (int)($searchData['total_pages'] ?? 0),

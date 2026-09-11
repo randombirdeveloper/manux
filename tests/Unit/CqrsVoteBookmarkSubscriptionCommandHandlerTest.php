@@ -148,6 +148,16 @@ class CqrsVoteBookmarkSubscriptionCommandHandlerTest extends TestCase
             {
                 return isset($this->items["{$userId}_{$threadId}"]);
             }
+
+            public function count(array $criteria = []): int
+            {
+                return count($this->items);
+            }
+
+            public function findWithThreadsByUser(int $userId, int $limit = 20, int $offset = 0): array
+            {
+                return [];
+            }
         };
 
         $handler = new ToggleBookmarkHandler($bookmarkRepo);
@@ -214,6 +224,16 @@ class CqrsVoteBookmarkSubscriptionCommandHandlerTest extends TestCase
             public function subscribersOfThread(int $threadId): array
             {
                 return [1];
+            }
+
+            public function count(array $criteria = []): int
+            {
+                return count($this->items);
+            }
+
+            public function findWithThreadsByUser(int $userId, int $limit = 20, int $offset = 0): array
+            {
+                return [];
             }
         };
 

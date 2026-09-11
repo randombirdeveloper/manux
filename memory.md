@@ -4,6 +4,12 @@ Bu dosya, projenin anlık durumunu, geçmişte alınan mimari kararları ve tekn
 
 ---
 
+## 2026-09-11 — URL dili ve tarih gösterimi planı
+
+Plan sürüm 2'ye tamamlandı: altı URL kombinasyonu, admin endpoint ve hata durumları, URL/tarih için bağımsız legacy geçişi, tenant/worker revizyon yaşam döngüsü, 12 uygulama işi ve tarayıcıda cache'lenmiş 301 sonrası döngüsüz geri alma tanımlandı. Açık uygulama kutuları uygulamanın başlamadığını gösterir; bu güncelleme yalnız dokümantasyondur.
+
+`docs/roadmap/dil-url-ve-tarih-yonetimi-plani.md` yönetim panelinden bağımsız URL dili, dil öneki, tarih yerelleştirmesi, bölge ve saat dilimi yönetimini tanımlar. Yeni kurulum önerisi arayüzü izleyen URL + tüm dillerde önek + yerel uzun tarihtir; mevcut kurulum otomatik değiştirilmez. Tenant politikası, revizyonlu önizleme/kayıt, eski adres alias'ları, SEO, merkezi ICU formatter ve geri alma kapsam dahilindedir. Bu kayıt yalnız planlamadır; uygulama kodu/aktif ayar/DB değişikliği ve yeni test/build sonucu yoktur.
+
 ## 2026-09-11 — DM Yetkilendirme, Arama Doğruluğu, İstatistik ve Sunum İyileştirmeleri
 
 Kapsamlı kalite ve kullanıcı deneyimi yol haritası 6 ana aşamada tamamlandı:
@@ -67,6 +73,22 @@ Enterprise Dockerized PHP Forum Framework, modern yazılım mimarilerine (DDD, H
 
 ---
 
+## 2026-09-11 — 5 Aşamalı Uçtan Uca Geliştirme ve İyileştirme Planı (Tamamlandı)
+
+Kapsamlı yol haritası ve kullanıcı direktifi doğrultusunda 5 aşama sıfır yorum satırı kuralı, tam çoklu dil desteği (en/tr/de) ve katı mimari standartlarla tamamlandı:
+1. **DM Konuşmalarında Tenant İzolasyonu**: `DefaultDirectMessageManager` ve `DmChatApiController` üzerinde konuşma bulma/oluşturma ve mesaj alma işlemlerine `tenant_id` filtresi zorunlu kılındı. Veritabanı göçü `096_add_tenant_id_to_dm_tables.php` ile `dm_conversations` tablosuna `tenant_id` eklendi. `DmTenantIsolationTest.php` ile 5 test (%100 yeşil) doğrulandı.
+2. **Arama Doğruluğu, Toplu Sıra Numarası ve Derin Bağlantı**: `SearchQueryPortInterface` ve `DatabaseSearchQueryPort` üzerinden yanıt gönderilerine doğrudan erişim sağlandı. `calculateBatchPostSequenceNumbers` metodu ile N+1 pencere fonksiyonu sorguları tek sorguya indirgendi. Sayfalama ve post içi derin bağlantı (`?page=X#post-Y`) entegre edildi. `SearchAccuracyTest.php` ve `QueryCountRegressionTest.php` ile doğrulandı.
+3. **Üye Kartı (User Hover Card) & DM/Engelleme Entegrasyonu**: `user-hover-card.php` ve `user-hover-card.js` zenginleştirildi; JSDOM/Headless uyumlu native dialog koruması eklendi; `dm-chat-bridge.js` modülü ile DM ve engelleme tetikleyicileri bağlandı; eklenti aktiflik ve yetki kontrolleri şablona eklendi; Vitest `user-hover-card.test.js` (5 test) %100 geçti.
+4. **Kaydedilen ve Takip Edilen Konular (Yer İmleri & Abonelikler)**: `BookmarkRepositoryInterface`, `SubscriptionRepositoryInterface`, `EntityManagerBookmarkRepository` ve `EntityManagerSubscriptionRepository` sınıflarına `count()` ve `findWithThreadsByUser()` eklendi (EntityStore üzerinden sıfır ham SQL ile); `BookmarksController` ve `SubscriptionsController` oluşturuldu; zengin arayüz şablonları (`themes/default/bookmarks/index.php` ve `themes/default/subscriptions/index.php`), AJAX eylem modülü `topic-actions.js`, çoklu dil çevirileri (`en`, `tr`, `de`) ve rota yapılandırmaları tamamlandı; `BookmarksAndSubscriptionsTest.php` (6 test) %100 geçti.
+5. **Okuma Konumu (Read Position), Taslak İzolasyonu & Varlık Temizliği**:
+   - `097_create_read_positions_table.php` göçü, `ReadPosition` varlığı, `ReadPositionRepositoryInterface` ve `EntityManagerReadPositionRepository` oluşturuldu (`tableUpsert` ile atomik ve geri kaymayan okuma konumu takibi).
+   - `ThreadWebController::show` içinde kullanıcının okuma konumu otomatik güncellenir ve henüz okunmamış gönderiler için "İlk okunmamışa git" butonu ile `#post-X` derin bağlantısı ve gönderi kartında "Yeni" rozeti sunulur.
+   - `postbit.js` taslak saklama anahtarı kiracı öneki (`forum_reply_draft_${tenantPrefix}u${userId}_thread_${threadId}`) ile izole edildi; `draft-isolation.test.js` (5 test) geçti.
+   - `vite.config.js` yapılandırmasında `page-builder` girdisi korundu, `emptyOutDir: true` ile eski hash'li varlıklar güvenle temizlendi.
+   - 117 Architecture testi (%100), 578 Unit testi (%100), 650 Integration testi (%100) ve 19 Frontend testi (%100) eksiksiz doğrulandı.
+
+---
+
 ## 📅 Son Güncelleme
-- **Tarih**: 2026-09-04
-- **Not**: `ForumOverviewPlugin` (`forum_overview`) eklentisi geliştirildi; ana sayfa etkinlik ve istatistik özeti (9 içerik bloğu, sekmeli/iki kolonlu görünüm, tenant ayar tablosu, Page Builder bileşeni, lead slot otomatik yerleşimi ve manuel yerleşimde de-duplication) tamamlandı. `ComponentRegistry` ve `SlotRegistry` owner-aware hale getirildi, `PageBuilderEngine` container singleton ComponentRegistry ile decouple edildi. 109 architecture testi, 25 forum overview birim/entegrasyon testi ve PHPStan Seviye 8 sıfır hata ile doğrulandı.
+- **Tarih**: 2026-09-11
+- **Not**: DM tenant ayrımı, arama doğruluğu & N+1 optimizasyonu, üye kartı DM/engelleme köprüsü, yer imleri & takip edilen konular, okuma konumu & tenant taslak izolasyonu ve Vite asset temizliği başarıyla tamamlandı.

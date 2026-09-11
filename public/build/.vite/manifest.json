@@ -1,6 +1,6 @@
 {
   "assets/css/style.css": {
-    "file": "assets/style-Dw1wGp8f.css",
+    "file": "assets/style-Bgp-mlf3.css",
     "src": "assets/css/style.css",
     "isEntry": true
   },
@@ -8,10 +8,11 @@
     "file": "assets/page-builder-M42oMVHu.js",
     "name": "page-builder",
     "src": "assets/js/builder/page-builder.js",
+    "isEntry": true,
     "isDynamicEntry": true
   },
   "assets/js/core/app.js": {
-    "file": "assets/main-CG7whawh.js",
+    "file": "assets/main-CKhM1HhN.js",
     "name": "main",
     "src": "assets/js/core/app.js",
     "isEntry": true,
@@ -32,7 +33,7 @@
     "isEntry": true
   },
   "assets/js/postbit.js": {
-    "file": "assets/postbit-Go0Q7YKh.js",
+    "file": "assets/postbit-BXiQASpM.js",
     "name": "postbit",
     "src": "assets/js/postbit.js",
     "isEntry": true

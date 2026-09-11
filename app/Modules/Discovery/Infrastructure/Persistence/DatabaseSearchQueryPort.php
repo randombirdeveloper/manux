@@ -28,7 +28,7 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
         }
     }
 
-    public function searchForum(string $query, int $tenantId, ?int $userId, int $page = 1, int $perPage = 20): array
+    public function searchForum(string $query, int $tenantId, ?int $userId, int $page = 1, int $perPage = 20, int $threadPostsPerPage = 20): array
     {
         $cleanQuery = trim($query);
         if ($cleanQuery === '') {
@@ -55,7 +55,6 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
                            AND c.deleted_at IS NULL
                            AND c.is_active = 1
                            AND (t.tenant_id = :tenantId OR t.tenant_id IS NULL)
-                           AND (COALESCE(c.is_private, 0) = 0)
                            AND (COALESCE(t.is_private, 0) = 0 OR t.user_id = :userId)
                            AND (
                              t.title LIKE :q
@@ -97,7 +96,6 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
                       AND c.deleted_at IS NULL
                       AND c.is_active = 1
                       AND (t.tenant_id = :tenantId OR t.tenant_id IS NULL)
-                      AND (COALESCE(c.is_private, 0) = 0)
                       AND (COALESCE(t.is_private, 0) = 0 OR t.user_id = :userId)
                       AND (
                         t.title LIKE :q
@@ -125,29 +123,45 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
             $results = [];
             foreach ($rows as $row) {
                 $tId = (int)$row['id'];
-                $snippet = $this->buildSnippet((string)$row['content'], $cleanQuery);
-                if ($snippet === '') {
-                    $postSnippet = $this->fetchMatchingPostSnippet($tId, $likeQuery, $cleanQuery);
-                    if ($postSnippet !== '') {
-                        $snippet = $postSnippet;
-                    }
-                }
-
+                $threadContent = (string)($row['content'] ?? '');
+                $threadContentMatched = (mb_stripos($threadContent, $cleanQuery, 0, 'UTF-8') !== false);
+                $snippet = '';
+                $matchingPostId = null;
+                $targetPostNumber = null;
                 $targetUrl = function_exists('route')
                     ? route('threads.show', ['id' => $tId])
                     : "/threads/{$tId}";
 
+                if ($threadContentMatched) {
+                    $snippet = $this->buildSnippet($threadContent, $cleanQuery);
+                } else {
+                    $postMatch = $this->fetchMatchingPost($tId, $likeQuery, $cleanQuery);
+                    if ($postMatch !== null) {
+                        $snippet = $postMatch['snippet'];
+                        $matchingPostId = $postMatch['id'];
+                        $targetPostNumber = $this->calculatePostSequenceNumber($tId, $matchingPostId);
+                        $targetPage = PostPageResolver::calculatePageFromSequence($targetPostNumber, $threadPostsPerPage);
+                        $baseUrl = function_exists('route')
+                            ? route('threads.show', ['id' => $tId])
+                            : "/threads/{$tId}";
+                        $targetUrl = "{$baseUrl}?page={$targetPage}#post-{$matchingPostId}";
+                    } else {
+                        $snippet = $this->buildSnippet($threadContent, $cleanQuery);
+                    }
+                }
+
                 $results[] = [
                     'type' => 'thread',
                     'thread_id' => $tId,
-                    'post_id' => null,
+                    'post_id' => $matchingPostId,
+                    'matching_post_id' => $matchingPostId,
                     'title' => (string)$row['title'],
                     'snippet' => $snippet,
                     'author_name' => !empty($row['author_name']) ? (string)$row['author_name'] : $anonFallback,
                     'created_at' => (string)$row['created_at'],
                     'target_url' => $targetUrl,
                     'category_name' => (string)($row['category_name'] ?? ''),
-                    'post_number' => null,
+                    'post_number' => $targetPostNumber,
                 ];
             }
 
@@ -171,7 +185,7 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
         }
     }
 
-    public function searchThread(int $threadId, string $query, int $tenantId, ?int $userId, int $page = 1, int $perPage = 20): array
+    public function searchThread(int $threadId, string $query, int $tenantId, ?int $userId, int $page = 1, int $perPage = 20, int $threadPostsPerPage = 20): array
     {
         $cleanQuery = trim($query);
         if ($cleanQuery === '' || $threadId <= 0) {
@@ -200,8 +214,7 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
                             AND c.deleted_at IS NULL
                             AND c.is_active = 1
                             AND (t.tenant_id = :tenantId OR t.tenant_id IS NULL)
-                            AND (COALESCE(c.is_private, 0) = 0)
-                            AND (COALESCE(t.is_private, 0) = 0 OR t.user_id = :userId)
+                             AND (COALESCE(t.is_private, 0) = 0 OR t.user_id = :userId)
                           LIMIT 1";
 
             $threadStmt = $this->pdo->prepare($threadSql);
@@ -270,12 +283,15 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
             $anonFallback = (string)__('threads.anonymous_author');
             $results = [];
 
+            $postIds = array_map(static fn(array $r): int => (int)$r['id'], $rows);
+            $seqNumbers = $this->calculateBatchPostSequenceNumbers($threadId, $postIds);
+
             foreach ($rows as $row) {
                 $pId = (int)$row['id'];
                 $snippet = $this->buildSnippet((string)$row['content'], $cleanQuery);
 
-                $postNumber = $this->calculatePostSequenceNumber($threadId, $pId);
-                $postPage = PostPageResolver::calculatePageFromSequence($postNumber, $perPage);
+                $postNumber = $seqNumbers[$pId] ?? $this->calculatePostSequenceNumber($threadId, $pId);
+                $postPage = PostPageResolver::calculatePageFromSequence($postNumber, $threadPostsPerPage);
 
                 $baseUrl = function_exists('route')
                     ? route('threads.show', ['id' => $threadId])
@@ -316,6 +332,36 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
         }
     }
 
+    private function calculateBatchPostSequenceNumbers(int $threadId, array $postIds): array
+    {
+        if (empty($postIds)) {
+            return [];
+        }
+
+        try {
+            $cleanIds = array_values(array_filter(array_map('intval', $postIds), static fn(int $id): bool => $id > 0));
+            if (empty($cleanIds)) {
+                return [];
+            }
+            $inClause = implode(',', $cleanIds);
+            $sql = "SELECT p.id, COUNT(p2.id) AS seq_num
+                    FROM posts p
+                    LEFT JOIN posts p2 ON p2.thread_id = p.thread_id AND p2.id <= p.id AND p2.deleted_at IS NULL
+                    WHERE p.thread_id = :threadId AND p.id IN ({$inClause}) AND p.deleted_at IS NULL
+                    GROUP BY p.id";
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->bindValue(':threadId', $threadId, PDO::PARAM_INT);
+            $stmt->execute();
+            $results = [];
+            while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+                $results[(int)$row['id']] = max(1, (int)$row['seq_num']);
+            }
+            return $results;
+        } catch (Throwable) {
+            return [];
+        }
+    }
+
     private function calculatePostSequenceNumber(int $threadId, int $postId): int
     {
         try {
@@ -329,18 +375,31 @@ final class DatabaseSearchQueryPort implements SearchQueryPortInterface
         }
     }
 
-    private function fetchMatchingPostSnippet(int $threadId, string $likeQuery, string $cleanQuery): string
+    private function fetchMatchingPost(int $threadId, string $likeQuery, string $cleanQuery): ?array
     {
         try {
-            $stmt = $this->pdo->prepare("SELECT content FROM posts WHERE thread_id = :threadId AND deleted_at IS NULL AND content LIKE :q ORDER BY id ASC LIMIT 1");
+            $stmt = $this->pdo->prepare("SELECT id, content FROM posts WHERE thread_id = :threadId AND deleted_at IS NULL AND content LIKE :q ORDER BY id ASC LIMIT 1");
             $stmt->bindValue(':threadId', $threadId, PDO::PARAM_INT);
             $stmt->bindValue(':q', $likeQuery, PDO::PARAM_STR);
             $stmt->execute();
-            $content = (string)$stmt->fetchColumn();
-            return $this->buildSnippet($content, $cleanQuery);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!is_array($row) || empty($row['content'])) {
+                return null;
+            }
+            $snippet = $this->buildSnippet((string)$row['content'], $cleanQuery);
+            return [
+                'id' => (int)$row['id'],
+                'snippet' => $snippet,
+            ];
         } catch (Throwable) {
-            return '';
+            return null;
         }
+    }
+
+    private function fetchMatchingPostSnippet(int $threadId, string $likeQuery, string $cleanQuery): string
+    {
+        $match = $this->fetchMatchingPost($threadId, $likeQuery, $cleanQuery);
+        return $match !== null ? (string)$match['snippet'] : '';
     }
 
     private function buildSnippet(string $content, string $query, int $length = 180): string

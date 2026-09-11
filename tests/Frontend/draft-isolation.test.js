@@ -96,4 +96,16 @@ describe('draft-isolation', () => {
         expect(localStorage.getItem('forum_reply_draft_u42_thread_20')).toBeNull();
         expect(localStorage.getItem('unrelated_key')).toBe('keep_me');
     });
+
+    it('isolates drafts between different tenants', () => {
+        document.head.innerHTML = '<meta name="user-id" content="42"><meta name="tenant-id" content="7">';
+        new Function(postbitScript)();
+
+        const textarea = document.querySelector('#thread-reply-textarea');
+        textarea.value = 'Tenant 7 Draft';
+        textarea.dispatchEvent(new Event('input'));
+
+        expect(localStorage.getItem('forum_reply_draft_t7_u42_thread_15')).toBe('Tenant 7 Draft');
+        expect(localStorage.getItem('forum_reply_draft_u42_thread_15')).toBeNull();
+    });
 });

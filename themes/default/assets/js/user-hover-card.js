@@ -15,6 +15,16 @@ import '../../../../resources/assets/js/csp-style-registry.js';
     let currentTargetId = null;
     const blockedUsersSet = new Set();
 
+    const getCardI18n = () => {
+        const cardEl = document.getElementById('user-hover-card');
+        if (!cardEl) return {};
+        try {
+            return JSON.parse(cardEl.dataset.i18n || '{}');
+        } catch (_) {
+            return {};
+        }
+    };
+
     const initBlockedUsers = async () => {
         const cardEl = document.getElementById('user-hover-card');
         if (!cardEl) return;
@@ -52,21 +62,22 @@ import '../../../../resources/assets/js/csp-style-registry.js';
 
     const ensureBlockedBanner = (postEl) => {
         if (postEl.querySelector('.postbit__blocked-banner')) return;
+        const i18n = getCardI18n();
         const banner = document.createElement('div');
         banner.className = 'postbit__blocked-banner';
         
         const textSpan = document.createElement('span');
-        textSpan.textContent = window.__i18n?.blockedNotice || 'Engellediğiniz üyeye ait içerik';
+        textSpan.textContent = i18n.blockedNotice || 'Content from a blocked user';
         
         const toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';
-        toggleBtn.textContent = window.__i18n?.showContent || 'İçeriği Göster';
+        toggleBtn.textContent = i18n.showContent || 'Show Content';
         toggleBtn.addEventListener('click', () => {
             const bodyWrap = postEl.querySelector('.postbit__body-wrap');
             if (!bodyWrap) return;
             const isHidden = bodyWrap.classList.contains('hidden') || window.getComputedStyle(bodyWrap).display === 'none';
             bodyWrap.classList.toggle('hidden', isHidden ? false : true);
-            toggleBtn.textContent = isHidden ? (window.__i18n?.hideContent || 'İçeriği Gizle') : (window.__i18n?.showContent || 'İçeriği Göster');
+            toggleBtn.textContent = isHidden ? (i18n.hideContent || 'Hide Content') : (i18n.showContent || 'Show Content');
         });
 
         banner.appendChild(textSpan);
@@ -144,9 +155,11 @@ import '../../../../resources/assets/js/csp-style-registry.js';
         const blockBtn = cardEl.querySelector('[data-card-block-btn]');
         const blockLabel = cardEl.querySelector('[data-card-block-label]');
 
+        const i18n = getCardI18n();
         const isSelf = currentUserId > 0 && currentUserId === currentTargetId;
         if (dmBtn) {
-            dmBtn.hidden = isSelf || currentTargetId <= 0 || typeof window.openDmChat !== 'function';
+            const isDmPluginEnabled = cardEl.dataset.dmEnabled === 'true';
+            dmBtn.hidden = isSelf || currentTargetId <= 0 || !isDmPluginEnabled;
         }
 
         if (blockSection && blockBtn && blockLabel) {
@@ -156,8 +169,8 @@ import '../../../../resources/assets/js/csp-style-registry.js';
                 blockSection.hidden = false;
                 const isBlocked = blockedUsersSet.has(currentTargetId);
                 blockLabel.textContent = isBlocked
-                    ? (window.__i18n?.unblock || 'Engeli Kaldır')
-                    : (window.__i18n?.block || 'Engelle');
+                    ? (i18n.unblock || 'Unblock')
+                    : (i18n.block || 'Block');
                 blockBtn.classList.toggle('text-rose-400', !isBlocked);
                 blockBtn.classList.toggle('text-muted', isBlocked);
             }
@@ -169,8 +182,13 @@ import '../../../../resources/assets/js/csp-style-registry.js';
 
         const previousFocus = document.activeElement;
         if (!cardEl.open) {
-            if (window.innerWidth < 768) cardEl.showModal();
-            else cardEl.show();
+            if (window.innerWidth < 768 && typeof cardEl.showModal === 'function') {
+                cardEl.showModal();
+            } else if (typeof cardEl.show === 'function') {
+                cardEl.show();
+            } else {
+                cardEl.setAttribute('open', '');
+            }
         }
         cardEl.setAttribute('aria-modal', String(window.innerWidth < 768));
         if (window.innerWidth >= 768) positionCard(cardEl, triggerEl);
@@ -195,7 +213,13 @@ import '../../../../resources/assets/js/csp-style-registry.js';
         const cardEl = document.getElementById('user-hover-card');
         const trigger = activeTrigger;
         if (cardEl) {
-            if (cardEl.open) cardEl.close();
+            if (cardEl.open) {
+                if (typeof cardEl.close === 'function') {
+                    cardEl.close();
+                } else {
+                    cardEl.removeAttribute('open');
+                }
+            }
             cardEl.setAttribute('aria-hidden', 'true');
             cardEl.setAttribute('aria-modal', 'false');
             cardEl.hidden = true;
@@ -234,27 +258,38 @@ import '../../../../resources/assets/js/csp-style-registry.js';
 
         if (typeof window.openDmChat === 'function') {
             window.openDmChat(recipientId, username);
+        } else {
+            window.location.href = `/messages?to=${recipientId}`;
         }
     };
 
     const handleBlockClick = async () => {
         if (!currentTargetId) return;
+        const cardEl = document.getElementById('user-hover-card');
+        const currentUserId = parseInt(cardEl?.dataset.currentUserId || '0', 10);
+        const i18n = getCardI18n();
+
+        if (currentUserId <= 0) {
+            window.location.href = '/login?return_to=' + encodeURIComponent(window.location.pathname);
+            return;
+        }
+
         const targetId = currentTargetId;
-        const username = activeTrigger?.dataset.username || 'Kullanıcı';
+        const username = activeTrigger?.dataset.username || '';
         const isBlocked = blockedUsersSet.has(targetId);
 
         if (!isBlocked) {
             if (typeof Swal !== 'undefined') {
-                const confirmMsg = `${username} adlı üyeyi engellemek istediğinize emin misiniz?`;
+                const confirmMsg = (i18n.blockConfirm || 'Are you sure you want to block :username?').replace(':username', username);
                 const result = await Swal.fire({
-                    title: 'Üyeyi Engelle',
+                    title: i18n.blockTitle || 'Block Member',
                     text: confirmMsg,
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#d91643',
                     cancelButtonColor: '#4b5563',
-                    confirmButtonText: 'Evet, Engelle',
-                    cancelButtonText: 'Vazgeç',
+                    confirmButtonText: i18n.confirmBtn || 'Yes, Block',
+                    cancelButtonText: i18n.cancelBtn || 'Cancel',
                 });
                 if (!result.isConfirmed) return;
             }
@@ -270,15 +305,44 @@ import '../../../../resources/assets/js/csp-style-registry.js';
                     body: JSON.stringify({ user_id: targetId })
                 });
 
+                if (res.status === 401) {
+                    window.location.href = '/login?return_to=' + encodeURIComponent(window.location.pathname);
+                    return;
+                }
+
+                if (res.status === 403) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            text: i18n.forbidden || 'Access denied',
+                            timer: 2500,
+                            showConfirmButton: false,
+                        });
+                    }
+                    return;
+                }
+
+                if (res.status === 429) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'warning',
+                            text: i18n.rateLimited || 'Rate limit exceeded',
+                            timer: 2500,
+                            showConfirmButton: false,
+                        });
+                    }
+                    return;
+                }
+
                 if (res.ok) {
                     blockedUsersSet.add(targetId);
                     applyBlockedPostsState();
                     closeCard();
                     if (typeof Swal !== 'undefined') {
+                        const successMsg = (i18n.blockedSuccess || ':username has been blocked.').replace(':username', username);
                         Swal.fire({
                             icon: 'success',
-                            title: 'Engellendi',
-                            text: `${username} başarıyla engellendi.`,
+                            text: successMsg,
                             timer: 2000,
                             showConfirmButton: false,
                         });
@@ -295,15 +359,32 @@ import '../../../../resources/assets/js/csp-style-registry.js';
                     }
                 });
 
+                if (res.status === 401) {
+                    window.location.href = '/login?return_to=' + encodeURIComponent(window.location.pathname);
+                    return;
+                }
+
+                if (res.status === 403) {
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            icon: 'error',
+                            text: i18n.forbidden || 'Access denied',
+                            timer: 2500,
+                            showConfirmButton: false,
+                        });
+                    }
+                    return;
+                }
+
                 if (res.ok) {
                     blockedUsersSet.delete(targetId);
                     applyBlockedPostsState();
                     closeCard();
                     if (typeof Swal !== 'undefined') {
+                        const successMsg = (i18n.unblockedSuccess || ':username has been unblocked.').replace(':username', username);
                         Swal.fire({
                             icon: 'success',
-                            title: 'Engel Kaldırıldı',
-                            text: `${username} üzerindeki engel kaldırıldı.`,
+                            text: successMsg,
                             timer: 2000,
                             showConfirmButton: false,
                         });
