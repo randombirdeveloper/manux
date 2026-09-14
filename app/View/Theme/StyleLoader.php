@@ -22,7 +22,7 @@ class StyleLoader
         'sweetalert2_js' => [
             'type' => 'js',
             'src' => 'https://cdn.jsdelivr.net/npm/sweetalert2@11',
-            'attributes' => [],
+            'attributes' => ['defer' => 'defer'],
             'in_footer' => false,
         ],
         'outfit' => [
@@ -89,10 +89,95 @@ class StyleLoader
             'attributes' => ['defer' => 'defer'],
             'in_footer' => true,
         ],
+        'theme_mobile_bar_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/mobile-bottom-bar.js',
+            'attributes' => ['defer' => 'defer'],
+            'in_footer' => true,
+        ],
+        'theme_code_highlight_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/code-highlight.js',
+            'attributes' => ['defer' => 'defer'],
+            'in_footer' => true,
+        ],
+        'theme_header_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/header.js',
+            'attributes' => ['type' => 'module'],
+            'in_footer' => true,
+        ],
+        'theme_leaderboard_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/leaderboard.js',
+            'attributes' => ['type' => 'module'],
+            'in_footer' => true,
+        ],
+        'admin_css' => [
+            'type' => 'css',
+            'src' => 'asset:css/admin.css',
+            'attributes' => [],
+        ],
+        'admin_search_css' => [
+            'type' => 'css',
+            'src' => 'asset:css/admin-search.css',
+            'attributes' => [],
+        ],
+        'admin_roles_css' => [
+            'type' => 'css',
+            'src' => 'asset:css/admin-roles.css',
+            'attributes' => [],
+        ],
+        'admin_table_bulk_css' => [
+            'type' => 'css',
+            'src' => 'asset:css/table-bulk.css',
+            'attributes' => [],
+        ],
+        'admin_theme_bootstrap_js' => [
+            'type' => 'js',
+            'src' => 'asset:js/admin-theme-bootstrap.js',
+            'attributes' => [],
+            'in_footer' => false,
+        ],
+        'theme_critical' => [
+            'type' => 'css',
+            'src' => 'theme_asset:css/critical.css',
+            'attributes' => [],
+        ],
+        'theme_customizer_js' => [
+            'type' => 'js',
+            'src' => 'asset:js/theme-customizer.js',
+            'attributes' => [],
+            'in_footer' => false,
+        ],
+        'moderation_js' => [
+            'type' => 'js',
+            'src' => 'asset:js/moderation.js',
+            'attributes' => ['defer' => 'defer'],
+            'in_footer' => true,
+        ],
+        'theme_tokens' => [
+            'type' => 'css',
+            'src' => 'theme_asset:css/tokens.css',
+            'attributes' => [],
+        ],
+        'theme_auth_css' => [
+            'type' => 'css',
+            'src' => 'theme_asset:css/auth.css',
+            'attributes' => [],
+        ],
+        'theme_auth_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/auth.js',
+            'attributes' => ['type' => 'module'],
+            'in_footer' => true,
+        ],
     ];
 
     private array $enqueuedStyles = [];
     private array $enqueuedScripts = [];
+    private array $renderedUrls = [];
+    private bool $preconnectsRendered = false;
 
     private string $scope = 'admin';
 
@@ -108,7 +193,22 @@ class StyleLoader
             unset(
                 $this->enqueuedStyles['admin_tailwind'],
                 $this->enqueuedStyles['tailwind_cdn'],
-                $this->enqueuedScripts['tailwind_cdn']
+                $this->enqueuedStyles['admin_css'],
+                $this->enqueuedStyles['admin_search_css'],
+                $this->enqueuedStyles['admin_roles_css'],
+                $this->enqueuedStyles['admin_table_bulk_css'],
+                $this->enqueuedScripts['tailwind_cdn'],
+                $this->enqueuedScripts['admin_theme_bootstrap_js']
+            );
+        }
+        if ($this->scope === 'auth') {
+            unset(
+                $this->enqueuedStyles['theme_core'],
+                $this->enqueuedScripts['htmx'],
+                $this->enqueuedScripts['theme_app_js'],
+                $this->enqueuedScripts['theme_header_js'],
+                $this->enqueuedScripts['theme_mobile_bar_js'],
+                $this->enqueuedScripts['theme_customizer_js']
             );
         }
         return $this;
@@ -164,6 +264,20 @@ class StyleLoader
             );
         }
 
+        if ($this->scope === 'auth') {
+            $this->enqueuedStyles = [];
+            $this->enqueuedScripts = [];
+            $defaultStyles = ['theme_tokens', 'theme_critical', 'fontawesome', 'sweetalert2', 'outfit', 'inter', 'theme_auth_css'];
+            $defaultScripts = ['sweetalert2_js', 'theme_auth_js'];
+            foreach ($defaultStyles as $handle) {
+                $this->enqueue($handle);
+            }
+            foreach ($defaultScripts as $handle) {
+                $this->enqueue($handle);
+            }
+            return $this;
+        }
+
         $isDebug = false;
         if (isset($_ENV['APP_DEBUG'])) {
             $isDebug = filter_var($_ENV['APP_DEBUG'], FILTER_VALIDATE_BOOLEAN);
@@ -171,7 +285,7 @@ class StyleLoader
             $isDebug = (bool)\App\Core\Config::get('app.debug', false);
         }
         $defaultStyles = ['theme_core', 'fontawesome', 'sweetalert2', 'outfit'];
-        $defaultScripts = ['sweetalert2_js', 'htmx', 'theme_app_js', 'theme_postbit_js'];
+        $defaultScripts = ['sweetalert2_js', 'htmx', 'theme_app_js', 'theme_header_js', 'theme_mobile_bar_js'];
 
         if ($this->scope === 'admin') {
             if ($isDebug) {
@@ -179,6 +293,12 @@ class StyleLoader
             } else {
                 $defaultStyles[] = 'admin_tailwind';
             }
+            $defaultStyles[] = 'admin_css';
+            $defaultStyles[] = 'admin_search_css';
+            $defaultScripts[] = 'admin_theme_bootstrap_js';
+        } else {
+            $defaultStyles[] = 'theme_critical';
+            $defaultScripts[] = 'theme_customizer_js';
         }
 
         foreach ($defaultStyles as $handle) {
@@ -230,6 +350,37 @@ class StyleLoader
         return $this->enqueue('fontawesome');
     }
 
+    public function enqueuePostbit(): self
+    {
+        return $this->enqueue('theme_postbit_js');
+    }
+
+    public function enqueueCodeHighlight(): self
+    {
+        return $this->enqueue('theme_code_highlight_js');
+    }
+
+    public function enqueueLeaderboard(): self
+    {
+        return $this->enqueue('theme_leaderboard_js');
+    }
+
+    public function enqueueHeader(): self
+    {
+        return $this->enqueue('theme_header_js');
+    }
+
+    public function enqueueModeration(): self
+    {
+        return $this->enqueue('moderation_js');
+    }
+
+    public function enqueueAuth(): self
+    {
+        return $this->enqueue('theme_auth_css')
+            ->enqueue('theme_auth_js');
+    }
+
     public function registerGoogleFont(string $handle, string $family, string $weights = '400;500;600;700'): self
     {
         $encodedFamily = rawurlencode($family);
@@ -256,7 +407,7 @@ class StyleLoader
             $isDebug = (bool)\App\Core\Config::get('app.debug', false);
         }
 
-        if ($this->scope === 'forum' && ($handle === 'admin_tailwind' || $handle === 'tailwind_cdn')) {
+        if (($this->scope === 'forum' || $this->scope === 'auth') && ($handle === 'admin_tailwind' || $handle === 'tailwind_cdn')) {
             return $this;
         }
 
@@ -308,13 +459,17 @@ class StyleLoader
             }
         }
 
-        if ($hasGoogleFont) {
+        if ($hasGoogleFont && !$this->preconnectsRendered) {
             $html .= "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n";
             $html .= "<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n";
         }
 
-        if ($hasCdnjs) {
+        if ($hasCdnjs && !$this->preconnectsRendered) {
             $html .= "<link rel=\"preconnect\" href=\"https://cdnjs.cloudflare.com\">\n";
+        }
+
+        if ($hasGoogleFont || $hasCdnjs) {
+            $this->preconnectsRendered = true;
         }
 
         foreach ($this->enqueuedStyles as $handle => $asset) {
@@ -322,6 +477,10 @@ class StyleLoader
                 continue;
             }
             $url = $this->resolveSrc((string)$asset['src']);
+            if (isset($this->renderedUrls[$url])) {
+                continue;
+            }
+            $this->renderedUrls[$url] = true;
             $attrStr = $this->renderAttributes((array)($asset['attributes'] ?? []));
             $safeHandle = htmlspecialchars($handle, ENT_QUOTES, 'UTF-8');
             $html .= "<link rel=\"stylesheet\" id=\"style-{$safeHandle}\" href=\"{$url}\"{$attrStr}>\n";
@@ -344,6 +503,10 @@ class StyleLoader
             $inFooter = (bool)($asset['in_footer'] ?? true);
             if ($inFooter === $footer) {
                 $url = $this->resolveSrc((string)$asset['src']);
+                if (isset($this->renderedUrls[$url])) {
+                    continue;
+                }
+                $this->renderedUrls[$url] = true;
                 $attrStr = $this->renderAttributes((array)($asset['attributes'] ?? []));
                 $safeHandle = htmlspecialchars($handle, ENT_QUOTES, 'UTF-8');
                 $html .= "<script id=\"script-{$safeHandle}\" src=\"{$url}\"{$attrStr}></script>\n";
@@ -358,6 +521,8 @@ class StyleLoader
         $this->scope = 'admin';
         $this->enqueuedStyles = [];
         $this->enqueuedScripts = [];
+        $this->renderedUrls = [];
+        $this->preconnectsRendered = false;
     }
 
     public function getRegistry(): array

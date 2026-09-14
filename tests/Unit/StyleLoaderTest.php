@@ -144,5 +144,78 @@ final class StyleLoaderTest extends TestCase
         $this->assertStringContainsString('id="style-theme_fonts"', $styles);
         $this->assertStringContainsString('id="style-custom_mono"', $styles);
     }
+
+    public function testHeaderAndLeaderboardModuleRegistration(): void
+    {
+        $this->loader->clear();
+        $this->loader->loadDefaults('forum');
+
+        $footerScripts = $this->loader->renderScripts(true);
+        $this->assertStringContainsString('id="script-theme_header_js"', $footerScripts);
+        $this->assertStringContainsString('type="module"', $footerScripts);
+        $this->assertStringContainsString('id="script-theme_mobile_bar_js"', $footerScripts);
+        $this->assertStringContainsString('defer="defer"', $footerScripts);
+
+        
+        $this->assertMatchesRegularExpression('/<script id="script-theme_header_js"[^>]*type="module"/', $footerScripts);
+        $this->assertMatchesRegularExpression('/<script id="script-theme_app_js"[^>]*type="module"/', $footerScripts);
+        $this->assertMatchesRegularExpression('/<script id="script-theme_mobile_bar_js"[^>]*defer="defer"/', $footerScripts);
+
+        
+        $this->loader->enqueueLeaderboard();
+        $scriptsWithLeaderboard = $this->loader->renderScripts(true);
+        $this->assertStringContainsString('id="script-theme_leaderboard_js"', $scriptsWithLeaderboard);
+        $this->assertMatchesRegularExpression('/<script id="script-theme_leaderboard_js"[^>]*type="module"/', $scriptsWithLeaderboard);
+    }
+
+    public function testAuthScopeLoadsCorrectAssets(): void
+    {
+        $this->loader->clear();
+        $this->loader->loadDefaults('auth');
+
+        $this->assertSame('auth', $this->loader->getScope());
+        $this->assertTrue($this->loader->hasStyle('theme_tokens'));
+        $this->assertTrue($this->loader->hasStyle('theme_critical'));
+        $this->assertTrue($this->loader->hasStyle('fontawesome'));
+        $this->assertTrue($this->loader->hasStyle('sweetalert2'));
+        $this->assertTrue($this->loader->hasStyle('outfit'));
+        $this->assertTrue($this->loader->hasStyle('inter'));
+        $this->assertTrue($this->loader->hasStyle('theme_auth_css'));
+
+        $this->assertFalse($this->loader->hasStyle('theme_core'));
+        $this->assertFalse($this->loader->hasStyle('admin_tailwind'));
+        $this->assertFalse($this->loader->hasStyle('admin_css'));
+
+        $this->assertTrue($this->loader->hasScript('sweetalert2_js'));
+        $this->assertTrue($this->loader->hasScript('theme_auth_js'));
+
+        $this->assertFalse($this->loader->hasScript('htmx'));
+        $this->assertFalse($this->loader->hasScript('theme_app_js'));
+        $this->assertFalse($this->loader->hasScript('theme_header_js'));
+        $this->assertFalse($this->loader->hasScript('theme_mobile_bar_js'));
+        $this->assertFalse($this->loader->hasScript('theme_customizer_js'));
+
+        $styles = $this->loader->renderStyles();
+        $this->assertStringContainsString('id="style-theme_tokens"', $styles);
+        $this->assertStringContainsString('id="style-theme_auth_css"', $styles);
+        $this->assertStringNotContainsString('id="style-theme_core"', $styles);
+
+        $headScripts = $this->loader->renderScripts(false);
+        $this->assertStringContainsString('id="script-sweetalert2_js"', $headScripts);
+
+        $footerScripts = $this->loader->renderScripts(true);
+        $this->assertStringContainsString('id="script-theme_auth_js"', $footerScripts);
+        $this->assertStringContainsString('type="module"', $footerScripts);
+        $this->assertStringNotContainsString('id="script-theme_app_js"', $footerScripts);
+    }
+
+    public function testEnqueueAuthHelper(): void
+    {
+        $this->loader->clear();
+        $this->loader->enqueueAuth();
+
+        $this->assertTrue($this->loader->hasStyle('theme_auth_css'));
+        $this->assertTrue($this->loader->hasScript('theme_auth_js'));
+    }
 }
 
