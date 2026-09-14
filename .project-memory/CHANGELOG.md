@@ -1,6 +1,54 @@
-> Son güncelleme: 2026-09-11
+> Son güncelleme: 2026-09-14
 
 # Hafıza Güncelleme Geçmişi
+
+## [2026-09-14] Default Tema Giriş ve Kayıt Tasarımının Düzeltilmesi (StyleLoader ve Vite)
+
+- Giriş (`/login`) ve kayıt (`/register`) sayfalarındaki CSS sınıf uyumsuzlukları giderildi, BEM isimlendirme standartına tam uyumlu `auth.css` yeniden yazıldı.
+- `auth.css` içine optimum 460px kart genişliği, 48px input/buton yüksekliği, 20px köşe yarıçapı, Outfit/Inter tipografisi ve tokens.css entegrasyonu uygulandı.
+- `StyleLoader.php` registry'sine `theme_tokens`, `theme_auth_css`, `theme_auth_js` (`type="module"`) eklendi; `loadDefaults('auth')` kapsamı ile tokens.css ve auth varlıklarının sıralı yüklenmesi sağlandı.
+- `themes/default/layouts/auth.php` sabit etiketlerden StyleLoader mekanizmasına taşındı.
+- `themes/default/vite.config.mjs` rollupOptions girdilerine `auth-style` ve `auth` eklenerek Vite derlemesi ve manifest entegrasyonu tamamlandı.
+- `auth.js` içindeki tema geçişi `ThemeManager` ile senkronize edildi.
+- `StyleLoaderTest` içine `testAuthScopeLoadsCorrectAssets` ve `testEnqueueAuthHelper` birim testleri eklendi; 1936 PHP testi ve 132 JS testi %100 başarıyla doğrulandı.
+
+## [2026-09-13] Klasik ve Sol Menülü Forum Yerleşimi (Dual-Layout Architecture)
+
+- Yönetim panelinden seçilebilen Klasik ve Sol Menülü yerleşim mimarisi tamamlandı.
+- `ForumLayoutMode` enum, `ForumLayoutContext` DTO, `ForumLayoutSettingsRepositoryInterface`, `PdoForumLayoutSettingsRepository`, `ForumLayoutSettingsService` ve `OptimisticLockException` eklendi.
+- Ayrı revizyon takibi için `ForumLayoutRevision` entity'si, `ForumLayoutRevisionRepositoryInterface` arayüzü, `PdoForumLayoutRevisionRepository` sınıfı ve `database/migrations/115_create_forum_layout_revisions_table.php` migrasyonu eklendi; `theme_customizations.version` ve `114_add_version_to_theme_customizations.php` doğrulandı.
+- 56px kompakt yapışkan başlık (`header-compact.php`) ve paylaşımlı `header-brand.php` oluşturuldu; `layout-sidebar.css` ile Flexbox/Grid düzeni kuruldu.
+- `ForumNavigationProvider` servisi ve `navigation-sidebar.php` partial'ı eklendi; `sidebar-nav.js` ile masaüstünde 3 durumlu gezinme (256px / 64px / 0px), localStorage kiracı/tema izolasyonu, mobilde klavye erişilebilir (Escape, Tab focus trap) off-canvas çekmece sağlandı; depolama erişim hatalarına karşı dayanıklılık ve ekran yeniden boyutlandırma test edildi.
+- Page Builder uyumu için `SidebarLayoutAdapter` geliştirildi; veritabanı şablonuna dokunulmadan çalışma zamanında sağ sütun widget'ları içerik alanının altına taşındı.
+- Yönetim paneli rotaları (`admin.themes.layout`, `admin.themes.layout.update`, `admin.themes.layout.preview`), `AdminThemeController` metotları, görsel kart önizlemeli ve revizyon geçmişi tablolu `themes/default/admin/themes/layout.php` şablonu ve `SidebarConfig` bağlantısı eklendi.
+- Genişletilmiş Canlı Önizleme: `ThemeResolutionService::resolveLayout` ve `resolveLayoutContext` üzerinde önizleme çözümü, doğrudan forum sayfasında yapışkan önizleme bildirim şeridi (`.layout-preview-banner`) ve önizlemeden çıkış/kaydetme aksiyonları sağlandı.
+- `HtmxMiddleware` üzerinden `X-Layout-Version` yanıt başlığı ve sürüm değiştiğinde istemci tarafında otomatik sayfa yenileme sağlandı.
+- TR/EN/DE dil dosyalarına `theme.layout_selector` (önizleme, revizyon ve mod metinleri dahil) ve `theme.sidebar_nav` anahtarları eksiksiz eklendi.
+- 25 backend birim/entegrasyon testi (109 assertion), 10 Vitest frontend testi (%100 yeşil) ve Playwright `tests/E2E/layout-switch.spec.js` senaryoları ile doğrulandı.
+
+## [2026-09-12] Overview responsive sekmeleri ve arama iyileştirme planı
+
+- `docs/roadmap/overview-responsive-ve-arama-iyilestirme-plani.md` eklendi. Overview için bileşen genişliğine göre 2/3 görünür sekme, önceki/sonraki okları, dokunma/klavye ve HTMX yaşam döngüsü; arama için semantic görünüm, query/kapsam/filtre/sıralama, sayfalama, görünürlük ve mesaj hedefleri planlandı.
+- Kaynak bulguları: mobil Overview sekmelerini sıkıştıran flex kuralı; Tailwind yüklenmeyen forumda utility sınıflarına bağımlı arama şablonu; `total_pages` / `totalPages` uyuşmazlığı; bazı genel arama sonuçlarında tekil ek sorgular.
+- Yerel 390/768 px gözleminde arama input'u 206px, başlık kartı padding'i 0px çıktı. Bu bir başlangıç gözlemidir; yeni uygulama/test/build kanıtı değildir. 10 iş paketi, kabul matrisi ve rollback sözleşmesi eklendi; uygulama kodu ve ayarlar değiştirilmedi.
+
+## [2026-09-12] Kullanılmayan CSS preload isteklerinin kaldırılması
+
+- `themes/default/partials/head.php` içindeki `tokens.css` ve `layout.css` preload satırları kaldırıldı. Bu kaynaklar Vite ana stil paketine zaten dahil; ayrı URL istekleri tüketilmiyordu. Kritik stil dosyasının mevcut preload/stylesheet yüklemesi korundu.
+- Doğrulama: PHP lint, `npm run build` ve AssetManifestAndCspTest (4 test, 230 assertion) geçti. `http://localhost:8080/` üzerinde Chromium kontrolünde HTTP 200, ana stylesheet yüklü, tokens/layout için ayrı istek yok ve load sonrasındaki 6,5 saniyede preload uyarısı yok. Tam PHP/JS/E2E süitleri çalıştırılmadı.
+
+## [2026-09-12] DevTools startTime hatası ve global hata bastırmanın kaldırılması
+
+- Kullanıcının `VM*:2:19429 / reportAllChanges` ve `:2:5652 / n.timeout` izi, [GoogleChrome/web-vitals #792](https://github.com/GoogleChrome/web-vitals/issues/792) kaydıyla eşleşiyor. Proje bakımcısı sorunun DevTools'ta olduğunu ve Chrome 153'te düzeltildiğini bildiriyor; npm paketini değiştirmek DevTools'un gömülü kodunu güncellemez.
+- `resources/assets/js/theme-customizer.js` ve public uyumluluk kopyasından global timer/onerror sarmalayıcıları, `vitals.js` içinden mesaj metnine göre hatayı gizleyen dinleyici kaldırıldı. Hata olayları iptal edilmiyor; tema ve ölçüm davranışları korunuyor.
+- Web Vitals testleri boş entries ile INP bildirimi, tekil başlatma ve hata görünürlüğünü kapsıyor. Yeni `theme-customizer-runtime.test.js`, kaynak/public betiklerinin timer ve hata dinleyicilerine dokunmadığını doğruluyor.
+- Doğrulama: tam JS koşusu 64 test geçti; public kopyayı da kapsayan son hedefli koşu 12 test geçti. `npm run build` ve AssetManifestAndCspTest (4 test, 230 assertion) başarılı. Chromium 153.0.8010.12 izole gerçek web-vitals/tema smoke kontrolünde pageerror yok, timer kimlikleri korundu. Kullanıcının DevTools oturumu veya bütün forum E2E akışı yeniden üretilmedi; tam PHP/PHPStan çalıştırılmadı.
+
+## [2026-09-12] Altyapı, performans ve kullanılabilirlik planı
+
+- `docs/roadmap/altyapi-performans-ve-kullanilabilirlik-plani.md` 16 iş paketiyle eklendi. Mevcut kodun tekrar yazılması yerine gerçek HTTP/tarayıcı ölçümü, üretim artifact'i, kuyruk teslimatı, TTL/tenant izolasyonu, arama N+1 ve günlük kullanım akışları önceliklendirildi.
+- Kaynak incelemesinde HTTP cache'in render sonrasında ETag hesapladığı, Redis kuyruğunun LPOP kullandığı, arama sonuçlarının bazı dallarında sonuç başına sorgu bulunduğu görüldü. Canlı ortam doğrulanmadı.
+- Eski performans raporları güncel üretim ölçümü sayılmadı. Dokümantasyon eki dışındaki eski kaynak snapshot'ı yenilenmedi; uygulama ve test/build değişikliği yok.
 
 ## [2026-09-11] URL/tarih planı sürüm 2 bütünlük tamamlaması
 

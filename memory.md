@@ -1,8 +1,241 @@
 # memory.md — Proje Hafızası
 
+## 2026-09-14 — Default Tema Giriş ve Kayıt Tasarımı Düzeltildi (StyleLoader ve Vite Entegrasyonu)
+
+Giriş (`/login`) ve kayıt (`/register`) sayfalarındaki CSS sınıf uyumsuzlukları, StyleLoader eksikliği ve token yüklenmeme sorunu katı kurallarla (sıfır yorum satırı, sıfır hardcoded metin, temiz mimari, StyleLoader mimarisi) giderilmiştir:
+- **Eski Sınıf Taraması**: Kod tabanında `auth-page-shell`, `auth-card-standalone`, `auth-main-container`, `auth-card-title`, `auth-topbar-link` vb. eski sınıflar tarandı; bunların sadece eski `auth.css` dosyasında yer aldığı ve hiçbir harici bileşen veya şablon tarafından kullanılmadığı doğrulandı.
+- **CSS BEM Yeniden Yazımı (`auth.css`)**: Şablonların BEM sınıflarıyla (`.auth-card__title`, `.auth-field__control`, `.auth-btn--primary`, `.auth-steps`, `.auth-summary`, `.auth-alert`) %100 uyumlu şekilde sıfırdan yazıldı. Kart genişliği masaüstünde optimum 460px (`max-width: 460px`), 48px input/buton yüksekliği, 20px köşe yarıçapı, Outfit/Inter tipografisi ve tokens.css entegrasyonu sağlandı.
+- **StyleLoader Auth Kapsamı (`StyleLoader.php`)**: Registry'ye `theme_tokens`, `theme_auth_css`, `theme_auth_js` (`type="module"`) eklendi; `loadDefaults('auth')` kapsamı ile tokens.css, fontlar ve auth varlıklarının sıralı yüklenmesi sağlandı; admin/forum varlıkları izole edildi. `enqueueAuth()` metodu eklendi.
+- **Auth Layout Geçişi (`themes/default/layouts/auth.php`)**: Sabit `<link>` ve `<script>` etiketleri StyleLoader çağrılarıyla değiştirildi; token'ların sayfaya ilk sırada dahil olması sağlandı.
+- **Vite ve Manifest Entegrasyonu (`vite.config.mjs`)**: Rollup giriş noktalarına `'auth-style'` ve `'auth'` eklendi; derleme ile `public/build/assets/auth-style-*.css` ve `auth-*.js` hash'li paketleri oluşturuldu ve manifest dosyaları güncellendi.
+- **ThemeManager Entegrasyonu (`auth.js`)**: Tema geçişi `window.ThemeManager` mevcut olduğunda onun API'sini kullanacak, olmadığında localStorage/cookie fallback'i ile çalışacak şekilde güncellendi.
+- **Test ve Doğrulama**: `StyleLoaderTest` (10 test, 70 assertion %100 yeşil), Vitest `auth-flow.test.js` (25 dosya, 132 test %100 yeşil), tam PHPUnit paketi (1936 test, 18454 assertion 0 hata ile yeşil) ve Playwright DOM/hesaplanan stil testleriyle doğrulandı.
+
+## 2026-09-13 — Klasik ve Sol Menülü Forum Yerleşimi (Dual-Layout Architecture) Tamamlandı
+
+Yönetim panelinden tek tıkla seçilebilen, geleneksel forum görünümünü korurken modern dar başlıklı ve sol menülü bir gezinme sunan Çift Yerleşim (Dual-Layout) mimarisi katı kurallarla (sıfır yorum satırı, sıfır hardcoded metin, temiz mimari, TR/EN/DE dil eşitliği, SweetAlert2) tamamlanmıştır:
+- **Domain & Depolama**: `ForumLayoutMode` enum, `ForumLayoutContext` DTO, `ForumLayoutSettingsRepositoryInterface`, `PdoForumLayoutSettingsRepository` ve `ForumLayoutSettingsService`. Çoklu yönetici çakışmalarını önlemek için `theme_customizations` tablosuna `version` sütunu (`database/migrations/114_add_version_to_theme_customizations.php`) ve `OptimisticLockException` eklendi.
+- **Kompakt Başlık ve Flexbox/Grid Düzen**: Logo ve topluluk adını tekilleştiren `header-brand.php`, 56px yüksekliğinde yapışkan `header-compact.php` ve `themes/default/assets/css/layout-sidebar.css` stilleri.
+- **Üç Durumlu Gezinme Menüsü**: `ForumNavigationProvider` servisi ve `navigation-sidebar.php`. `sidebar-nav.js` ile masaüstünde 3 durumlu döngü (`full` 256px -> `icons` 64px -> `closed` 0px), kiracı/tema izolasyonlu localStorage durumu, mobilde klavye erişilebilir (Escape, Tab focus trap) off-canvas çekmece.
+- **Page Builder Uyumluluğu**: `SidebarLayoutAdapter` ile sağ sütun widget'larının veritabanı şablonu bozulmadan çalışma zamanında bellek üzerinde içerik alanının altına (`.layout-sidebar__info-widgets`) taşınması sağlandı.
+- **Yönetim Paneli**: `AdminThemeController` altında `GET /admin/themes/layout` ve `POST /admin/themes/layout` uç noktaları; `themes/default/admin/themes/layout.php` görsel kart önizlemeli şablonu; `SidebarConfig` menü bağlantısı.
+- **HTMX Senkronizasyonu**: `HtmxMiddleware` yanıtlarına `X-Layout-Version` eklendi; sürüm uyuşmazlığında istemci tarafında sayfayı otomatik yenileyen mekanizma kuruldu.
+- **Test ve Doğrulama**: `ForumLayoutSettingsTest`, `SidebarLayoutAdapterTest`, `AdminThemeLayoutControllerTest`, `HtmxMiddlewareTest` (22 test, 73 assertion %100 yeşil), Vitest `sidebar-nav.test.js` (5 test %100 yeşil) ve Vite asset derlemesi 0 hata ile doğrulandı.
+
+## 2026-09-12 — Overview ve arama planı
+
+`docs/roadmap/overview-responsive-ve-arama-iyilestirme-plani.md`: 2/3 sekmeli responsive Overview, görünür oklar ve arama görünümü/işlemleri için 10 iş paketi. Arama şablonundaki Tailwind bağımlılığı ve `total_pages` alan uyuşmazlığı kaynakta doğrulandı; düzeltme henüz uygulanmadı. Plan mevcut ana sayfa, altyapı ve dil/URL belgeleriyle bağlantılı; kaynak kodu ve kayıtlı düzenler bu görevde değiştirilmedi.
+
+## 2026-09-12 — CSS preload düzeltmesi
+
+Ana tema head'inde `tokens.css` ve `layout.css` ayrı preload edilmiyor; Vite ana CSS paketinden uygulanıyor. Yerel 8080 ana sayfasında tarayıcı kontrolü, build ve asset testleri başarılı. Sonraki optimizasyonlarda preload hedefi gerçekten tüketilen URL ile aynı olmalı; pakete gömülen CSS kaynakları ayrıca preload edilmemeli.
+
+## 2026-09-12 — DevTools startTime teşhisi
+
+VM/reportAllChanges hata izi GoogleChrome/web-vitals #792 ile eşleşiyor; bakımcı Chrome 153 düzeltmesini doğruluyor. Tema betiklerinde global timer/onerror değiştirme ve vitals hata iptali kaldırıldı. Yeni regresyonlar ve asset derlemesi başarılı; ayrıntılı komut/sonuç `.project-memory/CHANGELOG.md` kaydında. Kullanıcı tarayıcısı güncellenip yeniden başlatılmalı; yerel bağımlılık değişikliği DevTools'u düzeltmez.
+
+## 2026-09-12 — Mobil Alt Gezinme Çubuğu Primary Renk ve Aktif Sayfa Vurgusu
+
+Mobil alt gezinme çubuğunda (`mobile-bottom-bar`):
+- Ortadaki yeni konu oluşturma düğmesi (FAB) indigo/mavi tonlardan arındırılarak temanın birincil (primary) gradyanına (`--color-primary-gradient`, `--brand-primary`, `--brand-shadow`) bağlandı.
+- Aktif sayfa vurgulama mekanizması hem sunucu tarafı SSR (`mobile-bottom-bar.php`) hem de dinamik HTMX / tarayıcı geçmişi tarafında (`mobile-bottom-bar.js`) devreye alındı.
+- Aktif öğeler birincil renk (`var(--color-primary)`), kalın yazı tipi, hafif ölçekleme ve üst kapsül göstergesi (`::after`) ile vurgulandı.
+- `tests/Feature/MobileBottomBarTest.php` ve `tests/Frontend/mobile-bottom-bar.test.js` testleri eklendi; sıfır yorum satırı ve tam i18n kurallarına uyuldu.
+
+## 2026-09-12 — Altyapı, performans ve kullanılabilirlik planlama kaydı
+
+`docs/roadmap/altyapi-performans-ve-kullanilabilirlik-plani.md` eklendi. 16 iş paketi; başlangıç ölçümü, üretim kurulumu, kuyruk/cache doğruluğu, sorgular, tarayıcı yükü, arama/editör/bildirim/DM/admin kullanılabilirliği, test ve geri alma sözleşmesini içerir. Önceki tamamlanma kayıtları tarihsel bağlamdır; güncel akışa bağlanma, test ve ölçüm kanıtı iş bazında doğrulanacaktır. Bu görevde uygulama, veri ve aktif ayarlar değişmedi; yeni test/build çalıştırılmadı.
+
 Bu dosya, projenin anlık durumunu, geçmişte alınan mimari kararları ve teknik borç durumunu kaydetmek amacıyla oluşturulmuş canlı bir belgedir. Yeni bir oturumda veya geliştirme sürecinde projeyi sıfırdan incelemeden mevcut durumu ve bağlamı kavramayı sağlar.
 
 ---
+
+## 2026-09-12 — Altyapı, Optimizasyon, Kullanışlılık ve Gözlemlenebilirlik Devrimi (18 / 18 Görev) Tamamlandı
+
+Kullanıcının talimatı doğrultusunda (`/goal`), projenin altyapısını, çalışma hızını, geliştirici deneyimini (DX) ve izlenebilirliğini artıran 18 ana mimari görev katı kurallara (sıfır yorum, sıfır hardcoded metin, temiz mimari, PHPStan Seviye 8, en/tr/de paritesi) tam uyumlu olarak tamamlanmıştır:
+
+### 1. Faz A — Çekirdek Altyapı ve Çalışma Zamanı
+- **A1 — DI Container Reflection & Parametre Önbelleği (`Container`)**:
+  - Sınıf yapıcılarının (constructor) reflection analizleri ve parametre bağımlılıkları `Container::$reflectionCache` statik önbelleğinde saklanır; tekrarlı reflection maliyeti ortadan kaldırılmıştır.
+- **A2 & C3 — Router Statik Rota Haritası O(1) (`Router` & `RouteCatalog`)**:
+  - Statik rotalar dinamik regex motorundan ayrıştırılarak doğrudan O(1) PHP hash-map aramasında çalıştırılır. Rota derleme ve yerelleştirilmiş URL eşleme optimize edilmiştir.
+- **A3 — CircuitBreaker Kalıcı Durumu (`CircuitBreaker`)**:
+  - Servis devre kesici durumu (`CLOSED`, `OPEN`, `HALF_OPEN`) `Psr\SimpleCache\CacheInterface` üzerinde TTL ile kalıcı hale getirilmiştir. Durum değişimleri `MetricsCollector` sayaçlarına bağlanmıştır.
+- **A4 — Yapılandırılmış JSON Loglama & Günlük Rotasyon (`JsonStreamHandler`)**:
+  - `Logger::createJson()` fabrika metodu, `minLevel` filtreleme, ISO-8601 zaman damgası, `trace_id`, `correlation_id`, `tenant_id` ve günlük log dosyası rotasyonu (`rotateDaily`) sunar.
+- **A5 — Queue Worker Graceful Shutdown (`Worker`)**:
+  - `SIGTERM`/`SIGINT` sinyal dinleme ve bellek sınırı kontrolü (`memory_get_usage(true)`) ile çalışan işleri yarım bırakmadan kuyruğu güvenle durduran mekanizma devreye alınmıştır (`stop_grace_period: 30s`).
+
+### 2. Faz B — Veritabanı, Önbellek ve Ağ Hızlandırma
+- **B1 — HTTP Yanıt Önbellekleme (`HttpCacheMiddleware`)**:
+  - Güvenli GET/HEAD yanıtları için ETag ve Cache-Control başlıkları üretilir; istemciden gelen `If-None-Match` eşleştiğinde gövde transfer edilmeden `304 Not Modified` dönülür.
+- **B2 — Veritabanı Sorgu Profiler & N+1 Tespiti (`QueryProfiler` & `ProfilingPdoStatement`)**:
+  - PDO seviyesinde her sorgunun çalışma süresi ve parametreleri profillenir. 50ms üzerindeki yavaş sorgular ve N+1 sorgu kalıpları (tekrarlı SQL'ler) otomatik tespit edilir.
+- **B3 — Frontend Critical CSS & Varlık Optimizasyonu**:
+  - `themes/default/assets/css/critical.css` oluşturuldu; `head.php` içerisinde `<link rel="preload">` ve font preconnect direktifleri uygulandı. CSP ve satır içi stil yasaklarına tam uyum sağlandı.
+- **B4 — OPcache Preloading & JIT Desteği (`config/preload.php`)**:
+  - Çekirdek sınıflar ve arayüzler sunucu başlarken OPcache hafızasına pre-load edilir; Docker PHP imajında JIT (`opcache.jit=tracing`) aktif edildi.
+- **B5 — Redis Pipeline & Batch Operasyonları (`RedisCacheDriver`)**:
+  - `getMultiple()` için `mGet`, `setMultiple()` için Redis `pipeline()`, `deleteMultiple()` için `del(...$keys)` ve etiket temizleme (`flushTags`) için atomik Lua script kullanıldı.
+
+### 3. Faz C — Uygulama Katmanı ve Şablon Motoru
+- **C1 — Helpers Singleton Refaktörü (`app/helpers.php`)**:
+  - `admin_prefix()`, `site_url()`, `theme_asset()` gibi sık çağrılan yardımcı fonksiyonlardaki tekrarlı `new SettingsSchemaManager()` ve `ThemeManager()` maliyetleri Container singleton'ına bağlandı.
+- **C2 — HybridCacheManager İyileştirmesi**:
+  - L1 bellek sınırı (500 anahtar) LRU tahliye mekanizması, stale-while-revalidate ve negatif önbellek desteği eklendi.
+- **C4 — Şablon Render Hızlandırma (`ViewRenderer` & `TemplateEngine`)**:
+  - Statik yol çözümleme önbelleği (`$pathCache`), şablon düzen (layout) önbelleği ve kısa kod (shortcode) içermeyen metinlerde regex atlama optimizasyonu yapıldı.
+- **C5 — Bildirim Sistemi Hızlandırma (`NotificationApiController` & İndeksler)**:
+  - Veritabanına `idx_notif_user_read_created` `(user_id, read_at, created_at)` composite indeksi eklendi; `countUnreadByUser()` saf SQL COUNT ile belleğe çekmeden çalışır hale getirildi; drawer için `since_id` diff filtreleme sağlandı.
+
+### 4. Faz D — Kullanışlılık ve Geliştirici Deneyimi (DX)
+- **D1 — Debug Toolbar (`DebugToolbarMiddleware` & `debug-toolbar.php`)**:
+  - `APP_DEBUG=true` iken sayfa altında sabit duran, istek süresi, bellek, sorgular, yavaş sorgular, N+1 uyarıları, cache hit/miss ve rota bilgilerini gösteren toolbar oluşturuldu.
+- **D2 — CLI debug:* Komut Paketi**:
+  - `debug:routes`: Rotaları tablo halinde listeler.
+  - `debug:container`: IoC binding ve singleton'ları raporlar.
+  - `cache:stats`: Önbellek tanı ve hit/miss istatistiklerini döker.
+  - `db:query-log`: Yavaş sorgu günlüğünü inceler.
+  - `health:check`: Tüm bağımlı servislerin sağlığını terminalde denetler.
+- **D3 — Sistem Sağlık Kontrolü Uç Noktası (`GET /api/health`)**:
+  - `ReadinessProbeInterface` ve `HealthController` ile veritabanı, önbellek ve arama motoru gecikmelerini ölçen 200/503 durumlu JSON endpoint kuruldu; `docs/openapi.yaml` güncellendi.
+- **D4 — Konfigürasyon Doğrulama Komutu (`config:validate`)**:
+  - `.env` ve tüm `config/*.php` dosyalarının bütünlüğünü ve zorunlu parametrelerini doğrulayan CLI komutu eklendi.
+- **D5 — Veritabanı Migrasyon Güvenlik Ağı (`migrate:dry-run`)**:
+  - Bekleyen migrasyonları çalıştırmadan SQL çıktısını veren ve yıkıcı işlemleri (`DROP TABLE`, `DROP COLUMN`) tespit eden güvenlik komutu oluşturuldu.
+
+### 5. Faz E — Gözlemlenebilirlik ve İzleme (Observability)
+- **E1 — Redis Metrik Altyapısı (`MetricsCollector`)**:
+  - Histogramlar, persentil hesaplamaları (p50, p90, p99), etiket (label) desteği, `MetricsCollector::timer()` yardımcısı ve Redis atomik `hIncrBy`/`hSet` entegrasyonu sağlandı.
+- **E2 — Dağıtık İzleme (`TracingMiddleware`)**:
+  - Her HTTP isteğine W3C `traceparent` veya `X-Trace-ID` / `X-Span-ID` başlıkları üzerinden 32-karakter trace ve 16-karakter span kimlikleri atanır; `Logger::setTraceId()` ve HTTP yanıt başlıklarına otomatik iletilir.
+- **E3 — Kural Tabanlı Alarm Yöneticisi (`AlertManager` & `AlertRule`)**:
+  - 5xx hata oranı (`high_error_rate`), kuyruk gecikmesi (`queue_lag`) ve bellek aşımı (`memory_usage`) kuralları; cooldown süresi; `FIRING` ve `RESOLVED` durum geçiş makinesi; çok dilli log/bildirim handler mimarisi tamamlandı.
+
+### 6. Doğrulama ve Test Sonuçları
+- **PHPUnit Mimari Testleri (`tests/Architecture`)**: 118 / 118 test başarılı (**5.166 assertion, 0 hata**).
+- **PHPUnit Birim Testleri (`tests/Unit`)**: 639 / 639 test başarılı (**2.353 assertion, 0 hata**).
+- **PHPUnit Entegrasyon Testleri (`tests/Integration`)**: 716 / 716 test başarılı (**6.952 assertion, 0 hata, 0 failure**).
+- **PHPStan Statik Analizi**: 1.705 dosya üzerinde Seviye 8 (Level 8) ile **0 hata**.
+- **Vitest Frontend Testleri**: 11 test dosyasında 48 testin tamamı başarılı.
+- **Sıfır Yorum Prensibi**: PHP dosyalarında tek satırlık veya blok yorum bulunmamaktadır (AST denetimli).
+- **Çok Dilli Eşitlik (i18n Parity)**: Tüm yeni anahtarlar `tr`, `en`, `de` dillerinde eksiksiz eklenmiş ve `translation_snapshot.json` senkronize edilmiştir.
+
+---
+
+## 2026-09-12 — Yerelleştirilmiş Rota Anahtarı ve Yönlendirme Mimarisi (Localized Key-Based Redirect Architecture) Tamamlandı
+
+Kullanıcının isteği doğrultusunda, uygulamadaki tüm yönlendirmeler (`/admin`, `/admin/giris`, `/login`, `/admin/login`) ham URL'lerden arındırılarak merkezi rota anahtarları (`admin.path`, `admin.dashboard`, `admin.login`, `login`, `forum.index`) üzerinden çalışan, aktif dile göre yerelleştirilmiş sınıf tabanlı bir yapıya dönüştürülmüştür:
+- **Dil Dosyaları ve Rota Yerelleştirme**:
+  - `app/Shared/Resources/lang/{tr,en,de}/routes.php` dosyalarına `admin_login` ve `admin_login_post` anahtarları eklendi (`tr`: `/giris`, `en`: `/login`, `de`: `/anmelden`).
+  - `route('admin.login', [], 'tr')` çağrısı `http://localhost:8080/admin/giris`, `'en'` çağrısı `http://localhost:8080/admin/login`, `'de'` çağrısı `http://localhost:8080/admin/anmelden` adresine çözümlenmektedir.
+  - `RouteRegistrar`, tüm bu yerelleştirilmiş yolları `AdminAuthController::showLogin` metoduna dinamik olarak kaydeder.
+- **Rota Kataloğu Alias Desteği (`RouteCatalog`)**:
+  - `admin.path` -> `admin.dashboard`, `admin.home` -> `admin.dashboard`, `admin` -> `admin.dashboard`, `home` -> `forum.index`, `login.path` -> `login` alias haritası eklendi.
+  - `RouteCatalog::has()` ve `resolveUrl()` metotları takma adları destekler. `route('admin.path')` doğrudan `admin.dashboard` URL'ini üretir.
+- **Sınıf Tabanlı Yönlendirme (`RedirectResponse` & `Redirector`)**:
+  - `App\Http\RedirectResponse`: `Psr7Response` türevi sınıf tabanlı yönlendirme nesnesi; rota anahtarlarını, parametreleri ve dilleri otomatik çözer.
+  - `App\Http\Redirector`: Akıcı (fluent) `to()`, `route()`, `back()` metotları sunar.
+  - Global `redirect(string $to, array $params = [], int $status = 302, ?string $locale = null): RedirectResponse` ve `redirector(): Redirector` fonksiyonları eklendi.
+  - `admin_url(string $path = '')` fonksiyonu rota anahtarı duyarlı hale getirildi; boş çağrıldığında `route('admin.dashboard')`, parametreli çağrıldığında rota kataloğundaki `admin.*` rotasını çözer.
+- **Controller & Middleware Entegrasyonu**:
+  - `AdminResponder::redirect()` ve `AbstractAdminController::redirect()` metotları rota adı çözümleme yeteneğiyle güçlendirildi; `redirectRoute()` eklendi.
+  - `AdminAuthMiddleware`: Yerelleştirilmiş tüm admin giriş yollarını (`/admin/login`, `/admin/giris`, `/admin/anmelden`) tanıyacak şekilde güncellendi ve yetkisiz yönlendirmeyi `redirect('admin.login')` ile aktif dildeki login URL'ine bağladı.
+  - `BookmarksController`, `SubscriptionsController` ve header şablonlarındaki (`header-nav.php`, `header-mobile-menu.php`) ham URL'ler `route('login')` ve `route('admin.path')` ile refaktör edildi.
+- **Doğrulama & Parite**:
+  - PHPUnit: 1.521 test, 15.416 assertion, **0 hata, 0 başarısızlık**.
+  - Mimari: 118 test, 5.155 assertion, **%100 yeşil**.
+  - Parite Snapshots: `url_snapshot.json` ve `translation_snapshot.json` tam senkronize edildi.
+  - PHPStan: Seviye 8 **0 hata**.
+  - Vitest: 11 test dosyası, 48 test **%100 yeşil**.
+  - Sıfır Yorum Kuralı: Tüm yeni ve değiştirilen dosyalarda AST token denetimi ile doğrulandı.
+
+---
+
+## 2026-09-12 — Sınıf Tabanlı Dosya Yükleyici (FileLoader) & Saf ORM / EntityManager Dönüşümü Tamamlandı
+
+Kullanıcı talebi doğrultusunda manüel `require`/`include` ve `__DIR__` yol birleştirmeleri sınıf tabanlı dosya yükleme yapısına (`App\Core\FileLoader` ve `config/files.php`), doğrudan SQL CRUD sorguları ise `EntityStoreInterface` / `EntityManager` ORM yapısına dönüştürülmüştür:
+- **Sınıf Tabanlı Dosya Yükleyici (`FileLoader` & `config/files.php`)**:
+  - `config/files.php`: Çekirdek uygulama, rota tanımları, seeder, depolama yolları ve tema partial'ları için merkezi alias haritası oluşturuldu.
+  - `App\Core\FileLoader`: `path()`, `load()`, `requireOnce()`, `include()`, `register()`, `has()` ve `all()` metotlarıyla tam sınıf tabanlı yükleme mekanizması sağlandı. `Path::base()` ile güvenli yol çözümlemesi yapıldı.
+  - `App\View\ViewRenderer`: `capture()` ve `include()` metodları doğrudan alias isimleriyle (`ViewRenderer::include('theme.default.breadcrumbs')`) dosya yükleyecek şekilde entegre edildi.
+  - Şablonlardaki Manüel `__DIR__` Temizliği: `themes/default/` dizinindeki tüm partial include çağrılarından `__DIR__` kaldırılarak `ViewRenderer::include('...')` yapısına geçirildi.
+- **Saf ORM / EntityManager CRUD Dönüşümü**:
+  - Entity Metadata Tescili: `app/Infrastructure/Persistence/Metadata/entity_metadata.php` dosyasına `UserFollow`, `UserFriendship`, `ProfileVisitor` ve `UserPrivacySetting` için tam tablo ve kolon şemaları eklendi.
+  - Yeni ORM Depoları: `EntityManagerUserFollowRepository`, `EntityManagerUserFriendshipRepository`, `EntityManagerProfileVisitorRepository` ve `EntityManagerUserPrivacySettingRepository` saf `EntityStoreInterface` kullanılarak inşa edildi.
+  - Geriye Dönük Uyumluluk (PDO Delegasyonu): `PdoUserFollowRepository`, `PdoUserFriendshipRepository`, `PdoProfileVisitorRepository` ve `PdoUserPrivacySettingRepository` sınıfları yeni ORM depolarından türetilerek tüm ham SQL CRUD kodları sıfırlandı.
+  - Operasyonlar Modülü: `DatabaseLocalizationPolicyRepository` içindeki ham `UPDATE route_aliases` sorgusu `EntityStoreInterface::findBy` ve `save` ORM akışına geçirildi.
+  - `RawSqlAllowlistTest`: İzin verilen ham SQL listesinden tüm bu depolar kaldırılarak mimari koruma sağlandı (0 istisna).
+- **Doğrulama**:
+  - PHPUnit: 1.515 test, 15.372 assertion, **0 hata, 0 başarısızlık**.
+  - Mimari: 118 test, 5.155 assertion, **%100 yeşil**.
+  - PHPStan: Seviye 8 **0 hata**.
+  - Vitest: 11 test dosyası, 48 test **%100 yeşil**.
+  - Sıfır Yorum Kuralı: Tüm yeni ve değiştirilen dosyalarda AST token denetimi ile doğrulandı.
+
+---
+
+## 2026-09-12 — Altyapı, Optimizasyon, Performans ve UX Devrimi (Faz 1 - Faz 4) Tamamlandı
+
+Forum altyapı güçlendirme ve kullanıcı deneyimi yol haritası (Faz 1, Faz 2, Faz 3 ve Faz 4) Clean Architecture, katı tip güvenliği, sıfır yorum satırı ve üç dilli (`tr`, `en`, `de`) tam i18n paritesiyle tamamlanmıştır:
+- **Faz 1 (Hızlı Kazanımlar — Rota & Konfigürasyon Derleme & İndeksler)**:
+  - Rota derleme ve önbellekleme: `RouteCatalog::compileCache()`, `RouteCatalog::clearCache()`, `storage/framework/cache/routes.cache.php` derlenerek rota yükleme süresi <0.2ms seviyesine düşürüldü.
+  - Konfigürasyon derleme ve önbellekleme: `ConfigLoader::compileCache()`, `ConfigLoader::clearCache()`, `storage/framework/cache/config.cache.php` ile tüm config dosyaları tek dizide birleştirildi.
+  - CLI komutları: `bin/console route:cache`, `bin/console route:clear`, `bin/console config:cache`, `bin/console config:clear` eklendi ve `Kernel.php`'ye tescil edildi.
+  - Veritabanı bileşik indeksleri: `101_add_advanced_performance_composite_indexes.php` migrasyonu (`threads (category_id, is_pinned, created_at)`, `posts (thread_id, created_at, id)`, `notifications (user_id, read_at, created_at)`, `profile_visitors (profile_user_id, visited_at)`, `user_friendships (requester_id, status, updated_at)`) uygulandı.
+  - Kalıcı bağlantı & PDO optimizasyonu: `PDO::ATTR_PERSISTENT => false` (CLI/Memory güvenlikli) ve `PDO::ATTR_EMULATE_PREPARES => false` ile native prepared statement mimarisi aktifleştirildi.
+- **Faz 2 (Çift Katmanlı Önbellek & Asenkron Motor)**:
+  - Etiketli Redis/Hybrid önbellekleme: `CategoryDataProvider` üzerinde `categories` etiketiyle çift katmanlı önbellekleme, kategori ekleme/güncelleme/silme CQRS handler'larında anında etiket bazlı invalidation (`invalidateTags(['categories'])`).
+  - Outbox Kuyruk İşçisi Daemon: `QueueWorkCommand` CLI komutu (`bin/console queue:work --once --sleep=2 --max-jobs=100 --max-seconds=60 --memory=128`) geliştirildi.
+  - Profil sorguları mikro-önbelleklemesi: `UserWebController` üzerinde kullanıcı profil istatistik ve ilişki özetleri için 60s TTL micro-cache uygulandı; sosyal etkileşimlerde (`SocialApiController`) anında invalidation sağlandı.
+- **Faz 3 (UX & Kullanışlılık Devrimi)**:
+  - Spotlight komut paleti: `Cmd+K` / `Ctrl+K` kısayoluyla modal erişimi, hızlı konu ve kategori araması.
+  - Optimistic UI butonları: `profile-social.js` içinde takip et/bırak, arkadaş ekle durumları için beklemesiz arayüz güncellemesi ve hata durumunda otomatik geri alma (rollback).
+  - Shimmer İskelet Yükleyiciler: `skeleton.css` ve `skeleton-thread-list.php` bileşenleri.
+  - Editör @mention tamamlama: `mention-autocomplete.js` ile zengin metin editöründe `@` yazıldığında anlık kullanıcı öneri listesi.
+- **Faz 4 (Testler & Doğrulama)**:
+  - PHPUnit: 1.510 test, 15.358 assertion, **0 hata, 0 başarısızlık, 0 deprecation**.
+  - Mimari Test Süiti: 118 test, 5.155 assertion, **%100 yeşil**.
+  - PHPStan: 1.664 dosyada Seviye 8 **0 hata**.
+  - Vitest: 11 test dosyası, 48 test **%100 yeşil**.
+  - Sıfır Yorum Kuralı: Tüm kaynak ve test dosyalarında AST token denetimi ile doğrulandı.
+
+---
+
+## 2026-09-11 — Faz 12, 13.1, 13.3, 14.1, 15.1, 15.2, 16.1 Tamamlandı
+
+Forum geliştirme yol haritasının onaylanan yeni fazları başarıyla uygulanmış ve doğrulanmıştır:
+- **Faz 12 (Kritik Düzeltmeler & Kural Uyumu)**: `postbit.js` ham metinleri HTML5 `data-*` özniteliklerine aktarıldı (`agents.md` Kural 2 tam uyumu). Yanıt toolbar format butonları (`bold`, `italic`, `code`, `link`, `quote`) bağlandı. Dosya yükleme input ID'si ve önizleme DOM-XSS sanitizasyonu sağlandı. PHP 8.4+ deprecation'ları sıfırlandı (3 -> 0).
+- **Faz 16.1 (CI Pipeline Güçlendirme)**: GitHub Actions iş akışına mimari kurallar, i18n paritesi, migration idempotency, snapshot doğrulama, PHPStan ve Vitest adımları entegre edildi.
+- **Faz 13.1 (Spotlight / Global Komut Paleti Cmd+K)**: Glassmorphism modal (`spotlight.css`, `spotlight-modal.js`, `spotlight-modal.php`), ok tuşlarıyla navigasyon, anlık kategori filtreleri ve header hızlı arama tetikleyicisi eklendi.
+- **Faz 14.1 (Merkezi Görev Zamanlayıcısı `schedule:run`)**: `ScheduleRunCommand` oluşturuldu ve `Kernel.php`'ye kaydedildi. Periyodik görevler: otomatik yedekleme (`BackupManager`), sitemap yenileme (`SitemapGenerator`), süresi dolmuş oturum/2FA temizliği (`user_security_sessions`, `two_factor_recovery_codes`), outbox log temizliği (`OutboxRepositoryInterface::purgeProcessed`) ve digest e-posta işleri (`SendDigestJob`, `DigestTracker`).
+- **Faz 15.1 & 15.2 (İyimser Güncellemeler & Kaynak Önyükleme)**: `topic-actions.js` içinde yer imi çıkarma, takip bırakma ve konu kaydetme eylemlerine anlık iyimser (optimistic) arayüz güncellemesi ve hata durumunda otomatik geri alma (rollback) eklendi. `head.php` içine Google Fonts ve CDN için `preconnect` ve `dns-prefetch` optimizasyonları eklendi.
+- **Faz 13.3 (Gelişmiş Bildirim Çekmecesi - Slide-Over Drawer)**: Sağdan kayarak açılan modern glassmorphism bildirim çekmecesi (`notification-drawer.css`, `notification-drawer.js`, `notification-drawer.php`). Kategori sekmeleri (Tümü, Okunmamış, Yanıtlar, Bahsetmeler, Rozetler, Sistem), tek tıkla "Tümünü Okundu Say" optimistik eylemi ve anlık sayaç güncellemesi bağlandı. Çeviri paritesi (`en/tr/de`) sağlandı, `translation_snapshot.json` senkronize edildi.
+- **Kalite Metrikleri**:
+  - PHPUnit: 1.477 test, 14.701 assertion, **0 hata, 0 deprecation**.
+  - Mimari: 118 test, 4.965 assertion, **%100 yeşil**.
+  - PHPStan: 1.662 dosyada Seviye 8 **0 hata**.
+  - Vitest: 9 test dosyası, 31 test **%100 yeşil**.
+
+---
+
+## 2026-09-11 — Kapsamlı Forum Geliştirme Eylem Planı (Faz 0 - Faz 11) Tamamlandı
+
+Forum geliştirme yol haritasının 12 fazı (Faz 0 - Faz 11) Clean Architecture, katı tip güvenliği, sıfır yorum satırı, CSP/DOM-XSS koruması ve üç dilli (`tr`, `en`, `de`) tam i18n paritesiyle tamamlanmıştır.
+
+1. **Faz 0 (Kural ve Mimari Uyumu)**: Yorum satırları ve inline script/style'lar temizlendi. Raw SQL allowlist güncellendi. Çeviri katalog paritesi (117/117) sağlandı.
+2. **Faz 1 (Statik Analiz)**: PHPStan Seviye 5'te 1.660 dosya taranarak 0 hata ile sıfırlandı.
+3. **Faz 2 (Dil, URL ve Tarih Sistemi)**: Yönetim panelinden ayarlanabilir yerelleştirme politikaları, ICU `IntlDateTimeFormatterAdapter`, `RouteAliasMiddleware` ve 301 SEO yönlendirmeleri devrede.
+4. **Faz 3 (SEO & Feed)**: `StructuredDataBuilder` JSON-LD (DiscussionForumPosting, CollectionPage), `OpenGraphBuilder` ve 304 Not Modified ETag önbelleklemeli Atom/RSS feed uç noktaları.
+5. **Faz 4 (Tasarım & UI/UX)**: Shimmer efektli `skeleton.css` iskelet yükleme, WCAG dokunma hedeflerine uyumlu mobil alt gezinme çubuğu (`mobile-bottom-bar`), tek tıkla kopyalama destekli kod blokları (`code-highlight.js`).
+6. **Faz 5 (Q&A Modu & Anketler)**: Kategori bazlı `is_qa_mode` çözüldü desteği (`AcceptSolutionHandler`), çözüm kabulünde outbox itibar ödülü ve anket süre aşımı/mükerrer oy engelleri.
+7. **Faz 6 (2FA & Oturum)**: Hash'li tek kullanımlık kurtarma kodlarının atomik tüketimi, rol bazlı 2FA zorunluluğu ve cihaz oturumu sonlandırma (`UserSessionController`).
+8. **Faz 7 (Gamification & Liderlik)**: `LevelEngine` seviye/XP eşikleri, `BadgeEngine::progress` kazanım API'si ve opt-out korumalı haftalık/aylık liderlik tablosu.
+9. **Faz 8 (Performans & Önbellek)**: SQLite WAL ve PRAGMA sertleştirmesi, etiket tabanlı L1/L2 önbellek invalidasyonu (`HybridCacheManager`).
+10. **Faz 9 (Genişletilebilir Emoji Reaksiyonları)**: Dinamik, yapılandırılabilir ve enum'a bağımlı kalmayan reaksiyon sistemi (`ReactionType::isValid`, `PostReactionApiController::available`).
+11. **Faz 10 (Çoklu LLM API & PWA Modu)**: OpenAI, Claude, Ollama ve DeepSeek (`DeepSeekProvider`) API sağlayıcı desteği; yönetim panelinden seçilebilir PWA modu ("Ana Ekrana Ekle" vs "Tamamen Çevrimdışı") ve Service Worker fetch stratejisi.
+12. **Faz 11 (Multi-tenant İzolasyon)**: TenantContextMiddleware, Cross-tenant IDOR matrisi, doğrudan mesaj ve reaksiyon kiracı sınırları; tüm entegrasyon ve fixture testleri %100 yeşil.
+- **Doğrulama**: 117 Mimari, 600 Birim, 91 Özellik, 650 Entegrasyon ve 9 Performans olmak üzere toplam 1.467 test ve PHPStan Seviye 5 sıfır hata ile geçmiştir.
 
 ## 2026-09-11 — URL dili ve tarih gösterimi planı
 
