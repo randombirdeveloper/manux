@@ -1,5 +1,16 @@
 # memory.md — Proje Hafızası
 
+## 2026-09-14 — Debug Toolbar Açılır Panele Dönüştürüldü (StyleLoader, Vite ve HTMX Entegrasyonu)
+
+Debug toolbar yatay sabit alt şeritten, sağ altta kayan kompakt tetikleyici düğme ve açılır panele dönüştürüldü. Üç ana sorun ve tüm mimari gereksinimler giderildi:
+- **StyleLoader Kapsam Koruma (`StyleLoader.php`)**: `loadDefaults('auth')` gibi kapsam değişikliklerinde middleware ve eklentiler tarafından eklenen paylaşımlı varlıkların silinmesi engellendi; sadece kapsam varsayılan varlıkları güncellenecek şekilde filtrelendi. Registry'ye `debug_toolbar_css` ve `debug_toolbar_js` (`type="module"`) eklendi, `enqueueDebugToolbar()` metodu tanımlandı.
+- **Güvenli Parça & Ortam Kontrolü (`DebugToolbarMiddleware.php`)**: Toolbar yalnız `APP_ENV` ∈ `['local', 'development', 'testing']` VE `APP_DEBUG=true` iken etkinleştirildi; `</body>` etiketi bulunmayan yanıtlara (HTMX parçaları, AJAX, JSON vb.) HTML ekleme davranışı kaldırıldı. Yanıtlara `X-Debug-Toolbar` JSON başlığı (`duration`, `peak_memory`, `query_count`, `query_duration`, `slow_query_count`, `n_plus_one_count`, `method`, `path`, `is_poll`) ve `Cache-Control: private, no-cache, no-store, must-revalidate` eklendi. Uzun yaşayan worker güvenliği için `QueryProfiler::reset()` ve `finally` ile durum geri yükleme sağlandı.
+- **Cache Middleware Tanıma (`HttpCacheMiddleware.php`)**: `$request->getAttribute('debug_toolbar_active', false) === true` veya `X-Debug-Toolbar` varlığında ETag/304 atlanarak `markPrivateNoStore` uygulandı.
+- **Arayüz ve Tema Uyumu (`debug-toolbar.php`, `debug-toolbar.css`)**: Başlangıçta `hidden` olan kök kapsayıcı; sağ altta `z-index: 950` ile sabitlenen hap biçimli tetikleyici düğme (`#debug-toolbar-trigger`); tıklandığında açılan ~360px genişliğinde, taşmada kaydırılabilir panel (`#debug-toolbar-panel`). Mobil alt gezinme çubuğu olduğunda `.has-mobile-bottom-bar` ile dinamik `56px + safe-area` payı, auth sayfalarında sıfır gereksiz boşluk; `auth.css` içindeki eski toolbar geçici kuralları temizlendi.
+- **Dayanıklı İstemci ve HTMX Senkronizasyonu (`debug-toolbar.js`)**: Korunmuş `sessionStorage` (`try/catch`), kapalıyken odak dönüşü (`triggerBtn.focus()`), `Escape` ve `×` ile kapatma, `aria-expanded` yönetimi; `htmx:afterOnLoad` ile `X-Debug-Toolbar` başlığından canlı metrik güncellemesi (polling istekleri hariç tutularak).
+- **Vite ve Manifest (`vite.config.mjs`)**: Rollup girdilerine `'debug-toolbar-style'` ve `'debug-toolbar'` eklendi, hash'li varlıklar derlendi ve manifest'e kaydedildi.
+- **Test ve Doğrulama**: `StyleLoaderTest` (12 test, 90 assertion %100 yeşil), `DebugToolbarMiddlewareTest` (7 test, 33 assertion %100 yeşil), Vitest `debug-toolbar.test.js` (9 test %100 yeşil; toplam 26 dosya, 141 test %100 yeşil), `tests/Architecture` (118 test, 5794 assertion %100 yeşil), Unit/Integration süiti (1663 test %100 yeşil) ve Playwright tarayıcı testiyle doğrulandı.
+
 ## 2026-09-14 — Default Tema Giriş ve Kayıt Tasarımı Düzeltildi (StyleLoader ve Vite Entegrasyonu)
 
 Giriş (`/login`) ve kayıt (`/register`) sayfalarındaki CSS sınıf uyumsuzlukları, StyleLoader eksikliği ve token yüklenmeme sorunu katı kurallarla (sıfır yorum satırı, sıfır hardcoded metin, temiz mimari, StyleLoader mimarisi) giderilmiştir:

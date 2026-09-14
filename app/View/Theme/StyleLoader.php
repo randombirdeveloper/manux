@@ -6,6 +6,35 @@ namespace App\View\Theme;
 
 class StyleLoader
 {
+    private const ALL_SCOPE_DEFAULT_STYLES = [
+        'theme_core',
+        'theme_critical',
+        'theme_tokens',
+        'theme_auth_css',
+        'admin_tailwind',
+        'tailwind_cdn',
+        'admin_css',
+        'admin_search_css',
+        'admin_roles_css',
+        'admin_table_bulk_css',
+        'fontawesome',
+        'sweetalert2',
+        'outfit',
+        'inter',
+    ];
+
+    private const ALL_SCOPE_DEFAULT_SCRIPTS = [
+        'sweetalert2_js',
+        'htmx',
+        'theme_app_js',
+        'theme_header_js',
+        'theme_mobile_bar_js',
+        'theme_customizer_js',
+        'admin_theme_bootstrap_js',
+        'tailwind_cdn',
+        'theme_auth_js',
+    ];
+
     private static ?StyleLoader $instance = null;
 
     private array $registry = [
@@ -172,6 +201,17 @@ class StyleLoader
             'attributes' => ['type' => 'module'],
             'in_footer' => true,
         ],
+        'debug_toolbar_css' => [
+            'type' => 'css',
+            'src' => 'theme_asset:css/debug-toolbar.css',
+            'attributes' => [],
+        ],
+        'debug_toolbar_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/debug-toolbar.js',
+            'attributes' => ['type' => 'module'],
+            'in_footer' => true,
+        ],
     ];
 
     private array $enqueuedStyles = [];
@@ -256,17 +296,16 @@ class StyleLoader
     {
         if ($scope !== null) {
             $this->setScope($scope);
-        } elseif ($this->scope !== 'admin') {
-            unset(
-                $this->enqueuedStyles['admin_tailwind'],
-                $this->enqueuedStyles['tailwind_cdn'],
-                $this->enqueuedScripts['tailwind_cdn']
-            );
+        }
+
+        foreach (self::ALL_SCOPE_DEFAULT_STYLES as $defaultStyle) {
+            unset($this->enqueuedStyles[$defaultStyle]);
+        }
+        foreach (self::ALL_SCOPE_DEFAULT_SCRIPTS as $defaultScript) {
+            unset($this->enqueuedScripts[$defaultScript]);
         }
 
         if ($this->scope === 'auth') {
-            $this->enqueuedStyles = [];
-            $this->enqueuedScripts = [];
             $defaultStyles = ['theme_tokens', 'theme_critical', 'fontawesome', 'sweetalert2', 'outfit', 'inter', 'theme_auth_css'];
             $defaultScripts = ['sweetalert2_js', 'theme_auth_js'];
             foreach ($defaultStyles as $handle) {
@@ -379,6 +418,12 @@ class StyleLoader
     {
         return $this->enqueue('theme_auth_css')
             ->enqueue('theme_auth_js');
+    }
+
+    public function enqueueDebugToolbar(): self
+    {
+        return $this->enqueue('debug_toolbar_css')
+            ->enqueue('debug_toolbar_js');
     }
 
     public function registerGoogleFont(string $handle, string $family, string $weights = '400;500;600;700'): self

@@ -34,6 +34,8 @@ export default defineConfig({
         style: path.resolve(__dirname, 'assets/css/style.css'),
         'auth-style': path.resolve(__dirname, 'assets/css/auth.css'),
         auth: path.resolve(__dirname, 'assets/js/auth.js'),
+        'debug-toolbar-style': path.resolve(__dirname, 'assets/css/debug-toolbar.css'),
+        'debug-toolbar': path.resolve(__dirname, 'assets/js/debug-toolbar.js'),
       },
     },
   },

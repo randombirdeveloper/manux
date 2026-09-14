@@ -14,12 +14,21 @@
     "name": "rolldown-runtime"
   },
   "assets/css/auth.css": {
-    "file": "assets/auth-style-D4lxwK0R.css",
+    "file": "assets/auth-style-e4alT5tL.css",
     "name": "auth-style",
     "names": [
       "auth-style.css"
     ],
     "src": "assets/css/auth.css",
+    "isEntry": true
+  },
+  "assets/css/debug-toolbar.css": {
+    "file": "assets/debug-toolbar-style-BNBCmAJE.css",
+    "name": "debug-toolbar-style",
+    "names": [
+      "debug-toolbar-style.css"
+    ],
+    "src": "assets/css/debug-toolbar.css",
     "isEntry": true
   },
   "assets/css/style.css": {
@@ -71,6 +80,12 @@
       "assets/js/builder/page-builder.js",
       "assets/js/builder/live-designer.js"
     ]
+  },
+  "assets/js/debug-toolbar.js": {
+    "file": "assets/debug-toolbar-Dvbk6iWt.js",
+    "name": "debug-toolbar",
+    "src": "assets/js/debug-toolbar.js",
+    "isEntry": true
   },
   "assets/js/discovery/discovery-feed.js": {
     "file": "assets/discovery-feed-B0VZa8G0.js",

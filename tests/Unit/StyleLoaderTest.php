@@ -217,5 +217,54 @@ final class StyleLoaderTest extends TestCase
         $this->assertTrue($this->loader->hasStyle('theme_auth_css'));
         $this->assertTrue($this->loader->hasScript('theme_auth_js'));
     }
+
+    public function testDebugToolbarAssetRegistrationAndHelper(): void
+    {
+        $this->loader->clear();
+        $this->loader->enqueueDebugToolbar();
+
+        $this->assertTrue($this->loader->hasStyle('debug_toolbar_css'));
+        $this->assertTrue($this->loader->hasScript('debug_toolbar_js'));
+
+        $styles = $this->loader->renderStyles();
+        $this->assertStringContainsString('id="style-debug_toolbar_css"', $styles);
+
+        $scripts = $this->loader->renderScripts(true);
+        $this->assertStringContainsString('id="script-debug_toolbar_js"', $scripts);
+        $this->assertStringContainsString('type="module"', $scripts);
+    }
+
+    public function testDebugToolbarAssetsPreservedAcrossScopeChanges(): void
+    {
+        $this->loader->clear();
+        $this->loader->loadDefaults('admin');
+        $this->loader->enqueueDebugToolbar();
+
+        $this->assertTrue($this->loader->hasStyle('debug_toolbar_css'));
+        $this->assertTrue($this->loader->hasScript('debug_toolbar_js'));
+
+        $this->loader->loadDefaults('auth');
+
+        $this->assertTrue($this->loader->hasStyle('debug_toolbar_css'));
+        $this->assertTrue($this->loader->hasScript('debug_toolbar_js'));
+        $this->assertTrue($this->loader->hasStyle('theme_auth_css'));
+        $this->assertFalse($this->loader->hasStyle('theme_core'));
+        $this->assertFalse($this->loader->hasStyle('admin_css'));
+
+        $styles = $this->loader->renderStyles();
+        $this->assertStringContainsString('id="style-debug_toolbar_css"', $styles);
+        $this->assertStringContainsString('id="style-theme_auth_css"', $styles);
+
+        $scripts = $this->loader->renderScripts(true);
+        $this->assertStringContainsString('id="script-debug_toolbar_js"', $scripts);
+        $this->assertStringContainsString('id="script-theme_auth_js"', $scripts);
+
+        $this->loader->loadDefaults('forum');
+
+        $this->assertTrue($this->loader->hasStyle('debug_toolbar_css'));
+        $this->assertTrue($this->loader->hasScript('debug_toolbar_js'));
+        $this->assertTrue($this->loader->hasStyle('theme_core'));
+        $this->assertFalse($this->loader->hasStyle('theme_auth_css'));
+    }
 }
 

@@ -1,0 +1,185 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Middlewares;
+
+use App\Http\Psr7Response;
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Http\Server\MiddlewareInterface;
+use Psr\Http\Server\RequestHandlerInterface;
+
+final class HttpCacheMiddleware implements MiddlewareInterface
+{
+    private const ANON_VARY = 'Accept-Encoding, Accept-Language, HX-Request, Cookie';
+    private const AUTH_VARY = 'Accept-Encoding, Accept-Language, HX-Request, Cookie';
+
+    private const HASHED_ASSET_PATTERN = '/\.[a-f0-9]{8,}\.(js|css|woff2?|png|jpe?g|webp|avif|svg)$/i';
+
+    public function __construct(
+        private readonly int $maxAge = 60,
+        private readonly int $staleWhileRevalidate = 300
+    ) {
+    }
+
+    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
+    {
+        $method = strtoupper($request->getMethod());
+        $isSafeMethod = in_array($method, ['GET', 'HEAD'], true);
+
+        $response = $handler->handle($request);
+
+        if (!$isSafeMethod) {
+            return $response;
+        }
+
+        $statusCode = $response->getStatusCode();
+        if ($statusCode !== 200) {
+            return $response;
+        }
+
+        $path = $request->getUri()->getPath();
+
+        if ($this->isHashedAsset($path)) {
+            return $this->applyImmutableCache($response);
+        }
+
+        $isAuthenticated = $this->isAuthenticated($request);
+
+        if ($this->isPersonalizedOrSensitive($request, $response)) {
+            return $this->markPrivateNoStore($response);
+        }
+
+        $isHtmxRequest = $request->getHeaderLine('HX-Request') !== '';
+        if ($isHtmxRequest && $isAuthenticated) {
+            return $this->markPrivateNoCache($response);
+        }
+
+        $bodyContent = (string)$response->getBody();
+        if ($bodyContent === '') {
+            return $response;
+        }
+
+        $etag = '"' . md5($bodyContent) . '"';
+        $clientEtag = trim($request->getHeaderLine('If-None-Match'));
+
+        $cacheControl = "public, max-age={$this->maxAge}, stale-while-revalidate={$this->staleWhileRevalidate}";
+        $vary = $isAuthenticated ? self::AUTH_VARY : self::ANON_VARY;
+
+        if ($clientEtag !== '' && ($clientEtag === $etag || $clientEtag === trim($etag, '"') || str_contains($clientEtag, $etag))) {
+            return new Psr7Response(304, [
+                'ETag' => $etag,
+                'Cache-Control' => $cacheControl,
+                'Vary' => $vary,
+            ], '');
+        }
+
+        $response = $response->withHeader('ETag', $etag);
+        if (!$response->hasHeader('Vary')) {
+            $response = $response->withHeader('Vary', $vary);
+        }
+
+        if (!$response->hasHeader('Cache-Control')) {
+            $response = $response->withHeader('Cache-Control', $cacheControl);
+        }
+
+        return $response;
+    }
+
+    private function isHashedAsset(string $path): bool
+    {
+        return (bool)preg_match(self::HASHED_ASSET_PATTERN, $path);
+    }
+
+    private function applyImmutableCache(ResponseInterface $response): ResponseInterface
+    {
+        return $response
+            ->withHeader('Cache-Control', 'public, max-age=31536000, immutable')
+            ->withHeader('Vary', 'Accept-Encoding');
+    }
+
+    private function isPersonalizedOrSensitive(ServerRequestInterface $request, ResponseInterface $response): bool
+    {
+        if ($response->hasHeader('Set-Cookie')) {
+            return true;
+        }
+
+        $existingCacheControl = strtolower($response->getHeaderLine('Cache-Control'));
+        if (str_contains($existingCacheControl, 'private') || str_contains($existingCacheControl, 'no-store')) {
+            return true;
+        }
+
+        if ($request->getAttribute('debug_toolbar_active', false) === true) {
+            return true;
+        }
+
+        if ($response->hasHeader('X-Debug-Toolbar')) {
+            return true;
+        }
+
+        if ($this->isAuthenticated($request)) {
+            return true;
+        }
+
+        $path = $request->getUri()->getPath();
+        $adminBase = '/' . (function_exists('admin_prefix') ? admin_prefix() : 'admin');
+
+        if (
+            str_starts_with($path, $adminBase) ||
+            str_starts_with($path, '/messages') ||
+            str_starts_with($path, '/conversations') ||
+            str_starts_with($path, '/notifications') ||
+            str_starts_with($path, '/user/settings') ||
+            str_starts_with($path, '/auth/')
+        ) {
+            return true;
+        }
+
+        $queryParams = $request->getQueryParams();
+        if (isset($queryParams['token']) || isset($queryParams['signature']) || isset($queryParams['csrf'])) {
+            return true;
+        }
+
+        return false;
+    }
+
+    private function isAuthenticated(ServerRequestInterface $request): bool
+    {
+        if (session_status() === PHP_SESSION_ACTIVE && !empty($_SESSION['user_id'])) {
+            return true;
+        }
+
+        $authUserId = $request->getAttribute('user_id') ?? $request->getAttribute('auth_user_id');
+        if ($authUserId !== null && (int)$authUserId > 0) {
+            return true;
+        }
+
+        if ($request->getAttribute('user') !== null) {
+            return true;
+        }
+
+        $authHeader = $request->getHeaderLine('Authorization');
+        if (!empty($authHeader) && (str_starts_with($authHeader, 'Bearer ') || str_starts_with($authHeader, 'Basic '))) {
+            return true;
+        }
+
+        return false;
+    }
+
+    private function markPrivateNoStore(ResponseInterface $response): ResponseInterface
+    {
+        $current = $response->getHeaderLine('Cache-Control');
+        if ($current === '' || !str_contains(strtolower($current), 'private')) {
+            return $response->withHeader('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+        }
+
+        return $response;
+    }
+
+    private function markPrivateNoCache(ResponseInterface $response): ResponseInterface
+    {
+        return $response->withHeader('Cache-Control', 'private, no-cache, must-revalidate');
+    }
+}
+

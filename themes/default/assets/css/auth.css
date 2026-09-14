@@ -835,14 +835,6 @@ html.light .auth-card,
     margin: 1rem 0;
 }
 
-#manux-debug-toolbar {
-    z-index: 99999;
-}
-
-.auth-container {
-    padding-bottom: 60px;
-}
-
 @media (max-width: 640px) {
     .auth-topbar {
         padding: 1rem 1rem 0.5rem;
