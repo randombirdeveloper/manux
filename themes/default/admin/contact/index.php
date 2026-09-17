@@ -31,7 +31,7 @@ $contactForm = FormBuilder::create(route('admin.contact'), 'POST')
     <div class="flex items-center justify-between">
         <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
             <i class="fa-solid fa-headset text-brand-600"></i>
-            <span><?= htmlspecialchars(__('admin.modules.contact.title'), ENT_QUOTES, 'UTF-8') ?></span>
+            <span><?= sanitize(__('admin.modules.contact.title')) ?></span>
         </h1>
     </div>
 

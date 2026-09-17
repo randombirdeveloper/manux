@@ -14,10 +14,13 @@ class ThreadSeoService
     {
         if ($repository instanceof SeoMetadataRepositoryInterface) {
             $this->repository = $repository;
+        } elseif ($repository !== null) {
+            $created = \App\Infrastructure\Persistence\RepositoryFactory::create('App\Modules\Experience\Infrastructure\Persistence\DatabaseSeoMetadataRepository', $repository);
+            $this->repository = $created instanceof SeoMetadataRepositoryInterface ? $created : null;
         } elseif (function_exists('app') && app()->has(SeoMetadataRepositoryInterface::class)) {
             $this->repository = app(SeoMetadataRepositoryInterface::class);
         } else {
-            $created = \App\Infrastructure\Persistence\RepositoryFactory::create('App\Modules\Experience\Infrastructure\Persistence\DatabaseSeoMetadataRepository', $repository);
+            $created = \App\Infrastructure\Persistence\RepositoryFactory::create('App\Modules\Experience\Infrastructure\Persistence\DatabaseSeoMetadataRepository', null);
             $this->repository = $created instanceof SeoMetadataRepositoryInterface ? $created : null;
         }
     }
@@ -39,12 +42,17 @@ class ThreadSeoService
 
     public function renderHeadMeta(int $threadId): string
     {
-        $seo = $this->getSeoForThread($threadId);
-        if ($seo === null) {
-            return '';
-        }
+        $seo = $this->getSeoForThread($threadId) ?? [];
+
+        $ogType = !empty($seo['og_type']) ? $seo['og_type'] : 'article';
+        $twitterCard = !empty($seo['twitter_card']) ? $seo['twitter_card'] : 'summary_large_image';
+        $canonicalUrl = !empty($seo['canonical_url']) ? $seo['canonical_url'] : route_path('threads.show', ['id' => $threadId]);
 
         $html = '';
+        $html .= '<meta property="og:type" content="' . htmlspecialchars($ogType, ENT_QUOTES, 'UTF-8') . '">' . "\n";
+        $html .= '<meta name="twitter:card" content="' . htmlspecialchars($twitterCard, ENT_QUOTES, 'UTF-8') . '">' . "\n";
+        $html .= '<link rel="canonical" href="' . htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') . '">' . "\n";
+
         if (!empty($seo['meta_description'])) {
             $html .= '<meta name="description" content="' . htmlspecialchars($seo['meta_description'], ENT_QUOTES, 'UTF-8') . '">' . "\n";
             $html .= '<meta property="og:description" content="' . htmlspecialchars($seo['meta_description'], ENT_QUOTES, 'UTF-8') . '">' . "\n";
@@ -54,9 +62,6 @@ class ThreadSeoService
         }
         if (!empty($seo['meta_title'])) {
             $html .= '<meta property="og:title" content="' . htmlspecialchars($seo['meta_title'], ENT_QUOTES, 'UTF-8') . '">' . "\n";
-        }
-        if (!empty($seo['canonical_url'])) {
-            $html .= '<link rel="canonical" href="' . htmlspecialchars($seo['canonical_url'], ENT_QUOTES, 'UTF-8') . '">' . "\n";
         }
         if (!empty($seo['og_image'])) {
             $html .= '<meta property="og:image" content="' . htmlspecialchars($seo['og_image'], ENT_QUOTES, 'UTF-8') . '">' . "\n";

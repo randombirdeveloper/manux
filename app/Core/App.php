@@ -53,6 +53,8 @@ class App
                 : new ExceptionHandler($this->translator);
 
             return $exceptionHandler->handle($e, $request);
+        } finally {
+            $this->container->forgetScoped();
         }
     }
 

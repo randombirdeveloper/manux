@@ -21,8 +21,17 @@ class SitemapGenerator
 
     public function generate(int $maxUrlsPerShard = 50000): string
     {
-        $categories = $this->em->findAll(Category::class);
-        $threads = $this->em->findAll(Thread::class);
+        try {
+            $categories = $this->em->findAll(Category::class);
+        } catch (\Throwable $e) {
+            $categories = [];
+        }
+
+        try {
+            $threads = $this->em->findAll(Thread::class);
+        } catch (\Throwable $e) {
+            $threads = [];
+        }
 
         $urls = [];
         $urls[] = [
@@ -56,7 +65,7 @@ class SitemapGenerator
         }
 
         $xml = $this->buildUrlsetXml($urls);
-        $outputPath = dirname(__DIR__, 2) . '/public/sitemap.xml';
+        $outputPath = \App\Core\Path::public('sitemap.xml');
         if (is_dir(dirname($outputPath))) {
             file_put_contents($outputPath, $xml);
         }
@@ -66,8 +75,17 @@ class SitemapGenerator
 
     public function generateShards(int $maxUrlsPerShard = 50000): array
     {
-        $categories = $this->em->findAll(Category::class);
-        $threads = $this->em->findAll(Thread::class);
+        try {
+            $categories = $this->em->findAll(Category::class);
+        } catch (\Throwable $e) {
+            $categories = [];
+        }
+
+        try {
+            $threads = $this->em->findAll(Thread::class);
+        } catch (\Throwable $e) {
+            $threads = [];
+        }
 
         $urls = [];
         $urls[] = ['loc' => $this->baseUrl . '/', 'changefreq' => 'daily', 'priority' => '1.0', 'lastmod' => date('Y-m-d')];
@@ -97,7 +115,7 @@ class SitemapGenerator
         $indexXml = '<?xml version="1.0" encoding="UTF-8"?>' . PHP_EOL;
         $indexXml .= '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . PHP_EOL;
 
-        $publicDir = dirname(__DIR__, 2) . '/public';
+        $publicDir = \App\Core\Path::public();
 
         foreach ($chunks as $index => $chunk) {
             $shardNum = $index + 1;

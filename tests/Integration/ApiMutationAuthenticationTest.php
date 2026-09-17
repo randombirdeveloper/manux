@@ -21,14 +21,13 @@ class ApiMutationAuthenticationTest extends TestCase
     protected function setUp(): void
     {
         $this->router = new Router();
-        $router = $this->router;
-        require __DIR__ . '/../../routes/api.php';
+        \App\Core\FileLoader::load('routes.api', ['router' => $this->router]);
         $this->entityManager = new EntityManager();
     }
 
     public function testMutationWithoutBearerIsRejected(): void
     {
-        $request = new Psr7Request('POST', '/api/v1/threads', [], (string)json_encode([
+        $request = new Psr7Request('POST', route_path('api.v1.post.threads'), [], (string)json_encode([
             'category_id' => 1,
             'title' => 'Unauthorized thread',
             'content' => 'Unauthorized thread content',
@@ -43,7 +42,7 @@ class ApiMutationAuthenticationTest extends TestCase
     {
         $category = $this->entityManager->findOneBy(Category::class, ['slug' => 'general-discussion']);
         $token = (new PersonalAccessToken($this->entityManager))->issueToken(1, 'integration');
-        $request = (new Psr7Request('POST', '/api/v1/threads', [], (string)json_encode([
+        $request = (new Psr7Request('POST', route_path('api.v1.post.threads'), [], (string)json_encode([
             'category_id' => $category?->id,
             'user_id' => 999,
             'title' => 'Authenticated actor thread',
@@ -62,10 +61,13 @@ class ApiMutationAuthenticationTest extends TestCase
     public function testEveryNonPublicMutationUsesApiAuthentication(): void
     {
         $publicMutations = [
-            '/api/v1/auth/register',
-            '/api/v1/auth/login',
-            '/api/v1/auth/forgot-password',
-            '/api/v1/auth/reset-password',
+            route_path('api.v1.post.auth.register'),
+            route_path('api.v1.post.auth.login'),
+            route_path('api.v1.post.auth.forgot.password'),
+            route_path('api.v1.post.auth.reset.password'),
+            '/api/v1/auth/guest-nickname',
+            '/api/v1/telemetry/web-vitals',
+            route_path('api.v1.post.feed.events'),
         ];
 
         foreach ($this->router->registeredRoutes() as $route) {

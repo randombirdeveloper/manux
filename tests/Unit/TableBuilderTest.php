@@ -65,7 +65,7 @@ class TableBuilderTest extends TestCase
             {
                 return [
                     new TableColumn('name', 'Name'),
-                    new TableColumn('status', 'Status', static fn(mixed $value): string => '<strong>' . htmlspecialchars((string)$value) . '</strong>', 'center', false),
+                    new TableColumn('status', 'Status', static fn(mixed $value): string => '<strong>' . sanitize((string)$value) . '</strong>', 'center', false),
                 ];
             }
 

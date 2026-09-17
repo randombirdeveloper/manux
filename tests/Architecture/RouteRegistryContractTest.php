@@ -10,7 +10,7 @@ final class RouteRegistryContractTest extends TestCase
 {
     public function testNamesCallbacksMethodsAndReverseRoutingAreCanonical(): void
     {
-        $registry = require dirname(__DIR__, 2) . '/routes/route_registry.php';
+        $registry = \App\Core\FileLoader::load('routes.registry');
         $allowedMethods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
 
         foreach ($registry as $name => $definition) {
@@ -33,7 +33,7 @@ final class RouteRegistryContractTest extends TestCase
 
     public function testLocalizedMethodAndPathPairsDoNotCollide(): void
     {
-        $registry = require dirname(__DIR__, 2) . '/routes/route_registry.php';
+        $registry = \App\Core\FileLoader::load('routes.registry');
         foreach (['en', 'tr', 'de'] as $locale) {
             $seen = [];
             foreach ($registry as $name => $definition) {

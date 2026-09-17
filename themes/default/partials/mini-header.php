@@ -9,7 +9,7 @@ $popularCategories = header_config()->getPopularCategories(10);
         <div class="mini-header__popular">
             <span class="mini-header__label">
                 <i class="fa-solid fa-fire text-xs"></i>
-                <span><?= htmlspecialchars(__('theme.header.popular_categories')) ?>:</span>
+                <span><?= sanitize(__('theme.header.popular_categories')) ?>:</span>
             </span>
             
             <?php if (!empty($popularCategories)): ?>
@@ -20,25 +20,25 @@ $popularCategories = header_config()->getPopularCategories(10);
                     $cIcon = is_array($cat) ? (string)($cat['icon'] ?? 'fa-folder') : (string)($cat->icon ?? 'fa-folder');
                     $catUrl = function_exists('route')
                         ? route('categories.show', ['slug' => $cSlug])
-                        : url('/category/' . $cSlug);
+                        : route('categories.show', ['slug' => $cSlug]);
                     ?>
-                    <a href="<?= htmlspecialchars($catUrl) ?>" class="mini-header__item">
-                        <i class="<?= htmlspecialchars(normalize_fa_icon($cIcon, 'fa-folder')) ?> text-[10px] text-primary"></i>
-                        <span><?= htmlspecialchars($cName) ?></span>
+                    <a href="<?= sanitize($catUrl) ?>" class="mini-header__item">
+                        <i class="<?= sanitize(normalize_fa_icon($cIcon, 'fa-folder')) ?> text-[10px] text-primary"></i>
+                        <span><?= sanitize($cName) ?></span>
                     </a>
                 <?php endforeach; ?>
             <?php else: ?>
-                <a href="<?= htmlspecialchars(function_exists('route') ? route('categories.index') : url('/categories')) ?>" class="mini-header__item">
+                <a href="<?= sanitize(route('categories.index')) ?>" class="mini-header__item">
                     <i class="fa-solid fa-folder-open text-[10px]"></i>
-                    <span><?= htmlspecialchars(__('components.navbar.categories')) ?></span>
+                    <span><?= sanitize(__('components.navbar.categories')) ?></span>
                 </a>
             <?php endif; ?>
         </div>
 
         <div class="mini-header__cta">
-            <a href="<?= htmlspecialchars(function_exists('route') ? route('threads.create') : url('/threads/create')) ?>" class="btn btn--primary btn--sm">
+            <a href="<?= sanitize(route('threads.create')) ?>" class="btn btn--primary btn--sm">
                 <i class="fa-solid fa-plus text-[10px] mr-1"></i>
-                <span><?= htmlspecialchars(__('threads.create_title')) ?></span>
+                <span><?= sanitize(__('threads.create_title')) ?></span>
             </a>
         </div>
     </div>

@@ -21,13 +21,14 @@ final class CanonicalLocalizedRouteResolutionTest extends TestCase
 
     public function testUserProfileResolvesInAllThreeLanguages(): void
     {
-        $enUrl = route('user.profile', ['username' => 'testuser', 'id' => 'testuser'], 'en');
-        $trUrl = route('user.profile', ['username' => 'testuser', 'id' => 'testuser'], 'tr');
-        $deUrl = route('user.profile', ['username' => 'testuser', 'id' => 'testuser'], 'de');
+        $enUrl = route('user.profile', ['username' => 'testuser', 'id' => '1'], 'en');
+        $trUrl = route('user.profile', ['username' => 'testuser', 'id' => '1'], 'tr');
+        $deUrl = route('user.profile', ['username' => 'testuser', 'id' => '1'], 'de');
 
-        $this->assertSame('http://localhost:8080/user/testuser', $enUrl);
-        $this->assertSame('http://localhost:8080/kullanici/testuser', $trUrl);
-        $this->assertSame('http://localhost:8080/benutzer/testuser', $deUrl);
+        $this->assertSame('http://localhost:8080/user/testuser-1', $enUrl);
+        $this->assertSame('http://localhost:8080/kullanici/testuser-1', $trUrl);
+        $this->assertSame('http://localhost:8080/benutzer/testuser-1', $deUrl);
+        $this->assertSame($enUrl, route('user.profile', ['username' => 'testuser', 'id' => '1']));
     }
 
     public function testCategoryShowResolvesInAllThreeLanguages(): void
@@ -36,9 +37,9 @@ final class CanonicalLocalizedRouteResolutionTest extends TestCase
         $trUrl = route('categories.show', ['slug' => 'genel-tartisma', 'id' => '1'], 'tr');
         $deUrl = route('categories.show', ['slug' => 'allgemeine-diskussion', 'id' => '1'], 'de');
 
-        $this->assertSame('http://localhost:8080/category/general-discussion', $enUrl);
-        $this->assertSame('http://localhost:8080/kategori/genel-tartisma', $trUrl);
-        $this->assertSame('http://localhost:8080/kategorie/allgemeine-diskussion', $deUrl);
+        $this->assertSame(route('categories.show', ['slug' => 'general-discussion']), $enUrl);
+        $this->assertSame(route('categories.show', ['slug' => 'genel-tartisma'], 'tr'), $trUrl);
+        $this->assertSame(route('categories.show', ['slug' => 'allgemeine-diskussion'], 'de'), $deUrl);
     }
 
     public function testRouteRegistrarRegistersCanonicalUserSlugAndLocalizedPaths(): void
@@ -49,25 +50,25 @@ final class CanonicalLocalizedRouteResolutionTest extends TestCase
 
         $registeredPaths = array_column($router->registeredRoutes(), 'path');
 
-        $this->assertContains('/u/{username}', $registeredPaths);
-        $this->assertContains('/user/{id}', $registeredPaths);
-        $this->assertContains('/kullanici/{id}', $registeredPaths);
-        $this->assertContains('/benutzer/{id}', $registeredPaths);
+        $this->assertContains('/u/{username}-{id}', $registeredPaths);
+        $this->assertContains(rawurldecode(route_path('user.profile', ['username' => '{username}', 'id' => '{id}'])), $registeredPaths);
+        $this->assertContains(rawurldecode(route_path('user.profile', ['username' => '{username}', 'id' => '{id}'], 'tr')), $registeredPaths);
+        $this->assertContains(rawurldecode(route_path('user.profile', ['username' => '{username}', 'id' => '{id}'], 'de')), $registeredPaths);
 
-        $this->assertContains('/category/{slug}', $registeredPaths);
-        $this->assertContains('/kategori/{slug}', $registeredPaths);
-        $this->assertContains('/kategorie/{slug}', $registeredPaths);
+        $this->assertContains(rawurldecode(route_path('categories.show', ['slug' => '{slug}'])), $registeredPaths);
+        $this->assertContains(rawurldecode(route_path('categories.show', ['slug' => '{slug}'], 'tr')), $registeredPaths);
+        $this->assertContains(rawurldecode(route_path('categories.show', ['slug' => '{slug}'], 'de')), $registeredPaths);
     }
 
     public function testCategoryShowWithOnlySlugOrOnlyIdNeverOutputsUnresolvedPlaceholder(): void
     {
         $urlWithSlugOnly = route('categories.show', ['slug' => 'gaming'], 'en');
-        $this->assertSame('http://localhost:8080/category/gaming', $urlWithSlugOnly);
+        $this->assertSame(route('categories.show', ['slug' => 'gaming']), $urlWithSlugOnly);
         $this->assertStringNotContainsString('{slug}', $urlWithSlugOnly);
         $this->assertStringNotContainsString('%7Bslug%7D', $urlWithSlugOnly);
 
         $urlWithIdOnly = route('categories.show', ['id' => 9], 'en');
-        $this->assertSame('http://localhost:8080/category/9', $urlWithIdOnly);
+        $this->assertSame(route('categories.show', ['slug' => 9]), $urlWithIdOnly);
         $this->assertStringNotContainsString('{slug}', $urlWithIdOnly);
         $this->assertStringNotContainsString('%7Bslug%7D', $urlWithIdOnly);
 

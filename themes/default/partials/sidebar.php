@@ -23,9 +23,9 @@ $sidebarThreads = (array)($forumStats['latest_threads'] ?? []);
         <div class="sidebar-widget__header">
             <h3 class="sidebar-widget__title">
                 <i class="fa-solid <?= $currentUserId > 0 ? 'fa-user-check' : 'fa-door-open' ?>"></i>
-                <?= htmlspecialchars($currentUserId > 0 ? __('theme.sidebar.member_panel') : __('theme.sidebar.welcome_guest')) ?>
+                <?= sanitize($currentUserId > 0 ? __('theme.sidebar.member_panel') : __('theme.sidebar.welcome_guest')) ?>
             </h3>
-            <button type="button" class="sidebar-widget__toggle" aria-label="<?= htmlspecialchars((string)__('theme.sidebar.collapse_widget')) ?>">
+            <button type="button" class="sidebar-widget__toggle" aria-label="<?= sanitize((string)__('theme.sidebar.collapse_widget')) ?>">
                 <i class="fa-solid fa-chevron-down"></i>
             </button>
         </div>
@@ -34,34 +34,34 @@ $sidebarThreads = (array)($forumStats['latest_threads'] ?? []);
                 <div class="user-quick-profile">
                     <div class="user-quick-profile__avatar-wrap">
                         <?php if ($currentUserAvatar !== ''): ?>
-                            <img src="<?= htmlspecialchars($currentUserAvatar) ?>" alt="<?= htmlspecialchars($currentUsername) ?>" class="user-quick-profile__avatar" />
+                            <img src="<?= sanitize($currentUserAvatar) ?>" alt="<?= sanitize($currentUsername) ?>" class="user-quick-profile__avatar" />
                         <?php else: ?>
-                            <div class="avatar-fallback avatar-fallback--lg"><?= htmlspecialchars($userInitials) ?></div>
+                            <div class="avatar-fallback avatar-fallback--lg"><?= sanitize($userInitials) ?></div>
                         <?php endif; ?>
                     </div>
                     <div>
-                        <h4 class="user-quick-profile__name"><?= htmlspecialchars($currentUsername) ?></h4>
-                        <span class="badge badge--primary user-quick-profile__role"><?= htmlspecialchars($currentUserRole) ?></span>
+                        <h4 class="user-quick-profile__name"><?= sanitize($currentUsername) ?></h4>
+                        <span class="badge badge--primary user-quick-profile__role"><?= sanitize($currentUserRole) ?></span>
                     </div>
 
                     <div class="user-quick-profile__stats">
                         <div class="user-quick-profile__stat-item">
                             <span class="user-quick-profile__stat-value"><?= $currentUserPoints ?></span>
-                            <span class="user-quick-profile__stat-label"><?= htmlspecialchars(__('gamification.leaderboard.points')) ?></span>
+                            <span class="user-quick-profile__stat-label"><?= sanitize(__('gamification.leaderboard.points')) ?></span>
                         </div>
                         <div class="user-quick-profile__stat-item">
                             <span class="user-quick-profile__stat-value"><?= $statThreads ?></span>
-                            <span class="user-quick-profile__stat-label"><?= htmlspecialchars(__('theme.sidebar.member_topics')) ?></span>
+                            <span class="user-quick-profile__stat-label"><?= sanitize(__('theme.sidebar.member_topics')) ?></span>
                         </div>
                         <div class="user-quick-profile__stat-item">
                             <span class="user-quick-profile__stat-value"><?= $statPosts ?></span>
-                            <span class="user-quick-profile__stat-label"><?= htmlspecialchars(__('theme.sidebar.member_posts')) ?></span>
+                            <span class="user-quick-profile__stat-label"><?= sanitize(__('theme.sidebar.member_posts')) ?></span>
                         </div>
                     </div>
 
                     <div class="btn--block mt-2">
-                        <a href="<?= htmlspecialchars(function_exists('route') ? route('threads.create') : url('/threads/create')) ?>" class="btn btn--primary btn--sm btn--block">
-                            <i class="fa-solid fa-plus mr-1"></i><?= htmlspecialchars(__('threads.create_title')) ?>
+                        <a href="<?= sanitize(route('threads.create')) ?>" class="btn btn--primary btn--sm btn--block">
+                            <i class="fa-solid fa-plus mr-1"></i><?= sanitize(__('threads.create_title')) ?>
                         </a>
                     </div>
                 </div>
@@ -71,14 +71,14 @@ $sidebarThreads = (array)($forumStats['latest_threads'] ?? []);
                         <i class="fa-solid fa-users"></i>
                     </div>
                     <p class="guest-welcome-card__text">
-                        <?= htmlspecialchars(__('theme.sidebar.guest_desc')) ?>
+                        <?= sanitize(__('theme.sidebar.guest_desc')) ?>
                     </p>
                     <div class="guest-welcome-card__actions">
-                        <a href="<?= htmlspecialchars(function_exists('route') ? route('login') : url('/login')) ?>" class="btn btn--outline btn--sm btn--block">
-                            <i class="fa-solid fa-right-to-bracket mr-1"></i><?= htmlspecialchars(__('components.navbar.login')) ?>
+                        <a href="<?= sanitize(route('login')) ?>" class="btn btn--outline btn--sm btn--block">
+                            <i class="fa-solid fa-right-to-bracket mr-1"></i><?= sanitize(__('components.navbar.login')) ?>
                         </a>
-                        <a href="<?= htmlspecialchars(function_exists('route') ? route('register') : url('/register')) ?>" class="btn btn--primary btn--sm btn--block">
-                            <i class="fa-solid fa-user-plus mr-1"></i><?= htmlspecialchars(__('components.navbar.register')) ?>
+                        <a href="<?= sanitize(route('register')) ?>" class="btn btn--primary btn--sm btn--block">
+                            <i class="fa-solid fa-user-plus mr-1"></i><?= sanitize(__('components.navbar.register')) ?>
                         </a>
                     </div>
                 </div>
@@ -91,9 +91,9 @@ $sidebarThreads = (array)($forumStats['latest_threads'] ?? []);
             <div class="sidebar-widget__header">
                 <h3 class="sidebar-widget__title">
                     <i class="fa-solid fa-chart-simple"></i>
-                    <?= htmlspecialchars(__('theme.sidebar.statistics')) ?>
+                    <?= sanitize(__('theme.sidebar.statistics')) ?>
                 </h3>
-                <button type="button" class="sidebar-widget__toggle" aria-label="<?= htmlspecialchars((string)__('theme.sidebar.collapse_widget')) ?>">
+                <button type="button" class="sidebar-widget__toggle" aria-label="<?= sanitize((string)__('theme.sidebar.collapse_widget')) ?>">
                     <i class="fa-solid fa-chevron-down"></i>
                 </button>
             </div>
@@ -101,21 +101,21 @@ $sidebarThreads = (array)($forumStats['latest_threads'] ?? []);
                 <div class="forum-stats-grid">
                     <div class="forum-stat-box">
                         <span class="forum-stat-box__value"><?= number_format($statThreads) ?></span>
-                        <span class="forum-stat-box__label"><?= htmlspecialchars(__('messages.threads')) ?></span>
+                        <span class="forum-stat-box__label"><?= sanitize(__('messages.threads')) ?></span>
                     </div>
                     <div class="forum-stat-box">
                         <span class="forum-stat-box__value"><?= number_format($statPosts) ?></span>
-                        <span class="forum-stat-box__label"><?= htmlspecialchars(__('theme.postbit.posts')) ?></span>
+                        <span class="forum-stat-box__label"><?= sanitize(__('theme.postbit.posts')) ?></span>
                     </div>
                     <div class="forum-stat-box">
                         <span class="forum-stat-box__value"><?= number_format($statMembers) ?></span>
-                        <span class="forum-stat-box__label"><?= htmlspecialchars(__('components.navbar.members')) ?></span>
+                        <span class="forum-stat-box__label"><?= sanitize(__('components.navbar.members')) ?></span>
                     </div>
                     <div class="forum-stat-box">
-                        <span class="forum-stat-box__value truncate" title="<?= htmlspecialchars($latestMemberName) ?>">
-                            <?= htmlspecialchars($latestMemberName !== '' ? $latestMemberName : '-') ?>
+                        <span class="forum-stat-box__value truncate" title="<?= sanitize($latestMemberName) ?>">
+                            <?= sanitize($latestMemberName !== '' ? $latestMemberName : '-') ?>
                         </span>
-                        <span class="forum-stat-box__label"><?= htmlspecialchars(__('theme.sidebar.latest_member')) ?></span>
+                        <span class="forum-stat-box__label"><?= sanitize(__('theme.sidebar.latest_member')) ?></span>
                     </div>
                 </div>
             </div>
@@ -127,9 +127,9 @@ $sidebarThreads = (array)($forumStats['latest_threads'] ?? []);
             <div class="sidebar-widget__header">
                 <h3 class="sidebar-widget__title">
                     <i class="fa-solid fa-clock-rotate-left"></i>
-                    <?= htmlspecialchars(__('theme.sidebar.latest_activity')) ?>
+                    <?= sanitize(__('theme.sidebar.latest_activity')) ?>
                 </h3>
-                <button type="button" class="sidebar-widget__toggle" aria-label="<?= htmlspecialchars((string)__('theme.sidebar.collapse_widget')) ?>">
+                <button type="button" class="sidebar-widget__toggle" aria-label="<?= sanitize((string)__('theme.sidebar.collapse_widget')) ?>">
                     <i class="fa-solid fa-chevron-down"></i>
                 </button>
             </div>
@@ -140,22 +140,22 @@ $sidebarThreads = (array)($forumStats['latest_threads'] ?? []);
                         $stAuthor = (string)($st->author_name ?? ($st->username ?? __('components.forum.author')));
                         $stAvatar = (string)($st->author_avatar ?? ($st->avatar ?? ''));
                         $stInitials = mb_strtoupper(mb_substr($stAuthor !== '' ? $stAuthor : 'M', 0, 2, 'UTF-8'), 'UTF-8');
-                        $stUrl = function_exists('route') ? route('threads.show', ['id' => $st->id]) : url('/threads/' . $st->id);
+                        $stUrl = thread_url($st);
                         ?>
                         <div class="latest-thread-item">
                             <?php if ($stAvatar !== ''): ?>
-                                <img src="<?= htmlspecialchars($stAvatar) ?>" alt="<?= htmlspecialchars($stAuthor) ?>" class="latest-thread-item__avatar" />
+                                <img src="<?= sanitize($stAvatar) ?>" alt="<?= sanitize($stAuthor) ?>" class="latest-thread-item__avatar" />
                             <?php else: ?>
-                                <div class="avatar-fallback avatar-fallback--sm"><?= htmlspecialchars($stInitials) ?></div>
+                                <div class="avatar-fallback avatar-fallback--sm"><?= sanitize($stInitials) ?></div>
                             <?php endif; ?>
                             <div class="latest-thread-item__content">
-                                <a href="<?= htmlspecialchars($stUrl) ?>" class="latest-thread-item__title" title="<?= htmlspecialchars($st->title) ?>">
-                                    <?= htmlspecialchars($st->title) ?>
+                                <a href="<?= sanitize($stUrl) ?>" class="latest-thread-item__title" title="<?= sanitize($st->title) ?>">
+                                    <?= sanitize($st->title) ?>
                                 </a>
                                 <div class="latest-thread-item__meta">
-                                    <span><?= htmlspecialchars($stAuthor) ?></span>
+                                    <span><?= sanitize($stAuthor) ?></span>
                                     <span>&bull;</span>
-                                    <span><?= htmlspecialchars(substr((string)$st->created_at, 0, 10)) ?></span>
+                                    <span><?= sanitize(function_exists('format_localized_date') ? format_localized_date((string)$st->created_at) : substr((string)$st->created_at, 0, 10)) ?></span>
                                 </div>
                             </div>
                         </div>
@@ -169,9 +169,9 @@ $sidebarThreads = (array)($forumStats['latest_threads'] ?? []);
         <div class="sidebar-widget__header">
             <h3 class="sidebar-widget__title">
                 <i class="fa-solid fa-circle-dot text-success"></i>
-                <?= htmlspecialchars(__('theme.sidebar.online_members')) ?>
+                <?= sanitize(__('theme.sidebar.online_members')) ?>
             </h3>
-            <button type="button" class="sidebar-widget__toggle" aria-label="<?= htmlspecialchars((string)__('theme.sidebar.collapse_widget')) ?>">
+            <button type="button" class="sidebar-widget__toggle" aria-label="<?= sanitize((string)__('theme.sidebar.collapse_widget')) ?>">
                 <i class="fa-solid fa-chevron-down"></i>
             </button>
         </div>
@@ -183,23 +183,24 @@ $sidebarThreads = (array)($forumStats['latest_threads'] ?? []);
                         $mName = (string)($mem['username'] ?? '');
                         $mAvatar = (string)($mem['avatar'] ?? '');
                         $mInitials = mb_strtoupper(mb_substr($mName !== '' ? $mName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
-                        $mUrl = function_exists('route') ? route('user.profile', ['username' => $mName, 'id' => $mName]) : url('/u/' . rawurlencode($mName));
+                        $mId = (int)($mem['id'] ?? 0);
+                        $mUrl = route('user.profile', ['username' => $mName, 'id' => (string)$mId]);
                         ?>
-                        <a href="<?= htmlspecialchars($mUrl) ?>" class="inline-block" title="<?= htmlspecialchars($mName) ?>">
+                        <a href="<?= sanitize($mUrl) ?>" class="inline-block" title="<?= sanitize($mName) ?>">
                             <?php if ($mAvatar !== ''): ?>
-                                <img src="<?= htmlspecialchars($mAvatar) ?>" alt="<?= htmlspecialchars($mName) ?>" class="online-member-avatar" />
+                                <img src="<?= sanitize($mAvatar) ?>" alt="<?= sanitize($mName) ?>" class="online-member-avatar" />
                             <?php else: ?>
-                                <div class="avatar-fallback avatar-fallback--sm"><?= htmlspecialchars($mInitials) ?></div>
+                                <div class="avatar-fallback avatar-fallback--sm"><?= sanitize($mInitials) ?></div>
                             <?php endif; ?>
                         </a>
                     <?php endforeach; ?>
                 </div>
                 <div class="online-members-count">
-                    <span><?= htmlspecialchars(__('components.navbar.members')) ?>: <strong><?= count($onlineMembersList) ?></strong></span>
+                    <span><?= sanitize(__('components.navbar.members')) ?>: <strong><?= count($onlineMembersList) ?></strong></span>
                 </div>
             <?php else: ?>
                 <div class="online-members-empty">
-                    <?= htmlspecialchars(__('theme.stats.no_online_users')) ?>
+                    <?= sanitize(__('theme.stats.no_online_users')) ?>
                 </div>
             <?php endif; ?>
         </div>

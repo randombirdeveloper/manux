@@ -15,6 +15,7 @@ class CreateThreadCommand implements CommandInterface
     public ?int $prefix_id = null;
     public bool $is_private = false;
     public ?string $participants = null;
+    public ?string $guest_nickname = null;
 
     public function __construct(
         int $category_id,
@@ -24,10 +25,12 @@ class CreateThreadCommand implements CommandInterface
         string|int|null $contentOrPrefix = null,
         ?int $prefix_id = null,
         bool $is_private = false,
-        ?string $participants = null
+        ?string $participants = null,
+        ?string $guest_nickname = null
     ) {
         $this->is_private = $is_private;
         $this->participants = $participants;
+        $this->guest_nickname = $guest_nickname;
         $this->category_id = $category_id;
         $this->user_id = $user_id;
         $this->title = $title;

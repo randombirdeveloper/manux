@@ -56,7 +56,7 @@ final class PollRevoteTest extends TestCase
         $vote->votable_id = 11;
         $this->store->save($vote);
 
-        $request = new Psr7Request('POST', '/api/v1/polls/1/vote', [], json_encode(['option_id' => 12]));
+        $request = new Psr7Request('POST', route_path('api.v1.post.polls.id.vote', ['id' => 1]), [], json_encode(['option_id' => 12]));
         $response = $this->controller->vote($request, 1);
 
         self::assertSame(400, $response->getStatusCode());
@@ -90,7 +90,7 @@ final class PollRevoteTest extends TestCase
         $vote->votable_id = 21;
         $this->store->save($vote);
 
-        $request = new Psr7Request('POST', '/api/v1/polls/2/vote', [], json_encode(['option_id' => 22]));
+        $request = new Psr7Request('POST', route_path('api.v1.post.polls.id.vote', ['id' => 2]), [], json_encode(['option_id' => 22]));
         $response = $this->controller->vote($request, 2);
 
         self::assertSame(200, $response->getStatusCode());

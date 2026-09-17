@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\AttachmentPlugin\Services;
 
+use App\Contracts\Attachment\AttachmentServiceInterface;
 use App\Exceptions\ValidationException;
 use App\Modules\Experience\Domain\Repository\AttachmentRepositoryInterface;
 use App\Plugins\AttachmentPlugin\Entities\Attachment;
@@ -12,7 +13,7 @@ use App\Queue\QueueInterface;
 use App\Settings\SettingsSchemaManager;
 use Throwable;
 
-final class AttachmentService
+final class AttachmentService implements AttachmentServiceInterface
 {
     private ?AttachmentRepositoryInterface $repository = null;
     private SettingsSchemaManager $settings;
@@ -31,7 +32,7 @@ final class AttachmentService
         }
 
         $this->settings = $settings ?? (function_exists('app') && app()->has(SettingsSchemaManager::class) ? app(SettingsSchemaManager::class) : new SettingsSchemaManager());
-        $this->storageDir = $storageDir ?? dirname(__DIR__, 4) . '/storage/attachments';
+        $this->storageDir = $storageDir ?? \App\Core\Path::storage('attachments');
         if (!is_dir($this->storageDir)) {
             @mkdir($this->storageDir, 0775, true);
         }
@@ -81,6 +82,10 @@ final class AttachmentService
         $attachment->file_size = $size;
         $attachment->mime_type = $mime;
         $attachment->file_hash = (string)$hash;
+        $attachment->original_name = $originalName;
+        $attachment->extension = $ext !== '' ? $ext : null;
+        $attachment->is_image = str_starts_with($mime, 'image/') ? 1 : 0;
+        $attachment->status = \App\Domain\Enums\AttachmentStatus::PENDING->value;
 
         $this->repository->save($attachment);
 
@@ -93,6 +98,41 @@ final class AttachmentService
         }
 
         return $attachment;
+    }
+
+    public function bindAttachmentsToThread(array $attachmentIds, int $threadId): void
+    {
+        foreach ($attachmentIds as $id) {
+            $attachment = $this->getAttachment((int)$id);
+            if ($attachment instanceof Attachment) {
+                $attachment->thread_id = $threadId;
+                $attachment->status = \App\Domain\Enums\AttachmentStatus::ACTIVE->value;
+                $this->repository->save($attachment);
+            }
+        }
+    }
+
+    public function getThumbnailSizes(): array
+    {
+        $raw = (string)$this->settings->getSetting('attachment_thumbnail_sizes', '320,640,1280');
+        return array_values(array_filter(array_map('intval', explode(',', $raw))));
+    }
+
+    public function getCdnUrl(): ?string
+    {
+        $enabled = (bool)$this->settings->getSetting('attachment_cdn_enabled', 0);
+        if (!$enabled) {
+            return null;
+        }
+        $url = (string)$this->settings->getSetting('attachment_cdn_url', '');
+        return $url !== '' ? rtrim($url, '/') : null;
+    }
+
+    public function getDownloadUrl(Attachment $attachment): string
+    {
+        $cdn = $this->getCdnUrl();
+        $path = '/attachments/' . (int)$attachment->id . '/download';
+        return $cdn !== null ? $cdn . $path : $path;
     }
 
     public function getAttachment(int $id): ?Attachment
@@ -109,6 +149,17 @@ final class AttachmentService
     public function getAttachmentsForThread(int $threadId): array
     {
         return $this->repository->findByThread($threadId);
+    }
+
+    public function getAttachmentsForThreadActive(int $threadId): array
+    {
+        $all = $this->getAttachmentsForThread($threadId);
+        return array_values(array_filter($all, static function ($attachment): bool {
+            if (method_exists($attachment, 'isActive')) {
+                return $attachment->isActive();
+            }
+            return ($attachment->status ?? null) === \App\Domain\Enums\AttachmentStatus::ACTIVE->value;
+        }));
     }
 
     public function incrementDownloadCount(int $id): void

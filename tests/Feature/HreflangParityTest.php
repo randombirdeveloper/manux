@@ -16,7 +16,7 @@ final class HreflangParityTest extends TestCase
         foreach ($locales as $locale) {
             $path = dirname(__DIR__, 2) . '/lang/' . $locale . '/routes.php';
             self::assertFileExists($path);
-            $data = require $path;
+            $data = \App\Core\FileLoader::load($path);
             self::assertIsArray($data);
             $dictionaries[$locale] = $data;
         }
@@ -43,10 +43,10 @@ final class HreflangParityTest extends TestCase
         $feedKeys = ['feed', 'feed_category', 'feed_thread'];
 
         foreach ($locales as $locale) {
-            $routes = require dirname(__DIR__, 2) . '/lang/' . $locale . '/routes.php';
+            $routes = \App\Core\FileLoader::load(dirname(__DIR__, 2) . '/lang/' . $locale . '/routes.php');
             foreach ($feedKeys as $feedKey) {
                 self::assertArrayHasKey($feedKey, $routes);
-                self::assertStringStartsWith('/feed', $routes[$feedKey]);
+                self::assertStringStartsWith(route_path('feed.index'), $routes[$feedKey]);
             }
         }
     }

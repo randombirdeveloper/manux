@@ -40,10 +40,20 @@ class SiteSeoService
         }
 
         if ($seo === null) {
-            return '';
+            $seo = [];
         }
 
+        $siteName = (string)\App\Core\Config::get('app.name', 'Manux');
+        $locale = function_exists('app') && app()->has('locale') ? (string)app('locale') : 'en';
+        $twitterCard = !empty($seo['twitter_card']) ? $seo['twitter_card'] : 'summary_large_image';
+        $siteNameVal = !empty($seo['og_site_name']) ? $seo['og_site_name'] : $siteName;
+        $localeVal = !empty($seo['og_locale']) ? $seo['og_locale'] : $locale;
+
         $html = '';
+        $html .= '<meta property="og:site_name" content="' . htmlspecialchars($siteNameVal, ENT_QUOTES, 'UTF-8') . '">' . "\n";
+        $html .= '<meta property="og:locale" content="' . htmlspecialchars($localeVal, ENT_QUOTES, 'UTF-8') . '">' . "\n";
+        $html .= '<meta name="twitter:card" content="' . htmlspecialchars($twitterCard, ENT_QUOTES, 'UTF-8') . '">' . "\n";
+
         if (!empty($seo['meta_description'])) {
             $html .= '<meta name="description" content="' . htmlspecialchars($seo['meta_description'], ENT_QUOTES, 'UTF-8') . '">' . "\n";
         }
@@ -66,9 +76,6 @@ class SiteSeoService
         if (!empty($seo['og_type'])) {
             $html .= '<meta property="og:type" content="' . htmlspecialchars($seo['og_type'], ENT_QUOTES, 'UTF-8') . '">' . "\n";
         }
-        if (!empty($seo['twitter_card'])) {
-            $html .= '<meta name="twitter:card" content="' . htmlspecialchars($seo['twitter_card'], ENT_QUOTES, 'UTF-8') . '">' . "\n";
-        }
         if (!empty($seo['og_image'])) {
             $html .= '<meta property="og:image" content="' . htmlspecialchars($seo['og_image'], ENT_QUOTES, 'UTF-8') . '">' . "\n";
             $html .= '<meta name="twitter:image" content="' . htmlspecialchars($seo['og_image'], ENT_QUOTES, 'UTF-8') . '">' . "\n";
@@ -76,8 +83,11 @@ class SiteSeoService
         if (!empty($seo['canonical_url'])) {
             $html .= '<link rel="canonical" href="' . htmlspecialchars($seo['canonical_url'], ENT_QUOTES, 'UTF-8') . '">' . "\n";
         }
-        if (!empty($seo['structured_data'])) {
-            $html .= '<script type="application/ld+json">' . $seo['structured_data'] . '</script>' . "\n";
+
+        $structuredData = !empty($seo['structured_data']) ? $seo['structured_data'] : '{"@context": "https://schema.org", "@type": "WebSite", "name": "' . $siteNameVal . '", "url": "' . (string)\App\Core\Config::get('app.url', 'https://forum.example.com') . '"}';
+
+        if (!empty($structuredData)) {
+            $html .= '<script type="application/ld+json">' . $structuredData . '</script>' . "\n";
         }
 
         return $html;

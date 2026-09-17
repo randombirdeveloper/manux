@@ -96,7 +96,7 @@ final class ExperienceApiControllersTest extends TestCase
             $this->themeCustomizer
         );
 
-        $request = (new Psr7Request('POST', '/api/v1/user/theme-preferences'))
+        $request = (new Psr7Request('POST', route_path('api.v1.put.user.theme.preferences')))
             ->withAttribute('auth_user_id', 42)
             ->withParsedBody([
                 'preferences' => [
@@ -116,7 +116,7 @@ final class ExperienceApiControllersTest extends TestCase
         $this->assertTrue($data['success']);
         $this->assertSame('light', $data['data']['preferences']['mode']);
 
-        $getRequest = (new Psr7Request('GET', '/api/v1/user/theme-preferences'))
+        $getRequest = (new Psr7Request('GET', route_path('api.v1.put.user.theme.preferences')))
             ->withAttribute('auth_user_id', 42);
         $getResponse = $controller->getPreferences($getRequest);
         $this->assertSame(200, $getResponse->getStatusCode());
@@ -132,7 +132,7 @@ final class ExperienceApiControllersTest extends TestCase
             $this->themeCustomizer
         );
 
-        $request = (new Psr7Request('POST', '/api/v1/user/theme-preferences'))
+        $request = (new Psr7Request('POST', route_path('api.v1.put.user.theme.preferences')))
             ->withAttribute('auth_user_id', 42)
             ->withParsedBody([
                 'preferences' => [
@@ -151,7 +151,7 @@ final class ExperienceApiControllersTest extends TestCase
             $this->themeCustomizer
         );
 
-        $request = (new Psr7Request('POST', '/api/v1/user/theme-preferences'))
+        $request = (new Psr7Request('POST', route_path('api.v1.put.user.theme.preferences')))
             ->withAttribute('auth_user_id', 42)
             ->withParsedBody([
                 'preferences' => [
@@ -179,7 +179,7 @@ final class ExperienceApiControllersTest extends TestCase
             $this->themeCustomizer
         );
 
-        $request = (new Psr7Request('POST', '/api/v1/user/theme-preferences'))
+        $request = (new Psr7Request('POST', route_path('api.v1.put.user.theme.preferences')))
             ->withAttribute('auth_user_id', 42)
             ->withParsedBody([
                 'preferences' => [
@@ -197,7 +197,7 @@ final class ExperienceApiControllersTest extends TestCase
             $this->themeManager
         );
 
-        $request = (new Psr7Request('POST', '/api/v1/translations/overrides'))
+        $request = (new Psr7Request('POST', route_path('api.v1.post.translations.overrides')))
             ->withAttribute('auth_user_id', 1)
             ->withParsedBody([
                 'locale' => 'en',
@@ -208,7 +208,7 @@ final class ExperienceApiControllersTest extends TestCase
         $response = $controller->store($request);
         $this->assertSame(200, $response->getStatusCode());
 
-        $getRequest = (new Psr7Request('GET', '/api/v1/translations/overrides?locale=en'));
+        $getRequest = (new Psr7Request('GET', route_path('api.v1.post.translations.overrides') . '?locale=en'));
         $getResponse = $controller->index($getRequest);
         $data = json_decode((string)$getResponse->getBody(), true);
 
@@ -224,7 +224,7 @@ final class ExperienceApiControllersTest extends TestCase
             $this->themeManager
         );
 
-        $request = (new Psr7Request('POST', '/api/v1/translations/overrides'))
+        $request = (new Psr7Request('POST', route_path('api.v1.post.translations.overrides')))
             ->withAttribute('auth_user_id', 1)
             ->withParsedBody([
                 'locale' => 'xx_INVALID',

@@ -21,6 +21,9 @@ use App\Application\Contracts\ThemeMarketplaceProviderInterface;
 use App\Application\Contracts\WebPushManagerInterface;
 use App\Core\ServiceProvider;
 use App\Database\Connection;
+use App\I18n\DateTimeFormatterInterface;
+use App\I18n\IntlDateTimeFormatterAdapter;
+use App\Modules\Operations\Domain\Repository\LocalizationPolicyRepositoryInterface;
 use App\Infrastructure\Http\CurlHttpClient;
 use App\Infrastructure\Services\DefaultAiModerator;
 use App\Infrastructure\Services\DefaultAnnouncementRepository;
@@ -78,12 +81,26 @@ final class IntegrationServiceProvider extends ServiceProvider
         $this->container->singleton(RealtimeStreamProviderInterface::class, DefaultRealtimeStreamProvider::class);
         $this->container->singleton(RichEditorManagerInterface::class, DefaultRichEditorManager::class);
         $this->container->singleton(DirectMessageManagerInterface::class, DefaultDirectMessageManager::class);
+        $this->container->singleton(\App\Application\Contracts\DiffRendererInterface::class, \App\Infrastructure\Services\DiffRenderer::class);
+        $this->container->singleton(DateTimeFormatterInterface::class, function () {
+            $repo = $this->container->has(LocalizationPolicyRepositoryInterface::class)
+                ? $this->container->get(LocalizationPolicyRepositoryInterface::class)
+                : null;
+            return new IntlDateTimeFormatterAdapter($repo);
+        });
         $this->container->singleton(PluginManager::class, function () {
             $pm = new PluginManager($this->container, $this->container->has(Connection::class) ? $this->container->get(Connection::class) : null);
             $pm->loadPlugins();
             $pm->bootPlugins();
             return $pm;
         });
+        $this->container->singleton(\App\Core\Features\FeatureAvailabilityInterface::class, function () {
+            return $this->container->get(PluginManager::class);
+        });
+        $this->container->singleton(
+            \App\Core\Routing\Contracts\RouteParameterTransformerInterface::class,
+            \App\Services\UserRouteParameterTransformer::class
+        );
     }
 
     public function boot(): void

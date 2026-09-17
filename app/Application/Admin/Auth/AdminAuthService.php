@@ -26,6 +26,11 @@ final class AdminAuthService
         );
 
         if ($isValid && $user instanceof User) {
+            if (password_needs_rehash((string)$user->password_hash, PASSWORD_ARGON2ID)) {
+                $user->password_hash = password_hash($password, PASSWORD_ARGON2ID);
+                $user->updated_at = date('Y-m-d H:i:s');
+                $this->users->save($user);
+            }
             if ($this->authorization->allows((int)$user->id, 'system.admin_access')) {
                 return $user;
             }

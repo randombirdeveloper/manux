@@ -10,7 +10,7 @@ final class DestructiveRouteMethodContractTest extends TestCase
 {
     public function testDestructiveAdminRoutesUseDeleteSemantics(): void
     {
-        $registry = require dirname(__DIR__, 2) . '/routes/route_registry.php';
+        $registry = \App\Core\FileLoader::load('routes.registry');
         $violations = [];
 
         foreach ($registry as $name => $definition) {

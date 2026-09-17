@@ -8,12 +8,12 @@ declare(strict_types=1);
         <div>
             <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
                 <i class="fa-solid fa-language text-brand-600"></i>
-                <span><?= htmlspecialchars(__('admin.modules.languages.title'), ENT_QUOTES, 'UTF-8') ?></span>
+                <span><?= sanitize(__('admin.modules.languages.title')) ?></span>
             </h1>
         </div>
         <a href="<?= route('admin.languages.add') ?>" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-4 py-2 rounded-full flex items-center gap-2 transition-all">
             <i class="fa-solid fa-plus"></i>
-            <span><?= htmlspecialchars(__('admin.modules.languages.add_language'), ENT_QUOTES, 'UTF-8') ?></span>
+            <span><?= sanitize(__('admin.modules.languages.add_language')) ?></span>
         </a>
     </div>
 

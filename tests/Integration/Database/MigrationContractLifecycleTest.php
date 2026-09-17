@@ -30,9 +30,9 @@ final class MigrationContractLifecycleTest extends TestCase
     public function testConversationExpandContractPreservesLegacyAndCanonicalData(): void
     {
         $pdo = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-        $create = require dirname(__DIR__, 3) . '/database/migrations/017_create_conversation_messages_table.php';
-        $expand = require dirname(__DIR__, 3) . '/database/migrations/037_reconcile_conversation_messages_table.php';
-        $contract = require dirname(__DIR__, 3) . '/database/migrations/039_make_conversation_legacy_columns_nullable.php';
+        $create = \App\Core\FileLoader::load(dirname(__DIR__, 3) . '/database/migrations/017_create_conversation_messages_table.php');
+        $expand = \App\Core\FileLoader::load(dirname(__DIR__, 3) . '/database/migrations/037_reconcile_conversation_messages_table.php');
+        $contract = \App\Core\FileLoader::load(dirname(__DIR__, 3) . '/database/migrations/039_make_conversation_legacy_columns_nullable.php');
 
         $create->up($pdo);
         $pdo->exec("INSERT INTO conversation_messages (conversation_id, user_id, content, created_at) VALUES (9, 7, 'legacy-message', '2026-08-28 00:00:00')");

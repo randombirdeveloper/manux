@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 $threadId = (int)($row['id'] ?? 0);
-$threadUrl = function_exists('route') ? route('threads.show', ['id' => $threadId]) : (function_exists('site_url') ? site_url('/threads/' . $threadId) : '/threads/' . $threadId);
+$threadUrl = route('threads.show', ['id' => $threadId]);
 $showAvatar = $settings->shouldShowAvatarForBlock($blockKey ?? 'recent_topics');
 $dateStr = !empty($row['created_at']) ? format_localized_date((string)$row['created_at'], $locale ?? null) : '';
 $userId = (int)($row['user_id'] ?? 0);
@@ -11,9 +11,7 @@ $username = trim((string)($row['username'] ?? ''));
 $displayUsername = $username !== '' ? $username : (string)__('admin.common.unknown_author');
 $catId = (int)($row['category_id'] ?? 0);
 $catSlug = (string)($row['category_slug'] ?? ($row['slug'] ?? (string)$catId));
-$catUrl = function_exists('route')
-    ? route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId])
-    : site_url('/category/' . $catSlug);
+$catUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId]);
 ?>
 <div class="overview-item<?= $showAvatar ? '' : ' overview-item--no-avatar' ?>">
     <div class="overview-item__primary">
@@ -26,7 +24,7 @@ $catUrl = function_exists('route')
 
             <div class="overview-item__content">
                 <h4 class="overview-item__title">
-                    <a href="<?= htmlspecialchars($threadUrl) ?>">
+                    <a href="<?= sanitize($threadUrl) ?>" hx-boost="false">
                         <?= htmlspecialchars(html_entity_decode((string)($row['title'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES, 'UTF-8') ?>
                     </a>
                 </h4>
@@ -43,7 +41,7 @@ $catUrl = function_exists('route')
                     <span class="overview-item__meta-separator">·</span>
                     <span class="overview-item__meta-entry">
                         <span class="overview-item__meta-label sr-only"><?= htmlspecialchars(__('plugins.forum_overview.ui.in')) ?></span>
-                        <a href="<?= htmlspecialchars($catUrl) ?>" class="overview-item__category">
+                        <a href="<?= sanitize($catUrl) ?>" class="overview-item__category" hx-boost="false">
                             <?php if (!empty($settings->showIcons) && !empty($row['category_icon'])): ?>
                                 <i class="<?= htmlspecialchars(normalize_fa_icon((string)$row['category_icon'], 'fa-folder')) ?>"></i>
                             <?php endif; ?>

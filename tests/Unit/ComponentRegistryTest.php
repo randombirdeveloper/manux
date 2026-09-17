@@ -79,4 +79,15 @@ class ComponentRegistryTest extends TestCase
         $this->assertTrue(str_contains($postHtml, 'Alice'));
         $this->assertTrue(str_contains($postHtml, 'Hello World'));
     }
+
+    public function testThreadListEmptyStateRendersStatusCard(): void
+    {
+        $threadList = new ThreadListComponent();
+        $html = $threadList->render(['presentation' => 'default'], ['threads' => []]);
+
+        $this->assertStringContainsString('status-card', $html);
+        $this->assertStringContainsString('status-card--info', $html);
+        $this->assertStringContainsString((string)__('components.forum.no_threads'), $html);
+    }
 }
+

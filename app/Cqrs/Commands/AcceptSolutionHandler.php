@@ -13,6 +13,8 @@ use App\Domain\Events\SolutionAcceptedEvent;
 use App\Exceptions\ForbiddenException;
 use App\Exceptions\NotFoundException;
 use App\I18n\Translator;
+use App\Domain\Entities\Category;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
@@ -25,7 +27,8 @@ final class AcceptSolutionHandler implements CommandHandlerInterface
         private readonly UserRepositoryInterface $users,
         private readonly OutboxDispatcher $outbox,
         private readonly Translator $translator,
-        private readonly int $rewardPoints = 15
+        private readonly int $rewardPoints = 15,
+        private readonly ?CategoryRepositoryInterface $categories = null
     ) {
     }
 
@@ -40,6 +43,13 @@ final class AcceptSolutionHandler implements CommandHandlerInterface
         }
         if ($thread->user_id !== $command->user_id && !$command->is_moderator) {
             throw new ForbiddenException($this->translator->trans('errors.forbidden'));
+        }
+
+        if ($this->categories !== null && !empty($thread->category_id)) {
+            $category = $this->categories->find((int)$thread->category_id);
+            if ($category instanceof Category && !$category->is_qa_mode) {
+                throw new ForbiddenException($this->translator->trans('errors.forbidden'));
+            }
         }
 
         foreach ($this->posts->findBy(['thread_id' => $command->thread_id]) as $candidate) {

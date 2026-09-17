@@ -45,12 +45,10 @@ final class PwaPlugin implements PluginInterface
         self::$attached = true;
         $registry = \App\Core\View\ViewRegistry::getDefaultInstance();
         $registry->registerSlot(new \App\Core\View\ViewSlotContribution('head', 'pwa', static function (): string {
-            $fragment = __DIR__ . '/Resources/views/fragments/head.php';
-            return \App\View\ViewRenderer::capture($fragment);
+            return \App\Core\FileLoader::capture('plugin.pwa.views.fragments.head');
         }));
         $registry->registerSlot(new \App\Core\View\ViewSlotContribution('scripts', 'pwa', static function (): string {
-            $fragment = __DIR__ . '/Resources/views/fragments/scripts.php';
-            return \App\View\ViewRenderer::capture($fragment);
+            return \App\Core\FileLoader::capture('plugin.pwa.views.fragments.scripts');
         }));
     }
 

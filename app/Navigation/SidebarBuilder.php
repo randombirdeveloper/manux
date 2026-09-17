@@ -49,8 +49,8 @@ class SidebarBuilder
 
     public function renderBrandHeader(): string
     {
-        $dashboardUrl = function_exists('route') ? route('admin.dashboard') : (function_exists('admin_url') ? admin_url() : '/admin');
-        $siteName = htmlspecialchars((string)(new \App\Settings\SettingsSchemaManager())->getSetting('site_name', __('admin.common.default_site_name')));
+        $dashboardUrl = route('admin.dashboard');
+        $siteName = sanitize((string)(new \App\Settings\SettingsSchemaManager())->getSetting('site_name', __('admin.common.default_site_name')));
         return "
     <div class='sidebar-brand-header px-5 py-4 flex items-center justify-between border-b border-dark-border bg-black/20'>
         <a href='{$dashboardUrl}' class='flex items-center gap-3 font-bold text-xl no-underline tracking-wide min-w-0'>
@@ -67,9 +67,9 @@ class SidebarBuilder
 
     public function renderUserProfile(): string
     {
-        $initials = htmlspecialchars($this->userProfile['initials']);
-        $name = htmlspecialchars($this->userProfile['name']);
-        $role = htmlspecialchars($this->userProfile['role']);
+        $initials = sanitize($this->userProfile['initials']);
+        $name = sanitize($this->userProfile['name']);
+        $role = sanitize($this->userProfile['role']);
 
         return "
     <div class='user-profile-container px-5 py-4 border-b border-dark-border flex items-center gap-3 bg-white/[0.02]'>
@@ -99,7 +99,7 @@ class SidebarBuilder
             foreach ($section['items'] as $item) {
                 $routeKey = (string)($item['route'] ?? '');
                 $plugin = $item['plugin'] ?? ($routeRegistry[$routeKey]['plugin'] ?? null);
-                if (is_string($plugin) && $plugin !== '' && !\App\Plugins\PluginManager::isPluginAttached($plugin)) {
+                if (is_string($plugin) && $plugin !== '' && !plugin_active($plugin)) {
                     continue;
                 }
 
@@ -108,7 +108,7 @@ class SidebarBuilder
                     foreach ($item['children'] as $child) {
                         $childRouteKey = (string)($child['route'] ?? '');
                         $childPlugin = $child['plugin'] ?? ($routeRegistry[$childRouteKey]['plugin'] ?? null);
-                        if (is_string($childPlugin) && $childPlugin !== '' && !\App\Plugins\PluginManager::isPluginAttached($childPlugin)) {
+                        if (is_string($childPlugin) && $childPlugin !== '' && !plugin_active($childPlugin)) {
                             continue;
                         }
                         $filteredChildren[] = $child;
@@ -130,7 +130,7 @@ class SidebarBuilder
             $mtClass = $sectionKey !== array_key_first($sections) ? 'mt-5' : '';
 
             $html .= "<div class='sidebar-section-title text-[11px] font-bold uppercase tracking-wider text-slate-500 px-4 py-2 {$mtClass}'>";
-            $html .= htmlspecialchars($sectionTitle);
+            $html .= sanitize($sectionTitle);
             $html .= "</div>";
 
             foreach ($visibleItems as $item) {
@@ -166,7 +166,7 @@ class SidebarBuilder
                     $itemUrl = '#';
                 }
                 $itemLabel = function_exists('__') ? __($item['label']) : ucfirst($item['key']);
-                $iconClass = htmlspecialchars($item['icon']);
+                $iconClass = sanitize($item['icon']);
 
                 $activeClass = $isSelfActive
                     ? 'bg-brand-600 text-white font-semibold'
@@ -179,7 +179,7 @@ class SidebarBuilder
                     : 'bg-white/5 group-hover:bg-white/10 text-dark-muted group-hover:text-white border border-white/5';
 
                 if ($hasChildren) {
-                    $dropdownId = "dropdown-" . htmlspecialchars($item['key']);
+                    $dropdownId = "dropdown-" . sanitize($item['key']);
                     $chevronRotate = $isExpanded ? 'rotate-180' : '';
                     $hiddenClass = $isExpanded ? '' : 'hidden';
 
@@ -189,7 +189,7 @@ class SidebarBuilder
                     $html .= "<span class='w-8 h-8 rounded-full {$circleClass} flex items-center justify-center flex-shrink-0 text-xs transition-all'>";
                     $html .= "<i class='fa-solid {$iconClass}'></i>";
                     $html .= "</span>";
-                    $html .= "<span class='truncate'>" . htmlspecialchars($itemLabel) . "</span>";
+                    $html .= "<span class='truncate'>" . sanitize($itemLabel) . "</span>";
                     $html .= "</div>";
                     $html .= "<i class='fa-solid fa-chevron-down text-[10px] text-dark-muted group-hover:text-white transition-transform duration-200 flex-shrink-0 {$chevronRotate}' data-sidebar-chevron></i>";
                     $html .= "</button>";
@@ -203,7 +203,7 @@ class SidebarBuilder
                             $subUrl = '#';
                         }
                         $subLabel = function_exists('__') ? __($child['label']) : ucfirst($child['key']);
-                        $subIcon = htmlspecialchars($child['icon'] ?? 'fa-circle-dot');
+                        $subIcon = sanitize($child['icon'] ?? 'fa-circle-dot');
 
                         $subActiveClass = $isSubActive
                             ? 'bg-brand-600 text-white font-semibold border border-brand-500/40'
@@ -218,7 +218,7 @@ class SidebarBuilder
                         $html .= "<span class='w-6 h-6 rounded-full {$subCircleClass} flex items-center justify-center flex-shrink-0 text-[10px] transition-all'>";
                         $html .= "<i class='fa-solid {$subIcon}'></i>";
                         $html .= "</span>";
-                        $html .= "<span class='truncate'>" . htmlspecialchars($subLabel) . "</span>";
+                        $html .= "<span class='truncate'>" . sanitize($subLabel) . "</span>";
                         $html .= "</a>";
                         $html .= "</li>";
                     }
@@ -229,7 +229,7 @@ class SidebarBuilder
                     $html .= "<span class='w-8 h-8 rounded-full {$circleClass} flex items-center justify-center flex-shrink-0 text-xs transition-all'>";
                     $html .= "<i class='fa-solid {$iconClass}'></i>";
                     $html .= "</span>";
-                    $html .= "<span class='truncate'>" . htmlspecialchars($itemLabel) . "</span>";
+                    $html .= "<span class='truncate'>" . sanitize($itemLabel) . "</span>";
                     $html .= "</a>";
                 }
             }

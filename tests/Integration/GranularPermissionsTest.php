@@ -29,7 +29,7 @@ class GranularPermissionsTest extends TestCase
     public function testAdminRoleControllerRendersGranularPermissionsMatrix(): void
     {
         $controller = app(AdminRoleController::class);
-        $res = $controller->edit(new Psr7Request('GET', '/admin/roles/edit/1'));
+        $res = $controller->edit(new Psr7Request('GET', route_path('admin.roles.edit', ['id' => 1])));
 
         $this->assertTrue($res->getStatusCode() === 200, 'Role controller status should be 200');
         $body = (string)$res->getBody();

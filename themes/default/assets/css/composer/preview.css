@@ -1,0 +1,97 @@
+.thread-composer__preview {
+    margin-top: 24px;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-xl, 16px);
+    padding: 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+@media (min-width: 640px) {
+    .thread-composer__preview {
+        padding: 28px;
+    }
+}
+
+.thread-composer__preview.hidden {
+    display: none !important;
+}
+
+.thread-composer__preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.thread-composer__preview-badge {
+    font-size: 11px;
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.thread-composer__preview-title {
+    font-family: var(--font-heading);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    margin: 0;
+    line-height: var(--line-height-tight);
+    word-break: break-word;
+}
+
+.thread-composer__preview-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.thread-composer__preview-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--brand-muted-bg, rgba(235, 21, 54, 0.15));
+    color: var(--color-primary);
+    font-weight: var(--font-weight-bold);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.thread-composer__preview-author {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+    line-height: 1.2;
+}
+
+.thread-composer__preview-content {
+    background-color: var(--color-bg-base);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg, 10px);
+    padding: 16px;
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    line-height: 1.6;
+    min-height: 120px;
+    word-break: break-word;
+}
+
+@media (min-width: 640px) {
+    .thread-composer__preview-content {
+        padding: 20px;
+    }
+}

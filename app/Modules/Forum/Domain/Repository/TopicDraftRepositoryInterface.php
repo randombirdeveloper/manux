@@ -10,7 +10,7 @@ interface TopicDraftRepositoryInterface
 {
     public function findDraft(int $userId, string $type, ?int $categoryId = null): ?TopicDraft;
 
-    public function saveDraft(int $userId, string $type, ?int $categoryId, ?string $title, string $content): TopicDraft;
+    public function saveDraft(int $userId, string $type, ?int $categoryId, ?string $title, string $content, string|int $tenantId = 1, ?int $revision = null): TopicDraft;
 
     public function deleteDraft(int $userId, string $type, ?int $categoryId = null): void;
 }

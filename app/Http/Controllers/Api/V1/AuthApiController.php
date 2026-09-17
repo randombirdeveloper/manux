@@ -128,6 +128,12 @@ class AuthApiController extends ApiController
             return $this->jsonError($this->translator->trans('messages.invalid_credentials'), 401);
         }
 
+        if (password_needs_rehash((string)$user->password_hash, PASSWORD_ARGON2ID)) {
+            $user->password_hash = password_hash($password, PASSWORD_ARGON2ID);
+            $user->updated_at = date('Y-m-d H:i:s');
+            $this->users->save($user);
+        }
+
         $token = $this->personalAccessToken->issueToken((int)$user->id, 'api');
         $is2FaRequired = (bool)($this->settings?->getSetting('two_factor_required', false) ?? false);
         $this->loginSecurity?->recordAttempt($email, $ipAddress, $request->getHeaderLine('User-Agent'), true, (int)$user->id, $request->getHeaderLine('CF-IPCountry'), $request->getHeaderLine('X-Geo-City'));
@@ -193,8 +199,7 @@ class AuthApiController extends ApiController
 
         $token = $this->passwordResetManager->createResetToken($email);
         if ($token !== null) {
-            $baseUrl = rtrim((string)($_ENV['APP_URL'] ?? ''), '/');
-            $resetUrl = $baseUrl . '/reset-password?token=' . rawurlencode($token);
+            $resetUrl = route('password.reset') . '?token=' . rawurlencode($token);
             $this->mailer->send(
                 $email,
                 $this->translator->trans('messages.password_reset_subject'),
@@ -241,5 +246,30 @@ class AuthApiController extends ApiController
     public function logout(Psr7Request $request): Psr7Response
     {
         return $this->revokeToken($request);
+    }
+
+    public function storeGuestNickname(Psr7Request $request): Psr7Response
+    {
+        $body = json_decode((string)$request->getBody(), true);
+        if (!is_array($body)) {
+            $parsed = $request->getParsedBody();
+            $body = is_array($parsed) ? $parsed : [];
+        }
+
+        $nickname = trim((string)($body['nickname'] ?? ''));
+        $guestService = new \App\Auth\GuestIdentityService($this->users, $this->translator);
+        $validation = $guestService->validateNickname($nickname);
+
+        if (!$validation->isValid()) {
+            return $this->jsonError($validation->getMessage() ?? $this->translator->trans('auth.guest_nickname_invalid'), 422);
+        }
+
+        $guestService->storeGuestNickname($nickname);
+
+        return $this->jsonResponse([
+            'success' => true,
+            'message' => $this->translator->trans('auth.guest_nickname_saved'),
+            'nickname' => $nickname,
+        ]);
     }
 }

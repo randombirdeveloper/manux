@@ -1,0 +1,232 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Plugins\BlogPlugin\HTTP\Controllers;
+
+use App\Http\Psr7Request;
+use App\Http\Psr7Response;
+use App\Http\RedirectResponse;
+use App\Plugins\BlogPlugin\Application\Services\BlogCategoryService;
+use App\Plugins\BlogPlugin\Application\Services\BlogMediaService;
+use App\Plugins\BlogPlugin\Application\Services\BlogPostService;
+use App\Plugins\BlogPlugin\Application\Services\BlogSettingsService;
+use App\Plugins\BlogPlugin\Application\Services\BlogTagService;
+use App\Plugins\BlogPlugin\Domain\Entities\BlogPost;
+use App\Plugins\BlogPlugin\Domain\Repositories\BlogPostRepositoryInterface;
+use App\Plugins\BlogPlugin\Domain\Repositories\BlogPostRevisionRepositoryInterface;
+use App\View\TemplateEngine;
+
+class BlogAuthorController
+{
+    public function __construct(
+        private readonly BlogPostRepositoryInterface $postRepo,
+        private readonly BlogPostRevisionRepositoryInterface $revisionRepo,
+        private readonly BlogPostService $postService,
+        private readonly BlogCategoryService $categoryService,
+        private readonly BlogTagService $tagService,
+        private readonly BlogSettingsService $settingsService,
+        private readonly BlogMediaService $mediaService,
+        private readonly TemplateEngine $view
+    ) {}
+
+    public function myPosts(Psr7Request $request): Psr7Response
+    {
+        $user = $_SESSION['user'] ?? null;
+        if ($user === null) {
+            return new RedirectResponse(route('login'));
+        }
+
+        $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
+        $params = $request->getQueryParams();
+        $page = max(1, (int)($params['page'] ?? 1));
+        $perPage = 15;
+
+        $filters = [
+            'author_id' => (int)$user['id'],
+            'include_deleted' => false,
+        ];
+
+        $posts = $this->postRepo->paginate($tenantId, $page, $perPage, $filters);
+        $totalCount = $this->postRepo->count($tenantId, $filters);
+        $totalPages = max(1, (int)ceil($totalCount / $perPage));
+
+        foreach ($posts as $post) {
+            if ($post instanceof BlogPost) {
+                $revId = $post->getCurrentRevisionId() ?? $post->getPublishedRevisionId();
+                if ($revId !== null) {
+                    $rev = $this->revisionRepo->findById($revId);
+                    $post->setCurrentRevision($rev);
+                }
+            }
+        }
+
+        $layout = $this->resolveLayout($request);
+        $html = $this->view->render('plugin.blog::author/my_posts', [
+            'pageTitle' => __('blog.author.my_articles'),
+            'posts' => $posts,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalCount' => $totalCount,
+            'user' => $user,
+        ], $layout);
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+    }
+
+    public function create(Psr7Request $request): Psr7Response
+    {
+        $user = $_SESSION['user'] ?? null;
+        if ($user === null) {
+            return new RedirectResponse(route('login'));
+        }
+
+        $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
+        $categories = $this->categoryService->getAll($tenantId);
+        $tags = $this->tagService->getAll($tenantId);
+
+        $layout = $this->resolveLayout($request);
+        $html = $this->view->render('plugin.blog::author/editor', [
+            'pageTitle' => __('blog.editor.new_article'),
+            'post' => null,
+            'revision' => null,
+            'categories' => $categories,
+            'tags' => $tags,
+            'selectedCategoryIds' => [],
+            'selectedTagNames' => [],
+            'user' => $user,
+            'isNew' => true,
+        ], $layout);
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+    }
+
+    public function edit(Psr7Request $request): Psr7Response
+    {
+        $user = $_SESSION['user'] ?? null;
+        if ($user === null) {
+            return new RedirectResponse(route('login'));
+        }
+
+        $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
+        $id = (int)($request->getAttribute('id') ?? ($request->getQueryParams()['id'] ?? 0));
+        $layout = $this->resolveLayout($request);
+
+        $post = $this->postRepo->findById($id);
+        if ($post === null || $post->getTenantId() !== $tenantId) {
+            return new Psr7Response(404, ['Content-Type' => 'text/html; charset=utf-8'], $this->render404($layout));
+        }
+
+        $isModerator = in_array((int)($user['role_id'] ?? 0), [1, 3], true);
+        if ($post->getAuthorId() !== (int)$user['id'] && !$isModerator) {
+            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], 'Forbidden');
+        }
+
+        $revId = $post->getCurrentRevisionId() ?? $post->getPublishedRevisionId();
+        $revision = $revId !== null ? $this->revisionRepo->findById($revId) : null;
+
+        $categories = $this->categoryService->getAll($tenantId);
+        $tags = $this->tagService->getAll($tenantId);
+
+        $selectedCategoryIds = $revId !== null ? $this->revisionRepo->getCategoryIds($revId) : [];
+        $selectedTagIds = $revId !== null ? $this->revisionRepo->getTagIds($revId) : [];
+
+        $selectedTagNames = [];
+        foreach ($selectedTagIds as $tid) {
+            $tag = $this->tagService->getById($tid);
+            if ($tag !== null) {
+                $selectedTagNames[] = $tag->getName();
+            }
+        }
+
+        $html = $this->view->render('plugin.blog::author/editor', [
+            'pageTitle' => __('blog.editor.edit_article'),
+            'post' => $post,
+            'revision' => $revision,
+            'categories' => $categories,
+            'tags' => $tags,
+            'selectedCategoryIds' => $selectedCategoryIds,
+            'selectedTagNames' => $selectedTagNames,
+            'user' => $user,
+            'isNew' => false,
+        ], $layout);
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+    }
+
+    public function save(Psr7Request $request): Psr7Response
+    {
+        $user = $_SESSION['user'] ?? null;
+        if ($user === null) {
+            return new RedirectResponse(route('login'));
+        }
+
+        $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
+        $body = $request->getParsedBody();
+        $postId = isset($body['post_id']) && (int)$body['post_id'] > 0 ? (int)$body['post_id'] : null;
+
+        $tagsInput = (string)($body['tags'] ?? '');
+        $tagEntities = $this->tagService->parseAndSync($tagsInput, $tenantId);
+        $tagIds = array_map(fn($t) => $t->getId(), $tagEntities);
+
+        if ($postId !== null) {
+            $existingPost = $this->postRepo->findById($postId);
+            if ($existingPost === null || $existingPost->getTenantId() !== $tenantId) {
+                return new Psr7Response(404, ['Content-Type' => 'text/html; charset=utf-8'], $this->render404($this->resolveLayout($request)));
+            }
+            $isModerator = in_array((int)($user['role_id'] ?? 0), [1, 3], true);
+            if ($existingPost->getAuthorId() !== (int)$user['id'] && !$isModerator) {
+                return new Psr7Response(403, ['Content-Type' => 'text/html; charset=utf-8'], 'Forbidden');
+            }
+        }
+
+        $data = [
+            'title' => (string)($body['title'] ?? ''),
+            'content' => (string)($body['content'] ?? ''),
+            'excerpt' => (string)($body['excerpt'] ?? ''),
+            'cover_image_path' => !empty($body['cover_image_path']) ? (string)$body['cover_image_path'] : null,
+            'category_ids' => isset($body['category_ids']) && is_array($body['category_ids']) ? array_map('intval', $body['category_ids']) : [],
+            'tag_ids' => $tagIds,
+            'version' => isset($body['version']) ? (int)$body['version'] : null,
+            'is_ai_generated' => !empty($body['is_ai_generated']),
+        ];
+
+        if ($postId === null) {
+            $post = $this->postService->createPost($data, (int)$user['id'], $tenantId);
+            return new RedirectResponse(route('blog.author.edit', ['id' => $post->getId()]));
+        }
+
+        $this->postService->updateDraft($postId, $data, (int)$user['id'], $tenantId);
+        return new RedirectResponse(route('blog.author.edit', ['id' => $postId]));
+    }
+
+    public function submit(Psr7Request $request): Psr7Response
+    {
+        $user = $_SESSION['user'] ?? null;
+        if ($user === null) {
+            return new RedirectResponse(route('login'));
+        }
+
+        $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
+        $id = (int)($request->getAttribute('id') ?? ($request->getQueryParams()['id'] ?? 0));
+
+        $this->postService->submitForReview($id, $tenantId);
+        return new RedirectResponse(route('blog.author.my_posts'));
+    }
+
+    private function resolveLayout(Psr7Request $request): ?string
+    {
+        $isHtmx = (bool)($request->getAttribute('is_htmx') ?? false);
+        $isBoosted = (bool)($request->getAttribute('is_boosted') ?? false);
+
+        return ($isHtmx && !$isBoosted) ? null : 'layouts/main';
+    }
+
+    private function render404(?string $layout = null): string
+    {
+        return $this->view->render('errors/404', [
+            'pageTitle' => __('blog.common.not_found_title'),
+            'message' => __('blog.common.not_found_description'),
+        ], $layout);
+    }
+}

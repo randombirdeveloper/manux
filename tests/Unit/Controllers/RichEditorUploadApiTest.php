@@ -20,7 +20,7 @@ class RichEditorUploadApiTest extends TestCase
 
         $controller = new UploadApiController($storage, $translator);
 
-        $request = new Psr7Request('POST', '/api/v1/uploads', [], json_encode([
+        $request = new Psr7Request('POST', route_path('api.v1.post.uploads'), [], json_encode([
             'filename' => 'test.php',
             'content_base64' => base64_encode('<?php echo "evil";')
         ]));
@@ -43,7 +43,7 @@ class RichEditorUploadApiTest extends TestCase
 
         $pngBase64 = base64_encode("\x89PNG\x0d\x0a\x1a\x0a\x00\x00\x00\x0dIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89\x00\x00\x00\x0aIDATx\x9cc\x00\x01\x00\x00\x05\x00\x01\x0d\x0a\x2d\xb4\x00\x00\x00\x00IEND\xaeB`\x82");
 
-        $request = new Psr7Request('POST', '/api/v1/uploads', [], json_encode([
+        $request = new Psr7Request('POST', route_path('api.v1.post.uploads'), [], json_encode([
             'filename' => 'valid_image.png',
             'content_base64' => $pngBase64
         ]));

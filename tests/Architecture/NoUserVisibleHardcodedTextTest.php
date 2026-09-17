@@ -14,7 +14,7 @@ final class NoUserVisibleHardcodedTextTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->allowlist = require dirname(__DIR__) . '/Fixtures/hardcoded_text_allowlist.php';
+        $this->allowlist = \App\Core\FileLoader::load('fixtures.hardcoded_text_allowlist');
     }
 
     public function testTemplatesContainNoLiteralVisibleTextOrAccessibilityLabels(): void

@@ -74,22 +74,22 @@ class HeaderConfig
             'primary_nav' => [
                 [
                     'label_key' => 'components.navbar.home',
-                    'url' => '/',
+                    'url' => route('forum.index'),
                     'icon' => 'fa-house',
                 ],
                 [
                     'label_key' => 'components.navbar.categories',
-                    'url' => '/categories',
+                    'url' => route('categories.index'),
                     'icon' => 'fa-comments',
                 ],
                 [
                     'label_key' => 'components.navbar.threads',
-                    'url' => '/threads',
+                    'url' => route('threads.index'),
                     'icon' => 'fa-bolt',
                 ],
                 [
                     'label_key' => 'gamification.leaderboard.title',
-                    'url' => '/leaderboard',
+                    'url' => route('leaderboard.index'),
                     'icon' => 'fa-trophy',
                 ],
             ],

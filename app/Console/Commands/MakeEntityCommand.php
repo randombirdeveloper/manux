@@ -22,7 +22,7 @@ class MakeEntityCommand implements CommandInterface
     {
         $className = ucfirst($args[0] ?? 'NewEntity');
         $tableName = strtolower($className) . 's';
-        $targetPath = __DIR__ . "/../../Domain/Entities/{$className}.php";
+        $targetPath = \App\Core\Path::app("Domain/Entities/{$className}.php");
 
         $stub = "<?php\n\ndeclare(strict_types=1);\n\nnamespace App\\Domain\\Entities;\n\nuse App\\Database\\Attributes\\Column;\nuse App\\Database\\Attributes\\Entity;\nuse App\\Database\\Attributes\\PrimaryKey;\n\n#[Entity(table: '{$tableName}')]\nclass {$className}\n{\n    #[PrimaryKey(strategy: 'auto')]\n    public ?int \$id = null;\n\n    #[Column(type: 'string')]\n    public string \$created_at = '';\n\n    public function __construct()\n    {\n        \$this->created_at = date('Y-m-d H:i:s');\n    }\n}\n";
 

@@ -14,7 +14,7 @@ final class RoleBadgeDesignerTest extends TestCase
     public function testStoreRoleParsesAdvancedBadgeDesignPayload(): void
     {
         $controller = app(AdminRoleController::class);
-        $request = (new Psr7Request('POST', '/admin/roles/create'))->withParsedBody([
+        $request = (new Psr7Request('POST', route_path('admin.roles.create')))->withParsedBody([
             'name' => 'Custom Designed Role',
             'description' => 'Test description',
             'badge_text' => 'DESIGNED',

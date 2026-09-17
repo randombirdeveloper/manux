@@ -1,0 +1,26 @@
+{
+    "id": "social_relations",
+    "type": "plugin",
+    "version": "1.0.0",
+    "contractVersion": "1.0",
+    "provider": "App\\Plugins\\SocialRelationsPlugin\\SocialRelationsPluginServiceProvider",
+    "dependencies": {
+        "required": [
+            "identity_access"
+        ],
+        "optional": []
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\Plugins\\SocialRelationsPlugin\\": ""
+        }
+    },
+    "resources": {
+        "translations": [
+            "Resources/lang"
+        ],
+        "views": [
+            "Resources/views"
+        ]
+    }
+}

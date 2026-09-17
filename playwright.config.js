@@ -1,6 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const testDbPath = process.env.TEST_DB_PATH || (process.cwd() + '/storage/test_playwright.sqlite');
+const dbConnection = process.env.DB_CONNECTION || 'mariadb';
+const dbHost = process.env.DB_HOST || '127.0.0.1';
+const dbPort = process.env.DB_PORT || '3306';
+const dbDatabase = process.env.DB_DATABASE || (dbConnection === 'sqlite' ? (process.cwd() + '/storage/test_playwright.sqlite') : 'manux_test_playwright');
 
 export default defineConfig({
   testDir: './tests/E2E',
@@ -22,7 +25,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'DB_CONNECTION=sqlite DB_DATABASE=' + JSON.stringify(testDbPath) + ' QUEUE_DRIVER=sync php -S 127.0.0.1:8000 -t public server.php',
+    command: `DB_CONNECTION=${dbConnection} DB_HOST=${dbHost} DB_PORT=${dbPort} DB_DATABASE=${dbDatabase} QUEUE_DRIVER=sync php -S 127.0.0.1:8000 -t public server.php`,
     port: 8000,
     reuseExistingServer: !process.env.CI,
     timeout: 30 * 1000,

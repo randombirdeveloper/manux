@@ -117,11 +117,6 @@ final class TranslationSourceRegistry
         $registry = FeatureRegistry::getDefaultInstance();
         $manifests = $registry->getManifests();
 
-        if (empty($manifests)) {
-            $this->loadBootstrapManifests();
-            $manifests = $registry->getManifests();
-        }
-
         foreach ($manifests as $manifest) {
             $provider = $registry->getProvider($manifest->getId());
             foreach ($provider->translations() as $translation) {
@@ -134,12 +129,12 @@ final class TranslationSourceRegistry
 
     private function loadSharedTranslations(): void
     {
-        $sharedDir = dirname(__DIR__, 2) . '/Shared/Resources/lang';
+        $sharedDir = \App\Core\Path::app('Shared/Resources/lang');
         if (!is_dir($sharedDir)) {
             return;
         }
 
-        $locales = ['en', 'tr', 'de'];
+        $locales = supported_locales();
         foreach ($locales as $locale) {
             $localeDir = $sharedDir . '/' . $locale;
             if (!is_dir($localeDir)) {
@@ -150,31 +145,6 @@ final class TranslationSourceRegistry
             foreach ($files as $file) {
                 $group = pathinfo($file, PATHINFO_FILENAME);
                 $this->registerSource(new TranslationSource('shared', $locale, $group, [], $file));
-            }
-        }
-    }
-
-    private function loadBootstrapManifests(): void
-    {
-        $registry = FeatureRegistry::getDefaultInstance();
-        $modulesConfigFile = \App\Core\Path::modulesConfig();
-        $providers = \App\Core\ConfigLoader::loadFile($modulesConfigFile);
-        if (is_array($providers)) {
-            foreach ($providers as $providerClass) {
-                if (is_string($providerClass) && class_exists($providerClass) && method_exists($providerClass, 'manifest')) {
-                    $manifest = $providerClass::manifest();
-                    if ($manifest instanceof \App\Core\Features\FeatureManifest && !$registry->hasManifest($manifest->getId())) {
-                        $registry->registerManifest($manifest);
-                    }
-                }
-            }
-        }
-
-        $pluginManifests = glob(\App\Core\Path::app('Plugins/*/manifest.php')) ?: [];
-        foreach ($pluginManifests as $manifestFile) {
-            $manifest = \App\Core\ConfigLoader::loadFile($manifestFile);
-            if ($manifest instanceof \App\Core\Features\FeatureManifest && !$registry->hasManifest($manifest->getId())) {
-                $registry->registerManifest($manifest);
             }
         }
     }

@@ -6,7 +6,8 @@ namespace Tests\Feature;
 
 use App\Application\Gamification\QuestService;
 use App\Database\Connection;
-use PDO;
+use App\Database\EntityManager;
+use App\Database\MigrationRunner;
 use PHPUnit\Framework\TestCase;
 
 final class QuestProgressionTest extends TestCase
@@ -16,17 +17,14 @@ final class QuestProgressionTest extends TestCase
 
     protected function setUp(): void
     {
-        $pdo = new PDO('sqlite::memory:');
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $this->connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
+        (new MigrationRunner($this->connection))->runUp();
+        $em = new EntityManager($this->connection);
 
-        $pdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, reputation INTEGER DEFAULT 0)');
-        $pdo->exec('CREATE TABLE daily_quests (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, description TEXT, criteria_json TEXT, reward_points INTEGER, is_active INTEGER DEFAULT 1, created_at TEXT)');
-        $pdo->exec('CREATE TABLE user_quest_progress (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, quest_id INTEGER, progress INTEGER DEFAULT 0, completed_at TEXT NULL, rewarded_at TEXT NULL, date TEXT)');
+        $now = '2026-09-01 00:00:00';
+        $em->tableUpsert('users', ['id' => 10, 'username' => 'quest_runner', 'email' => 'quest@example.com', 'password_hash' => 'hash', 'reputation' => 50, 'created_at' => $now, 'updated_at' => $now], ['id']);
+        $em->tableUpsert('daily_quests', ['id' => 1, 'name' => 'Create 2 Posts', 'description' => 'Post twice', 'criteria_json' => '{"action":"post_created","count":2}', 'reward_points' => 25, 'is_active' => 1, 'created_at' => $now], ['id']);
 
-        $pdo->exec("INSERT INTO users (id, username, reputation) VALUES (10, 'quest_runner', 50)");
-        $pdo->exec("INSERT INTO daily_quests (id, name, description, criteria_json, reward_points, is_active, created_at) VALUES (1, 'Create 2 Posts', 'Post twice', '{\"action\":\"post_created\",\"count\":2}', 25, 1, '2026-09-01 00:00:00')");
-
-        $this->connection = new Connection($pdo);
         $this->service = new QuestService(new \App\Modules\Engagement\Infrastructure\Persistence\DatabaseQuestRepository($this->connection));
     }
 

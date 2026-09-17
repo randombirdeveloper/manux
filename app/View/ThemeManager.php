@@ -7,14 +7,12 @@ namespace App\View;
 class ThemeManager
 {
     private string $activeTheme;
-    private string $parentTheme;
     private string $themesPath;
     private ?string $previewTheme = null;
 
     public function __construct(string $activeTheme = 'default', ?string $themesPath = null)
     {
         $this->activeTheme = $activeTheme;
-        $this->parentTheme = 'default';
         $this->themesPath = $themesPath ?? \App\Core\Path::themes();
     }
 
@@ -33,24 +31,36 @@ class ThemeManager
         $this->previewTheme = $theme;
     }
 
+    public function getParentTheme(?string $theme = null): ?string
+    {
+        $current = $theme ?? $this->getActiveTheme();
+        $config = $this->getThemeConfig($current);
+        $parent = $config['parent'] ?? null;
+        return (is_string($parent) && $parent !== '') ? \App\Security\PathSanitizer::sanitizeFilename($parent) : null;
+    }
+
     public function resolveTemplate(string $template): string
     {
         $current = \App\Security\PathSanitizer::sanitizeFilename($this->getActiveTheme());
         $safeTemplate = \App\Security\PathSanitizer::sanitizePath($template);
 
-        $activeFile = "{$this->themesPath}/{$current}/{$safeTemplate}.php";
-        if (file_exists($activeFile)) {
-            return $activeFile;
-        }
+        $visited = [];
+        $themeToCheck = $current;
 
-        if ($current !== $this->parentTheme) {
-            $parentFile = "{$this->themesPath}/{$this->parentTheme}/{$safeTemplate}.php";
-            if (file_exists($parentFile)) {
-                return $parentFile;
+        while ($themeToCheck !== null && !isset($visited[$themeToCheck])) {
+            $visited[$themeToCheck] = true;
+            $activeFile = "{$this->themesPath}/{$themeToCheck}/{$safeTemplate}.php";
+            if (file_exists($activeFile)) {
+                return $activeFile;
             }
+            $activeTwig = "{$this->themesPath}/{$themeToCheck}/{$safeTemplate}.twig";
+            if (file_exists($activeTwig)) {
+                return $activeTwig;
+            }
+            $themeToCheck = $this->getParentTheme($themeToCheck);
         }
 
-        return __DIR__ . "/templates/{$safeTemplate}.php";
+        return \App\Core\Path::app("View/templates/{$safeTemplate}.php");
     }
 
     public function themeAsset(string $path, bool $isDev = false): string

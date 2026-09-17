@@ -74,10 +74,13 @@ class ApiAuthMiddleware implements MiddlewareInterface
 
     private function principalExists(int $userId): bool
     {
-        if ($userId === 1) {
+        if ($userId <= 0) {
+            return false;
+        }
+        if ($this->authorization === null) {
             return true;
         }
-        return $userId > 0 && $this->authorization?->roleId($userId) !== null;
+        return $this->authorization->roleId($userId) !== null;
     }
 
     private function unauthorizedResponse(ServerRequestInterface $request): ResponseInterface

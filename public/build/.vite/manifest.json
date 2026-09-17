@@ -1,9 +1,38 @@
 {
+  "../../app/Plugins/BlogPlugin/Resources/assets/css/blog-hero.css": {
+    "file": "assets/blog-blog-hero-style-C_4ucjhf.css",
+    "name": "blog-blog-hero-style",
+    "names": [
+      "blog-blog-hero-style.css"
+    ],
+    "src": "../../app/Plugins/BlogPlugin/Resources/assets/css/blog-hero.css",
+    "isEntry": true
+  },
+  "../../app/Plugins/BlogPlugin/Resources/assets/js/blog-hero.js": {
+    "file": "assets/blog-blog-hero-CNbn-x5E.js",
+    "name": "blog-blog-hero",
+    "src": "../../app/Plugins/BlogPlugin/Resources/assets/js/blog-hero.js",
+    "isEntry": true,
+    "imports": [
+      "_a11y-RAKS7vvZ.js"
+    ]
+  },
   "../../node_modules/sortablejs/modular/sortable.esm.js": {
     "file": "assets/sortable.esm-DQRkKLgQ.js",
     "name": "sortable.esm",
     "src": "../../node_modules/sortablejs/modular/sortable.esm.js",
     "isDynamicEntry": true
+  },
+  "_a11y-DEJN84_J.css": {
+    "file": "assets/a11y-DEJN84_J.css",
+    "src": "_a11y-DEJN84_J.css"
+  },
+  "_a11y-RAKS7vvZ.js": {
+    "file": "assets/a11y-RAKS7vvZ.js",
+    "name": "a11y",
+    "css": [
+      "assets/a11y-DEJN84_J.css"
+    ]
   },
   "_preload-helper-BZ1Pz5am.js": {
     "file": "assets/preload-helper-BZ1Pz5am.js",
@@ -14,7 +43,7 @@
     "name": "rolldown-runtime"
   },
   "assets/css/auth.css": {
-    "file": "assets/auth-style-e4alT5tL.css",
+    "file": "assets/auth-style-B2_2c_HI.css",
     "name": "auth-style",
     "names": [
       "auth-style.css"
@@ -23,7 +52,7 @@
     "isEntry": true
   },
   "assets/css/debug-toolbar.css": {
-    "file": "assets/debug-toolbar-style-BNBCmAJE.css",
+    "file": "assets/debug-toolbar-style-JafwpKvL.css",
     "name": "debug-toolbar-style",
     "names": [
       "debug-toolbar-style.css"
@@ -32,7 +61,7 @@
     "isEntry": true
   },
   "assets/css/style.css": {
-    "file": "assets/style-CoZWHelX.css",
+    "file": "assets/style-DxjqlesE.css",
     "name": "style",
     "names": [
       "style.css"
@@ -41,7 +70,7 @@
     "isEntry": true
   },
   "assets/js/auth.js": {
-    "file": "assets/auth-DoGEuGMU.js",
+    "file": "assets/auth-DpbbFguf.js",
     "name": "auth",
     "src": "assets/js/auth.js",
     "isEntry": true,
@@ -49,8 +78,27 @@
       "_rolldown-runtime-Czjbc987.js"
     ]
   },
+  "assets/js/blog-hero.js": {
+    "file": "assets/blog-hero-B-H6hYmd.js",
+    "name": "blog-hero",
+    "src": "assets/js/blog-hero.js",
+    "isEntry": true,
+    "imports": [
+      "_a11y-RAKS7vvZ.js"
+    ]
+  },
+  "assets/js/blog-slider.js": {
+    "file": "assets/blog-slider-CMiJF8Cs.js",
+    "name": "blog-slider",
+    "src": "assets/js/blog-slider.js",
+    "isEntry": true,
+    "imports": [
+      "assets/js/blog-hero.js",
+      "assets/js/blog-hero.js"
+    ]
+  },
   "assets/js/builder/live-designer.js": {
-    "file": "assets/live-designer-CcdVMX38.js",
+    "file": "assets/live-designer-DCwk_30z.js",
     "name": "live-designer",
     "src": "assets/js/builder/live-designer.js",
     "isEntry": true,
@@ -68,7 +116,7 @@
     "isEntry": true
   },
   "assets/js/core/app.js": {
-    "file": "assets/main-BK89L2G4.js",
+    "file": "assets/main-DV3WInBf.js",
     "name": "main",
     "src": "assets/js/core/app.js",
     "isEntry": true,
@@ -88,7 +136,7 @@
     "isEntry": true
   },
   "assets/js/discovery/discovery-feed.js": {
-    "file": "assets/discovery-feed-B0VZa8G0.js",
+    "file": "assets/discovery-feed-Cx0jbJu1.js",
     "name": "discovery-feed",
     "src": "assets/js/discovery/discovery-feed.js",
     "isEntry": true,
@@ -97,7 +145,7 @@
     ]
   },
   "assets/js/header.js": {
-    "file": "assets/header-BIqvgxYB.js",
+    "file": "assets/header-_BciMPPU.js",
     "name": "header",
     "src": "assets/js/header.js",
     "isEntry": true
@@ -109,7 +157,7 @@
     "isEntry": true
   },
   "assets/js/postbit.js": {
-    "file": "assets/postbit-CM35R6bV.js",
+    "file": "assets/postbit-cr1aGnxg.js",
     "name": "postbit",
     "src": "assets/js/postbit.js",
     "isEntry": true,

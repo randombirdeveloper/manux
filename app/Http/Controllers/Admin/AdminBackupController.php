@@ -27,7 +27,7 @@ class AdminBackupController extends AbstractAdminController
     {
         $userId = $this->getAuthenticatedUserId($request);
         if (!SuperAdminGuard::isSuperAdmin($userId)) {
-            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=UTF-8'], "<div class='p-6 text-rose-400 font-bold'>" . htmlspecialchars($this->trans('admin.modules.backups.superadmin_required'), ENT_QUOTES, 'UTF-8') . "</div>");
+            return new Psr7Response(403, ['Content-Type' => 'text/html; charset=UTF-8'], "<div class='p-6 text-rose-400 font-bold'>" . sanitize($this->trans('admin.modules.backups.superadmin_required')) . "</div>");
         }
         return null;
     }
@@ -51,21 +51,21 @@ class AdminBackupController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.backups.total_size'), $formattedTotalSize, 'fa-hard-drive', 'emerald')
             ->addStatCard($this->trans('admin.modules.backups.last_backup'), $latestBackup, 'fa-clock', 'purple')
             ->addColumn('name', $this->trans('admin.modules.backups.file_name'), function($val) {
-                return "<span class='text-white font-mono text-xs font-bold'><i class='fa-solid fa-file-zipper text-brand-500 mr-2'></i>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-white font-mono text-xs font-bold'><i class='fa-solid fa-file-zipper text-brand-500 mr-2'></i>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('size', $this->trans('admin.modules.backups.file_size'), function($val) {
-                return "<span class='text-dark-muted font-mono text-xs'>" . htmlspecialchars((string)($val['size_formatted'] ?? $val)) . "</span>";
+                return "<span class='text-dark-muted font-mono text-xs'>" . sanitize((string)($val['size_formatted'] ?? $val)) . "</span>";
             }, 'center')
             ->addColumn('created_at', $this->trans('admin.common.date'), function($val) {
-                return "<span class='text-dark-muted font-mono text-xs'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-dark-muted font-mono text-xs'>" . sanitize((string)$val) . "</span>";
             }, 'center')
             ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) {
                 $filename = (string)($row['filename'] ?? ($row['name'] ?? ''));
                 $delRoute = route('admin.backups.delete', ['file' => urlencode($filename)]);
                 $downRoute = route('admin.backups.download', ['file' => urlencode($filename)]);
-                $confirmDel = htmlspecialchars($this->trans('admin.modules.backups.confirm_delete'));
-                $delLabel = htmlspecialchars($this->trans('admin.common.delete'));
-                $downLabel = htmlspecialchars($this->trans('admin.common.download'));
+                $confirmDel = sanitize($this->trans('admin.modules.backups.confirm_delete'));
+                $delLabel = sanitize($this->trans('admin.common.delete'));
+                $downLabel = sanitize($this->trans('admin.common.download'));
 
                 return "<div class='flex items-center justify-end gap-2'>
                     <a href='{$downRoute}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all no-underline'>{$downLabel}</a>

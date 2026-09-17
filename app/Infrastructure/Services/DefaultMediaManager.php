@@ -26,7 +26,7 @@ class DefaultMediaManager implements MediaManagerInterface
         } else {
             $this->entityStore = null;
         }
-        $this->uploadDir = $uploadDir ?? (defined('ROOT_DIR') ? ROOT_DIR . '/storage/uploads' : dirname(__DIR__, 3) . '/storage/uploads');
+        $this->uploadDir = $uploadDir ?? \App\Core\Path::storage('uploads');
 
         if (!is_dir($this->uploadDir)) {
             @mkdir($this->uploadDir, 0755, true);
@@ -99,8 +99,12 @@ class DefaultMediaManager implements MediaManagerInterface
                 if (!$isReferenced) {
                     $target = $this->uploadDir . '/' . $name;
                     if (is_file($target) && !str_ends_with($name, '.gitkeep')) {
-                        @unlink($target);
-                        $deletedCount++;
+                        try {
+                            unlink($target);
+                            $deletedCount++;
+                        } catch (Throwable $e) {
+                            error_log((string)__('errors.internal_error') . ': ' . $target . ' - ' . $e->getMessage());
+                        }
                     }
                 }
             }

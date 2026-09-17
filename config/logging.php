@@ -6,7 +6,7 @@ return [
     'default' => $_ENV['LOG_CHANNEL'] ?? 'file',
     'channels' => [
         'file' => [
-            'path' => __DIR__ . '/../storage/logs/app.log',
+            'path' => \App\Core\Path::storage('logs/app.log'),
             'level' => $_ENV['LOG_LEVEL'] ?? 'debug',
         ]
     ]

@@ -28,7 +28,7 @@ class AdminPostRevisionController extends AbstractAdminController
     {
         $revisions = $this->revisionService->getAllRevisions(100);
 
-        $inspectLabel = htmlspecialchars($this->trans('admin.common.inspect'));
+        $inspectLabel = sanitize($this->trans('admin.common.inspect'));
 
         $totalRevisions = count($revisions);
         $uniquePosts = count(array_unique(array_map(fn($r) => $r instanceof PostRevision ? $r->post_id : 0, $revisions)));
@@ -40,16 +40,16 @@ class AdminPostRevisionController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.post_revisions.stat_editors'), $uniqueEditors, 'fa-user-pen', 'purple')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
             ->addColumn('post_id', $this->trans('admin.modules.post_revisions.post_id'), function($val) {
-                return "<span class='font-mono text-xs font-bold text-brand-400'>#" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='font-mono text-xs font-bold text-brand-400'>#" . sanitize((string)$val) . "</span>";
             }, 'center')
             ->addColumn('editor_user_id', $this->trans('admin.modules.post_revisions.editor'), function($val) {
-                return "<span class='text-white text-xs font-medium'>User #" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-white text-xs font-medium'>User #" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('edit_reason', $this->trans('admin.modules.post_revisions.reason'), function($val) {
-                return "<span class='text-dark-muted text-xs'>" . htmlspecialchars((string)($val ?: '-')) . "</span>";
+                return "<span class='text-dark-muted text-xs'>" . sanitize((string)($val ?: '-')) . "</span>";
             })
             ->addColumn('created_at', $this->trans('admin.common.date'), function($val) {
-                return "<span class='text-dark-muted text-xs font-mono'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-dark-muted text-xs font-mono'>" . sanitize((string)$val) . "</span>";
             }, 'center')
             ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($inspectLabel) {
                 $viewUrl = route('admin.post_revisions.view', ['id' => $row['id']]);

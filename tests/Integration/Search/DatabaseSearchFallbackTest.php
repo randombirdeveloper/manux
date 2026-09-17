@@ -19,13 +19,8 @@ final class DatabaseSearchFallbackTest extends TestCase
         $pdo = new PDO('sqlite::memory:');
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-        $pdo->exec('CREATE TABLE threads (id INTEGER PRIMARY KEY, title TEXT)');
-        $pdo->exec('CREATE TABLE posts (id INTEGER PRIMARY KEY, content TEXT)');
-        $pdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, email TEXT)');
-        $pdo->exec('CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT, description TEXT)');
-
-        $this->connection = $this->createMock(Connection::class);
-        $this->connection->method('getPdo')->willReturn($pdo);
+        $this->connection = new Connection($pdo);
+        (new \App\Database\MigrationRunner($this->connection))->runUp();
 
         $this->fallback = new DatabaseSearchFallback($this->connection);
     }
@@ -33,8 +28,9 @@ final class DatabaseSearchFallbackTest extends TestCase
     public function testLimitClampingEnforcesBoundsBetween1And100(): void
     {
         $pdo = $this->connection->getPdo();
+        $now = date('Y-m-d H:i:s');
         for ($i = 1; $i <= 120; $i++) {
-            $pdo->exec("INSERT INTO threads (id, title) VALUES ({$i}, 'Discussion Topic {$i}')");
+            $pdo->exec("INSERT INTO threads (id, category_id, user_id, title, slug, created_at, updated_at) VALUES ({$i}, 1, 1, 'Discussion Topic {$i}', 'discussion-topic-{$i}', '{$now}', '{$now}')");
         }
 
         $minResults = $this->fallback->search('threads', 'Discussion', -10);
@@ -47,8 +43,9 @@ final class DatabaseSearchFallbackTest extends TestCase
     public function testIndexMappingAndHighlightGenerationForThreads(): void
     {
         $pdo = $this->connection->getPdo();
-        $pdo->exec("INSERT INTO threads (id, title) VALUES (1, 'Advanced Architecture and CQRS in PHP')");
-        $pdo->exec("INSERT INTO threads (id, title) VALUES (2, 'Unrelated Topic')");
+        $now = date('Y-m-d H:i:s');
+        $pdo->exec("INSERT INTO threads (id, category_id, user_id, title, slug, created_at, updated_at) VALUES (1, 1, 1, 'Advanced Architecture and CQRS in PHP', 'cqrs-thread', '{$now}', '{$now}')");
+        $pdo->exec("INSERT INTO threads (id, category_id, user_id, title, slug, created_at, updated_at) VALUES (2, 1, 1, 'Unrelated Topic', 'unrelated-topic', '{$now}', '{$now}')");
 
         $results = $this->fallback->search('threads', 'CQRS', 10);
 
@@ -62,8 +59,9 @@ final class DatabaseSearchFallbackTest extends TestCase
     public function testIndexMappingForPostsAndUsers(): void
     {
         $pdo = $this->connection->getPdo();
-        $pdo->exec("INSERT INTO posts (id, content) VALUES (10, 'Here is the comprehensive solution to your problem.')");
-        $pdo->exec("INSERT INTO users (id, username, email) VALUES (5, 'john_doe', 'john@example.com')");
+        $now = date('Y-m-d H:i:s');
+        $pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, created_at, updated_at) VALUES (10, 1, 1, 'Here is the comprehensive solution to your problem.', '{$now}', '{$now}')");
+        $pdo->exec("INSERT INTO users (id, username, email, password_hash, role_id, created_at, updated_at) VALUES (5, 'john_doe', 'john@example.com', 'h', 2, '{$now}', '{$now}')");
 
         $postResults = $this->fallback->search('posts', 'solution', 10);
         self::assertCount(1, $postResults);

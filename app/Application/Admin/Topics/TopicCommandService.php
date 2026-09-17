@@ -30,7 +30,7 @@ final class TopicCommandService
         return $this->transactional(function () use ($title, $categoryId, $userId, $prefixId, $content, $isLocked, $isPinned): Thread {
             $thread = new Thread();
             $thread->title = $title;
-            $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $title), '-'));
+            $thread->slug = 'tmp-' . bin2hex(random_bytes(16));
             $thread->category_id = $categoryId;
             $thread->user_id = $userId;
             $thread->prefix_id = $prefixId;
@@ -52,6 +52,8 @@ final class TopicCommandService
             }
 
             $this->threads->save($thread);
+            $thread->slug = \App\Services\ThreadSlugService::generate($thread->title, (int)$thread->id);
+            $this->threads->save($thread);
             return $thread;
         });
     }
@@ -66,7 +68,7 @@ final class TopicCommandService
 
             if (isset($attributes['title']) && is_string($attributes['title']) && trim($attributes['title']) !== '') {
                 $thread->title = trim($attributes['title']);
-                $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $thread->title), '-'));
+                $thread->slug = \App\Services\ThreadSlugService::generate($thread->title, (int)$thread->id);
             }
             if (isset($attributes['category_id'])) {
                 $thread->category_id = (int)$attributes['category_id'];

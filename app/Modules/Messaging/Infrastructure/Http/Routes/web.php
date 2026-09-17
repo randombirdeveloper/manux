@@ -24,6 +24,10 @@ return array (
     ),
     'permission' => NULL,
     'plugin' => NULL,
+    'navigation' => 
+    array (
+      'notifications' => true,
+    ),
   ),
   'notifications.mark_all_read' => 
   array (

@@ -21,13 +21,13 @@ class AssetController
 
     public function serveThemeAsset(string $path = ''): Psr7Response
     {
-        $baseDir = dirname(__DIR__, 2) . '/themes';
+        $baseDir = \App\Core\Path::themes();
         return $this->serveStaticFile($baseDir, $path);
     }
 
     public function servePublicAsset(string $path = ''): Psr7Response
     {
-        $baseDir = dirname(__DIR__, 2) . '/public/assets';
+        $baseDir = \App\Core\Path::public('assets');
         return $this->serveStaticFile($baseDir, $path);
     }
 

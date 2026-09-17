@@ -22,7 +22,7 @@ class MakeMigrationCommand implements CommandInterface
     {
         $name = $args[0] ?? 'new_migration';
         $filename = date('Y_m_d_His') . "_{$name}.php";
-        $targetPath = __DIR__ . "/../../../database/migrations/{$filename}";
+        $targetPath = \App\Core\Path::database("migrations/{$filename}");
 
         $stub = "<?php\n\ndeclare(strict_types=1);\n\nuse App\\Database\\Migration;\n\nreturn new class extends Migration {\n    public function up(object \$pdo): void\n    {\n    }\n\n    public function down(object \$pdo): void\n    {\n    }\n};\n";
 

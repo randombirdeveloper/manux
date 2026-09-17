@@ -10,6 +10,15 @@ class Config
 
     public static function load(string $configDir): void
     {
+        $cacheFile = \App\Core\ConfigLoader::getCachePath();
+        if (file_exists($cacheFile)) {
+            $cached = \App\Core\ConfigLoader::loadFile($cacheFile);
+            if (is_array($cached)) {
+                self::$items = $cached;
+                return;
+            }
+        }
+
         self::$items = \App\Core\ConfigLoader::loadDirectory($configDir);
     }
 

@@ -75,6 +75,8 @@ return [
         'auto_refresh_interval_seconds' => 'Yenileme Aralığı (Saniye, min 30)',
         'new_topic' => 'Yeni konu',
         'discussions_title' => 'Genel Bakış',
+        'prev_tabs' => 'Önceki sekmeler',
+        'next_tabs' => 'Sonraki sekmeler',
         'blocks' => [
             'recent_topics' => 'Yeni',
             'active_topics' => 'Aktif',

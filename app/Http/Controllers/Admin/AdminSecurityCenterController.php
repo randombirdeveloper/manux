@@ -42,18 +42,18 @@ class AdminSecurityCenterController extends AbstractAdminController
         $tableBuilder = TableBuilder::create()
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
             ->addColumn('ip_address', $this->trans('admin.modules.security_center.ip_address'), function ($val) {
-                return "<span class='font-mono text-xs text-brand-400 font-bold'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
+                return "<span class='font-mono text-xs text-brand-400 font-bold'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('reason', $this->trans('admin.modules.security_center.reason'), function ($val) {
-                return "<span class='text-xs text-dark-muted'>" . htmlspecialchars((string)($val ?: '-'), ENT_QUOTES, 'UTF-8') . "</span>";
+                return "<span class='text-xs text-dark-muted'>" . sanitize((string)($val ?: '-')) . "</span>";
             })
             ->addColumn('created_at', $this->trans('admin.modules.security_center.banned_at'), function ($val) {
-                return "<span class='font-mono text-xs text-dark-muted'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
+                return "<span class='font-mono text-xs text-dark-muted'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) {
                 $unbanUrl = route('admin.security.unban', ['id' => (int)($row['id'] ?? 0)]);
-                $unbanLabel = htmlspecialchars($this->trans('admin.modules.security_center.unban_ip'), ENT_QUOTES, 'UTF-8');
-                $confirmMsg = htmlspecialchars($this->trans('admin.modules.security_center.confirm_unban'), ENT_QUOTES, 'UTF-8');
+                $unbanLabel = sanitize($this->trans('admin.modules.security_center.unban_ip'));
+                $confirmMsg = sanitize($this->trans('admin.modules.security_center.confirm_unban'));
 
                 return "<form action='{$unbanUrl}' method='POST' class='inline' data-confirm='{$confirmMsg}' " . confirmation_dataset($unbanUrl, 'POST') . ">" . csrf_field() . "
                     <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 hover:bg-emerald-500 hover:text-white transition-all cursor-pointer'>

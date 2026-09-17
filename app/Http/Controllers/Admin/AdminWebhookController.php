@@ -28,13 +28,13 @@ class AdminWebhookController extends AbstractAdminController
     {
         $webhooks = $this->queries->getAllWebhooks();
 
-        $editLabel = htmlspecialchars($this->trans('admin.common.edit'));
-        $deleteLabel = htmlspecialchars($this->trans('admin.common.delete'));
-        $testLabel = htmlspecialchars($this->trans('admin.modules.webhooks.test_webhook'));
-        $confirmDel = htmlspecialchars($this->trans('admin.modules.webhooks.confirm_delete'));
+        $editLabel = sanitize($this->trans('admin.common.edit'));
+        $deleteLabel = sanitize($this->trans('admin.common.delete'));
+        $testLabel = sanitize($this->trans('admin.modules.webhooks.test_webhook'));
+        $confirmDel = sanitize($this->trans('admin.modules.webhooks.confirm_delete'));
 
         $totalWebhooks = count($webhooks);
-        $activeWebhooks = count(array_filter($webhooks, fn($w) => $w instanceof Webhook && $w->status === 'active'));
+        $activeWebhooks = count(array_filter($webhooks, fn($w) => $w instanceof Webhook && $w->isActive()));
         $inactiveWebhooks = $totalWebhooks - $activeWebhooks;
 
         $tableBuilder = TableBuilder::create()
@@ -44,16 +44,16 @@ class AdminWebhookController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.webhooks.stat_inactive'), $inactiveWebhooks, 'fa-pause-circle', 'amber')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
             ->addColumn('event', $this->trans('admin.modules.webhooks.events'), function($val) {
-                return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2.5 py-1 rounded border border-brand-600/30 font-bold'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2.5 py-1 rounded border border-brand-600/30 font-bold'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('target_url', $this->trans('admin.modules.webhooks.target_url'), function($val) {
-                return "<span class='text-dark-muted font-mono text-xs'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-dark-muted font-mono text-xs'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('status', $this->trans('admin.common.status'), function($val) {
-                $isActive = (string)$val === 'active';
+                $isActive = \App\Domain\Enums\WebhookStatus::fromValue($val) === \App\Domain\Enums\WebhookStatus::ACTIVE;
                 $class = $isActive ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/15 text-rose-400 border-rose-500/30';
                 $label = $isActive ? __('admin.common.active') : __('admin.common.inactive');
-                return "<span class='inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold border {$class}'>" . htmlspecialchars((string)$label) . "</span>";
+                return "<span class='inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold border {$class}'>" . sanitize((string)$label) . "</span>";
             }, 'center')
             ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $testLabel, $confirmDel) {
                 $editUrl = route('admin.webhooks.edit', ['id' => $row['id']]);

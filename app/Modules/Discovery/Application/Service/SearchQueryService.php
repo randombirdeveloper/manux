@@ -41,11 +41,32 @@ final class SearchQueryService
         ?int $userId = null,
         int $page = 1,
         int $perPage = 20,
-        ?int $threadPostsPerPage = null
+        ?int $threadPostsPerPage = null,
+        ?int $categoryId = null,
+        ?string $author = null,
+        ?string $dateFrom = null,
+        ?string $dateTo = null,
+        ?bool $hasSolution = null,
+        ?bool $unanswered = null,
+        ?bool $hasAttachments = null,
+        string $sort = 'relevance'
     ): array {
         $cleanQuery = trim($query);
         $normalizedScope = strtolower($scope);
         $resolvedThreadPostsPerPage = $threadPostsPerPage ?? PostPageResolver::resolvePerPage($this->settings);
+
+        if ($normalizedScope === 'blog') {
+            return [
+                'query' => $cleanQuery,
+                'scope' => 'blog',
+                'thread_id' => null,
+                'results' => [],
+                'total' => 0,
+                'page' => $page,
+                'per_page' => $perPage,
+                'total_pages' => 0,
+            ];
+        }
 
         if ($normalizedScope === 'thread') {
             if ($threadId !== null && $threadId > 0) {
@@ -56,7 +77,22 @@ final class SearchQueryService
                 return $data;
             }
 
-            $data = $this->port->searchForum($cleanQuery, $tenantId, $userId, $page, $perPage, $resolvedThreadPostsPerPage);
+            $data = $this->port->searchForum(
+                $cleanQuery,
+                $tenantId,
+                $userId,
+                $page,
+                $perPage,
+                $resolvedThreadPostsPerPage,
+                $categoryId,
+                $author,
+                $dateFrom,
+                $dateTo,
+                $hasSolution,
+                $unanswered,
+                $hasAttachments,
+                $sort
+            );
             $data['query'] = $cleanQuery;
             $data['scope'] = 'forum';
             $data['thread_id'] = null;
@@ -64,7 +100,22 @@ final class SearchQueryService
             return $data;
         }
 
-        $data = $this->port->searchForum($cleanQuery, $tenantId, $userId, $page, $perPage, $resolvedThreadPostsPerPage);
+        $data = $this->port->searchForum(
+            $cleanQuery,
+            $tenantId,
+            $userId,
+            $page,
+            $perPage,
+            $resolvedThreadPostsPerPage,
+            $categoryId,
+            $author,
+            $dateFrom,
+            $dateTo,
+            $hasSolution,
+            $unanswered,
+            $hasAttachments,
+            $sort
+        );
         $data['query'] = $cleanQuery;
         $data['scope'] = 'forum';
         $data['thread_id'] = null;

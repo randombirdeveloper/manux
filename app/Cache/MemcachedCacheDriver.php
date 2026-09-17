@@ -47,7 +47,7 @@ class MemcachedCacheDriver implements CacheInterface
             return $default;
         }
 
-        $data = @unserialize($val, ['allowed_classes' => false]);
+        $data = @unserialize($val, ['allowed_classes' => true]);
         return $data !== false ? $data : $default;
     }
 
@@ -57,12 +57,20 @@ class MemcachedCacheDriver implements CacheInterface
             return false;
         }
 
-        $seconds = 0;
-        if ($ttl instanceof \DateInterval) {
-            $now = new \DateTimeImmutable();
-            $seconds = $now->add($ttl)->getTimestamp() - time();
-        } elseif (is_int($ttl)) {
-            $seconds = $ttl;
+        if ($ttl !== null) {
+            $seconds = 0;
+            if ($ttl instanceof \DateInterval) {
+                $now = new \DateTimeImmutable();
+                $seconds = $now->add($ttl)->getTimestamp() - time();
+            } elseif (is_int($ttl)) {
+                $seconds = $ttl;
+            }
+
+            if ($seconds <= 0) {
+                return $this->delete($key);
+            }
+        } else {
+            $seconds = 0;
         }
 
         $serialized = serialize($value);
@@ -151,7 +159,7 @@ class MemcachedCacheDriver implements CacheInterface
         if (!$val) {
             return [];
         }
-        $arr = @unserialize($val, ['allowed_classes' => false]);
+        $arr = @unserialize($val, ['allowed_classes' => true]);
         return is_array($arr) ? $arr : [];
     }
 }

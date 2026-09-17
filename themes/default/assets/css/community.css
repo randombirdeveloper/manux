@@ -270,6 +270,8 @@
     background-color: var(--color-bg-elevated);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card, 12px);
+    position: relative;
+    cursor: pointer;
 }
 
 .category-grid--list .category-card {
@@ -312,31 +314,6 @@
     border-radius: var(--radius-card, 12px);
 }
 
-.overview-tabs-nav {
-    scrollbar-color: var(--color-border-strong) transparent;
-}
-
-.overview-tab-btn {
-    font-size: 13px;
-    font-weight: 500;
-}
-
-.overview-tab-btn:hover {
-    color: var(--color-text);
-    background: var(--color-surface-hover);
-}
-
-.overview-tab-btn[aria-selected='true'],
-.overview-tab-btn--active {
-    color: var(--color-primary) !important;
-    background: var(--color-primary-subtle);
-    font-weight: 600;
-}
-
-.overview-tab-btn:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
-}
 
 .overview-item {
     border-bottom: 1px solid var(--color-border-subtle);
@@ -379,7 +356,7 @@
 
 .site-statistics-section {
     width: 100%;
-    margin: 0;
+    margin: var(--space-6, 24px) 0;
 }
 
 .statistics-grid {
@@ -445,6 +422,12 @@
     color: var(--color-text-secondary);
 }
 
+@media (min-width: 640px) {
+    .statistics-grid {
+        gap: 16px;
+    }
+}
+
 @media (min-width: 1024px) {
     .statistics-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -452,6 +435,16 @@
     }
     .stat-metric-card {
         padding: 22px;
+    }
+}
+
+.statistics-grid--cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+@media (max-width: 639px) {
+    .statistics-grid--cols-2 {
+        grid-template-columns: 1fr !important;
     }
 }
 
@@ -517,6 +510,7 @@
     }
     .hero-card__eyebrow { font-size: 10px; margin-bottom: 8px; }
     .community-widget { padding: 16px 14px; }
+    .site-statistics-section { margin: var(--space-4, 16px) 0; }
     .statistics-shell { padding: 16px 14px; }
     .overview-shell { padding: 16px 14px; }
     .overview-item { padding-right: 0; padding-left: 0; }
@@ -530,7 +524,7 @@
     .stat-metric-value { font-size: 20px; }
     .stat-metric-value--text { font-size: 13.5px; }
     .stat-metric-label { font-size: 11.5px; margin-top: 2px; }
-    .community-members { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 8px; padding-bottom: 2px; scrollbar-width: none; }
+    .community-members { display: flex; flex-wrap: wrap; gap: 8px; }
     .community-members::-webkit-scrollbar { display: none; }
     .community-members--expanded { flex-wrap: wrap; }
     .community-member__avatar { width: 38px; height: 38px; font-size: 11px; }

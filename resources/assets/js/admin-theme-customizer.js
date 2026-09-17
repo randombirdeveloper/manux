@@ -36,11 +36,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const safeAccent = availableAccents.includes(accent) ? accent : 'crimson';
         const currentAccent = availableAccents.find(value => root.classList.contains(`accent-${value}`));
         if (currentAccent !== safeAccent) {
+            root.classList.add('theme-switching');
             if (currentAccent) {
                 root.classList.replace(`accent-${currentAccent}`, `accent-${safeAccent}`);
             } else {
                 root.classList.add(`accent-${safeAccent}`);
             }
+            releaseThemeTransition();
         }
         if (root.dataset.themeAccent !== safeAccent) {
             root.dataset.themeAccent = safeAccent;

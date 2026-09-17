@@ -100,8 +100,8 @@ class LastTopicsComponentTest extends TestCase
         $this->assertStringContainsString('avatar-fallback', $html);
         $this->assertStringContainsString('SA', $html);
 
-        $this->assertStringContainsString('/threads/101', $html);
-        $this->assertStringContainsString('/threads/102', $html);
+        $this->assertStringContainsString('welcome-to-the-new-community-101', $html);
+        $this->assertStringContainsString('feedback-and-suggestions-102', $html);
         $this->assertStringContainsString('last-topics__view-all', $html);
     }
 

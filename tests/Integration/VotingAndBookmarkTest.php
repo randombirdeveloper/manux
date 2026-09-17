@@ -43,7 +43,7 @@ class VotingAndBookmarkTest extends TestCase
         $controller = new VoteApiController(new EntityManagerVoteRepository($this->em), $this->translator);
 
         
-        $req = (new Psr7Request('POST', '/api/v1/threads/1/vote', [], json_encode(['value' => 1])))->withAttribute('auth_user_id', 1);
+        $req = (new Psr7Request('POST', route_path('api.v1.post.threads.thread_id.vote', ['threadId' => 1]), [], json_encode(['value' => 1])))->withAttribute('auth_user_id', 1);
         $res = $controller->voteThread($req, 1);
         $this->assertTrue($res->getStatusCode() === 200, 'Vote thread should return 200 OK');
 
@@ -52,7 +52,7 @@ class VotingAndBookmarkTest extends TestCase
         $this->assertTrue($vote->value === 1, 'Vote value should be 1');
 
         
-        $reqPost = (new Psr7Request('POST', '/api/v1/posts/5/vote', [], json_encode(['value' => -1])))->withAttribute('auth_user_id', 1);
+        $reqPost = (new Psr7Request('POST', route_path('api.v1.post.posts.post_id.vote', ['postId' => 5]), [], json_encode(['value' => -1])))->withAttribute('auth_user_id', 1);
         $resPost = $controller->votePost($reqPost, 5);
         $this->assertTrue($resPost->getStatusCode() === 200, 'Vote post should return 200 OK');
 
@@ -68,7 +68,7 @@ class VotingAndBookmarkTest extends TestCase
         $subController = new SubscriptionApiController(new EntityManagerSubscriptionRepository($this->em), $this->translator);
 
         
-        $reqBm1 = (new Psr7Request('POST', '/api/v1/threads/1/bookmark'))->withAttribute('auth_user_id', 1);
+        $reqBm1 = (new Psr7Request('POST', route_path('api.v1.post.threads.thread_id.bookmark', ['threadId' => 1])))->withAttribute('auth_user_id', 1);
         $resBm1 = $bmController->toggle($reqBm1, 1);
         $this->assertTrue($resBm1->getStatusCode() === 201, 'Bookmark add should return 201 Created');
 
@@ -83,7 +83,7 @@ class VotingAndBookmarkTest extends TestCase
         $this->assertTrue($bmDeleted === null, 'Bookmark entity should be deleted');
 
         
-        $reqSub = (new Psr7Request('POST', '/api/v1/threads/1/subscribe'))->withAttribute('auth_user_id', 1);
+        $reqSub = (new Psr7Request('POST', route_path('api.v1.post.threads.thread_id.subscribe', ['threadId' => 1])))->withAttribute('auth_user_id', 1);
         $resSub1 = $subController->toggle($reqSub, 1);
         $this->assertTrue($resSub1->getStatusCode() === 201, 'Subscribe should return 201 Created');
 

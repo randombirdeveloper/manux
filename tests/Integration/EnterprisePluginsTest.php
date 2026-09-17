@@ -44,6 +44,13 @@ final class EnterprisePluginsTest extends TestCase
         $this->container = new Container();
         Container::setInstance($this->container);
 
+        $providers = \App\Core\FileLoader::load('config.providers');
+        foreach ($providers as $providerClass) {
+            $provider = new $providerClass($this->container);
+            $provider->register();
+            $provider->boot();
+        }
+
         $this->pluginManager = new PluginManager($this->container);
         $this->pluginManager->loadPlugins();
         $this->pluginManager->bootPlugins();
@@ -58,6 +65,12 @@ final class EnterprisePluginsTest extends TestCase
         $this->container->singleton(RealtimeStreamProviderInterface::class, DefaultRealtimeStreamProvider::class);
         $this->container->singleton(\App\Application\Contracts\RichEditorManagerInterface::class, \App\Infrastructure\Services\DefaultRichEditorManager::class);
         $this->container->singleton(\App\Application\Contracts\DirectMessageManagerInterface::class, \App\Infrastructure\Services\DefaultDirectMessageManager::class);
+    }
+
+    protected function tearDown(): void
+    {
+        $this->pluginManager->reset();
+        parent::tearDown();
     }
 
     public function testAiModeratorEvaluatesContentAccurately(): void
@@ -96,7 +109,7 @@ final class EnterprisePluginsTest extends TestCase
         $this->assertLessThan(30.0, $scoreLow);
 
         $controller = new SimilarTopicApiController($finder);
-        $request = new Psr7Request('GET', '/api/v1/topics/similar?title=Docker');
+        $request = new Psr7Request('GET', route_path('api.v1.get.topics.similar') . '?title=Docker');
         $response = $controller->search($request);
         $this->assertEquals(200, $response->getStatusCode());
     }
@@ -128,7 +141,7 @@ final class EnterprisePluginsTest extends TestCase
             new AdminResponder(new TemplateEngine(), $translator),
             $translator
         );
-        $req = new Psr7Request('GET', '/admin/bot-notifications', ['Accept' => 'application/json']);
+        $req = new Psr7Request('GET', route_path('admin.bot_notifications'), ['Accept' => 'application/json']);
         $resp = $controller->index($req);
         $this->assertEquals(200, $resp->getStatusCode());
     }
@@ -173,11 +186,11 @@ final class EnterprisePluginsTest extends TestCase
 
         $controller = new RealtimeStreamApiController($stream);
 
-        $eventsReq = new Psr7Request('GET', '/api/v1/realtime/events/thread_42');
+        $eventsReq = new Psr7Request('GET', route_path('api.v1.get.realtime.events', ['channel' => 'thread_42']));
         $eventsResp = $controller->events($eventsReq, 'thread_42');
         $this->assertEquals(200, $eventsResp->getStatusCode());
 
-        $streamReq = new Psr7Request('GET', '/api/v1/realtime/stream/thread_42');
+        $streamReq = new Psr7Request('GET', route_path('api.v1.get.realtime.stream', ['channel' => 'thread_42']));
         $streamResp = $controller->stream($streamReq, 'thread_42');
         $this->assertEquals(200, $streamResp->getStatusCode());
         $this->assertEquals('text/event-stream', $streamResp->getHeaderLine('Content-Type'));
@@ -198,14 +211,14 @@ final class EnterprisePluginsTest extends TestCase
         $this->assertStringNotContainsString('admin/bot-notifications', $sidebarDetached);
 
         $router = new Router();
-        require dirname(__DIR__, 2) . '/routes/web.php';
+        \App\Core\FileLoader::load('routes.web', ['router' => $router]);
         $routes = $router->getRoutes();
 
         $registeredPaths = array_map(function ($r) {
             return $r['pattern'] ?? '';
         }, $routes);
 
-        $this->assertNotContains('/admin/bot-notifications', $registeredPaths);
+        $this->assertNotContains(route_path('admin.bot_notifications'), $registeredPaths);
     }
 
     public function testSpaNavigationPluginLifecycleAndHooks(): void
@@ -226,15 +239,15 @@ final class EnterprisePluginsTest extends TestCase
     {
         $controller = new \App\Http\Controllers\Api\V1\RichEditorApiController();
 
-        $emojiReq = new Psr7Request('GET', '/api/v1/emojis');
+        $emojiReq = new Psr7Request('GET', route_path('api.v1.get.emojis'));
         $emojiResp = $controller->emojis($emojiReq);
         $this->assertEquals(200, $emojiResp->getStatusCode());
 
-        $mentionReq = new Psr7Request('GET', '/api/v1/users/mention-search?q=admin');
+        $mentionReq = new Psr7Request('GET', route_path('api.v1.get.users.mention_search') . '?q=admin');
         $mentionResp = $controller->mentionSearch($mentionReq);
         $this->assertEquals(200, $mentionResp->getStatusCode());
 
-        $previewReq = new Psr7Request('POST', '/api/v1/markdown/preview', [], json_encode(['content' => '# Hello World **bold** @admin']));
+        $previewReq = new Psr7Request('POST', route_path('api.v1.post.markdown.preview'), [], json_encode(['content' => '# Hello World **bold** @admin']));
         $previewResp = $controller->preview($previewReq);
         $this->assertEquals(200, $previewResp->getStatusCode());
         $previewData = json_decode((string)$previewResp->getBody(), true);
@@ -242,7 +255,7 @@ final class EnterprisePluginsTest extends TestCase
         $this->assertStringContainsString('<strong>bold</strong>', $previewData['data']['html']);
         $this->assertStringContainsString('@admin', $previewData['data']['html']);
 
-        $uploadReq = new Psr7Request('POST', '/api/v1/uploads', [], json_encode(['image_base64' => 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==']));
+        $uploadReq = new Psr7Request('POST', route_path('api.v1.post.uploads'), [], json_encode(['image_base64' => 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==']));
         $uploadResp = $controller->upload($uploadReq);
         $this->assertEquals(201, $uploadResp->getStatusCode());
         $uploadData = json_decode((string)$uploadResp->getBody(), true);
@@ -254,7 +267,7 @@ final class EnterprisePluginsTest extends TestCase
     {
         $controller = new \App\Http\Controllers\Api\V1\DmChatApiController();
 
-        $sendReq = (new Psr7Request('POST', '/api/v1/dm/send', [], json_encode([
+        $sendReq = (new Psr7Request('POST', route_path('api.v1.post.dm.send'), [], json_encode([
             'recipient_id' => 2,
             'content' => 'Hello from unit test DM!',
         ])))->withAttribute('auth_user_id', 1);
@@ -265,15 +278,15 @@ final class EnterprisePluginsTest extends TestCase
         $this->assertTrue($sendData['success']);
         $cId = (int)$sendData['data']['conversation_id'];
 
-        $convReq = (new Psr7Request('GET', '/api/v1/dm/conversations'))->withAttribute('auth_user_id', 1);
+        $convReq = (new Psr7Request('GET', route_path('api.v1.get.dm.conversations')))->withAttribute('auth_user_id', 1);
         $convResp = $controller->conversations($convReq);
         $this->assertEquals(200, $convResp->getStatusCode());
 
-        $msgReq = (new Psr7Request('GET', "/api/v1/dm/messages/{$cId}"))->withAttribute('auth_user_id', 1);
+        $msgReq = (new Psr7Request('GET', route_path('api.v1.get.dm.messages.id', ['id' => $cId])))->withAttribute('auth_user_id', 1);
         $msgResp = $controller->messages($msgReq, $cId);
         $this->assertEquals(200, $msgResp->getStatusCode());
 
-        $readReq = (new Psr7Request('POST', "/api/v1/dm/read/{$cId}"))->withAttribute('auth_user_id', 1);
+        $readReq = (new Psr7Request('POST', route_path('api.v1.post.dm.read.id', ['id' => $cId])))->withAttribute('auth_user_id', 1);
         $readResp = $controller->read($readReq, $cId);
         $this->assertEquals(200, $readResp->getStatusCode());
     }
@@ -306,15 +319,15 @@ final class EnterprisePluginsTest extends TestCase
         $voteRepo = new \App\Infrastructure\Persistence\EntityManagerVoteRepository($em);
         $controller = new \App\Http\Controllers\Api\V1\PollApiController($pollRepo, $optRepo, $voteRepo);
 
-        $voteReq = (new Psr7Request('POST', "/api/v1/polls/{$pollId}/vote", [], json_encode(['option_id' => $opt1Id])))->withAttribute('auth_user_id', 10);
+        $voteReq = (new Psr7Request('POST', route_path('api.v1.post.polls.id.vote', ['id' => $pollId]), [], json_encode(['option_id' => $opt1Id])))->withAttribute('auth_user_id', 10);
         $voteResp = $controller->vote($voteReq, $pollId);
         $this->assertEquals(200, $voteResp->getStatusCode());
 
-        $duplicateVoteReq = (new Psr7Request('POST', "/api/v1/polls/{$pollId}/vote", [], json_encode(['option_id' => $opt2Id])))->withAttribute('auth_user_id', 10);
+        $duplicateVoteReq = (new Psr7Request('POST', route_path('api.v1.post.polls.id.vote', ['id' => $pollId]), [], json_encode(['option_id' => $opt2Id])))->withAttribute('auth_user_id', 10);
         $duplicateVoteResp = $controller->vote($duplicateVoteReq, $pollId);
         $this->assertEquals(400, $duplicateVoteResp->getStatusCode());
 
-        $resultsReq = new Psr7Request('GET', "/api/v1/polls/{$pollId}/results");
+        $resultsReq = new Psr7Request('GET', route_path('api.v1.get.polls.id.results', ['id' => $pollId]));
         $resultsResp = $controller->results($resultsReq, $pollId);
         $this->assertEquals(200, $resultsResp->getStatusCode());
         $resultsData = json_decode((string)$resultsResp->getBody(), true);

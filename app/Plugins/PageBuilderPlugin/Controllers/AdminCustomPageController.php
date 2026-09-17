@@ -44,9 +44,9 @@ class AdminCustomPageController
 
         $tableBuilder = TableBuilder::create()
             ->enableBulkActions(route('admin.custom_pages.bulk'))
-            ->addStatCard('Toplam Özel Sayfa', $totalPages, 'fa-file-lines', 'brand')
-            ->addStatCard('Yayındaki Sayfalar', $publishedPages, 'fa-circle-check', 'emerald')
-            ->addStatCard('Taslak / Gizli', $draftPages, 'fa-file-pen', 'amber')
+            ->addStatCard($this->translator->trans('plugins.page_builder.stat_total_pages'), $totalPages, 'fa-file-lines', 'brand')
+            ->addStatCard($this->translator->trans('plugins.page_builder.stat_published_pages'), $publishedPages, 'fa-circle-check', 'emerald')
+            ->addStatCard($this->translator->trans('plugins.page_builder.stat_draft_pages'), $draftPages, 'fa-file-pen', 'amber')
             ->addColumn('id', $this->translator->trans('admin.common.id'), null, 'left')
             ->addColumn('title', $this->translator->trans('plugins.page_builder.page_title'), function($val, $row) {
                 return "<span class='text-white font-bold'>" . htmlspecialchars((string)$val) . "</span><br><span class='text-[11px] text-dark-muted font-mono'>/pages/" . htmlspecialchars((string)$row['slug']) . "</span>";
@@ -59,7 +59,7 @@ class AdminCustomPageController
             ->addColumn('actions', $this->translator->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $viewLabel, $confirmDel) {
                 $editUrl = route('admin.custom_pages.edit', ['id' => $row['id']]);
                 $delUrl = route('admin.custom_pages.delete', ['id' => $row['id']]);
-                $viewUrl = '/pages/' . urlencode($row['slug']);
+                $viewUrl = route('custom_pages.show', ['slug' => (string)$row['slug']]);
 
                 return "<div class='flex items-center justify-end gap-2'>
                     <a href='{$viewUrl}' target='_blank' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-dark-bg hover:bg-dark-border text-white transition-all no-underline'>{$viewLabel}</a>

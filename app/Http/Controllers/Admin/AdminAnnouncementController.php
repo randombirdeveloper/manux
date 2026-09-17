@@ -40,7 +40,7 @@ class AdminAnnouncementController extends AbstractAdminController
             ->enableBulkActions(route('admin.announcements.bulk'))
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
             ->addColumn('title', $this->trans('admin.modules.announcements.banner_title'), function ($val) {
-                return "<span class='font-bold text-white text-sm'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
+                return "<span class='font-bold text-white text-sm'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('type', $this->trans('admin.modules.announcements.banner_type'), function ($val) {
                 $type = (string)$val;
@@ -51,22 +51,22 @@ class AdminAnnouncementController extends AbstractAdminController
                     'success' => 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
                 ];
                 $cls = $colors[$type] ?? $colors['info'];
-                return "<span class='px-2.5 py-1 rounded-full text-xs font-semibold border {$cls}'>" . htmlspecialchars(ucfirst($type), ENT_QUOTES, 'UTF-8') . "</span>";
+                return "<span class='px-2.5 py-1 rounded-full text-xs font-semibold border {$cls}'>" . sanitize(ucfirst($type)) . "</span>";
             })
             ->addColumn('target_audience', $this->trans('admin.modules.announcements.target_audience'), function ($val) {
-                return "<span class='text-xs text-dark-muted'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
+                return "<span class='text-xs text-dark-muted'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('is_active', $this->trans('admin.modules.announcements.is_active'), function ($val) {
                 $active = (bool)$val;
                 if ($active) {
-                    return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . htmlspecialchars($this->trans('admin.modules.announcements.active')) . "</span>";
+                    return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . sanitize($this->trans('admin.modules.announcements.active')) . "</span>";
                 }
-                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'>" . htmlspecialchars($this->trans('admin.modules.announcements.inactive')) . "</span>";
+                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'>" . sanitize($this->trans('admin.modules.announcements.inactive')) . "</span>";
             })
             ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) {
                 $deleteUrl = route('admin.announcements.delete', ['id' => (int)($row['id'] ?? 0)]);
-                $deleteLabel = htmlspecialchars($this->trans('admin.common.delete'), ENT_QUOTES, 'UTF-8');
-                $confirmMsg = htmlspecialchars($this->trans('admin.modules.announcements.confirm_delete'), ENT_QUOTES, 'UTF-8');
+                $deleteLabel = sanitize($this->trans('admin.common.delete'));
+                $confirmMsg = sanitize($this->trans('admin.modules.announcements.confirm_delete'));
 
                 return "<form action='{$deleteUrl}' method='POST' class='inline' data-confirm='{$confirmMsg}' " . confirmation_dataset($deleteUrl, 'DELETE') . ">" . csrf_field() . "
                     <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all cursor-pointer'>

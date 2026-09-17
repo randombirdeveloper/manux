@@ -43,12 +43,12 @@ class AdminTopicController extends AbstractAdminController
             }
         }
 
-        $lockLabel = htmlspecialchars($this->trans('admin.modules.topics.lock'));
-        $unlockLabel = htmlspecialchars($this->trans('admin.modules.topics.unlock'));
-        $deleteLabel = htmlspecialchars($this->trans('admin.common.delete'));
-        $editLabel = htmlspecialchars($this->trans('admin.common.edit'));
-        $openLabel = htmlspecialchars($this->trans('admin.common.open'));
-        $confirmDelete = htmlspecialchars($this->trans('admin.modules.topics.confirm_delete'));
+        $lockLabel = sanitize($this->trans('admin.modules.topics.lock'));
+        $unlockLabel = sanitize($this->trans('admin.modules.topics.unlock'));
+        $deleteLabel = sanitize($this->trans('admin.common.delete'));
+        $editLabel = sanitize($this->trans('admin.common.edit'));
+        $openLabel = sanitize($this->trans('admin.common.open'));
+        $confirmDelete = sanitize($this->trans('admin.modules.topics.confirm_delete'));
 
         $tableBuilder = TableBuilder::create()
             ->addStatCard($this->trans('admin.modules.topics.stat_total'), $totalTopics, 'fa-comments', 'brand')
@@ -57,7 +57,7 @@ class AdminTopicController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.topics.stat_replies'), (int)($stats['totalReplies'] ?? 0), 'fa-reply-all', 'purple')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
             ->addColumn('title', $this->trans('admin.modules.topics.topic_title'), function($val) {
-                return "<span class='text-white font-bold'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-white font-bold'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('author', $this->trans('admin.modules.topics.author'), function($val, $row) use ($usersMap) {
                 $userId = (int)($row['user_id'] ?? 0);
@@ -72,7 +72,7 @@ class AdminTopicController extends AbstractAdminController
 
                 return "<div class='flex items-center gap-2.5'>
                     {$avatarHtml}
-                    <span class='text-xs font-bold text-white'>" . htmlspecialchars($name) . "</span>
+                    <span class='text-xs font-bold text-white'>" . sanitize($name) . "</span>
                 </div>";
             })
             ->addColumn('views', $this->trans('admin.modules.topics.views'), null, 'center')

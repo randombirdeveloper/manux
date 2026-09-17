@@ -75,6 +75,14 @@ class LocaleMiddleware implements MiddlewareInterface
 
     public function detectLocale(ServerRequestInterface $request): string
     {
+        $path = $request->getUri()->getPath();
+        $trimmedPath = trim($path, '/');
+        $segments = explode('/', $trimmedPath);
+        $firstSegment = strtolower($segments[0] ?? '');
+        if ($firstSegment !== '' && in_array($firstSegment, $this->supportedLocales, true)) {
+            return $firstSegment;
+        }
+
         $queryParams = $request->getQueryParams();
         if (!empty($queryParams['lang']) && in_array($queryParams['lang'], $this->supportedLocales, true)) {
             return (string)$queryParams['lang'];

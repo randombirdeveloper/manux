@@ -34,7 +34,7 @@ final class TenantRepositoryIntegrationTest extends TestCase
         $tenant = new Tenant();
         $tenant->slug = 'community-hub';
         $tenant->name = 'Community Hub';
-        $tenant->status = 'active';
+        $tenant->setStatus(\App\Domain\Enums\TenantStatus::ACTIVE);
 
         $this->tenantRepo->save($tenant);
         self::assertNotNull($tenant->id);
@@ -54,7 +54,7 @@ final class TenantRepositoryIntegrationTest extends TestCase
         $membership->tenant_id = 1;
         $membership->user_id = 42;
         $membership->role_id = 2;
-        $membership->status = 'active';
+        $membership->setStatus(\App\Domain\Enums\TenantMembershipStatus::ACTIVE);
 
         $this->membershipRepo->save($membership);
         self::assertNotNull($membership->id);
@@ -62,7 +62,8 @@ final class TenantRepositoryIntegrationTest extends TestCase
         $found = $this->membershipRepo->findByTenantAndUser(1, 42);
         self::assertNotNull($found);
         self::assertSame(2, $found->role_id);
-        self::assertSame('active', $found->status);
+        self::assertSame(\App\Domain\Enums\TenantMembershipStatus::ACTIVE->value, $found->status);
+        self::assertSame(\App\Domain\Enums\TenantMembershipStatus::ACTIVE, $found->getStatus());
 
         $notFound = $this->membershipRepo->findByTenantAndUser(1, 999);
         self::assertNull($notFound);

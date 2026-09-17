@@ -38,7 +38,7 @@ class DatabaseTopicDraftRepository implements TopicDraftRepositoryInterface
         return $draft instanceof TopicDraft ? $draft : null;
     }
 
-    public function saveDraft(int $userId, string $type, ?int $categoryId, ?string $title, string $content): TopicDraft
+    public function saveDraft(int $userId, string $type, ?int $categoryId, ?string $title, string $content, string|int $tenantId = 1, ?int $revision = null): TopicDraft
     {
         $criteria = ['user_id' => $userId, 'draft_type' => $type];
         if ($categoryId !== null) {
@@ -51,6 +51,15 @@ class DatabaseTopicDraftRepository implements TopicDraftRepositoryInterface
             $draft->user_id = $userId;
             $draft->draft_type = $type;
             $draft->category_id = $categoryId;
+            $draft->tenant_id = (string)$tenantId;
+            $draft->revision = $revision ?? 1;
+        } else {
+            $draft->tenant_id = (string)$tenantId;
+            if ($revision !== null) {
+                $draft->revision = $revision;
+            } else {
+                $draft->revision = (int)$draft->revision + 1;
+            }
         }
 
         $draft->title = $title;

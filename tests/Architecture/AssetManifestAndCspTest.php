@@ -66,7 +66,7 @@ final class AssetManifestAndCspTest extends TestCase
 
     public function testScriptCspDisallowsInlineAndEvalExecution(): void
     {
-        $security = require dirname(__DIR__, 2) . '/config/security.php';
+        $security = \App\Core\FileLoader::load('config.security');
         $csp = (string)$security['headers']['Content-Security-Policy'];
         preg_match('/(?:^|;\s*)script-src\s+([^;]+)/', $csp, $matches);
         $scriptPolicy = (string)($matches[1] ?? '');

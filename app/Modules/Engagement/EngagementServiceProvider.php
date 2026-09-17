@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Modules\Engagement;
 
-use App\Core\Container;
 use App\Core\Features\FeatureManifest;
 use App\Core\Features\FeatureProviderInterface;
 use App\Core\Features\FeatureType;
 use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
+use App\Modules\Engagement\Infrastructure\Persistence\EngagementRepositoryRegistrar;
+use Framework\Contracts\Extension\RegistrationContext;
+use Framework\Contracts\Extension\RuntimeContext;
 
 final class EngagementServiceProvider implements FeatureProviderInterface
 {
@@ -19,17 +21,22 @@ final class EngagementServiceProvider implements FeatureProviderInterface
         return new FeatureManifest('engagement', FeatureType::MODULE, self::class, 30);
     }
 
-    public function register(Container $container): void
+    public function register(RegistrationContext $context): void
+    {
+        EngagementRepositoryRegistrar::register($context);
+    }
+
+    public function boot(RuntimeContext $context): void
     {
     }
 
     public function routes(): array
     {
         $definitions = [];
-        $webFile = __DIR__ . '/Infrastructure/Http/Routes/web.php';
+        $webFile = \App\Core\FileLoader::path('routes.engagement.web');
         $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($webFile, RouteScope::WEB, null));
 
-        $apiFile = __DIR__ . '/Infrastructure/Http/Routes/api.php';
+        $apiFile = \App\Core\FileLoader::path('routes.engagement.api');
         $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($apiFile, RouteScope::API, null));
 
         return $definitions;
@@ -38,9 +45,9 @@ final class EngagementServiceProvider implements FeatureProviderInterface
     public function translations(): array
     {
         $sources = [];
-        $locales = ['en', 'tr', 'de'];
+        $locales = supported_locales();
         foreach ($locales as $locale) {
-            $dir = __DIR__ . "/Resources/lang/{$locale}";
+            $dir = \App\Core\Path::app("Modules/Engagement/Resources/lang/{$locale}");
             if (is_dir($dir)) {
                 $files = glob($dir . '/*.php') ?: [];
                 foreach ($files as $file) {

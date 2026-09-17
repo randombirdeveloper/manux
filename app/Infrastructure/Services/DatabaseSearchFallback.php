@@ -6,12 +6,18 @@ namespace App\Infrastructure\Services;
 
 use App\Application\Contracts\SearchFallbackInterface;
 use App\Database\Connection;
+use App\Database\EntityManager;
 use PDO;
 
 final class DatabaseSearchFallback implements SearchFallbackInterface
 {
-    public function __construct(private readonly Connection $connection)
-    {
+    private EntityManager $entityManager;
+
+    public function __construct(
+        private readonly Connection $connection,
+        ?EntityManager $entityManager = null
+    ) {
+        $this->entityManager = $entityManager ?? new EntityManager($this->connection);
     }
 
     public function search(string $indexName, string $query, int $limit): array
@@ -19,22 +25,30 @@ final class DatabaseSearchFallback implements SearchFallbackInterface
         $definition = $this->definition($indexName);
         $boundedLimit = max(1, min($limit, 100));
         $pdo = $this->connection->getPdo();
-        $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $driver = $pdo instanceof PDO ? (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME) : 'sqlite';
         $usesFulltext = in_array($driver, ['mysql', 'mariadb'], true) && $definition['fulltext'];
-        $predicate = $usesFulltext
-            ? 'MATCH (' . implode(', ', $definition['fields']) . ') AGAINST (:query IN BOOLEAN MODE)'
-            : implode(' OR ', array_map(static fn(string $field): string => "LOWER({$field}) LIKE :pattern", $definition['fields']));
-        $sql = "SELECT * FROM {$definition['table']} WHERE ({$predicate}) ORDER BY id DESC LIMIT {$boundedLimit}";
-        $statement = $pdo->prepare($sql);
-        if ($statement === false) {
-            return [];
+
+        if ($usesFulltext) {
+            $criteria = [
+                '$fulltext' => [
+                    'fields' => $definition['fields'],
+                    'query' => $query,
+                ],
+            ];
+        } else {
+            $orClauses = [];
+            foreach ($definition['fields'] as $field) {
+                $orClauses[] = [$field => ['LIKE', '%' . $query . '%']];
+            }
+            $criteria = ['$or' => $orClauses];
         }
 
-        $params = $usesFulltext
-            ? ['query' => $query]
-            : ['pattern' => '%' . mb_strtolower($query) . '%'];
-        $statement->execute($params);
-        $rows = $statement->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $this->entityManager->tableFind(
+            $definition['table'],
+            $criteria,
+            ['id' => 'DESC'],
+            $boundedLimit
+        );
 
         return array_map(fn(array $row): array => $this->withHighlight($row, $definition['fields'], $query), $rows);
     }

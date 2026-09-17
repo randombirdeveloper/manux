@@ -56,7 +56,7 @@ final class EntityReportRepository implements ReportRepositoryInterface, LegacyR
 
     public function findPending(int $limit = 50, int $offset = 0): array
     {
-        return $this->store->findBy(Report::class, ['status' => 'pending'], ['id' => 'DESC'], $limit, $offset);
+        return $this->store->findBy(Report::class, ['status' => \App\Domain\Enums\ReportStatus::PENDING->value], ['id' => 'DESC'], $limit, $offset);
     }
 
     public function findByReportedUser(int $userId): array
@@ -66,7 +66,7 @@ final class EntityReportRepository implements ReportRepositoryInterface, LegacyR
 
     public function countPending(): int
     {
-        return $this->count(['status' => 'pending']);
+        return $this->count(['status' => \App\Domain\Enums\ReportStatus::PENDING->value]);
     }
 
     public function count(array $criteria = []): int

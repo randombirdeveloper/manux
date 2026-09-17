@@ -9,13 +9,13 @@ final class TextPresenter
     public static function normalizeTitle(string $title): string
     {
         $decoded = html_entity_decode($title, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        return htmlspecialchars($decoded, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        return sanitize($decoded);
     }
 
     public static function safeText(string $text): string
     {
         $decoded = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
-        return htmlspecialchars($decoded, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        return sanitize($decoded);
     }
 
     public static function pluralize(string $key, int|float $count, array $replace = [], ?string $locale = null): string

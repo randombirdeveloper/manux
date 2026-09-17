@@ -7,12 +7,13 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 use App\Core\CliBootstrap;
 use App\Database\Connection;
+use App\Database\Query\QueryBuilder;
 
 $container = CliBootstrap::init();
 
 /** @var Connection $connection */
 $connection = $container->get(Connection::class);
-$pdo = $connection->getPdo();
+$queryBuilder = new QueryBuilder($connection);
 
 $backupDir = __DIR__ . '/../storage/backups';
 if (!is_dir($backupDir)) {
@@ -29,8 +30,7 @@ $dump = [
 
 foreach ($tables as $table) {
     try {
-        $stmt = $pdo->query("SELECT * FROM {$table}");
-        $dump['tables'][$table] = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+        $dump['tables'][$table] = $queryBuilder->newQuery()->table($table)->get();
     } catch (Throwable) {
         $dump['tables'][$table] = [];
     }

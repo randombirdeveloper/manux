@@ -12,7 +12,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 use App\Core\App;
 use App\Http\Psr7Request;
 
-$app = require_once __DIR__ . '/../bootstrap/app.php';
+$app = \App\Core\FileLoader::requireOnce('bootstrap.app');
 
 $request = Psr7Request::fromGlobals();
 $response = $app->handle($request);

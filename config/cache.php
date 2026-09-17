@@ -14,7 +14,7 @@ return [
         ],
         'file' => [
             'driver' => 'file',
-            'path' => __DIR__ . '/../storage/cache',
+            'path' => \App\Core\Path::storage('cache'),
         ]
     ]
 ];

@@ -59,16 +59,14 @@ final class CategoryHeaderComponent extends AbstractComponent
             ? !empty($slots['can_create_thread'])
             : ((current_user_id() ?? 0) > 0);
 
-        $createUrl = function_exists('route')
-            ? route('threads.create') . ($catId > 0 ? '?category_id=' . $catId : '')
-            : '/threads/create' . ($catId > 0 ? '?category_id=' . $catId : '');
+        $createUrl = route('threads.create') . ($catId > 0 ? '?category_id=' . $catId : '');
 
         $iconHtml = '';
         if (str_starts_with($catIcon, 'http://') || str_starts_with($catIcon, 'https://') || str_starts_with($catIcon, '/')) {
-            $iconHtml = "<img src='" . htmlspecialchars($catIcon) . "' alt='{$catName}' class='w-7 h-7 object-contain' />";
+            $iconHtml = "<img src='" . sanitize($catIcon) . "' alt='{$catName}' class='w-7 h-7 object-contain' />";
         } elseif (is_fa_icon($catIcon) || preg_match('/^fa[srbld]?\s|fa-/', $catIcon)) {
             $faClass = normalize_fa_icon($catIcon, 'fa-folder-open');
-            $iconHtml = "<i class='" . htmlspecialchars($faClass) . "'></i>";
+            $iconHtml = "<i class='" . sanitize($faClass) . "'></i>";
         } else {
             $iconHtml = "<i class='fa-solid fa-folder-open'></i>";
         }
@@ -91,9 +89,9 @@ final class CategoryHeaderComponent extends AbstractComponent
         if (!empty($p['show_actions']) && $canCreate) {
             $btnText = (string)__('threads.create_title');
             $html .= "<div class='category-header__right'>
-                <a href='" . htmlspecialchars($createUrl) . "' class='btn btn--primary category-header__action'>
+                <a href='" . sanitize($createUrl) . "' class='btn btn--primary category-header__action'>
                     <i class='fa-solid fa-plus mr-1'></i>
-                    <span>" . htmlspecialchars($btnText) . "</span>
+                    <span>" . sanitize($btnText) . "</span>
                 </a>
             </div>";
         }

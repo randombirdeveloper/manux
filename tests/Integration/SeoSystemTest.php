@@ -13,7 +13,7 @@ use App\Domain\Entities\Thread;
 use App\Http\Psr7Request;
 use App\Seo\RobotsController;
 use App\Seo\SitemapGenerator;
-require_once __DIR__ . '/../../database/seeders/DatabaseSeeder.php';
+\App\Core\FileLoader::requireOnce('database.seeder');
 use Database\Seeders\DatabaseSeeder;
 
 final class SeoSystemTest extends TestCase
@@ -59,7 +59,7 @@ final class SeoSystemTest extends TestCase
     public function testRobotsControllerReturnsValidResponse(): void
     {
         $controller = new RobotsController();
-        $request = new Psr7Request('GET', '/robots.txt');
+        $request = new Psr7Request('GET', route_path('seo.robots'));
         $response = $controller->index($request);
 
         $this->assertTrue($response->getStatusCode() === 200, 'RobotsController should return 200 OK');

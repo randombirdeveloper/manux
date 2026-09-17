@@ -13,7 +13,7 @@ final class StrictTypesCoverageTest extends TestCase
     public function testEveryFirstPartyPhpFileDeclaresStrictTypes(): void
     {
         $violations = [];
-        foreach (['app', 'bootstrap', 'config', 'database', 'lang', 'routes', 'tests', 'themes'] as $root) {
+        foreach (['app', 'bootstrap', 'config', 'database', 'framework', 'lang', 'routes', 'tests', 'themes'] as $root) {
             $directory = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../../' . $root));
             foreach ($directory as $file) {
                 if (!$file->isFile() || $file->getExtension() !== 'php') {

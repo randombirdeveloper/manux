@@ -12,9 +12,8 @@ final class NoRequireStatementTest extends TestCase
 {
     private const ALLOWED_FILES = [
         'app/View/ViewRenderer.php',
-        'app/Core/ConfigLoader.php',
-        'app/Core/Routing/RouteFileLoader.php',
         'app/Core/CliBootstrap.php',
+        'app/Core/FileLoader.php',
     ];
 
     public function testNoDirectRequireOrIncludeInAppDirectory(): void
@@ -23,7 +22,7 @@ final class NoRequireStatementTest extends TestCase
         $appDir = $baseDir . '/app';
         $violations = $this->findRequireTokens($appDir, self::ALLOWED_FILES);
 
-        self::assertSame([], $violations, 'Direct require/include calls found in app/ directory. Use ViewRenderer, ConfigLoader, or RouteFileLoader.');
+        self::assertSame([], $violations, 'Direct require/include calls found in app/ directory. Use FileLoader or ViewRenderer.');
     }
 
     public function testNoDirectRequireOrIncludeInThemesDirectory(): void
@@ -32,7 +31,7 @@ final class NoRequireStatementTest extends TestCase
         $themesDir = $baseDir . '/themes';
         $violations = $this->findRequireTokens($themesDir, []);
 
-        self::assertSame([], $violations, 'Direct require/include calls found in themes/ directory. Use ViewRenderer::include() or ViewRenderer::capture().');
+        self::assertSame([], $violations, 'Direct require/include calls found in themes/ directory. Use FileLoader::include() or FileLoader::capture().');
     }
 
     public function testNoDirectRequireOrIncludeInConfigDirectory(): void
@@ -51,6 +50,15 @@ final class NoRequireStatementTest extends TestCase
         $violations = $this->findRequireTokens($routesDir, []);
 
         self::assertSame([], $violations, 'Direct require/include calls found in routes/ directory.');
+    }
+
+    public function testNoDirectRequireOrIncludeInTestsDirectory(): void
+    {
+        $baseDir = dirname(__DIR__, 2);
+        $testsDir = $baseDir . '/tests';
+        $violations = $this->findRequireTokens($testsDir, ['tests/bootstrap.php']);
+
+        self::assertSame([], $violations, 'Direct require/include calls found in tests/ directory. Use FileLoader::load(), FileLoader::requireOnce(), or FileLoader::include().');
     }
 
     private function findRequireTokens(string $directoryPath, array $allowedRelativePaths): array

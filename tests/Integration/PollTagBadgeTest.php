@@ -44,7 +44,7 @@ class PollTagBadgeTest extends TestCase
         $this->setUp();
         $controller = new TagApiController(new EntityManagerTagRepository($this->em), $this->translator);
 
-        $reqStore = new Psr7Request('POST', '/api/v1/tags', [], json_encode([
+        $reqStore = new Psr7Request('POST', route_path('api.v1.post.tags'), [], json_encode([
             'name' => 'Architecture',
             'color' => '#10b981',
             'icon' => 'layers',
@@ -52,7 +52,7 @@ class PollTagBadgeTest extends TestCase
         $resStore = $controller->store($reqStore);
         $this->assertTrue($resStore->getStatusCode() === 201, 'Tag store should return 201 Created');
 
-        $reqIndex = new Psr7Request('GET', '/api/v1/tags');
+        $reqIndex = new Psr7Request('GET', route_path('api.v1.post.tags'));
         $resIndex = $controller->index($reqIndex);
         $this->assertTrue($resIndex->getStatusCode() === 200, 'Tag index should return 200 OK');
         $indexData = json_decode((string)$resIndex->getBody(), true);

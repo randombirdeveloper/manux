@@ -16,7 +16,7 @@ use App\View\PageBuilder\LayoutManager;
 use App\View\PageBuilder\PageBuilderEngine;
 use App\View\PageBuilder\PageBuilderRenderer;
 use App\View\TemplateEngine;
-require_once __DIR__ . '/../../database/seeders/DatabaseSeeder.php';
+\App\Core\FileLoader::requireOnce('database.seeder');
 use Database\Seeders\DatabaseSeeder;
 
 final class PageBuilderAndDataBindingTest extends TestCase

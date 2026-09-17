@@ -162,54 +162,6 @@
     transform: scale(1.05);
 }
 
-#spa-progress-bar,
-.spa-progress-bar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 0%;
-    height: 3px;
-    background: linear-gradient(90deg, var(--color-primary), #fbbf24, var(--color-primary));
-    background-size: 200% 100%;
-    box-shadow: 0 0 10px rgba(var(--color-primary-rgb, 225, 29, 72), 0.7);
-    z-index: 99999;
-    pointer-events: none;
-    opacity: 0;
-    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
-}
-
-#spa-progress-bar.is-active,
-.spa-progress-bar.is-active {
-    opacity: 1;
-    width: 30%;
-    animation: shimmer 1.5s infinite linear;
-}
-
-#spa-progress-bar.is-loading,
-.spa-progress-bar.is-loading {
-    width: 75%;
-}
-
-#spa-progress-bar.is-swapping,
-.spa-progress-bar.is-swapping {
-    width: 95%;
-}
-
-#spa-progress-bar.is-finished,
-.spa-progress-bar.is-finished {
-    width: 100% !important;
-    opacity: 0;
-    transition: width 0.15s ease, opacity 0.3s ease 0.15s;
-}
-
-#spa-progress-bar.is-error,
-.spa-progress-bar.is-error {
-    width: 100% !important;
-    background: #ef4444 !important;
-    box-shadow: 0 0 10px rgba(239, 68, 68, 0.8) !important;
-    opacity: 1;
-}
-
 .htmx-indicator {
     opacity: 0;
     transition: opacity 200ms ease-in;

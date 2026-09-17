@@ -8,18 +8,18 @@ declare(strict_types=1);
         <div>
             <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
                 <i class="fa-solid fa-magnifying-glass text-brand-600"></i>
-                <span><?= htmlspecialchars(__('admin.modules.search.title'), ENT_QUOTES, 'UTF-8') ?></span>
+                <span><?= sanitize(__('admin.modules.search.title')) ?></span>
             </h1>
             <p class="text-sm text-dark-muted mt-1">
-                <span><?= htmlspecialchars(__('admin.modules.search.reindex_desc'), ENT_QUOTES, 'UTF-8') ?></span>
+                <span><?= sanitize(__('admin.modules.search.reindex_desc')) ?></span>
             </p>
         </div>
         <div>
-            <form action="<?= route('admin.search.reindex') ?>" method="POST" class="inline" data-confirm="<?= htmlspecialchars(__('admin.modules.search.confirm_reindex'), ENT_QUOTES, 'UTF-8') ?>" <?= confirmation_dataset(route('admin.search.reindex')) ?>>
+            <form action="<?= route('admin.search.reindex') ?>" method="POST" class="inline" data-confirm="<?= sanitize(__('admin.modules.search.confirm_reindex')) ?>" <?= confirmation_dataset(route('admin.search.reindex')) ?>>
                 <?= csrf_field() ?>
                 <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-500 text-white transition-all flex items-center gap-2 shadow-lg shadow-brand-600/20">
                     <i class="fa-solid fa-arrows-rotate"></i>
-                    <span><?= htmlspecialchars(__('admin.modules.search.reindex_all'), ENT_QUOTES, 'UTF-8') ?></span>
+                    <span><?= sanitize(__('admin.modules.search.reindex_all')) ?></span>
                 </button>
             </form>
         </div>
@@ -32,8 +32,8 @@ declare(strict_types=1);
                     <i class="fa-solid fa-circle-check text-xl"></i>
                 </div>
                 <div>
-                    <h3 class="text-base font-bold text-white m-0"><?= htmlspecialchars(__('admin.modules.search.index_status'), ENT_QUOTES, 'UTF-8') ?></h3>
-                    <p class="text-xs text-emerald-400 mt-1 uppercase font-semibold tracking-wider"><?= htmlspecialchars(__('admin.common.active'), ENT_QUOTES, 'UTF-8') ?></p>
+                    <h3 class="text-base font-bold text-white m-0"><?= sanitize(__('admin.modules.search.index_status')) ?></h3>
+                    <p class="text-xs text-emerald-400 mt-1 uppercase font-semibold tracking-wider"><?= sanitize(__('admin.common.active')) ?></p>
                 </div>
             </div>
         </div>
@@ -44,7 +44,7 @@ declare(strict_types=1);
                     <i class="fa-solid fa-database text-xl"></i>
                 </div>
                 <div>
-                    <h3 class="text-base font-bold text-white m-0"><?= htmlspecialchars(__('admin.modules.search.total_indexed'), ENT_QUOTES, 'UTF-8') ?></h3>
+                    <h3 class="text-base font-bold text-white m-0"><?= sanitize(__('admin.modules.search.total_indexed')) ?></h3>
                     <p class="text-2xl font-extrabold text-white mt-1"><?= (int)($totalThreads ?? 0) ?></p>
                 </div>
             </div>

@@ -28,7 +28,7 @@ final class WebhookCommandService
         $webhook->target_url = $targetUrl;
         $webhook->secret = $secret;
         $webhook->event = implode(',', $events);
-        $webhook->status = $isActive ? 'active' : 'inactive';
+        $webhook->setStatus($isActive ? \App\Domain\Enums\WebhookStatus::ACTIVE : \App\Domain\Enums\WebhookStatus::INACTIVE);
 
         $this->transactional(function () use ($webhook) {
             $this->webhooks->save($webhook);
@@ -58,9 +58,9 @@ final class WebhookCommandService
                 $webhook->event = (string)$data['event'];
             }
             if (array_key_exists('status', $data)) {
-                $webhook->status = (string)$data['status'];
+                $webhook->setStatus((string)$data['status']);
             } elseif (array_key_exists('is_active', $data)) {
-                $webhook->status = !empty($data['is_active']) ? 'active' : 'inactive';
+                $webhook->setStatus(!empty($data['is_active']) ? \App\Domain\Enums\WebhookStatus::ACTIVE : \App\Domain\Enums\WebhookStatus::INACTIVE);
             }
 
             $this->webhooks->save($webhook);
@@ -106,11 +106,11 @@ final class WebhookCommandService
                 }
 
                 if ($action === 'activate') {
-                    $webhook->status = 'active';
+                    $webhook->setStatus(\App\Domain\Enums\WebhookStatus::ACTIVE);
                     $this->webhooks->save($webhook);
                     $count++;
                 } elseif ($action === 'deactivate') {
-                    $webhook->status = 'inactive';
+                    $webhook->setStatus(\App\Domain\Enums\WebhookStatus::INACTIVE);
                     $this->webhooks->save($webhook);
                     $count++;
                 } elseif ($action === 'trash' || $action === 'delete') {

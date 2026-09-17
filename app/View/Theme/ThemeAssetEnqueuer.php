@@ -45,7 +45,7 @@ class ThemeAssetEnqueuer
             if (!str_starts_with($src, 'http://') && !str_starts_with($src, 'https://')) {
                 $src = asset($src);
             }
-            $url = htmlspecialchars($src) . '?v=' . $asset['version'];
+            $url = sanitize($src) . '?v=' . $asset['version'];
             $html .= "<link rel='stylesheet' id='style-{$handle}' href='{$url}' />\n";
         }
         return $html;
@@ -60,7 +60,7 @@ class ThemeAssetEnqueuer
                 if (!str_starts_with($src, 'http://') && !str_starts_with($src, 'https://')) {
                     $src = asset($src);
                 }
-                $url = htmlspecialchars($src) . '?v=' . $asset['version'];
+                $url = sanitize($src) . '?v=' . $asset['version'];
                 $html .= "<script type='module' id='script-{$handle}' src='{$url}'></script>\n";
             }
         }

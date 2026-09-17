@@ -23,7 +23,7 @@ final class ApiPrincipalAndScopeSecurityTest extends TestCase
         $token = $jwt->generateToken(404);
         $middleware = new ApiAuthMiddleware($jwt, null, new PrincipalAuthorizationFake());
         $handler = $this->handler();
-        $request = (new Psr7Request('GET', '/api/v1/notifications'))
+        $request = (new Psr7Request('GET', route_path('api.v1.get.notifications')))
             ->withHeader('Authorization', 'Bearer ' . $token);
 
         $response = $middleware->process($request, $handler);
@@ -36,7 +36,7 @@ final class ApiPrincipalAndScopeSecurityTest extends TestCase
         $authorization = new PrincipalAuthorizationFake([7 => 2], [7 => ['thread.create']]);
         $middleware = new ApiPermissionMiddleware('thread.create', $authorization);
         $handler = $this->handler();
-        $request = (new Psr7Request('POST', '/api/v1/threads'))
+        $request = (new Psr7Request('POST', route_path('api.v1.post.threads')))
             ->withAttribute('auth_user_id', 7)
             ->withAttribute('auth_token_id', 3)
             ->withAttribute('auth_token_scopes', ['post.create']);
@@ -51,7 +51,7 @@ final class ApiPrincipalAndScopeSecurityTest extends TestCase
         $authorization = new PrincipalAuthorizationFake([7 => 2], [7 => ['thread.create']]);
         $middleware = new ApiPermissionMiddleware('thread.create', $authorization);
         $handler = $this->handler();
-        $request = (new Psr7Request('POST', '/api/v1/threads'))
+        $request = (new Psr7Request('POST', route_path('api.v1.post.threads')))
             ->withAttribute('auth_user_id', 7)
             ->withAttribute('auth_token_id', 3)
             ->withAttribute('auth_token_scopes', ['thread.*']);

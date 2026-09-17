@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, it, expect, vi } from 'vitest';
 import fs from 'fs';
 import path from 'path';
+import { routePath } from './routes.js';
 
 describe('draft-isolation', () => {
     const rawPostbit = fs.readFileSync(
@@ -32,15 +33,15 @@ describe('draft-isolation', () => {
         delete window.initPostbit;
         document.head.innerHTML = '<meta name="user-id" content="42">';
         document.body.innerHTML = `
-            <form id="reply-form" action="/threads/15/reply" method="POST">
+            <form id="reply-form" action="${routePath('posts.store', { threadId: 15 })}" method="POST">
                 <textarea id="thread-reply-textarea" name="content"></textarea>
                 <button type="submit" id="reply-submit-btn">Send</button>
             </form>
-            <form id="logout-form" action="/logout" method="POST">
+            <form id="logout-form" action="${routePath('logout')}" method="POST">
                 <button type="submit" id="logout-btn">Logout</button>
             </form>
         `;
-        window.history.pushState({}, '', '/threads/15');
+        window.history.pushState({}, '', routePath('threads.show', { id: 15 }));
     });
 
     it('saves and restores drafts scoped by user id', () => {
@@ -107,5 +108,24 @@ describe('draft-isolation', () => {
 
         expect(localStorage.getItem('forum_reply_draft_t7_u42_thread_15')).toBe('Tenant 7 Draft');
         expect(localStorage.getItem('forum_reply_draft_u42_thread_15')).toBeNull();
+    });
+
+    it('isolates drafts for multi-language URLs and explicit data-thread-id', () => {
+        document.body.innerHTML = `
+            <form id="reply-form" data-thread-id="77" action="${routePath('posts.store', { threadId: 77 }, 'tr')}" method="POST">
+                <textarea id="thread-reply-textarea" name="content"></textarea>
+                <button type="submit" id="reply-submit-btn">Send</button>
+            </form>
+        `;
+        window.history.pushState({}, '', routePath('threads.show', { id: 77 }, 'tr'));
+
+        new Function(postbitScript)();
+
+        const textarea = document.querySelector('#thread-reply-textarea');
+        textarea.value = 'Turkish Thread Draft';
+        textarea.dispatchEvent(new Event('input'));
+
+        expect(localStorage.getItem('forum_reply_draft_u42_thread_77')).toBe('Turkish Thread Draft');
+        expect(localStorage.getItem('forum_reply_draft_u42_thread_current')).toBeNull();
     });
 });

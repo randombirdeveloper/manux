@@ -42,15 +42,15 @@ class WebControllersTest extends TestCase
     {
         $controller = new AdminBuilderWebController();
 
-        $dashReq = new Psr7Request('GET', '/admin');
+        $dashReq = new Psr7Request('GET', route_path('admin.dashboard'));
         $dashResp = $controller->dashboard($dashReq);
         $this->assertTrue($dashResp->getStatusCode() === 200);
 
-        $buildReq = (new Psr7Request('GET', '/admin/builder/home'))->withAttribute('slug', 'home');
+        $buildReq = (new Psr7Request('GET', route_path('admin.builder', ['slug' => 'home'])))->withAttribute('slug', 'home');
         $buildResp = $controller->builder($buildReq);
         $this->assertTrue($buildResp->getStatusCode() === 200);
 
-        $custReq = new Psr7Request('GET', '/admin/themes/customize');
+        $custReq = new Psr7Request('GET', route_path('admin.themes.customize'));
         $custResp = $controller->customizer($custReq);
         $this->assertTrue($custResp->getStatusCode() === 200);
     }

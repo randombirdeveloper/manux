@@ -44,9 +44,9 @@ class FooterComponent extends AbstractComponent
         $privacy = __('components.footer.privacy');
         $terms = __('components.footer.terms');
 
-        $urlAbout = function_exists('route') ? route('custom_pages.show', ['slug' => 'about']) : url('/about');
-        $urlPrivacy = function_exists('route') ? route('custom_pages.show', ['slug' => 'privacy']) : url('/privacy');
-        $urlTerms = function_exists('route') ? route('custom_pages.show', ['slug' => 'terms']) : url('/terms');
+        $urlAbout = route('custom_pages.show', ['slug' => 'about']);
+        $urlPrivacy = route('custom_pages.show', ['slug' => 'privacy']);
+        $urlTerms = route('custom_pages.show', ['slug' => 'terms']);
 
         $socialHtml = \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('footer_social');
 

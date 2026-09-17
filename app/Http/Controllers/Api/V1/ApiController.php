@@ -35,7 +35,7 @@ abstract class ApiController
 
     protected function currentUserId(ServerRequestInterface $request): int
     {
-        $userId = (int)$request->getAttribute('auth_user_id', 0);
+        $userId = (int)($request->getAttribute('auth_user_id') ?? ($request->getAttribute('user_id') ?? 0));
         if ($userId <= 0) {
             $authHeader = $request->getHeaderLine('Authorization');
             if (!empty($authHeader) && str_starts_with($authHeader, 'Bearer ')) {
@@ -75,6 +75,11 @@ abstract class ApiController
             $body['access_token'] = $data['access_token'];
         }
         $inner = isset($data['data']) && is_array($data['data']) ? $data['data'] : (isset($data['data']) && is_object($data['data']) ? get_object_vars($data['data']) : []);
+        if (isset($data['error'])) {
+            $body['error'] = $data['error'];
+        } elseif (isset($inner['error'])) {
+            $body['error'] = $inner['error'];
+        }
         if (isset($data['id'])) {
             $body['id'] = $data['id'];
         } elseif (isset($inner['id'])) {
@@ -114,6 +119,21 @@ abstract class ApiController
             $body['balance'] = (int)$data['balance'];
         } elseif (isset($inner['balance'])) {
             $body['balance'] = (int)$inner['balance'];
+        }
+        if (isset($data['revision'])) {
+            $body['revision'] = (int)$data['revision'];
+        } elseif (isset($inner['revision'])) {
+            $body['revision'] = (int)$inner['revision'];
+        }
+        if (isset($data['user'])) {
+            $body['user'] = $data['user'];
+        } elseif (isset($inner['user'])) {
+            $body['user'] = $inner['user'];
+        }
+        if (isset($data['message'])) {
+            $body['message'] = $data['message'];
+        } elseif (isset($inner['message'])) {
+            $body['message'] = $inner['message'];
         }
 
         $headers['Content-Type'] = 'application/json; charset=utf-8';

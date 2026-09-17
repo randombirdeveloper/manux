@@ -2,13 +2,15 @@
 
 declare(strict_types=1);
 
-$escape = static fn(mixed $value): string => htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+\App\View\Theme\StyleLoader::getInstance()->enqueue('theme_app_js');
+
+$escape = static fn(mixed $value): string => sanitize((string)$value);
 ?>
 <div class="container--fluid p-4">
     <div class="flex justify--between items--center mb-4 card p-4 card--glass">
         <h1 class="text-2xl m-0"><?= $escape(__('builder.title')) ?> (<?= $escape($slug) ?>)</h1>
         <div class="flex gap--sm">
-            <a href="<?= $escape(function_exists('route') ? route('forum.index') : site_url('/')) ?>" class="btn btn--ghost btn--sm" target="_blank" rel="noopener noreferrer"><?= $escape(__('builder.preview')) ?></a>
+            <a href="<?= $escape(route('forum.index')) ?>" class="btn btn--ghost btn--sm" target="_blank" rel="noopener noreferrer"><?= $escape(__('builder.preview')) ?></a>
         </div>
     </div>
     <div id="page-builder-root"
@@ -42,4 +44,3 @@ $escape = static fn(mixed $value): string => htmlspecialchars((string)$value, EN
          data-label-link="<?= $escape(__('builder.editor.link')) ?>"
          data-label-clear="<?= $escape(__('builder.editor.clear')) ?>"></div>
 </div>
-<script type="module" src="<?= $escape(theme_asset('js/core/app.js', 'default')) ?>"></script>

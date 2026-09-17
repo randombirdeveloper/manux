@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middlewares;
 
+use App\Services\ThemeResolutionService;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -11,6 +12,13 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 final class HtmxMiddleware implements MiddlewareInterface
 {
+    private ?ThemeResolutionService $themeResolver;
+
+    public function __construct(?ThemeResolutionService $themeResolver = null)
+    {
+        $this->themeResolver = $themeResolver;
+    }
+
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $isHtmx = strtolower($request->getHeaderLine('HX-Request')) === 'true';
@@ -22,7 +30,20 @@ final class HtmxMiddleware implements MiddlewareInterface
         $pushUrl = $request->getAttribute('htmx_push_url');
 
         if ($isHtmx && is_string($pushUrl) && $pushUrl !== '') {
-            return $response->withHeader('HX-Push-Url', $pushUrl);
+            $response = $response->withHeader('HX-Push-Url', $pushUrl);
+        }
+
+        if ($isHtmx) {
+            $resolver = $this->themeResolver ?? (
+                function_exists('app') && app()->has(ThemeResolutionService::class)
+                    ? app(ThemeResolutionService::class)
+                    : null
+            );
+            if ($resolver !== null) {
+                $tenantId = (string)($request->getAttribute('tenant_id') ?? ($_SESSION['tenant_id'] ?? 'default'));
+                $context = $resolver->resolveLayoutContext($tenantId);
+                $response = $response->withHeader('X-Layout-Version', (string)$context->version);
+            }
         }
 
         return $response;

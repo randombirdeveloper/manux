@@ -27,7 +27,7 @@ class DefaultRichEditorManager implements RichEditorManagerInterface
 
     public function handleUpload(array $fileData, ?string $base64Data = null): array
     {
-        $uploadDir = dirname(__DIR__, 4) . '/public/assets/uploads';
+        $uploadDir = \App\Core\Path::public('assets/uploads');
         if (!is_dir($uploadDir)) {
             mkdir($uploadDir, 0775, true);
         }

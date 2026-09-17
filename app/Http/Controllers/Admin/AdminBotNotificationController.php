@@ -62,7 +62,7 @@ final class AdminBotNotificationController extends AbstractAdminController
     {
         $this->notifier->notifyNewTopic(
             'Test Topic: AI & Realtime Architecture',
-            function_exists('route') ? route('threads.show', ['id' => '1']) : site_url('/thread/1'),
+            route('threads.show', ['id' => '1']),
             'Admin',
             'General Discussions'
         );

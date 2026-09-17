@@ -34,40 +34,49 @@ async def run_test():
 
         # Interact with the page elements to simulate user flow
         # -> navigate
-        await page.goto("http://localhost:8080/admin")
+        await page.goto("http://localhost:8080")
         try:
             await page.wait_for_load_state("domcontentloaded", timeout=5000)
         except Exception:
             pass
         
-        # -> Fill the 'Username or Email' field with 'admin', fill the 'Password' field with 'admin123', then click the 'Sign In' button to submit the login form.
+        # -> Open the admin login page (navigate to /admin/login) to find the username and password fields.
+        await page.goto("http://localhost:8080/admin/login")
+        try:
+            await page.wait_for_load_state("domcontentloaded", timeout=5000)
+        except Exception:
+            pass
+        
+        # -> Fill the 'Username or Email' field with 'admin' and the 'Password' field with 'admin123', then click the 'Sign In' button.
         # Username or email address text field
-        elem = page.get_by_placeholder('Username or email address', exact=True)
+        elem = page.get_by_role("textbox", name="Username or email address")
         await elem.wait_for(state="visible", timeout=10000)
         await elem.fill("admin")
         
-        # -> Fill the 'Username or Email' field with 'admin', fill the 'Password' field with 'admin123', then click the 'Sign In' button to submit the login form.
+        # -> Fill the 'Username or Email' field with 'admin' and the 'Password' field with 'admin123', then click the 'Sign In' button.
         # Password password field
-        elem = page.get_by_placeholder('Password', exact=True)
+        elem = page.get_by_role("textbox", name="Password")
         await elem.wait_for(state="visible", timeout=10000)
         await elem.fill("admin123")
         
-        # -> Fill the 'Username or Email' field with 'admin', fill the 'Password' field with 'admin123', then click the 'Sign In' button to submit the login form.
+        # -> Fill the 'Username or Email' field with 'admin' and the 'Password' field with 'admin123', then click the 'Sign In' button.
         # Sign In button
-        elem = page.get_by_role('button', name='Sign In', exact=True)
+        elem = page.get_by_role("button", name="Sign In")
         await elem.click(timeout=10000)
         
         # --> Assertions to verify final state
         
-        # --> Browser navigated to the admin dashboard URL.
+        # --> The admin dashboard is displayed (the Administration Panel breadcrumb is visible).
+        await page.get_by_role("link", name=" Administration Panel").nth(0).scroll_into_view_if_needed()
         # Assert-outcome: passed
-        # Assert: The URL contains '/admin', indicating the admin dashboard is displayed.
-        await expect(page).to_have_url(re.compile("/admin"), timeout=15000), "The URL contains '/admin', indicating the admin dashboard is displayed."
+        # Assert: Administration breadcrumb 'Administration Panel' is visible.
+        await expect(page.get_by_role("link", name=" Administration Panel").nth(0)).to_be_visible(timeout=15000), "Administration breadcrumb 'Administration Panel' is visible."
         
-        # --> Signed-in administrator can see protected admin navigation (Dashboard link) confirming access to admin content.
+        # --> The user has access to protected admin content (admin sidebar item 'Members & Permissions' is visible).
+        await page.get_by_role("button", name=" Members & Permissions ").nth(0).scroll_into_view_if_needed()
         # Assert-outcome: passed
-        # Assert: The Dashboard navigation link is visible in the admin navigation.
-        await expect(page.locator("xpath=/html/body/div[2]/div/div[2]/nav/div[1]/a").nth(0)).to_have_text("Dashboard", timeout=15000), "The Dashboard navigation link is visible in the admin navigation."
+        # Assert: Protected sidebar item 'Members & Permissions' is visible.
+        await expect(page.get_by_role("button", name=" Members & Permissions ").nth(0)).to_be_visible(timeout=15000), "Protected sidebar item 'Members & Permissions' is visible."
         await asyncio.sleep(5)
 
     finally:

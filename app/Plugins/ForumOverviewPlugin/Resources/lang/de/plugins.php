@@ -75,6 +75,8 @@ return [
         'auto_refresh_interval_seconds' => 'Aktualisierungsintervall (Sekunden, min 30)',
         'new_topic' => 'Neues Thema',
         'discussions_title' => 'Übersicht',
+        'prev_tabs' => 'Vorherige Tabs',
+        'next_tabs' => 'Nächste Tabs',
         'blocks' => [
             'recent_topics' => 'Neu',
             'active_topics' => 'Aktiv',

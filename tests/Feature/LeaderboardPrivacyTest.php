@@ -6,11 +6,12 @@ namespace Tests\Feature;
 
 use App\Application\Gamification\LeaderboardQueryService;
 use App\Database\Connection;
+use App\Database\EntityManager;
+use App\Database\MigrationRunner;
 use App\Http\Controllers\Web\LeaderboardController;
 use App\Http\Psr7Request;
 use App\I18n\Translator;
 use App\View\TemplateEngine;
-use PDO;
 use PHPUnit\Framework\TestCase;
 
 final class LeaderboardPrivacyTest extends TestCase
@@ -20,13 +21,15 @@ final class LeaderboardPrivacyTest extends TestCase
 
     protected function setUp(): void
     {
-        $pdo = new PDO('sqlite::memory:');
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $this->connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
+        (new MigrationRunner($this->connection))->runUp();
+        $em = new EntityManager($this->connection);
 
-        $pdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, reputation INTEGER DEFAULT 0, leaderboard_opt_out INTEGER DEFAULT 0)');
-        $pdo->exec("INSERT INTO users (id, username, reputation, leaderboard_opt_out) VALUES (1, 'public_star', 500, 0), (2, 'secret_pro', 1000, 1), (3, 'regular_user', 200, 0)");
+        $now = '2026-09-01 12:00:00';
+        $em->tableUpsert('users', ['id' => 1, 'username' => 'public_star', 'email' => 'star@example.com', 'password_hash' => 'hash', 'reputation' => 500, 'leaderboard_opt_out' => 0, 'created_at' => $now, 'updated_at' => $now], ['id']);
+        $em->tableUpsert('users', ['id' => 2, 'username' => 'secret_pro', 'email' => 'secret@example.com', 'password_hash' => 'hash', 'reputation' => 1000, 'leaderboard_opt_out' => 1, 'created_at' => $now, 'updated_at' => $now], ['id']);
+        $em->tableUpsert('users', ['id' => 3, 'username' => 'regular_user', 'email' => 'reg@example.com', 'password_hash' => 'hash', 'reputation' => 200, 'leaderboard_opt_out' => 0, 'created_at' => $now, 'updated_at' => $now], ['id']);
 
-        $this->connection = new Connection($pdo);
         $port = new \App\Modules\Engagement\Infrastructure\Persistence\DatabaseLeaderboardQueryPort($this->connection);
         $this->service = new LeaderboardQueryService($port);
     }
@@ -62,7 +65,7 @@ final class LeaderboardPrivacyTest extends TestCase
         $translator = new Translator('en');
         $controller = new LeaderboardController($this->service, $view, $translator);
 
-        $request = new Psr7Request('GET', '/leaderboard');
+        $request = new Psr7Request('GET', route_path('leaderboard.index'));
         $response = $controller->index($request);
 
         self::assertSame(200, $response->getStatusCode());

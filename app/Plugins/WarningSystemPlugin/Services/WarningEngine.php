@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\WarningSystemPlugin\Services;
 
+use App\Domain\Enums\WarningStatus;
 use App\Domain\Entities\User;
 use App\Domain\Repositories\UserRepositoryInterface;
 use App\Modules\Moderation\Domain\Repository\WarningReasonRepositoryInterface;
@@ -59,7 +60,7 @@ final class WarningEngine
         $warning->points = $points;
         $exp = strtotime("+{$days} days");
         $warning->expires_at = date('Y-m-d H:i:s', is_int($exp) ? $exp : time() + ($days * 86400));
-        $warning->status = 'active';
+        $warning->status = WarningStatus::ACTIVE->value;
 
         $this->warningRepository->save($warning);
 
@@ -122,7 +123,7 @@ final class WarningEngine
     {
         $warning = $this->warningRepository->findById($warningId);
         if ($warning instanceof UserWarning) {
-            $warning->status = 'revoked';
+            $warning->status = WarningStatus::REVOKED->value;
             $this->warningRepository->save($warning);
 
             if ($this->auditLogger !== null) {

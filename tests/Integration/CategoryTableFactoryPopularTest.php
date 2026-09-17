@@ -36,6 +36,6 @@ final class CategoryTableFactoryPopularTest extends TestCase
 
         $this->assertStringContainsString('General Discussion', $html);
         $this->assertStringContainsString('fa-fire', $html);
-        $this->assertStringContainsString(htmlspecialchars($translator->trans('admin.modules.categories.status_popular')), $html);
+        $this->assertStringContainsString(sanitize($translator->trans('admin.modules.categories.status_popular')), $html);
     }
 }

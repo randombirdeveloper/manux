@@ -28,6 +28,10 @@ class DeleteCategoryHandler implements CommandHandlerInterface
 
         $this->categories->delete($category);
 
+        if (function_exists('app') && app()->has(\App\Cache\HybridCacheManager::class)) {
+            app(\App\Cache\HybridCacheManager::class)->flushTags(['categories']);
+        }
+
         return true;
     }
 }

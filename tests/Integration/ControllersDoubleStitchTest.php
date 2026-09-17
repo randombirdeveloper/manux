@@ -69,7 +69,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testAdminMemberControllerRender(): void
     {
         $controller = \Tests\Support\AdminMemberControllerFactory::create($this->em);
-        $request = new Psr7Request('GET', '/admin/members');
+        $request = new Psr7Request('GET', route_path('admin.members.store'));
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -78,7 +78,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testAdminTopicControllerRender(): void
     {
         $controller = app(AdminTopicController::class);
-        $request = new Psr7Request('GET', '/admin/topics');
+        $request = new Psr7Request('GET', route_path('admin.topics.store'));
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -87,7 +87,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testAdminCategoryControllerRender(): void
     {
         $controller = AdminCategoryControllerFactory::create($this->em);
-        $request = new Psr7Request('GET', '/admin/categories');
+        $request = new Psr7Request('GET', route_path('admin.categories.store'));
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -96,7 +96,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testAdminRoleControllerRender(): void
     {
         $controller = app(AdminRoleController::class);
-        $request = new Psr7Request('GET', '/admin/roles');
+        $request = new Psr7Request('GET', route_path('admin.roles'));
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -105,7 +105,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testAdminSettingsControllerRender(): void
     {
         $controller = app(AdminSettingsController::class);
-        $request = new Psr7Request('GET', '/admin/settings');
+        $request = new Psr7Request('GET', route_path('admin.settings.store'));
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -114,7 +114,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testAdminLanguageControllerRender(): void
     {
         $controller = app(AdminLanguageController::class);
-        $request = new Psr7Request('GET', '/admin/languages');
+        $request = new Psr7Request('GET', route_path('admin.languages.store'));
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -123,7 +123,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testAdminPluginControllerRender(): void
     {
         $controller = app(AdminPluginController::class);
-        $request = new Psr7Request('GET', '/admin/plugins');
+        $request = new Psr7Request('GET', route_path('admin.plugins.store'));
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -132,7 +132,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testAdminThemeControllerRender(): void
     {
         $controller = app(AdminThemeController::class);
-        $request = new Psr7Request('GET', '/admin/themes');
+        $request = new Psr7Request('GET', route_path('admin.themes.store'));
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -141,7 +141,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testAdminLogControllerLogs(): void
     {
         $controller = app(AdminLogController::class);
-        $request = new Psr7Request('GET', '/admin/logs');
+        $request = new Psr7Request('GET', route_path('admin.logs'));
         $response = $controller->logs($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -171,7 +171,7 @@ class ControllersDoubleStitchTest extends TestCase
             new AdminResponder(new TemplateEngine(), $translator),
             $translator
         );
-        $request = new Psr7Request('GET', '/admin/audit');
+        $request = new Psr7Request('GET', route_path('admin.audit'));
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -180,7 +180,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testAdminContactControllerRender(): void
     {
         $controller = app(AdminContactController::class);
-        $request = new Psr7Request('GET', '/admin/contact');
+        $request = new Psr7Request('GET', route_path('admin.contact.store'));
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -189,7 +189,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testAdminSocialControllerRender(): void
     {
         $controller = app(AdminSocialController::class);
-        $request = new Psr7Request('GET', '/admin/social');
+        $request = new Psr7Request('GET', route_path('admin.social.store'));
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -198,7 +198,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testAdminPrivateMessageControllerRender(): void
     {
         $controller = app(AdminPrivateMessageController::class);
-        $request = new Psr7Request('GET', '/admin/private-messages');
+        $request = new Psr7Request('GET', route_path('admin.private_messages'));
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -207,7 +207,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testAdminUiShowcaseControllerShowcase(): void
     {
         $controller = app(AdminUiShowcaseController::class);
-        $request = new Psr7Request('GET', '/admin/ui-showcase');
+        $request = new Psr7Request('GET', route_path('admin.ui_showcase'));
         $response = $controller->showcase($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -233,7 +233,7 @@ class ControllersDoubleStitchTest extends TestCase
             new AdminResponder(new TemplateEngine(), $translator),
             $translator
         );
-        $request = new Psr7Request('GET', '/admin/search/live?q=test');
+        $request = new Psr7Request('GET', route_path('admin.search.live') . '?q=test');
         $response = $controller->liveSearch($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -248,7 +248,7 @@ class ControllersDoubleStitchTest extends TestCase
             new Translator(),
             new PrincipalAuthorizationFake()
         );
-        $request = new Psr7Request('GET', '/api/v1/threads');
+        $request = new Psr7Request('GET', route_path('api.v1.post.threads'));
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -258,7 +258,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testApiV1CategoryControllerIndex(): void
     {
         $controller = new CategoryApiController(new \App\Infrastructure\Persistence\EntityManagerCategoryRepository($this->em));
-        $request = new Psr7Request('GET', '/api/v1/categories');
+        $request = new Psr7Request('GET', route_path('api.v1.post.categories'));
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -267,7 +267,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testApiV1NotificationControllerIndex(): void
     {
         $controller = new NotificationApiController(new \App\Infrastructure\Persistence\EntityManagerNotificationRepository($this->em));
-        $request = (new Psr7Request('GET', '/api/v1/notifications'))->withAttribute('auth_user_id', 1);
+        $request = (new Psr7Request('GET', route_path('api.v1.get.notifications')))->withAttribute('auth_user_id', 1);
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -276,7 +276,7 @@ class ControllersDoubleStitchTest extends TestCase
     public function testApiV1AuthApiControllerLoginInvalidCredentials(): void
     {
         $controller = new AuthApiController(new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em));
-        $request = new Psr7Request('POST', '/api/v1/auth/login', [], json_encode(['email' => 'invalid@user.com', 'password' => 'wrongpass']));
+        $request = new Psr7Request('POST', route_path('api.v1.post.auth.login'), [], json_encode(['email' => 'invalid@user.com', 'password' => 'wrongpass']));
         $response = $controller->login($request);
 
         $this->assertContains($response->getStatusCode(), [400, 401, 422]);

@@ -1,0 +1,93 @@
+.postbit__actions-bar {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+@media (max-width: 767px) {
+    .postbit__actions-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+    .postbit__actions-group {
+        width: 100%;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    .postbit__actions-group .btn {
+        min-height: 44px;
+        min-width: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 14px;
+    }
+    .reaction-btn {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 6px 12px;
+    }
+}
+
+.postbit__reactions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.reaction-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 44px;
+    min-height: 36px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: var(--font-weight-semibold);
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface-elevated);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: transform 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    user-select: none;
+}
+
+.reaction-btn:hover {
+    background-color: var(--color-surface-hover);
+    border-color: var(--brand-border);
+    color: var(--color-primary);
+    transform: translateY(-1px) scale(1.04);
+}
+
+.reaction-btn--active,
+.reaction-btn.is-active {
+    background-color: var(--color-primary-subtle);
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+    box-shadow: 0 0 8px var(--color-primary-glow);
+}
+
+.reaction-btn__icon {
+    font-size: 15px;
+}
+
+.reaction-btn__count {
+    font-size: 11px;
+    font-family: var(--font-family-mono);
+}
+
+.postbit__actions-group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-left: auto;
+}

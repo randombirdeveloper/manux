@@ -67,8 +67,7 @@ class RichEditorPlugin implements PluginInterface
                 'quote' => __('plugins.rich_editor.quote'),
             ];
 
-            $componentPath = __DIR__ . '/Resources/views/components/toolbar.php';
-            return \App\View\ViewRenderer::capture($componentPath, [
+            return \App\Core\FileLoader::capture('plugin.rich_editor.views.toolbar', [
                 'labels' => $labels,
             ]);
         });

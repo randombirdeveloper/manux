@@ -27,7 +27,8 @@ final class ThreadListItemView
         public readonly string $updatedAt,
         public readonly string $lastPostAuthor,
         public readonly ?string $categoryName = null,
-        public readonly ?string $categorySlug = null
+        public readonly ?string $categorySlug = null,
+        public readonly bool $isAdult = false
     ) {
     }
 
@@ -52,6 +53,7 @@ final class ThreadListItemView
             'is_pinned' => $this->isPinned,
             'is_locked' => $this->isLocked,
             'is_solved', 'has_solution' => $this->isSolved,
+            'is_adult' => $this->isAdult,
             'created_at' => $this->createdAt,
             'updated_at' => $this->updatedAt,
             'last_post_author' => $this->lastPostAuthor,

@@ -9,8 +9,12 @@ services:
     container_name: forum_test_app
     environment:
       - APP_ENV=testing
-      - DB_CONNECTION=sqlite
-      - DB_DATABASE=:memory:
+      - DB_CONNECTION=mariadb
+      - DB_HOST=mariadb
+      - DB_PORT=3306
+      - DB_DATABASE=manux_test
+      - DB_USERNAME=forum_user
+      - DB_PASSWORD=forum_secret
     volumes:
       - .:/var/www/html
     command: ["vendor/bin/phpunit"]

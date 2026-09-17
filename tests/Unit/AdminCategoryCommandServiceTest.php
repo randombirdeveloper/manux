@@ -297,6 +297,28 @@ final class AdminCategoryCommandServiceTest extends TestCase
                 return count($items);
             }
 
+            public function query(string $table, ?string $alias = null): \App\Application\Contracts\QueryBuilderInterface
+            {
+                return new class implements \App\Application\Contracts\QueryBuilderInterface {
+                    public function select(string ...$columns): \App\Application\Contracts\QueryBuilderInterface { return $this; }
+                    public function where(string|\Closure $column, mixed $operator = null, mixed $value = null): \App\Application\Contracts\QueryBuilderInterface { return $this; }
+                    public function whereIn(string $column, array $values, string $boolean = 'AND', bool $not = false): \App\Application\Contracts\QueryBuilderInterface { return $this; }
+                    public function get(): array { return []; }
+                    public function first(): ?array { return null; }
+                    public function count(string $columns = '*'): int { return 0; }
+                };
+            }
+
+            public function batchInsert(string $entityClass, array $entities): int
+            {
+                foreach ($entities as $e) {
+                    if (is_object($e)) {
+                        $this->persist($e);
+                    }
+                }
+                return count($entities);
+            }
+
             public function run(callable $operation): mixed
             {
                 return $this->transactional($operation);
@@ -354,6 +376,11 @@ final class AdminCategoryCommandServiceTest extends TestCase
             public function tableFindOne(string $table, array $criteria = []): ?array
             {
                 return null;
+            }
+
+            public function tableFind(string $table, array $criteria = [], array $orderBy = [], ?int $limit = null, ?int $offset = null): array
+            {
+                return [];
             }
 
             public function tableDelete(string $table, array $criteria = []): int

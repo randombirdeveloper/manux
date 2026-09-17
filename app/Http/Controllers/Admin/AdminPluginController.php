@@ -25,13 +25,13 @@ class AdminPluginController extends AbstractAdminController
     {
         $plugins = $this->pluginService->getPlugins();
 
-        $activeBadge = htmlspecialchars($this->trans('admin.common.active'));
-        $disabledBadge = htmlspecialchars($this->trans('admin.common.disabled'));
-        $enableLabel = htmlspecialchars($this->trans('admin.modules.plugins.enable'));
-        $disableLabel = htmlspecialchars($this->trans('admin.modules.plugins.disable'));
-        $settingsLabel = htmlspecialchars($this->trans('admin.common.settings'));
-        $uninstallLabel = htmlspecialchars($this->trans('admin.modules.plugins.uninstall'));
-        $confirmUninstall = htmlspecialchars($this->trans('admin.modules.plugins.confirm_uninstall'));
+        $activeBadge = sanitize($this->trans('admin.common.active'));
+        $disabledBadge = sanitize($this->trans('admin.common.disabled'));
+        $enableLabel = sanitize($this->trans('admin.modules.plugins.enable'));
+        $disableLabel = sanitize($this->trans('admin.modules.plugins.disable'));
+        $settingsLabel = sanitize($this->trans('admin.common.settings'));
+        $uninstallLabel = sanitize($this->trans('admin.modules.plugins.uninstall'));
+        $confirmUninstall = sanitize($this->trans('admin.modules.plugins.confirm_uninstall'));
 
         $queryParams = $request->getQueryParams();
         $perPage = $this->sanitizePerPage($queryParams['per_page'] ?? 10);
@@ -48,14 +48,14 @@ class AdminPluginController extends AbstractAdminController
             ->addColumn('name', $this->trans('admin.modules.plugins.name'), function($val) {
                 return "<div class='flex items-center gap-2.5'>
                     <span class='w-7 h-7 rounded-lg bg-brand-600/15 text-brand-500 flex items-center justify-center text-xs'><i class='fa-solid fa-puzzle-piece'></i></span>
-                    <span class='text-white font-bold'>" . htmlspecialchars((string)$val) . "</span>
+                    <span class='text-white font-bold'>" . sanitize((string)$val) . "</span>
                 </div>";
             })
             ->addColumn('version', $this->trans('admin.modules.plugins.version'), function($val) {
-                return "<span class='font-mono text-xs text-dark-muted bg-dark-bg px-2 py-0.5 rounded border border-dark-border'>v" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='font-mono text-xs text-dark-muted bg-dark-bg px-2 py-0.5 rounded border border-dark-border'>v" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('author', $this->trans('admin.modules.plugins.author'), function($val) {
-                return "<span class='text-dark-muted'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-dark-muted'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('status', $this->trans('admin.common.status'), function($val) use ($activeBadge, $disabledBadge) {
                 return $val === 'active'
@@ -114,11 +114,11 @@ class AdminPluginController extends AbstractAdminController
                     $parts = explode('.', strtolower($name));
                     foreach ($parts as $p) {
                         if (in_array($p, $dangerous, true)) {
-                            return new Psr7Response(422, ['Content-Type' => 'application/json'], (string)json_encode(['error' => 'Dangerous file extension detected']));
+                            return new Psr7Response(422, ['Content-Type' => 'application/json'], (string)json_encode(['error' => $this->trans('admin.modules.plugins.error_dangerous_extension')]));
                         }
                     }
                     if ($size > 10 * 1024 * 1024) {
-                        return new Psr7Response(413, ['Content-Type' => 'application/json'], (string)json_encode(['error' => 'File too large']));
+                        return new Psr7Response(413, ['Content-Type' => 'application/json'], (string)json_encode(['error' => $this->trans('admin.modules.plugins.error_file_too_large')]));
                     }
                 }
             }
@@ -145,7 +145,7 @@ class AdminPluginController extends AbstractAdminController
         $isEnabled = $plugin !== null ? ($plugin['status'] === 'active') : true;
 
         return $this->render('admin/plugins/edit', [
-            'pageTitle' => $this->trans('admin.modules.plugins.plugin_settings') . ': ' . htmlspecialchars($plugin['name'] ?? $pluginId),
+            'pageTitle' => $this->trans('admin.modules.plugins.plugin_settings') . ': ' . sanitize($plugin['name'] ?? $pluginId),
             'activeRoute' => 'plugins',
             'pluginId' => $pluginId,
             'isEnabled' => $isEnabled,

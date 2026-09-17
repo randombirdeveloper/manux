@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+\App\View\Theme\StyleLoader::getInstance()->enqueue('admin_categories_js');
+
 $storeUrl = route('admin.categories.store');
 $cancelUrl = route('admin.categories');
 ?>
@@ -14,27 +16,26 @@ $cancelUrl = route('admin.categories');
             </div>
             <div>
                 <h1 class="text-xl font-extrabold text-dark-text tracking-tight m-0 flex items-center gap-2">
-                    <span><?= htmlspecialchars(__('admin.modules.categories.new_category'), ENT_QUOTES, 'UTF-8') ?></span>
+                    <span><?= sanitize(__('admin.modules.categories.new_category')) ?></span>
                 </h1>
-                <p class="text-xs text-dark-muted m-0 mt-1"><?= htmlspecialchars(__('admin.modules.categories.new_category_subtitle'), ENT_QUOTES, 'UTF-8') ?></p>
+                <p class="text-xs text-dark-muted m-0 mt-1"><?= sanitize(__('admin.modules.categories.new_category_subtitle')) ?></p>
             </div>
         </div>
 
         <div class="flex items-center gap-3">
             <a href="<?= $cancelUrl ?>" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-dark-text border border-dark-border/60 transition-all flex items-center gap-2 no-underline">
                 <i class="fa-solid fa-arrow-left"></i>
-                <span><?= htmlspecialchars(__('admin.common.cancel'), ENT_QUOTES, 'UTF-8') ?></span>
+                <span><?= sanitize(__('admin.common.cancel')) ?></span>
             </a>
             <button type="submit" form="categoryAddForm" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white transition-all shadow-lg shadow-brand-600/30 flex items-center gap-2 cursor-pointer border-0">
                 <i class="fa-solid fa-check"></i>
-                <span><?= htmlspecialchars(__('admin.common.save'), ENT_QUOTES, 'UTF-8') ?></span>
+                <span><?= sanitize(__('admin.common.save')) ?></span>
             </button>
         </div>
     </div>
 
     <form id="categoryAddForm" action="<?= $storeUrl ?>" method="POST" enctype="multipart/form-data" class="space-y-6">
         <?= function_exists('csrf_field') ? csrf_field() : '' ?>
-        <?php \App\View\ViewRenderer::include(__DIR__ . '/partials/form.php', get_defined_vars()); ?>
+        <?php \App\Core\FileLoader::include('theme.default.admin_categories_form', get_defined_vars()); ?>
     </form>
 </div>
-<script src="<?= htmlspecialchars(asset('js/admin-categories.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>

@@ -14,7 +14,7 @@ class HealthControllerAndLoggerTest extends TestCase
     public function testHealthzLivenessEndpoint(): void
     {
         $controller = new HealthController();
-        $response = $controller->healthz(new Psr7Request('GET', '/healthz'));
+        $response = $controller->healthz(new Psr7Request('GET', route_path('healthz')));
 
         $this->assertTrue($response->getStatusCode() === 200, 'Healthz status code should be 200');
         $body = json_decode((string)$response->getBody(), true);
@@ -24,7 +24,7 @@ class HealthControllerAndLoggerTest extends TestCase
     public function testReadyzReadinessEndpoint(): void
     {
         $controller = new HealthController();
-        $response = $controller->readyz(new Psr7Request('GET', '/readyz'));
+        $response = $controller->readyz(new Psr7Request('GET', route_path('readyz')));
 
         $this->assertTrue(in_array($response->getStatusCode(), [200, 503], true), 'Readyz status code should be 200 or 503');
         $body = json_decode((string)$response->getBody(), true);

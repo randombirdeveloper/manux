@@ -27,7 +27,7 @@ class SearchBoxComponent extends AbstractComponent
     {
         return [
             'placeholder' => __('components.forum.search_box'),
-            'action_url' => '/search',
+            'action_url' => '',
         ];
     }
 
@@ -44,7 +44,7 @@ class SearchBoxComponent extends AbstractComponent
         $p = $this->mergeProps($props);
 
         $placeholder = $this->sanitize((string)($p['placeholder'] ?: __('theme.header.search_placeholder')));
-        $actionUrl = $this->sanitize((string)($p['action_url'] ?: (function_exists('route') ? route('search.results') : (function_exists('url') ? url('/search') : '/search'))));
+        $actionUrl = $this->sanitize((string)($p['action_url'] ?: route('search.results')));
         $label = (string)__('theme.search.label');
         $buttonText = (string)__('theme.search.button');
         $clearText = (string)__('theme.search.clear');
@@ -53,7 +53,7 @@ class SearchBoxComponent extends AbstractComponent
         $curQuery = isset($_GET['q']) ? $this->sanitize((string)$_GET['q']) : '';
 
         return "<div class='forum-card search-card w-full'>
-            <form action='{$actionUrl}' method='GET' class='search-card__form' data-error-empty='" . htmlspecialchars($errorEmpty) . "' novalidate role='search'>
+            <form action='{$actionUrl}' method='GET' class='search-card__form' data-error-empty='" . sanitize($errorEmpty) . "' novalidate role='search'>
                 <label for='{$inputId}' class='search-card__label'>{$label}</label>
                 <div class='search-card__controls'>
                     <div class='search-card__input-wrap'>

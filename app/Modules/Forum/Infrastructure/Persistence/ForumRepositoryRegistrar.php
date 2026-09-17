@@ -1,0 +1,76 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\Forum\Infrastructure\Persistence;
+
+use App\Application\Contracts\EntityStoreInterface;
+use App\Infrastructure\Persistence\EntityManagerCategoryRepository;
+use App\Infrastructure\Persistence\EntityManagerPollOptionRepository;
+use App\Infrastructure\Persistence\EntityManagerPollRepository;
+use App\Infrastructure\Persistence\EntityManagerPostRepository;
+use App\Infrastructure\Persistence\EntityManagerTagRepository;
+use App\Infrastructure\Persistence\EntityManagerThreadPrefixRepository;
+use App\Infrastructure\Persistence\EntityManagerThreadRepository;
+use App\Modules\Forum\Domain\Repository\CategoryAccessRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PollOptionRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PollRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRevisionRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\TagRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\ThreadTagRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\TopicDraftRepositoryInterface;
+use Framework\Contracts\Extension\RegistrationContext;
+
+final class ForumRepositoryRegistrar
+{
+    public static function register(RegistrationContext $context): void
+    {
+        $context->singleton(ThreadRepositoryInterface::class, function () use ($context) {
+            return new EntityManagerThreadRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(CategoryRepositoryInterface::class, function () use ($context) {
+            return new EntityManagerCategoryRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(PollRepositoryInterface::class, function () use ($context) {
+            return new EntityManagerPollRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(PollOptionRepositoryInterface::class, function () use ($context) {
+            return new EntityManagerPollOptionRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(CategoryAccessRepositoryInterface::class, function () use ($context) {
+            return new DatabaseCategoryAccessRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(PostRevisionRepositoryInterface::class, function () use ($context) {
+            return new DatabasePostRevisionRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(ThreadTagRepositoryInterface::class, function () use ($context) {
+            return new DatabaseThreadTagRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(TagRepositoryInterface::class, function () use ($context) {
+            return new EntityManagerTagRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(ThreadPrefixRepositoryInterface::class, function () use ($context) {
+            return new EntityManagerThreadPrefixRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(PostRepositoryInterface::class, function () use ($context) {
+            return new EntityManagerPostRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(TopicDraftRepositoryInterface::class, function () use ($context) {
+            return new DatabaseTopicDraftRepository($context->get(EntityStoreInterface::class));
+        });
+    }
+}

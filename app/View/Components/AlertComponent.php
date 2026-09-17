@@ -26,7 +26,8 @@ class AlertComponent extends AbstractComponent
         return [
             'type' => 'info',
             'title' => '',
-            'message' => __('components.alert_default_message'),
+            'message' => '',
+            'secondaryText' => '',
             'icon' => '',
             'actions' => [],
             'dismissible' => false,
@@ -38,9 +39,10 @@ class AlertComponent extends AbstractComponent
     public function getEditableProps(): array
     {
         return [
-            'type' => 'select:info,success,warning,danger,neutral',
+            'type' => 'select:info,success,warning,danger,neutral,purple',
             'title' => 'text',
             'message' => 'textarea',
+            'secondaryText' => 'text',
             'icon' => 'text',
             'dismissible' => 'boolean',
             'motion' => 'boolean',
@@ -52,11 +54,9 @@ class AlertComponent extends AbstractComponent
     {
         $p = $this->mergeProps($props);
 
-        $type = (string)($p['type'] ?? 'info');
-        $validTypes = ['info', 'success', 'warning', 'danger', 'neutral'];
-        if (!in_array($type, $validTypes, true)) {
-            $type = 'info';
-        }
+        $type = (string)($props['variant'] ?? $props['type'] ?? $p['variant'] ?? $p['type'] ?? 'info');
+        $variant = \App\Domain\Enums\StatusCardVariant::fromOrDefault($type);
+        $type = $variant->value;
 
         $iconClass = (string)($p['icon'] ?? '');
         if ($iconClass === '') {
@@ -64,7 +64,8 @@ class AlertComponent extends AbstractComponent
                 'warning' => 'fa-solid fa-lock',
                 'success' => 'fa-solid fa-circle-check',
                 'danger' => 'fa-solid fa-triangle-exclamation',
-                'neutral' => 'fa-solid fa-shield-halved',
+                'neutral' => 'fa-solid fa-magnifying-glass',
+                'purple' => 'fa-solid fa-users',
                 default => 'fa-solid fa-circle-info',
             };
         }
@@ -76,7 +77,16 @@ class AlertComponent extends AbstractComponent
         }
 
         $messageRaw = (string)($p['message'] ?? '');
-        $messageHtml = "<div class='status-card__message'>{$this->sanitize($messageRaw)}</div>";
+        $messageHtml = '';
+        if ($messageRaw !== '') {
+            $messageHtml = "<div class='status-card__message'>{$this->sanitize($messageRaw)}</div>";
+        }
+
+        $secondaryRaw = (string)($p['secondaryText'] ?? $p['secondary_text'] ?? '');
+        $secondaryHtml = '';
+        if ($secondaryRaw !== '') {
+            $secondaryHtml = "<div class='status-card__secondary'>{$this->sanitize($secondaryRaw)}</div>";
+        }
 
         $actions = $p['actions'] ?? [];
         $actionsHtml = '';
@@ -91,7 +101,8 @@ class AlertComponent extends AbstractComponent
                     $label = $this->sanitize((string)($action['label'] ?? ''));
                     $url = $this->sanitize((string)($action['url'] ?? '#'));
                     $btnClass = $this->sanitize((string)($action['class'] ?? 'btn btn--sm btn--primary'));
-                    $renderedActions[] = "<a href='{$url}' class='{$btnClass}'>{$label}</a>";
+                    $iconAttr = !empty($action['icon']) ? "<i class='{$this->sanitize((string)$action['icon'])} mr-1.5' aria-hidden='true'></i>" : '';
+                    $renderedActions[] = "<a href='{$url}' class='{$btnClass}'>{$iconAttr}{$label}</a>";
                 }
             }
             if (!empty($renderedActions)) {
@@ -104,7 +115,7 @@ class AlertComponent extends AbstractComponent
         $dismissible = !empty($p['dismissible']);
         $closeHtml = '';
         if ($dismissible) {
-            $closeLabel = htmlspecialchars((string)__('theme.search.clear'));
+            $closeLabel = sanitize((string)__('theme.search.clear'));
             $closeHtml = "<button type='button' class='status-card__close' aria-label='{$closeLabel}' data-dismiss='alert'><i class='fa-solid fa-xmark'></i></button>";
         }
 
@@ -117,6 +128,9 @@ class AlertComponent extends AbstractComponent
             "status-card--{$type}",
             "badge--{$type}",
         ];
+        if (!empty($p['class'])) {
+            $classes[] = (string)$p['class'];
+        }
         if ($isCompact) {
             $classes[] = 'status-card--compact';
         }
@@ -133,6 +147,7 @@ class AlertComponent extends AbstractComponent
             <div class='status-card__content'>
                 {$titleHtml}
                 {$messageHtml}
+                {$secondaryHtml}
             </div>
             {$actionsHtml}
             {$closeHtml}

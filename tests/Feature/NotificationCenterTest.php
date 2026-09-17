@@ -7,11 +7,12 @@ namespace Tests\Feature;
 use App\Application\Notifications\NotificationCommandService;
 use App\Application\Notifications\NotificationQueryService;
 use App\Database\Connection;
+use App\Database\EntityManager;
+use App\Database\MigrationRunner;
 use App\Http\Controllers\Web\NotificationCenterController;
 use App\Http\Psr7Request;
 use App\I18n\Translator;
 use App\View\TemplateEngine;
-use PDO;
 use PHPUnit\Framework\TestCase;
 
 final class NotificationCenterTest extends TestCase
@@ -21,16 +22,22 @@ final class NotificationCenterTest extends TestCase
 
     protected function setUp(): void
     {
-        $pdo = new PDO('sqlite::memory:');
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $this->connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
+        (new MigrationRunner($this->connection))->runUp();
+        $em = new EntityManager($this->connection);
 
-        $pdo->exec('CREATE TABLE notifications (id INTEGER PRIMARY KEY, user_id INTEGER, type TEXT, data TEXT, is_read INTEGER DEFAULT 0, group_key TEXT NULL, created_at TEXT)');
         for ($i = 1; $i <= 5; $i++) {
             $isRead = ($i <= 2) ? 1 : 0;
-            $pdo->exec("INSERT INTO notifications (id, user_id, type, data, is_read, group_key, created_at) VALUES ({$i}, 1, 'reply', '{\"thread_id\":1}', {$isRead}, 'group_1', '2026-09-01 10:00:00')");
+            $em->tableUpsert('notifications', [
+                'id' => $i,
+                'user_id' => 1,
+                'type' => 'reply',
+                'data' => '{"thread_id":1}',
+                'is_read' => $isRead,
+                'group_key' => 'group_1',
+                'created_at' => '2026-09-01 10:00:00',
+            ], ['id']);
         }
-
-        $this->connection = new Connection($pdo);
         $queryPort = new \App\Modules\Messaging\Infrastructure\Persistence\DatabaseNotificationQueryPort($this->connection);
         $commandPort = new \App\Modules\Messaging\Infrastructure\Persistence\DatabaseNotificationCommandPort($this->connection);
         $queryService = new NotificationQueryService($queryPort);
@@ -57,7 +64,7 @@ final class NotificationCenterTest extends TestCase
     public function testIndexReturns403WhenUnauthenticated(): void
     {
         $_SESSION['user_id'] = 0;
-        $request = new Psr7Request('GET', '/notifications');
+        $request = new Psr7Request('GET', route_path('notifications.index'));
         $response = $this->controller->index($request);
 
         self::assertSame(403, $response->getStatusCode());
@@ -66,7 +73,7 @@ final class NotificationCenterTest extends TestCase
     public function testIndexReturns200WithNotificationsWhenAuthenticated(): void
     {
         $_SESSION['user_id'] = 1;
-        $request = new Psr7Request('GET', '/notifications', [], '', '1.1', ['filter' => 'all', 'page' => '1']);
+        $request = new Psr7Request('GET', route_path('notifications.index'), [], '', '1.1', ['filter' => 'all', 'page' => '1']);
         $response = $this->controller->index($request);
 
         self::assertSame(200, $response->getStatusCode());
@@ -76,7 +83,7 @@ final class NotificationCenterTest extends TestCase
     public function testMarkAllReadMarksAllUnreadNotifications(): void
     {
         $_SESSION['user_id'] = 1;
-        $request = new Psr7Request('POST', '/notifications/mark-all-read');
+        $request = new Psr7Request('POST', route_path('notifications.mark_all_read'));
         $response = $this->controller->markAllRead($request);
 
         self::assertSame(200, $response->getStatusCode());
@@ -89,7 +96,7 @@ final class NotificationCenterTest extends TestCase
     public function testMarkReadSingleNotification(): void
     {
         $_SESSION['user_id'] = 1;
-        $request = new Psr7Request('POST', '/notifications/mark-read/4');
+        $request = new Psr7Request('POST', route_path('notifications.mark_read', ['id' => 4]));
         $response = $this->controller->markRead($request, ['id' => 4]);
 
         self::assertSame(200, $response->getStatusCode());

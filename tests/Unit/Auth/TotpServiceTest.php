@@ -35,7 +35,7 @@ class TotpServiceTest extends TestCase
         $twoFactorService->method('isEnabled')->willReturn(true);
 
         $middleware = new TwoFactorMiddleware($twoFactorService);
-        $request = (new Psr7Request('GET', '/admin'))->withAttribute('auth_user_id', 1);
+        $request = (new Psr7Request('GET', route_path('admin.dashboard')))->withAttribute('auth_user_id', 1);
 
         $handler = $this->createMock(RequestHandlerInterface::class);
         $handler->expects($this->never())->method('handle');
@@ -53,7 +53,7 @@ class TotpServiceTest extends TestCase
         $twoFactorService->method('isEnabled')->willReturn(true);
 
         $middleware = new TwoFactorMiddleware($twoFactorService);
-        $request = (new Psr7Request('GET', '/admin'))
+        $request = (new Psr7Request('GET', route_path('admin.dashboard')))
             ->withAttribute('auth_user_id', 1)
             ->withAttribute('2fa_verified', true);
 

@@ -38,7 +38,7 @@ class OutboxDispatcher
         $message = new OutboxMessage();
         $message->event_name = get_class($event);
         $message->payload = (string)json_encode($event, JSON_UNESCAPED_UNICODE);
-        $message->status = 'pending';
+        $message->setStatus(\App\Domain\Enums\OutboxStatus::PENDING);
         return $message;
     }
 }

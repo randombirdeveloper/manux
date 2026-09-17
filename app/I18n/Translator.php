@@ -21,7 +21,7 @@ class Translator
 
         $this->locale = $locale;
         $this->fallbackLocale = $fallbackLocale;
-        $this->langPath = $langPath ?? __DIR__ . '/../../lang';
+        $this->langPath = $langPath ?? \App\Core\Path::lang();
 
         \App\Domain\LocaleContext::set($this->locale);
     }
@@ -163,7 +163,7 @@ class Translator
             return;
         }
 
-        $defaultLangPath = __DIR__ . '/../../lang';
+        $defaultLangPath = \App\Core\Path::lang();
         if ($this->langPath === $defaultLangPath) {
             $sourceRegistry = \App\Core\I18n\TranslationSourceRegistry::getDefaultInstance();
             if ($sourceRegistry->hasGroup($safeLocale, $safeGroup)) {

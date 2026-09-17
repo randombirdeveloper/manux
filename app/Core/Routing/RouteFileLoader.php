@@ -8,11 +8,7 @@ final class RouteFileLoader
 {
     public static function load(string $filePath, RouteScope $scope, ?string $prefix = null): array
     {
-        if (!file_exists($filePath)) {
-            return [];
-        }
-
-        $routes = require $filePath;
+        $routes = \App\Core\FileLoader::load($filePath);
         if (!is_array($routes)) {
             return [];
         }
@@ -31,12 +27,6 @@ final class RouteFileLoader
 
     public static function loadForRouter(\App\Http\Router $router, string $filePath): void
     {
-        if (!file_exists($filePath)) {
-            return;
-        }
-
-        (static function (string $__path) use ($router): void {
-            require $__path;
-        })($filePath);
+        \App\Core\FileLoader::load($filePath, ['router' => $router]);
     }
 }

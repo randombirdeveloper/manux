@@ -22,54 +22,8 @@ final class SecurityEnhancementsIntegrationTest extends TestCase
         $this->pdo = new PDO('sqlite::memory:');
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-        $this->pdo->exec('CREATE TABLE security_login_attempts (
-            id INTEGER PRIMARY KEY,
-            email_hash TEXT,
-            ip_address TEXT,
-            user_id INTEGER,
-            country TEXT,
-            city TEXT,
-            was_successful INTEGER,
-            created_at TEXT
-        )');
-
-        $this->pdo->exec('CREATE TABLE user_security_sessions (
-            id INTEGER PRIMARY KEY,
-            user_id INTEGER,
-            session_hash TEXT UNIQUE,
-            ip_address TEXT,
-            user_agent TEXT,
-            country TEXT,
-            city TEXT,
-            last_seen_at TEXT,
-            revoked_at TEXT,
-            created_at TEXT,
-            device_name TEXT,
-            location_city TEXT
-        )');
-
-        $this->pdo->exec('CREATE TABLE security_anomalies (
-            id INTEGER PRIMARY KEY,
-            user_id INTEGER,
-            anomaly_type TEXT,
-            ip_address TEXT,
-            country TEXT,
-            created_at TEXT
-        )');
-
-        $this->pdo->exec('CREATE TABLE audit_logs (
-            id INTEGER PRIMARY KEY,
-            user_id INTEGER,
-            action TEXT,
-            entity_type TEXT,
-            entity_id TEXT,
-            changes_json TEXT,
-            ip_address TEXT,
-            created_at TEXT
-        )');
-
-        $this->connection = $this->createMock(Connection::class);
-        $this->connection->method('getPdo')->willReturn($this->pdo);
+        $this->connection = new Connection($this->pdo);
+        (new \App\Database\MigrationRunner($this->connection))->runUp();
 
         $em = new \App\Database\EntityManager($this->connection);
         $repo = new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseLoginSecurityRepository($em);
@@ -149,7 +103,7 @@ final class SecurityEnhancementsIntegrationTest extends TestCase
 
         $controller = new SecuritySessionController($this->service);
 
-        $request = new Psr7Request('GET', '/api/v1/security/sessions');
+        $request = new Psr7Request('GET', route_path('api.v1.get.security.sessions'));
         $request = $request->withAttribute('auth_user_id', 10);
 
         $response = $controller->index($request);

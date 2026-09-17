@@ -4,22 +4,14 @@ declare(strict_types=1);
 
 ?>
 <!DOCTYPE html>
-<html lang="<?= htmlspecialchars($_SESSION['locale'] ?? 'tr') ?>" class="dark">
+<html lang="<?= sanitize($_SESSION['locale'] ?? 'tr') ?>" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= htmlspecialchars($pageTitle ?? __('admin.login.not_found_title')) ?></title>
-    
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
-    <link rel="stylesheet" href="<?= htmlspecialchars(asset('css/tailwind.css')) ?>">
-    
-    
+    <title><?= sanitize($pageTitle ?? __('admin.login.not_found_title')) ?></title>
+    <?php \App\View\Theme\StyleLoader::getInstance()->setScope('admin'); ?>
+    <?= \App\View\Theme\StyleLoader::getInstance()->renderStyles() ?>
+    <?= \App\View\Theme\StyleLoader::getInstance()->renderScripts(false) ?>
 </head>
 <body class="bg-dark-bg text-white font-outfit min-h-screen flex items-center justify-center p-4 selection:bg-brand-600 selection:text-white">
 
@@ -38,8 +30,8 @@ declare(strict_types=1);
                 <i class="fa-solid fa-fire"></i>
             </div>
             <div class="text-left">
-                <span class="text-lg font-black tracking-wider uppercase block leading-tight text-white"><?= htmlspecialchars(strtoupper(defined('APP_NAME') ? APP_NAME : 'Manux'), ENT_QUOTES, 'UTF-8') ?></span>
-                <span class="text-[9px] text-brand-400 font-bold tracking-widest uppercase block"><?= htmlspecialchars(__('admin.common.admin_panel'), ENT_QUOTES, 'UTF-8') ?></span>
+                <span class="text-lg font-black tracking-wider uppercase block leading-tight text-white"><?= sanitize(strtoupper(defined('APP_NAME') ? APP_NAME : 'Manux')) ?></span>
+                <span class="text-[9px] text-brand-400 font-bold tracking-widest uppercase block"><?= sanitize(__('admin.common.admin_panel')) ?></span>
             </div>
         </div>
 
@@ -57,43 +49,44 @@ declare(strict_types=1);
         <div class="space-y-2">
             <span class="text-5xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-brand-500 via-rose-500 to-amber-500 block">404</span>
             <h1 class="text-xl font-bold text-white tracking-tight">
-                <?= htmlspecialchars(__('admin.login.not_found_title')) ?>
+                <?= sanitize(__('admin.login.not_found_title')) ?>
             </h1>
             <p class="text-xs text-dark-muted leading-relaxed px-4">
-                <?= htmlspecialchars(__('admin.login.not_found_desc')) ?>
+                <?= sanitize(__('admin.login.not_found_desc')) ?>
             </p>
         </div>
 
         
         <div class="pt-2 border-t border-dark-border/80 space-y-3">
             <span class="text-[11px] font-semibold text-dark-muted uppercase tracking-wider block">
-                <?= htmlspecialchars(__('admin.login.quick_links')) ?>
+                <?= sanitize(__('admin.login.quick_links')) ?>
             </span>
             <div class="grid grid-cols-3 gap-2">
-                <a href="<?= htmlspecialchars(route('admin.topics')) ?>" class="px-3 py-2 rounded-xl bg-dark-bg border border-dark-border hover:border-brand-600/40 text-xs font-semibold text-dark-muted hover:text-white transition-all flex items-center justify-center gap-1.5 no-underline">
+                <a href="<?= sanitize(route('admin.topics')) ?>" class="px-3 py-2 rounded-xl bg-dark-bg border border-dark-border hover:border-brand-600/40 text-xs font-semibold text-dark-muted hover:text-white transition-all flex items-center justify-center gap-1.5 no-underline">
                     <i class="fa-solid fa-comments text-[10px] text-brand-400"></i>
-                    <span><?= htmlspecialchars(__('admin.nav.topics')) ?></span>
+                    <span><?= sanitize(__('admin.nav.topics')) ?></span>
                 </a>
-                <a href="<?= htmlspecialchars(route('admin.categories')) ?>" class="px-3 py-2 rounded-xl bg-dark-bg border border-dark-border hover:border-brand-600/40 text-xs font-semibold text-dark-muted hover:text-white transition-all flex items-center justify-center gap-1.5 no-underline">
+                <a href="<?= sanitize(route('admin.categories')) ?>" class="px-3 py-2 rounded-xl bg-dark-bg border border-dark-border hover:border-brand-600/40 text-xs font-semibold text-dark-muted hover:text-white transition-all flex items-center justify-center gap-1.5 no-underline">
                     <i class="fa-solid fa-folder-tree text-[10px] text-brand-400"></i>
-                    <span><?= htmlspecialchars(__('admin.nav.categories')) ?></span>
+                    <span><?= sanitize(__('admin.nav.categories')) ?></span>
                 </a>
-                <a href="<?= htmlspecialchars(route('admin.settings')) ?>" class="px-3 py-2 rounded-xl bg-dark-bg border border-dark-border hover:border-brand-600/40 text-xs font-semibold text-dark-muted hover:text-white transition-all flex items-center justify-center gap-1.5 no-underline">
+                <a href="<?= sanitize(route('admin.settings')) ?>" class="px-3 py-2 rounded-xl bg-dark-bg border border-dark-border hover:border-brand-600/40 text-xs font-semibold text-dark-muted hover:text-white transition-all flex items-center justify-center gap-1.5 no-underline">
                     <i class="fa-solid fa-gear text-[10px] text-brand-400"></i>
-                    <span><?= htmlspecialchars(__('admin.nav.settings')) ?></span>
+                    <span><?= sanitize(__('admin.nav.settings')) ?></span>
                 </a>
             </div>
         </div>
 
         
         <div class="pt-2">
-            <a href="<?= htmlspecialchars(route('admin.dashboard')) ?>" class="group w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition-all shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2.5 no-underline cursor-pointer">
-                <span><?= htmlspecialchars(__('admin.login.back_to_dashboard')) ?></span>
+            <a href="<?= sanitize(route('admin.dashboard')) ?>" class="group w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition-all shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2.5 no-underline cursor-pointer">
+                <span><?= sanitize(__('admin.login.back_to_dashboard')) ?></span>
                 <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
                 </svg>
             </a>
         </div>
     </div>
+    <?= \App\View\Theme\StyleLoader::getInstance()->renderScripts(true) ?>
 </body>
 </html>

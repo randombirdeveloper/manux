@@ -6,11 +6,12 @@ namespace Tests\Feature;
 
 use App\Application\Gamification\ShopService;
 use App\Database\Connection;
+use App\Database\EntityManager;
+use App\Database\MigrationRunner;
 use App\Http\Controllers\Web\ShopController;
 use App\Http\Psr7Request;
 use App\I18n\Translator;
 use App\View\TemplateEngine;
-use PDO;
 use PHPUnit\Framework\TestCase;
 
 final class ReputationShopPurchaseTest extends TestCase
@@ -21,17 +22,15 @@ final class ReputationShopPurchaseTest extends TestCase
 
     protected function setUp(): void
     {
-        $pdo = new PDO('sqlite::memory:');
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $this->connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
+        (new MigrationRunner($this->connection))->runUp();
+        $em = new EntityManager($this->connection);
 
-        $pdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, reputation INTEGER DEFAULT 0)');
-        $pdo->exec('CREATE TABLE reputation_shop_items (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, type TEXT, cost INTEGER, config_json TEXT, is_active INTEGER DEFAULT 1, created_at TEXT)');
-        $pdo->exec('CREATE TABLE reputation_purchases (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, item_id INTEGER, cost INTEGER, item_type TEXT, config_json TEXT, expires_at TEXT NULL, purchased_at TEXT)');
+        $now = '2026-09-01 00:00:00';
+        $em->tableUpsert('users', ['id' => 1, 'username' => 'rich_user', 'email' => 'rich@example.com', 'password_hash' => 'hash', 'reputation' => 100, 'created_at' => $now, 'updated_at' => $now], ['id']);
+        $em->tableUpsert('users', ['id' => 2, 'username' => 'poor_user', 'email' => 'poor@example.com', 'password_hash' => 'hash', 'reputation' => 10, 'created_at' => $now, 'updated_at' => $now], ['id']);
+        $em->tableUpsert('reputation_shop_items', ['id' => 1, 'name' => 'VIP Badge', 'type' => 'badge', 'cost' => 50, 'config_json' => '{"icon":"star"}', 'is_active' => 1, 'created_at' => $now], ['id']);
 
-        $pdo->exec("INSERT INTO users (id, username, reputation) VALUES (1, 'rich_user', 100), (2, 'poor_user', 10)");
-        $pdo->exec("INSERT INTO reputation_shop_items (id, name, type, cost, config_json, is_active, created_at) VALUES (1, 'VIP Badge', 'badge', 50, '{\"icon\":\"star\"}', 1, '2026-09-01 00:00:00')");
-
-        $this->connection = new Connection($pdo);
         $this->shopService = new ShopService(new \App\Modules\Engagement\Infrastructure\Persistence\DatabaseShopRepository($this->connection));
 
         $view = new class extends TemplateEngine {
@@ -55,7 +54,7 @@ final class ReputationShopPurchaseTest extends TestCase
     public function testPurchaseDeductsPointsAndRecordsPurchase(): void
     {
         $_SESSION['user_id'] = 1;
-        $request = new Psr7Request('POST', '/shop/purchase/1');
+        $request = new Psr7Request('POST', route_path('shop.purchase', ['id' => 1]));
         $response = $this->controller->purchase($request, ['id' => 1]);
 
         self::assertSame(200, $response->getStatusCode());
@@ -71,7 +70,7 @@ final class ReputationShopPurchaseTest extends TestCase
     public function testInsufficientPointsReturns422(): void
     {
         $_SESSION['user_id'] = 2;
-        $request = new Psr7Request('POST', '/shop/purchase/1');
+        $request = new Psr7Request('POST', route_path('shop.purchase', ['id' => 1]));
         $response = $this->controller->purchase($request, ['id' => 1]);
 
         self::assertSame(422, $response->getStatusCode());

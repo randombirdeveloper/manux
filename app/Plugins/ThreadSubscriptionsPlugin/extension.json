@@ -1,0 +1,26 @@
+{
+    "id": "thread_subscriptions",
+    "type": "plugin",
+    "version": "1.0.0",
+    "contractVersion": "1.0",
+    "provider": "App\\Plugins\\ThreadSubscriptionsPlugin\\ThreadSubscriptionsPluginServiceProvider",
+    "dependencies": {
+        "required": [
+            "forum"
+        ],
+        "optional": []
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\Plugins\\ThreadSubscriptionsPlugin\\": ""
+        }
+    },
+    "resources": {
+        "translations": [
+            "Resources/lang"
+        ],
+        "views": [
+            "Resources/views"
+        ]
+    }
+}

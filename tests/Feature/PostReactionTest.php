@@ -73,7 +73,7 @@ final class PostReactionTest extends TestCase
 
     public function testAddReactionSuccessfully(): void
     {
-        $request = new Psr7Request('PUT', '/api/v1/posts/10/reactions/like');
+        $request = new Psr7Request('PUT', route_path('api.v1.delete.posts.id.reactions.type', ['id' => 10, 'type' => 'like']));
         $response = $this->controller->add($request, 10, 'like');
 
         self::assertSame(200, $response->getStatusCode());
@@ -86,10 +86,10 @@ final class PostReactionTest extends TestCase
 
     public function testAddMultipleDifferentReactionsOnSamePost(): void
     {
-        $request1 = new Psr7Request('PUT', '/api/v1/posts/10/reactions/like');
+        $request1 = new Psr7Request('PUT', route_path('api.v1.delete.posts.id.reactions.type', ['id' => 10, 'type' => 'like']));
         $this->controller->add($request1, 10, 'like');
 
-        $request2 = new Psr7Request('PUT', '/api/v1/posts/10/reactions/love');
+        $request2 = new Psr7Request('PUT', route_path('api.v1.delete.posts.id.reactions.type', ['id' => 10, 'type' => 'love']));
         $response = $this->controller->add($request2, 10, 'love');
 
         self::assertSame(200, $response->getStatusCode());
@@ -100,10 +100,10 @@ final class PostReactionTest extends TestCase
 
     public function testAddDuplicateReactionIsIdempotent(): void
     {
-        $request1 = new Psr7Request('PUT', '/api/v1/posts/10/reactions/funny');
+        $request1 = new Psr7Request('PUT', route_path('api.v1.delete.posts.id.reactions.type', ['id' => 10, 'type' => 'funny']));
         $this->controller->add($request1, 10, 'funny');
 
-        $request2 = new Psr7Request('PUT', '/api/v1/posts/10/reactions/funny');
+        $request2 = new Psr7Request('PUT', route_path('api.v1.delete.posts.id.reactions.type', ['id' => 10, 'type' => 'funny']));
         $response = $this->controller->add($request2, 10, 'funny');
 
         self::assertSame(200, $response->getStatusCode());
@@ -113,15 +113,15 @@ final class PostReactionTest extends TestCase
 
     public function testRemoveReactionReturns204(): void
     {
-        $addRequest = new Psr7Request('PUT', '/api/v1/posts/10/reactions/support');
+        $addRequest = new Psr7Request('PUT', route_path('api.v1.delete.posts.id.reactions.type', ['id' => 10, 'type' => 'support']));
         $this->controller->add($addRequest, 10, 'support');
 
-        $delRequest = new Psr7Request('DELETE', '/api/v1/posts/10/reactions/support');
+        $delRequest = new Psr7Request('DELETE', route_path('api.v1.delete.posts.id.reactions.type', ['id' => 10, 'type' => 'support']));
         $response = $this->controller->remove($delRequest, 10, 'support');
 
         self::assertSame(204, $response->getStatusCode());
 
-        $summaryRequest = new Psr7Request('GET', '/api/v1/posts/10/reactions');
+        $summaryRequest = new Psr7Request('GET', route_path('api.v1.get.posts.id.reactions', ['id' => 10]));
         $summaryResponse = $this->controller->summary($summaryRequest, 10);
         $body = json_decode((string)$summaryResponse->getBody(), true);
         self::assertSame(0, $body['data']['summary']['total']);
@@ -129,7 +129,7 @@ final class PostReactionTest extends TestCase
 
     public function testRemoveReactionIsIdempotentEvenIfNotFound(): void
     {
-        $delRequest = new Psr7Request('DELETE', '/api/v1/posts/10/reactions/celebrate');
+        $delRequest = new Psr7Request('DELETE', route_path('api.v1.delete.posts.id.reactions.type', ['id' => 10, 'type' => 'celebrate']));
         $response = $this->controller->remove($delRequest, 10, 'celebrate');
 
         self::assertSame(204, $response->getStatusCode());
@@ -137,7 +137,7 @@ final class PostReactionTest extends TestCase
 
     public function testInvalidReactionTypeReturns422(): void
     {
-        $request = new Psr7Request('PUT', '/api/v1/posts/10/reactions/invalid_type');
+        $request = new Psr7Request('PUT', route_path('api.v1.delete.posts.id.reactions.type', ['id' => 10, 'type' => 'invalid_type']));
         $response = $this->controller->add($request, 10, 'invalid_type');
 
         self::assertSame(422, $response->getStatusCode());
@@ -147,7 +147,7 @@ final class PostReactionTest extends TestCase
 
     public function testReactionOnNonExistentPostReturns404(): void
     {
-        $request = new Psr7Request('PUT', '/api/v1/posts/9999/reactions/like');
+        $request = new Psr7Request('PUT', route_path('api.v1.delete.posts.id.reactions.type', ['id' => 9999, 'type' => 'like']));
         $response = $this->controller->add($request, 9999, 'like');
 
         self::assertSame(404, $response->getStatusCode());
@@ -172,7 +172,7 @@ final class PostReactionTest extends TestCase
     {
         Config::set('features.reactions.enabled', false);
 
-        $request = new Psr7Request('PUT', '/api/v1/posts/10/reactions/like');
+        $request = new Psr7Request('PUT', route_path('api.v1.delete.posts.id.reactions.type', ['id' => 10, 'type' => 'like']));
         $response = $this->controller->add($request, 10, 'like');
 
         self::assertSame(410, $response->getStatusCode());
@@ -185,7 +185,7 @@ final class PostReactionTest extends TestCase
         $author->reputation = 100;
         $this->store->save($author);
 
-        $request = new Psr7Request('PUT', '/api/v1/posts/10/reactions/celebrate');
+        $request = new Psr7Request('PUT', route_path('api.v1.delete.posts.id.reactions.type', ['id' => 10, 'type' => 'celebrate']));
         $response = $this->controller->add($request, 10, 'celebrate');
 
         self::assertSame(200, $response->getStatusCode());
@@ -220,7 +220,7 @@ final class PostReactionTest extends TestCase
     public function testSelfReactionDoesNotCreateNotification(): void
     {
         $_SESSION['user_id'] = 5;
-        $request = new Psr7Request('PUT', '/api/v1/posts/10/reactions/like');
+        $request = new Psr7Request('PUT', route_path('api.v1.delete.posts.id.reactions.type', ['id' => 10, 'type' => 'like']));
         $response = $this->controller->add($request, 10, 'like');
 
         self::assertSame(200, $response->getStatusCode());
@@ -232,7 +232,7 @@ final class PostReactionTest extends TestCase
     public function testOtherUserReactionCreatesNotification(): void
     {
         $_SESSION['user_id'] = 42;
-        $request = new Psr7Request('PUT', '/api/v1/posts/10/reactions/love');
+        $request = new Psr7Request('PUT', route_path('api.v1.delete.posts.id.reactions.type', ['id' => 10, 'type' => 'love']));
         $response = $this->controller->add($request, 10, 'love');
 
         self::assertSame(200, $response->getStatusCode());

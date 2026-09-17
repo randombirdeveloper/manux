@@ -68,11 +68,11 @@ class ThemeInputRenderer
         $baseClasses = self::getBaseInputClasses($theme);
         $customClass = (string)($attrs['class'] ?? '');
         $class = trim("{$baseClasses} {$customClass}");
-        $placeholder = isset($attrs['placeholder']) ? ' placeholder="' . htmlspecialchars((string)$attrs['placeholder'], ENT_QUOTES, 'UTF-8') . '"' : '';
-        $id = isset($attrs['id']) ? ' id="' . htmlspecialchars((string)$attrs['id'], ENT_QUOTES, 'UTF-8') . '"' : '';
+        $placeholder = isset($attrs['placeholder']) ? ' placeholder="' . sanitize((string)$attrs['placeholder']) . '"' : '';
+        $id = isset($attrs['id']) ? ' id="' . sanitize((string)$attrs['id']) . '"' : '';
         $required = !empty($attrs['required']) ? ' required' : '';
-        $val = htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
-        $safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+        $val = sanitize((string)$value);
+        $safeName = sanitize($name);
 
         return "<textarea name=\"{$safeName}\" rows=\"{$rows}\" class=\"{$class}\"{$id}{$placeholder}{$required}>{$val}</textarea>";
     }
@@ -83,16 +83,16 @@ class ThemeInputRenderer
         $baseClasses = self::getBaseInputClasses($theme);
         $customClass = (string)($attrs['class'] ?? '');
         $class = trim("{$baseClasses} {$customClass}");
-        $id = isset($attrs['id']) ? ' id="' . htmlspecialchars((string)$attrs['id'], ENT_QUOTES, 'UTF-8') . '"' : '';
+        $id = isset($attrs['id']) ? ' id="' . sanitize((string)$attrs['id']) . '"' : '';
         $required = !empty($attrs['required']) ? ' required' : '';
-        $safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+        $safeName = sanitize($name);
 
         $optionsHtml = '';
         foreach ($options as $optValue => $optLabel) {
             $val = (string)$optValue;
-            $lbl = htmlspecialchars((string)$optLabel, ENT_QUOTES, 'UTF-8');
+            $lbl = sanitize((string)$optLabel);
             $isSelected = (string)$selected === $val ? ' selected' : '';
-            $optionsHtml .= "<option value=\"" . htmlspecialchars($val, ENT_QUOTES, 'UTF-8') . "\"{$isSelected}>{$lbl}</option>";
+            $optionsHtml .= "<option value=\"" . sanitize($val) . "\"{$isSelected}>{$lbl}</option>";
         }
 
         return "<select name=\"{$safeName}\" class=\"{$class}\"{$id}{$required}>{$optionsHtml}</select>";
@@ -100,10 +100,10 @@ class ThemeInputRenderer
 
     public static function checkbox(string $name, bool $checked = false, array $attrs = []): string
     {
-        $id = isset($attrs['id']) ? ' id="' . htmlspecialchars((string)$attrs['id'], ENT_QUOTES, 'UTF-8') . '"' : '';
+        $id = isset($attrs['id']) ? ' id="' . sanitize((string)$attrs['id']) . '"' : '';
         $isChecked = $checked ? ' checked' : '';
-        $label = isset($attrs['label']) ? htmlspecialchars((string)$attrs['label'], ENT_QUOTES, 'UTF-8') : '';
-        $safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+        $label = isset($attrs['label']) ? sanitize((string)$attrs['label']) : '';
+        $safeName = sanitize($name);
 
         $input = "<input type=\"checkbox\" name=\"{$safeName}\" value=\"1\"{$id}{$isChecked} class=\"w-4 h-4 rounded border-dark-border text-brand-600 focus:ring-brand-500 bg-dark-bg transition-colors\">";
 
@@ -116,9 +116,9 @@ class ThemeInputRenderer
 
     public static function group(string $label, string $fieldHtml, ?string $helpText = null, bool $required = false): string
     {
-        $safeLabel = htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
+        $safeLabel = sanitize($label);
         $reqBadge = $required ? ' <span class="text-rose-500">*</span>' : '';
-        $helpHtml = $helpText !== null ? '<p class="text-[11px] text-dark-muted m-0 mt-1.5">' . htmlspecialchars($helpText, ENT_QUOTES, 'UTF-8') . '</p>' : '';
+        $helpHtml = $helpText !== null ? '<p class="text-[11px] text-dark-muted m-0 mt-1.5">' . sanitize($helpText) . '</p>' : '';
 
         return "<div class=\"space-y-1.5\">
             <label class=\"block text-xs font-bold text-dark-muted uppercase tracking-wider\">{$safeLabel}{$reqBadge}</label>
@@ -129,8 +129,8 @@ class ThemeInputRenderer
 
     public static function card(string $title, string $icon, string $contentHtml, array $attrs = []): string
     {
-        $safeTitle = htmlspecialchars($title, ENT_QUOTES, 'UTF-8');
-        $safeIcon = htmlspecialchars($icon, ENT_QUOTES, 'UTF-8');
+        $safeTitle = sanitize($title);
+        $safeIcon = sanitize($icon);
         $customClass = (string)($attrs['class'] ?? '');
         $class = trim("bg-dark-surface border border-dark-border rounded-xl p-5 my-4 space-y-4 shadow-sm {$customClass}");
 
@@ -149,14 +149,14 @@ class ThemeInputRenderer
         $baseClasses = self::getBaseInputClasses($theme);
         $customClass = (string)($attrs['class'] ?? '');
         $class = trim("{$baseClasses} {$customClass}");
-        $placeholder = isset($attrs['placeholder']) ? ' placeholder="' . htmlspecialchars((string)$attrs['placeholder'], ENT_QUOTES, 'UTF-8') . '"' : '';
-        $id = isset($attrs['id']) ? ' id="' . htmlspecialchars((string)$attrs['id'], ENT_QUOTES, 'UTF-8') . '"' : '';
+        $placeholder = isset($attrs['placeholder']) ? ' placeholder="' . sanitize((string)$attrs['placeholder']) . '"' : '';
+        $id = isset($attrs['id']) ? ' id="' . sanitize((string)$attrs['id']) . '"' : '';
         $required = !empty($attrs['required']) ? ' required' : '';
-        $pattern = isset($attrs['pattern']) ? ' pattern="' . htmlspecialchars((string)$attrs['pattern'], ENT_QUOTES, 'UTF-8') . '"' : '';
+        $pattern = isset($attrs['pattern']) ? ' pattern="' . sanitize((string)$attrs['pattern']) . '"' : '';
         $maxlength = isset($attrs['maxlength']) ? ' maxlength="' . (int)$attrs['maxlength'] . '"' : '';
-        $val = htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
-        $safeType = htmlspecialchars($type, ENT_QUOTES, 'UTF-8');
-        $safeName = htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+        $val = sanitize((string)$value);
+        $safeType = sanitize($type);
+        $safeName = sanitize($name);
 
         return "<input type=\"{$safeType}\" name=\"{$safeName}\" value=\"{$val}\" class=\"{$class}\"{$id}{$placeholder}{$required}{$pattern}{$maxlength}>";
     }

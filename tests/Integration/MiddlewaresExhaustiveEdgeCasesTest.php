@@ -85,7 +85,7 @@ class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
     public function testAdminAuthMiddlewareLoginWhitelisted(): void
     {
         $middleware = $this->adminMiddleware();
-        $request = new Psr7Request('GET', '/admin/login');
+        $request = new Psr7Request('GET', route_path('admin.login'));
         $handler = new MiddlewaresDummyHandler();
 
         $response = $middleware->process($request, $handler);
@@ -164,7 +164,7 @@ class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
         $token = $jwt->generateToken(42, ['email' => 'test@user.com']);
 
         $middleware = new ApiAuthMiddleware($jwt, null, new \Tests\Fixtures\PrincipalAuthorizationFake([42 => 2]));
-        $request = new Psr7Request('GET', '/api/v1/user/profile', ['Authorization' => 'Bearer ' . $token]);
+        $request = new Psr7Request('GET', route('api.v1.patch.user.profile'), ['Authorization' => 'Bearer ' . $token]);
         $handler = new MiddlewaresDummyHandler();
 
         $response = $middleware->process($request, $handler);
@@ -176,7 +176,7 @@ class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
     public function testApiAuthMiddlewareMissingTokenReturns401(): void
     {
         $middleware = new ApiAuthMiddleware();
-        $request = new Psr7Request('GET', '/api/v1/user/profile');
+        $request = new Psr7Request('GET', route('api.v1.patch.user.profile'));
         $handler = new MiddlewaresDummyHandler();
 
         $response = $middleware->process($request, $handler);
@@ -188,7 +188,7 @@ class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
     public function testCorsMiddlewarePreflightOptions(): void
     {
         $middleware = new CorsMiddleware();
-        $request = new Psr7Request('OPTIONS', '/api/v1/threads', ['Origin' => 'http://example.com']);
+        $request = new Psr7Request('OPTIONS', route_path('api.v1.post.threads'), ['Origin' => 'http://example.com']);
         $handler = new MiddlewaresDummyHandler();
 
         $response = $middleware->process($request, $handler);
@@ -201,7 +201,7 @@ class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
     public function testCorsMiddlewareAddsHeadersToNormalResponse(): void
     {
         $middleware = new CorsMiddleware();
-        $request = new Psr7Request('GET', '/api/v1/threads', ['Origin' => 'http://example.com']);
+        $request = new Psr7Request('GET', route_path('api.v1.post.threads'), ['Origin' => 'http://example.com']);
         $handler = new MiddlewaresDummyHandler();
 
         $response = $middleware->process($request, $handler);
@@ -244,7 +244,7 @@ class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
         putenv('DEMO_MODE=true');
 
         $middleware = new DemoModeMiddleware();
-        $request = new Psr7Request('POST', '/admin/settings');
+        $request = new Psr7Request('POST', route_path('admin.settings.store'));
         $handler = new MiddlewaresDummyHandler();
 
         $response = $middleware->process($request, $handler);
@@ -262,7 +262,7 @@ class MiddlewaresExhaustiveEdgeCasesTest extends TestCase
         putenv('DEMO_MODE=true');
 
         $middleware = new DemoModeMiddleware();
-        $request = new Psr7Request('GET', '/admin/settings');
+        $request = new Psr7Request('GET', route_path('admin.settings.store'));
         $handler = new MiddlewaresDummyHandler();
 
         $response = $middleware->process($request, $handler);

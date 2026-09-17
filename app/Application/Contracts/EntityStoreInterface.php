@@ -60,5 +60,11 @@ interface EntityStoreInterface
 
     public function tableFindOne(string $table, array $criteria = []): ?array;
 
+    public function tableFind(string $table, array $criteria = [], array $orderBy = [], ?int $limit = null, ?int $offset = null): array;
+
     public function tableDelete(string $table, array $criteria = []): int;
+ 
+    public function query(string $table, ?string $alias = null): QueryBuilderInterface;
+
+    public function batchInsert(string $table, array $rows): int;
 }

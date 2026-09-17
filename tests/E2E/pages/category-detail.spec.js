@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
+import { routePath } from '../helpers/routes.js';
 
 test.describe('Category Detail Page Flow and Layout', () => {
     test.beforeEach(async () => {
@@ -16,7 +17,7 @@ test.describe('Category Detail Page Flow and Layout', () => {
 
     test('renders compact breadcrumb, category header, full-width search with clear/validation, and collapsible cards', async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
-        await page.goto('/category/announcements');
+        await page.goto(routePath('categories.show', { slug: 'announcements' }));
 
         const breadcrumb = page.locator('.breadcrumb-bar');
         await expect(breadcrumb).toBeVisible();
@@ -154,7 +155,7 @@ test.describe('Category Detail Page Flow and Layout', () => {
 
         for (const vp of viewports) {
             await page.setViewportSize(vp);
-            await page.goto('/category/announcements');
+            await page.goto(routePath('categories.show', { slug: 'announcements' }));
 
             const hasOverflow = await page.evaluate(() => {
                 return document.documentElement.scrollWidth > document.documentElement.clientWidth;

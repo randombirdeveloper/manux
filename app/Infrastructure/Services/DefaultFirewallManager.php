@@ -28,7 +28,7 @@ class DefaultFirewallManager implements FirewallManagerInterface
         } else {
             $this->entityStore = new EntityManager();
         }
-        $this->translator = $translator ?? (function_exists('app') && app()->has(Translator::class) ? app(Translator::class) : new Translator(dirname(__DIR__, 2) . '/lang'));
+        $this->translator = $translator ?? (function_exists('app') && app()->has(Translator::class) ? app(Translator::class) : new Translator(\App\Core\Path::lang()));
     }
 
     public function getBannedIps(): array

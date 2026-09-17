@@ -109,7 +109,7 @@ class SuperAdminAndAdminModulesTest extends TestCase
         $container->instance(EntityStoreInterface::class, $entityManager);
         $container->instance(PermissionCheckerInterface::class, $permissions);
         $container->instance(PrincipalAuthorizationInterface::class, $authorization);
-        $request = new Psr7Request('GET', '/admin');
+        $request = new Psr7Request('GET', route_path('admin.dashboard'));
 
         $showcaseController = app(AdminUiShowcaseController::class);
         $this->assertEquals(200, $showcaseController->showcase($request)->getStatusCode());
@@ -167,11 +167,11 @@ class SuperAdminAndAdminModulesTest extends TestCase
         $container->instance(\App\Auth\Contracts\PermissionCheckerInterface::class, $permissions);
         $container->instance(\App\Application\Contracts\PrincipalAuthorizationInterface::class, $authorization);
         $router = new Router();
-        require __DIR__ . '/../../routes/web.php';
+        \App\Core\FileLoader::load('routes.web', ['router' => $router]);
 
-        $englishReq = new Psr7Request('GET', '/admin/members');
-        $trReq = new Psr7Request('GET', '/admin/uyeler');
-        $deReq = new Psr7Request('GET', '/admin/mitglieder');
+        $englishReq = new Psr7Request('GET', route_path('admin.members.store'));
+        $trReq = new Psr7Request('GET', route_path('admin.members', [], 'tr'));
+        $deReq = new Psr7Request('GET', route_path('admin.members', [], 'de'));
 
         $resEng = $router->handle($englishReq);
         $resTr = $router->handle($trReq);
@@ -184,9 +184,9 @@ class SuperAdminAndAdminModulesTest extends TestCase
 
     public function testAdminTranslationsCompleteness(): void
     {
-        $en = require __DIR__ . '/../../lang/en/admin.php';
-        $tr = require __DIR__ . '/../../lang/tr/admin.php';
-        $de = require __DIR__ . '/../../lang/de/admin.php';
+        $en = \App\Core\FileLoader::load('lang/en/admin.php');
+        $tr = \App\Core\FileLoader::load('lang/tr/admin.php');
+        $de = \App\Core\FileLoader::load('lang/de/admin.php');
 
         $this->assertTrue(isset($en['nav']));
         $this->assertTrue(isset($tr['nav']));

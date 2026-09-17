@@ -29,7 +29,7 @@ final class TranslationCatalogParityTest extends TestCase
 
         foreach ($files as $file) {
             $group = pathinfo($file, PATHINFO_FILENAME);
-            $values = require $file;
+            $values = \App\Core\FileLoader::load($file);
             $this->flatten($values, $group, $keys);
         }
 

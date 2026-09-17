@@ -20,19 +20,19 @@ class CommandPaletteComponent
         $commands = [
             [
                 'title' => $this->translator->trans('command_palette.home'),
-                'url' => '/',
+                'url' => route('forum.index'),
                 'category' => $this->translator->trans('command_palette.navigation'),
                 'icon' => 'home',
             ],
             [
                 'title' => $this->translator->trans('command_palette.search'),
-                'url' => '/search',
+                'url' => route('search.results'),
                 'category' => $this->translator->trans('command_palette.navigation'),
                 'icon' => 'search',
             ],
             [
                 'title' => $this->translator->trans('command_palette.new_thread'),
-                'url' => '/threads/create',
+                'url' => route('threads.create'),
                 'category' => $this->translator->trans('command_palette.actions'),
                 'icon' => 'plus',
             ],
@@ -41,19 +41,19 @@ class CommandPaletteComponent
         if ($roleId === 1 || $roleId === 3) {
             $commands[] = [
                 'title' => $this->translator->trans('command_palette.admin_dashboard'),
-                'url' => '/admin',
+                'url' => route('admin.dashboard'),
                 'category' => $this->translator->trans('command_palette.admin'),
                 'icon' => 'shield',
             ];
             $commands[] = [
                 'title' => $this->translator->trans('command_palette.admin_settings'),
-                'url' => '/admin/settings',
+                'url' => route('admin.settings'),
                 'category' => $this->translator->trans('command_palette.admin'),
                 'icon' => 'settings',
             ];
             $commands[] = [
                 'title' => $this->translator->trans('command_palette.admin_members'),
-                'url' => '/admin/members',
+                'url' => route('admin.members'),
                 'category' => $this->translator->trans('command_palette.admin'),
                 'icon' => 'users',
             ];
@@ -67,19 +67,19 @@ class CommandPaletteComponent
         $html = '<div data-command-palette class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">';
         $html .= '<div class="w-full max-w-lg bg-slate-900 border border-slate-800 rounded-xl shadow-2xl overflow-hidden">';
         $html .= '<div class="p-3 border-b border-slate-800 flex items-center gap-2">';
-        $html .= '<input type="text" data-palette-search placeholder="' . htmlspecialchars($this->translator->trans('command_palette.placeholder')) . '" class="w-full bg-transparent text-white focus:outline-none text-sm" />';
+        $html .= '<input type="text" data-palette-search placeholder="' . sanitize($this->translator->trans('command_palette.placeholder')) . '" class="w-full bg-transparent text-white focus:outline-none text-sm" />';
         $html .= '</div>';
         $html .= '<div data-palette-list class="max-h-72 overflow-y-auto p-2 flex flex-col gap-1">';
 
         foreach ($commands as $cmd) {
             $html .= sprintf(
                 '<a href="%s" data-palette-item data-title="%s" data-category="%s" data-action-url="%s" class="flex items-center justify-between p-2 rounded-lg text-slate-300 hover:bg-slate-800 hover:text-white transition-colors cursor-pointer"><span class="text-sm font-medium">%s</span><span class="text-xs text-slate-500 bg-slate-800 px-2 py-0.5 rounded">%s</span></a>',
-                htmlspecialchars($cmd['url']),
-                htmlspecialchars($cmd['title']),
-                htmlspecialchars($cmd['category']),
-                htmlspecialchars($cmd['url']),
-                htmlspecialchars($cmd['title']),
-                htmlspecialchars($cmd['category'])
+                sanitize($cmd['url']),
+                sanitize($cmd['title']),
+                sanitize($cmd['category']),
+                sanitize($cmd['url']),
+                sanitize($cmd['title']),
+                sanitize($cmd['category'])
             );
         }
 

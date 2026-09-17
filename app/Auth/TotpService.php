@@ -4,20 +4,26 @@ declare(strict_types=1);
 
 namespace App\Auth;
 
-use App\Plugins\TwoFactorAuthPlugin\Services\TwoFactorAuthService;
+use App\Contracts\Auth\TwoFactorTotpGateway;
 
 class TotpService
 {
-    private TwoFactorAuthService $service;
+    private TwoFactorTotpGateway $gateway;
 
-    public function __construct(?TwoFactorAuthService $service = null)
+    public function __construct(?TwoFactorTotpGateway $gateway = null)
     {
-        $this->service = $service ?? new TwoFactorAuthService();
+        if ($gateway !== null) {
+            $this->gateway = $gateway;
+        } elseif (function_exists('app') && app()->has(TwoFactorTotpGateway::class)) {
+            $this->gateway = app(TwoFactorTotpGateway::class);
+        } else {
+            $this->gateway = new DefaultTotpGateway();
+        }
     }
 
     public function generateSecret(): string
     {
-        return $this->service->generateSecret();
+        return $this->gateway->generateSecret();
     }
 
     public function getQrCodeUrl(string $company, string $holder, string $secret): string
@@ -35,11 +41,12 @@ class TotpService
 
     public function verifyCode(string $secret, string $code): bool
     {
-        return $this->service->verifyCode($secret, $code);
+        return $this->gateway->verifyCode($secret, $code);
     }
 
     public function generateRecoveryCodes(): array
     {
-        return $this->service->generateRecoveryCodes();
+        return $this->gateway->generateRecoveryCodes();
     }
 }
+

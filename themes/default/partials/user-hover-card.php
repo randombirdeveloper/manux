@@ -30,9 +30,10 @@ $userCardI18n = [
      aria-hidden="true" 
      tabindex="-1"
      data-current-user-id="<?= $currentUserId ?>"
+     data-login-url="<?= sanitize(route('login')) ?>"
      data-block-enabled="<?= $blockPluginEnabled ? 'true' : 'false' ?>"
      data-dm-enabled="<?= $dmPluginEnabled ? 'true' : 'false' ?>"
-     data-i18n="<?= htmlspecialchars((string)json_encode($userCardI18n, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), ENT_QUOTES, 'UTF-8') ?>"
+     data-i18n="<?= sanitize((string)json_encode($userCardI18n, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>"
      hidden>
     <div class="user-hover-card__backdrop" data-user-card-close></div>
     <div class="user-hover-card__panel">
@@ -48,22 +49,22 @@ $userCardI18n = [
                     <div class="user-hover-card__title text-xs text-muted" data-card-title hidden></div>
                 </div>
             </div>
-            <button type="button" class="user-hover-card__close-btn btn btn--ghost btn--icon btn--xs" data-user-card-close aria-label="<?= htmlspecialchars((string)__('theme.user_card.close')) ?>" title="<?= htmlspecialchars((string)__('theme.user_card.close')) ?>">
+            <button type="button" class="user-hover-card__close-btn btn btn--ghost btn--icon btn--xs" data-user-card-close aria-label="<?= sanitize((string)__('theme.user_card.close')) ?>" title="<?= sanitize((string)__('theme.user_card.close')) ?>">
                 <i class="fa-solid fa-xmark text-xs" aria-hidden="true"></i>
             </button>
         </div>
 
         <div class="user-hover-card__stats grid grid-cols-2 gap-2 my-3 pt-3 border-t border-white/10 text-xs">
             <div class="user-hover-card__stat p-2 rounded-lg bg-surface-elevated flex flex-col">
-                <span class="text-muted text-[11px]"><?= htmlspecialchars((string)__('theme.postbit.posts')) ?></span>
+                <span class="text-muted text-[11px]"><?= sanitize((string)__('theme.postbit.posts')) ?></span>
                 <span class="font-bold text-white text-sm" data-card-posts>0</span>
             </div>
             <div class="user-hover-card__stat p-2 rounded-lg bg-surface-elevated flex flex-col">
-                <span class="text-muted text-[11px]"><?= htmlspecialchars((string)__('theme.postbit.reputation')) ?></span>
+                <span class="text-muted text-[11px]"><?= sanitize((string)__('theme.postbit.reputation')) ?></span>
                 <span class="font-bold text-white text-sm" data-card-reputation>0</span>
             </div>
             <div class="user-hover-card__stat p-2 rounded-lg bg-surface-elevated flex flex-col col-span-2">
-                <span class="text-muted text-[11px]"><?= htmlspecialchars((string)__('theme.postbit.joined')) ?></span>
+                <span class="text-muted text-[11px]"><?= sanitize((string)__('theme.postbit.joined')) ?></span>
                 <span class="font-medium text-white text-xs" data-card-joined>-</span>
             </div>
         </div>
@@ -71,19 +72,19 @@ $userCardI18n = [
         <div class="user-hover-card__actions flex flex-col gap-2 pt-2">
             <a href="#" class="btn btn--outline btn--sm w-full justify-center text-xs" data-card-profile-link>
                 <i class="fa-regular fa-user mr-1.5" aria-hidden="true"></i>
-                <span><?= htmlspecialchars((string)__('theme.user_card.view_profile')) ?></span>
+                <span><?= sanitize((string)__('theme.user_card.view_profile')) ?></span>
             </a>
 
             <button type="button" class="btn btn--primary btn--sm w-full justify-center text-xs" data-card-dm-btn hidden>
                 <i class="fa-regular fa-paper-plane mr-1.5" aria-hidden="true"></i>
-                <span><?= htmlspecialchars((string)__('theme.user_card.send_message')) ?></span>
+                <span><?= sanitize((string)__('theme.user_card.send_message')) ?></span>
             </button>
         </div>
 
         <div class="user-hover-card__footer pt-3 mt-3 border-t border-white/10" data-card-block-section hidden>
             <button type="button" class="btn btn--ghost btn--sm w-full justify-center text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-500/10" data-card-block-btn>
                 <i class="fa-solid fa-ban mr-1.5" aria-hidden="true"></i>
-                <span data-card-block-label><?= htmlspecialchars((string)__('theme.user_card.block')) ?></span>
+                <span data-card-block-label><?= sanitize((string)__('theme.user_card.block')) ?></span>
             </button>
         </div>
     </div>

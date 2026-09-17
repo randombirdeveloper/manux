@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Integration\Database;
 
+use App\Database\Connection;
+use App\Database\EntityManager;
+use App\Database\MigrationRunner;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
@@ -18,20 +21,17 @@ final class DisasterRecoveryBackupRestoreTest extends TestCase
         $this->tempDb = sys_get_temp_dir() . '/test_dr_' . uniqid('', true) . '.sqlite';
         $this->backupFile = sys_get_temp_dir() . '/backup_' . uniqid('', true) . '.json';
 
-        $this->pdo = new PDO('sqlite:' . $this->tempDb);
-        $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $connection = new Connection(['driver' => 'sqlite', 'database' => $this->tempDb]);
+        (new MigrationRunner($connection))->runUp();
+        $this->pdo = $connection->getPdo();
+        $em = new EntityManager($connection);
 
-        $this->pdo->exec('CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT)');
-        $this->pdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, email TEXT)');
-        $this->pdo->exec('CREATE TABLE threads (id INTEGER PRIMARY KEY, title TEXT, user_id INTEGER)');
-        $this->pdo->exec('CREATE TABLE posts (id INTEGER PRIMARY KEY, content TEXT, thread_id INTEGER)');
-        $this->pdo->exec('CREATE TABLE badges (id INTEGER PRIMARY KEY, name TEXT)');
-
-        $this->pdo->exec("INSERT INTO categories VALUES (1, 'Tech')");
-        $this->pdo->exec("INSERT INTO users VALUES (1, 'admin', 'admin@example.com')");
-        $this->pdo->exec("INSERT INTO threads VALUES (1, 'First Thread', 1)");
-        $this->pdo->exec("INSERT INTO posts VALUES (1, 'Hello World', 1)");
-        $this->pdo->exec("INSERT INTO badges VALUES (1, 'Early Adopter')");
+        $now = '2026-09-01 12:00:00';
+        $em->tableUpsert('categories', ['id' => 1, 'name' => 'Tech', 'slug' => 'tech', 'created_at' => $now, 'updated_at' => $now], ['id']);
+        $em->tableUpsert('users', ['id' => 1, 'username' => 'admin', 'email' => 'admin@example.com', 'password_hash' => 'hash', 'created_at' => $now, 'updated_at' => $now], ['id']);
+        $em->tableUpsert('threads', ['id' => 1, 'title' => 'First Thread', 'slug' => 'first-thread', 'category_id' => 1, 'user_id' => 1, 'created_at' => $now, 'updated_at' => $now], ['id']);
+        $em->tableUpsert('posts', ['id' => 1, 'thread_id' => 1, 'user_id' => 1, 'content' => 'Hello World', 'created_at' => $now, 'updated_at' => $now], ['id']);
+        $em->tableUpsert('badges', ['id' => 1, 'name' => 'Early Adopter', 'description' => 'Desc', 'icon' => 'star', 'created_at' => $now], ['id']);
     }
 
     protected function tearDown(): void

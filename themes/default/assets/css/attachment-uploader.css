@@ -1,0 +1,207 @@
+.attachment-uploader {
+    position: relative;
+    border-radius: var(--radius-lg, 12px);
+    background: rgba(18, 24, 38, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 1.25rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.attachment-uploader:focus-within {
+    border-color: rgba(99, 102, 241, 0.5);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.attachment-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+    border: 2px dashed rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-md, 8px);
+    background: rgba(255, 255, 255, 0.02);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+}
+
+.attachment-dropzone:hover,
+.attachment-dropzone.is-dragover {
+    border-color: var(--color-primary, #6366f1);
+    background: rgba(99, 102, 241, 0.06);
+    transform: scale(1.005);
+}
+
+.attachment-dropzone-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: rgba(99, 102, 241, 0.12);
+    color: var(--color-primary, #818cf8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    margin-bottom: 0.75rem;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.attachment-dropzone:hover .attachment-dropzone-icon {
+    transform: translateY(-2px);
+    background: rgba(99, 102, 241, 0.2);
+}
+
+.attachment-dropzone-text {
+    font-size: 0.8125rem;
+    color: rgba(255, 255, 255, 0.85);
+    font-weight: 500;
+    margin-bottom: 0.25rem;
+}
+
+.attachment-dropzone-browse {
+    color: var(--color-primary, #818cf8);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+}
+
+.attachment-dropzone-hint {
+    font-size: 0.6875rem;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.attachment-items-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.attachment-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-md, 8px);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.attachment-item:hover {
+    transform: translateY(-1px);
+    border-color: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.attachment-thumb {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.attachment-thumb-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 6px;
+    background: rgba(99, 102, 241, 0.1);
+    color: var(--color-primary, #818cf8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.125rem;
+    flex-shrink: 0;
+}
+
+.attachment-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.attachment-name {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.attachment-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.6875rem;
+    color: rgba(255, 255, 255, 0.45);
+    margin-top: 0.125rem;
+}
+
+.attachment-progress-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: var(--color-primary, #6366f1);
+    transition: width 0.2s ease;
+    width: 0%;
+}
+
+.attachment-remove-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    transition: color 0.15s ease, background 0.15s ease;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+.attachment-remove-btn:hover {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.15);
+}
+
+.light .attachment-uploader {
+    background: rgba(248, 250, 252, 0.8);
+    border-color: rgba(0, 0, 0, 0.08);
+}
+
+.light .attachment-dropzone {
+    border-color: rgba(0, 0, 0, 0.15);
+    background: rgba(0, 0, 0, 0.01);
+}
+
+.light .attachment-dropzone-text {
+    color: rgba(15, 23, 42, 0.85);
+}
+
+.light .attachment-dropzone-hint {
+    color: rgba(15, 23, 42, 0.5);
+}
+
+.light .attachment-item {
+    background: rgba(0, 0, 0, 0.03);
+    border-color: rgba(0, 0, 0, 0.08);
+}
+
+.light .attachment-name {
+    color: #0f172a;
+}
+
+.light .attachment-meta {
+    color: rgba(15, 23, 42, 0.55);
+}

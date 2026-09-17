@@ -14,19 +14,19 @@ final class CategoryTableFactory
 
     public function createTable(array $categories, array $treeList, array $roleAccessMap): TableBuilder
     {
-        $subBadgeText = htmlspecialchars($this->translator->trans('admin.modules.categories.subcategory'));
-        $confirmDeleteText = htmlspecialchars($this->translator->trans('admin.modules.categories.confirm_delete'));
+        $subBadgeText = sanitize($this->translator->trans('admin.modules.categories.subcategory'));
+        $confirmDeleteText = sanitize($this->translator->trans('admin.modules.categories.confirm_delete'));
         $bulkUrl = route('admin.categories.bulk');
-        $dragLabel = htmlspecialchars($this->translator->trans('admin.modules.categories.drag_reorder'));
-        $moveUpLabel = htmlspecialchars($this->translator->trans('admin.modules.social.move_up'));
-        $moveDownLabel = htmlspecialchars($this->translator->trans('admin.modules.social.move_down'));
-        $mainCategoryLabel = htmlspecialchars($this->translator->trans('admin.modules.categories.main_category'));
-        $publicAccessLabel = htmlspecialchars($this->translator->trans('admin.modules.categories.public_access'));
-        $allowedLabel = htmlspecialchars($this->translator->trans('admin.modules.categories.allowed'));
-        $blockedLabel = htmlspecialchars($this->translator->trans('admin.modules.categories.blocked'));
-        $activeLabel = htmlspecialchars($this->translator->trans('admin.common.active'));
-        $inactiveLabel = htmlspecialchars($this->translator->trans('admin.common.inactive'));
-        $popularBadgeLabel = htmlspecialchars($this->translator->trans('admin.modules.categories.status_popular'));
+        $dragLabel = sanitize($this->translator->trans('admin.modules.categories.drag_reorder'));
+        $moveUpLabel = sanitize($this->translator->trans('admin.modules.social.move_up'));
+        $moveDownLabel = sanitize($this->translator->trans('admin.modules.social.move_down'));
+        $mainCategoryLabel = sanitize($this->translator->trans('admin.modules.categories.main_category'));
+        $publicAccessLabel = sanitize($this->translator->trans('admin.modules.categories.public_access'));
+        $allowedLabel = sanitize($this->translator->trans('admin.modules.categories.allowed'));
+        $blockedLabel = sanitize($this->translator->trans('admin.modules.categories.blocked'));
+        $activeLabel = sanitize($this->translator->trans('admin.common.active'));
+        $inactiveLabel = sanitize($this->translator->trans('admin.common.inactive'));
+        $popularBadgeLabel = sanitize($this->translator->trans('admin.modules.categories.status_popular'));
 
         $tableBuilder = TableBuilder::create()
             ->enableBulkActions($bulkUrl, [
@@ -68,9 +68,9 @@ final class CategoryTableFactory
                 $iconStr = (string)$val;
                 if (is_fa_icon($iconStr) || str_starts_with($iconStr, 'fa-') || str_contains($iconStr, 'fa-')) {
                     $normalized = normalize_fa_icon($iconStr, 'fa-folder');
-                    return "<span class='w-8 h-8 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 text-sm shadow-sm'><i class='" . htmlspecialchars($normalized) . "'></i></span>";
+                    return "<span class='w-8 h-8 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 text-sm shadow-sm'><i class='" . sanitize($normalized) . "'></i></span>";
                 }
-                return "<span class='text-xl'>" . htmlspecialchars($iconStr) . "</span>";
+                return "<span class='text-xl'>" . sanitize($iconStr) . "</span>";
             }, 'center')
             ->addColumn('name', $this->translator->trans('admin.modules.categories.name'), static function($val, $row) use ($subBadgeText, $mainCategoryLabel, $popularBadgeLabel) {
                 $depth = (int)($row['depth'] ?? 0);
@@ -86,7 +86,7 @@ final class CategoryTableFactory
                 
                 return "<div class='flex items-center tree-node-cell py-0.5 {$depthClass}'>
                     {$connector}
-                    <span class='{$nameClass}'>" . htmlspecialchars((string)$val) . "</span>
+                    <span class='{$nameClass}'>" . sanitize((string)$val) . "</span>
                     {$depthBadge}
                     {$popularBadge}
                 </div>";
@@ -102,7 +102,7 @@ final class CategoryTableFactory
                         continue;
                     }
                     $selectedStr = ($currentParentId === $cId) ? " selected" : "";
-                    $optionsHtml .= "<option value='{$cId}'{$selectedStr} data-icon='fa-folder'>" . htmlspecialchars($c->name) . "</option>";
+                    $optionsHtml .= "<option value='{$cId}'{$selectedStr} data-icon='fa-folder'>" . sanitize($c->name) . "</option>";
                 }
 
                 return "<div class='w-44 max-w-[180px] min-w-0 table-inline-select'>
@@ -132,7 +132,7 @@ final class CategoryTableFactory
                         'member' => 'bg-amber-500/15 text-amber-300 border-amber-500/30',
                         default => 'bg-dark-bg text-slate-300 border-dark-border',
                     };
-                    $html .= "<span class='px-2 py-0.5 rounded-md text-[10px] font-bold border {$badgeColor}'>" . htmlspecialchars((string)$r) . "</span>";
+                    $html .= "<span class='px-2 py-0.5 rounded-md text-[10px] font-bold border {$badgeColor}'>" . sanitize((string)$r) . "</span>";
                 }
                 $html .= "</div>";
                 return $html;
@@ -143,7 +143,7 @@ final class CategoryTableFactory
                 $label = $isCompact 
                     ? $this->translator->trans('admin.modules.categories.compact_card')
                     : $this->translator->trans('admin.modules.categories.large_card');
-                return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border {$badgeColor}'>" . htmlspecialchars($label) . "</span>";
+                return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border {$badgeColor}'>" . sanitize($label) . "</span>";
             })
             ->addColumn('is_active', $this->translator->trans('admin.common.status'), static function($val) use ($activeLabel, $inactiveLabel) {
                 if (!empty($val)) {
@@ -154,8 +154,8 @@ final class CategoryTableFactory
             ->addColumn('actions', $this->translator->trans('admin.common.actions'), static function($val, $row) use ($confirmDeleteText) {
                 $editRoute = route('admin.categories.edit', ['id' => $row['id']]);
                 $delRoute = route('admin.categories.delete', ['id' => $row['id']]);
-                $editLabel = htmlspecialchars(__('admin.common.edit'));
-                $delLabel = htmlspecialchars(__('admin.common.delete'));
+                $editLabel = sanitize(__('admin.common.edit'));
+                $delLabel = sanitize(__('admin.common.delete'));
                 $childCount = (int)($row['child_count'] ?? 0);
                 $csrfToken = csrf_field();
 
@@ -165,7 +165,7 @@ final class CategoryTableFactory
                             <i class='fa-solid fa-pen-to-square text-[11px]'></i>
                             <span>{$editLabel}</span>
                         </a>
-                        <button type='button' data-category-delete-modal data-cat-id='{$row['id']}' data-cat-name='" . htmlspecialchars((string)$row['name']) . "' data-child-count='{$childCount}' data-del-url='{$delRoute}' class='bg-rose-600/15 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-rose-600/30 transition-all cursor-pointer'>{$delLabel}</button>
+                        <button type='button' data-category-delete-modal data-cat-id='{$row['id']}' data-cat-name='" . sanitize((string)$row['name']) . "' data-child-count='{$childCount}' data-del-url='{$delRoute}' class='bg-rose-600/15 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-rose-600/30 transition-all cursor-pointer'>{$delLabel}</button>
                     </div>";
                 }
 

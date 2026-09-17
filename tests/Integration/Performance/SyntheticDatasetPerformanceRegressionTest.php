@@ -20,35 +20,21 @@ final class SyntheticDatasetPerformanceRegressionTest extends TestCase
         $this->pdo->exec('PRAGMA synchronous = OFF');
         $this->pdo->exec('PRAGMA journal_mode = MEMORY');
 
-        $this->pdo->exec('CREATE TABLE threads (
-            id INTEGER PRIMARY KEY,
-            category_id INTEGER,
-            title TEXT,
-            is_pinned INTEGER DEFAULT 0,
-            created_at TEXT
-        )');
-        $this->pdo->exec('CREATE INDEX idx_threads_cat_created ON threads (category_id, is_pinned, created_at)');
-
-        $this->pdo->exec('CREATE TABLE posts (
-            id INTEGER PRIMARY KEY,
-            thread_id INTEGER,
-            content TEXT,
-            created_at TEXT
-        )');
-        $this->pdo->exec('CREATE INDEX idx_posts_thread_created ON posts (thread_id, created_at)');
+        $connection = new \App\Database\Connection($this->pdo);
+        (new \App\Database\MigrationRunner($connection))->runUp();
 
         $this->pdo->beginTransaction();
-        $stmtThread = $this->pdo->prepare('INSERT INTO threads (category_id, title, is_pinned, created_at) VALUES (?, ?, ?, ?)');
-        $stmtPost = $this->pdo->prepare('INSERT INTO posts (thread_id, content, created_at) VALUES (?, ?, ?)');
+        $stmtThread = $this->pdo->prepare('INSERT INTO threads (category_id, user_id, title, slug, is_pinned, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
+        $stmtPost = $this->pdo->prepare('INSERT INTO posts (thread_id, user_id, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?)');
 
         $now = date('Y-m-d H:i:s');
         for ($i = 1; $i <= 1000; $i++) {
             $catId = ($i % 10) + 1;
             $pinned = ($i % 50 === 0) ? 1 : 0;
-            $stmtThread->execute([$catId, "Thread Title Number {$i}", $pinned, $now]);
+            $stmtThread->execute([$catId, 1, "Thread Title Number {$i}", "thread-title-number-{$i}", $pinned, $now, $now]);
             $threadId = $i;
             for ($p = 1; $p <= 10; $p++) {
-                $stmtPost->execute([$threadId, "Sample response body {$p} for thread {$threadId}", $now]);
+                $stmtPost->execute([$threadId, 1, "Sample response body {$p} for thread {$threadId}", $now, $now]);
             }
         }
         $this->pdo->commit();
@@ -129,11 +115,12 @@ final class SyntheticDatasetPerformanceRegressionTest extends TestCase
     public function testNewPostWritePerformanceUnder80ms(): void
     {
         $times = [];
-        $stmt = $this->pdo->prepare('INSERT INTO posts (thread_id, content, created_at) VALUES (?, ?, ?)');
+        $stmt = $this->pdo->prepare('INSERT INTO posts (thread_id, user_id, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?)');
 
         for ($i = 0; $i < 30; $i++) {
             $start = microtime(true);
-            $stmt->execute([1, "Realtime post write payload {$i}", date('Y-m-d H:i:s')]);
+            $now = date('Y-m-d H:i:s');
+            $stmt->execute([1, 1, "Realtime post write payload {$i}", $now, $now]);
             $elapsedMs = (microtime(true) - $start) * 1000.0;
             $times[] = $elapsedMs;
         }

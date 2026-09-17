@@ -83,6 +83,25 @@ final class ThreadListEnricher
         $threadIds = array_map(static fn(object $t): int => (int)($t->id ?? 0), $threads);
         $replyCounts = $posts !== null ? $posts->getReplyCountsForThreads($threadIds) : [];
         $lastPosts = $posts !== null ? $posts->getLastPostsForThreads($threadIds) : [];
+        $solvedThreadIds = ($posts !== null && method_exists($posts, 'getSolvedThreadIds'))
+            ? $posts->getSolvedThreadIds($threadIds)
+            : [];
+        $solvedMap = array_fill_keys($solvedThreadIds, true);
+
+        $adultMap = [];
+        if (!empty($threadIds) && class_exists(\App\Core\Container::class) && \App\Core\Container::getInstance()->has(\App\Application\Contracts\EntityStoreInterface::class)) {
+            try {
+                $store = \App\Core\Container::getInstance()->get(\App\Application\Contracts\EntityStoreInterface::class);
+                $records = $store->findBy(\App\Domain\Entities\ThreadAdultContent::class, ['thread_id' => $threadIds]);
+                foreach ($records as $rec) {
+                    if ((int)$rec->is_adult === 1) {
+                        $adultMap[(int)$rec->thread_id] = true;
+                    }
+                }
+            } catch (\Throwable $e) {
+                error_log($e->getMessage());
+            }
+        }
 
         $views = [];
         foreach ($threads as $t) {
@@ -124,12 +143,13 @@ final class ThreadListEnricher
                 prefixColor: $pColor,
                 isPinned: !empty($t->is_pinned),
                 isLocked: !empty($t->is_locked),
-                isSolved: !empty($t->is_solved) || !empty($t->has_solution),
+                isSolved: isset($solvedMap[$tid]) || !empty($t->is_solved) || !empty($t->has_solution),
                 createdAt: (string)($t->created_at ?? ''),
                 updatedAt: $updatedAt,
                 lastPostAuthor: $lastPostAuthor,
                 categoryName: $catName,
-                categorySlug: $catSlug
+                categorySlug: $catSlug,
+                isAdult: !empty($adultMap[$tid])
             );
         }
 

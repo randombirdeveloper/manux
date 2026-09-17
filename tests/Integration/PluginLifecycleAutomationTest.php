@@ -24,9 +24,15 @@ final class PluginLifecycleAutomationTest extends TestCase
         $this->container = new Container();
         Container::setInstance($this->container);
 
+        $providers = \App\Core\FileLoader::load('config.providers');
+        foreach ($providers as $providerClass) {
+            $provider = new $providerClass($this->container);
+            $provider->register();
+            $provider->boot();
+        }
+
         $this->pluginManager = new PluginManager($this->container);
-        $this->pluginManager->loadPlugins();
-        $this->pluginManager->bootPlugins();
+        $this->pluginManager->reset();
 
         $this->container->singleton(PluginManager::class, function () {
             return $this->pluginManager;
@@ -70,12 +76,12 @@ final class PluginLifecycleAutomationTest extends TestCase
     public function testWebAndApiRoutesAreSuppressedWhenPluginIsDetached(): void
     {
         $pluginsToTest = [
-            'bot_notifier' => '/admin/bot-notifications',
-            'poll' => '/admin/polls',
-            'site_seo' => '/admin/plugins/site-seo',
-            'social_media' => '/admin/social',
-            'webhook' => '/admin/webhooks',
-            'mail-tester' => '/admin/mail-test',
+            'bot_notifier' => route_path('admin.bot_notifications'),
+            'poll' => route_path('admin.polls.store'),
+            'site_seo' => route_path('admin.plugins.site_seo.update'),
+            'social_media' => route_path('admin.social.store'),
+            'webhook' => route_path('admin.webhooks.store'),
+            'mail-tester' => route_path('admin.mail_test'),
         ];
 
         foreach ($pluginsToTest as $slug => $expectedPath) {
@@ -88,7 +94,7 @@ final class PluginLifecycleAutomationTest extends TestCase
 
             $this->assertTrue(PluginManager::isPluginAttached($slug));
 
-            require dirname(__DIR__, 2) . '/routes/web.php';
+            \App\Core\FileLoader::load('routes.web', ['router' => $router]);
             $activeRoutes = array_map(function ($r) {
                 return $r['path'] ?? $r['pattern'] ?? '';
             }, $router->getRoutes());
@@ -104,7 +110,7 @@ final class PluginLifecycleAutomationTest extends TestCase
             });
 
             $router = $detachedRouter;
-            require dirname(__DIR__, 2) . '/routes/web.php';
+            \App\Core\FileLoader::load('routes.web', ['router' => $router]);
             $detachedRoutes = array_map(function ($r) {
                 return $r['path'] ?? $r['pattern'] ?? '';
             }, $detachedRouter->getRoutes());
@@ -204,7 +210,7 @@ final class PluginLifecycleAutomationTest extends TestCase
         $this->pluginManager->loadPlugins();
         $this->pluginManager->bootPlugins();
 
-        $htmlInput = "<div class='test-container'><div data-plugin='poll' class='poll-box'>Poll Widget</div><a href='/admin/polls' data-plugin-link='poll'>Poll Link</a><p>Normal Content</p></div>";
+        $htmlInput = "<div class='test-container'><div data-plugin='poll' class='poll-box'>Poll Widget</div><a href='" . route_path('admin.polls.store') . "' data-plugin-link='poll'>Poll Link</a><p>Normal Content</p></div>";
 
         $activeOutput = TemplateEngine::filterInactivePlugins($htmlInput);
         $this->assertStringContainsString('Poll Widget', $activeOutput);

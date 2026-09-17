@@ -25,10 +25,10 @@ class AdminLanguageController extends AbstractAdminController
     {
         $languages = $this->languageService->getLanguages();
 
-        $defaultBadge = htmlspecialchars($this->trans('admin.common.default'));
-        $editKeysLabel = htmlspecialchars($this->trans('admin.common.edit_keys'));
-        $setDefaultLabel = htmlspecialchars($this->trans('admin.common.set_default'));
-        $flagAlt = htmlspecialchars($this->trans('admin.common.flag'));
+        $defaultBadge = sanitize($this->trans('admin.common.default'));
+        $editKeysLabel = sanitize($this->trans('admin.common.edit_keys'));
+        $setDefaultLabel = sanitize($this->trans('admin.common.set_default'));
+        $flagAlt = sanitize($this->trans('admin.common.flag'));
 
         $queryParams = $request->getQueryParams();
         $perPage = $this->sanitizePerPage($queryParams['per_page'] ?? 10);
@@ -47,7 +47,7 @@ class AdminLanguageController extends AbstractAdminController
                 return "<span class='inline-flex items-center gap-2 font-mono text-xs text-brand-400 bg-brand-600/10 px-2.5 py-1 rounded border border-brand-600/20'><img src='{$flagUrl}' alt='{$flagAlt}' class='w-4 h-3 object-cover rounded-sm shadow-sm' /> " . strtoupper((string)$val) . "</span>";
             })
             ->addColumn('name', $this->trans('admin.modules.languages.name'), function($val) {
-                return "<span class='text-white font-bold'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-white font-bold'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('is_default', $this->trans('admin.modules.languages.is_default'), function($val) use ($defaultBadge) {
                 return $val
@@ -105,7 +105,7 @@ class AdminLanguageController extends AbstractAdminController
     public function edit(Psr7Request $request, string $id): Psr7Response
     {
         return $this->render('admin/languages/edit', [
-            'pageTitle' => $this->trans('admin.modules.languages.edit_language') . ': ' . htmlspecialchars($id),
+            'pageTitle' => $this->trans('admin.modules.languages.edit_language') . ': ' . sanitize($id),
             'activeRoute' => 'languages',
             'code' => $id,
         ]);

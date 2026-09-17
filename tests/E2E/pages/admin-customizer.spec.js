@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { routePath } from '../helpers/routes.js';
 
 const customizerScript = fs.readFileSync(
     path.resolve(process.cwd(), 'resources/assets/js/admin-theme-customizer.js'),
@@ -51,15 +52,15 @@ test.describe('Admin Theme Customizer Flow', () => {
     });
 
     test('theme customizer route guards unauthorized users', async ({ page }) => {
-        const response = await page.goto('/admin/themes/customize', { waitUntil: 'domcontentloaded' });
+        const response = await page.goto(routePath('admin.themes.customize'), { waitUntil: 'domcontentloaded' });
         expect(response).not.toBeNull();
         const status = response ? response.status() : 500;
         const currentUrl = page.url();
-        expect(status === 403 || status === 401 || currentUrl.includes('/login')).toBe(true);
+        expect(status === 403 || status === 401 || currentUrl.includes(routePath('login'))).toBe(true);
     });
 
     test('real forum page customizer toggles and operates on actual DOM', async ({ page }) => {
-        await page.goto('/');
+        await page.goto(routePath('forum.index'));
         const toggleBtn = page.locator('#theme-customizer-toggle');
         await expect(toggleBtn).toBeVisible();
         const panel = page.locator('[data-theme-customizer-panel]');

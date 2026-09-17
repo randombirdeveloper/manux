@@ -11,6 +11,7 @@ abstract class Job
     public int $backoffSeconds = 5;
     public ?string $queue = 'default';
     public int $availableAt = 0;
+    public int $timeout = 60;
 
     abstract public function handle(): void;
 

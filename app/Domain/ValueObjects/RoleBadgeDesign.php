@@ -47,7 +47,7 @@ final class RoleBadgeDesign implements JsonSerializable
         if ($this->isCustomHtmlMode()) {
             return str_replace(
                 ['{role_name}', '{name}', '{ROLE_NAME}'],
-                htmlspecialchars($roleName, ENT_QUOTES, 'UTF-8'),
+                sanitize($roleName),
                 $this->rawHtml
             );
         }

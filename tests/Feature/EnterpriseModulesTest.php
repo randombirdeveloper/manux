@@ -28,10 +28,10 @@ class EnterpriseModulesTest extends TestCase
     {
         $resolver = new TenantResolver();
 
-        $request1 = new Psr7Request('GET', 'http://acme.forum.com/threads', ['X-Tenant-ID' => 'acme_corp']);
+        $request1 = new Psr7Request('GET', 'http://acme.forum.com' . route_path('threads.index'), ['X-Tenant-ID' => 'acme_corp']);
         $this->assertEquals('acme_corp', $resolver->resolve($request1));
 
-        $request2 = new Psr7Request('GET', 'http://tenant1.forum.com/threads');
+        $request2 = new Psr7Request('GET', 'http://tenant1.forum.com' . route_path('threads.index'));
         $this->assertEquals('tenant1', $resolver->resolve($request2));
     }
 
@@ -90,7 +90,7 @@ class EnterpriseModulesTest extends TestCase
             }
         };
         $controller = new GraphQLController($executor, true);
-        $request = new Psr7Request('POST', '/graphql', [], json_encode([
+        $request = new Psr7Request('POST', route_path('graphql'), [], json_encode([
             'query' => '{ threads { id title } }'
         ]));
 

@@ -60,8 +60,13 @@ class LocalDriver implements FilesystemInterface
     public function delete(string $path): bool
     {
         $targetPath = $this->resolveSafePath($path);
-        if (file_exists($targetPath)) {
-            return @unlink($targetPath);
+        if (is_file($targetPath)) {
+            try {
+                return unlink($targetPath);
+            } catch (\Throwable $e) {
+                error_log((string)__('errors.internal_error') . ': ' . $targetPath . ' - ' . $e->getMessage());
+                return false;
+            }
         }
         return true;
     }

@@ -55,6 +55,6 @@ final class LocalCategoryImageUploader implements CategoryImageUploaderInterface
 
     private function rootDirectory(): string
     {
-        return defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 3);
+        return \App\Core\Path::base();
     }
 }

@@ -279,3 +279,10 @@ Bu indeks, her test dosyasını ve tek satırda tanımlanan test metodlarını g
 - phpunit.xml strict output/risky/warning denetimlerini açık tutar ve app/ı source olarak sayar.
 - Güncel doğrulama komutu bu ortamda `php -d zend.assertions=1 vendor/bin/phpunit` olmalıdır; wrapper Windows PHP/Wine seçtiği için başlayamadı.
 - 2026-09-01 sonucu: 905 test, 7.286 assertion; failure/error yok, 31 risky, 3 warning, 5 deprecation, 4 skipped; exit code 1.
+
+
+## 2026-09-12 — Frontend runtime izolasyonu eki
+
+- `tests/Frontend/web-vitals.test.js`: 8 test; metrik dereceleri, navigation TTFB, boş snapshot, hata görünürlüğü, tekil kayıt ve boş entries ile INP.
+- `tests/Frontend/theme-customizer-runtime.test.js`: kaynak/public betikleri için 4 test; kaydedilmiş tema uygulanırken timer/onerror kimlikleri korunur, startTime hata olayı engellenmez.
+- Önceki envanter yeniden üretilmedi; bu ek yalnız ilgili frontend testlerini günceller.

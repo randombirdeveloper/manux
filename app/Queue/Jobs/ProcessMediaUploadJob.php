@@ -23,7 +23,7 @@ final class ProcessMediaUploadJob extends Job
         }
         $filesystem = function_exists('app') && app()->has(FilesystemInterface::class)
             ? app(FilesystemInterface::class)
-            : new \App\Storage\LocalDriver(dirname(__DIR__, 3) . '/public/uploads');
+            : new \App\Storage\LocalDriver(\App\Core\Path::public('uploads'));
         $content = $filesystem->get($this->filePath);
         if ($content === null) {
             return;

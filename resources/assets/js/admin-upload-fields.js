@@ -136,4 +136,111 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    const footerBgManager = document.querySelector('[data-footer-bg-manager]');
+    if (footerBgManager) {
+        const textInput = footerBgManager.querySelector('#setting_footer_background_image');
+        const fileInput = footerBgManager.querySelector('#footer_bg_upload_input');
+        const uploadBtn = footerBgManager.querySelector('#footer_bg_upload_btn');
+        const clearBtn = footerBgManager.querySelector('#footer_bg_clear_btn');
+        const previewWrap = footerBgManager.querySelector('#footer_bg_preview_wrap');
+        const previewImg = footerBgManager.querySelector('#footer_bg_preview_img');
+
+        if (uploadBtn && fileInput) {
+            uploadBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+        }
+
+        if (fileInput && textInput) {
+            fileInput.addEventListener('change', async () => {
+                if (!fileInput.files || !fileInput.files[0]) return;
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                reader.onload = async (e) => {
+                    const base64Data = e.target.result.split(',')[1];
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                    try {
+                        const uploadEndpoint = zone?.dataset?.uploadEndpoint || window.__appConfig?.api?.uploads;
+                        if (!uploadEndpoint) return;
+                        const response = await fetch(uploadEndpoint, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'X-CSRF-TOKEN': csrfToken
+                            },
+                            body: JSON.stringify({
+                                filename: file.name,
+                                content_base64: base64Data
+                            })
+                        });
+                        const data = await response.json();
+                        if (response.ok && data.url) {
+                            textInput.value = data.url;
+                            if (previewImg) previewImg.src = data.url;
+                            if (previewWrap) previewWrap.classList.remove('hidden');
+                            if (clearBtn) clearBtn.classList.remove('hidden');
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: data.message || document.querySelector('[data-swal-config]')?.dataset?.swalSuccess || '',
+                                    toast: true,
+                                    position: 'top-end',
+                                    timer: 2500,
+                                    showConfirmButton: false
+                                });
+                            }
+                        } else {
+                            if (typeof Swal !== 'undefined') {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: (data.error && data.error.message) || data.message || document.querySelector('[data-swal-config]')?.dataset?.swalError || '',
+                                    toast: true,
+                                    position: 'top-end',
+                                    timer: 3000,
+                                    showConfirmButton: false
+                                });
+                            }
+                        }
+                    } catch (err) {
+                        if (typeof Swal !== 'undefined') {
+                            Swal.fire({
+                                icon: 'error',
+                                title: document.querySelector('[data-swal-config]')?.dataset?.swalError || '',
+                                toast: true,
+                                position: 'top-end',
+                                timer: 3000,
+                                showConfirmButton: false
+                            });
+                        }
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        if (textInput) {
+            textInput.addEventListener('input', () => {
+                const val = textInput.value.trim();
+                if (val !== '') {
+                    if (previewImg) previewImg.src = val;
+                    if (previewWrap) previewWrap.classList.remove('hidden');
+                    if (clearBtn) clearBtn.classList.remove('hidden');
+                } else {
+                    if (previewWrap) previewWrap.classList.add('hidden');
+                    if (clearBtn) clearBtn.classList.add('hidden');
+                }
+            });
+        }
+
+        if (clearBtn && textInput) {
+            clearBtn.addEventListener('click', () => {
+                textInput.value = '';
+                if (fileInput) fileInput.value = '';
+                if (previewWrap) previewWrap.classList.add('hidden');
+                clearBtn.classList.add('hidden');
+            });
+        }
+    }
 });

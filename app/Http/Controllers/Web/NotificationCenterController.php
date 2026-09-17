@@ -33,9 +33,32 @@ final class NotificationCenterController
         $page = max(1, (int)($params['page'] ?? 1));
 
         $data = $this->queryService->getUserNotifications($userId, $filter, $page);
+        $items = (array)($data['items'] ?? []);
+        if (!empty($items) && class_exists(\App\Core\Container::class) && \App\Core\Container::getInstance()->has(\App\Application\Contracts\ContentAccessConstraintInterface::class)) {
+            $contentAccess = \App\Core\Container::getInstance()->get(\App\Application\Contracts\ContentAccessConstraintInterface::class);
+            foreach ($items as &$notif) {
+                $rawPayload = is_object($notif) ? ($notif->data ?? '') : ($notif['data'] ?? '');
+                $payload = is_array($rawPayload) ? $rawPayload : (json_decode((string)$rawPayload, true) ?: []);
+                $tId = (int)($payload['thread_id'] ?? 0);
+                if ($tId > 0 && !$contentAccess->canAccessThread($userId, $tId)) {
+                    if (isset($payload['message'])) {
+                        $payload['message'] = function_exists('__') ? (string)__('adult_content.content_hidden') : 'Adult content (+18)';
+                    }
+                    if (isset($payload['excerpt'])) {
+                        $payload['excerpt'] = function_exists('__') ? (string)__('adult_content.content_hidden') : 'Adult content (+18)';
+                    }
+                    if (is_object($notif)) {
+                        $notif->data = is_array($rawPayload) ? $payload : (string)json_encode($payload);
+                    } else {
+                        $notif['data'] = is_array($rawPayload) ? $payload : (string)json_encode($payload);
+                    }
+                }
+            }
+            unset($notif);
+        }
 
         $html = $this->view->render('notifications/index', [
-            'notifications' => $data['items'],
+            'notifications' => $items,
             'total' => $data['total'],
             'unreadCount' => $data['unread_count'],
             'currentPage' => $data['page'],

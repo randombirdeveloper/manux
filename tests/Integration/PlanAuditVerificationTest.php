@@ -187,7 +187,7 @@ class PlanAuditVerificationTest extends TestCase
 
         $controller = new ThreadApiController(new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em));
 
-        $storeReq = (new Psr7Request('POST', '/api/v1/threads', [], json_encode([
+        $storeReq = (new Psr7Request('POST', route_path('api.v1.post.threads'), [], json_encode([
             'category_id' => $cat->id,
             'title' => 'API Thread with Prefix',
             'content' => 'Content here for thread.',
@@ -288,7 +288,7 @@ class PlanAuditVerificationTest extends TestCase
         $this->assertContains((int)$target->id, $notified);
 
         $rendered = $mentionService->renderMentions($content);
-        $this->assertStringContainsString("href='/user/{$target->username}'", $rendered);
+        $this->assertStringContainsString("href='/user/{$target->username}-{$target->id}'", $rendered);
     }
 
     public function testItem14TopicDraftEntityStorage(): void
@@ -372,19 +372,19 @@ class PlanAuditVerificationTest extends TestCase
         $notifRepo = new \App\Infrastructure\Persistence\EntityManagerNotificationRepository($this->em);
         $controller = new NotificationApiController($notifRepo);
 
-        $countReq = (new Psr7Request('GET', '/api/v1/notifications/unread-count'))->withAttribute('auth_user_id', $userId);
+        $countReq = (new Psr7Request('GET', route_path('api.v1.get.notifications.unread_count')))->withAttribute('auth_user_id', $userId);
         $countResp = $controller->unreadCount($countReq);
         $this->assertSame(200, $countResp->getStatusCode());
         $countData = json_decode((string)$countResp->getBody(), true);
         $this->assertSame(2, $countData['data']['unread_count']);
 
-        $adminFilterReq = (new Psr7Request('GET', '/api/v1/notifications?source=admin', [], '', ['source' => 'admin']))->withAttribute('auth_user_id', $userId);
+        $adminFilterReq = (new Psr7Request('GET', route_path('api.v1.get.notifications') . '?source=admin', [], '', ['source' => 'admin']))->withAttribute('auth_user_id', $userId);
         $adminFilterResp = $controller->index($adminFilterReq);
         $adminData = json_decode((string)$adminFilterResp->getBody(), true);
         $this->assertCount(1, $adminData['data']);
         $this->assertSame('system_alert', $adminData['data'][0]['type']);
 
-        $prefReq = (new Psr7Request('POST', '/api/v1/notifications/preferences', [], json_encode([
+        $prefReq = (new Psr7Request('POST', route_path('api.v1.post.notifications.preferences'), [], json_encode([
             'mail' => false,
             'database' => true,
             'broadcast' => false,
@@ -395,7 +395,7 @@ class PlanAuditVerificationTest extends TestCase
         $this->assertFalse($prefData['data']['mail']);
         $this->assertTrue($prefData['data']['database']);
 
-        $markAllReq = (new Psr7Request('POST', '/api/v1/notifications/mark-all-read'))->withAttribute('auth_user_id', $userId);
+        $markAllReq = (new Psr7Request('POST', route_path('api.v1.post.notifications.mark_all_read')))->withAttribute('auth_user_id', $userId);
         $markAllResp = $controller->markAllAsRead($markAllReq);
         $this->assertSame(200, $markAllResp->getStatusCode());
 

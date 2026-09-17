@@ -61,11 +61,7 @@ class Schema
                 default => $this->mapColumnPgsql($col),
             };
             $sql = "ALTER TABLE {$quote}{$table}{$quote} ADD COLUMN `{$col->name}` {$typeSql}";
-            try {
-                $this->exec($sql);
-            } catch (\Throwable $e) {
-                $e->getMessage();
-            }
+            $this->exec($sql);
         }
     }
 
@@ -88,17 +84,12 @@ class Schema
     {
         $driver = $this->getDriver();
         if ($driver === 'mysql' || $driver === 'mariadb') {
-            
             return;
         }
 
         $escapedCols = array_map(fn($c) => "`{$c}`", $columns);
         $sql = "CREATE INDEX IF NOT EXISTS `{$name}` ON `{$table}` (" . implode(', ', $escapedCols) . ")";
-        try {
-            $this->exec($sql);
-        } catch (\Throwable $e) {
-            $e->getMessage();
-        }
+        $this->exec($sql);
     }
 
     private function mapColumnSqlite(ColumnDefinition $col): string

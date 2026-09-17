@@ -17,17 +17,12 @@ final class KeysetPaginationIntegrationTest extends TestCase
         $this->pdo = new PDO('sqlite::memory:');
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-        $this->pdo->exec('CREATE TABLE threads (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            tenant_id INTEGER NOT NULL DEFAULT 1,
-            title TEXT NOT NULL,
-            created_at TEXT NOT NULL
-        )');
+        (new \App\Database\MigrationRunner(new \App\Database\Connection($this->pdo)))->runUp();
 
         for ($i = 1; $i <= 25; $i++) {
             $second = str_pad((string)$i, 2, '0', STR_PAD_LEFT);
             $createdAt = "2026-09-01 10:00:{$second}";
-            $this->pdo->exec("INSERT INTO threads (tenant_id, title, created_at) VALUES (1, 'Thread {$i}', '{$createdAt}')");
+            $this->pdo->exec("INSERT INTO threads (tenant_id, category_id, user_id, title, slug, created_at, updated_at) VALUES (1, 1, 1, 'Thread {$i}', 'thread-{$i}', '{$createdAt}', '{$createdAt}')");
         }
     }
 

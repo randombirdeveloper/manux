@@ -67,17 +67,17 @@ import '../../../../resources/assets/js/csp-style-registry.js';
         banner.className = 'postbit__blocked-banner';
         
         const textSpan = document.createElement('span');
-        textSpan.textContent = i18n.blockedNotice || 'Content from a blocked user';
+        textSpan.textContent = i18n.blockedNotice || '';
         
         const toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';
-        toggleBtn.textContent = i18n.showContent || 'Show Content';
+        toggleBtn.textContent = i18n.showContent || '';
         toggleBtn.addEventListener('click', () => {
             const bodyWrap = postEl.querySelector('.postbit__body-wrap');
             if (!bodyWrap) return;
             const isHidden = bodyWrap.classList.contains('hidden') || window.getComputedStyle(bodyWrap).display === 'none';
             bodyWrap.classList.toggle('hidden', isHidden ? false : true);
-            toggleBtn.textContent = isHidden ? (i18n.hideContent || 'Hide Content') : (i18n.showContent || 'Show Content');
+            toggleBtn.textContent = isHidden ? (i18n.hideContent || '') : (i18n.showContent || '');
         });
 
         banner.appendChild(textSpan);
@@ -242,13 +242,21 @@ import '../../../../resources/assets/js/csp-style-registry.js';
         }, 180);
     };
 
+    const redirectToLogin = () => {
+        const cardEl = document.getElementById('user-hover-card');
+        const loginUrl = cardEl?.dataset.loginUrl || window.__appConfig?.routes?.login || '';
+        if (loginUrl) {
+            window.location.href = loginUrl + '?return_to=' + encodeURIComponent(window.location.pathname);
+        }
+    };
+
     const handleDmClick = () => {
         if (!currentTargetId) return;
         const cardEl = document.getElementById('user-hover-card');
         const currentUserId = parseInt(cardEl?.dataset.currentUserId || '0', 10);
 
         if (currentUserId <= 0) {
-            window.location.href = '/login?return_to=' + encodeURIComponent(window.location.pathname);
+            redirectToLogin();
             return;
         }
 
@@ -270,7 +278,7 @@ import '../../../../resources/assets/js/csp-style-registry.js';
         const i18n = getCardI18n();
 
         if (currentUserId <= 0) {
-            window.location.href = '/login?return_to=' + encodeURIComponent(window.location.pathname);
+            redirectToLogin();
             return;
         }
 
@@ -280,16 +288,16 @@ import '../../../../resources/assets/js/csp-style-registry.js';
 
         if (!isBlocked) {
             if (typeof Swal !== 'undefined') {
-                const confirmMsg = (i18n.blockConfirm || 'Are you sure you want to block :username?').replace(':username', username);
+                const confirmMsg = (i18n.blockConfirm || '').replace(':username', username);
                 const result = await Swal.fire({
-                    title: i18n.blockTitle || 'Block Member',
+                    title: i18n.blockTitle || '',
                     text: confirmMsg,
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#d91643',
                     cancelButtonColor: '#4b5563',
-                    confirmButtonText: i18n.confirmBtn || 'Yes, Block',
-                    cancelButtonText: i18n.cancelBtn || 'Cancel',
+                    confirmButtonText: i18n.confirmBtn || '',
+                    cancelButtonText: i18n.cancelBtn || '',
                 });
                 if (!result.isConfirmed) return;
             }
@@ -306,7 +314,7 @@ import '../../../../resources/assets/js/csp-style-registry.js';
                 });
 
                 if (res.status === 401) {
-                    window.location.href = '/login?return_to=' + encodeURIComponent(window.location.pathname);
+                    redirectToLogin();
                     return;
                 }
 
@@ -314,7 +322,7 @@ import '../../../../resources/assets/js/csp-style-registry.js';
                     if (typeof Swal !== 'undefined') {
                         Swal.fire({
                             icon: 'error',
-                            text: i18n.forbidden || 'Access denied',
+                            text: i18n.forbidden || '',
                             timer: 2500,
                             showConfirmButton: false,
                         });
@@ -326,7 +334,7 @@ import '../../../../resources/assets/js/csp-style-registry.js';
                     if (typeof Swal !== 'undefined') {
                         Swal.fire({
                             icon: 'warning',
-                            text: i18n.rateLimited || 'Rate limit exceeded',
+                            text: i18n.rateLimited || '',
                             timer: 2500,
                             showConfirmButton: false,
                         });
@@ -339,7 +347,7 @@ import '../../../../resources/assets/js/csp-style-registry.js';
                     applyBlockedPostsState();
                     closeCard();
                     if (typeof Swal !== 'undefined') {
-                        const successMsg = (i18n.blockedSuccess || ':username has been blocked.').replace(':username', username);
+                        const successMsg = (i18n.blockedSuccess || '').replace(':username', username);
                         Swal.fire({
                             icon: 'success',
                             text: successMsg,
@@ -360,7 +368,7 @@ import '../../../../resources/assets/js/csp-style-registry.js';
                 });
 
                 if (res.status === 401) {
-                    window.location.href = '/login?return_to=' + encodeURIComponent(window.location.pathname);
+                    redirectToLogin();
                     return;
                 }
 
@@ -368,7 +376,7 @@ import '../../../../resources/assets/js/csp-style-registry.js';
                     if (typeof Swal !== 'undefined') {
                         Swal.fire({
                             icon: 'error',
-                            text: i18n.forbidden || 'Access denied',
+                            text: i18n.forbidden || '',
                             timer: 2500,
                             showConfirmButton: false,
                         });

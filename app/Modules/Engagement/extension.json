@@ -1,0 +1,29 @@
+{
+    "id": "engagement",
+    "type": "module",
+    "version": "1.0.0",
+    "contractVersion": "1.0",
+    "provider": "App\\Modules\\Engagement\\EngagementServiceProvider",
+    "dependencies": {
+        "required": [
+            "identity_access"
+        ],
+        "optional": [
+            "moderation"
+        ]
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\Modules\\Engagement\\": ""
+        }
+    },
+    "resources": {
+        "routes": [
+            "Infrastructure/Http/Routes/web.php",
+            "Infrastructure/Http/Routes/api.php"
+        ],
+        "translations": [
+            "Resources/lang"
+        ]
+    }
+}

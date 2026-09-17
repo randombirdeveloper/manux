@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 $langLocale = (string)($currentLocale ?? ($_SESSION['locale'] ?? 'tr'));
-$languagesList = function_exists('supported_languages') ? supported_languages($langLocale) : [];
+$routeName = $currentRouteName ?? ($activeRoute ?? null);
+$routeParams = (array)($currentRouteParams ?? ($routeParams ?? []));
+$languagesList = function_exists('supported_languages') ? supported_languages($langLocale, $routeName, $routeParams) : [];
 ?>
-<div class="language-switcher language-selection-area" role="group" aria-label="<?= htmlspecialchars((string)__('theme.footer.language')) ?>">
+<div class="language-switcher language-selection-area" role="group" aria-label="<?= sanitize((string)__('theme.footer.language')) ?>">
     <span class="language-selection-area__icon" aria-hidden="true">
         <i class="fa-solid fa-globe"></i>
     </span>
@@ -19,14 +21,14 @@ $languagesList = function_exists('supported_languages') ? supported_languages($l
             $langName = (string)($lang['name'] ?? $langLabel);
             $langUrl = (string)($lang['url'] ?? '?lang=' . ($lang['code'] ?? 'tr'));
             ?>
-            <a href="<?= htmlspecialchars($langUrl) ?>" 
+            <a href="<?= sanitize($langUrl) ?>" 
                class="lang-btn language-selection-btn <?= $isActive ? 'lang-btn--active language-selection-btn--active' : '' ?>" 
-               title="<?= htmlspecialchars($langName) ?>"
+               title="<?= sanitize($langName) ?>"
                <?= $isActive ? 'aria-current="true"' : '' ?>>
                 <?php if ($flagUrl !== ''): ?>
-                    <img src="<?= htmlspecialchars($flagUrl) ?>" alt="" class="lang-btn__flag language-selection-btn__flag" width="16" height="12" />
+                    <img src="<?= sanitize($flagUrl) ?>" alt="" class="lang-btn__flag language-selection-btn__flag" width="16" height="12" />
                 <?php endif; ?>
-                <span><?= htmlspecialchars($langLabel) ?></span>
+                <span><?= sanitize($langLabel) ?></span>
             </a>
         <?php endforeach; ?>
     </div>

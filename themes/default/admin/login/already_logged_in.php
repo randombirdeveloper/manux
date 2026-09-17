@@ -9,15 +9,15 @@ $siteName = (string)($siteName ?? __('admin.common.default_site_name'));
 $adminDashboardUrl = $redirectUrl ?? (function_exists('route') ? route('admin.dashboard') : admin_url());
 ?>
 <!DOCTYPE html>
-<html lang="<?= htmlspecialchars($_SESSION['locale'] ?? 'tr') ?>" class="dark">
+<html lang="<?= sanitize($_SESSION['locale'] ?? 'tr') ?>" class="dark">
 <head>
-    <?php \App\View\ViewRenderer::include($headPartial, get_defined_vars()); ?>
-    <meta http-equiv="refresh" content="5;url=<?= htmlspecialchars($adminDashboardUrl) ?>">
-    <title><?= htmlspecialchars($pageTitle ?? __('admin.login.already_logged_in_title')) ?></title>
+    <?php \App\Core\FileLoader::include($headPartial, get_defined_vars()); ?>
+    <meta http-equiv="refresh" content="5;url=<?= sanitize($adminDashboardUrl) ?>">
+    <title><?= sanitize($pageTitle ?? __('admin.login.already_logged_in_title')) ?></title>
 </head>
 <body class="bg-dark-bg text-white font-outfit min-h-screen flex items-center justify-center p-4 selection:bg-brand-600 selection:text-white"
-      data-countdown-url="<?= htmlspecialchars($adminDashboardUrl) ?>"
-      data-countdown-template="<?= htmlspecialchars(__('admin.login.redirecting_in')) ?>"
+      data-countdown-url="<?= sanitize($adminDashboardUrl) ?>"
+      data-countdown-template="<?= sanitize(__('admin.login.redirecting_in')) ?>"
       data-countdown-seconds="5">
 
     <div class="fixed inset-0 pointer-events-none overflow-hidden">
@@ -32,8 +32,8 @@ $adminDashboardUrl = $redirectUrl ?? (function_exists('route') ? route('admin.da
                 <i class="fa-solid fa-fire"></i>
             </div>
             <div class="text-left">
-                <span class="text-lg font-black tracking-wider uppercase block leading-tight text-white"><?= htmlspecialchars($siteName) ?></span>
-                <span class="text-[9px] text-brand-400 font-bold tracking-widest uppercase block"><?= htmlspecialchars(__('admin.common.admin_panel'), ENT_QUOTES, 'UTF-8') ?></span>
+                <span class="text-lg font-black tracking-wider uppercase block leading-tight text-white"><?= sanitize($siteName) ?></span>
+                <span class="text-[9px] text-brand-400 font-bold tracking-widest uppercase block"><?= sanitize(__('admin.common.admin_panel')) ?></span>
             </div>
         </div>
 
@@ -49,13 +49,13 @@ $adminDashboardUrl = $redirectUrl ?? (function_exists('route') ? route('admin.da
         <div class="space-y-2">
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-dark-bg border border-dark-border text-xs text-dark-muted font-medium">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span><?= htmlspecialchars($userName ?? __('admin.common.admin_user')) ?></span>
+                <span><?= sanitize($userName ?? __('admin.common.admin_user')) ?></span>
             </div>
             <h1 class="text-xl font-bold text-white tracking-tight">
-                <?= htmlspecialchars(__('admin.login.already_logged_in_title')) ?>
+                <?= sanitize(__('admin.login.already_logged_in_title')) ?>
             </h1>
             <p class="text-xs text-dark-muted leading-relaxed px-2">
-                <?= htmlspecialchars(__('admin.login.already_logged_in_desc')) ?>
+                <?= sanitize(__('admin.login.already_logged_in_desc')) ?>
             </p>
         </div>
 
@@ -63,12 +63,12 @@ $adminDashboardUrl = $redirectUrl ?? (function_exists('route') ? route('admin.da
             <svg class="w-4 h-4 text-brand-400 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
             </svg>
-            <span id="countdown-text"><?= htmlspecialchars(str_replace(':seconds', '5', __('admin.login.redirecting_in'))) ?></span>
+            <span id="countdown-text"><?= sanitize(str_replace(':seconds', '5', __('admin.login.redirecting_in'))) ?></span>
         </div>
 
         <div>
-            <a href="<?= htmlspecialchars($adminDashboardUrl) ?>" class="group w-full py-3 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition-all shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2.5 no-underline cursor-pointer">
-                <span><?= htmlspecialchars(__('admin.login.redirect_now')) ?></span>
+            <a href="<?= sanitize($adminDashboardUrl) ?>" class="group w-full py-3 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition-all shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2.5 no-underline cursor-pointer">
+                <span><?= sanitize(__('admin.login.redirect_now')) ?></span>
                 <svg class="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
                 </svg>
@@ -76,9 +76,9 @@ $adminDashboardUrl = $redirectUrl ?? (function_exists('route') ? route('admin.da
         </div>
     </div>
 
-    <?php \App\View\ViewRenderer::include($customizerPartial, get_defined_vars()); ?>
+    <?php \App\Core\FileLoader::include($customizerPartial, get_defined_vars()); ?>
 
-    <script src="<?= asset('js/admin.js') ?>" defer></script>
-    <script src="<?= asset('js/admin-login.js') ?>" defer></script>
+    <?php \App\View\Theme\StyleLoader::getInstance()->enqueue('admin_login_js'); ?>
+    <?= \App\View\Theme\StyleLoader::getInstance()->renderScripts(true) ?>
 </body>
 </html>

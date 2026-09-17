@@ -120,10 +120,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const adminBtnInsertImage = document.getElementById('adminBtnInsertImage');
     if (adminBtnInsertImage) {
         adminBtnInsertImage.addEventListener('click', function() {
+            const imgTitle = adminBtnInsertImage.getAttribute('title') || adminBtnInsertImage.getAttribute('aria-label') || '';
             const swal = window.AppNotify?.getSwal(false);
             if (swal) {
                 swal.fire({
-                    title: 'Image URL',
+                    title: imgTitle,
                     input: 'url',
                     inputPlaceholder: 'https://',
                     showCancelButton: true

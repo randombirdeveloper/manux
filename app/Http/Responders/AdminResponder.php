@@ -13,8 +13,8 @@ use App\View\TemplateEngine;
 final class AdminResponder
 {
     public function __construct(
-        private readonly TemplateEngine $renderer,
-        private readonly Translator $translator,
+        private readonly ?TemplateEngine $renderer = null,
+        private readonly ?Translator $translator = null,
         private readonly ?SettingsSchemaManager $settings = null
     ) {}
 
@@ -30,8 +30,11 @@ final class AdminResponder
         }
         unset($_SESSION['flash_success'], $_SESSION['flash_error'], $_SESSION['success'], $_SESSION['error']);
 
-        $themeManager = $this->renderer->getThemeManager();
-        $defaultSiteName = $this->translator->trans('admin.common.default_site_name');
+        $renderer = $this->renderer ?? (function_exists('app') && app()->has(TemplateEngine::class) ? app(TemplateEngine::class) : new TemplateEngine());
+        $translator = $this->translator ?? (function_exists('app') && app()->has(Translator::class) ? app(Translator::class) : new Translator());
+
+        $themeManager = $renderer->getThemeManager();
+        $defaultSiteName = $translator->trans('admin.common.default_site_name');
         $siteName = (string)($this->settings?->getSetting('site_name', $defaultSiteName) ?? $defaultSiteName);
         $siteDesc = (string)($this->settings?->getSetting('site_description', '') ?? '');
         $siteKeywords = (string)($this->settings?->getSetting('site_keywords', '') ?? '');
@@ -52,7 +55,7 @@ final class AdminResponder
             'mybbHeaderHtml' => $mybbHeaderHtml,
         ], $data);
 
-        $content = $this->renderer->render($template, $viewData, $layout);
+        $content = $renderer->render($template, $viewData, $layout);
         return new Psr7Response($status, ['Content-Type' => 'text/html; charset=UTF-8'], $content);
     }
 
@@ -62,8 +65,25 @@ final class AdminResponder
         return new Psr7Response($status, ['Content-Type' => 'application/json; charset=UTF-8'], is_string($payload) ? $payload : '{}');
     }
 
-    public function redirect(string $url, int $status = 302): Psr7Response
+    public function redirect(string $urlOrRoute, array|int $paramsOrStatus = [], int $status = 302): Psr7Response
     {
+        $params = [];
+        if (is_int($paramsOrStatus)) {
+            $status = $paramsOrStatus;
+        } elseif (is_array($paramsOrStatus)) {
+            $params = $paramsOrStatus;
+        }
+
+        if (function_exists('route') && \App\Core\Routing\RouteCatalog::getDefaultInstance()->has($urlOrRoute)) {
+            $urlOrRoute = route($urlOrRoute, $params);
+        }
+
+        return new Psr7Response($status, ['Location' => $urlOrRoute]);
+    }
+
+    public function redirectRoute(string $name, array $params = [], int $status = 302): Psr7Response
+    {
+        $url = function_exists('route') ? route($name, $params) : $name;
         return new Psr7Response($status, ['Location' => $url]);
     }
 

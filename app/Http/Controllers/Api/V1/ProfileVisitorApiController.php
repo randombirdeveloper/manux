@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Domain\Repositories\ProfileVisitorRepositoryInterface;
+use App\Domain\Repositories\SettingsRepositoryInterface;
+use App\Domain\Repositories\UserFriendshipRepositoryInterface;
+use App\Domain\Repositories\UserPrivacySettingRepositoryInterface;
+use App\Http\Psr7Response;
+use App\I18n\Translator;
+use Psr\Http\Message\ServerRequestInterface;
+
+class ProfileVisitorApiController extends ApiController
+{
+    private ProfileVisitorRepositoryInterface $visitors;
+    private UserPrivacySettingRepositoryInterface $privacySettings;
+    private UserFriendshipRepositoryInterface $friendships;
+    private SettingsRepositoryInterface $settings;
+    private Translator $translator;
+
+    public function __construct(
+        ?ProfileVisitorRepositoryInterface $visitors = null,
+        ?UserPrivacySettingRepositoryInterface $privacySettings = null,
+        ?UserFriendshipRepositoryInterface $friendships = null,
+        ?SettingsRepositoryInterface $settings = null,
+        ?Translator $translator = null
+    ) {
+        parent::__construct();
+        $this->visitors = $visitors ?? app(ProfileVisitorRepositoryInterface::class);
+        $this->privacySettings = $privacySettings ?? app(UserPrivacySettingRepositoryInterface::class);
+        $this->friendships = $friendships ?? app(UserFriendshipRepositoryInterface::class);
+        $this->settings = $settings ?? app(SettingsRepositoryInterface::class);
+        $this->translator = $translator ?? app(Translator::class);
+    }
+
+    public function visitors(ServerRequestInterface $request, int|string $id): Psr7Response
+    {
+        $currentUserId = $this->currentUserId($request);
+        $targetId = (int)$id;
+
+        $privacy = $this->privacySettings->getByUserId($targetId);
+        $isSelf = $currentUserId > 0 && $currentUserId === $targetId;
+        $isFriend = false;
+        if ($currentUserId > 0) {
+            $isFriend = (bool)\App\Events\Hook::applyFilters('user.relationship.are_friends', false, [
+                'user_id' => $currentUserId,
+                'target_user_id' => $targetId,
+                'friendships' => $this->friendships,
+            ]);
+        }
+        $hasBypassPermission = false;
+        if ($currentUserId > 0 && function_exists('app') && app()->has(\App\Application\Contracts\PrincipalAuthorizationInterface::class)) {
+            $auth = app(\App\Application\Contracts\PrincipalAuthorizationInterface::class);
+            $hasBypassPermission = $auth->allows($currentUserId, 'profiles.view_private') || $auth->roleId($currentUserId) === 1 || $currentUserId === 1;
+        }
+
+        if (!$privacy->canViewProfile($isFriend, $isSelf, $hasBypassPermission) || (!$isSelf && (int)$privacy->show_profile_visitors === 0)) {
+            return $this->jsonResponse([
+                'count' => 0,
+                'visitors' => [],
+            ]);
+        }
+
+        $limitSetting = (int)($this->settings->findByKey('profile_visitor_limit')?->value_text ?? 20);
+        $safeLimit = max(1, min($limitSetting, 100));
+
+        $items = $this->visitors->getRecentVisitors($targetId, $safeLimit);
+        $count = $this->visitors->getVisitorCount($targetId);
+
+        return $this->jsonResponse([
+            'count' => $count,
+            'visitors' => $items,
+        ]);
+    }
+}

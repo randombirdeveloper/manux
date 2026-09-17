@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Plugins\TwoFactorAuthPlugin\Services;
 
+use App\Contracts\Auth\TwoFactorTotpGateway;
 use App\Domain\Entities\UserTwoFactorAuth;
 use App\Modules\IdentityAccess\Domain\Repository\TwoFactorAuthRepositoryInterface;
 
-class TwoFactorAuthService
+class TwoFactorAuthService implements TwoFactorTotpGateway
 {
     public function __construct(private ?TwoFactorAuthRepositoryInterface $repository = null)
     {

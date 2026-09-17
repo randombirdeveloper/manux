@@ -72,8 +72,9 @@ final class AdminDomXssProtectionTest extends TestCase
     {
         $jsFile = dirname(__DIR__, 2) . '/resources/assets/js/admin.js';
         $formBuilderFile = dirname(__DIR__, 2) . '/app/Form/FormBuilder.php';
+        $formRendererFile = dirname(__DIR__, 2) . '/app/Form/FormFieldRenderer.php';
         $jsContents = (string)file_get_contents($jsFile);
-        $formBuilderContents = (string)file_get_contents($formBuilderFile);
+        $formBuilderContents = (string)file_get_contents($formBuilderFile) . (file_exists($formRendererFile) ? (string)file_get_contents($formRendererFile) : '');
 
         self::assertStringContainsString('createCustomSelectOptionContent', $jsContents);
         self::assertStringNotContainsString('optionIconHtml', $jsContents);

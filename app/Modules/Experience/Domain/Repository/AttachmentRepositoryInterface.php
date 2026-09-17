@@ -12,6 +12,10 @@ interface AttachmentRepositoryInterface
 
     public function findByThread(int $threadId): array;
 
+    public function findByThreadActive(int $threadId): array;
+
+    public function findPendingByUser(int $userId): array;
+
     public function save(object $attachment): void;
 
     public function delete(object $attachment): void;

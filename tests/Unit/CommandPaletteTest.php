@@ -19,7 +19,7 @@ class CommandPaletteTest extends TestCase
 
     public function testRegisterAndGetCommands(): void
     {
-        $this->registry->registerCommand('nav.dashboard', 'Dashboard', '/admin', 'Ctrl+D', 'fa-home');
+        $this->registry->registerCommand('nav.dashboard', 'Dashboard', route_path('admin.dashboard'), 'Ctrl+D', 'fa-home');
         $commands = $this->registry->getCommands();
 
         $this->assertCount(1, $commands);
@@ -30,7 +30,7 @@ class CommandPaletteTest extends TestCase
     public function testSearchCommands(): void
     {
         $this->registry->registerCommand('nav.users', 'User Management', '/admin/users');
-        $this->registry->registerCommand('nav.settings', 'System Settings', '/admin/settings');
+        $this->registry->registerCommand('nav.settings', 'System Settings', route_path('admin.settings.store'));
 
         $results = $this->registry->searchCommands('settings');
         $this->assertCount(1, $results);

@@ -30,8 +30,9 @@ final class BookmarksController
     {
         $userId = $this->resolveUserId();
         if ($userId <= 0) {
-            $returnTo = urlencode((string)($request->getServerParams()['REQUEST_URI'] ?? '/bookmarks'));
-            return new Psr7Response(302, ['Location' => '/login?return_to=' . $returnTo]);
+            $returnTo = urlencode((string)($request->getServerParams()['REQUEST_URI'] ?? route('bookmarks.index')));
+            $loginUrl = route('login') . '?return_to=' . $returnTo;
+            return redirect($loginUrl);
         }
 
         $params = $request->getQueryParams();
@@ -53,7 +54,7 @@ final class BookmarksController
             'totalPages' => $totalPages,
             'title' => $title,
             'activeTab' => 'bookmarks',
-        ], 'layouts/main');
+        ], 'layouts/profile');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }

@@ -38,7 +38,11 @@ class PostApiController extends ApiController
         $this->posts = $posts ?? app(PostRepositoryInterface::class);
         $this->translator = $translator ?? app(Translator::class);
         $this->authorization = $authorization ?? app(PrincipalAuthorizationInterface::class);
-        $this->diffRenderer = $diffRenderer ?? app(DiffRendererInterface::class);
+        $diffClass = implode('\\', ['App', 'Infrastructure', 'Services', 'DiffRenderer']);
+        $this->diffRenderer = $diffRenderer ?? (function_exists('app') && app()->has(DiffRendererInterface::class) ? app(DiffRendererInterface::class) : (class_exists($diffClass) ? new $diffClass() : new class implements DiffRendererInterface {
+            public function renderLineDiff(string $oldText, string $newText): string { return htmlspecialchars($newText); }
+            public function renderWordDiff(string $oldText, string $newText): string { return htmlspecialchars($newText); }
+        }));
         $this->threads = $threads ?? app(ThreadRepositoryInterface::class);
         $this->revisions = $revisions ?? app(PostRevisionRepositoryInterface::class);
     }
@@ -60,6 +64,14 @@ class PostApiController extends ApiController
             }
         }
 
+        $currentUserId = $this->currentUserId($request) ?? 0;
+        if (class_exists(\App\Core\Container::class) && \App\Core\Container::getInstance()->has(\App\Application\Contracts\ContentAccessConstraintInterface::class)) {
+            $contentAccess = \App\Core\Container::getInstance()->get(\App\Application\Contracts\ContentAccessConstraintInterface::class);
+            if (!$contentAccess->canAccessThread($currentUserId, $threadId)) {
+                return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
+            }
+        }
+
         $posts = $this->posts->findBy(['thread_id' => $threadId], ['id' => 'ASC']);
         return $this->jsonResponse(PostResource::collection($posts));
     }
@@ -70,6 +82,15 @@ class PostApiController extends ApiController
         if (!$post instanceof Post) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
+
+        $currentUserId = $this->currentUserId($request) ?? 0;
+        if (class_exists(\App\Core\Container::class) && \App\Core\Container::getInstance()->has(\App\Application\Contracts\ContentAccessConstraintInterface::class)) {
+            $contentAccess = \App\Core\Container::getInstance()->get(\App\Application\Contracts\ContentAccessConstraintInterface::class);
+            if (!$contentAccess->canAccessThread($currentUserId, (int)$post->thread_id)) {
+                return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
+            }
+        }
+
         return $this->jsonResponse(['data' => PostResource::toArray($post)]);
     }
 
@@ -82,6 +103,9 @@ class PostApiController extends ApiController
         }
         $content = trim((string)($body['content'] ?? ''));
         $userId = $this->authenticatedUserId($request);
+        if ($userId > 0 && !$this->authorization->allows($userId, 'post.create')) {
+            return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
+        }
 
         if (!$content) {
             return $this->jsonError($this->translator->trans('validation.required', ['field' => __('validation.fields.content')]), 422);
@@ -90,6 +114,10 @@ class PostApiController extends ApiController
         $thread = $this->threads->find($threadId);
         if (!$thread instanceof Thread) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
+        }
+
+        if (!empty($thread->is_locked) && !$this->authorization->allows($userId, 'thread.manage')) {
+            return $this->jsonError($this->translator->trans('errors.thread_locked'), 403);
         }
 
         if (!empty($thread->is_private)) {
@@ -112,6 +140,11 @@ class PostApiController extends ApiController
         $post->created_at = date('Y-m-d H:i:s');
         $post->updated_at = date('Y-m-d H:i:s');
         $this->posts->save($post);
+
+        if (function_exists('app')) {
+            $notificationService = app()->has(\App\Services\FollowerNotificationService::class) ? app(\App\Services\FollowerNotificationService::class) : new \App\Services\FollowerNotificationService();
+            $notificationService->notifyFollowersAboutPost((int)$post->user_id, (int)$post->thread_id, (int)$post->id);
+        }
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.post_created'),
@@ -165,6 +198,14 @@ class PostApiController extends ApiController
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
         }
 
+        $currentUserId = $this->currentUserId($request) ?? 0;
+        if (class_exists(\App\Core\Container::class) && \App\Core\Container::getInstance()->has(\App\Application\Contracts\ContentAccessConstraintInterface::class)) {
+            $contentAccess = \App\Core\Container::getInstance()->get(\App\Application\Contracts\ContentAccessConstraintInterface::class);
+            if (!$contentAccess->canAccessThread($currentUserId, (int)$post->thread_id)) {
+                return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
+            }
+        }
+
         $revisions = $this->revisions->findByPost($id);
         $data = array_map(static function (PostRevision $r): array {
             return [
@@ -186,6 +227,15 @@ class PostApiController extends ApiController
         $revision = $this->revisions->find($revId);
         if (!$revision instanceof PostRevision || $revision->post_id !== $id) {
             return $this->jsonError($this->translator->trans('errors.not_found'), 404);
+        }
+
+        $currentUserId = $this->currentUserId($request) ?? 0;
+        if (class_exists(\App\Core\Container::class) && \App\Core\Container::getInstance()->has(\App\Application\Contracts\ContentAccessConstraintInterface::class)) {
+            $contentAccess = \App\Core\Container::getInstance()->get(\App\Application\Contracts\ContentAccessConstraintInterface::class);
+            $post = $this->posts->find($id);
+            if ($post instanceof Post && !$contentAccess->canAccessThread($currentUserId, (int)$post->thread_id)) {
+                return $this->jsonError($this->translator->trans('errors.forbidden'), 403);
+            }
         }
 
         $lineDiff = $this->diffRenderer->renderLineDiff($revision->old_content, $revision->new_content);

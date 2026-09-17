@@ -20,9 +20,8 @@ final class StreakCalculationTest extends TestCase
     {
         $pdo = new PDO('sqlite::memory:');
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $pdo->exec('CREATE TABLE user_streaks (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER UNIQUE, current_streak INTEGER DEFAULT 0, longest_streak INTEGER DEFAULT 0, last_activity_date TEXT)');
-
         $this->connection = new Connection($pdo);
+        (new \App\Database\MigrationRunner($this->connection))->runUp();
         $this->service = new StreakService(
             new DatabaseStreakRepository($this->connection),
             new SystemClock()

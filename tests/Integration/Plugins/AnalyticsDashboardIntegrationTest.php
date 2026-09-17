@@ -25,16 +25,8 @@ final class AnalyticsDashboardIntegrationTest extends TestCase
         $this->pdo = new PDO('sqlite::memory:');
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-        $this->pdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY, created_at TEXT)');
-        $this->pdo->exec('CREATE TABLE threads (id INTEGER PRIMARY KEY, category_id INTEGER, deleted_at TEXT, created_at TEXT)');
-        $this->pdo->exec('CREATE TABLE posts (id INTEGER PRIMARY KEY, thread_id INTEGER, deleted_at TEXT, created_at TEXT)');
-        $this->pdo->exec('CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT)');
-        $this->pdo->exec('CREATE TABLE audit_logs (id INTEGER PRIMARY KEY, user_id INTEGER, created_at TEXT)');
-        $this->pdo->exec('CREATE TABLE reports (id INTEGER PRIMARY KEY, status TEXT)');
-        $this->pdo->exec('CREATE TABLE search_query_logs (id INTEGER PRIMARY KEY, query TEXT, result_count INTEGER)');
-
-        $this->connection = $this->createMock(Connection::class);
-        $this->connection->method('getPdo')->willReturn($this->pdo);
+        $this->connection = new Connection($this->pdo);
+        (new \App\Database\MigrationRunner($this->connection))->runUp();
 
         $this->service = new AnalyticsDashboardService(new \App\Plugins\AnalyticsDashboardPlugin\Infrastructure\DatabaseAnalyticsQueryPort($this->connection));
     }
@@ -54,9 +46,9 @@ final class AnalyticsDashboardIntegrationTest extends TestCase
     public function testSnapshotAggregatesTimelineMetrics(): void
     {
         $today = date('Y-m-d H:i:s');
-        $this->pdo->exec("INSERT INTO users (created_at) VALUES ('{$today}')");
-        $this->pdo->exec("INSERT INTO threads (category_id, created_at) VALUES (1, '{$today}')");
-        $this->pdo->exec("INSERT INTO posts (thread_id, created_at) VALUES (1, '{$today}')");
+        $this->pdo->exec("INSERT INTO users (username, email, password_hash, role_id, created_at, updated_at) VALUES ('u1', 'u1@example.com', 'h', 2, '{$today}', '{$today}')");
+        $this->pdo->exec("INSERT INTO threads (category_id, user_id, title, slug, created_at, updated_at) VALUES (1, 1, 'T1', 't-1', '{$today}', '{$today}')");
+        $this->pdo->exec("INSERT INTO posts (thread_id, user_id, content, created_at, updated_at) VALUES (1, 1, 'P1', '{$today}', '{$today}')");
 
         $snapshot = $this->service->snapshot(7);
         $timeline = $snapshot['traffic']['timeline'];
@@ -73,10 +65,10 @@ final class AnalyticsDashboardIntegrationTest extends TestCase
         $today = date('Y-m-d H:i:s');
         $tenDaysAgo = date('Y-m-d H:i:s', strtotime('-10 days'));
 
-        $this->pdo->exec("INSERT INTO audit_logs (user_id, created_at) VALUES (1, '{$today}')");
-        $this->pdo->exec("INSERT INTO audit_logs (user_id, created_at) VALUES (2, '{$today}')");
-        $this->pdo->exec("INSERT INTO audit_logs (user_id, created_at) VALUES (1, '{$today}')");
-        $this->pdo->exec("INSERT INTO audit_logs (user_id, created_at) VALUES (3, '{$tenDaysAgo}')");
+        $this->pdo->exec("INSERT INTO audit_logs (user_id, action, entity_type, entity_id, changes_json, ip_address, created_at) VALUES (1, 'login', 'user', '1', '{}', '127.0.0.1', '{$today}')");
+        $this->pdo->exec("INSERT INTO audit_logs (user_id, action, entity_type, entity_id, changes_json, ip_address, created_at) VALUES (2, 'login', 'user', '2', '{}', '127.0.0.1', '{$today}')");
+        $this->pdo->exec("INSERT INTO audit_logs (user_id, action, entity_type, entity_id, changes_json, ip_address, created_at) VALUES (1, 'login', 'user', '1', '{}', '127.0.0.1', '{$today}')");
+        $this->pdo->exec("INSERT INTO audit_logs (user_id, action, entity_type, entity_id, changes_json, ip_address, created_at) VALUES (3, 'login', 'user', '3', '{}', '127.0.0.1', '{$tenDaysAgo}')");
 
         $snapshot = $this->service->snapshot(30);
 
@@ -86,10 +78,11 @@ final class AnalyticsDashboardIntegrationTest extends TestCase
 
     public function testModerationBreakdown(): void
     {
-        $this->pdo->exec("INSERT INTO reports (status) VALUES ('pending')");
-        $this->pdo->exec("INSERT INTO reports (status) VALUES ('pending')");
-        $this->pdo->exec("INSERT INTO reports (status) VALUES ('resolved')");
-        $this->pdo->exec("INSERT INTO reports (status) VALUES ('dismissed')");
+        $today = date('Y-m-d H:i:s');
+        $this->pdo->exec("INSERT INTO reports (reporter_id, target_type, target_id, reason, status, created_at) VALUES (1, 'post', 1, 'spam', 'pending', '{$today}')");
+        $this->pdo->exec("INSERT INTO reports (reporter_id, target_type, target_id, reason, status, created_at) VALUES (1, 'post', 2, 'spam', 'pending', '{$today}')");
+        $this->pdo->exec("INSERT INTO reports (reporter_id, target_type, target_id, reason, status, created_at) VALUES (1, 'post', 3, 'spam', 'resolved', '{$today}')");
+        $this->pdo->exec("INSERT INTO reports (reporter_id, target_type, target_id, reason, status, created_at) VALUES (1, 'post', 4, 'spam', 'dismissed', '{$today}')");
 
         $snapshot = $this->service->snapshot(30);
         $moderation = $snapshot['moderation'];
@@ -101,10 +94,11 @@ final class AnalyticsDashboardIntegrationTest extends TestCase
 
     public function testSearchOpportunitiesCapturesZeroResultQueries(): void
     {
-        $this->pdo->exec("INSERT INTO search_query_logs (query, result_count) VALUES ('php 8.5', 0)");
-        $this->pdo->exec("INSERT INTO search_query_logs (query, result_count) VALUES ('php 8.5', 0)");
-        $this->pdo->exec("INSERT INTO search_query_logs (query, result_count) VALUES ('cqrs', 0)");
-        $this->pdo->exec("INSERT INTO search_query_logs (query, result_count) VALUES ('success query', 5)");
+        $now = date('Y-m-d H:i:s');
+        $this->pdo->exec("INSERT INTO search_query_logs (index_name, query, result_count, searched_at) VALUES ('threads', 'php 8.5', 0, '{$now}')");
+        $this->pdo->exec("INSERT INTO search_query_logs (index_name, query, result_count, searched_at) VALUES ('threads', 'php 8.5', 0, '{$now}')");
+        $this->pdo->exec("INSERT INTO search_query_logs (index_name, query, result_count, searched_at) VALUES ('threads', 'cqrs', 0, '{$now}')");
+        $this->pdo->exec("INSERT INTO search_query_logs (index_name, query, result_count, searched_at) VALUES ('threads', 'success query', 5, '{$now}')");
 
         $snapshot = $this->service->snapshot(30);
         $opportunities = $snapshot['search_opportunities'];
@@ -118,10 +112,11 @@ final class AnalyticsDashboardIntegrationTest extends TestCase
 
     public function testCategoryActivityAggregation(): void
     {
-        $this->pdo->exec("INSERT INTO categories (id, name) VALUES (1, 'General Discussion')");
-        $this->pdo->exec("INSERT INTO threads (id, category_id, deleted_at, created_at) VALUES (1, 1, NULL, datetime('now'))");
-        $this->pdo->exec("INSERT INTO posts (id, thread_id, deleted_at, created_at) VALUES (1, 1, NULL, datetime('now'))");
-        $this->pdo->exec("INSERT INTO posts (id, thread_id, deleted_at, created_at) VALUES (2, 1, NULL, datetime('now'))");
+        $now = date('Y-m-d H:i:s');
+        $this->pdo->exec("INSERT INTO categories (id, name, slug, description, created_at, updated_at) VALUES (1, 'General Discussion', 'general-discussion', 'Desc', '{$now}', '{$now}')");
+        $this->pdo->exec("INSERT INTO threads (id, category_id, user_id, title, slug, deleted_at, created_at, updated_at) VALUES (1, 1, 1, 'T1', 't-1', NULL, '{$now}', '{$now}')");
+        $this->pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, deleted_at, created_at, updated_at) VALUES (1, 1, 1, 'P1', NULL, '{$now}', '{$now}')");
+        $this->pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, deleted_at, created_at, updated_at) VALUES (2, 1, 1, 'P2', NULL, '{$now}', '{$now}')");
 
         $snapshot = $this->service->snapshot(30);
         $categories = $snapshot['categories'];
@@ -139,7 +134,7 @@ final class AnalyticsDashboardIntegrationTest extends TestCase
 
         $controller = new AdminAnalyticsController($this->service, $responder, $translator);
 
-        $dataRequest = new Psr7Request('GET', '/admin/analytics/data?days=7', ['Host' => 'localhost'], '', '1.1', ['days' => '7']);
+        $dataRequest = new Psr7Request('GET', route_path('admin.analytics.data') . '?days=7', ['Host' => 'localhost'], '', '1.1', ['days' => '7']);
         $dataResponse = $controller->data($dataRequest);
 
         self::assertSame(200, $dataResponse->getStatusCode());

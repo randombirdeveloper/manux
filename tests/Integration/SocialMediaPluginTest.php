@@ -102,5 +102,6 @@ final class SocialMediaPluginTest extends TestCase
 
         $this->pluginManager->detachPlugin($this->plugin->getName());
         $this->assertFalse(SocialMediaPlugin::isAttached());
+        $this->pluginManager->attachPlugin($this->plugin->getName());
     }
 }

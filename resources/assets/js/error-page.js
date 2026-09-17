@@ -1,17 +1,15 @@
-
-
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-error-action]').forEach(button => {
         button.addEventListener('click', () => {
             if (button.dataset.errorAction === 'reload') {
-                window.location.reload()
+                window.location.reload();
             }
 
             if (button.dataset.errorAction === 'back') {
-                window.history.back()
+                window.history.back();
             }
-        })
-    })
+        });
+    });
 
     const toggleTraceBtn = document.getElementById('btn-toggle-trace');
     const traceContainer = document.getElementById('trace-container');
@@ -40,7 +38,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 await navigator.clipboard.writeText(text);
                 success = true;
             } catch (err) {
-
             }
         }
 
@@ -55,12 +52,12 @@ document.addEventListener('DOMContentLoaded', () => {
             document.body.appendChild(textArea);
             textArea.focus();
             textArea.select();
-            textArea.setSelectionRange(0, 999999);
+            textArea.setSelectionRange(0, text.length);
 
             success = document.execCommand('copy');
             document.body.removeChild(textArea);
         } catch (err) {
-            console.error('Copy fallback failed:', err);
+            success = false;
         }
 
         return success;
@@ -72,14 +69,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         card.classList.add('is-copied', 'border-emerald-500/60', 'bg-emerald-500/10');
         if (copyIconEl) {
-            copyIconEl.className = 'card-copy-icon fa-solid fa-check text-emerald-400 absolute inset-0 m-auto flex items-center justify-center transition-opacity opacity-100';
+            copyIconEl.classList.remove('fa-copy');
+            copyIconEl.classList.add('fa-check');
         }
 
         if (card._resetTimeout) clearTimeout(card._resetTimeout);
         card._resetTimeout = setTimeout(() => {
             card.classList.remove('is-copied', 'border-emerald-500/60', 'bg-emerald-500/10');
             if (copyIconEl) {
-                copyIconEl.className = 'card-copy-icon fa-solid fa-copy absolute inset-0 m-auto flex items-center justify-center opacity-0 transition-opacity';
+                copyIconEl.classList.remove('fa-check');
+                copyIconEl.classList.add('fa-copy');
             }
         }, 1800);
     }
@@ -98,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             textEl.textContent = btn.dataset.copiedText || 'Kopyalandı!';
         }
-        btn.classList.add('border-emerald-500/50', 'bg-emerald-500/10', 'text-emerald-400');
+        btn.classList.add('btn--copied', 'border-emerald-500/50', 'bg-emerald-500/10', 'text-emerald-400');
 
         if (btn._resetTimeout) clearTimeout(btn._resetTimeout);
         btn._resetTimeout = setTimeout(() => {
@@ -110,15 +109,52 @@ document.addEventListener('DOMContentLoaded', () => {
                 textEl.textContent = textEl.dataset.originalText;
                 delete textEl.dataset.originalText;
             }
-            btn.classList.remove('border-emerald-500/50', 'bg-emerald-500/10', 'text-emerald-400');
+            btn.classList.remove('btn--copied', 'border-emerald-500/50', 'bg-emerald-500/10', 'text-emerald-400');
         }, 1800);
     }
+
+    const copyBtn = document.getElementById('btn-copy-error');
+    if (copyBtn) {
+        copyBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const rawPayloadEl = document.getElementById('raw-error-payload');
+            const payload = rawPayloadEl ? rawPayloadEl.textContent || '' : '';
+            await copyToClipboard(payload);
+            const copyIcon = document.getElementById('copy-icon');
+            const copyText = document.getElementById('copy-text');
+            triggerButtonFeedback(copyBtn, copyText, copyIcon);
+        });
+    }
+
+    const copyTraceBtn = document.getElementById('btn-copy-trace');
+    if (copyTraceBtn) {
+        copyTraceBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const rawTracePayloadEl = document.getElementById('raw-trace-payload');
+            const payload = rawTracePayloadEl ? rawTracePayloadEl.textContent || '' : '';
+            await copyToClipboard(payload);
+            const copyTraceIcon = document.getElementById('copy-trace-icon');
+            const copyTraceText = document.getElementById('copy-trace-text');
+            triggerButtonFeedback(copyTraceBtn, copyTraceText, copyTraceIcon);
+        });
+    }
+
+    document.querySelectorAll('[data-copyable-card]').forEach(card => {
+        const handler = async (e) => {
+            e.preventDefault();
+            const textToCopy = card.getAttribute('data-copy-value') || card.innerText.trim();
+            if (!textToCopy) return;
+            await copyToClipboard(textToCopy);
+            triggerCardFeedback(card);
+        };
+        card.addEventListener('click', handler);
+        card.addEventListener('dblclick', handler);
+    });
 
     document.addEventListener('click', async (e) => {
         const copyCard = e.target.closest('[data-copyable-card]');
         if (copyCard) {
             e.preventDefault();
-            e.stopPropagation();
             const textToCopy = copyCard.getAttribute('data-copy-value') || copyCard.innerText.trim();
             if (!textToCopy) return;
 
@@ -127,45 +163,30 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const copyBtn = e.target.closest('#btn-copy-error');
-        if (copyBtn) {
+        const btn = e.target.closest('#btn-copy-error');
+        if (btn) {
             e.preventDefault();
-            e.stopPropagation();
             const rawPayloadEl = document.getElementById('raw-error-payload');
             const payload = rawPayloadEl ? rawPayloadEl.textContent || '' : '';
             await copyToClipboard(payload);
 
             const copyIcon = document.getElementById('copy-icon');
             const copyText = document.getElementById('copy-text');
-            triggerButtonFeedback(copyBtn, copyText, copyIcon);
+            triggerButtonFeedback(btn, copyText, copyIcon);
             return;
         }
 
-        const copyTraceBtn = e.target.closest('#btn-copy-trace');
-        if (copyTraceBtn) {
+        const traceBtn = e.target.closest('#btn-copy-trace');
+        if (traceBtn) {
             e.preventDefault();
-            e.stopPropagation();
             const rawTracePayloadEl = document.getElementById('raw-trace-payload');
             const payload = rawTracePayloadEl ? rawTracePayloadEl.textContent || '' : '';
             await copyToClipboard(payload);
 
             const copyTraceIcon = document.getElementById('copy-trace-icon');
             const copyTraceText = document.getElementById('copy-trace-text');
-            triggerButtonFeedback(copyTraceBtn, copyTraceText, copyTraceIcon);
+            triggerButtonFeedback(traceBtn, copyTraceText, copyTraceIcon);
             return;
-        }
-    });
-
-    document.addEventListener('dblclick', async (e) => {
-        const copyCard = e.target.closest('[data-copyable-card]');
-        if (copyCard) {
-            e.preventDefault();
-            e.stopPropagation();
-            const textToCopy = copyCard.getAttribute('data-copy-value') || copyCard.innerText.trim();
-            if (!textToCopy) return;
-
-            await copyToClipboard(textToCopy);
-            triggerCardFeedback(copyCard);
         }
     });
 
@@ -186,20 +207,23 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    const customizerToggle = document.getElementById('theme-customizer-toggle');
-    const customizerPanel = document.getElementById('theme-customizer-panel');
-    const customizerClose = document.getElementById('theme-customizer-close');
+    const customizerToggle = document.querySelector('[data-theme-customizer-toggle]') || document.getElementById('theme-customizer-toggle');
+    const customizerPanel = document.querySelector('[data-theme-customizer-panel]') || document.getElementById('theme-customizer-panel');
+    const customizerClose = document.querySelector('[data-theme-customizer-close]') || document.getElementById('theme-customizer-close');
 
     if (customizerToggle && customizerPanel) {
         customizerToggle.addEventListener('click', (e) => {
             e.stopPropagation();
             if (langDropdown) langDropdown.classList.add('hidden');
             customizerPanel.classList.toggle('hidden');
+            const isOpen = !customizerPanel.classList.contains('hidden');
+            customizerToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         });
 
         document.addEventListener('click', (e) => {
             if (!customizerPanel.contains(e.target) && !customizerToggle.contains(e.target)) {
                 customizerPanel.classList.add('hidden');
+                customizerToggle.setAttribute('aria-expanded', 'false');
             }
         });
     }
@@ -208,12 +232,44 @@ document.addEventListener('DOMContentLoaded', () => {
         customizerClose.addEventListener('click', (e) => {
             e.stopPropagation();
             customizerPanel.classList.add('hidden');
+            if (customizerToggle) customizerToggle.setAttribute('aria-expanded', 'false');
         });
     }
 
-    document.querySelectorAll('[data-theme-mode]').forEach(btn => {
+    let transitionReleaseFrame = 0;
+    function triggerThemeSwitch() {
+        const root = document.documentElement;
+        root.classList.add('theme-switching');
+        if (transitionReleaseFrame) {
+            cancelAnimationFrame(transitionReleaseFrame);
+        }
+        transitionReleaseFrame = requestAnimationFrame(() => {
+            transitionReleaseFrame = requestAnimationFrame(() => {
+                root.classList.remove('theme-switching');
+                transitionReleaseFrame = 0;
+            });
+        });
+    }
+
+    const brandPalette = {
+        crimson: '235, 21, 54',
+        emerald: '16, 185, 129',
+        indigo: '99, 102, 241',
+        amber: '245, 158, 11',
+        cyan: '6, 182, 212'
+    };
+    let cachedBrandRgb = '235, 21, 54';
+
+    function computeBrandRgb() {
+        const root = document.documentElement;
+        const accent = root.dataset.themeAccent || 'crimson';
+        return brandPalette[accent] || '235, 21, 54';
+    }
+
+    document.querySelectorAll('button[data-theme-mode]').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
+            triggerThemeSwitch();
             const mode = btn.dataset.themeMode;
             const root = document.documentElement;
             if (mode === 'light') {
@@ -229,9 +285,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    document.querySelectorAll('[data-theme-accent]').forEach(btn => {
+    document.querySelectorAll('button[data-theme-accent]').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
+            triggerThemeSwitch();
             const accent = btn.dataset.themeAccent;
             localStorage.setItem('theme_accent', accent);
             updateAccentColors();
@@ -242,6 +299,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (resetBtn) {
         resetBtn.addEventListener('click', (e) => {
             e.stopPropagation();
+            triggerThemeSwitch();
             localStorage.removeItem('theme_mode');
             localStorage.removeItem('theme_accent');
             const root = document.documentElement;
@@ -255,22 +313,28 @@ document.addEventListener('DOMContentLoaded', () => {
         const mode = document.documentElement.classList.contains('light') ? 'light' : 'dark';
         const accent = localStorage.getItem('theme_accent') || (mode === 'light' ? 'indigo' : 'crimson');
         const root = document.documentElement;
-        const safeAccent = ['crimson', 'emerald', 'indigo', 'amber'].includes(accent) ? accent : 'crimson';
-        root.classList.remove('accent-crimson', 'accent-emerald', 'accent-indigo', 'accent-amber');
+        const availableAccents = ['crimson', 'emerald', 'indigo', 'amber', 'cyan'];
+        const safeAccent = availableAccents.includes(accent) ? accent : 'crimson';
+        availableAccents.forEach(val => root.classList.remove(`accent-${val}`));
         root.classList.add(`accent-${safeAccent}`);
+        root.dataset.theme = mode;
+        root.dataset.themeAccent = safeAccent;
+        cachedBrandRgb = computeBrandRgb();
 
-        document.querySelectorAll('[data-theme-mode]').forEach(btn => {
+        document.querySelectorAll('button[data-theme-mode]').forEach(btn => {
             const isMatch = btn.dataset.themeMode === mode;
             btn.classList.toggle('border-brand-600', isMatch);
             btn.classList.toggle('bg-brand-600/10', isMatch);
+            btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
         });
 
-        document.querySelectorAll('[data-theme-accent]').forEach(btn => {
+        document.querySelectorAll('button[data-theme-accent]').forEach(btn => {
             const isMatch = btn.dataset.themeAccent === safeAccent;
             const icon = btn.querySelector('.check-icon');
             if (icon) icon.classList.toggle('opacity-0', !isMatch);
             btn.classList.toggle('ring-2', isMatch);
             btn.classList.toggle('ring-white', isMatch);
+            btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
         });
     }
 
@@ -279,113 +343,117 @@ document.addEventListener('DOMContentLoaded', () => {
     const canvas = document.getElementById('particles-canvas');
     if (canvas) {
         const ctx = canvas.getContext('2d');
-        let width = canvas.width = window.innerWidth;
-        let height = canvas.height = window.innerHeight;
+        if (ctx) {
+            let width = 0;
+            let height = 0;
+            let mouse = { x: -9999, y: -9999 };
+            const MOUSE_RADIUS = 130;
+            const REPEL_STRENGTH = 0.85;
 
-        
-        let mouse = { x: -9999, y: -9999 };
-        const MOUSE_RADIUS = 120;
-        const REPEL_STRENGTH = 0.8;
+            const resizeCanvas = () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            };
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
 
-        window.addEventListener('mousemove', (e) => {
-            mouse.x = e.clientX;
-            mouse.y = e.clientY;
-        });
-        window.addEventListener('mouseleave', () => {
-            mouse.x = -9999;
-            mouse.y = -9999;
-        });
+            const updateMouse = (clientX, clientY) => {
+                mouse.x = clientX;
+                mouse.y = clientY;
+            };
 
-        window.addEventListener('resize', () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        });
-
-        const particles = [];
-        const count = Math.min(Math.floor(width * height / 15000), 65);
-
-        for (let i = 0; i < count; i++) {
-            particles.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                vx: (Math.random() - 0.5) * 0.6,
-                vy: (Math.random() - 0.5) * 0.6,
-                radius: Math.random() * 2 + 1,
-                alpha: Math.random() * 0.5 + 0.2
+            window.addEventListener('mousemove', (e) => {
+                updateMouse(e.clientX, e.clientY);
             });
-        }
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches && e.touches.length > 0) {
+                    updateMouse(e.touches[0].clientX, e.touches[0].clientY);
+                }
+            }, { passive: true });
+            window.addEventListener('mouseleave', () => {
+                mouse.x = -9999;
+                mouse.y = -9999;
+            });
+            window.addEventListener('touchend', () => {
+                mouse.x = -9999;
+                mouse.y = -9999;
+            }, { passive: true });
 
-        function getBrandRgb() {
-            const primary = getComputedStyle(document.documentElement).getPropertyValue('--brand-primary').trim() || '#eb1536';
-            if (primary.startsWith('#')) {
-                const hex = primary.replace('#', '');
-                const r = parseInt(hex.substring(0, 2), 16) || 235;
-                const g = parseInt(hex.substring(2, 4), 16) || 21;
-                const b = parseInt(hex.substring(4, 6), 16) || 54;
-                return `${r}, ${g}, ${b}`;
+            const particles = [];
+            const count = Math.min(Math.floor((window.innerWidth * window.innerHeight) / 14000), 75);
+
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * window.innerWidth,
+                    y: Math.random() * window.innerHeight,
+                    vx: (Math.random() - 0.5) * 0.7,
+                    vy: (Math.random() - 0.5) * 0.7,
+                    radius: Math.random() * 2 + 1,
+                    alpha: Math.random() * 0.5 + 0.25
+                });
             }
-            return '235, 21, 54';
-        }
 
-        function animateParticles() {
-            ctx.clearRect(0, 0, width, height);
-            const rgb = getBrandRgb();
+            function getBrandRgb() {
+                return cachedBrandRgb;
+            }
 
-            for (let i = 0; i < particles.length; i++) {
-                const p = particles[i];
+            function animateParticles() {
+                ctx.clearRect(0, 0, width, height);
+                const rgb = getBrandRgb();
 
-                
-                const mdx = p.x - mouse.x;
-                const mdy = p.y - mouse.y;
-                const mDist = Math.sqrt(mdx * mdx + mdy * mdy);
-                if (mDist < MOUSE_RADIUS && mDist > 0) {
-                    const force = (1 - mDist / MOUSE_RADIUS) * REPEL_STRENGTH;
-                    p.vx += (mdx / mDist) * force;
-                    p.vy += (mdy / mDist) * force;
-                }
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
 
-                
-                p.vx *= 0.98;
-                p.vy *= 0.98;
+                    const mdx = p.x - mouse.x;
+                    const mdy = p.y - mouse.y;
+                    const mDist = Math.sqrt(mdx * mdx + mdy * mdy);
+                    if (mDist < MOUSE_RADIUS && mDist > 0) {
+                        const force = (1 - mDist / MOUSE_RADIUS) * REPEL_STRENGTH;
+                        p.vx += (mdx / mDist) * force;
+                        p.vy += (mdy / mDist) * force;
+                    }
 
-                
-                const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
-                if (speed > 3) {
-                    p.vx = (p.vx / speed) * 3;
-                    p.vy = (p.vy / speed) * 3;
-                }
+                    p.vx *= 0.98;
+                    p.vy *= 0.98;
 
-                p.x += p.vx;
-                p.y += p.vy;
+                    const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+                    if (speed > 3) {
+                        p.vx = (p.vx / speed) * 3;
+                        p.vy = (p.vy / speed) * 3;
+                    }
 
-                if (p.x < 0) p.x = width;
-                if (p.x > width) p.x = 0;
-                if (p.y < 0) p.y = height;
-                if (p.y > height) p.y = 0;
+                    p.x += p.vx;
+                    p.y += p.vy;
 
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(${rgb}, ${p.alpha})`;
-                ctx.fill();
+                    if (p.x < 0) p.x = width;
+                    if (p.x > width) p.x = 0;
+                    if (p.y < 0) p.y = height;
+                    if (p.y > height) p.y = 0;
 
-                for (let j = i + 1; j < particles.length; j++) {
-                    const p2 = particles[j];
-                    const dx = p.x - p2.x;
-                    const dy = p.y - p2.y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist < 125) {
-                        ctx.beginPath();
-                        ctx.moveTo(p.x, p.y);
-                        ctx.lineTo(p2.x, p2.y);
-                        ctx.strokeStyle = `rgba(${rgb}, ${0.18 * (1 - dist / 125)})`;
-                        ctx.lineWidth = 0.6;
-                        ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${rgb}, ${p.alpha})`;
+                    ctx.fill();
+
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const p2 = particles[j];
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+                        if (dist < 130) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = `rgba(${rgb}, ${0.2 * (1 - dist / 130)})`;
+                            ctx.lineWidth = 0.65;
+                            ctx.stroke();
+                        }
                     }
                 }
+                requestAnimationFrame(animateParticles);
             }
-            requestAnimationFrame(animateParticles);
-        }
 
-        animateParticles();
+            animateParticles();
+        }
     }
 });

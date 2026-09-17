@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
+use App\Application\Contracts\QueryBuilderInterface;
+use Closure;
 
 final class NullEntityStore implements EntityStoreInterface
 {
@@ -134,7 +136,29 @@ final class NullEntityStore implements EntityStoreInterface
         return null;
     }
 
+    public function tableFind(string $table, array $criteria = [], array $orderBy = [], ?int $limit = null, ?int $offset = null): array
+    {
+        return [];
+    }
+
     public function tableDelete(string $table, array $criteria = []): int
+    {
+        return 0;
+    }
+
+    public function query(string $table, ?string $alias = null): QueryBuilderInterface
+    {
+        return new class implements QueryBuilderInterface {
+            public function select(string ...$columns): QueryBuilderInterface { return $this; }
+            public function where(string|Closure $column, mixed $operator = null, mixed $value = null): QueryBuilderInterface { return $this; }
+            public function whereIn(string $column, array $values, string $boolean = 'AND', bool $not = false): QueryBuilderInterface { return $this; }
+            public function get(): array { return []; }
+            public function first(): ?array { return null; }
+            public function count(string $columns = '*'): int { return 0; }
+        };
+    }
+
+    public function batchInsert(string $table, array $rows): int
     {
         return 0;
     }

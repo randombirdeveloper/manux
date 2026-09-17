@@ -95,11 +95,11 @@ class MultiThemeEngineAdvancedTest extends TestCase
 
         $controller = new ThemeEngineApiController($presetManager, $installer, $themeManager);
 
-        $getReq = new Psr7Request('GET', '/api/v1/theme/presets');
+        $getReq = new Psr7Request('GET', route_path('api.v1.get.theme.presets'));
         $getResp = $controller->presets($getReq);
         $this->assertTrue($getResp->getStatusCode() === 200);
 
-        $applyReq = new Psr7Request('POST', '/api/v1/theme/presets/apply', [], json_encode([
+        $applyReq = new Psr7Request('POST', route_path('api.v1.post.theme.presets.apply'), [], json_encode([
             'preset' => 'nord',
             'theme' => 'default',
         ]));

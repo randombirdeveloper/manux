@@ -8,50 +8,100 @@ if (!defined('PHPUNIT_RUNNING')) {
     define('PHPUNIT_RUNNING', true);
 }
 
-$testToken = $_ENV['TEST_TOKEN'] ?? (string)getmypid() . '-' . bin2hex(random_bytes(6));
-$testDatabaseDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'forumm-phpunit-' . $testToken;
-$testDatabasePath = $testDatabaseDirectory . DIRECTORY_SEPARATOR . 'fixture.sqlite';
-
-if (!is_dir($testDatabaseDirectory)) {
-    mkdir($testDatabaseDirectory, 0775, true);
-}
+$testToken = $_ENV['TEST_TOKEN'] ?? (string)getmypid() . '-' . bin2hex(random_bytes(4));
+$connectionName = strtolower((string)($_ENV['DB_CONNECTION'] ?? getenv('DB_CONNECTION') ?: 'mariadb'));
 
 $_ENV['APP_ENV'] = 'testing';
 $_ENV['APP_DEBUG'] = 'true';
-$_ENV['DB_CONNECTION'] = 'sqlite';
-$_ENV['DB_DATABASE'] = $testDatabasePath;
-$_ENV['DB_FALLBACK_SQLITE'] = 'false';
 $_ENV['QUEUE_DRIVER'] = 'sync';
 $_ENV['ADMIN_INITIAL_PASSWORD'] = 'test-admin-password-42';
 $_ENV['JWT_SECRET'] = 'test-jwt-secret-value-with-32-bytes';
 $_ENV['OAUTH_ENABLED'] = 'true';
-$_ENV['TEST_DATABASE_FIXTURE'] = $testDatabasePath;
-$_ENV['TEST_DATABASE_DIRECTORY'] = $testDatabaseDirectory;
+$_ENV['TEST_TOKEN'] = $testToken;
 
 putenv('APP_ENV=testing');
 putenv('APP_DEBUG=true');
-putenv('DB_CONNECTION=sqlite');
-putenv('DB_DATABASE=' . $testDatabasePath);
-putenv('DB_FALLBACK_SQLITE=false');
 putenv('QUEUE_DRIVER=sync');
 putenv('ADMIN_INITIAL_PASSWORD=test-admin-password-42');
 putenv('JWT_SECRET=test-jwt-secret-value-with-32-bytes');
 putenv('OAUTH_ENABLED=true');
-putenv('TEST_DATABASE_FIXTURE=' . $testDatabasePath);
-putenv('TEST_DATABASE_DIRECTORY=' . $testDatabaseDirectory);
+putenv('TEST_TOKEN=' . $testToken);
+
+if ($connectionName === 'sqlite') {
+    $testDatabaseDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'forumm-phpunit-' . $testToken;
+    $testDatabasePath = $testDatabaseDirectory . DIRECTORY_SEPARATOR . 'fixture.sqlite';
+
+    if (!is_dir($testDatabaseDirectory)) {
+        mkdir($testDatabaseDirectory, 0775, true);
+    }
+
+    $_ENV['DB_CONNECTION'] = 'sqlite';
+    $_ENV['DB_DATABASE'] = $testDatabasePath;
+    $_ENV['DB_SQLITE_DATABASE'] = $testDatabasePath;
+    $_ENV['TEST_DATABASE_FIXTURE'] = $testDatabasePath;
+    $_ENV['TEST_DATABASE_DIRECTORY'] = $testDatabaseDirectory;
+
+    putenv('DB_CONNECTION=sqlite');
+    putenv('DB_DATABASE=' . $testDatabasePath);
+    putenv('DB_SQLITE_DATABASE=' . $testDatabasePath);
+    putenv('TEST_DATABASE_FIXTURE=' . $testDatabasePath);
+    putenv('TEST_DATABASE_DIRECTORY=' . $testDatabaseDirectory);
+
+    \App\Core\Config::load(__DIR__ . '/../config');
+
+    $testConnection = new \App\Database\Connection([
+        'driver' => 'sqlite',
+        'database' => $testDatabasePath,
+    ]);
+} else {
+    $dbHost = $_ENV['DB_HOST'] ?? getenv('DB_HOST') ?: '127.0.0.1';
+    $dbPort = (int)($_ENV['DB_PORT'] ?? getenv('DB_PORT') ?: 3306);
+    $dbUser = $_ENV['DB_USERNAME'] ?? getenv('DB_USERNAME') ?: 'forum_user';
+    $dbPass = $_ENV['DB_PASSWORD'] ?? getenv('DB_PASSWORD') ?: 'forum_secret';
+    $testDbName = 'manux_test_' . preg_replace('/[^a-zA-Z0-9_]/', '_', $testToken);
+
+    $_ENV['DB_CONNECTION'] = $connectionName;
+    $_ENV['DB_HOST'] = $dbHost;
+    $_ENV['DB_PORT'] = (string)$dbPort;
+    $_ENV['DB_DATABASE'] = $testDbName;
+    $_ENV['DB_USERNAME'] = $dbUser;
+    $_ENV['DB_PASSWORD'] = $dbPass;
+    $_ENV['TEST_WORKER_DB'] = $testDbName;
+
+    putenv('DB_CONNECTION=' . $connectionName);
+    putenv('DB_HOST=' . $dbHost);
+    putenv('DB_PORT=' . $dbPort);
+    putenv('DB_DATABASE=' . $testDbName);
+    putenv('DB_USERNAME=' . $dbUser);
+    putenv('DB_PASSWORD=' . $dbPass);
+    putenv('TEST_WORKER_DB=' . $testDbName);
+
+    $serverPdo = new PDO("mysql:host={$dbHost};port={$dbPort};charset=utf8mb4", $dbUser, $dbPass, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    ]);
+    $serverPdo->exec("CREATE DATABASE IF NOT EXISTS `{$testDbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+    unset($serverPdo);
+
+    \App\Core\Config::load(__DIR__ . '/../config');
+
+    $testConnection = new \App\Database\Connection([
+        'driver' => $connectionName,
+        'host' => $dbHost,
+        'port' => $dbPort,
+        'database' => $testDbName,
+        'username' => $dbUser,
+        'password' => $dbPass,
+    ]);
+}
 
 $container = \App\Core\Container::getInstance();
-$providers = require __DIR__ . '/../config/providers.php';
+$providers = \App\Core\FileLoader::load('config.providers');
 foreach ($providers as $providerClass) {
     $provider = new $providerClass($container);
     $provider->register();
     $provider->boot();
 }
 
-$testConnection = new \App\Database\Connection([
-    'driver' => 'sqlite',
-    'database' => $testDatabasePath,
-]);
 $testMigrationRunner = new \App\Database\MigrationRunner($testConnection);
 $testMigrationRunner->runUp();
 $testEntityManager = new \App\Database\EntityManager($testConnection);

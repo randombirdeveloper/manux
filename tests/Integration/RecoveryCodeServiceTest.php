@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Database\Connection;
+use App\Database\MigrationRunner;
 use App\Plugins\TwoFactorAuthPlugin\Services\RecoveryCodeService;
-use PDO;
 use PHPUnit\Framework\TestCase;
 
 final class RecoveryCodeServiceTest extends TestCase
@@ -16,11 +16,8 @@ final class RecoveryCodeServiceTest extends TestCase
 
     protected function setUp(): void
     {
-        $pdo = new PDO('sqlite::memory:');
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $pdo->exec('CREATE TABLE two_factor_recovery_codes (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, code_hash TEXT, used_at TEXT NULL, created_at TEXT)');
-
-        $this->connection = new Connection($pdo);
+        $this->connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
+        (new MigrationRunner($this->connection))->runUp();
         $this->service = new RecoveryCodeService(new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseRecoveryCodeRepository(new \App\Database\EntityManager($this->connection)));
     }
 

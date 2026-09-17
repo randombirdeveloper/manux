@@ -2,6 +2,7 @@ parameters:
     level: 8
     paths:
         - app
+        - framework/src
     excludePaths:
         - app/*/Resources/views/*
         - app/Plugins/*/Resources/views/*

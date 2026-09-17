@@ -15,7 +15,7 @@ use App\Http\Psr7Request;
 use App\Cqrs\CommandBus;
 use App\I18n\Translator;
 use Tests\Fixtures\PrincipalAuthorizationFake;
-require_once __DIR__ . '/../../database/seeders/DatabaseSeeder.php';
+\App\Core\FileLoader::requireOnce('database.seeder');
 use Database\Seeders\DatabaseSeeder;
 
 class RestApiAdminTest extends TestCase
@@ -40,11 +40,11 @@ class RestApiAdminTest extends TestCase
             new \App\Infrastructure\Persistence\EntityManagerThreadRepository($this->em),
             app(\App\Shared\Application\Bus\CommandBusInterface::class),
             new Translator(),
-            new PrincipalAuthorizationFake()
+            new PrincipalAuthorizationFake([1 => 1], [1 => ['thread.create']])
         );
 
         
-        $request = new Psr7Request('GET', '/api/v1/threads');
+        $request = new Psr7Request('GET', route_path('api.v1.post.threads'));
         $response = $controller->index($request);
 
         self::assertSame(200, $response->getStatusCode());
@@ -57,7 +57,7 @@ class RestApiAdminTest extends TestCase
             'content' => 'Content created via REST API v1 endpoint.',
         ]);
 
-        $createRequest = (new Psr7Request('POST', '/api/v1/threads', [], $postBody))->withAttribute('auth_user_id', 1);
+        $createRequest = (new Psr7Request('POST', route_path('api.v1.post.threads'), [], $postBody))->withAttribute('auth_user_id', 1);
         $createResponse = $controller->store($createRequest);
 
         self::assertSame(201, $createResponse->getStatusCode());

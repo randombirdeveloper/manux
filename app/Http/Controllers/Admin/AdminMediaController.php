@@ -44,7 +44,7 @@ class AdminMediaController extends AbstractAdminController
 
         $tableBuilder = TableBuilder::create()
             ->addColumn('preview', $this->trans('admin.modules.media.preview'), function ($val, $row) {
-                $url = htmlspecialchars((string)($row['url'] ?? ''), ENT_QUOTES, 'UTF-8');
+                $url = sanitize((string)($row['url'] ?? ''));
                 $isImg = (bool)($row['is_image'] ?? false);
                 if ($isImg) {
                     return "<img src='{$url}' alt='' class='w-9 h-9 rounded-lg object-cover border border-dark-border bg-dark-bg'>";
@@ -52,22 +52,22 @@ class AdminMediaController extends AbstractAdminController
                 return "<div class='w-9 h-9 rounded-lg flex items-center justify-center bg-dark-bg border border-dark-border text-dark-muted'><i class='fa-solid fa-file text-xs'></i></div>";
             }, 'center')
             ->addColumn('name', $this->trans('admin.modules.media.file_name'), function ($val) {
-                return "<span class='font-mono text-xs text-white font-medium'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
+                return "<span class='font-mono text-xs text-white font-medium'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('mime', $this->trans('admin.modules.media.file_type'), function ($val) {
-                return "<span class='text-xs text-dark-muted'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
+                return "<span class='text-xs text-dark-muted'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('size', $this->trans('admin.modules.media.file_size'), function ($val) {
-                return "<span class='font-mono text-xs text-brand-400 font-semibold'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
+                return "<span class='font-mono text-xs text-brand-400 font-semibold'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('date', $this->trans('admin.modules.media.uploaded_at'), function ($val) {
-                return "<span class='font-mono text-xs text-dark-muted'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
+                return "<span class='font-mono text-xs text-dark-muted'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) {
                 $deleteUrl = route('admin.media.delete');
-                $deleteLabel = htmlspecialchars($this->trans('admin.common.delete'), ENT_QUOTES, 'UTF-8');
-                $confirmMsg = htmlspecialchars($this->trans('admin.modules.media.confirm_delete'), ENT_QUOTES, 'UTF-8');
-                $fileName = htmlspecialchars((string)($row['name'] ?? ''), ENT_QUOTES, 'UTF-8');
+                $deleteLabel = sanitize($this->trans('admin.common.delete'));
+                $confirmMsg = sanitize($this->trans('admin.modules.media.confirm_delete'));
+                $fileName = sanitize((string)($row['name'] ?? ''));
 
                 return "<form action='{$deleteUrl}' method='POST' class='inline' data-confirm='{$confirmMsg}' " . confirmation_dataset($deleteUrl, 'DELETE') . ">" . csrf_field() . "
                     <input type='hidden' name='file' value='{$fileName}'>

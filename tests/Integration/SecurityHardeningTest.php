@@ -81,21 +81,21 @@ class SecurityHardeningTest extends TestCase
     {
         $controller = new UploadApiController();
 
-        $req1 = new Psr7Request('POST', '/api/v1/upload', [], json_encode([
+        $req1 = new Psr7Request('POST', route_path('api.v1.post.upload'), [], json_encode([
             'filename' => 'webshell.php',
             'content_base64' => base64_encode('<?php system($_GET["cmd"]); ?>'),
         ]));
         $resp1 = $controller->upload($req1);
         $this->assertSame(422, $resp1->getStatusCode());
 
-        $req2 = new Psr7Request('POST', '/api/v1/upload', [], json_encode([
+        $req2 = new Psr7Request('POST', route_path('api.v1.post.upload'), [], json_encode([
             'filename' => 'shell.php.jpg',
             'content_base64' => base64_encode('fake_image_data'),
         ]));
         $resp2 = $controller->upload($req2);
         $this->assertSame(422, $resp2->getStatusCode());
 
-        $req3 = new Psr7Request('POST', '/api/v1/upload', [], json_encode([
+        $req3 = new Psr7Request('POST', route_path('api.v1.post.upload'), [], json_encode([
             'filename' => 'avatar.png',
             'content_base64' => 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
         ]));
@@ -106,14 +106,15 @@ class SecurityHardeningTest extends TestCase
     public function testPostApiControllerEnforcesIdorProtection(): void
     {
         $connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
+        (new \App\Database\MigrationRunner($connection))->runUp();
         $pdo = $connection->getPdo();
-        $pdo->exec("CREATE TABLE IF NOT EXISTS posts (id INTEGER PRIMARY KEY, thread_id INTEGER, user_id INTEGER, content TEXT, deleted_at TEXT, created_at TEXT)");
-        $pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, created_at) VALUES (1, 1, 1, 'original content', datetime('now'))");
+        $now = date('Y-m-d H:i:s');
+        $pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, created_at, updated_at) VALUES (1, 1, 1, 'original content', '{$now}', '{$now}')");
 
         $em = new EntityManager($connection);
         $controller = new PostApiController(new EntityManagerPostRepository($em), null, new PrincipalAuthorizationFake([999 => 2]));
 
-        $req = (new Psr7Request('PUT', '/api/v1/posts/1', [], json_encode(['content' => 'hacked'])))
+        $req = (new Psr7Request('PUT', route_path('api.v1.delete.posts.id', ['id' => 1]), [], json_encode(['content' => 'hacked'])))
             ->withAttribute('auth_user_id', 999);
 
         $resp = $controller->update($req, 1);
@@ -123,10 +124,10 @@ class SecurityHardeningTest extends TestCase
     public function testConversationApiControllerEnforcesIdorProtection(): void
     {
         $connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
+        (new \App\Database\MigrationRunner($connection))->runUp();
         $pdo = $connection->getPdo();
-        $pdo->exec("CREATE TABLE IF NOT EXISTS conversations (id INTEGER PRIMARY KEY, user_id INTEGER, recipient_id INTEGER, created_at TEXT)");
-        $pdo->exec("CREATE TABLE IF NOT EXISTS conversation_messages (id INTEGER PRIMARY KEY, conversation_id INTEGER, user_id INTEGER, content TEXT, created_at TEXT)");
-        $pdo->exec("INSERT INTO conversations (id, user_id, recipient_id, created_at) VALUES (1, 1, 2, datetime('now'))");
+        $now = date('Y-m-d H:i:s');
+        $pdo->exec("INSERT INTO conversations (id, title, creator_id, created_at, updated_at) VALUES (1, 'Test Conv', 1, '{$now}', '{$now}')");
 
         $em = new EntityManager($connection);
         $controller = new ConversationApiController(
@@ -136,7 +137,7 @@ class SecurityHardeningTest extends TestCase
             new PrincipalAuthorizationFake([888 => 2])
         );
 
-        $req = (new Psr7Request('GET', '/api/v1/conversations/1/messages'))
+        $req = (new Psr7Request('GET', route_path('api.v1.get.conversations.id.messages', ['id' => 1])))
             ->withAttribute('auth_user_id', 888);
 
         $resp = $controller->messages($req, 1);
@@ -146,8 +147,7 @@ class SecurityHardeningTest extends TestCase
     public function testEntityManagerSanitizesCriteriaAgainstSqlInjection(): void
     {
         $connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
-        $pdo = $connection->getPdo();
-        $pdo->exec("CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, username TEXT, email TEXT)");
+        (new \App\Database\MigrationRunner($connection))->runUp();
 
         $em = new EntityManager($connection);
         $caught = false;
@@ -163,8 +163,7 @@ class SecurityHardeningTest extends TestCase
     public function testSearchManagerEscapesSqlWildcards(): void
     {
         $connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
-        $pdo = $connection->getPdo();
-        $pdo->exec("CREATE TABLE IF NOT EXISTS threads (id INTEGER PRIMARY KEY, title TEXT, content TEXT, is_pinned INTEGER DEFAULT 0, created_at TEXT, deleted_at TEXT, version INTEGER DEFAULT 1)");
+        (new \App\Database\MigrationRunner($connection))->runUp();
 
         $em = new EntityManager($connection);
         $sm = new SearchManager($em);

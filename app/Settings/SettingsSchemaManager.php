@@ -12,138 +12,9 @@ use Throwable;
 
 class SettingsSchemaManager
 {
-    private static array $schema = [
-        'site_name' => [
-            'type' => 'text',
-            'label' => 'admin.modules.settings.site_name',
-            'default' => 'Manux',
-        ],
-        'site_url' => [
-            'type' => 'text',
-            'label' => 'admin.modules.settings.site_url',
-            'default' => 'http://localhost:8080',
-        ],
-        'site_description' => [
-            'type' => 'textarea',
-            'label' => 'admin.modules.settings.site_description',
-            'default' => '',
-        ],
-        'site_footer_text' => [
-            'type' => 'textarea',
-            'label' => 'admin.modules.settings.site_footer_text',
-            'default' => '',
-        ],
-        'site_keywords' => [
-            'type' => 'text',
-            'label' => 'admin.modules.settings.site_keywords',
-            'default' => '',
-        ],
-        'site_author' => [
-            'type' => 'text',
-            'label' => 'admin.modules.settings.site_author',
-            'default' => '',
-        ],
-        'assets_dir' => [
-            'type' => 'text',
-            'label' => 'admin.modules.settings.assets_dir',
-            'default' => 'assets',
-        ],
-        'themes_dir' => [
-            'type' => 'text',
-            'label' => 'admin.modules.settings.themes_dir',
-            'default' => 'themes',
-        ],
-        'admin_route_prefix' => [
-            'type' => 'text',
-            'label' => 'admin.modules.settings.admin_route_prefix',
-            'default' => 'admin',
-        ],
-        'demo_mode' => [
-            'type' => 'boolean',
-            'label' => 'admin.modules.settings.demo_mode',
-            'default' => false,
-        ],
-        'custom_404_title' => [
-            'type' => 'text',
-            'label' => 'admin.modules.settings.custom_404_title',
-            'default' => 'admin.login.not_found_title',
-        ],
-        'custom_404_content' => [
-            'type' => 'textarea',
-            'label' => 'admin.modules.settings.custom_404_content',
-            'default' => 'admin.login.not_found_desc',
-        ],
-        'custom_404_css' => [
-            'type' => 'textarea',
-            'label' => 'admin.modules.settings.custom_404_css',
-            'default' => '',
-        ],
-        'registration_open' => [
-            'type' => 'boolean',
-            'label' => 'admin.modules.settings.registration_open',
-            'default' => true,
-        ],
-        'registration_closed_reason' => [
-            'type' => 'text',
-            'label' => 'admin.modules.settings.registration_reason',
-            'default' => 'admin.modules.settings.registration_default_reason',
-        ],
-        'maintenance_mode' => [
-            'type' => 'boolean',
-            'label' => 'admin.modules.settings.maintenance_mode',
-            'default' => false,
-        ],
-        'maintenance_mode_reason' => [
-            'type' => 'text',
-            'label' => 'admin.modules.settings.maintenance_reason',
-            'default' => 'admin.modules.settings.maintenance_default_reason',
-        ],
-        'threads_per_page' => [
-            'type' => 'number',
-            'label' => 'admin.modules.settings.threads_per_page',
-            'default' => 20,
-        ],
-        'default_member_role_id' => [
-            'type' => 'role_select',
-            'label' => 'admin.modules.settings.default_member_role',
-            'default' => 5,
-        ],
-        'default_guest_role_id' => [
-            'type' => 'role_select',
-            'label' => 'admin.modules.settings.default_guest_role',
-            'default' => 7,
-        ],
-        'default_banned_role_id' => [
-            'type' => 'role_select',
-            'label' => 'admin.modules.settings.default_banned_role',
-            'default' => 6,
-        ],
-        'two_factor_required' => [
-            'type' => 'boolean',
-            'label' => 'admin.modules.settings.two_factor_required',
-            'default' => false,
-        ],
-        'social_links_data' => [
-            'type' => 'textarea',
-            'label' => 'admin.modules.social.title',
-            'default' => '',
-        ],
-        'social_github' => [
-            'type' => 'text',
-            'label' => 'admin.modules.settings.social_github',
-            'default' => '',
-        ],
-        'social_twitter' => [
-            'type' => 'text',
-            'label' => 'admin.modules.settings.social_twitter',
-            'default' => '',
-        ],
-        'social_linkedin' => [
-            'type' => 'text',
-            'label' => 'admin.modules.settings.social_linkedin',
-            'default' => '',
-        ],
-    ];
+    private static array $schema = DefaultSettingsSchema::DEFINITIONS;
+
+    public static ?array $dbCache = null;
 
     private ?SettingsRepositoryInterface $repository = null;
 
@@ -222,7 +93,6 @@ class SettingsSchemaManager
             $val = Config::get("settings.{$key}", $metaDefault);
         }
 
-        
         $roleSlugMap = [
             'default_member_role_id' => 'member',
             'default_guest_role_id' => 'guest',
@@ -281,8 +151,6 @@ class SettingsSchemaManager
             return null;
         }
     }
-
-    public static ?array $dbCache = null;
 
     public function updateSetting(string $key, mixed $value): void
     {

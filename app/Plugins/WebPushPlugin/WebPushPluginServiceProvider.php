@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Plugins\WebPushPlugin;
 
-use App\Core\Container;
+use Framework\Contracts\Extension\RegistrationContext;
+use Framework\Contracts\Extension\RuntimeContext;
 use App\Core\Features\FeatureManifest;
 use App\Core\Features\FeatureProviderInterface;
 use App\Core\Features\FeatureType;
@@ -20,17 +21,21 @@ final class WebPushPluginServiceProvider implements FeatureProviderInterface
         return new FeatureManifest('web_push', FeatureType::PLUGIN, self::class, 100);
     }
 
-    public function register(Container $container): void
+    public function register(RegistrationContext $context): void
+    {
+    }
+
+    public function boot(RuntimeContext $context): void
     {
     }
 
     public function routes(): array
     {
         $definitions = [];
-        $webFile = __DIR__ . '/Infrastructure/Http/Routes/web.php';
+        $webFile = \App\Core\Path::plugin('WebPushPlugin', 'Infrastructure/Http/Routes/web.php');
         $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($webFile, RouteScope::WEB, 'web_push'));
 
-        $apiFile = __DIR__ . '/Infrastructure/Http/Routes/api.php';
+        $apiFile = \App\Core\Path::plugin('WebPushPlugin', 'Infrastructure/Http/Routes/api.php');
         $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($apiFile, RouteScope::API, 'web_push'));
 
         return $definitions;
@@ -39,9 +44,9 @@ final class WebPushPluginServiceProvider implements FeatureProviderInterface
     public function translations(): array
     {
         $sources = [];
-        $locales = ['en', 'tr', 'de'];
+        $locales = supported_locales();
         foreach ($locales as $locale) {
-            $dir = __DIR__ . "/Resources/lang/{$locale}";
+            $dir = \App\Core\Path::plugin('WebPushPlugin', "Resources/lang/{$locale}");
             if (is_dir($dir)) {
                 $files = glob($dir . '/*.php') ?: [];
                 foreach ($files as $file) {
@@ -61,7 +66,7 @@ final class WebPushPluginServiceProvider implements FeatureProviderInterface
 
     public function views(): array
     {
-        $viewDir = __DIR__ . '/Resources/views';
+        $viewDir = \App\Core\Path::plugin('WebPushPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
             return [new ViewSource('web_push', 'plugin.web_push', $viewDir, array (
 ))];

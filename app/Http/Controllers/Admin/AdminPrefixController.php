@@ -30,9 +30,9 @@ class AdminPrefixController extends AbstractAdminController
     {
         $prefixes = $this->prefixService->getAll();
 
-        $editLabel = htmlspecialchars($this->trans('admin.common.edit'));
-        $deleteLabel = htmlspecialchars($this->trans('admin.common.delete'));
-        $confirmDel = htmlspecialchars($this->trans('admin.modules.prefixes.confirm_delete'));
+        $editLabel = sanitize($this->trans('admin.common.edit'));
+        $deleteLabel = sanitize($this->trans('admin.common.delete'));
+        $confirmDel = sanitize($this->trans('admin.modules.prefixes.confirm_delete'));
 
         $totalPrefixes = count($prefixes);
         $activePrefixes = count(array_filter($prefixes, fn($p) => $p instanceof ThreadPrefix && !empty($p->is_active)));
@@ -47,15 +47,15 @@ class AdminPrefixController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.prefixes.auto_locked'), $autoLockPrefixes, 'fa-lock', 'amber')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
             ->addColumn('name', $this->trans('admin.modules.prefixes.name'), function($val, $row) {
-                $iconHtml = !empty($row['icon']) ? "<i class='fa-solid " . htmlspecialchars((string)$row['icon']) . " mr-1.5'></i>" : "";
-                $bg = htmlspecialchars((string)$row['bg_color']);
-                $text = htmlspecialchars((string)$row['text_color']);
-                return "<span class='inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold' data-dynamic-bg='{$bg}' data-dynamic-text='{$text}'>{$iconHtml}" . htmlspecialchars((string)$val) . "</span>";
+                $iconHtml = !empty($row['icon']) ? "<i class='fa-solid " . sanitize((string)$row['icon']) . " mr-1.5'></i>" : "";
+                $bg = sanitize((string)$row['bg_color']);
+                $text = sanitize((string)$row['text_color']);
+                return "<span class='inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold' data-dynamic-bg='{$bg}' data-dynamic-text='{$text}'>{$iconHtml}" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('status', $this->trans('admin.common.status'), function($val) {
                 return $val
-                    ? "<span class='px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'>" . htmlspecialchars($this->trans('admin.common.active')) . "</span>"
-                    : "<span class='px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20'>" . htmlspecialchars($this->trans('admin.common.inactive')) . "</span>";
+                    ? "<span class='px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'>" . sanitize($this->trans('admin.common.active')) . "</span>"
+                    : "<span class='px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/10 text-rose-400 border border-rose-500/20'>" . sanitize($this->trans('admin.common.inactive')) . "</span>";
             }, 'center')
             ->addColumn('auto_action', $this->trans('admin.modules.prefixes.auto_action'), function($val, $row) {
                 $actions = [];

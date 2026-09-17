@@ -30,21 +30,36 @@ final class RegisterUserHandler implements CommandHandlerInterface
 
     public function handle(object $command): User
     {
-        if (!$command instanceof RegisterUserCommand) { throw new \InvalidArgumentException('Expected instance of ' . RegisterUserCommand::class); }
+        if (!$command instanceof RegisterUserCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . RegisterUserCommand::class);
+        }
+
+        if (!(bool)$this->settings->getSetting('registration_open', true)) {
+            $reason = (string)$this->settings->getSetting('registration_closed_reason', $this->translator->trans('auth.registration_closed_default_desc'));
+            throw new ValidationException(['registration' => [$reason]]);
+        }
 
         $this->validate($command);
+        $this->ensureUsernameIsAvailable($command->username);
         $this->ensureEmailIsAvailable($command->email);
 
+        $requiresVerification = (bool)$this->settings->getSetting('registration_email_verification_required', false);
+
         $user = new User();
-        $user->username = htmlspecialchars($command->username, ENT_QUOTES, 'UTF-8');
+        $user->username = sanitize($command->username);
         $user->email = $command->email;
         $user->password_hash = password_hash($command->password, PASSWORD_ARGON2ID);
         $user->role_id = (int)$this->settings->getSetting('default_member_role_id', Role::ROLE_MEMBER);
+        $user->email_verification_required = $requiresVerification ? 1 : 0;
+        $user->email_verified_at = null;
         $user->updated_at = date('Y-m-d H:i:s');
         $this->users->save($user);
 
         $this->outbox->dispatch(new UserRegisteredEvent((int)$user->id, $user->username, $user->email));
-        $this->session->authenticate($user);
+
+        if (!$requiresVerification) {
+            $this->session->authenticate($user);
+        }
 
         return $user;
     }
@@ -56,13 +71,23 @@ final class RegisterUserHandler implements CommandHandlerInterface
             'email' => $command->email,
             'password' => $command->password,
         ], [
-            'username' => 'required|min:3|max:255',
+            'username' => 'required|min:3|max:100',
             'email' => 'required|email',
             'password' => 'required|min:8',
         ]);
 
         if ($errors !== []) {
             throw new ValidationException($errors);
+        }
+    }
+
+    private function ensureUsernameIsAvailable(string $username): void
+    {
+        $existing = $this->users->findByUsername($username);
+        if ($existing instanceof User) {
+            throw new ValidationException([
+                'username' => [$this->translator->trans('validation.unique', ['attribute' => 'Username', 'field' => 'Username'])],
+            ]);
         }
     }
 

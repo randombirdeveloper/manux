@@ -119,7 +119,7 @@ final class ForumStatsComponent extends AbstractComponent
                             <i class='fa-solid fa-user-plus'></i>
                         </div>
                         <div class='stat-metric-content'>
-                            <div class='stat-metric-value text-sm truncate' title='" . htmlspecialchars($latestMemberName) . "'>" . htmlspecialchars($latestMemberName) . "</div>
+                            <div class='stat-metric-value text-sm truncate' title='" . sanitize($latestMemberName) . "'>" . sanitize($latestMemberName) . "</div>
                             <div class='stat-metric-label'>{$latestMemberLabel}</div>
                         </div>
                     </div>

@@ -16,21 +16,19 @@ final class FixtureBenchmarkTest extends TestCase
         $this->pdo = new PDO('sqlite::memory:');
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-        $this->pdo->exec('CREATE TABLE threads (id INTEGER PRIMARY KEY, category_id INTEGER, title TEXT, created_at TEXT)');
-        $this->pdo->exec('CREATE INDEX idx_threads_cat ON threads (category_id, created_at)');
-        $this->pdo->exec('CREATE TABLE posts (id INTEGER PRIMARY KEY, thread_id INTEGER, content TEXT, created_at TEXT)');
-        $this->pdo->exec('CREATE INDEX idx_posts_thread ON posts (thread_id, created_at)');
+        $connection = new \App\Database\Connection($this->pdo);
+        (new \App\Database\MigrationRunner($connection))->runUp();
 
         $this->pdo->beginTransaction();
-        $stmtThread = $this->pdo->prepare('INSERT INTO threads (id, category_id, title, created_at) VALUES (?, ?, ?, ?)');
-        $stmtPost = $this->pdo->prepare('INSERT INTO posts (id, thread_id, content, created_at) VALUES (?, ?, ?, ?)');
+        $stmtThread = $this->pdo->prepare('INSERT INTO threads (id, category_id, user_id, title, slug, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
+        $stmtPost = $this->pdo->prepare('INSERT INTO posts (id, thread_id, user_id, content, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)');
 
         $now = '2026-09-01 12:00:00';
         for ($i = 1; $i <= 500; $i++) {
-            $stmtThread->execute([$i, ($i % 5) + 1, "Benchmark Topic {$i}", $now]);
+            $stmtThread->execute([$i, ($i % 5) + 1, 1, "Benchmark Topic {$i}", "benchmark-topic-{$i}", $now, $now]);
             for ($p = 1; $p <= 4; $p++) {
                 $postId = ($i - 1) * 4 + $p;
-                $stmtPost->execute([$postId, $i, "Benchmark Post Body {$p}", $now]);
+                $stmtPost->execute([$postId, $i, 1, "Benchmark Post Body {$p}", $now, $now]);
             }
         }
         $this->pdo->commit();

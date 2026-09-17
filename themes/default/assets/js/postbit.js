@@ -1,7 +1,8 @@
 import './user-hover-card.js';
 import './postbit-layout.js';
 import './dm-chat-bridge.js';
-
+import { initMentionAutocomplete } from './mention-autocomplete.js';
+import './postbit-actions.js';
 (() => {
   if (window.__postbitScriptLoaded) {
     if (window.initPostbit) {
@@ -10,33 +11,6 @@ import './dm-chat-bridge.js';
     return;
   }
   window.__postbitScriptLoaded = true;
-
-  const activeControllers = new Map();
-
-  const syncPostReactions = (postId, reactionsList) => {
-    const postContainer = document.querySelector(`#post-${postId}`) || document.querySelector(`[data-post-id="${postId}"]`);
-    if (!postContainer || !Array.isArray(reactionsList)) return;
-
-    const reactionMap = new Map();
-    reactionsList.forEach((r) => {
-      reactionMap.set(r.type, {
-        count: parseInt(r.count || 0, 10),
-        active: Boolean(r.reacted_by_me),
-      });
-    });
-
-    const buttons = postContainer.querySelectorAll('.reaction-btn');
-    buttons.forEach((btn) => {
-      const type = btn.dataset.reactionType;
-      const state = reactionMap.get(type) || { count: 0, active: false };
-      btn.dataset.active = state.active ? 'true' : 'false';
-      btn.classList.toggle('reaction-btn--active', state.active);
-      const countSpan = btn.querySelector('.count');
-      if (countSpan) {
-        countSpan.textContent = state.count > 0 ? String(state.count) : '';
-      }
-    });
-  };
 
   const showToastNotification = (type, title, message = '') => {
     if (typeof Swal !== 'undefined') {
@@ -62,138 +36,7 @@ import './dm-chat-bridge.js';
       }
     }, 3500);
   };
-
   document.addEventListener('click', async (e) => {
-    const btn = e.target.closest('.reaction-btn');
-    if (!btn) return;
-    e.preventDefault();
-
-    const endpoint = btn.dataset.endpoint;
-    const postId = btn.dataset.postId;
-    const csrf = btn.dataset.csrf || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-    if (!endpoint || !postId) return;
-
-    const requestKey = `${postId}-${btn.dataset.reactionType}`;
-    if (activeControllers.has(requestKey)) {
-      activeControllers.get(requestKey).abort();
-    }
-    const controller = new AbortController();
-    activeControllers.set(requestKey, controller);
-
-    const wasActive = btn.dataset.active === 'true';
-    const countSpan = btn.querySelector('.count');
-    const prevCount = parseInt(countSpan?.textContent || '0', 10);
-    const newCount = wasActive ? Math.max(0, prevCount - 1) : prevCount + 1;
-
-    btn.dataset.active = wasActive ? 'false' : 'true';
-    btn.classList.toggle('reaction-btn--active', !wasActive);
-    if (countSpan) {
-      countSpan.textContent = newCount > 0 ? String(newCount) : '';
-    }
-
-    const method = wasActive ? 'DELETE' : 'PUT';
-
-    try {
-      const res = await fetch(endpoint, {
-        method: method,
-        headers: {
-          'Content-Type': 'application/json',
-          'X-CSRF-TOKEN': csrf,
-          'Accept': 'application/json',
-        },
-        signal: controller.signal,
-      });
-
-      if (res.ok) {
-        let summary = null;
-        if (res.status === 200) {
-          const data = await res.json();
-          summary = data?.data?.summary || data?.summary;
-        }
-
-        if (!summary) {
-          const summaryRes = await fetch(`/api/v1/posts/${postId}/reactions`, {
-            headers: { Accept: 'application/json' },
-            signal: controller.signal,
-          });
-          if (summaryRes.ok) {
-            const summaryData = await summaryRes.json();
-            summary = summaryData?.data?.summary || summaryData?.summary;
-          }
-        }
-
-        if (summary && Array.isArray(summary.reactions)) {
-          syncPostReactions(postId, summary.reactions);
-        }
-      } else {
-        btn.dataset.active = wasActive ? 'true' : 'false';
-        btn.classList.toggle('reaction-btn--active', wasActive);
-        if (countSpan) {
-          countSpan.textContent = prevCount > 0 ? String(prevCount) : '';
-        }
-
-        const lang = document.querySelector('[data-swal-config]')?.dataset || {};
-        let msg = lang.swalError || 'Bir hata oluştu.';
-
-        if (res.status === 401) {
-          msg = lang.swalUnauthorized || lang.swalInfo || 'Giriş yapmanız gerekiyor.';
-        } else if (res.status === 403) {
-          msg = lang.swalForbidden || lang.swalInfo || 'Bu işlem için yetkiniz yok.';
-        } else if (res.status === 429) {
-          msg = lang.swalRateLimit || lang.swalError || 'Çok fazla istek gönderildi.';
-        } else if (res.status === 422) {
-          try {
-            const errData = await res.json();
-            msg = errData?.error?.message || errData?.message || msg;
-          } catch (jsonErr) {}
-        }
-
-        showToastNotification((res.status === 401 || res.status === 403) ? 'warning' : 'error', msg);
-      }
-    } catch (err) {
-      if (err.name === 'AbortError') {
-        return;
-      }
-
-      btn.dataset.active = wasActive ? 'true' : 'false';
-      btn.classList.toggle('reaction-btn--active', wasActive);
-      if (countSpan) {
-        countSpan.textContent = prevCount > 0 ? String(prevCount) : '';
-      }
-
-      const lang = document.querySelector('[data-swal-config]')?.dataset || {};
-      showToastNotification('error', lang.swalError || 'İşlem başarısız oldu.');
-    } finally {
-      if (activeControllers.get(requestKey) === controller) {
-        activeControllers.delete(requestKey);
-      }
-    }
-  });
-
-  document.addEventListener('click', (e) => {
-    const quoteBtn = e.target.closest('[data-action="quote"]');
-    if (!quoteBtn) return;
-    e.preventDefault();
-
-    const author = quoteBtn.dataset.author || '';
-    const text = quoteBtn.dataset.content || '';
-    const replyArea = document.querySelector('#thread-reply-textarea') || document.querySelector('textarea[name="content"]');
-    if (replyArea) {
-      const quoteText = `> **${author}:**\n> ${text.split('\n').join('\n> ')}\n\n`;
-      const current = replyArea.value;
-      replyArea.value = current ? `${current}\n${quoteText}` : quoteText;
-      replyArea.focus();
-      const editorCard = document.querySelector('#reply-editor');
-      if (editorCard) {
-        editorCard.scrollIntoView({ behavior: 'smooth' });
-      } else {
-        replyArea.scrollIntoView({ behavior: 'smooth' });
-      }
-      replyArea.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-  });
-
-  document.addEventListener('click', (e) => {
     const formatBtn = e.target.closest('[data-format]');
     if (!formatBtn) return;
     e.preventDefault();
@@ -205,24 +48,40 @@ import './dm-chat-bridge.js';
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
     const selected = textarea.value.substring(start, end);
+    const placeholder = formatBtn.dataset.placeholder || '';
+    const swalConfig = document.querySelector('[data-swal-config]')?.dataset || {};
     let replacement = '';
 
-    switch (format) {
-      case 'bold':
-        replacement = `**${selected || 'kalın metin'}**`;
-        break;
-      case 'italic':
-        replacement = `*${selected || 'italik metin'}*`;
-        break;
-      case 'code':
-        replacement = selected.includes('\n') ? `\`\`\`\n${selected}\n\`\`\`` : `\`${selected || 'kod'}\``;
-        break;
-      case 'link':
-        replacement = `[${selected || 'bağlantı metni'}](https://)`;
-        break;
-      case 'quote':
-        replacement = `> ${selected || 'alıntı metni'}\n`;
-        break;
+    if (format === 'bold') {
+      replacement = `**${selected || placeholder}**`;
+    } else if (format === 'italic') {
+      replacement = `*${selected || placeholder}*`;
+    } else if (format === 'code') {
+      replacement = selected.includes('\n') ? `\`\`\`\n${selected}\n\`\`\`` : `\`${selected || placeholder}\``;
+    } else if (format === 'link') {
+      const linkPromptTitle = formatBtn.dataset.linkPromptTitle || '';
+      const linkPromptPlaceholder = formatBtn.dataset.linkPromptPlaceholder || 'https://';
+      const defaultText = selected || placeholder;
+      let url = 'https://';
+      if (typeof Swal !== 'undefined') {
+        const result = await Swal.fire({
+          title: linkPromptTitle,
+          input: 'url',
+          inputPlaceholder: linkPromptPlaceholder,
+          showCancelButton: true,
+          confirmButtonText: swalConfig.swalOk || swalConfig.swalConfirmYes || '',
+          cancelButtonText: swalConfig.swalCancel || swalConfig.swalConfirmNo || '',
+        });
+        if (!result.isConfirmed || !result.value) return;
+        url = result.value.trim();
+      }
+      replacement = `[${defaultText}](${url})`;
+    } else if (format === 'quote') {
+      if (selected) {
+        replacement = selected.split('\n').map((line) => `> ${line}`).join('\n') + '\n';
+      } else {
+        replacement = `> ${placeholder}\n`;
+      }
     }
 
     textarea.setRangeText(replacement, start, end, 'end');
@@ -230,97 +89,19 @@ import './dm-chat-bridge.js';
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
   });
 
-  document.addEventListener('click', async (e) => {
-    const shareBtn = e.target.closest('[data-action="share"]');
-    if (!shareBtn) return;
-    e.preventDefault();
-
-    const url = shareBtn.dataset.url || window.location.href;
-    const title = document.title || 'Forum';
-    const copiedMsg = shareBtn.dataset.copiedMsg || 'Bağlantı panoya kopyalandı!';
-
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: title,
-          url: url,
-        });
-        return;
-      } catch (shareErr) {
-        if (shareErr.name === 'AbortError') return;
-      }
-    }
-
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(url);
-      } else {
-        const dummy = document.createElement('input');
-        document.body.appendChild(dummy);
-        dummy.value = url;
-        dummy.select();
-        document.execCommand('copy');
-        document.body.removeChild(dummy);
-      }
-      showToastNotification('success', copiedMsg);
-    } catch (err) {
-      if (typeof Swal !== 'undefined') {
-        Swal.fire({
-          title: 'Paylaş',
-          text: 'Bağlantıyı kopyalayabilirsiniz:',
-          input: 'text',
-          inputValue: url,
-          confirmButtonText: 'Kapat',
-          inputAttributes: {
-            readonly: 'readonly',
-            autofocus: 'autofocus',
-          },
-        });
-      } else {
-        const modal = document.createElement('div');
-        modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4';
-        const inner = document.createElement('div');
-        inner.className = 'bg-white dark:bg-slate-800 p-4 rounded-xl max-w-md w-full shadow-xl';
-        const label = document.createElement('p');
-        label.className = 'text-sm font-semibold mb-2';
-        label.textContent = 'Bağlantıyı kopyalayabilirsiniz:';
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'w-full p-2 border rounded text-sm mb-3';
-        input.value = url;
-        input.readOnly = true;
-        const closeBtn = document.createElement('button');
-        closeBtn.type = 'button';
-        closeBtn.className = 'btn btn--primary btn--sm';
-        closeBtn.textContent = 'Kapat';
-        closeBtn.addEventListener('click', () => modal.remove());
-        inner.appendChild(label);
-        inner.appendChild(input);
-        inner.appendChild(closeBtn);
-        modal.appendChild(inner);
-        document.body.appendChild(modal);
-        input.select();
-      }
-    }
-  });
-
-  document.addEventListener('click', (e) => {
-    const toggleBtn = e.target.closest('[data-action="toggle-signature"]');
-    if (!toggleBtn) return;
-    e.preventDefault();
-
-    const targetSelector = toggleBtn.dataset.target;
-    if (!targetSelector) return;
-    const sigElement = document.querySelector(targetSelector);
-    if (!sigElement) return;
-
-    const isExpanded = sigElement.classList.toggle('is-expanded');
-    const expandLabel = toggleBtn.dataset.expandLabel || 'İmzayı Genişlet';
-    const collapseLabel = toggleBtn.dataset.collapseLabel || 'İmzayı Daralt';
-
-    toggleBtn.textContent = isExpanded ? collapseLabel : expandLabel;
-    toggleBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-  });
+  const sanitizeHtml = (html) => {
+    if (!html) return '';
+    const parsed = new DOMParser().parseFromString(html, 'text/html');
+    parsed.querySelectorAll('script, iframe, object, embed, style, link, meta, base').forEach((el) => el.remove());
+    parsed.querySelectorAll('*').forEach((el) => {
+      Array.from(el.attributes).forEach((attr) => {
+        if (attr.name.startsWith('on') || attr.value.trim().toLowerCase().startsWith('javascript:')) {
+          el.removeAttribute(attr.name);
+        }
+      });
+    });
+    return parsed.body.innerHTML;
+  };
 
   const renderSimpleMarkdownFallback = (text) => {
     let out = text
@@ -356,17 +137,21 @@ import './dm-chat-bridge.js';
       previewBox.hidden = false;
       previewBtn.classList.add('btn--active');
       const text = textarea.value.trim();
+      const emptyText = previewBox.dataset.emptyText || '';
+      const loadingText = previewBox.dataset.loadingText || '';
 
       if (!text) {
-        previewBox.innerHTML = '<p class="text-muted italic text-slate-400">Önizlenecek metin henüz yazılmadı...</p>';
+        previewBox.innerHTML = `<p class="text-muted italic text-slate-400">${emptyText}</p>`;
         return;
       }
 
-      previewBox.innerHTML = '<div class="text-sm text-slate-400"><i class="fa-solid fa-spinner fa-spin"></i> Önizleme yükleniyor...</div>';
+      previewBox.innerHTML = `<div class="text-sm text-slate-400"><i class="fa-solid fa-spinner fa-spin"></i> ${loadingText}</div>`;
 
       const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
       try {
-        const res = await fetch('/api/v1/markdown/preview', {
+        const previewEndpoint = window.__appConfig?.api?.markdownPreview || '';
+        if (!previewEndpoint) return;
+        const res = await fetch(previewEndpoint, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -379,13 +164,13 @@ import './dm-chat-bridge.js';
         if (res.ok) {
           const data = await res.json();
           if (data && data.html) {
-            previewBox.innerHTML = data.html;
+            previewBox.innerHTML = sanitizeHtml(data.html);
             return;
           }
         }
-        previewBox.innerHTML = renderSimpleMarkdownFallback(text);
+        previewBox.innerHTML = sanitizeHtml(renderSimpleMarkdownFallback(text));
       } catch (apiErr) {
-        previewBox.innerHTML = renderSimpleMarkdownFallback(text);
+        previewBox.innerHTML = sanitizeHtml(renderSimpleMarkdownFallback(text));
       }
     } else {
       previewBox.classList.add('hidden');
@@ -396,9 +181,14 @@ import './dm-chat-bridge.js';
 
   const setupReplyEditor = () => {
     const replyTextarea = document.querySelector('#thread-reply-textarea');
+    if (replyTextarea && typeof initMentionAutocomplete === 'function') {
+      initMentionAutocomplete('#thread-reply-textarea');
+    }
     const replyForm = document.querySelector('#reply-form');
-    const threadIdMatch = window.location.pathname.match(/\/threads\/(\d+)/);
-    const threadId = threadIdMatch ? threadIdMatch[1] : 'current';
+    const threadEl = document.querySelector('[data-thread-id]');
+    const explicitThreadId = replyForm?.dataset?.threadId || threadEl?.dataset?.threadId;
+    const threadIdMatch = window.location.pathname.match(/\/(?:threads|konu|thema|thread)\/(\d+)/);
+    const threadId = explicitThreadId || (threadIdMatch ? threadIdMatch[1] : 'current');
     const userIdMeta = document.querySelector('meta[name="user-id"]');
     const currentUserId = userIdMeta ? (userIdMeta.getAttribute('content') || '0') : '0';
     if (currentUserId === '0') {
@@ -426,7 +216,7 @@ import './dm-chat-bridge.js';
       });
     }
 
-    const attachmentsInput = document.querySelector('#reply-attachments');
+    const attachmentsInput = document.querySelector('#reply-attachments-input') || document.querySelector('#reply-attachments');
     const attachmentsNamesContainer = document.querySelector('#reply-attachments-names');
     if (attachmentsInput && attachmentsNamesContainer && !attachmentsInput.dataset.bound) {
       attachmentsInput.dataset.bound = 'true';
@@ -451,56 +241,106 @@ import './dm-chat-bridge.js';
     if (replyForm && !replyForm.dataset.submitBound) {
       replyForm.dataset.submitBound = 'true';
       replyForm.addEventListener('submit', async (e) => {
-      const submitBtn = replyForm.querySelector('#reply-submit-btn') || replyForm.querySelector('button[type="submit"]');
-      if (replyForm.dataset.submitting === 'true') {
+        const submitBtn = replyForm.querySelector('#reply-submit-btn') || replyForm.querySelector('button[type="submit"]');
+        if (replyForm.dataset.submitting === 'true') {
+          e.preventDefault();
+          return;
+        }
+
+        const textarea = replyForm.querySelector('#thread-reply-textarea');
+        const emptyReplyMsg = replyForm.dataset.swalEmptyReply || '';
+        const submittingLabel = replyForm.dataset.submittingLabel || submitBtn?.dataset.submittingLabel || '';
+        const replyFailedMsg = replyForm.dataset.swalReplyFailed || '';
+        const threadLockedTitle = replyForm.dataset.swalThreadLockedTitle || '';
+        const threadLockedMsg = replyForm.dataset.swalThreadLockedMsg || '';
+        const threadLockedShort = replyForm.dataset.swalThreadLockedShort || '';
+        const threadLockedConfirm = replyForm.dataset.swalThreadLockedConfirm || '';
+        const replyErrorMsg = replyForm.dataset.swalReplyError || '';
+        const connectionErrorMsg = replyForm.dataset.swalConnectionError || '';
+
+        if (textarea && !textarea.value.trim()) {
+          e.preventDefault();
+          showToastNotification('warning', emptyReplyMsg);
+          textarea.focus();
+          return;
+        }
+
         e.preventDefault();
-        return;
-      }
+        replyForm.dataset.submitting = 'true';
 
-      const textarea = replyForm.querySelector('#thread-reply-textarea');
-      if (textarea && !textarea.value.trim()) {
-        e.preventDefault();
-        showToastNotification('warning', 'Lütfen bir yanıt metni girin.');
-        textarea.focus();
-        return;
-      }
+        let originalBtnText = '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          originalBtnText = submitBtn.innerHTML;
+          submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${submittingLabel}`;
+        }
 
-      e.preventDefault();
-      replyForm.dataset.submitting = 'true';
+        const formData = new FormData(replyForm);
+        const actionUrl = replyForm.action;
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
-      let originalBtnText = '';
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        originalBtnText = submitBtn.innerHTML;
-        const submittingLabel = submitBtn.dataset.submittingLabel || 'Gönderiliyor...';
-        submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ${submittingLabel}`;
-      }
+        try {
+          const response = await fetch(actionUrl, {
+            method: 'POST',
+            body: formData,
+            headers: {
+              'Accept': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest',
+              'X-CSRF-TOKEN': csrf,
+            },
+          });
 
-      const formData = new FormData(replyForm);
-      const actionUrl = replyForm.action;
-      const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+          if (response.status === 422) {
+            let errorData = null;
+            try {
+              errorData = await response.json();
+            } catch (jsonErr) {
+              errorData = null;
+            }
 
-      try {
-        const response = await fetch(actionUrl, {
-          method: 'POST',
-          body: formData,
-          headers: {
-            'Accept': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest',
-            'X-CSRF-TOKEN': csrf,
-          },
-        });
+            const errorCode = errorData?.error?.code || '';
+            const errorMsg = errorData?.error?.message || replyFailedMsg;
 
-        if (response.status === 422) {
-          let errorData = null;
-          try {
-            errorData = await response.json();
-          } catch (jsonErr) {
-            errorData = null;
+            replyForm.dataset.submitting = 'false';
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = originalBtnText;
+            }
+
+            if (errorCode === 'thread_locked') {
+              if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                  icon: 'warning',
+                  title: threadLockedTitle,
+                  text: threadLockedMsg,
+                  confirmButtonText: threadLockedConfirm,
+                });
+              } else {
+                showToastNotification('warning', threadLockedTitle, threadLockedShort);
+              }
+              return;
+            }
+
+            showToastNotification('error', errorMsg);
+            return;
           }
 
-          const errorCode = errorData?.error?.code || '';
-          const errorMsg = errorData?.error?.message || 'Yanıt gönderilemedi.';
+          if (response.redirected) {
+            localStorage.removeItem(draftStorageKey);
+            window.location.href = response.url;
+            return;
+          }
+
+          if (response.ok) {
+            localStorage.removeItem(draftStorageKey);
+            const redirectHeader = response.headers.get('Location');
+            if (redirectHeader) {
+              window.location.href = redirectHeader;
+            } else {
+              window.location.reload();
+            }
+            return;
+          }
 
           replyForm.dataset.submitting = 'false';
           if (submitBtn) {
@@ -508,59 +348,18 @@ import './dm-chat-bridge.js';
             submitBtn.innerHTML = originalBtnText;
           }
 
-          if (errorCode === 'thread_locked') {
-            if (typeof Swal !== 'undefined') {
-              Swal.fire({
-                icon: 'warning',
-                title: 'Konu Kilitlendi',
-                text: 'Siz yanıtınızı yazarken bu konu kilitlendi. Yazdığınız metin korundu; panoya kopyalayabilirsiniz.',
-                confirmButtonText: 'Anladım',
-              });
-            } else {
-              showToastNotification('warning', 'Konu Kilitlendi', 'Siz yazarken konu kilitlendi. Metniniz korundu.');
-            }
-            return;
+          showToastNotification('error', replyErrorMsg);
+        } catch (fetchErr) {
+          replyForm.dataset.submitting = 'false';
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnText;
           }
 
-          showToastNotification('error', errorMsg);
-          return;
+          showToastNotification('error', connectionErrorMsg);
         }
-
-        if (response.redirected) {
-          localStorage.removeItem(draftStorageKey);
-          window.location.href = response.url;
-          return;
-        }
-
-        if (response.ok) {
-          localStorage.removeItem(draftStorageKey);
-          const redirectHeader = response.headers.get('Location');
-          if (redirectHeader) {
-            window.location.href = redirectHeader;
-          } else {
-            window.location.reload();
-          }
-          return;
-        }
-
-        replyForm.dataset.submitting = 'false';
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = originalBtnText;
-        }
-
-        showToastNotification('error', 'Yanıt gönderilirken bir hata oluştu.');
-      } catch (fetchErr) {
-        replyForm.dataset.submitting = 'false';
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = originalBtnText;
-        }
-
-        showToastNotification('error', 'Bağlantı hatası oluştu. Yazdığınız metin korundu.');
-      }
-    });
-  }
+      });
+    }
   };
 
   document.addEventListener('click', async (e) => {
@@ -569,7 +368,12 @@ import './dm-chat-bridge.js';
     e.preventDefault();
 
     const postId = delBtn.dataset.postId;
-    const confirmMsg = delBtn.dataset.confirm || 'Bu mesajı silmek istediğinize emin misiniz?';
+    const swalConfig = document.querySelector('[data-swal-config]')?.dataset || {};
+    const confirmMsg = delBtn.dataset.confirm || delBtn.dataset.swalDeleteConfirm || swalConfig.swalDeleteConfirm || '';
+    const confirmBtnText = delBtn.dataset.swalConfirmText || delBtn.dataset.swalDeleteBtn || swalConfig.swalDeleteBtn || '';
+    const cancelBtnText = delBtn.dataset.swalCancelText || delBtn.dataset.swalCancelBtn || swalConfig.swalCancelBtn || '';
+    const successMsg = delBtn.dataset.swalPostDeleted || swalConfig.swalPostDeleted || '';
+
     if (!postId) return;
 
     if (typeof Swal !== 'undefined') {
@@ -577,16 +381,17 @@ import './dm-chat-bridge.js';
         title: confirmMsg,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Sil',
-        cancelButtonText: 'İptal',
+        confirmButtonText: confirmBtnText,
+        cancelButtonText: cancelBtnText,
         confirmButtonColor: '#e11d48',
       });
       if (!result.isConfirmed) return;
     }
 
-    const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    const deleteUrl = delBtn.dataset.deleteUrl || '';
+    if (!deleteUrl) return;
     try {
-      const res = await fetch(`/api/v1/posts/${postId}`, {
+      const res = await fetch(deleteUrl, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
@@ -599,7 +404,7 @@ import './dm-chat-bridge.js';
         if (postElement) {
           postElement.remove();
         }
-        showToastNotification('success', 'Mesaj silindi.');
+        showToastNotification('success', successMsg);
       }
     } catch (err) {}
   });
@@ -612,25 +417,36 @@ import './dm-chat-bridge.js';
     const postId = reportBtn.dataset.postId || reportBtn.dataset.reportPost;
     if (!postId) return;
 
+    const swalConfig = document.querySelector('[data-swal-config]')?.dataset || {};
+    const reportTitle = reportBtn.dataset.reportTitle || swalConfig.swalReportTitle || '';
+    const reportPlaceholder = reportBtn.dataset.reportPlaceholder || swalConfig.swalReportPlaceholder || '';
+    const reportSubmit = reportBtn.dataset.reportSubmit || swalConfig.swalSendBtn || '';
+    const reportCancel = reportBtn.dataset.reportCancel || swalConfig.swalCancelBtn || '';
+    const reportRequired = reportBtn.dataset.reportRequired || swalConfig.swalReportValidation || '';
+    const reportSuccess = reportBtn.dataset.reportSuccess || swalConfig.swalReportSuccess || '';
+    const reportFail = reportBtn.dataset.reportFail || swalConfig.swalReportFail || '';
+
     if (typeof Swal !== 'undefined') {
       const { value: reason } = await Swal.fire({
-        title: 'İçeriği Raporla',
+        title: reportTitle,
         input: 'textarea',
-        inputPlaceholder: 'Raporlama gerekçenizi yazın...',
+        inputPlaceholder: reportPlaceholder,
         showCancelButton: true,
-        confirmButtonText: 'Gönder',
-        cancelButtonText: 'İptal',
+        confirmButtonText: reportSubmit,
+        cancelButtonText: reportCancel,
         inputValidator: (value) => {
           if (!value || !value.trim()) {
-            return 'Lütfen bir gerekçe belirtin.';
+            return reportRequired;
           }
-        }
+        },
       });
 
       if (reason) {
         const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         try {
-          const res = await fetch('/api/v1/reports', {
+          const reportsEndpoint = window.__appConfig?.api?.reports || '';
+          if (!reportsEndpoint) return;
+          const res = await fetch(reportsEndpoint, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -643,20 +459,25 @@ import './dm-chat-bridge.js';
               reason: reason.trim(),
             }),
           });
-          showToastNotification(res.ok ? 'success' : 'error', res.ok ? 'Raporunuz iletildi.' : 'İşlem başarısız oldu.');
+          showToastNotification(res.ok ? 'success' : 'error', res.ok ? reportSuccess : reportFail);
         } catch (err) {}
       }
     }
   });
 
   const setupCodeCopyButtons = () => {
+    const swalConfig = document.querySelector('[data-swal-config]')?.dataset || {};
+    const copyCodeLabel = swalConfig.labelCopyCode || '';
+    const codeCopiedLabel = swalConfig.labelCodeCopied || '';
+
     document.querySelectorAll('.postbit__message pre').forEach((pre) => {
       if (pre.querySelector('.code-copy-btn')) return;
 
       const copyBtn = document.createElement('button');
       copyBtn.type = 'button';
       copyBtn.className = 'code-copy-btn';
-      copyBtn.setAttribute('aria-label', 'Kodu Kopyala');
+      copyBtn.setAttribute('aria-label', copyCodeLabel);
+      copyBtn.setAttribute('title', copyCodeLabel);
 
       const copyIcon = document.createElement('i');
       copyIcon.className = 'fa-regular fa-copy';
@@ -669,10 +490,12 @@ import './dm-chat-bridge.js';
           const checkIcon = document.createElement('i');
           checkIcon.className = 'fa-solid fa-check text-emerald-400';
           copyBtn.replaceChildren(checkIcon);
+          copyBtn.setAttribute('aria-label', codeCopiedLabel);
           setTimeout(() => {
             const resetIcon = document.createElement('i');
             resetIcon.className = 'fa-regular fa-copy';
             copyBtn.replaceChildren(resetIcon);
+            copyBtn.setAttribute('aria-label', copyCodeLabel);
           }, 2000);
         } catch (copyErr) {}
       });
@@ -681,9 +504,33 @@ import './dm-chat-bridge.js';
     });
   };
 
+  const handlePostAnchor = () => {
+    const hash = window.location.hash;
+    if (hash && hash.startsWith('#post-')) {
+      const target = document.querySelector(hash);
+      if (target) {
+        setTimeout(() => {
+          target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          target.classList.add('post--highlighted');
+          setTimeout(() => target.classList.remove('post--highlighted'), 2500);
+        }, 150);
+      }
+    }
+  };
+
+  if (typeof window !== 'undefined' && window.visualViewport) {
+    window.visualViewport.addEventListener('resize', () => {
+      const activeEl = document.activeElement;
+      if (activeEl && (activeEl.id === 'thread-reply-textarea' || activeEl.tagName === 'TEXTAREA')) {
+        activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    });
+  }
+
   window.initPostbit = () => {
     setupCodeCopyButtons();
     setupReplyEditor();
+    handlePostAnchor();
     if (window.initUserHoverCard) {
       window.initUserHoverCard();
     }
@@ -699,7 +546,7 @@ import './dm-chat-bridge.js';
 
   document.addEventListener('submit', (e) => {
     const target = e.target;
-    if (target && target instanceof HTMLFormElement && typeof target.action === 'string' && target.action.includes('/logout')) {
+    if (target && target instanceof HTMLFormElement && typeof target.action === 'string' && (/\/(logout|cikis|abmelden)\b/.test(target.action) || target.dataset.actionType === 'logout')) {
       const keysToRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);

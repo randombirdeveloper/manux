@@ -47,7 +47,7 @@ class ActiveMembersComponent extends AbstractComponent
         $p = $this->mergeProps($props);
         $defaultTitle = (string)__('components.active_members.title');
         $rawTitle = trim((string)($p['title'] ?? ''));
-        $title = ($rawTitle !== '' && $rawTitle !== 'Aktif Üyeler') ? $this->sanitize($rawTitle) : $defaultTitle;
+        $title = ($rawTitle !== '' && $rawTitle !== $defaultTitle) ? $this->sanitize($rawTitle) : $defaultTitle;
         $limit = max(1, min(24, (int)($p['limit'] ?? 12)));
 
         $members = [];
@@ -90,7 +90,7 @@ class ActiveMembersComponent extends AbstractComponent
                 ? (string)__('components.active_members.count_single', ['count' => (string)$totalMembers])
                 : (string)__('components.active_members.count_multiple', ['count' => (string)$totalMembers]);
             if ($badgeText === 'components.active_members.count_single' || $badgeText === 'components.active_members.count_multiple') {
-                $badgeText = "{$totalMembers} üye";
+                $badgeText = (string)$totalMembers;
             }
         } else {
             $badgeText = '';
@@ -121,10 +121,10 @@ class ActiveMembersComponent extends AbstractComponent
                 $mName = $this->sanitize($mem['username']);
                 $mAvatar = $mem['avatar'];
                 $mInitials = mb_strtoupper(mb_substr($mName !== '' ? $mName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
-                $mUrl = function_exists('route') ? route('user.profile', ['username' => $mName, 'id' => (string)$mem['id']]) : '/user/' . $mem['id'];
+                $mUrl = route('user.profile', ['username' => $mName, 'id' => (string)$mem['id']]);
 
                 $avatarEl = $mAvatar !== ''
-                    ? "<img src='" . htmlspecialchars($mAvatar) . "' alt='{$mName}' class='community-member__avatar' />"
+                    ? "<img src='" . sanitize($mAvatar) . "' alt='{$mName}' class='community-member__avatar' />"
                     : "<div class='community-member__avatar community-member__avatar--fallback'>{$mInitials}</div>";
 
                 $html .= "<a href='{$mUrl}' class='community-member' title='{$mName}'>{$avatarEl}</a>";

@@ -10,6 +10,14 @@ return array (
     'edit' => 'Edit Category',
     'view' => 'View Categories',
   ),
+  'feed' => 
+  array (
+    'discover' => 
+    array (
+      'view' => 'View Discovery Feed',
+    ),
+    'discover_view' => 'View Discovery Feed',
+  ),
   'groups' => 
   array (
     'categories' => 'Category Management',
@@ -76,6 +84,11 @@ return array (
   array (
     'customize' => 'Customize Theme',
     'install' => 'Install/Uninstall Theme',
+    'pagebuilder' => 
+    array (
+      'publish' => 'Publish Design & Layout',
+    ),
+    'pagebuilder_publish' => 'Publish Design & Layout',
     'view' => 'View Themes',
   ),
   'thread' => 

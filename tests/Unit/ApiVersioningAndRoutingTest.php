@@ -13,9 +13,9 @@ class ApiVersioningAndRoutingTest extends TestCase
     public function testApiV2VersioningRouteResolution(): void
     {
         $router = new Router();
-        require __DIR__ . '/../../routes/api.php';
+        \App\Core\FileLoader::load('routes.api', ['router' => $router]);
 
-        $req = new Psr7Request('GET', '/api/v2/version');
+        $req = new Psr7Request('GET', route_path('api.v2.get.version'));
         $res = $router->handle($req);
 
         $this->assertTrue($res->getStatusCode() === 200, 'API v2 version endpoint should return 200 OK');

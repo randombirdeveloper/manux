@@ -16,18 +16,24 @@ final class TestIsolationExtension implements Extension
         $fixturePath = (string)($_ENV['TEST_DATABASE_FIXTURE'] ?? '');
         $databaseDirectory = (string)($_ENV['TEST_DATABASE_DIRECTORY'] ?? '');
 
-        if ($fixturePath === '' || $databaseDirectory === '') {
-            $testToken = (string)getmypid() . '-' . bin2hex(random_bytes(6));
-            $databaseDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'forumm-phpunit-' . $testToken;
-            $fixturePath = $databaseDirectory . DIRECTORY_SEPARATOR . 'fixture.sqlite';
-            $_ENV['TEST_DATABASE_FIXTURE'] = $fixturePath;
-            $_ENV['TEST_DATABASE_DIRECTORY'] = $databaseDirectory;
-        }
+        $driver = strtolower((string)($_ENV['DB_CONNECTION'] ?? getenv('DB_CONNECTION') ?: 'mariadb'));
 
-        $lifecycle = new TestDatabaseLifecycle(
-            $fixturePath,
-            $databaseDirectory
-        );
+        if ($driver === 'sqlite') {
+            if ($fixturePath === '' || $databaseDirectory === '') {
+                $testToken = (string)getmypid() . '-' . bin2hex(random_bytes(6));
+                $databaseDirectory = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'forumm-phpunit-' . $testToken;
+                $fixturePath = $databaseDirectory . DIRECTORY_SEPARATOR . 'fixture.sqlite';
+                $_ENV['TEST_DATABASE_FIXTURE'] = $fixturePath;
+                $_ENV['TEST_DATABASE_DIRECTORY'] = $databaseDirectory;
+            }
+
+            $lifecycle = new TestDatabaseLifecycle(
+                $fixturePath,
+                $databaseDirectory
+            );
+        } else {
+            $lifecycle = new TestDatabaseLifecycle($driver);
+        }
 
         $facade->registerSubscribers(
             new TestPreparationSubscriber($lifecycle),

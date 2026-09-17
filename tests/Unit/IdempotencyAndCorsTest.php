@@ -47,7 +47,7 @@ class IdempotencyAndCorsTest extends TestCase
     public function testCorsMiddlewareHeaders(): void
     {
         $cors = new CorsMiddleware();
-        $request = new Psr7Request('OPTIONS', '/api/v1/threads');
+        $request = new Psr7Request('OPTIONS', route_path('api.v1.post.threads'));
 
         $dummyHandler = new class implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $r): ResponseInterface {

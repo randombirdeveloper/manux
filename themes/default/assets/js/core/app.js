@@ -1,5 +1,22 @@
 import { initOverview } from './overview.js';
 import { initTopicActions } from '../topic-actions.js';
+import '../spotlight-modal.js';
+import '../guest-nickname.js';
+import { initNotificationDrawer } from '../notification-drawer.js';
+import { initWebVitals } from './vitals.js';
+import { initSearchPage } from '../search.js';
+import './shell-navigator.js';
+
+if (typeof window !== 'undefined') {
+  if (!window.__appConfig) {
+    const metaEl = typeof document !== 'undefined' ? document.querySelector('meta[name="app-config"]') : null;
+    if (metaEl && metaEl.content) {
+      try {
+        window.__appConfig = JSON.parse(metaEl.content);
+      } catch (e) {}
+    }
+  }
+}
 
 if (typeof window !== 'undefined' && window.htmx) {
   window.htmx.config.defaultSwapStyle = 'innerHTML';
@@ -7,378 +24,28 @@ if (typeof window !== 'undefined' && window.htmx) {
   window.htmx.config.includeIndicatorStyles = false;
 }
 
-const setupProgressBar = () => {
-  let timer = null;
+import { setupProgressBar } from './progress-bar.js';
+import { bindFormValidation, setupSearchCards, applyStoredStates } from './app-helpers.js';
 
-  const getBar = () => document.getElementById('spa-progress-bar');
-
-  const resetBar = (bar) => {
-    bar.classList.remove('is-active', 'is-loading', 'is-swapping', 'is-finished', 'is-error');
-  };
-
-  document.addEventListener('htmx:beforeRequest', () => {
-    const bar = getBar();
-    if (!bar) return;
-    clearTimeout(timer);
-    resetBar(bar);
-    bar.classList.add('is-active');
-    timer = setTimeout(() => {
-      if (bar.classList.contains('is-active') && !bar.classList.contains('is-finished')) {
-        bar.classList.add('is-loading');
-      }
-    }, 200);
-  });
-
-  document.addEventListener('htmx:beforeSwap', () => {
-    const bar = getBar();
-    if (!bar) return;
-    clearTimeout(timer);
-    bar.classList.add('is-swapping');
-  });
-
-  document.addEventListener('htmx:afterSwap', () => {
-    const bar = getBar();
-    if (!bar) return;
-    clearTimeout(timer);
-    bar.classList.add('is-finished');
-    timer = setTimeout(() => {
-      resetBar(bar);
-    }, 300);
-  });
-
-  document.addEventListener('htmx:responseError', () => {
-    const bar = getBar();
-    if (!bar) return;
-    clearTimeout(timer);
-    bar.classList.remove('is-active', 'is-loading', 'is-swapping');
-    bar.classList.add('is-error');
-    timer = setTimeout(() => {
-      resetBar(bar);
-    }, 600);
-  });
-
-  document.addEventListener('htmx:sendError', () => {
-    const bar = getBar();
-    if (!bar) return;
-    clearTimeout(timer);
-    bar.classList.remove('is-active', 'is-loading', 'is-swapping');
-    bar.classList.add('is-error');
-    timer = setTimeout(() => {
-      resetBar(bar);
-    }, 600);
-  });
-};
-
-document.addEventListener('htmx:configRequest', (event) => {
-  const token = document.querySelector('meta[name="csrf-token"]');
-  if (token && event.detail && event.detail.headers) {
-    event.detail.headers['X-CSRF-Token'] = token.content;
-  }
-});
-
-const bindFormValidation = (root = document) => {
-  const forms = root.querySelectorAll('form:not([novalidate])');
-  forms.forEach(form => {
-    if (form.dataset.validationBound || form.classList.contains('search-card__form') || form.hasAttribute('data-no-inline-error')) return;
-    form.dataset.validationBound = 'true';
-
-    const inputs = form.querySelectorAll('input, textarea, select');
-
-    const showInlineError = (field, message) => {
-      let errorEl = field.parentNode.querySelector('.form-inline-error');
-      if (!errorEl) {
-        errorEl = document.createElement('div');
-        errorEl.className = 'form-inline-error text-xs text-rose-500 mt-1 flex items-center gap-1';
-        field.parentNode.appendChild(errorEl);
-      }
-      errorEl.innerHTML = `<i class="fa-solid fa-circle-exclamation text-[10px]"></i><span>${message}</span>`;
-      field.classList.add('border-rose-500');
-    };
-
-    const clearInlineError = (field) => {
-      const errorEl = field.parentNode.querySelector('.form-inline-error');
-      if (errorEl) {
-        errorEl.remove();
-      }
-      field.classList.remove('border-rose-500');
-    };
-
-    const validateField = (field) => {
-      if (field.disabled || field.type === 'hidden' || field.type === 'submit' || field.type === 'button') return true;
-      if (!field.checkValidity()) {
-        const message = field.validationMessage || 'Lütfen bu alanı doldurun.';
-        showInlineError(field, message);
-        return false;
-      } else {
-        clearInlineError(field);
-        return true;
-      }
-    };
-
-    inputs.forEach(input => {
-      input.addEventListener('blur', () => {
-        if (input.value.trim() !== '' || input.hasAttribute('required')) {
-          validateField(input);
-        }
-      });
-      input.addEventListener('input', () => {
-        if (input.parentNode.querySelector('.form-inline-error')) {
-          validateField(input);
-        }
-      });
-    });
-
-    form.addEventListener('submit', (e) => {
-      if (form.getAttribute('data-confirm') && !form.dataset.swalBypassed) {
-        return;
-      }
-      let isValid = true;
-      inputs.forEach(input => {
-        if (!validateField(input)) {
-          isValid = false;
-        }
-      });
-      if (!isValid) {
-        e.preventDefault();
-        const firstInvalid = form.querySelector('.border-rose-500');
-        if (firstInvalid) firstInvalid.focus();
-        return;
-      }
-
-      const submitBtn = form.querySelector('button[type="submit"]');
-      if (submitBtn && !submitBtn.disabled) {
-        submitBtn.dataset.originalHtml = submitBtn.innerHTML;
-        submitBtn.disabled = true;
-        submitBtn.classList.add('opacity-75', 'cursor-not-allowed');
-        submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin mr-1.5"></i>' + submitBtn.textContent.trim();
-        setTimeout(() => {
-          if (submitBtn && submitBtn.dataset.originalHtml) {
-            submitBtn.disabled = false;
-            submitBtn.classList.remove('opacity-75', 'cursor-not-allowed');
-            submitBtn.innerHTML = submitBtn.dataset.originalHtml;
-          }
-        }, 8000);
-      }
-    });
-  });
-};
-
-const setupSearchCards = (root = document) => {
-  root.querySelectorAll('.search-card__form').forEach(form => {
-    if (form.dataset.searchBound) return;
-    form.dataset.searchBound = 'true';
-    const input = form.querySelector('.search-card__input');
-    const clearBtn = form.querySelector('.search-card__clear-btn');
-    if (!input) return;
-
-    const clearError = () => {
-      input.removeAttribute('aria-invalid');
-      input.classList.remove('search-card__input--invalid');
-    };
-
-    const updateClear = () => {
-      if (clearBtn) {
-        clearBtn.hidden = input.value.length === 0;
-      }
-    };
-
-    updateClear();
-
-    input.addEventListener('input', () => {
-      clearError();
-      updateClear();
-    });
-
-    if (clearBtn) {
-      clearBtn.addEventListener('click', () => {
-        input.value = '';
-        clearError();
-        updateClear();
-        input.focus();
-      });
-    }
-
-    form.addEventListener('submit', (e) => {
-      const val = input.value.trim();
-      if (val === '') {
-        e.preventDefault();
-        input.setAttribute('aria-invalid', 'true');
-        input.classList.add('search-card__input--invalid');
-        input.focus();
-        const emptyMsg = form.dataset.errorEmpty || 'Lütfen bir arama terimi girin.';
-        if (typeof Swal !== 'undefined') {
-          Swal.fire({
-            icon: 'warning',
-            text: emptyMsg,
-            timer: 2500,
-            showConfirmButton: false,
-            toast: true,
-            position: 'top-end'
-          });
-        }
-      }
-    });
-  });
-};
-
-const applyStoredStates = (root = document) => {
-  setupSearchCards(root);
-  root.querySelectorAll('[data-collapse-target]:not([data-overview-collapse])').forEach(btn => {
-    const storageKey = btn.getAttribute('data-collapse-storage');
-    let isCollapsed = false;
-    if (storageKey) {
-      try {
-        isCollapsed = localStorage.getItem(storageKey) === 'collapsed';
-      } catch (e) {
-        isCollapsed = false;
-      }
-    }
-    if (!isCollapsed) return;
-    const targetSelector = btn.getAttribute('data-collapse-target');
-    const target = document.querySelector(targetSelector);
-    if (!target) return;
-    target.hidden = true;
-    target.classList.add('hidden');
-    btn.setAttribute('aria-expanded', 'false');
-    const expandLabel = btn.getAttribute('data-collapse-expand-label');
-    if (expandLabel) {
-      btn.setAttribute('aria-label', expandLabel);
-    }
-    const icon = btn.querySelector('.fa-chevron-up, .fa-chevron-down, .panel__collapse-icon');
-    if (icon) {
-      icon.classList.add('rotate-180');
-    }
-    const card = btn.closest('.forum-card, .panel');
-    if (card) {
-      card.classList.add('panel--collapsed');
-    }
-  });
-
-  try {
-    const savedMode = localStorage.getItem('category_view_mode');
-    if (savedMode) {
-      root.querySelectorAll('.view-mode-switcher').forEach((switcher) => {
-        const activeBtn = switcher.querySelector('[data-category-view="' + savedMode + '"]');
-        if (activeBtn && !activeBtn.classList.contains('view-mode-btn--active')) {
-          activeBtn.click();
-        }
-      });
-    }
-  } catch (err) {
-    console.warn(err);
-  }
-
-  try {
-    const savedThreadsMode = localStorage.getItem('threads_view_mode') || 'single';
-    root.querySelectorAll('.threads-view-mode-switcher').forEach((switcher) => {
-      const activeBtn = switcher.querySelector('[data-threads-view="' + savedThreadsMode + '"]');
-      if (activeBtn) {
-        switcher.querySelectorAll('[data-threads-view]').forEach((b) => {
-          const isActive = b === activeBtn;
-          b.classList.toggle('view-mode-btn--active', isActive);
-          b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        });
-      }
-    });
-    root.querySelectorAll('[data-threads-list]').forEach((list) => {
-      list.classList.toggle('threads-panel--double', savedThreadsMode === 'double');
-      list.classList.toggle('threads-panel--single', savedThreadsMode !== 'double');
-    });
-  } catch (err) {
-    console.warn(err);
-  }
-
-  if (document.querySelector('#page-builder-root')) {
-    import('../builder/page-builder.js').then(({ PageBuilderApp }) => {
-      window.builderApp = new PageBuilderApp();
-    });
-  }
-
-  if (document.querySelector('#leaderboard-app') && typeof window.initLeaderboard === 'function') {
-    window.initLeaderboard();
-  }
-};
+export { setupProgressBar };
 
 const initApp = () => {
   setupProgressBar();
 
-  const availableAccents = ['crimson', 'emerald', 'indigo', 'amber', 'cyan'];
-
   const applyThemeAccent = (accent) => {
-    const safeAccent = availableAccents.includes(accent) ? accent : 'crimson';
-    const currentAccent = availableAccents.find(v => document.documentElement.classList.contains(`accent-${v}`));
-    if (currentAccent !== safeAccent) {
-      if (currentAccent) {
-        document.documentElement.classList.replace(`accent-${currentAccent}`, `accent-${safeAccent}`);
-      } else {
-        document.documentElement.classList.add(`accent-${safeAccent}`);
-      }
-    }
-    try {
-      localStorage.setItem('theme_accent', safeAccent);
-    } catch (err) {
-      console.warn(err);
+    if (window.ThemeManager) {
+      window.ThemeManager.apply({ accent });
     }
   };
 
   const applyTheme = (mode) => {
-    let resolvedMode = mode;
-    if (resolvedMode === 'auto' || resolvedMode === 'system') {
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      resolvedMode = prefersDark ? 'dark' : 'light';
-    } else {
-      resolvedMode = resolvedMode === 'light' ? 'light' : 'dark';
+    if (window.ThemeManager) {
+      window.ThemeManager.apply({ mode });
     }
-    document.documentElement.setAttribute('data-theme', resolvedMode);
-    document.documentElement.dataset.themeMode = mode;
-    document.documentElement.classList.toggle('light', resolvedMode === 'light');
-    document.documentElement.classList.toggle('dark', resolvedMode !== 'light');
-    try {
-      localStorage.setItem('theme_mode', mode);
-      localStorage.removeItem('theme');
-    } catch (err) {
-      console.warn(err);
-    }
-    window.dispatchEvent(new CustomEvent('theme-mode-changed', { detail: { mode: resolvedMode, rawMode: mode } }));
   };
 
-  document.addEventListener('click', (e) => {
-    const btn = e.target.closest('#theme-toggle, #mobile-theme-toggle, [data-theme-toggle]');
-    if (!btn) return;
-    const current = document.documentElement.getAttribute('data-theme') || (document.documentElement.classList.contains('light') ? 'light' : 'dark');
-    const next = current === 'light' ? 'dark' : 'light';
-    applyTheme(next);
-  });
-
-  if (window.matchMedia) {
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      const currentMode = localStorage.getItem('theme_mode');
-      if (currentMode === 'auto' || currentMode === 'system') {
-        applyTheme(currentMode);
-      }
-    });
-  }
-
-  let savedTheme = null;
-  let savedAccent = null;
-  try {
-    const legacyTheme = localStorage.getItem('theme');
-    savedTheme = localStorage.getItem('theme_mode');
-    savedAccent = localStorage.getItem('theme_accent');
-    if (!savedTheme && legacyTheme) {
-      savedTheme = legacyTheme;
-      localStorage.setItem('theme_mode', legacyTheme);
-      localStorage.removeItem('theme');
-    }
-  } catch (err) {
-    console.warn(err);
-  }
-  if (savedTheme) {
-    applyTheme(savedTheme);
-  }
-  if (savedAccent) {
-    applyThemeAccent(savedAccent);
-  }
+  window.applyTheme = applyTheme;
+  window.applyThemeAccent = applyThemeAccent;
 
   if (typeof Swal !== 'undefined') {
     const lang = document.querySelector('[data-swal-config]')?.dataset || {};
@@ -501,6 +168,43 @@ const initApp = () => {
     } catch (err) {
       console.warn(err);
     }
+  });
+
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest('.category-card[data-href], .forum-row[data-href]');
+    if (!card) return;
+
+    const interactive = e.target.closest('a, button, input, select, textarea, [role="button"]');
+    if (interactive && interactive !== card) {
+      return;
+    }
+
+    const href = card.dataset.href;
+    if (!href) return;
+
+    if (e.ctrlKey || e.metaKey || e.button === 1) {
+      window.open(href, '_blank');
+      return;
+    }
+
+    window.location.href = href;
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const active = document.activeElement;
+    if (!active || !active.matches('.category-card[data-href], .forum-row[data-href]')) return;
+    if (active.querySelector('a:focus, button:focus')) return;
+
+    const href = active.dataset.href;
+    if (!href) return;
+
+    e.preventDefault();
+    if (e.ctrlKey || e.metaKey) {
+      window.open(href, '_blank');
+      return;
+    }
+    window.location.href = href;
   });
 
   document.addEventListener('click', (e) => {
@@ -688,6 +392,9 @@ const initApp = () => {
     const formData = new FormData(themePrefForm);
     const mode = formData.get('mode');
     const postbit = formData.get('postbit_orientation');
+    if (mode && typeof mode === 'string') {
+      applyTheme(mode);
+    }
     const payload = {
       theme: 'default',
       preferences: {
@@ -707,9 +414,6 @@ const initApp = () => {
         body: JSON.stringify(payload)
       });
       if (res.ok) {
-        if (mode && typeof mode === 'string') {
-          applyTheme(mode);
-        }
         if (typeof Swal !== 'undefined') {
           const lang = document.querySelector('[data-swal-config]')?.dataset || {};
           Swal.fire({
@@ -754,15 +458,27 @@ const initApp = () => {
   });
 
   initOverview();
+  initSearchPage();
   initTopicActions();
+  initNotificationDrawer();
+  initWebVitals();
   applyStoredStates();
   bindFormValidation();
+
+  document.addEventListener('htmx:beforeCleanupElement', (event) => {
+    const el = event.target;
+    if (el && typeof el.dispatchEvent === 'function') {
+      el.dispatchEvent(new CustomEvent('app:cleanup', { bubbles: false }));
+    }
+  });
 
   document.addEventListener('htmx:afterSwap', (event) => {
     const target = event.target instanceof Element ? event.target : document;
     initOverview(target);
+    initSearchPage(target);
     applyStoredStates(target);
     bindFormValidation(target);
+    window.ThemeManager?.syncControls(target);
 
     document.querySelectorAll('[data-dropdown].open, .dropdown.open, .modal:not(.hidden)').forEach(el => {
       el.classList.remove('open');
@@ -780,7 +496,9 @@ const initApp = () => {
       }
     }
 
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (event.detail?.boosted || event.detail?.target?.id === 'main-content' || event.detail?.target === document.body) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
   });
 };
 

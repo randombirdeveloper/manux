@@ -1,0 +1,189 @@
+<?php
+
+declare(strict_types=1);
+
+$currentUserId = (int)(current_user_id() ?? 0);
+$currentTenantId = (string)($_SESSION['tenant_id'] ?? 'default');
+$currentLocale = (string)($_GET['lang'] ?? ($_SESSION['locale'] ?? 'tr'));
+$currentUri = (string)($_SERVER['REQUEST_URI'] ?? '/');
+
+$navProvider = function_exists('app') && app()->has(\App\Application\Services\ForumNavigationProvider::class)
+    ? app(\App\Application\Services\ForumNavigationProvider::class)
+    : new \App\Application\Services\ForumNavigationProvider();
+
+$navData = $navProvider->getMenuData($currentUserId, $currentTenantId, $currentLocale);
+$exploreLinks = $navData['explore_links'] ?? ($navData['primary_links'] ?? []);
+$contentLinks = $navData['content_links'] ?? [];
+$personalLinks = $navData['personal_links'] ?? ($navData['user_links'] ?? []);
+$categories = $navData['categories'] ?? [];
+$cta = $navData['cta'] ?? null;
+$isAdmin = !empty($_SESSION['is_admin'])
+    || !empty($_SESSION['user']['is_admin'])
+    || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'admin');
+$currentPath = (string)parse_url($currentUri, PHP_URL_PATH);
+$currentQuery = (string)parse_url($currentUri, PHP_URL_QUERY);
+parse_str($currentQuery, $currentQueryParams);
+$normCurrentPath = rtrim($currentPath, '/') ?: '/';
+
+$threadsRouteUrl = route('threads.index', [], $currentLocale);
+$threadsRoutePath = (string)parse_url($threadsRouteUrl, PHP_URL_PATH);
+$normThreadsPath = rtrim($threadsRoutePath, '/') ?: '/';
+
+$blogRouteUrl = function_exists('route') && \App\Core\Routing\RouteCatalog::getDefaultInstance()->has('blog.index')
+    ? route('blog.index', [], $currentLocale)
+    : '';
+$blogRoutePath = (string)parse_url($blogRouteUrl, PHP_URL_PATH);
+$normBlogPath = rtrim($blogRoutePath, '/') ?: '';
+
+$isLinkActive = static function (string $rawLinkUrl) use ($normCurrentPath, $currentQueryParams, $normThreadsPath, $normBlogPath): bool {
+    $linkPath = (string)parse_url($rawLinkUrl, PHP_URL_PATH);
+    $normLinkPath = rtrim($linkPath, '/') ?: '/';
+
+    if ($normLinkPath === '/') {
+        return $normCurrentPath === '/';
+    }
+
+    if ($normBlogPath !== '' && $normLinkPath === $normBlogPath && (
+        $normCurrentPath === $normBlogPath
+        || str_starts_with($normCurrentPath, $normBlogPath . '/')
+    )) {
+        return true;
+    }
+
+    if ($normLinkPath !== $normCurrentPath) {
+        return false;
+    }
+
+    $linkQuery = (string)parse_url($rawLinkUrl, PHP_URL_QUERY);
+    parse_str($linkQuery, $linkQueryParams);
+
+    if (!empty($linkQueryParams)) {
+        foreach ($linkQueryParams as $key => $val) {
+            $currentVal = $currentQueryParams[$key] ?? null;
+            if ($key === 'sort' && $currentVal === null && $normCurrentPath === $normThreadsPath) {
+                $currentVal = 'recent';
+            }
+            if ((string)$currentVal !== (string)$val) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    if ($normCurrentPath === $normThreadsPath && isset($currentQueryParams['sort']) && $currentQueryParams['sort'] !== 'recent') {
+        return false;
+    }
+
+    return true;
+};
+
+$sidebarNavState = in_array((string)($_COOKIE['sidebar_state'] ?? ($initialSidebarState ?? 'full')), ['full', 'icons', 'closed'], true)
+    ? (string)($_COOKIE['sidebar_state'] ?? ($initialSidebarState ?? 'full'))
+    : 'full';
+?>
+<nav class="layout-sidebar__nav" id="sidebar-nav"
+     role="navigation" aria-label="<?= sanitize((string)__('theme.sidebar_nav.label', [], $currentLocale)) ?>"
+     data-sidebar-state="<?= sanitize($sidebarNavState) ?>"
+     data-threads-path="<?= sanitize($normThreadsPath) ?>">
+
+    <div class="sidebar-nav__drawer-header">
+        <span class="font-bold text-sm text-white"><?= sanitize((string)__('theme.sidebar_nav.label', [], $currentLocale)) ?></span>
+        <button type="button" id="sidebar-drawer-close" class="sidebar-nav__drawer-close" aria-label="<?= sanitize((string)__('theme.sidebar_nav.close_drawer', [], $currentLocale)) ?>">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+
+    <?php if ($cta !== null): ?>
+        <div class="sidebar-nav__cta-wrap">
+            <a href="<?= sanitize((string)$cta['url']) ?>" class="sidebar-nav__cta" data-tooltip="<?= sanitize((string)$cta['label']) ?>">
+                <i class="fa-solid <?= sanitize((string)$cta['icon']) ?> sidebar-nav__cta-icon"></i>
+                <span class="sidebar-nav__cta-text"><?= sanitize((string)$cta['label']) ?></span>
+            </a>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!empty($exploreLinks)): ?>
+        <div class="sidebar-nav__section">
+            <span class="sidebar-nav__section-title"><?= sanitize((string)__('theme.sidebar_nav.explore', [], $currentLocale)) ?></span>
+            <ul class="sidebar-nav__list">
+                <?php foreach ($exploreLinks as $link): ?>
+                    <?php
+                    $linkUrl = (string)$link['url'];
+                    $isActive = $isLinkActive($linkUrl);
+                    ?>
+                    <li class="sidebar-nav__item">
+                        <a href="<?= sanitize($linkUrl) ?>"
+                           class="sidebar-nav__link <?= $isActive ? 'sidebar-nav__link--active' : '' ?>"
+                           data-nav-key="<?= sanitize((string)($link['key'] ?? '')) ?>"
+                           data-tooltip="<?= sanitize((string)$link['label']) ?>"
+                           <?= (!empty($link['key']) && $link['key'] === 'categories') ? 'hx-boost="false"' : '' ?>
+                           <?= !empty($link['is_default']) ? 'data-default-sort="true"' : '' ?>
+                           <?= $isActive ? 'aria-current="page"' : '' ?>>
+                            <i class="fa-solid <?= sanitize((string)$link['icon']) ?> sidebar-nav__icon"></i>
+                            <span class="sidebar-nav__text"><?= sanitize((string)$link['label']) ?></span>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!empty($contentLinks)): ?>
+        <div class="sidebar-nav__section">
+            <span class="sidebar-nav__section-title"><?= sanitize((string)__('theme.sidebar_nav.contents', [], $currentLocale)) ?></span>
+            <ul class="sidebar-nav__list">
+                <?php foreach ($contentLinks as $link): ?>
+                    <?php
+                    $linkUrl = (string)$link['url'];
+                    $isActive = $isLinkActive($linkUrl);
+                    ?>
+                    <li class="sidebar-nav__item">
+                        <a href="<?= sanitize($linkUrl) ?>"
+                           class="sidebar-nav__link <?= $isActive ? 'sidebar-nav__link--active' : '' ?>"
+                           data-nav-key="<?= sanitize((string)($link['key'] ?? '')) ?>"
+                           data-tooltip="<?= sanitize((string)$link['label']) ?>"
+                           <?= $isActive ? 'aria-current="page"' : '' ?>>
+                            <i class="fa-solid <?= sanitize((string)$link['icon']) ?> sidebar-nav__icon"></i>
+                            <span class="sidebar-nav__text"><?= sanitize((string)$link['label']) ?></span>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!empty($personalLinks) || $isAdmin): ?>
+        <div class="sidebar-nav__section">
+            <span class="sidebar-nav__section-title"><?= sanitize((string)__('theme.sidebar_nav.personal', [], $currentLocale)) ?></span>
+            <ul class="sidebar-nav__list">
+                <?php foreach ($personalLinks as $link): ?>
+                    <?php
+                    $linkUrl = (string)$link['url'];
+                    $isActive = $isLinkActive($linkUrl);
+                    ?>
+                    <li class="sidebar-nav__item">
+                        <a href="<?= sanitize($linkUrl) ?>"
+                           class="sidebar-nav__link <?= $isActive ? 'sidebar-nav__link--active' : '' ?>"
+                           data-nav-key="<?= sanitize((string)($link['key'] ?? '')) ?>"
+                           data-tooltip="<?= sanitize((string)$link['label']) ?>"
+                           <?= $isActive ? 'aria-current="page"' : '' ?>>
+                            <i class="fa-solid <?= sanitize((string)$link['icon']) ?> sidebar-nav__icon"></i>
+                            <span class="sidebar-nav__text"><?= sanitize((string)$link['label']) ?></span>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+                <?php if ($isAdmin): ?>
+                    <li class="sidebar-nav__item">
+                        <a href="<?= sanitize(function_exists('route') && \App\Core\Routing\RouteCatalog::getDefaultInstance()->has('admin.dashboard') ? route('admin.dashboard', [], $currentLocale) : (function_exists('admin_url') ? admin_url('') : route('admin.dashboard'))) ?>"
+                            class="sidebar-nav__link"
+                            data-tooltip="<?= sanitize((string)__('theme.sidebar_nav.admin_cp', [], $currentLocale)) ?>"
+                            hx-boost="false">
+                            <i class="fa-solid fa-shield-halved sidebar-nav__icon text-primary"></i>
+                            <span class="sidebar-nav__text"><?= sanitize((string)__('theme.sidebar_nav.admin_cp', [], $currentLocale)) ?></span>
+                        </a>
+                    </li>
+                <?php endif; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
+</nav>

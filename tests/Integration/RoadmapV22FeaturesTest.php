@@ -32,6 +32,8 @@ final class RoadmapV22FeaturesTest extends TestCase
         parent::setUp();
         $this->connection = app(Connection::class);
         $this->entities = app(EntityStoreInterface::class);
+        $this->connection->getPdo()->exec('DELETE FROM user_quest_progress');
+        $this->connection->getPdo()->exec('DELETE FROM reputation_purchases');
     }
 
     public function testReputationQuestsPurchasesAndEntitlementsPersist(): void
@@ -124,7 +126,7 @@ final class RoadmapV22FeaturesTest extends TestCase
 
     public function testRoadmapRoutesAreRegisteredWithSecurityMetadata(): void
     {
-        $routes = require dirname(__DIR__, 2) . '/routes/route_registry.php';
+        $routes = \App\Core\FileLoader::load('routes.registry');
         foreach (['admin.analytics', 'admin.ai_assistant', 'admin.queue.bulk', 'api.v1.get.reputation_store', 'api.v1.get.security.sessions'] as $name) {
             self::assertArrayHasKey($name, $routes);
         }

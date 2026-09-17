@@ -14,14 +14,14 @@ class SwaggerUiControllerTest extends TestCase
     {
         $controller = new SwaggerUiController();
 
-        $indexReq = new Psr7Request('GET', '/api/docs');
+        $indexReq = new Psr7Request('GET', route_path('docs.index'));
         $indexRes = $controller->index($indexReq);
 
         $this->assertEquals(200, $indexRes->getStatusCode());
         $this->assertStringContainsString('text/html', $indexRes->getHeaderLine('Content-Type'));
         $this->assertStringContainsString('swagger-ui', (string)$indexRes->getBody());
 
-        $specReq = new Psr7Request('GET', '/api/docs/spec');
+        $specReq = new Psr7Request('GET', route_path('docs.spec'));
         $specRes = $controller->spec($specReq);
 
         $this->assertEquals(200, $specRes->getStatusCode());

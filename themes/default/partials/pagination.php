@@ -22,11 +22,11 @@ $buildPageUrl = static function (int $pageNumber) use ($baseUrl, $queryArgs): st
     return $baseUrl . $separator . $query;
 };
 ?>
-<nav class="pagination-nav" aria-label="<?= htmlspecialchars($navLabel) ?>">
+<nav class="pagination-nav" aria-label="<?= sanitize($navLabel) ?>">
     <ul class="pagination">
         <?php if ($curPage > 1): ?>
             <li class="page-item">
-                <a href="<?= htmlspecialchars($buildPageUrl($curPage - 1)) ?>" class="page-link" rel="prev" aria-label="<?= htmlspecialchars((string)__('theme.pagination.previous')) ?>">
+                <a href="<?= sanitize($buildPageUrl($curPage - 1)) ?>" class="page-link" rel="prev" aria-label="<?= sanitize((string)__('theme.pagination.previous')) ?>">
                     <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
                 </a>
             </li>
@@ -41,7 +41,7 @@ $buildPageUrl = static function (int $pageNumber) use ($baseUrl, $queryArgs): st
         <?php for ($p = 1; $p <= $totalPages; $p++): ?>
             <?php if ($p === 1 || $p === $totalPages || abs($p - $curPage) <= 2): ?>
                 <li class="page-item <?= $p === $curPage ? 'page-item--active' : '' ?>"<?= $p === $curPage ? ' aria-current="page"' : '' ?>>
-                    <a href="<?= htmlspecialchars($buildPageUrl($p)) ?>" class="page-link">
+                    <a href="<?= sanitize($buildPageUrl($p)) ?>" class="page-link">
                         <?= $p ?>
                     </a>
                 </li>
@@ -54,7 +54,7 @@ $buildPageUrl = static function (int $pageNumber) use ($baseUrl, $queryArgs): st
 
         <?php if ($curPage < $totalPages): ?>
             <li class="page-item">
-                <a href="<?= htmlspecialchars($buildPageUrl($curPage + 1)) ?>" class="page-link" rel="next" aria-label="<?= htmlspecialchars((string)__('theme.pagination.next')) ?>">
+                <a href="<?= sanitize($buildPageUrl($curPage + 1)) ?>" class="page-link" rel="next" aria-label="<?= sanitize((string)__('theme.pagination.next')) ?>">
                     <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
                 </a>
             </li>

@@ -13,6 +13,7 @@ class ThemeCustomization
     public string $key_name = '';
     public string $value_text = '';
     public string $tenant_id = 'default';
+    public int $version = 1;
     public string $created_at = '';
     public string $updated_at = '';
 

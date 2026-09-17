@@ -87,9 +87,9 @@ final class UiShowcaseService
 
     public function buildDemoTable(): TableBuilder
     {
-        $paidText = htmlspecialchars($this->translator->trans('admin.common.paid'));
-        $pendingText = htmlspecialchars($this->translator->trans('admin.common.pending'));
-        $detailText = htmlspecialchars($this->translator->trans('admin.common.details'));
+        $paidText = sanitize($this->translator->trans('admin.common.paid'));
+        $pendingText = sanitize($this->translator->trans('admin.common.pending'));
+        $detailText = sanitize($this->translator->trans('admin.common.details'));
 
         return TableBuilder::create()
             ->addColumn('date', $this->translator->trans('admin.common.date'), function ($val) {

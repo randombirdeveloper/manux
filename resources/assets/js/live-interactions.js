@@ -86,17 +86,20 @@
         notifications.onmessage = handleEvent;
     }
 
-    if (root) {
-        fetch('/api/v1/threads/' + threadId + '/presence', { method: 'POST', headers: { 'X-CSRF-Token': csrfToken(), 'Accept': 'application/json' } })
+    var presenceUrl = root ? (root.dataset.presenceUrl || '') : '';
+    var typingUrl = root ? (root.dataset.typingUrl || '') : '';
+
+    if (root && presenceUrl) {
+        fetch(presenceUrl, { method: 'POST', headers: { 'X-CSRF-Token': csrfToken(), 'Accept': 'application/json' } })
             .then(function (response) { return response.json(); })
             .then(function (payload) { renderPresence(payload.data ? payload.data.members || [] : []); })
             .catch(function () { return null; });
         window.addEventListener('pagehide', function () {
-            fetch('/api/v1/threads/' + threadId + '/presence', { method: 'DELETE', keepalive: true, headers: { 'X-CSRF-Token': csrfToken(), 'Accept': 'application/json' } }).catch(function () { return null; });
+            fetch(presenceUrl, { method: 'DELETE', keepalive: true, headers: { 'X-CSRF-Token': csrfToken(), 'Accept': 'application/json' } }).catch(function () { return null; });
         });
     }
 
-    if (textarea) {
+    if (textarea && typingUrl) {
         var lastSent = 0;
         textarea.addEventListener('input', function () {
             var now = Date.now();
@@ -104,7 +107,7 @@
                 return;
             }
             lastSent = now;
-            fetch('/api/v1/threads/' + threadId + '/typing', { method: 'POST', headers: { 'X-CSRF-Token': csrfToken(), 'Accept': 'application/json' } }).catch(function () { return null; });
+            fetch(typingUrl, { method: 'POST', headers: { 'X-CSRF-Token': csrfToken(), 'Accept': 'application/json' } }).catch(function () { return null; });
         });
     }
 

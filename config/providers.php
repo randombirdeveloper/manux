@@ -13,4 +13,5 @@ return [
     App\Providers\BroadcastServiceProvider::class,
     App\Providers\AuthServiceProvider::class,
     App\Providers\CqrsServiceProvider::class,
+    App\Providers\SeoServiceProvider::class,
 ];

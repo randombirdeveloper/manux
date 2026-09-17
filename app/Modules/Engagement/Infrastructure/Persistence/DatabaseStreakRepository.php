@@ -6,9 +6,10 @@ namespace App\Modules\Engagement\Infrastructure\Persistence;
 
 use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\UserStreak;
+use App\Domain\Repositories\StreakRepositoryInterface as LegacyStreakRepositoryInterface;
 use App\Modules\Engagement\Domain\Repository\StreakRepositoryInterface;
 
-class DatabaseStreakRepository implements StreakRepositoryInterface
+class DatabaseStreakRepository implements StreakRepositoryInterface, LegacyStreakRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 

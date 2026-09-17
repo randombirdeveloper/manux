@@ -40,7 +40,7 @@ class WebPushNotificationTest extends TestCase
 
         $controller = new WebPushApiController($manager);
 
-        $keyRequest = new Psr7Request('GET', '/api/v1/push/key');
+        $keyRequest = new Psr7Request('GET', route_path('api.v1.get.push.key'));
         $keyResponse = $controller->key($keyRequest);
 
         $this->assertEquals(200, $keyResponse->getStatusCode());

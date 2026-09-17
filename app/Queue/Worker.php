@@ -16,6 +16,10 @@ class Worker
     private JobSerializerInterface $serializer;
     private Logger $logger;
     private bool $shouldQuit = false;
+    private int $maxBackoffSeconds = 3600;
+    private int $defaultTimeoutSeconds = 60;
+    private bool $deadLetterQueueEnabled = true;
+    private string $deadLetterQueue = 'dead_letter';
 
     public function __construct(
         QueueInterface $queueDriver,
@@ -41,8 +45,47 @@ class Worker
         }
     }
 
+    public function setMaxBackoffSeconds(int $seconds): self
+    {
+        $this->maxBackoffSeconds = max(1, $seconds);
+        return $this;
+    }
+
+    public function getMaxBackoffSeconds(): int
+    {
+        return $this->maxBackoffSeconds;
+    }
+
+    public function setDefaultTimeout(int $seconds): self
+    {
+        $this->defaultTimeoutSeconds = max(1, $seconds);
+        return $this;
+    }
+
+    public function getDefaultTimeout(): int
+    {
+        return $this->defaultTimeoutSeconds;
+    }
+
+    public function setDeadLetterQueue(bool $enabled, string $queueName = 'dead_letter'): self
+    {
+        $this->deadLetterQueueEnabled = $enabled;
+        $this->deadLetterQueue = $queueName;
+        return $this;
+    }
+
+    public function isDeadLetterQueueEnabled(): bool
+    {
+        return $this->deadLetterQueueEnabled;
+    }
+
+    public function getDeadLetterQueue(): string
+    {
+        return $this->deadLetterQueue;
+    }
+
     public function work(
-        string $queue = 'default',
+        string|array $queue = 'default',
         int $sleep = 1,
         int $maxJobs = 0,
         int $maxSeconds = 0,
@@ -51,7 +94,8 @@ class Worker
     {
         $jobsProcessed = 0;
         $startedAt = microtime(true);
-        $this->recordHeartbeat($queue, 'running', $jobsProcessed);
+        $queueLabel = is_array($queue) ? implode(',', $queue) : $queue;
+        $this->recordHeartbeat($queueLabel, 'running', $jobsProcessed);
 
         while (!$this->shouldQuit) {
             if (extension_loaded('pcntl')) {
@@ -66,24 +110,47 @@ class Worker
                 usleep(max(100000, $sleep * 1000000));
             }
 
-            $this->recordHeartbeat($queue, $processed ? 'working' : 'idle', $jobsProcessed);
+            $this->recordHeartbeat($queueLabel, $processed ? 'working' : 'idle', $jobsProcessed);
             if ($maxJobs > 0 && $jobsProcessed >= $maxJobs) {
                 break;
             }
             if ($maxSeconds > 0 && microtime(true) - $startedAt >= $maxSeconds) {
                 break;
             }
-            if ($maxMemoryMegabytes > 0 && memory_get_usage(true) >= $maxMemoryMegabytes * 1024 * 1024) {
+            if ($maxMemoryMegabytes > 0 && $this->memoryExceeded($maxMemoryMegabytes)) {
+                $this->logger->warning(__('queue.memory_limit_exceeded'), ['memory_bytes' => memory_get_usage(true)]);
+                $this->stop();
                 break;
             }
         }
 
-        $this->recordHeartbeat($queue, 'stopped', $jobsProcessed);
+        $this->logger->info(__('queue.worker_stopped_gracefully'), ['jobs_processed' => $jobsProcessed]);
+        $this->recordHeartbeat($queueLabel, 'stopped', $jobsProcessed);
     }
 
-    public function processNextJob(string $queue = 'default'): bool
+    public function stop(): void
     {
-        $queues = array_filter(array_map('trim', explode(',', $queue)));
+        $this->shouldQuit = true;
+    }
+
+    public function shouldQuit(): bool
+    {
+        return $this->shouldQuit;
+    }
+
+    public function memoryExceeded(int $maxMemoryMegabytes): bool
+    {
+        return $maxMemoryMegabytes > 0 && memory_get_usage(true) >= $maxMemoryMegabytes * 1024 * 1024;
+    }
+
+    public function processNextJob(string|array $queue = 'default'): bool
+    {
+        if (is_array($queue)) {
+            $queues = $queue;
+        } else {
+            $queues = array_filter(array_map('trim', explode(',', $queue)));
+        }
+
         if (empty($queues)) {
             $queues = ['default'];
         }
@@ -104,8 +171,28 @@ class Worker
 
         $job->attempts++;
 
+        $jobTimeout = $job->timeout > 0 ? $job->timeout : $this->defaultTimeoutSeconds;
+
+        $hasPcntl = extension_loaded('pcntl') && function_exists('pcntl_alarm') && function_exists('pcntl_signal');
+        $timeoutTriggered = false;
+
+        if ($hasPcntl) {
+            pcntl_signal(SIGALRM, static function () use (&$timeoutTriggered): void {
+                $timeoutTriggered = true;
+            });
+            pcntl_alarm($jobTimeout);
+        }
+
         try {
             $job->handle();
+
+            if ($hasPcntl) {
+                pcntl_signal_dispatch();
+                if ($timeoutTriggered) {
+                    throw new JobTimeoutException((string)__('queue.job_timed_out', ['seconds' => $jobTimeout]));
+                }
+            }
+
             if (class_exists(\App\Metrics\MetricsCollector::class)) {
                 \App\Metrics\MetricsCollector::incrementCounter('queue_jobs_processed_total');
             }
@@ -123,15 +210,28 @@ class Worker
             ]);
 
             if ($job->attempts < $job->maxTries) {
-                $backoffSeconds = max(0, $job->backoffSeconds * (int)pow(2, max(0, $job->attempts - 1)));
+                $exponential = (int)pow(2, min(20, max(0, $job->attempts - 1)));
+                $rawBackoff = max(0, $job->backoffSeconds * $exponential);
+                $backoffSeconds = min($this->maxBackoffSeconds, $rawBackoff);
                 $job->releaseAfter($backoffSeconds);
                 $this->queueDriver->push($job, $targetQueue);
             } else {
                 $job->failed($e);
                 $this->recordFailedJob($targetQueue, $job, $e);
+                if ($this->deadLetterQueueEnabled && $targetQueue !== $this->deadLetterQueue) {
+                    $this->queueDriver->push($job, $this->deadLetterQueue);
+                    $this->logger->warning((string)__('queue.job_sent_to_dlq'), [
+                        'job' => get_class($job),
+                        'dlq' => $this->deadLetterQueue,
+                    ]);
+                }
             }
 
             return false;
+        } finally {
+            if ($hasPcntl) {
+                pcntl_alarm(0);
+            }
         }
     }
 

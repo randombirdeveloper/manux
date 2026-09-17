@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\Integration;
 
 use App\Database\Connection;
+use App\Database\Schema\Blueprint;
+use App\Database\Schema\Schema;
 use App\Infrastructure\Persistence\Metadata\EntityMetadataRegistry;
 use App\Infrastructure\Persistence\SchemaDriftInspector;
 use PHPUnit\Framework\TestCase;
@@ -37,7 +39,11 @@ final class SchemaDriftInspectorTest extends TestCase
     public function testInspectorReportsMissingColumnsAndAcceptsMatchingSchema(): void
     {
         $connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
-        $connection->getPdo()->exec('CREATE TABLE sample_entities (id INTEGER PRIMARY KEY)');
+        $schema = new Schema($connection->getPdo());
+        $schema->create('sample_entities', function (Blueprint $table): void {
+            $table->id();
+        });
+
         $metadata = new EntityMetadataRegistry([
             'Tests\\Fixtures\\SampleEntity' => [
                 'table' => 'sample_entities',
@@ -57,7 +63,9 @@ final class SchemaDriftInspectorTest extends TestCase
             $inspector->inspect()
         );
 
-        $connection->getPdo()->exec('ALTER TABLE sample_entities ADD COLUMN name VARCHAR(255) NOT NULL DEFAULT ""');
+        $schema->table('sample_entities', function (Blueprint $table): void {
+            $table->string('name', 255)->default('');
+        });
         self::assertSame([], $inspector->inspect());
     }
 }

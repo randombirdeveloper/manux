@@ -21,20 +21,30 @@ final class LoginUserHandler implements CommandHandlerInterface
 
     public function handle(object $command): ?User
     {
-        if (!$command instanceof LoginUserCommand) { throw new \InvalidArgumentException('Expected instance of ' . LoginUserCommand::class); }
+        if (!$command instanceof LoginUserCommand) {
+            throw new \InvalidArgumentException('Expected instance of ' . LoginUserCommand::class);
+        }
 
         $errors = $this->validator->validate([
             'email' => $command->email,
             'password' => $command->password,
         ], [
-            'email' => 'required|email',
+            'email' => 'required',
             'password' => 'required',
         ]);
         if ($errors !== []) {
             return null;
         }
 
-        $user = $this->users->findByEmail($command->email);
+        $user = null;
+        if (filter_var($command->email, FILTER_VALIDATE_EMAIL) !== false) {
+            $user = $this->users->findByEmail($command->email);
+        }
+
+        if (!$user instanceof User) {
+            $user = $this->users->findByUsername($command->email);
+        }
+
         if (!$user instanceof User || !password_verify($command->password, $user->password_hash)) {
             return null;
         }

@@ -21,7 +21,7 @@ final class Phase3FeaturesTest extends TestCase
     public function testApiVersionMiddlewareAddsDeprecationHeadersToV1(): void
     {
         $middleware = new ApiVersionMiddleware();
-        $request = new Psr7Request('GET', '/api/v1/threads');
+        $request = new Psr7Request('GET', route_path('api.v1.post.threads'));
         $handler = new class implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
             {
@@ -74,7 +74,7 @@ final class Phase3FeaturesTest extends TestCase
     public function testHealthCheckControllerHealthEndpoint(): void
     {
         $controller = new HealthCheckController();
-        $request = new Psr7Request('GET', '/api/health');
+        $request = new Psr7Request('GET', route_path('api.v1.health'));
         $response = $controller->health($request);
 
         self::assertTrue(in_array($response->getStatusCode(), [200, 503], true));

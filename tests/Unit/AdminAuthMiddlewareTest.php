@@ -32,7 +32,8 @@ class AdminAuthMiddlewareTest extends TestCase
 
         $response = $middleware->process($request, $handler);
         $this->assertTrue($response->getStatusCode() === 302, 'Unauthenticated admin request must return 302 redirect');
-        $this->assertTrue(str_contains($response->getHeaderLine('Location'), '/admin/login'), 'Redirect location must be admin login');
+        $location = $response->getHeaderLine('Location');
+        $this->assertTrue(str_contains($location, route_path('admin.login', [], 'tr')) || str_contains($location, route_path('admin.login')), 'Redirect location must be admin login');
     }
 
     public function testLoginRoutePassesThroughWithoutAuth(): void
@@ -43,17 +44,21 @@ class AdminAuthMiddlewareTest extends TestCase
         unset($_SESSION['user_id'], $_SESSION['role_id']);
 
         $middleware = new AdminAuthMiddleware(new PrincipalAuthorizationFake());
-        $request = new Psr7Request('GET', '/admin/login');
+        $request = new Psr7Request('GET', route_path('admin.login'));
 
         $handler = new class implements RequestHandlerInterface {
             public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface
             {
-                return new Psr7Response(200, [], 'Login Form');
+                return new Psr7Response(200, [], 'Login Page');
             }
         };
 
         $response = $middleware->process($request, $handler);
         $this->assertTrue($response->getStatusCode() === 200, 'Login route must pass through');
+
+        $trRequest = new Psr7Request('GET', route_path('admin.login', [], 'tr'));
+        $trResponse = $middleware->process($trRequest, $handler);
+        $this->assertTrue($trResponse->getStatusCode() === 200, 'Turkish login route must pass through');
     }
 
     public function testAuthenticatedAdminRequestPassesThrough(): void

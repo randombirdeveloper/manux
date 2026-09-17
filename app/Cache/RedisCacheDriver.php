@@ -5,28 +5,47 @@ declare(strict_types=1);
 namespace App\Cache;
 
 use Psr\SimpleCache\CacheInterface;
-use Redis;
 
-class RedisCacheDriver implements CacheInterface
+class RedisCacheDriver implements CacheInterface, TtlAwareAdapterInterface
 {
-    private mixed $redis;
+    private mixed $redis = null;
     private array $activeTags = [];
+    private array $config;
+    private string $host;
+    private int $port;
+    private RedisConnector $connector;
+    private RedisSerializer $serializer;
+    private RedisTagManager $tagManager;
 
     public function __construct(array $config = [])
     {
-        $host = $config['host'] ?? '127.0.0.1';
-        $port = (int)($config['port'] ?? 6379);
+        $this->config = $config;
+        $this->host = $config['host'] ?? '127.0.0.1';
+        $this->port = (int)($config['port'] ?? 6379);
+        $this->connector = new RedisConnector();
+        $this->serializer = new RedisSerializer();
+        $this->tagManager = new RedisTagManager();
+        $this->connect();
+    }
 
-        if (class_exists(\Redis::class)) {
-            try {
-                $this->redis = new Redis();
-                @$this->redis->connect($host, $port, 1.5);
-            } catch (\Throwable $e) {
-                $this->redis = null;
-            }
-        } else {
-            $this->redis = null;
+    public function ping(): bool
+    {
+        if ($this->connector->ping($this->redis)) {
+            return true;
         }
+
+        return $this->reconnect();
+    }
+
+    public function reconnect(): bool
+    {
+        return $this->connect();
+    }
+
+    private function connect(): bool
+    {
+        $this->redis = $this->connector->connect($this->config, $this->host, $this->port);
+        return $this->redis !== null;
     }
 
     public function tags(array $tags): self
@@ -47,8 +66,28 @@ class RedisCacheDriver implements CacheInterface
             return $default;
         }
 
-        $data = @unserialize($val, ['allowed_classes' => false]);
+        $data = $this->serializer->unserialize((string)$val);
         return $data !== false ? $data : $default;
+    }
+
+    public function getRemainingTtl(string $key): ?int
+    {
+        if (!$this->redis || !$this->redis->isConnected()) {
+            return null;
+        }
+
+        try {
+            $ttl = $this->redis->ttl("cache:{$key}");
+            if ($ttl === -2) {
+                return null;
+            }
+            if ($ttl === -1) {
+                return 0;
+            }
+            return max(0, (int)$ttl);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 
     public function set(string $key, mixed $value, \DateInterval|int|null $ttl = null): bool
@@ -57,28 +96,23 @@ class RedisCacheDriver implements CacheInterface
             return false;
         }
 
-        $seconds = 0;
-        if ($ttl instanceof \DateInterval) {
-            $now = new \DateTimeImmutable();
-            $seconds = $now->add($ttl)->getTimestamp() - time();
-        } elseif (is_int($ttl)) {
-            $seconds = $ttl;
+        $seconds = $this->resolveTtlSeconds($ttl);
+        if ($seconds < 0) {
+            return $this->delete($key);
         }
 
-        $serialized = serialize($value);
+        $serialized = $this->serializer->serialize($value);
         if ($seconds > 0) {
-            $res = $this->redis->setEx("cache:{$key}", $seconds, $serialized);
+            $res = (bool)$this->redis->setEx("cache:{$key}", $seconds, $serialized);
         } else {
-            $res = $this->redis->set("cache:{$key}", $serialized);
+            $res = (bool)$this->redis->set("cache:{$key}", $serialized);
         }
 
         if ($res && !empty($this->activeTags)) {
-            foreach ($this->activeTags as $tag) {
-                $this->redis->sAdd("tag:{$tag}", "cache:{$key}");
-            }
+            $this->tagManager->attachTags($this->redis, "cache:{$key}", $this->activeTags);
         }
 
-        return (bool)$res;
+        return $res;
     }
 
     public function delete(string $key): bool
@@ -99,19 +133,7 @@ class RedisCacheDriver implements CacheInterface
 
     public function flushTags(array $tags): bool
     {
-        if (!$this->redis || !$this->redis->isConnected()) {
-            return false;
-        }
-
-        foreach ($tags as $tag) {
-            $keys = $this->redis->sMembers("tag:{$tag}");
-            if (is_array($keys) && !empty($keys)) {
-                $this->redis->del(...$keys);
-            }
-            $this->redis->del("tag:{$tag}");
-        }
-
-        return true;
+        return $this->tagManager->flushTags($this->redis, $tags);
     }
 
     public function remember(string $key, int $ttl, callable $callback): mixed
@@ -142,27 +164,100 @@ class RedisCacheDriver implements CacheInterface
 
     public function getMultiple(iterable $keys, mixed $default = null): iterable
     {
-        $res = [];
+        $keyList = [];
         foreach ($keys as $k) {
-            $res[$k] = $this->get((string)$k, $default);
+            $keyList[] = (string)$k;
         }
+
+        if (empty($keyList)) {
+            return [];
+        }
+
+        if (!$this->redis || !$this->redis->isConnected()) {
+            $fallback = [];
+            foreach ($keyList as $k) {
+                $fallback[$k] = $default;
+            }
+            return $fallback;
+        }
+
+        $prefixedKeys = array_map(static fn (string $k): string => "cache:{$k}", $keyList);
+        $rawValues = $this->redis->mGet($prefixedKeys);
+
+        $res = [];
+        foreach ($keyList as $idx => $k) {
+            $val = $rawValues[$idx] ?? false;
+            if ($val === false) {
+                $res[$k] = $default;
+                continue;
+            }
+            $data = $this->serializer->unserialize((string)$val);
+            $res[$k] = $data !== false ? $data : $default;
+        }
+
         return $res;
     }
 
     public function setMultiple(iterable $values, \DateInterval|int|null $ttl = null): bool
     {
-        foreach ($values as $k => $v) {
-            $this->set((string)$k, $v, $ttl);
+        if (!$this->redis || !$this->redis->isConnected()) {
+            return true;
         }
-        return true;
+
+        $seconds = $this->resolveTtlSeconds($ttl);
+        if ($seconds < 0) {
+            return false;
+        }
+
+        if ($seconds > 0) {
+            $pipeline = $this->redis->pipeline();
+            foreach ($values as $k => $v) {
+                $pipeline->setEx("cache:{$k}", $seconds, $this->serializer->serialize($v));
+                if (!empty($this->activeTags)) {
+                    $this->tagManager->attachTagsPipeline($pipeline, "cache:{$k}", $this->activeTags);
+                }
+            }
+            $pipeline->{'exec'}();
+            return true;
+        }
+
+        $msetData = [];
+        foreach ($values as $k => $v) {
+            $msetData["cache:{$k}"] = $this->serializer->serialize($v);
+        }
+
+        if (empty($msetData)) {
+            return true;
+        }
+
+        $res = (bool)$this->redis->mSet($msetData);
+        if ($res && !empty($this->activeTags)) {
+            $pipeline = $this->redis->pipeline();
+            foreach ($values as $k => $v) {
+                $this->tagManager->attachTagsPipeline($pipeline, "cache:{$k}", $this->activeTags);
+            }
+            $pipeline->{'exec'}();
+        }
+
+        return $res;
     }
 
     public function deleteMultiple(iterable $keys): bool
     {
+        $keyList = [];
         foreach ($keys as $k) {
-            $this->delete((string)$k);
+            $keyList[] = "cache:{$k}";
         }
-        return true;
+
+        if (empty($keyList)) {
+            return true;
+        }
+
+        if (!$this->redis || !$this->redis->isConnected()) {
+            return true;
+        }
+
+        return (bool)$this->redis->del(...$keyList);
     }
 
     public function has(string $key): bool
@@ -171,5 +266,20 @@ class RedisCacheDriver implements CacheInterface
             return false;
         }
         return (bool)$this->redis->exists("cache:{$key}");
+    }
+
+    private function resolveTtlSeconds(\DateInterval|int|null $ttl): int
+    {
+        if ($ttl === null) {
+            return 0;
+        }
+
+        if ($ttl instanceof \DateInterval) {
+            $now = new \DateTimeImmutable();
+            $seconds = $now->add($ttl)->getTimestamp() - time();
+            return $seconds <= 0 ? -1 : $seconds;
+        }
+
+        return $ttl <= 0 ? -1 : $ttl;
     }
 }

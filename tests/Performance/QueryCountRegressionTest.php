@@ -17,21 +17,28 @@ final class QueryCountRegressionTest extends TestCase
         $this->pdo = new PDO('sqlite::memory:');
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-        $this->pdo->exec('CREATE TABLE categories (id INTEGER PRIMARY KEY, name TEXT)');
-        $this->pdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT)');
-        $this->pdo->exec('CREATE TABLE threads (id INTEGER PRIMARY KEY, category_id INTEGER, user_id INTEGER, title TEXT, created_at TEXT)');
-        $this->pdo->exec('CREATE TABLE posts (id INTEGER PRIMARY KEY, thread_id INTEGER, user_id INTEGER, content TEXT, created_at TEXT)');
-        $this->pdo->exec('CREATE TABLE conversations (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT)');
-        $this->pdo->exec('CREATE TABLE messages (id INTEGER PRIMARY KEY, conversation_id INTEGER, user_id INTEGER, body TEXT)');
+        $connection = new \App\Database\Connection($this->pdo);
+        (new \App\Database\MigrationRunner($connection))->runUp();
 
-        $this->pdo->exec('INSERT INTO categories (id, name) VALUES (1, "General"), (2, "Tech")');
-        $this->pdo->exec('INSERT INTO users (id, username) VALUES (1, "alice"), (2, "bob")');
+        $schema = new \App\Database\Schema\Schema($this->pdo);
+        $schema->table('conversations', function (\App\Database\Schema\Blueprint $table): void {
+            $table->integer('user_id')->nullable();
+        });
+        $schema->create('messages', function (\App\Database\Schema\Blueprint $table): void {
+            $table->id();
+            $table->integer('conversation_id');
+            $table->integer('user_id');
+            $table->text('body');
+        });
+
+        $this->pdo->exec("INSERT INTO categories (id, name, slug, description, created_at, updated_at) VALUES (1, 'General', 'general', 'Desc', '2026-09-01 12:00:00', '2026-09-01 12:00:00'), (2, 'Tech', 'tech', 'Desc', '2026-09-01 12:00:00', '2026-09-01 12:00:00')");
+        $this->pdo->exec("INSERT INTO users (id, username, email, password_hash, role_id, created_at, updated_at) VALUES (1, 'alice', 'alice@ex.com', 'h', 2, '2026-09-01 12:00:00', '2026-09-01 12:00:00'), (2, 'bob', 'bob@ex.com', 'h', 2, '2026-09-01 12:00:00', '2026-09-01 12:00:00')");
 
         for ($i = 1; $i <= 50; $i++) {
-            $this->pdo->exec("INSERT INTO threads (id, category_id, user_id, title, created_at) VALUES ({$i}, 1, 1, 'Thread {$i}', '2026-09-01 12:00:00')");
+            $this->pdo->exec("INSERT INTO threads (id, category_id, user_id, title, slug, created_at, updated_at) VALUES ({$i}, 1, 1, 'Thread {$i}', 'thread-{$i}', '2026-09-01 12:00:00', '2026-09-01 12:00:00')");
             for ($p = 1; $p <= 5; $p++) {
                 $postId = ($i - 1) * 5 + $p;
-                $this->pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, created_at) VALUES ({$postId}, {$i}, 2, 'Post content {$p}', '2026-09-01 12:05:00')");
+                $this->pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, created_at, updated_at) VALUES ({$postId}, {$i}, 2, 'Post content {$p}', '2026-09-01 12:05:00', '2026-09-01 12:05:00')");
             }
         }
 
@@ -86,7 +93,7 @@ final class QueryCountRegressionTest extends TestCase
     {
         $this->queryCount = 0;
 
-        $this->query('INSERT INTO conversations (id, user_id, title) VALUES (1, 1, "Welcome")');
+        $this->query('INSERT INTO conversations (id, creator_id, user_id, title, created_at, updated_at) VALUES (1, 1, 1, "Welcome", "2026-09-01 12:00:00", "2026-09-01 12:00:00")');
         $this->query('INSERT INTO messages (id, conversation_id, user_id, body) VALUES (1, 1, 1, "Hello Alice")');
 
         $stmt = $this->query('SELECT c.*, m.body as last_message FROM conversations c LEFT JOIN messages m ON m.conversation_id = c.id WHERE c.user_id = 1 ORDER BY c.id DESC LIMIT 10');
@@ -98,7 +105,6 @@ final class QueryCountRegressionTest extends TestCase
 
     public function testThreadDetailWithReactionsQueryBudgetDoesNotExceedSix(): void
     {
-        $this->query('CREATE TABLE IF NOT EXISTS post_reactions (id INTEGER PRIMARY KEY, tenant_id INTEGER, post_id INTEGER, user_id INTEGER, reaction_type TEXT, created_at TEXT)');
         $this->query('INSERT INTO post_reactions (tenant_id, post_id, user_id, reaction_type, created_at) VALUES (1, 1, 1, "like", "2026-09-01 12:00:00"), (1, 1, 2, "love", "2026-09-01 12:01:00")');
 
         $this->queryCount = 0;

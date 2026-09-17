@@ -2,9 +2,12 @@ import { defineConfig } from 'vite';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { visualizer } from 'rollup-plugin-visualizer';
+import { resolveExtensionEntries } from '../../build/extension-entries.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(__dirname, '../../');
+const extensionEntries = resolveExtensionEntries(rootDir);
 
 export default defineConfig({
   root: __dirname,
@@ -36,6 +39,9 @@ export default defineConfig({
         auth: path.resolve(__dirname, 'assets/js/auth.js'),
         'debug-toolbar-style': path.resolve(__dirname, 'assets/css/debug-toolbar.css'),
         'debug-toolbar': path.resolve(__dirname, 'assets/js/debug-toolbar.js'),
+        'blog-slider': path.resolve(__dirname, 'assets/js/blog-slider.js'),
+        'blog-hero': path.resolve(__dirname, 'assets/js/blog-hero.js'),
+        ...extensionEntries,
       },
     },
   },

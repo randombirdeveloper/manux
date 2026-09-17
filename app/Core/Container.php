@@ -4,20 +4,29 @@ declare(strict_types=1);
 
 namespace App\Core;
 
-use Psr\Container\ContainerInterface;
 use Exception;
+use Psr\Container\ContainerInterface;
+use Framework\Contracts\ScopedContainerInterface;
+use Framework\Contracts\ServiceBinderInterface;
+use Framework\Contracts\Extension\RegistrationContext;
+use Framework\Contracts\Extension\RuntimeContext;
 
-class Container implements ContainerInterface
+class Container implements ContainerInterface, ServiceBinderInterface, ScopedContainerInterface, RegistrationContext, RuntimeContext
 {
     private static ?Container $instance = null;
+    private ContainerAutowirer $autowirer;
     private array $bindings = [];
     private array $instances = [];
     private array $singletons = [];
+    private array $scoped = [];
+    private array $scopedInstances = [];
+    private array $deferredProviders = [];
     private array $resolving = [];
 
     public function __construct()
     {
         self::$instance = $this;
+        $this->autowirer = new ContainerAutowirer();
         $this->instances[self::class] = $this;
         $this->instances[ContainerInterface::class] = $this;
     }
@@ -35,6 +44,11 @@ class Container implements ContainerInterface
         self::$instance = $container;
     }
 
+    public static function clearReflectionCache(): void
+    {
+        ContainerAutowirer::clearReflectionCache();
+    }
+
     public function bind(string $abstract, mixed $concrete = null): void
     {
         if ($concrete === null) {
@@ -49,9 +63,84 @@ class Container implements ContainerInterface
         $this->singletons[$abstract] = true;
     }
 
+    public function scoped(string $abstract, mixed $concrete = null): void
+    {
+        $this->bind($abstract, $concrete);
+        $this->scoped[$abstract] = true;
+    }
+
+    public function lazy(string $abstract, \Closure $factory): void
+    {
+        $this->bind($abstract, static function (Container $c) use ($factory): \Closure {
+            $resolved = null;
+            return static function () use (&$resolved, $factory, $c): mixed {
+                if ($resolved === null) {
+                    $resolved = $factory($c);
+                }
+                return $resolved;
+            };
+        });
+    }
+
+    public function forgetScoped(): void
+    {
+        $this->scopedInstances = [];
+    }
+
+    public function getScoped(): array
+    {
+        return $this->scoped;
+    }
+
+    public function addDeferredProvider(string|object $provider, array $provides = []): void
+    {
+        if (empty($provides)) {
+            if ($provider instanceof DeferredServiceProviderInterface) {
+                $provides = $provider->provides();
+            } elseif (is_string($provider) && is_subclass_of($provider, DeferredServiceProviderInterface::class)) {
+                $instance = new $provider();
+                $provides = $instance->provides();
+            }
+        }
+        foreach ($provides as $service) {
+            $this->deferredProviders[(string)$service] = $provider;
+        }
+    }
+
+    private function resolveDeferred(string $id): void
+    {
+        if (isset($this->deferredProviders[$id])) {
+            $provider = $this->deferredProviders[$id];
+            unset($this->deferredProviders[$id]);
+            if (is_string($provider)) {
+                $instance = new $provider();
+            } else {
+                $instance = $provider;
+            }
+            if ($instance instanceof DeferredServiceProviderInterface || method_exists($instance, 'register')) {
+                $instance->register($this);
+            }
+        }
+    }
+
     public function instance(string $abstract, mixed $instance): void
     {
         $this->instances[$abstract] = $instance;
+    }
+
+    public function getBindings(): array
+    {
+        return $this->bindings;
+    }
+
+    public function getInstances(): array
+    {
+        return $this->instances;
+    }
+
+    public function getSingletons(): array
+    {
+        return $this->singletons;
     }
 
     public function get(string $id): mixed
@@ -59,6 +148,12 @@ class Container implements ContainerInterface
         if (isset($this->instances[$id])) {
             return $this->instances[$id];
         }
+
+        if (isset($this->scopedInstances[$id])) {
+            return $this->scopedInstances[$id];
+        }
+
+        $this->resolveDeferred($id);
 
         if (isset($this->resolving[$id])) {
             throw new Exception("Circular dependency detected: {$id}");
@@ -76,11 +171,13 @@ class Container implements ContainerInterface
             if ($concrete instanceof \Closure) {
                 $object = $concrete($this);
             } else {
-                $object = $this->build($concrete);
+                $object = $this->autowirer->build($concrete, $this);
             }
 
             if (isset($this->singletons[$id])) {
                 $this->instances[$id] = $object;
+            } elseif (isset($this->scoped[$id])) {
+                $this->scopedInstances[$id] = $object;
             }
 
             return $object;
@@ -91,52 +188,69 @@ class Container implements ContainerInterface
 
     public function has(string $id): bool
     {
-        return isset($this->bindings[$id]) || isset($this->instances[$id]);
+        return isset($this->bindings[$id])
+            || isset($this->instances[$id])
+            || isset($this->scopedInstances[$id])
+            || isset($this->deferredProviders[$id]);
     }
 
-    private function build(string $concrete): object
+    public static function getCachePath(): string
     {
-        if (!class_exists($concrete)) {
-            throw new Exception("Class {$concrete} does not exist.");
-        }
+        return ContainerCacheManager::getCachePath();
+    }
 
-        $reflector = new \ReflectionClass($concrete);
+    public function compileCache(?string $cachePath = null): int
+    {
+        return ContainerCacheManager::compileCache(
+            $this->bindings,
+            $this->singletons,
+            $this->scoped,
+            $cachePath
+        );
+    }
 
-        if (!$reflector->isInstantiable()) {
-            throw new Exception("Class {$concrete} is not instantiable.");
-        }
+    public function loadCompiledCache(?string $cachePath = null): bool
+    {
+        return ContainerCacheManager::loadCompiledCache(
+            $this->bindings,
+            $this->singletons,
+            $this->scoped,
+            $cachePath
+        );
+    }
 
-        $constructor = $reflector->getConstructor();
+    public static function clearCache(?string $cachePath = null): bool
+    {
+        return ContainerCacheManager::clearCache($cachePath);
+    }
 
-        if (null === $constructor) {
-            return new $concrete();
-        }
+    public function extensionId(): string
+    {
+        return 'app';
+    }
 
-        $parameters = $constructor->getParameters();
-        $dependencies = [];
+    public function getExtensionId(): string
+    {
+        return 'app';
+    }
 
-        foreach ($parameters as $parameter) {
-            $type = $parameter->getType();
-            if ($type instanceof \ReflectionNamedType && !$type->isBuiltin()) {
-                $typeName = $type->getName();
-                if (!class_exists($typeName) && !interface_exists($typeName)) {
-                    throw new Exception("Target {$typeName} does not exist.");
-                }
-                $reflection = new \ReflectionClass($typeName);
-                if ($parameter->isDefaultValueAvailable() && !$this->has($typeName) && !$reflection->isInstantiable()) {
-                    $dependencies[] = $parameter->getDefaultValue();
-                } else {
-                    $dependencies[] = $this->get($typeName);
-                }
-            } else {
-                if ($parameter->isDefaultValueAvailable()) {
-                    $dependencies[] = $parameter->getDefaultValue();
-                } else {
-                    throw new Exception("Cannot resolve parameter {$parameter->getName()} in {$concrete}");
-                }
-            }
-        }
+    public function extensionBasePath(): string
+    {
+        return Path::base();
+    }
 
-        return $reflector->newInstanceArgs($dependencies);
+    public function getBasePath(): string
+    {
+        return Path::base();
+    }
+
+    public function getEnvironment(): string
+    {
+        return (string) ($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: 'production');
+    }
+
+    public function isDebug(): bool
+    {
+        return filter_var($_ENV['APP_DEBUG'] ?? getenv('APP_DEBUG') ?: false, FILTER_VALIDATE_BOOLEAN);
     }
 }

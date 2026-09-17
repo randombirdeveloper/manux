@@ -10,17 +10,17 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
 <div class="site-container py-6">
     <div class="flex items-center justify-between flex-wrap gap-4 mb-6">
         <div>
-            <h1 class="text-2xl font-bold text-white mb-1"><?= htmlspecialchars(__('notifications.center.title')) ?></h1>
+            <h1 class="text-2xl font-bold text-white mb-1"><?= sanitize(__('notifications.center.title')) ?></h1>
         </div>
         <?php if ($unread > 0): ?>
             <div>
                 <button type="button"
                         class="btn btn--outline btn--sm"
-                        data-endpoint="<?= htmlspecialchars(route('notifications.mark_all_read')) ?>"
+                        data-endpoint="<?= sanitize(route('notifications.mark_all_read')) ?>"
                         data-method="POST"
-                        data-csrf="<?= htmlspecialchars($csrfToken) ?>"
-                        data-confirm="<?= htmlspecialchars(__('notifications.center.mark_all_read')) ?>">
-                    <i class="fa-solid fa-check-double mr-1.5"></i><?= htmlspecialchars(__('notifications.center.mark_all_read')) ?>
+                        data-csrf="<?= sanitize($csrfToken) ?>"
+                        data-confirm="<?= sanitize(__('notifications.center.mark_all_read')) ?>">
+                    <i class="fa-solid fa-check-double mr-1.5"></i><?= sanitize(__('notifications.center.mark_all_read')) ?>
                 </button>
             </div>
         <?php endif; ?>
@@ -29,15 +29,15 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
     <div class="tabs mb-4">
         <ul class="tabs-nav" role="tablist">
             <li class="tab-item">
-                <a href="<?= htmlspecialchars(route('notifications.index') . '?filter=all') ?>" class="tab-link <?= $filterMode === 'all' ? 'tab-link--active' : '' ?>">
+                <a href="<?= sanitize(route('notifications.index') . '?filter=all') ?>" class="tab-link <?= $filterMode === 'all' ? 'tab-link--active' : '' ?>">
                     <i class="fa-solid fa-list text-xs"></i>
-                    <span><?= htmlspecialchars(__('notifications.center.filter_all')) ?></span>
+                    <span><?= sanitize(__('notifications.center.filter_all')) ?></span>
                 </a>
             </li>
             <li class="tab-item">
-                <a href="<?= htmlspecialchars(route('notifications.index') . '?filter=unread') ?>" class="tab-link <?= $filterMode === 'unread' ? 'tab-link--active' : '' ?>">
+                <a href="<?= sanitize(route('notifications.index') . '?filter=unread') ?>" class="tab-link <?= $filterMode === 'unread' ? 'tab-link--active' : '' ?>">
                     <i class="fa-solid fa-envelope text-xs"></i>
-                    <span><?= htmlspecialchars(__('notifications.center.filter_unread')) ?></span>
+                    <span><?= sanitize(__('notifications.center.filter_unread')) ?></span>
                     <?php if ($unread > 0): ?>
                         <span class="badge badge--danger ml-1.5"><?= $unread ?></span>
                     <?php endif; ?>
@@ -47,10 +47,12 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
     </div>
 
     <?php if (empty($notifications)): ?>
-        <div class="card p-12 text-center text-dark-muted">
-            <i class="fa-regular fa-bell-slash text-3xl mb-3 block text-dark-dim"></i>
-            <p class="text-sm m-0"><?= htmlspecialchars(__('notifications.center.empty')) ?></p>
-        </div>
+        <?= render_status_card([
+            'variant' => 'info',
+            'icon' => 'fa-regular fa-bell-slash',
+            'title' => (string)__('notifications.center.title'),
+            'message' => (string)__('notifications.center.empty'),
+        ]) ?>
     <?php else: ?>
         <div class="notifications-container">
             <?php foreach ($notifications as $notification): ?>
@@ -71,10 +73,10 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
 
                 $targetUrl = '';
                 if ($threadId > 0) {
-                    $targetUrl = function_exists('route') ? route('threads.show', ['id' => $threadId]) : url('/threads/' . $threadId);
-                    if ($postId > 0) {
-                        $targetUrl .= '#post-' . $postId;
-                    }
+                    $threadTarget = !empty($data['thread_slug'])
+                        ? ['id' => $threadId, 'slug' => $data['thread_slug'], 'title' => (string)($data['thread_title'] ?? '')]
+                        : $threadId;
+                    $targetUrl = thread_url($threadTarget, [], $postId > 0 ? 'post-' . $postId : null);
                 } elseif (!empty($data['url'])) {
                     $targetUrl = (string)$data['url'];
                 }
@@ -148,27 +150,27 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
                     </div>
                     <div class="notification-body">
                         <?php if ($targetUrl !== ''): ?>
-                            <a href="<?= htmlspecialchars($targetUrl) ?>" class="notification-title block">
-                                <?= htmlspecialchars((string)$message) ?>
+                            <a href="<?= sanitize($targetUrl) ?>" class="notification-title block">
+                                <?= sanitize((string)$message) ?>
                             </a>
                         <?php else: ?>
                             <div class="notification-title">
-                                <?= htmlspecialchars((string)$message) ?>
+                                <?= sanitize((string)$message) ?>
                             </div>
                         <?php endif; ?>
                         <div class="notification-time">
-                            <?= htmlspecialchars($createdAt) ?>
+                            <?= sanitize($createdAt) ?>
                         </div>
                     </div>
                     <?php if (!$isRead): ?>
                         <div class="notification-actions">
                             <button type="button"
                                     class="btn btn--sm btn--ghost"
-                                    data-endpoint="<?= htmlspecialchars(route('notifications.mark_read', ['id' => (string)$nId])) ?>"
+                                    data-endpoint="<?= sanitize(route('notifications.mark_read', ['id' => (string)$nId])) ?>"
                                     data-method="POST"
-                                    data-csrf="<?= htmlspecialchars($csrfToken) ?>"
-                                    title="<?= htmlspecialchars(__('notifications.mark_as_read')) ?>"
-                                    aria-label="<?= htmlspecialchars(__('notifications.mark_as_read')) ?>">
+                                    data-csrf="<?= sanitize($csrfToken) ?>"
+                                    title="<?= sanitize(__('notifications.mark_as_read')) ?>"
+                                    aria-label="<?= sanitize(__('notifications.mark_as_read')) ?>">
                                 <i class="fa-solid fa-check"></i>
                             </button>
                         </div>

@@ -23,7 +23,7 @@ final class MemberCommandService
             $user->username = (string)($data['username'] ?? '');
             $user->email = (string)($data['email'] ?? '');
             if (!empty($data['password'])) {
-                $user->password_hash = password_hash((string)$data['password'], PASSWORD_DEFAULT);
+                $user->password_hash = password_hash((string)$data['password'], PASSWORD_ARGON2ID);
             }
             $user->role_id = isset($data['role_id']) ? (int)$data['role_id'] : (isset($data['role']) ? (int)$data['role'] : 1);
             if (isset($data['status'])) {
@@ -50,7 +50,7 @@ final class MemberCommandService
                 $user->email = (string)$data['email'];
             }
             if (!empty($data['password'])) {
-                $user->password_hash = password_hash((string)$data['password'], PASSWORD_DEFAULT);
+                $user->password_hash = password_hash((string)$data['password'], PASSWORD_ARGON2ID);
             }
             if (isset($data['role_id']) || isset($data['role'])) {
                 $user->role_id = (int)($data['role_id'] ?? $data['role']);

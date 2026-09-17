@@ -124,4 +124,32 @@ return array (
       ),
     ),
   ),
+  'api.v1.health' => 
+  array (
+    'name' => 'api.v1.health',
+    'scope' => 'api',
+    'methods' => 
+    array (
+      0 => 'GET',
+    ),
+    'path' => '/api/health',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\HealthController',
+      1 => 'health',
+    ),
+    'authenticated' => false,
+    'permission' => NULL,
+    'responses' => 
+    array (
+      'success' => 
+      array (
+        0 => 200,
+      ),
+      'errors' => 
+      array (
+        0 => 503,
+      ),
+    ),
+  ),
 );

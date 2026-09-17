@@ -37,8 +37,30 @@ class DemoModeMiddleware implements MiddlewareInterface
             if (in_array($method, ['POST', 'PUT', 'DELETE', 'PATCH'], true)) {
                 $uri = $request->getUri()->getPath();
 
-                
-                if (!str_contains($uri, '/login') && !str_contains($uri, '/auth/login')) {
+                $routeName = (string)($request->getAttribute('route_name') ?? '');
+                $allowedRouteNames = ['login', 'login.post', 'logout', 'admin.login', 'admin.login.post', 'admin.logout'];
+                $isAuthAllowed = ($routeName !== '' && in_array($routeName, $allowedRouteNames, true));
+
+                if (!$isAuthAllowed) {
+                    $allowedPaths = [];
+                    if (class_exists(\App\Core\Routing\RouteCatalog::class)) {
+                        $catalog = \App\Core\Routing\RouteCatalog::getDefaultInstance();
+                        foreach ($allowedRouteNames as $name) {
+                            $def = $catalog->get($name);
+                            if ($def !== null) {
+                                foreach ($catalog->getPathResolver()->resolveRegistrationPaths($def) as $rp) {
+                                    $allowedPaths[] = '/' . trim($rp, '/');
+                                }
+                            }
+                        }
+                    }
+                    $normalizedUri = '/' . trim($uri, '/');
+                    if (in_array($normalizedUri, array_unique($allowedPaths), true)) {
+                        $isAuthAllowed = true;
+                    }
+                }
+
+                if (!$isAuthAllowed) {
                     $accept = $request->getHeaderLine('Accept');
 
                     if (str_contains($accept, 'application/json')) {
@@ -52,7 +74,7 @@ class DemoModeMiddleware implements MiddlewareInterface
 
                     $msg = __('errors.forbidden');
                     $view = new \App\View\TemplateEngine();
-                    $innerHtml = "<div class='card text-center p-8 my-8'><h1 class='text-4xl text-warning mb-4'><i class='fa-solid fa-triangle-exclamation mr-2 text-warning'></i>" . htmlspecialchars(__('admin.modules.settings.demo_mode')) . "</h1><p class='text-lg text-muted mb-6'>" . htmlspecialchars($msg) . "</p><a href='" . htmlspecialchars(function_exists('route') ? route('forum.index') : url('/')) . "' class='btn btn--primary'>" . htmlspecialchars(__('admin.error_page.back_to_home')) . "</a></div>";
+                    $innerHtml = "<div class='card text-center p-8 my-8'><h1 class='text-4xl text-warning mb-4'><i class='fa-solid fa-triangle-exclamation mr-2 text-warning'></i>" . sanitize(__('admin.modules.settings.demo_mode')) . "</h1><p class='text-lg text-muted mb-6'>" . sanitize($msg) . "</p><a href='" . sanitize(route('forum.index')) . "' class='btn btn--primary'>" . sanitize(__('admin.error_page.back_to_home')) . "</a></div>";
                     
                     try {
                         $html = $view->render('errors/404', ['message' => $msg], 'layouts/main');

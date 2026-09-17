@@ -252,7 +252,9 @@ document.addEventListener('DOMContentLoaded', () => {
             privateMessages.forEach(m => m.unread = false);
             renderMessages();
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-            fetch('/api/v1/conversations/mark-all-read', {
+            const conversationsMarkAllUrl = document.getElementById('header-messages-container')?.dataset.conversationsMarkAllUrl || window.__appConfig?.api?.conversationsMarkAllRead;
+            if (!conversationsMarkAllUrl) return;
+            fetch(conversationsMarkAllUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -270,7 +272,9 @@ document.addEventListener('DOMContentLoaded', () => {
             notifications.forEach(n => n.unread = false);
             renderNotifications();
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-            fetch('/api/v1/notifications/mark-all-read', {
+            const notificationsMarkAllUrl = document.getElementById('header-notifications-container')?.dataset.notificationsMarkAllUrl || window.__appConfig?.api?.notificationsMarkAllRead;
+            if (!notificationsMarkAllUrl) return;
+            fetch(notificationsMarkAllUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

@@ -144,12 +144,6 @@ final class ViewRegistry
     private function loadBootstrapManifests(): void
     {
         $registry = \App\Core\Features\FeatureRegistry::getDefaultInstance();
-        $pluginManifests = glob(\App\Core\Path::app('Plugins/*/manifest.php')) ?: [];
-        foreach ($pluginManifests as $manifestFile) {
-            $manifest = \App\Core\ConfigLoader::loadFile($manifestFile);
-            if ($manifest instanceof \App\Core\Features\FeatureManifest && !$registry->hasManifest($manifest->getId())) {
-                $registry->registerManifest($manifest);
-            }
-        }
+        \App\Core\Features\FeatureDiscoverer::getInstance()->discover($registry);
     }
 }

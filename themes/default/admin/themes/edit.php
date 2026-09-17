@@ -26,12 +26,12 @@ $themeForm = FormBuilder::create(route('admin.themes.update', ['id' => urlencode
         <div>
             <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
                 <i class="fa-solid fa-paint-roller text-brand-600"></i>
-                <span><?= htmlspecialchars($pageTitle) ?></span>
+                <span><?= sanitize($pageTitle) ?></span>
             </h1>
         </div>
         <a href="<?= route('admin.themes') ?>" class="bg-dark-surface hover:bg-dark-elevated text-dark-muted hover:text-white text-xs font-semibold px-4 py-2 rounded-lg border border-dark-border transition-all flex items-center gap-2">
             <i class="fa-solid fa-arrow-left"></i>
-            <span><?= htmlspecialchars(__('admin.common.cancel'), ENT_QUOTES, 'UTF-8') ?></span>
+            <span><?= sanitize(__('admin.common.cancel')) ?></span>
         </a>
     </div>
 

@@ -62,9 +62,17 @@ class CreatePostHandler implements CommandHandlerInterface
         $post->content = $command->content;
         $post->created_at = date('Y-m-d H:i:s');
         $post->updated_at = date('Y-m-d H:i:s');
+        if ($command->guest_nickname !== null && $command->guest_nickname !== '') {
+            $post->author_name = $command->guest_nickname;
+        }
 
         $this->posts->save($post);
         Hook::doAction('post.created', $post);
+
+        if (function_exists('app') && (int)$post->user_id > 0) {
+            $notificationService = app()->has(\App\Services\FollowerNotificationService::class) ? app(\App\Services\FollowerNotificationService::class) : new \App\Services\FollowerNotificationService();
+            $notificationService->notifyFollowersAboutPost((int)$post->user_id, (int)$post->thread_id, (int)$post->id);
+        }
 
         return $post;
     }

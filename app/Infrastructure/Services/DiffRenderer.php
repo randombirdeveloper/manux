@@ -30,7 +30,7 @@ final class DiffRenderer implements DiffRendererInterface
 
         foreach ($diff as $item) {
             $type = $item['type'];
-            $line = htmlspecialchars($item['line'], ENT_QUOTES, 'UTF-8');
+            $line = sanitize($item['line']);
             $lineContent = $line === '' ? '&nbsp;' : $line;
 
             if ($type === 'added') {

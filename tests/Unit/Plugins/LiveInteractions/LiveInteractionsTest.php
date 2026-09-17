@@ -48,7 +48,7 @@ final class LiveInteractionsTest extends TestCase
 
     public function testTypingEndpointPublishesEventToTopic(): void
     {
-        $request = RouteFixtureFactory::createRequest('POST', '/api/v1/threads/5/typing', [], [], [], 42);
+        $request = RouteFixtureFactory::createRequest('POST', route_path('api.v1.post.threads.id.typing', ['id' => 5]), [], [], [], 42);
 
         $response = $this->controller->typing($request, 5);
 
@@ -68,7 +68,7 @@ final class LiveInteractionsTest extends TestCase
 
     public function testPresenceAndLeaveEndpointsTrackMembersAndPublish(): void
     {
-        $joinRequest = RouteFixtureFactory::createRequest('POST', '/api/v1/threads/7/presence', [], [], [], 42);
+        $joinRequest = RouteFixtureFactory::createRequest('POST', route_path('api.v1.delete.threads.id.presence', ['id' => 7]), [], [], [], 42);
         $joinResponse = $this->controller->presence($joinRequest, 7);
 
         self::assertSame(200, $joinResponse->getStatusCode());
@@ -77,7 +77,7 @@ final class LiveInteractionsTest extends TestCase
         self::assertSame('https://hub.example.com/realtime/threads/7/presence', $joinData['data']['topic']);
         self::assertArrayHasKey('members', $joinData['data']);
 
-        $leaveRequest = RouteFixtureFactory::createRequest('DELETE', '/api/v1/threads/7/presence', [], [], [], 42);
+        $leaveRequest = RouteFixtureFactory::createRequest('DELETE', route_path('api.v1.delete.threads.id.presence', ['id' => 7]), [], [], [], 42);
         $leaveResponse = $this->controller->leave($leaveRequest, 7);
 
         self::assertSame(200, $leaveResponse->getStatusCode());
@@ -90,7 +90,7 @@ final class LiveInteractionsTest extends TestCase
 
     public function testVoteEndpointPublishesScoreUpdate(): void
     {
-        $request = RouteFixtureFactory::createRequest('POST', '/api/v1/threads/12/live-vote', [], [
+        $request = RouteFixtureFactory::createRequest('POST', route_path('api.v1.post.threads.id.live_vote', ['id' => 12]), [], [
             'post_id' => 99,
             'score' => 15,
         ], [], 42);

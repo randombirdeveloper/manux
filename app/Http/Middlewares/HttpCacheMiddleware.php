@@ -122,17 +122,64 @@ final class HttpCacheMiddleware implements MiddlewareInterface
             return true;
         }
 
-        $path = $request->getUri()->getPath();
-        $adminBase = '/' . (function_exists('admin_prefix') ? admin_prefix() : 'admin');
+        $routeName = (string)($request->getAttribute('route_name') ?? '');
+        if ($routeName !== '') {
+            $sensitiveRoutePrefixes = ['admin.', 'messages.', 'conversations.', 'notifications.', 'user.settings.', 'auth.'];
+            foreach ($sensitiveRoutePrefixes as $sp) {
+                if (str_starts_with($routeName, $sp) || $routeName === rtrim($sp, '.')) {
+                    return true;
+                }
+            }
+        }
 
-        if (
-            str_starts_with($path, $adminBase) ||
-            str_starts_with($path, '/messages') ||
-            str_starts_with($path, '/conversations') ||
-            str_starts_with($path, '/notifications') ||
-            str_starts_with($path, '/user/settings') ||
-            str_starts_with($path, '/auth/')
-        ) {
+        $path = '/' . trim($request->getUri()->getPath(), '/');
+        $adminDir = function_exists('admin_dir') ? admin_dir() : (function_exists('admin_prefix') ? admin_prefix() : 'admin');
+        $adminBases = ['/' . trim($adminDir, '/')];
+        if (function_exists('__')) {
+            $supportedLocales = supported_locales();
+            foreach ($supportedLocales as $loc) {
+                $transAdmin = __('routes.admin_prefix', [], $loc);
+                if ($transAdmin !== '' && $transAdmin !== 'routes.admin_prefix' && !str_starts_with($transAdmin, 'routes.')) {
+                    $adminBases[] = '/' . trim($transAdmin, '/');
+                }
+            }
+        }
+        foreach (array_unique($adminBases) as $ab) {
+            if ($path === $ab || str_starts_with($path, $ab . '/')) {
+                return true;
+            }
+        }
+
+        $sensitiveRouteNames = [
+            'notifications.index',
+            'conversations.index',
+            'conversations.show',
+            'user.sessions.index',
+            'login',
+            'register',
+            'logout',
+        ];
+        $sensitivePaths = [];
+        if (class_exists(\App\Core\Routing\RouteCatalog::class)) {
+            $catalog = \App\Core\Routing\RouteCatalog::getDefaultInstance();
+            foreach ($sensitiveRouteNames as $name) {
+                if ($catalog->has($name)) {
+                    $def = $catalog->get($name);
+                    if ($def !== null) {
+                        foreach ($catalog->getPathResolver()->resolveRegistrationPaths($def) as $rp) {
+                            $sensitivePaths[] = '/' . trim($rp, '/');
+                        }
+                    }
+                }
+            }
+        }
+        foreach (array_unique($sensitivePaths) as $sp) {
+            if ($path === $sp || str_starts_with($path, $sp . '/')) {
+                return true;
+            }
+        }
+
+        if (str_starts_with($path, '/messages')) {
             return true;
         }
 

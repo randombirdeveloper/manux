@@ -6,23 +6,24 @@ namespace App\Infrastructure\Services;
 
 use App\Application\Contracts\SystemMetricsProviderInterface;
 use App\Database\Connection;
-use PDO;
-use Throwable;
+use App\Database\DatabaseInspectionService;
 
 class DefaultSystemMetricsProvider implements SystemMetricsProviderInterface
 {
     private Connection $connection;
+    private DatabaseInspectionService $inspectionService;
 
-    public function __construct(?Connection $connection = null)
+    public function __construct(?Connection $connection = null, ?DatabaseInspectionService $inspectionService = null)
     {
-        $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
+        $this->connection = $connection ?? (function_exists('app') && app()->has(Connection::class) ? app(Connection::class) : new Connection());
+        $this->inspectionService = $inspectionService ?? new DatabaseInspectionService($this->connection);
     }
 
     public function getMetrics(): array
     {
         $memUsage = memory_get_usage(true);
         $memPeak = memory_get_peak_usage(true);
-        $diskPath = defined('ROOT_DIR') ? ROOT_DIR : dirname(__DIR__, 3);
+        $diskPath = \App\Core\Path::base();
         $diskFree = @disk_free_space($diskPath);
         $diskTotal = @disk_total_space($diskPath);
 
@@ -41,45 +42,9 @@ class DefaultSystemMetricsProvider implements SystemMetricsProviderInterface
             }
         }
 
-        $tables = [];
-        $dbDriver = 'sqlite';
-        $dbSize = '0 KB';
-
-        try {
-            $pdo = $this->connection->getPdo();
-            $dbDriver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-
-            if ($dbDriver === 'sqlite') {
-                $dbFile = (string)($_ENV['DB_DATABASE'] ?? '');
-                if (file_exists($dbFile)) {
-                    $dbSize = $this->formatBytes((int)filesize($dbFile));
-                }
-                $stmt = $pdo->query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name ASC");
-                if ($stmt !== false) {
-                    while ($row = $stmt->fetch()) {
-                        $tblName = (string)$row['name'];
-                        $cntStmt = $pdo->query("SELECT COUNT(*) FROM \"{$tblName}\"");
-                        $cnt = $cntStmt !== false ? (int)$cntStmt->fetchColumn() : 0;
-                        $tables[] = [
-                            'name' => $tblName,
-                            'rows' => $cnt,
-                        ];
-                    }
-                }
-            } else {
-                $stmt = $pdo->query("SHOW TABLE STATUS");
-                if ($stmt !== false) {
-                    while ($row = $stmt->fetch()) {
-                        $tables[] = [
-                            'name' => (string)($row['Name'] ?? ''),
-                            'rows' => (int)($row['Rows'] ?? 0),
-                        ];
-                    }
-                }
-            }
-        } catch (Throwable $e) {
-            $tables = [];
-        }
+        $tables = $this->inspectionService->getTableMetrics();
+        $dbDriver = $this->connection->getDriver();
+        $dbSize = $this->inspectionService->getDatabaseSizeFormatted();
 
         return [
             'php_version' => PHP_VERSION,

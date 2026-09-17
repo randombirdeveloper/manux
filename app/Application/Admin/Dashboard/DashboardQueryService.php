@@ -25,7 +25,7 @@ final class DashboardQueryService
         $userCount = $this->users->count();
         $threadCount = $this->threads->count();
         $postCount = $this->posts->count();
-        $reportsCount = $this->reports->count(['status' => 'pending']);
+        $reportsCount = $this->reports->count(['status' => \App\Domain\Enums\ReportStatus::PENDING->value]);
 
         $usersThisWeek = $this->users->count(['created_at' => ['operator' => '>=', 'value' => $sevenDaysAgo]]);
         $threadsThisWeek = $this->threads->count(['created_at' => ['operator' => '>=', 'value' => $sevenDaysAgo]]);

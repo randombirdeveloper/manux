@@ -1,0 +1,31 @@
+{
+    "id": "discovery",
+    "type": "module",
+    "version": "1.0.0",
+    "contractVersion": "1.0",
+    "provider": "App\\Modules\\Discovery\\DiscoveryServiceProvider",
+    "dependencies": {
+        "required": [
+            "identity_access",
+            "forum"
+        ],
+        "optional": [
+            "experience",
+            "engagement"
+        ]
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\Modules\\Discovery\\": ""
+        }
+    },
+    "resources": {
+        "routes": [
+            "Infrastructure/Http/Routes/web.php",
+            "Infrastructure/Http/Routes/api.php"
+        ],
+        "translations": [
+            "Resources/lang"
+        ]
+    }
+}

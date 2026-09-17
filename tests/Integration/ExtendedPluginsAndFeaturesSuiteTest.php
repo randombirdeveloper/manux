@@ -272,7 +272,7 @@ final class ExtendedPluginsAndFeaturesSuiteTest extends TestCase
         $this->assertContains((int)$user2->id, $notified);
 
         $rendered = $service->renderMentions($text);
-        $this->assertStringContainsString("<a href='/user/tester_two'", $rendered);
+        $this->assertStringContainsString("<a href='" . route_path('user.profile', ['username' => 'tester_two', 'id' => (string)$user2->id]) . "'", $rendered);
     }
 
     public function testTopicDraftPersistence(): void

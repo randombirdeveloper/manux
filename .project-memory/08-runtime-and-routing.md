@@ -6,8 +6,9 @@
 
 1. `public/index.php`, `bootstrap/app.php`yi yükler ve dönen `App` örneğiyle isteği işler.
 2. Bootstrap `.env`yi yükler, `Config::load(config/)` çağırır ve `config/providers.php` içindeki sağlayıcıların `register()`/`boot()` metodlarını çalıştırır.
-3. `Router` oluşturulur; web ve API kayıt dosyaları tek kaynak olan `route_registry.php`yi okuyup aktif eklenti filtrelerini uygular.
-4. Global pipeline: `ErrorHandlingMiddleware` → `RequestIdMiddleware` → `LocaleMiddleware` → `SecurityHeadersMiddleware` → `DemoModeMiddleware` → `CsrfMiddleware` → global `RateLimiterMiddleware`.
+3. `FeatureRegistry::getDefaultInstance()->registerFeatures($container)` ile otonom modüller ve dinamik eklentiler sıfır-konfigürasyonla taranıp container'a bağlanır; `DatabaseServiceProvider` doğrudan modül başlatmaz.
+4. `Router` oluşturulur; web ve API rotaları `RouteCatalog` üzerinden çekilir; aktif eklenti filtreleri `FeatureAvailabilityInterface` üzerinden uygulanır.
+5. Global pipeline: `ErrorHandlingMiddleware` → `RequestIdMiddleware` → `LocaleMiddleware` → `SecurityHeadersMiddleware` → `DemoModeMiddleware` → `CsrfMiddleware` → global `RateLimiterMiddleware`.
 5. API rotaları ek olarak `ApiAuthMiddleware`, `TenantContextMiddleware` ve gerekliyse `ApiPermissionMiddleware`; web korumalı rotaları `RoutePermissionMiddleware` kullanır.
 
 ## Servis sağlayıcıları

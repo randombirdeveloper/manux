@@ -23,7 +23,7 @@ final class ModerationCommandService
                 return false;
             }
 
-            $report->status = 'resolved';
+            $report->setStatus(\App\Domain\Enums\ReportStatus::RESOLVED);
             $this->reports->save($report);
             return true;
         });
@@ -37,7 +37,7 @@ final class ModerationCommandService
                 return false;
             }
 
-            $report->status = 'dismissed';
+            $report->setStatus(\App\Domain\Enums\ReportStatus::DISMISSED);
             $this->reports->save($report);
             return true;
         });

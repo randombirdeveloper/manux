@@ -89,24 +89,24 @@ class ThemeMarketplaceAndCompilerTest extends TestCase
 
         $controller = new ThemeMarketplaceApiController($client, $engine, $compiler);
 
-        $req = new Psr7Request('GET', '/api/v1/theme/marketplace');
+        $req = new Psr7Request('GET', route_path('api.v1.get.theme.marketplace'));
         $resp = $controller->marketplace($req);
         $this->assertTrue($resp->getStatusCode() === 200);
 
-        $verifyReq = new Psr7Request('POST', '/api/v1/theme/license/verify', [], json_encode([
+        $verifyReq = new Psr7Request('POST', route_path('api.v1.post.theme.license.verify'), [], json_encode([
             'theme' => 'cyberpunk',
             'license_key' => 'VALIDSUB-1234567890-XYZ',
         ]));
         $verifyResp = $controller->verifyLicense($verifyReq);
         $this->assertTrue($verifyResp->getStatusCode() === 200);
 
-        $compileReq = new Psr7Request('POST', '/api/v1/theme/compile', [], json_encode([
+        $compileReq = new Psr7Request('POST', route_path('api.v1.post.theme.compile'), [], json_encode([
             'theme' => 'default',
         ]));
         $compileResp = $controller->compile($compileReq);
         $this->assertTrue($compileResp->getStatusCode() === 200);
 
-        $syncReq = new Psr7Request('GET', '/api/v1/theme/live-sync');
+        $syncReq = new Psr7Request('GET', route_path('api.v1.get.theme.live.sync'));
         $syncResp = $controller->liveSync($syncReq);
         $this->assertTrue($syncResp->getStatusCode() === 200);
     }

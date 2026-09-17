@@ -83,7 +83,7 @@ final class SiteSeoPluginTest extends TestCase
         $this->assertStringContainsString('https://forum.local/og-global.png', $headOutput);
         $this->assertStringContainsString('application/ld+json', $headOutput);
 
-        $adminIndex = $this->controller->index(new Psr7Request('GET', '/admin/plugins/site-seo'));
+        $adminIndex = $this->controller->index(new Psr7Request('GET', route_path('admin.plugins.site_seo.update')));
         $this->assertSame(200, $adminIndex->getStatusCode());
 
         $this->plugin->detach();

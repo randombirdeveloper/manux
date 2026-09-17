@@ -1,0 +1,241 @@
+.feed-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.feed-modal[hidden] {
+  display: none !important;
+}
+
+.feed-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.feed-modal__container {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+  z-index: 10;
+}
+
+.feed-modal__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.feed-modal__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #f8fafc;
+  margin: 0;
+}
+
+.feed-modal__close {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  font-size: 1.5rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px;
+}
+
+.feed-modal__close:hover {
+  color: #f8fafc;
+}
+
+.feed-modal__body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.feed-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feed-modal__field--toggle,
+.feed-modal__field--danger {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.feed-modal__label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: #f1f5f9;
+}
+
+.feed-modal__badge {
+  background: rgba(99, 102, 241, 0.2);
+  color: #818cf8;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+
+.feed-modal__help {
+  font-size: 0.82rem;
+  color: #94a3b8;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.feed-modal__range {
+  width: 100%;
+  accent-color: #6366f1;
+  cursor: pointer;
+}
+
+.feed-modal__range-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.feed-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.feed-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.feed-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.feed-switch__slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #334155;
+  transition: 0.2s;
+  border-radius: 24px;
+}
+
+.feed-switch__slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: 0.2s;
+  border-radius: 50%;
+}
+
+.feed-switch input:checked + .feed-switch__slider {
+  background-color: #6366f1;
+}
+
+.feed-switch input:checked + .feed-switch__slider:before {
+  transform: translateX(20px);
+}
+
+.feed-widget {
+  background: var(--surface-card, #1e293b);
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.08));
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.feed-widget__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.feed-widget__title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.feed-widget__icon {
+  color: #818cf8;
+}
+
+.feed-widget__title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+  color: #f8fafc;
+}
+
+.feed-widget__all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+  color: #818cf8;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.feed-widget__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feed-widget__list .feed-card {
+  padding: 14px;
+  border-radius: 10px;
+}
+
+.feed-widget__list .feed-card__title {
+  font-size: 1rem;
+}
+
+.feed-widget__footer {
+  margin-top: 16px;
+  text-align: center;
+}
+
+.feed-widget__more-btn {
+  width: 100%;
+}

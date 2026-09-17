@@ -65,10 +65,10 @@ class AdminBuilderWebController
             'pageTitle' => __('builder.title'),
             'activeRoute' => 'builder',
             'slug' => $slug,
-            'componentsUrl' => function_exists('route') ? route('api.v1.get.builder.components') : url('/api/v1/builder/components'),
-            'layoutsUrl' => function_exists('route') ? route('api.v1.get.builder.layouts') : url('/api/v1/builder/layouts'),
-            'previewUrl' => function_exists('route') ? route('api.v1.post.builder.preview') : url('/api/v1/builder/preview'),
-            'saveLayoutUrl' => function_exists('route') ? route('api.v1.post.builder.layouts') : url('/api/v1/builder/layouts'),
+            'componentsUrl' => route('api.v1.get.builder.components'),
+            'layoutsUrl' => route('api.v1.get.builder.layouts'),
+            'previewUrl' => route('api.v1.post.builder.preview'),
+            'saveLayoutUrl' => route('api.v1.post.builder.layouts'),
         ], 'layouts/admin');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
@@ -86,7 +86,7 @@ class AdminBuilderWebController
         $secondaryLabel = __('admin.modules.themes.name');
         $installedThemesLabel = __('admin.nav.themes');
         $activeText = __('admin.common.active');
-        $formAction = htmlspecialchars(function_exists('route') ? route('admin.themes.customize') : admin_url('themes/customize'));
+        $formAction = sanitize(function_exists('route') ? route('admin.themes.customize') : admin_url('themes/customize'));
 
         $customizerHtml = "<div class='container--fluid p-4'>
             <div class='card p-6 mb-6 card--glass'>
@@ -97,11 +97,11 @@ class AdminBuilderWebController
                         <form action='{$formAction}' method='POST' class='flex flex--col gap--md'>
                             <div class='form-group'>
                                 <label class='form-label'>{$primaryLabel}</label>
-                                <input type='color' name='primary' value='" . htmlspecialchars($customizations['colors']['primary'] ?? '#0284c7') . "' class='input' />
+                                <input type='color' name='primary' value='" . sanitize($customizations['colors']['primary'] ?? '#0284c7') . "' class='input' />
                             </div>
                             <div class='form-group'>
                                 <label class='form-label'>{$secondaryLabel}</label>
-                                <input type='color' name='secondary' value='" . htmlspecialchars($customizations['colors']['secondary'] ?? '#6366f1') . "' class='input' />
+                                <input type='color' name='secondary' value='" . sanitize($customizations['colors']['secondary'] ?? '#6366f1') . "' class='input' />
                             </div>
                             <button type='submit' class='btn btn--primary'>" . __('builder.save_layout') . "</button>
                         </form>
@@ -111,8 +111,8 @@ class AdminBuilderWebController
                         <div class='flex flex--col gap--sm'>";
 
         foreach ($themes as $t) {
-            $name = htmlspecialchars($t['name']);
-            $version = htmlspecialchars($t['version']);
+            $name = sanitize($t['name']);
+            $version = sanitize($t['version']);
             $activeBadge = $t['is_active'] ? "<span class='badge badge--success'>{$activeText}</span>" : "";
 
             $customizerHtml .= "<div class='card card--hoverable p-3 flex justify--between items--center'>

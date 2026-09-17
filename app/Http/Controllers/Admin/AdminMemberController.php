@@ -35,11 +35,11 @@ class AdminMemberController extends AbstractAdminController
         $totalMembers = $result['total'];
         $rolesMap = $this->queryService->getRolesMap();
 
-        $editLabel = htmlspecialchars($this->trans('admin.common.edit'));
-        $banLabel = htmlspecialchars($this->trans('admin.modules.members.ban'));
-        $unbanLabel = htmlspecialchars($this->trans('admin.common.unban'));
-        $deleteLabel = htmlspecialchars($this->trans('admin.common.delete'));
-        $confirmDelete = htmlspecialchars($this->trans('admin.modules.members.confirm_delete'));
+        $editLabel = sanitize($this->trans('admin.common.edit'));
+        $banLabel = sanitize($this->trans('admin.modules.members.ban'));
+        $unbanLabel = sanitize($this->trans('admin.common.unban'));
+        $deleteLabel = sanitize($this->trans('admin.common.delete'));
+        $confirmDelete = sanitize($this->trans('admin.modules.members.confirm_delete'));
 
         $stats = $this->queryService->getStats($totalMembers);
 
@@ -53,11 +53,11 @@ class AdminMemberController extends AbstractAdminController
                 $initials = mb_strtoupper(mb_substr((string)$val, 0, 2, 'UTF-8'), 'UTF-8');
                 return "<div class='flex items-center gap-3'>
                     <div class='w-8 h-8 rounded-full bg-brand-600/20 border border-brand-600/40 text-brand-400 font-bold text-xs flex items-center justify-center flex-shrink-0'>{$initials}</div>
-                    <span class='text-white font-bold'>" . htmlspecialchars((string)$val) . "</span>
+                    <span class='text-white font-bold'>" . sanitize((string)$val) . "</span>
                 </div>";
             })
             ->addColumn('email', $this->trans('admin.modules.members.email'), function($val) {
-                return "<span class='text-dark-muted'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-dark-muted'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('role', $this->trans('admin.modules.members.role'), function($val) use ($rolesMap) {
                 $roleId = (int)($val ?? 0);
@@ -71,18 +71,18 @@ class AdminMemberController extends AbstractAdminController
                         $name = $trans;
                     }
                 }
-                return "<span class='px-2.5 py-0.5 rounded-full text-xs font-semibold bg-dark-bg border border-dark-border text-brand-400'>" . htmlspecialchars($name) . "</span>";
+                return "<span class='px-2.5 py-0.5 rounded-full text-xs font-semibold bg-dark-bg border border-dark-border text-brand-400'>" . sanitize($name) . "</span>";
             })
             ->addColumn('status', $this->trans('admin.common.status'), function($val, $row) {
                 $status = (string)($val ?? 'active');
                 $isBanned = ((int)($row['role_id'] ?? 0) === 4 || $status === 'banned');
                 if ($isBanned) {
-                    return "<span class='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20'><span class='w-1.5 h-1.5 rounded-full bg-rose-400'></span>" . htmlspecialchars($this->trans('admin.modules.members.banned')) . "</span>";
+                    return "<span class='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20'><span class='w-1.5 h-1.5 rounded-full bg-rose-400'></span>" . sanitize($this->trans('admin.modules.members.banned')) . "</span>";
                 }
-                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . htmlspecialchars($this->trans('admin.common.active')) . "</span>";
+                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . sanitize($this->trans('admin.common.active')) . "</span>";
             })
             ->addColumn('created_at', $this->trans('admin.common.date'), function($val) {
-                return "<span class='text-dark-muted text-xs font-mono'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-dark-muted text-xs font-mono'>" . sanitize((string)$val) . "</span>";
             }, 'center')
             ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($editLabel, $banLabel, $unbanLabel, $deleteLabel, $confirmDelete) {
                 $editUrl = route('admin.members.edit', ['id' => $row['id']]);

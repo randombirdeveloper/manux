@@ -72,7 +72,17 @@ final class MentionNotificationService
     {
         return preg_replace_callback('/(?<!\w)@([a-zA-Z0-9_]{3,30})/', function ($matches) {
             $username = htmlspecialchars($matches[1], ENT_QUOTES, 'UTF-8');
-            return "<a href='/user/{$username}' class='mention-tag font-semibold text-brand-400 hover:text-brand-300 hover:underline'>@{$username}</a>";
+            $user = $this->users->findByUsername($matches[1]);
+            if ($user instanceof User && $user->id !== null) {
+                $targetUrl = function_exists('route_path')
+                    ? route_path('user.profile', ['username' => $user->username, 'id' => (string)$user->id])
+                    : (function_exists('route') ? route('user.profile', ['username' => $user->username, 'id' => (string)$user->id]) : "/user/{$user->username}-{$user->id}");
+            } else {
+                $targetUrl = function_exists('route_path')
+                    ? route_path('user.profile', ['username' => $username, 'id' => '0'])
+                    : (function_exists('route') ? route('user.profile', ['username' => $username, 'id' => '0']) : "/user/{$username}");
+            }
+            return "<a href='{$targetUrl}' class='mention-tag font-semibold text-brand-400 hover:text-brand-300 hover:underline'>@{$username}</a>";
         }, $content) ?? $content;
     }
 }

@@ -39,7 +39,7 @@ class InstantSearchEngineTest extends TestCase
         $provider = new \App\Infrastructure\Services\DefaultInstantSearchProvider($searchManager, $threads);
 
         $controller = new InstantSearchApiController($provider);
-        $request = new Psr7Request('GET', '/api/v1/search/instant?q=Test');
+        $request = new Psr7Request('GET', route_path('api.v1.get.search.instant') . '?q=Test');
 
         $response = $controller->search($request);
         $this->assertEquals(200, $response->getStatusCode());

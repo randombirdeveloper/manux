@@ -8,10 +8,10 @@ use PDO;
 
 class MemoryPdoStatement
 {
-    private array $results = [];
-    private int $affectedRows = 0;
-    private int $cursor = 0;
-    private ?string $selectedColumn = null;
+    protected array $results = [];
+    protected int $affectedRows = 0;
+    protected int $cursor = 0;
+    protected ?string $selectedColumn = null;
 
     public function __construct(array $results = [], int $affectedRows = 0, ?string $selectedColumn = null)
     {
@@ -90,5 +90,11 @@ class MemoryPdoStatement
     public function setAffectedRows(int $count): void
     {
         $this->affectedRows = $count;
+    }
+
+    public function setResults(array $results): void
+    {
+        $this->results = $results;
+        $this->cursor = 0;
     }
 }

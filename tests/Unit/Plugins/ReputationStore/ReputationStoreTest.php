@@ -303,7 +303,7 @@ final class ReputationStoreTest extends TestCase
 
         $controller = new AdminReputationStoreController($this->service, $responder, $translator);
 
-        $createQuestRequest = RouteFixtureFactory::createRequest('POST', '/admin/reputation-store/quests', [], [
+        $createQuestRequest = RouteFixtureFactory::createRequest('POST', route_path('admin.reputation_store.quests.create'), [], [
             'name' => 'Admin Created Quest',
             'description' => 'Test description',
             'event' => 'post_created',
@@ -314,7 +314,7 @@ final class ReputationStoreTest extends TestCase
         $resp = $controller->createQuest($createQuestRequest);
         self::assertSame(302, $resp->getStatusCode());
 
-        $createItemRequest = RouteFixtureFactory::createRequest('POST', '/admin/reputation-store/items', [], [
+        $createItemRequest = RouteFixtureFactory::createRequest('POST', route_path('admin.reputation_store.items.create'), [], [
             'name' => 'Admin Created Frame',
             'type' => 'profile_frame',
             'cost' => 80,

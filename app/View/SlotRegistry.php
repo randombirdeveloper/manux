@@ -10,6 +10,7 @@ use App\View\Components\ComponentInterface;
 final class SlotRegistry
 {
     private static array $slots = [];
+    private static array $sortedSlots = [];
 
     public static function register(string $slotName, string|callable $componentOrCallback, int $priority = 10, array $props = [], ?string $ownerId = null): void
     {
@@ -26,11 +27,13 @@ final class SlotRegistry
             'props' => $props,
             'owner' => $ownerId,
         ];
+        unset(self::$sortedSlots[$slotName]);
     }
 
     public static function unregister(string $slotName): void
     {
         unset(self::$slots[$slotName]);
+        unset(self::$sortedSlots[$slotName]);
     }
 
     public static function unregisterOwner(string $ownerId): void
@@ -49,21 +52,41 @@ final class SlotRegistry
                 unset(self::$slots[$slotName]);
             }
         }
+        self::$sortedSlots = [];
     }
 
     public static function render(string $slotName, array $context = []): string
+    {
+        return self::renderFiltered($slotName, $context, []);
+    }
+
+    public static function renderFiltered(string $slotName, array $context = [], array $excluded = []): string
     {
         if (!isset(self::$slots[$slotName])) {
             return '';
         }
 
-        $sortedGroups = self::$slots[$slotName];
-        ksort($sortedGroups);
+        if (!isset(self::$sortedSlots[$slotName])) {
+            $sorted = self::$slots[$slotName];
+            ksort($sorted);
+            self::$sortedSlots[$slotName] = $sorted;
+        }
+
+        $sortedGroups = self::$sortedSlots[$slotName];
 
         $html = '';
         foreach ($sortedGroups as $group) {
             foreach ($group as $item) {
                 $handler = $item['handler'];
+                $owner = $item['owner'] ?? null;
+
+                if ($owner !== null && in_array($owner, $excluded, true)) {
+                    continue;
+                }
+                if (is_string($handler) && in_array($handler, $excluded, true)) {
+                    continue;
+                }
+
                 $props = array_merge($item['props'], $context);
 
                 if (is_string($handler) && class_exists($handler)) {
@@ -100,5 +123,6 @@ final class SlotRegistry
     public static function clear(): void
     {
         self::$slots = [];
+        self::$sortedSlots = [];
     }
 }

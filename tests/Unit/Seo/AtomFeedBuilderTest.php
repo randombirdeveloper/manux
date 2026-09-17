@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Unit\Seo;
 
 use App\Seo\Feed\AtomFeedBuilder;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 use SimpleXMLElement;
 
+#[Group('seo')]
 final class AtomFeedBuilderTest extends TestCase
 {
     public function testAtomFeedBuilderProducesWellFormedXmlWithRequiredElements(): void

@@ -8,13 +8,47 @@ use App\I18n\Translator;
 
 final class PermissionCatalogService
 {
+    private static array $dynamicGroups = [];
+
     public function __construct(
         private readonly Translator $translator
     ) {}
 
+    public static function registerGroup(string $groupKey, array $groupData, ?string $owner = null): void
+    {
+        if ($owner !== null) {
+            $groupData['owner'] = $owner;
+        }
+        self::$dynamicGroups[$groupKey] = $groupData;
+    }
+
+    public static function unregisterOwner(string $owner): void
+    {
+        foreach (self::$dynamicGroups as $groupKey => $groupData) {
+            if (($groupData['owner'] ?? null) === $owner) {
+                unset(self::$dynamicGroups[$groupKey]);
+            }
+        }
+    }
+
+    public static function unregisterGroup(string $groupKey): void
+    {
+        unset(self::$dynamicGroups[$groupKey]);
+    }
+
+    public static function clearGroups(): void
+    {
+        self::$dynamicGroups = [];
+    }
+
+    public static function getDynamicGroups(): array
+    {
+        return self::$dynamicGroups;
+    }
+
     public function getPermissionGroups(): array
     {
-        return [
+        $core = [
             'threads' => [
                 'title' => $this->translator->trans('permissions.groups.threads'),
                 'permissions' => [
@@ -26,6 +60,7 @@ final class PermissionCatalogService
                     'thread.delete_any' => $this->translator->trans('permissions.thread.delete_any'),
                     'thread.lock' => $this->translator->trans('permissions.thread.lock'),
                     'thread.pin' => $this->translator->trans('permissions.thread.pin'),
+                    'feed.discover.view' => $this->translator->trans('permissions.feed.discover_view'),
                 ],
             ],
             'posts' => [
@@ -72,6 +107,7 @@ final class PermissionCatalogService
                 'permissions' => [
                     'theme.view' => $this->translator->trans('permissions.theme.view'),
                     'theme.customize' => $this->translator->trans('permissions.theme.customize'),
+                    'theme.pagebuilder.publish' => $this->translator->trans('permissions.theme.pagebuilder_publish'),
                     'theme.install' => $this->translator->trans('permissions.theme.install'),
                     'plugin.view' => $this->translator->trans('permissions.plugin.view'),
                     'plugin.manage' => $this->translator->trans('permissions.plugin.manage'),
@@ -104,5 +140,14 @@ final class PermissionCatalogService
                 ],
             ],
         ];
+
+        foreach (self::$dynamicGroups as $key => $group) {
+            $core[$key] = [
+                'title' => (string)($group['title'] ?? $key),
+                'permissions' => (array)($group['permissions'] ?? []),
+            ];
+        }
+
+        return $core;
     }
 }

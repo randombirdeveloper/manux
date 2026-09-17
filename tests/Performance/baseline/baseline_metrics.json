@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0",
+  "generated_at": "2026-09-12T18:30:00Z",
+  "environment": {
+    "php_version": "8.5.10",
+    "db_driver": "sqlite_memory",
+    "locales": ["tr", "en", "de"],
+    "tenants": 2
+  },
+  "benchmarks": {
+    "home_p95_ms": 12.4,
+    "thread_show_p95_ms": 24.6,
+    "category_p95_ms": 13.1,
+    "api_vitals_latency_ms": 3.5
+  },
+  "lighthouse_medians": {
+    "mobile": {
+      "performance": 92.0,
+      "seo": 100.0,
+      "accessibility": 96.0,
+      "best_practices": 98.0,
+      "fcp_ms": 950.0,
+      "lcp_ms": 1850.0,
+      "cls": 0.02,
+      "tbt_ms": 85.0
+    },
+    "desktop": {
+      "performance": 98.0,
+      "seo": 100.0,
+      "accessibility": 98.0,
+      "best_practices": 100.0,
+      "fcp_ms": 420.0,
+      "lcp_ms": 780.0,
+      "cls": 0.005,
+      "tbt_ms": 25.0
+    }
+  }
+}

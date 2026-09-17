@@ -15,6 +15,8 @@ final class FeatureRegistry
 
     private array $providers = [];
 
+    private bool $discovering = false;
+
     public static function getDefaultInstance(): self
     {
         if (self::$defaultInstance === null) {
@@ -39,18 +41,53 @@ final class FeatureRegistry
         $this->manifests[$id] = $manifest;
     }
 
+    public function ensureDiscovered(): void
+    {
+        if ($this->discovering || !empty($this->manifests)) {
+            return;
+        }
+
+        $this->discovering = true;
+        try {
+            FeatureDiscoverer::getInstance()->discover($this);
+        } finally {
+            $this->discovering = false;
+        }
+    }
+
     public function hasManifest(string $id): bool
     {
+        $this->ensureDiscovered();
         return isset($this->manifests[$id]);
+    }
+
+    public function isActive(string $nameOrSlug): bool
+    {
+        $this->ensureDiscovered();
+        if (isset($this->manifests[$nameOrSlug])) {
+            return true;
+        }
+
+        $normalizedSearch = str_replace(['_', '-'], '', strtolower($nameOrSlug));
+        foreach ($this->manifests as $id => $manifest) {
+            $normalizedId = str_replace(['_', '-'], '', strtolower((string)$id));
+            if ($id === $nameOrSlug || $normalizedId === $normalizedSearch) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function getManifest(string $id): ?FeatureManifest
     {
+        $this->ensureDiscovered();
         return $this->manifests[$id] ?? null;
     }
 
     public function getManifests(): array
     {
+        $this->ensureDiscovered();
         $sorted = $this->manifests;
         uasort($sorted, static function (FeatureManifest $a, FeatureManifest $b): int {
             $cmp = $a->getPriority() <=> $b->getPriority();
@@ -61,6 +98,25 @@ final class FeatureRegistry
         });
 
         return $sorted;
+    }
+
+    public function registerFeatures(Container $container): void
+    {
+        $this->ensureDiscovered();
+        foreach ($this->getManifests() as $manifest) {
+            $provider = $this->getProvider($manifest->getId(), $container);
+            $basePath = dirname((new \ReflectionClass($provider))->getFileName());
+            $regContext = new \Framework\Engine\ExtensionRegistrationContext($container, $manifest->getId(), $basePath);
+            $refMethod = new \ReflectionMethod($provider, 'register');
+            $firstParam = $refMethod->getParameters()[0] ?? null;
+            $paramType = $firstParam?->getType();
+            $typeName = $paramType instanceof \ReflectionNamedType ? $paramType->getName() : '';
+            if ($typeName === Container::class || is_subclass_of($typeName, Container::class)) {
+                $provider->register($container);
+            } else {
+                $provider->register($regContext);
+            }
+        }
     }
 
     public function getProvider(string $id, ?Container $container = null): FeatureProviderInterface

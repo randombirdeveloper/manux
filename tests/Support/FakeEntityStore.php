@@ -356,6 +356,11 @@ class FakeEntityStore implements EntityStoreInterface, TransactionPortInterface,
         return null;
     }
 
+    public function tableFind(string $table, array $criteria = [], array $orderBy = [], ?int $limit = null, ?int $offset = null): array
+    {
+        return [];
+    }
+
     public function tableDelete(string $table, array $criteria = []): int
     {
         return 0;
@@ -372,6 +377,12 @@ class FakeEntityStore implements EntityStoreInterface, TransactionPortInterface,
             $badgeId = $ref->getProperty('badge_id')->getValue($entity);
             if ($userId !== 0 || $badgeId !== 0) {
                 return $userId . '_' . $badgeId;
+            }
+        }
+        if ($ref->hasProperty('key_name')) {
+            $key = $ref->getProperty('key_name')->getValue($entity);
+            if ($key !== '' && $key !== null) {
+                return $key;
             }
         }
         return spl_object_id($entity);
@@ -429,7 +440,7 @@ class FakeEntityStore implements EntityStoreInterface, TransactionPortInterface,
         $message = new OutboxMessage();
         $message->event_name = $eventType;
         $message->payload = (string)json_encode($payload, JSON_UNESCAPED_UNICODE);
-        $message->status = 'pending';
+        $message->status = \App\Domain\Enums\OutboxStatus::PENDING->value;
         $message->tenant_id = $tenantId;
         $this->save($message);
         return $message;
@@ -437,14 +448,14 @@ class FakeEntityStore implements EntityStoreInterface, TransactionPortInterface,
 
     public function fetchPending(int $limit = 50): array
     {
-        return $this->findBy(OutboxMessage::class, ['status' => 'pending'], ['id' => 'ASC'], $limit);
+        return $this->findBy(OutboxMessage::class, ['status' => \App\Domain\Enums\OutboxStatus::PENDING->value], ['id' => 'ASC'], $limit);
     }
 
     public function markProcessed(int $id): void
     {
         $msg = $this->find(OutboxMessage::class, $id);
         if ($msg) {
-            $msg->status = 'processed';
+            $msg->status = \App\Domain\Enums\OutboxStatus::PROCESSED->value;
             $this->save($msg);
         }
     }
@@ -453,9 +464,19 @@ class FakeEntityStore implements EntityStoreInterface, TransactionPortInterface,
     {
         $msg = $this->find(OutboxMessage::class, $id);
         if ($msg) {
-            $msg->status = 'failed';
+            $msg->status = \App\Domain\Enums\OutboxStatus::FAILED->value;
             $msg->error = $error;
             $this->save($msg);
         }
+    }
+
+    public function query(string $table, ?string $alias = null): \App\Database\Query\QueryBuilder
+    {
+        return (new \App\Database\Query\QueryBuilder())->table($table, $alias);
+    }
+
+    public function batchInsert(string $table, array $rows): int
+    {
+        return count($rows);
     }
 }

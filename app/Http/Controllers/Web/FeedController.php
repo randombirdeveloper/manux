@@ -25,22 +25,34 @@ final class FeedController
     public function index(Psr7Request $request): Psr7Response
     {
         $threads = $this->queryService->getRecentThreads(20);
-        $entries = array_map(function (array $t): array {
+        $contentAccess = class_exists(\App\Core\Container::class) && \App\Core\Container::getInstance()->has(\App\Application\Contracts\ContentAccessConstraintInterface::class)
+            ? \App\Core\Container::getInstance()->get(\App\Application\Contracts\ContentAccessConstraintInterface::class)
+            : null;
+        $curUid = current_user_id() ?? 0;
+
+        $entries = array_map(function (array $t) use ($contentAccess, $curUid): array {
+            $tId = (int)($t['id'] ?? 0);
+            $threadPath = function_exists('thread_url') ? thread_url($t) : route('threads.show', ['id' => $tId]);
+            $content = (string)($t['title'] ?? '');
+            if ($contentAccess !== null && $tId > 0) {
+                $content = $contentAccess->maskAdultExcerpt($content, $tId, $curUid);
+            }
             return [
-                'id' => $this->baseUrl . '/threads/' . ($t['id'] ?? 0),
+                'id' => $this->baseUrl . $threadPath,
                 'title' => (string)($t['title'] ?? ''),
-                'url' => $this->baseUrl . '/threads/' . ($t['id'] ?? 0),
+                'url' => $this->baseUrl . $threadPath,
                 'updated_at' => (string)($t['updated_at'] ?? $t['created_at'] ?? date('c')),
                 'author' => (string)($t['author'] ?? 'Anonymous'),
-                'content' => (string)($t['title'] ?? ''),
+                'content' => $content,
             ];
         }, $threads);
 
+        $feedPath = route_path('feed.index');
         $xml = $this->builder->build(
-            $this->baseUrl . '/feed',
+            $this->baseUrl . $feedPath,
             __('feeds.title.site'),
             $this->baseUrl,
-            $this->baseUrl . '/feed',
+            $this->baseUrl . $feedPath,
             $entries,
             __('feeds.description.site')
         );
@@ -53,23 +65,35 @@ final class FeedController
         $slug = (string)($vars['slug'] ?? '');
         $threads = $this->queryService->getCategoryThreads($slug, 20);
         $catName = $threads[0]['category_name'] ?? $slug;
+        $contentAccess = class_exists(\App\Core\Container::class) && \App\Core\Container::getInstance()->has(\App\Application\Contracts\ContentAccessConstraintInterface::class)
+            ? \App\Core\Container::getInstance()->get(\App\Application\Contracts\ContentAccessConstraintInterface::class)
+            : null;
+        $curUid = current_user_id() ?? 0;
 
-        $entries = array_map(function (array $t): array {
+        $entries = array_map(function (array $t) use ($contentAccess, $curUid): array {
+            $tId = (int)($t['id'] ?? 0);
+            $threadPath = route_path('threads.show', ['id' => $tId, 'slug' => ($t['slug'] ?? $tId)]);
+            $content = (string)($t['title'] ?? '');
+            if ($contentAccess !== null && $tId > 0) {
+                $content = $contentAccess->maskAdultExcerpt($content, $tId, $curUid);
+            }
             return [
-                'id' => $this->baseUrl . '/threads/' . ($t['id'] ?? 0),
+                'id' => $this->baseUrl . $threadPath,
                 'title' => (string)($t['title'] ?? ''),
-                'url' => $this->baseUrl . '/threads/' . ($t['id'] ?? 0),
+                'url' => $this->baseUrl . $threadPath,
                 'updated_at' => (string)($t['updated_at'] ?? $t['created_at'] ?? date('c')),
                 'author' => (string)($t['author'] ?? 'Anonymous'),
-                'content' => (string)($t['title'] ?? ''),
+                'content' => $content,
             ];
         }, $threads);
 
+        $categoryUrl = route_path('categories.show', ['slug' => $slug]);
+        $feedCategoryPath = route_path('feed.category', ['slug' => $slug]);
         $xml = $this->builder->build(
-            $this->baseUrl . '/feed/category/' . rawurlencode($slug),
+            $this->baseUrl . $feedCategoryPath,
             __('feeds.title.category', ['category' => (string)$catName]),
-            $this->baseUrl . '/categories/' . rawurlencode($slug),
-            $this->baseUrl . '/feed/category/' . rawurlencode($slug),
+            $this->baseUrl . $categoryUrl,
+            $this->baseUrl . $feedCategoryPath,
             $entries
         );
 
@@ -79,25 +103,33 @@ final class FeedController
     public function thread(Psr7Request $request, array $vars = []): Psr7Response
     {
         $threadId = (int)($vars['id'] ?? 0);
+        if ($threadId > 0 && class_exists(\App\Core\Container::class) && \App\Core\Container::getInstance()->has(\App\Application\Contracts\ContentAccessConstraintInterface::class)) {
+            $contentAccess = \App\Core\Container::getInstance()->get(\App\Application\Contracts\ContentAccessConstraintInterface::class);
+            if (!$contentAccess->canAccessThread(current_user_id() ?? 0, $threadId)) {
+                return new Psr7Response(403, ['Content-Type' => 'application/atom+xml; charset=UTF-8'], '');
+            }
+        }
         $posts = $this->queryService->getThreadReplies($threadId, 50);
         $threadTitle = $posts[0]['thread_title'] ?? ('#' . $threadId);
+        $threadPath = route_path('threads.show', ['id' => $threadId, 'slug' => $threadTitle]);
 
-        $entries = array_map(function (array $p): array {
+        $entries = array_map(function (array $p) use ($threadPath): array {
             return [
                 'id' => $this->baseUrl . '/posts/' . ($p['id'] ?? 0),
                 'title' => __('feeds.entry.reply_by', ['author' => (string)($p['author'] ?? 'Anonymous')]),
-                'url' => $this->baseUrl . '/threads/' . ($p['thread_id'] ?? 0) . '#post-' . ($p['id'] ?? 0),
+                'url' => $this->baseUrl . $threadPath . '#post-' . ($p['id'] ?? 0),
                 'updated_at' => (string)($p['updated_at'] ?? $p['created_at'] ?? date('c')),
                 'author' => (string)($p['author'] ?? 'Anonymous'),
                 'content' => (string)($p['content'] ?? ''),
             ];
         }, $posts);
 
+        $feedThreadPath = function_exists('route_path') ? route_path('feed.thread', ['id' => $threadId]) : '/feed/thread/' . $threadId;
         $xml = $this->builder->build(
-            $this->baseUrl . '/feed/thread/' . $threadId,
+            $this->baseUrl . $feedThreadPath,
             __('feeds.title.thread', ['thread' => (string)$threadTitle]),
-            $this->baseUrl . '/threads/' . $threadId,
-            $this->baseUrl . '/feed/thread/' . $threadId,
+            $this->baseUrl . $threadPath,
+            $this->baseUrl . $feedThreadPath,
             $entries
         );
 

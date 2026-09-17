@@ -93,16 +93,16 @@ final class TwoFactorAuthPluginTest extends TestCase
     {
         $_SESSION['user_id'] = 101;
 
-        $setupResp = $this->controller->showSetup(new Psr7Request('GET', '/2fa/setup'));
+        $setupResp = $this->controller->showSetup(new Psr7Request('GET', route_path('2fa.setup')));
         $this->assertSame(200, $setupResp->getStatusCode());
         $this->assertNotEmpty($_SESSION['2fa_pending_secret'] ?? '');
         $this->assertNotEmpty($_SESSION['2fa_pending_codes'] ?? '');
 
-        $invalidVerifyReq = (new Psr7Request('POST', '/2fa/verify'))->withParsedBody(['code' => '000000']);
+        $invalidVerifyReq = (new Psr7Request('POST', route_path('2fa.verify')))->withParsedBody(['code' => '000000']);
         $invalidVerifyResp = $this->controller->verifyAndEnable($invalidVerifyReq);
         $this->assertSame(302, $invalidVerifyResp->getStatusCode());
 
-        $disableReq = new Psr7Request('POST', '/2fa/disable');
+        $disableReq = new Psr7Request('POST', route_path('2fa.disable'));
         $disableResp = $this->controller->disable($disableReq);
         $this->assertSame(302, $disableResp->getStatusCode());
     }

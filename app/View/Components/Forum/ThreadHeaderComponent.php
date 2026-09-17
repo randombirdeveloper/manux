@@ -73,8 +73,8 @@ final class ThreadHeaderComponent extends AbstractComponent
         $replyAvail = $slots['replyAvailability'] ?? [];
         $canReply = !empty($replyAvail['can_reply']) || (empty($replyAvail) && !$isLocked && (current_user_id() ?? 0) > 0);
         $isGuest = !empty($replyAvail['is_guest']) || ((current_user_id() ?? 0) <= 0);
-        $threadUrl = (string)($slots['threadUrl'] ?? (function_exists('route') ? route('threads.show', ['id' => $tId]) : "/threads/{$tId}"));
-        $loginUrl = (string)($replyAvail['login_url'] ?? ((function_exists('route') ? route('login') : '/login') . '?return_to=' . urlencode($threadUrl . '#reply-editor')));
+        $threadUrl = (string)($slots['threadUrl'] ?? (function_exists('thread_url') ? thread_url($thread) : route('threads.show', ['id' => $tId])));
+        $loginUrl = (string)($replyAvail['login_url'] ?? (route('login') . '?return_to=' . urlencode($threadUrl . '#reply-editor')));
 
         $html = "<div class='thread-header-card'>
             <div class='thread-header-top'>
@@ -82,27 +82,27 @@ final class ThreadHeaderComponent extends AbstractComponent
 
         if (!empty($p['show_badges'])) {
             if ($isPinned) {
-                $pinnedText = htmlspecialchars((string)__('messages.pinned'));
+                $pinnedText = sanitize((string)__('messages.pinned'));
                 $html .= "<span class='thread-status-badge thread-status-badge--pinned'>
                     <i class='fa-solid fa-thumbtack text-[11px]' aria-hidden='true'></i><span>{$pinnedText}</span>
                 </span>";
             }
             if ($isLocked) {
-                $lockedText = htmlspecialchars((string)__('theme.thread.locked'));
+                $lockedText = sanitize((string)__('theme.thread.locked'));
                 $html .= "<span class='thread-status-badge thread-status-badge--locked'>
                     <span class='thread-lock-icon' aria-hidden='true'><i class='fa-solid fa-lock'></i></span><span>{$lockedText}</span>
                 </span>";
             }
             if ($isSolved) {
-                $solvedText = htmlspecialchars((string)__('threads.solution_badge'));
+                $solvedText = sanitize((string)__('threads.solution_badge'));
                 $html .= "<span class='thread-status-badge thread-status-badge--solved'>
                     <i class='fa-solid fa-check text-[11px]' aria-hidden='true'></i><span>{$solvedText}</span>
                 </span>";
             }
         }
 
-        $repliesLabel = htmlspecialchars((string)__('messages.replies'));
-        $viewsLabel = htmlspecialchars((string)__('messages.views'));
+        $repliesLabel = sanitize((string)__('messages.replies'));
+        $viewsLabel = sanitize((string)__('messages.views'));
         $roleHtml = $roleName !== '' ? "<span class='postbit__user-badge text-[11px] font-medium ml-1'>{$roleName}</span>" : '';
 
         $html .= "</div>
@@ -138,9 +138,9 @@ final class ThreadHeaderComponent extends AbstractComponent
             $html .= "<div class='thread-toolbar'>";
 
             if ($hasSearch) {
-                $searchAction = function_exists('route') ? route('search.results') : (function_exists('url') ? url('/search') : '/search');
-                $searchPlaceholder = htmlspecialchars((string)__('threads.search_in_this_thread'));
-                $searchBtnText = htmlspecialchars((string)__('search_engine.search_button'));
+                $searchAction = route('search.results');
+                $searchPlaceholder = sanitize((string)__('threads.search_in_this_thread'));
+                $searchBtnText = sanitize((string)__('search_engine.search_button'));
                 $html .= "<form action='{$searchAction}' method='GET' class='thread-toolbar__search' role='search'>
                     <i class='fa-solid fa-magnifying-glass' aria-hidden='true'></i>
                     <input type='search' name='q' class='thread-toolbar__search-input' aria-label='{$searchPlaceholder}' placeholder='{$searchPlaceholder}' autocomplete='off' required />
@@ -153,8 +153,8 @@ final class ThreadHeaderComponent extends AbstractComponent
             }
 
             if ($hasActions) {
-                $shareText = htmlspecialchars((string)__('theme.thread.share'));
-                $replyText = htmlspecialchars((string)__('messages.leave_reply'));
+                $shareText = sanitize((string)__('theme.thread.share'));
+                $replyText = sanitize((string)__('messages.leave_reply'));
 
                 $html .= "<div class='thread-header-actions'>";
                 $html .= "<button type='button' class='btn btn--outline thread-toolbar__action' data-action='share' data-url='{$this->sanitize($threadUrl)}' title='{$shareText}' aria-label='{$shareText}'>
@@ -188,25 +188,9 @@ final class ThreadHeaderComponent extends AbstractComponent
         if ($rawDate === '') {
             return '';
         }
-        $time = strtotime($rawDate);
-        if ($time === false) {
-            return substr($rawDate, 0, 10);
+        if (function_exists('format_localized_date')) {
+            return format_localized_date($rawDate);
         }
-        $locale = function_exists('current_locale') ? current_locale() : ($_SESSION['locale'] ?? 'tr');
-        $day = (int)date('j', $time);
-        $month = (int)date('n', $time);
-        $year = date('Y', $time);
-
-        $trMonths = [1 => 'Oca', 2 => 'Şub', 3 => 'Mar', 4 => 'Nis', 5 => 'May', 6 => 'Haz', 7 => 'Tem', 8 => 'Ağu', 9 => 'Eyl', 10 => 'Eki', 11 => 'Kas', 12 => 'Ara'];
-        $enMonths = [1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'May', 6 => 'Jun', 7 => 'Jul', 8 => 'Aug', 9 => 'Sep', 10 => 'Oct', 11 => 'Nov', 12 => 'Dec'];
-        $deMonths = [1 => 'Jan', 2 => 'Feb', 3 => 'Mär', 4 => 'Apr', 5 => 'Mai', 6 => 'Jun', 7 => 'Jul', 8 => 'Aug', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Dez'];
-
-        $monthName = match ($locale) {
-            'en' => $enMonths[$month] ?? (string)$month,
-            'de' => $deMonths[$month] ?? (string)$month,
-            default => $trMonths[$month] ?? (string)$month,
-        };
-
-        return "{$day} {$monthName} {$year}";
+        return substr($rawDate, 0, 10);
     }
 }

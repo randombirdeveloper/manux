@@ -119,7 +119,7 @@ class DefaultAiModerator implements AiModeratorInterface
                 $report->target_type = 'post';
                 $report->target_id = $postId;
                 $report->reason = 'AI automated moderation: ' . implode(', ', $eval['reasons']);
-                $report->status = 'pending';
+                $report->setStatus(\App\Domain\Enums\ReportStatus::PENDING);
                 $report->created_at = date('Y-m-d H:i:s');
                 $this->entityStore->persist($report);
             }

@@ -33,7 +33,7 @@ class PageBuilderApiTest extends TestCase
     public function testPageBuilderComponentsEndpoint(): void
     {
         $controller = new PageBuilderApiController();
-        $request = new Psr7Request('GET', '/api/v1/builder/components');
+        $request = new Psr7Request('GET', route_path('api.v1.get.builder.components'));
         $response = $controller->components($request);
 
         $this->assertTrue($response->getStatusCode() === 200);
@@ -53,13 +53,13 @@ class PageBuilderApiTest extends TestCase
             'layout_data' => ['sections' => []],
         ];
 
-        $request = (new Psr7Request('POST', '/api/v1/builder/layouts', [], json_encode($payload)))
+        $request = (new Psr7Request('POST', route_path('api.v1.post.builder.layouts'), [], json_encode($payload)))
             ->withAttribute('auth_user_id', 1)
             ->withAttribute('tenant_id', 'default');
         $saveResponse = $controller->saveLayout($request);
         $this->assertTrue($saveResponse->getStatusCode() === 200);
 
-        $showRequest = (new Psr7Request('GET', '/api/v1/builder/layouts/custom-page'))->withAttribute('slug', 'custom-page');
+        $showRequest = (new Psr7Request('GET', route_path('api.v1.delete.builder.layouts.slug', ['slug' => 'custom-page'])))->withAttribute('slug', 'custom-page');
         $showResponse = $controller->showLayout($showRequest);
         $this->assertTrue($showResponse->getStatusCode() === 200);
         $body = json_decode((string)$showResponse->getBody(), true);
@@ -72,7 +72,7 @@ class PageBuilderApiTest extends TestCase
         $themeManager = new ThemeManager('default');
         $controller = new ThemeCustomizerApiController($customizer, $themeManager);
 
-        $request = new Psr7Request('GET', '/api/v1/theme/available');
+        $request = new Psr7Request('GET', route_path('api.v1.get.theme.available'));
         $response = $controller->availableThemes($request);
         $this->assertTrue($response->getStatusCode() === 200);
 
@@ -82,11 +82,11 @@ class PageBuilderApiTest extends TestCase
                 'colors' => ['primary' => '#123456'],
             ],
         ];
-        $saveReq = new Psr7Request('POST', '/api/v1/theme/customize', [], json_encode($savePayload));
+        $saveReq = new Psr7Request('POST', route_path('api.v1.post.theme.customize'), [], json_encode($savePayload));
         $saveResp = $controller->saveCustomizations($saveReq);
         $this->assertTrue($saveResp->getStatusCode() === 200);
 
-        $getReq = (new Psr7Request('GET', '/api/v1/theme/customize'))->withAttribute('theme', 'default');
+        $getReq = (new Psr7Request('GET', route_path('api.v1.post.theme.customize')))->withAttribute('theme', 'default');
         $getResp = $controller->getCustomizations($getReq);
         $getJson = json_decode((string)$getResp->getBody(), true);
         $this->assertTrue(str_contains($getJson['data']['css'], '--color-primary: #123456;'));

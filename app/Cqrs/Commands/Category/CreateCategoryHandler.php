@@ -52,6 +52,10 @@ class CreateCategoryHandler implements CommandHandlerInterface
 
         $this->categories->save($category);
 
+        if (function_exists('app') && app()->has(\App\Cache\HybridCacheManager::class)) {
+            app(\App\Cache\HybridCacheManager::class)->flushTags(['categories']);
+        }
+
         return $category;
     }
 }

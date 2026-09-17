@@ -66,7 +66,7 @@ class CqrsAndOutboxExpandedTest extends TestCase
         $msg = new OutboxMessage();
         $msg->event_type = 'thread.created';
         $msg->payload = json_encode(['thread_id' => 101, 'title' => 'Outbox Thread']);
-        $msg->status = 'pending';
+        $msg->setStatus(\App\Domain\Enums\OutboxStatus::PENDING);
         $this->em->save($msg);
 
         $processor = new OutboxProcessor(new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->em));
@@ -74,7 +74,7 @@ class CqrsAndOutboxExpandedTest extends TestCase
         $this->assertTrue($processedCount === 1, 'OutboxProcessor should process 1 pending message');
 
         $refreshedMsg = $this->em->find(OutboxMessage::class, $msg->id);
-        $this->assertTrue($refreshedMsg->status === 'processed', 'Outbox message should be marked processed');
+        $this->assertTrue($refreshedMsg->getStatus() === \App\Domain\Enums\OutboxStatus::PROCESSED, 'Outbox message should be marked processed');
     }
 
     public function testOutboxProcessorEmptyQueue(): void
@@ -93,7 +93,7 @@ class CqrsAndOutboxExpandedTest extends TestCase
             $msg = new OutboxMessage();
             $msg->event_type = "event.type.{$i}";
             $msg->payload = json_encode(['index' => $i]);
-            $msg->status = 'pending';
+            $msg->setStatus(\App\Domain\Enums\OutboxStatus::PENDING);
             $this->em->save($msg);
         }
 

@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
+import { routePath } from '../helpers/routes.js';
 
 test.describe('Discussion Index Page Flow and Layout', () => {
     test.beforeEach(async () => {
@@ -16,7 +17,7 @@ test.describe('Discussion Index Page Flow and Layout', () => {
 
     test('renders full-width spacious panel with toolbar, single/double view switcher, and preserves preference', async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
-        await page.goto('/threads');
+        await page.goto(routePath('threads.index'));
 
         const breadcrumb = page.locator('.breadcrumb-bar');
         await expect(breadcrumb).toBeVisible();
@@ -108,7 +109,7 @@ test.describe('Discussion Index Page Flow and Layout', () => {
 
         for (const vp of viewports) {
             await page.setViewportSize(vp);
-            await page.goto('/threads');
+            await page.goto(routePath('threads.index'));
 
             const hasOverflow = await page.evaluate(() => {
                 return document.documentElement.scrollWidth > document.documentElement.clientWidth;

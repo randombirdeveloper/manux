@@ -48,7 +48,7 @@ final class NoFirstPartyCommentsTest extends TestCase
     private function phpFiles(): array
     {
         $files = [];
-        foreach (['app', 'bootstrap', 'config', 'database', 'lang', 'routes', 'tests', 'themes'] as $root) {
+        foreach (['app', 'bootstrap', 'config', 'database', 'framework', 'lang', 'routes', 'tests', 'themes'] as $root) {
             $directory = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../../' . $root));
             foreach ($directory as $file) {
                 if ($file->isFile() && $file->getExtension() === 'php') {
@@ -63,7 +63,7 @@ final class NoFirstPartyCommentsTest extends TestCase
     private function sourceFiles(): array
     {
         $files = [];
-        foreach (['app', 'bootstrap', 'config', 'database', 'public', 'resources', 'routes', 'themes'] as $root) {
+        foreach (['app', 'bootstrap', 'config', 'database', 'framework', 'public', 'resources', 'routes', 'themes'] as $root) {
             $directory = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../../' . $root));
             foreach ($directory as $file) {
                 if ($file->isFile() && in_array(strtolower($file->getExtension()), ['js', 'css', 'html', 'sh'], true)) {

@@ -87,4 +87,22 @@ class EntityManagerPostRepository implements PostRepositoryInterface
 
         return $this->em->findLatestGroupedWithUser(Post::class, 'thread_id', $cleanIds, 'user_id');
     }
+
+    public function getSolvedThreadIds(array $threadIds = []): array
+    {
+        $cleanIds = array_values(array_filter(array_map('intval', $threadIds), static fn(int $id): bool => $id > 0));
+
+        $query = $this->em->query('posts')
+            ->distinct()
+            ->select('thread_id')
+            ->where('is_solution', 1)
+            ->whereNull('deleted_at');
+
+        if (!empty($cleanIds)) {
+            $query->whereIn('thread_id', $cleanIds);
+        }
+
+        $rows = $query->pluck('thread_id');
+        return array_values(array_unique(array_map('intval', array_filter($rows, static fn($id): bool => $id !== null && (int)$id > 0))));
+    }
 }

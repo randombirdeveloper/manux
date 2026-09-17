@@ -45,4 +45,43 @@ class HealthController
         return $response;
     }
 
+    public function health(ServerRequestInterface $request): ResponseInterface
+    {
+        $services = [];
+        $isHealthy = true;
+
+        if ($this->readinessProbe !== null) {
+            $services = $this->readinessProbe->detailedChecks();
+            foreach ($services as $svc) {
+                if (($svc['status'] ?? '') !== 'up') {
+                    $isHealthy = false;
+                }
+            }
+        } else {
+            $services = [
+                'database' => ['status' => 'down', 'latency_ms' => 0.0],
+            ];
+            $isHealthy = false;
+        }
+
+        $statusCode = $isHealthy ? 200 : 503;
+        $response = new Psr7Response($statusCode, ['Content-Type' => 'application/json']);
+
+        $serverParams = $request->getServerParams();
+        $startTime = isset($serverParams['REQUEST_TIME_FLOAT'])
+            ? (float)$serverParams['REQUEST_TIME_FLOAT']
+            : (isset($_SERVER['REQUEST_TIME_FLOAT']) ? (float)$_SERVER['REQUEST_TIME_FLOAT'] : microtime(true));
+
+        $data = [
+            'status' => $isHealthy ? 'healthy' : 'unhealthy',
+            'services' => $services,
+            'uptime_seconds' => (int)(microtime(true) - $startTime),
+            'memory_mb' => round(memory_get_usage(true) / 1024 / 1024, 2),
+            'timestamp' => date('c'),
+        ];
+
+        $response->getBody()->write((string)json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT));
+        return $response;
+    }
 }
+

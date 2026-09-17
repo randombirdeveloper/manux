@@ -15,7 +15,7 @@ class OpenApiDocumentationTest extends TestCase
         $this->assertTrue(file_exists($file), 'openapi.yaml file must exist');
 
         $content = file_get_contents($file);
-        $registry = require __DIR__ . '/../../routes/route_registry.php';
+        $registry = \App\Core\FileLoader::load('routes.registry');
         $expected = (new OpenApiGenerator(new Translator('en')))->generate($registry);
 
         $this->assertSame($expected, $content);

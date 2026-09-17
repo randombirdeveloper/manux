@@ -78,7 +78,7 @@ class GlobalErrorHandler
             ]);
         } catch (Throwable) {
 
-            $logDir = __DIR__ . '/../../storage/logs';
+            $logDir = \App\Core\Path::storage('logs');
             if (!is_dir($logDir)) {
                 @mkdir($logDir, 0755, true);
             }

@@ -10,10 +10,11 @@ class ProfanityFilter
 
     public function __construct(?array $customWords = null)
     {
-        $baseDir = dirname(__DIR__) . '/Modules/Moderation/Resources/dictionaries';
-        foreach (['en', 'tr', 'de'] as $loc) {
+        $baseDir = \App\Core\Path::app('Modules/Moderation/Resources/dictionaries');
+        $locales = supported_locales();
+        foreach ($locales as $loc) {
             $file = "{$baseDir}/{$loc}/profanity.php";
-                $this->words[$loc] = (array)\App\Core\ConfigLoader::loadFile($file);
+            $this->words[$loc] = (array)\App\Core\ConfigLoader::loadFile($file);
         }
 
         if (empty($this->words['en'])) {

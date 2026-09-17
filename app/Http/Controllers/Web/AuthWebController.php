@@ -4,264 +4,153 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
-use App\Application\Contracts\SessionAuthenticatorInterface;
+use App\Application\Auth\AuthenticationFlowService;
+use App\Application\Auth\EmailVerificationService;
+use App\Application\Auth\PasswordPolicyService;
+use App\Application\Auth\RegistrationFlowService;
+use App\Application\Auth\RememberLoginService;
 use App\Application\Contracts\LoginSecurityInterface;
-use App\Cqrs\CommandBus;
-use App\Cqrs\Commands\LoginUserCommand;
-use App\Cqrs\Commands\RegisterUserCommand;
-use App\Domain\Entities\User;
-use App\Exceptions\ValidationException;
-use App\Http\Psr7Request;
+use App\Application\Contracts\SessionAuthenticatorInterface;
 use App\Auth\PasswordResetManager;
-use App\Notifications\MailerInterface;
+use App\Cqrs\CommandBus;
+use App\Cqrs\Commands\Auth\LoginUserCommand;
+use App\Cqrs\Commands\Auth\RegisterUserCommand;
+use App\Http\Controllers\Web\Auth\EmailVerificationWebController;
+use App\Http\Controllers\Web\Auth\LoginWebController;
+use App\Http\Controllers\Web\Auth\PasswordResetWebController;
+use App\Http\Controllers\Web\Auth\RegisterWebController;
+use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Modules\IdentityAccess\Domain\Repository\EmailVerificationTokenRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\RememberLoginTokenRepositoryInterface;
+use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
+use App\Notifications\MailerInterface;
+use App\Settings\SettingsSchemaManager;
 use App\View\TemplateEngine;
 
 class AuthWebController
 {
-    private readonly ?PasswordResetManager $passwordResetManager;
+    private readonly LoginWebController $loginController;
+    private readonly RegisterWebController $registerController;
+    private readonly PasswordResetWebController $passwordResetController;
+    private readonly EmailVerificationWebController $verificationController;
 
     public function __construct(
-        private readonly Translator $translator,
-        private readonly TemplateEngine $view,
-        private readonly CommandBus $commandBus,
-        private readonly SessionAuthenticatorInterface $session,
-        private readonly ?LoginSecurityInterface $loginSecurity = null,
+        Translator $translator,
+        TemplateEngine $view,
+        CommandBus $commandBus,
+        SessionAuthenticatorInterface $session,
+        ?RegistrationFlowService $registrationFlowService = null,
+        ?AuthenticationFlowService $authenticationFlowService = null,
+        ?RememberLoginService $rememberLoginService = null,
+        ?EmailVerificationService $emailVerificationService = null,
+        ?PasswordPolicyService $passwordPolicyService = null,
+        ?LoginSecurityInterface $loginSecurity = null,
         ?PasswordResetManager $passwordResetManager = null,
-        private readonly ?MailerInterface $mailer = null
+        ?MailerInterface $mailer = null,
+        ?SettingsSchemaManager $settings = null,
+        ?UserRepositoryInterface $userRepository = null
     ) {
-        $this->passwordResetManager = $passwordResetManager ?? (\App\Core\Container::getInstance()->has(PasswordResetManager::class) ? \App\Core\Container::getInstance()->get(PasswordResetManager::class) : null);
+        $container = \App\Core\Container::getInstance();
+
+        $policy = $passwordPolicyService ?? ($container->has(PasswordPolicyService::class) ? $container->get(PasswordPolicyService::class) : new PasswordPolicyService($translator));
+        $remember = $rememberLoginService ?? ($container->has(RememberLoginService::class) ? $container->get(RememberLoginService::class) : new RememberLoginService($container->has(RememberLoginTokenRepositoryInterface::class) ? $container->get(RememberLoginTokenRepositoryInterface::class) : null));
+        $users = $userRepository ?? ($container->has(UserRepositoryInterface::class) ? $container->get(UserRepositoryInterface::class) : null);
+        $verify = $emailVerificationService ?? ($container->has(EmailVerificationService::class) ? $container->get(EmailVerificationService::class) : new EmailVerificationService($container->has(EmailVerificationTokenRepositoryInterface::class) ? $container->get(EmailVerificationTokenRepositoryInterface::class) : null, $users, $mailer, $translator));
+        $cfg = $settings ?? ($container->has(SettingsSchemaManager::class) ? $container->get(SettingsSchemaManager::class) : new SettingsSchemaManager());
+        $regFlow = $registrationFlowService ?? ($container->has(RegistrationFlowService::class) ? $container->get(RegistrationFlowService::class) : new RegistrationFlowService($users, $policy, $cfg, $session, $container->has(\App\Cqrs\Outbox\OutboxDispatcher::class) ? $container->get(\App\Cqrs\Outbox\OutboxDispatcher::class) : null, $verify, $translator));
+        $authFlow = $authenticationFlowService ?? ($container->has(AuthenticationFlowService::class) ? $container->get(AuthenticationFlowService::class) : new AuthenticationFlowService($users, $session, $remember, $loginSecurity, $cfg, $translator));
+        $pwdReset = $passwordResetManager ?? ($container->has(PasswordResetManager::class) ? $container->get(PasswordResetManager::class) : null);
+
+        $this->loginController = new LoginWebController($translator, $view, $commandBus, $session, $authFlow, $remember, $loginSecurity, $cfg);
+        $this->registerController = new RegisterWebController($translator, $view, $commandBus, $session, $regFlow, $cfg);
+        $this->passwordResetController = new PasswordResetWebController($translator, $view, $session, $policy, $remember, $pwdReset, $mailer);
+        $this->verificationController = new EmailVerificationWebController($translator, $view, $verify, $users);
     }
 
     public function showLogin(Psr7Request $request): Psr7Response
     {
-        $html = $this->view->render('auth/login', [
-            'title' => $this->translator->trans('messages.login'),
-            'hideGlobalStats' => true,
-        ], 'layouts/main');
-
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        return $this->loginController->showLogin($request);
     }
 
     public function login(Psr7Request $request): Psr7Response
     {
-        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
-        $email = trim((string)($body['email'] ?? ''));
-        $password = (string)($body['password'] ?? '');
-        $ipAddress = (string)($request->getServerParams()['REMOTE_ADDR'] ?? '0.0.0.0');
-        $decision = $this->loginSecurity?->inspect($email, $ipAddress) ?? ['retry_after' => 0, 'captcha_required' => false];
-        if ((int)$decision['retry_after'] > 0 || ((bool)$decision['captcha_required'] && empty($body['captcha_verified']))) {
-            $html = $this->view->render('auth/login', [
-                'error' => $this->translator->trans((bool)$decision['captcha_required'] ? 'plugins.security_enhancements.captcha_required' : 'plugins.security_enhancements.too_many_attempts'),
-                'title' => $this->translator->trans('messages.login'),
-                'hideGlobalStats' => true,
-            ], 'layouts/main');
-            return new Psr7Response(429, [
-                'Content-Type' => 'text/html; charset=UTF-8',
-                'Retry-After' => (string)max(1, (int)$decision['retry_after']),
-                'X-Captcha-Required' => (bool)$decision['captcha_required'] ? '1' : '0',
-            ], $html);
-        }
-
-        $user = $this->commandBus->dispatch(new LoginUserCommand($email, $password));
-        $this->loginSecurity?->recordAttempt(
-            $email,
-            $ipAddress,
-            $request->getHeaderLine('User-Agent'),
-            $user instanceof User,
-            $user instanceof User ? (int)$user->id : null,
-            $request->getHeaderLine('CF-IPCountry'),
-            $request->getHeaderLine('X-Geo-City')
-        );
-        if ($user instanceof User) {
-            $redirectUrl = function_exists('route') ? route('forum.index') : '/';
-            return new Psr7Response(302, ['Location' => $redirectUrl], '');
-        }
-
-        $html = $this->view->render('auth/login', [
-            'error' => $this->translator->trans('messages.invalid_credentials'),
-            'title' => $this->translator->trans('messages.login'),
-            'hideGlobalStats' => true,
-        ], 'layouts/main');
-
-        return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        return $this->loginController->login($request);
     }
 
     public function showRegister(Psr7Request $request): Psr7Response
     {
-        $html = $this->view->render('auth/register', [
-            'title' => $this->translator->trans('messages.register'),
-            'hideGlobalStats' => true,
-        ], 'layouts/main');
+        return $this->registerController->showRegister($request);
+    }
 
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+    public function showRegisterAccount(Psr7Request $request): Psr7Response
+    {
+        return $this->registerController->showRegisterAccount($request);
+    }
+
+    public function processRegisterAccount(Psr7Request $request): Psr7Response
+    {
+        return $this->registerController->processRegisterAccount($request);
+    }
+
+    public function showRegisterSecurity(Psr7Request $request): Psr7Response
+    {
+        return $this->registerController->showRegisterSecurity($request);
+    }
+
+    public function processRegisterSecurity(Psr7Request $request): Psr7Response
+    {
+        return $this->registerController->processRegisterSecurity($request);
     }
 
     public function register(Psr7Request $request): Psr7Response
     {
-        $body = json_decode((string)$request->getBody(), true);
-        if (!is_array($body)) {
-            $parsed = $request->getParsedBody();
-            $body = is_array($parsed) ? $parsed : [];
-        }
-        $username = trim((string)($body['username'] ?? ''));
-        $email = trim((string)($body['email'] ?? ''));
-        $password = (string)($body['password'] ?? '');
-
-        $isJson = str_contains($request->getHeaderLine('Accept'), 'application/json') || str_contains($request->getHeaderLine('Content-Type'), 'application/json');
-
-        if ($username === '' && $email !== '') {
-            $username = explode('@', $email)[0] . '_' . substr(bin2hex(random_bytes(2)), 0, 4);
-        }
-
-        if ($username === '' || $email === '' || $password === '') {
-            if ($isJson) {
-                return new Psr7Response(422, ['Content-Type' => 'application/json'], (string)json_encode(['error' => $this->translator->trans('errors.validation_failed')]));
-            }
-            $html = $this->view->render('auth/register', [
-                'error' => $this->translator->trans('errors.validation_failed'),
-                'title' => $this->translator->trans('messages.register'),
-                'hideGlobalStats' => true,
-            ], 'layouts/main');
-            return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
-        }
-
-        try {
-            $this->commandBus->dispatch(new RegisterUserCommand($username, $email, $password));
-        } catch (ValidationException $e) {
-            if ($isJson) {
-                return new Psr7Response(422, ['Content-Type' => 'application/json'], (string)json_encode(['error' => $e->getMessage()]));
-            }
-            $html = $this->view->render('auth/register', [
-                'error' => $this->translator->trans('errors.validation_failed'),
-                'title' => $this->translator->trans('messages.register'),
-                'hideGlobalStats' => true,
-            ], 'layouts/main');
-            return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
-        }
-
-        if ($isJson) {
-            return new Psr7Response(201, ['Content-Type' => 'application/json'], (string)json_encode(['success' => true, 'message' => 'User registered successfully']));
-        }
-
-        $redirectUrl = function_exists('route') ? route('forum.index') : '/';
-        return new Psr7Response(302, ['Location' => $redirectUrl], '');
+        return $this->registerController->register($request);
     }
 
     public function showForgotPassword(Psr7Request $request): Psr7Response
     {
-        $html = $this->view->render('auth/forgot-password', [
-            'title' => $this->translator->trans('auth.password_reset_title'),
-            'hideGlobalStats' => true,
-        ], 'layouts/main');
-
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        return $this->passwordResetController->showForgotPassword($request);
     }
 
     public function forgotPassword(Psr7Request $request): Psr7Response
     {
-        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
-        $email = trim((string)($body['email'] ?? ''));
-
-        if ($email === '') {
-            $html = $this->view->render('auth/forgot-password', [
-                'error' => $this->translator->trans('validation.required', ['field' => __('validation.fields.email')]),
-                'title' => $this->translator->trans('auth.password_reset_title'),
-                'hideGlobalStats' => true,
-            ], 'layouts/main');
-            return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
-        }
-
-        $token = $this->passwordResetManager?->createResetToken($email);
-
-        if ($token !== null) {
-            $mailer = $this->mailer;
-            if ($mailer !== null) {
-                $baseUrl = rtrim((string)($_ENV['APP_URL'] ?? ''), '/');
-                if ($baseUrl === '') {
-                    $baseUrl = function_exists('url') ? url('') : '';
-                }
-                $resetUrl = $baseUrl . '/reset-password?token=' . rawurlencode($token);
-                $mailer->send(
-                    $email,
-                    $this->translator->trans('messages.password_reset_subject'),
-                    $this->translator->trans('messages.password_reset_body', ['url' => $resetUrl])
-                );
-            }
-        }
-
-        $html = $this->view->render('auth/forgot-password', [
-            'success' => $this->translator->trans('messages.password_reset_sent'),
-            'title' => $this->translator->trans('auth.password_reset_title'),
-            'hideGlobalStats' => true,
-        ], 'layouts/main');
-
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        return $this->passwordResetController->forgotPassword($request);
     }
 
     public function showResetPassword(Psr7Request $request): Psr7Response
     {
-        $params = $request->getQueryParams();
-        $token = (string)($params['token'] ?? '');
-
-        $html = $this->view->render('auth/reset-password', [
-            'token' => $token,
-            'title' => $this->translator->trans('auth.password_reset_title'),
-            'hideGlobalStats' => true,
-        ], 'layouts/main');
-
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        return $this->passwordResetController->showResetPassword($request);
     }
 
     public function resetPassword(Psr7Request $request): Psr7Response
     {
-        $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
-        $token = trim((string)($body['token'] ?? ''));
-        $password = (string)($body['password'] ?? '');
-        $passwordConfirmation = (string)($body['password_confirmation'] ?? '');
+        return $this->passwordResetController->resetPassword($request);
+    }
 
-        if ($token === '' || $password === '') {
-            $html = $this->view->render('auth/reset-password', [
-                'token' => $token,
-                'error' => $this->translator->trans('validation.required', ['field' => __('validation.fields.token_password')]),
-                'title' => $this->translator->trans('auth.password_reset_title'),
-                'hideGlobalStats' => true,
-            ], 'layouts/main');
-            return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
-        }
+    public function showVerificationNotice(Psr7Request $request): Psr7Response
+    {
+        return $this->verificationController->showVerificationNotice($request);
+    }
 
-        if ($password !== $passwordConfirmation) {
-            $html = $this->view->render('auth/reset-password', [
-                'token' => $token,
-                'error' => $this->translator->trans('validation.confirmed', ['field' => __('theme.auth.password')]),
-                'title' => $this->translator->trans('auth.password_reset_title'),
-                'hideGlobalStats' => true,
-            ], 'layouts/main');
-            return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
-        }
+    public function resendVerification(Psr7Request $request): Psr7Response
+    {
+        return $this->verificationController->resendVerification($request);
+    }
 
-        $success = (bool)$this->passwordResetManager?->resetPassword($token, $password);
+    public function showVerificationConfirm(Psr7Request $request): Psr7Response
+    {
+        return $this->verificationController->showVerificationConfirm($request);
+    }
 
-        if (!$success) {
-            $html = $this->view->render('auth/reset-password', [
-                'token' => $token,
-                'error' => $this->translator->trans('messages.invalid_reset_token'),
-                'title' => $this->translator->trans('auth.password_reset_title'),
-                'hideGlobalStats' => true,
-            ], 'layouts/main');
-            return new Psr7Response(400, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
-        }
-
-        $redirectUrl = function_exists('route') ? route('login') : '/login';
-        return new Psr7Response(302, ['Location' => $redirectUrl . '?reset=1'], '');
+    public function confirmVerification(Psr7Request $request): Psr7Response
+    {
+        return $this->verificationController->confirmVerification($request);
     }
 
     public function logout(Psr7Request $request): Psr7Response
     {
-        $this->session->clear();
-
-        $redirectUrl = function_exists('route') ? route('forum.index') : '/';
-        return new Psr7Response(302, ['Location' => $redirectUrl], '');
+        return $this->loginController->logout($request);
     }
 }

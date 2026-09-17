@@ -154,10 +154,10 @@ class ViewComponentsDeepRenderingTest extends TestCase
                 'status' => 'guest',
                 'can_reply' => false,
                 'is_guest' => true,
-                'login_url' => '/login?return_to=%2Fthreads%2F1',
+                'login_url' => route_path('login.post') . '?return_to=%2Fthreads%2F1',
             ],
         ]);
-        $this->assertStringContainsString('/login?return_to=', $htmlGuest);
+        $this->assertStringContainsString(route_path('login.post') . '?return_to=', $htmlGuest);
 
         $htmlAuthorized = $editor->render([], [
             'replyAvailability' => [

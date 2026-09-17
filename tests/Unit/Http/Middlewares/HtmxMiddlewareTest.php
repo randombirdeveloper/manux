@@ -23,7 +23,7 @@ final class HtmxMiddlewareTest extends TestCase
 
     public function testNonHtmxRequestPassesThroughWithoutPushUrlHeader(): void
     {
-        $request = new Psr7Request('GET', '/threads');
+        $request = new Psr7Request('GET', route_path('threads.index'));
 
         $handler = new class implements RequestHandlerInterface {
             public ?bool $capturedIsHtmx = null;
@@ -45,8 +45,8 @@ final class HtmxMiddlewareTest extends TestCase
     public function testHtmxRequestCaseInsensitiveSetsAttributeAndPushUrlHeader(): void
     {
         $headers = ['hx-request' => 'true'];
-        $request = (new Psr7Request('GET', '/threads', $headers))
-            ->withAttribute('htmx_push_url', '/threads?page=2');
+        $request = (new Psr7Request('GET', route_path('threads.index'), $headers))
+            ->withAttribute('htmx_push_url', route_path('threads.index') . '?page=2');
 
         $handler = new class implements RequestHandlerInterface {
             public ?bool $capturedIsHtmx = null;
@@ -61,13 +61,13 @@ final class HtmxMiddlewareTest extends TestCase
 
         self::assertTrue($handler->capturedIsHtmx);
         self::assertTrue($response->hasHeader('HX-Push-Url'));
-        self::assertSame('/threads?page=2', $response->getHeaderLine('HX-Push-Url'));
+        self::assertSame(route_path('threads.index') . '?page=2', $response->getHeaderLine('HX-Push-Url'));
     }
 
     public function testEmptyPushUrlDoesNotAddHeader(): void
     {
         $headers = ['HX-Request' => 'true'];
-        $request = (new Psr7Request('GET', '/threads', $headers))
+        $request = (new Psr7Request('GET', route_path('threads.index'), $headers))
             ->withAttribute('htmx_push_url', '');
 
         $handler = new class implements RequestHandlerInterface {
@@ -84,8 +84,8 @@ final class HtmxMiddlewareTest extends TestCase
 
     public function testPushUrlIgnoredWhenNotHtmxRequest(): void
     {
-        $request = (new Psr7Request('GET', '/threads'))
-            ->withAttribute('htmx_push_url', '/threads?page=3');
+        $request = (new Psr7Request('GET', route_path('threads.index')))
+            ->withAttribute('htmx_push_url', route_path('threads.index') . '?page=3');
 
         $handler = new class implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface
@@ -105,7 +105,7 @@ final class HtmxMiddlewareTest extends TestCase
             'HX-Request' => 'true',
             'HX-Boosted' => 'true',
         ];
-        $request = new Psr7Request('GET', '/leaderboard', $headers);
+        $request = new Psr7Request('GET', route_path('leaderboard.index'), $headers);
 
         $handler = new class implements RequestHandlerInterface {
             public ?bool $capturedIsHtmx = null;
@@ -123,6 +123,29 @@ final class HtmxMiddlewareTest extends TestCase
         self::assertTrue($handler->capturedIsHtmx);
         self::assertTrue($handler->capturedIsBoosted);
         self::assertSame(200, $response->getStatusCode());
+    }
+
+    public function testHtmxRequestAddsLayoutVersionHeader(): void
+    {
+        $mockResolver = $this->createMock(\App\Services\ThemeResolutionService::class);
+        $context = new \App\Domain\ValueObjects\ForumLayoutContext('tenant_1', 'default', \App\Domain\ValueObjects\ForumLayoutMode::Sidebar, 3);
+        $mockResolver->method('resolveLayoutContext')->willReturn($context);
+
+        $middleware = new HtmxMiddleware($mockResolver);
+        $headers = ['HX-Request' => 'true'];
+        $request = (new Psr7Request('GET', '/topics', $headers))
+            ->withAttribute('tenant_id', 'tenant_1');
+
+        $handler = new class implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $request): ResponseInterface
+            {
+                return new Psr7Response(200, [], 'partial_html');
+            }
+        };
+
+        $response = $middleware->process($request, $handler);
+        self::assertTrue($response->hasHeader('X-Layout-Version'));
+        self::assertSame('3', $response->getHeaderLine('X-Layout-Version'));
     }
 }
 

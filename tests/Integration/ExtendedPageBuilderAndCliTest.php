@@ -111,7 +111,7 @@ class ExtendedPageBuilderAndCliTest extends TestCase
             ],
         ];
 
-        $req = new Psr7Request('POST', '/graphql', [], json_encode($payload));
+        $req = new Psr7Request('POST', route_path('graphql'), [], json_encode($payload));
         $resp = $controller->handle($req);
 
         $this->assertTrue($resp->getStatusCode() === 200);

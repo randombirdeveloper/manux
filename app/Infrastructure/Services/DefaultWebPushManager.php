@@ -134,10 +134,73 @@ class DefaultWebPushManager implements WebPushManagerInterface
         ];
     }
 
+    public function getPwaMode(): string
+    {
+        if ($this->entityStore !== null) {
+            $setting = $this->entityStore->find(SystemSetting::class, 'pwa_mode');
+            if ($setting instanceof SystemSetting && in_array($setting->value_text, ['install_only', 'offline'], true)) {
+                return $setting->value_text;
+            }
+        }
+        return (string)\App\Core\Config::get('pwa.mode', 'offline');
+    }
+
     public function getServiceWorkerScript(): string
     {
         $defaultTitle = json_encode(__('plugins.web_push.default_title'), JSON_THROW_ON_ERROR);
         $defaultBody = json_encode(__('plugins.web_push.default_body'), JSON_THROW_ON_ERROR);
+        $mode = $this->getPwaMode();
+
+        if ($mode === 'install_only') {
+            return "self.addEventListener('install', function(event) {
+    self.skipWaiting();
+});
+
+self.addEventListener('activate', function(event) {
+    self.clients.claim();
+});
+
+self.addEventListener('push', function(event) {
+    if (!(self.Notification && self.Notification.permission === 'granted')) {
+        return;
+    }
+    const data = event.data ? event.data.json() : { title: {$defaultTitle}, body: {$defaultBody} };
+    event.waitUntil(
+        self.registration.showNotification(data.title || {$defaultTitle}, {
+            body: data.body || '',
+            icon: data.icon || '/favicon.ico',
+            data: { url: data.url || '/' }
+        })
+    );
+});
+
+self.addEventListener('notificationclick', function(event) {
+    event.notification.close();
+    var targetUrl = (event.notification.data && event.notification.data.url) ? event.notification.data.url : '/';
+    event.waitUntil(
+        clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function(clientList) {
+            for (var i = 0; i < clientList.length; i++) {
+                var client = clientList[i];
+                if (client.url === targetUrl && 'focus' in client) {
+                    return client.focus();
+                }
+            }
+            if (clients.openWindow) {
+                return clients.openWindow(targetUrl);
+            }
+        })
+    );
+});";
+        }
+
+        $threadPrefixes = ['threads'];
+        if (function_exists('route_path')) {
+            $threadPrefixes[] = trim(route_path('threads.index'), '/');
+            $threadPrefixes[] = trim(route_path('threads.index', [], 'en'), '/');
+            $threadPrefixes[] = trim(route_path('threads.index', [], 'tr'), '/');
+            $threadPrefixes[] = trim(route_path('threads.index', [], 'de'), '/');
+        }
+        $threadPrefixesJson = json_encode(array_values(array_unique(array_map(static fn($p) => '/' . trim($p, '/') . '/', $threadPrefixes))));
 
         return "var CACHE_PREFIX = 'forum-pwa-';
 var CACHE_NAME = CACHE_PREFIX + 'v2';
@@ -179,7 +242,8 @@ self.addEventListener('fetch', function(event) {
         event.respondWith(fetch(event.request).catch(function() { return caches.match(event.request); }));
         return;
     }
-    if (url.pathname === '/' || url.pathname.indexOf('/threads/') === 0) {
+    var isThread = " . $threadPrefixesJson . ".some(function(p) { return url.pathname.indexOf(p) === 0; });
+    if (url.pathname === '/' || isThread) {
         event.respondWith(fetch(event.request).then(function(response) {
             var cacheControl = response.headers.get('Cache-Control') || '';
             if (response.ok && cacheControl.indexOf('private') === -1 && cacheControl.indexOf('no-store') === -1) {

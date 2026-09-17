@@ -58,21 +58,24 @@ final class ReplyEditorComponent extends AbstractComponent
         $currentUserId = current_user_id() ?? 0;
         $replyAvail = $slots['replyAvailability'] ?? [];
 
-        $threadUrl = (string)($slots['threadUrl'] ?? (function_exists('route') ? route('threads.show', ['id' => $tId]) : "/threads/{$tId}"));
-        $loginUrl = (string)($replyAvail['login_url'] ?? ((function_exists('route') ? route('login') : '/login') . '?return_to=' . urlencode($threadUrl . '#reply-editor')));
-        $registerUrl = function_exists('route') ? route('register') : '/register';
+        $threadUrl = (string)($slots['threadUrl'] ?? (function_exists('thread_url') ? thread_url($thread) : route('threads.show', ['id' => $tId])));
+        $loginUrl = (string)($replyAvail['login_url'] ?? (route('login') . '?return_to=' . urlencode($threadUrl . '#reply-editor')));
+        $registerUrl = route('register');
 
         $status = $replyAvail['status'] ?? ($isLocked ? 'locked' : ($currentUserId <= 0 ? 'guest' : 'authorized'));
 
         if ($status === 'locked' || $isLocked) {
-            $lockedMsg = htmlspecialchars((string)__('threads.locked_reply_closed'));
-            $lockedTitle = htmlspecialchars((string)__('theme.thread_locked_title'));
-            return "<div id='reply-editor' class='reply-editor-wrapper'>
-                <div class='thread-locked-notice'>
-                    <span class='thread-lock-icon' aria-hidden='true'><i class='fa-solid fa-lock'></i></span>
-                    <div><strong>{$lockedTitle}</strong><p>{$lockedMsg}</p></div>
-                </div>
-            </div>";
+            $lockedMsg = (string)__('threads.locked_reply_closed');
+            $lockedTitle = (string)__('theme.thread_locked_title');
+            $alert = new \App\View\Components\AlertComponent();
+            return "<div id='reply-editor' class='reply-editor-wrapper thread-locked-notice mb-6 w-full'>" . $alert->render([
+                'variant' => 'warning',
+                'icon' => 'fa-solid fa-lock',
+                'title' => $lockedTitle,
+                'message' => $lockedMsg,
+                'class' => 'w-full',
+                'motion' => true,
+            ]) . "</div>";
         }
 
         if ($status === 'guest') {
@@ -103,16 +106,14 @@ final class ReplyEditorComponent extends AbstractComponent
             ]) . "</div>";
         }
 
-        $replyAction = function_exists('route') && $tId > 0
-            ? route('posts.store', ['threadId' => $tId])
-            : ($tId > 0 ? "/threads/{$tId}/reply" : '/posts');
+        $replyAction = route('posts.store', ['threadId' => $tId]);
         $replyLabel = (string)__('messages.leave_reply');
         $placeholder = (string)__('messages.write_your_reply');
 
         $csrfField = function_exists('csrf_field') ? csrf_field() : '';
         if ($csrfField === '' && function_exists('csrf_token')) {
             $token = csrf_token();
-            $csrfField = "<input type='hidden' name='_token' value='" . htmlspecialchars($token) . "' />";
+            $csrfField = "<input type='hidden' name='_token' value='" . sanitize($token) . "' />";
         }
 
         $previewBtnHtml = '';
@@ -135,11 +136,45 @@ final class ReplyEditorComponent extends AbstractComponent
             <span id='reply-attachments-names' class='text-xs text-muted truncate max-w-xs'></span>";
         }
 
-        $boldText = htmlspecialchars((string)__('threads.bold'));
-        $italicText = htmlspecialchars((string)__('threads.italic'));
-        $codeText = htmlspecialchars((string)__('threads.code'));
-        $linkText = htmlspecialchars((string)__('threads.link'));
-        $quoteText = htmlspecialchars((string)__('threads.quote'));
+        $boldText = sanitize((string)__('threads.bold'));
+        $italicText = sanitize((string)__('threads.italic'));
+        $codeText = sanitize((string)__('threads.code'));
+        $linkText = sanitize((string)__('threads.link'));
+        $quoteText = sanitize((string)__('threads.quote'));
+        $boldPlaceholder = sanitize((string)__('threads.format_bold_placeholder'));
+        $italicPlaceholder = sanitize((string)__('threads.format_italic_placeholder'));
+        $codePlaceholder = sanitize((string)__('threads.format_code_placeholder'));
+        $linkPlaceholder = sanitize((string)__('threads.format_link_placeholder'));
+        $quotePlaceholder = sanitize((string)__('threads.format_quote_placeholder'));
+        $linkPromptTitle = sanitize((string)__('threads.link_prompt_title'));
+        $linkPromptPlaceholder = sanitize((string)__('threads.link_prompt_placeholder'));
+
+        $submittingLabel = sanitize((string)__('threads.submitting'));
+        $emptyReplyMsg = sanitize((string)__('threads.reply_empty_warning'));
+        $replyFailedMsg = sanitize((string)__('threads.reply_failed'));
+        $lockedTitle = sanitize((string)__('theme.thread_locked_title'));
+        $lockedWritingMsg = sanitize((string)__('threads.locked_while_writing'));
+        $lockedWritingShort = sanitize((string)__('threads.locked_while_writing_short'));
+        $lockedConfirmText = sanitize((string)__('admin.common.ok'));
+        $replyErrorMsg = sanitize((string)__('threads.reply_error'));
+        $connErrorMsg = sanitize((string)__('threads.connection_error'));
+
+        $previewEmptyText = sanitize((string)__('threads.preview_empty'));
+        $previewLoadingText = sanitize((string)__('threads.preview_loading'));
+
+        $guestNicknameField = '';
+        if ($status === 'guest_allowed') {
+            $guestService = new \App\Auth\GuestIdentityService();
+            $storedNickname = sanitize($guestService->getStoredNickname() ?? '');
+            $nickLabel = sanitize((string)__('auth.guest_nickname_label'));
+            $nickPlaceholder = sanitize((string)__('auth.guest_nickname_placeholder'));
+            $nickNotice = sanitize((string)__('threads.guest_posting_notice'));
+            $guestNicknameField = "<div class='form-group w-full mb-3'>
+                <label for='guest_nickname' class='block text-xs font-medium text-muted mb-1'>{$nickLabel} <span class='text-danger'>*</span></label>
+                <input type='text' id='guest_nickname' name='guest_nickname' value='{$storedNickname}' placeholder='{$nickPlaceholder}' required minlength='3' maxlength='30' class='form-input w-full' />
+                <p class='text-xs text-muted mt-1'>{$nickNotice}</p>
+            </div>";
+        }
 
         return "<div class='thread-reply-card card p-6 mb-6 w-full' id='reply-editor'>
             <div class='thread-reply-card__header flex items-center justify-between pb-4 mb-4 border-b flex-wrap gap-2'>
@@ -153,25 +188,35 @@ final class ReplyEditorComponent extends AbstractComponent
                     {$previewBtnHtml}
                 </div>
             </div>
-            <form action='{$replyAction}' method='POST' enctype='multipart/form-data' class='reply-card__form flex flex-col gap-4' data-validate='true' id='reply-form'>
+            <form action='{$replyAction}' method='POST' enctype='multipart/form-data' class='reply-card__form flex flex-col gap-4' data-validate='true' id='reply-form'
+                data-submitting-label='{$submittingLabel}'
+                data-swal-empty-reply='{$emptyReplyMsg}'
+                data-swal-reply-failed='{$replyFailedMsg}'
+                data-swal-thread-locked-title='{$lockedTitle}'
+                data-swal-thread-locked-msg='{$lockedWritingMsg}'
+                data-swal-thread-locked-short='{$lockedWritingShort}'
+                data-swal-thread-locked-confirm='{$lockedConfirmText}'
+                data-swal-reply-error='{$replyErrorMsg}'
+                data-swal-connection-error='{$connErrorMsg}'>
                 {$csrfField}
                 <input type='hidden' name='thread_id' value='{$tId}' />
+                {$guestNicknameField}
                 <div class='reply-toolbar flex items-center gap-1 p-1.5 rounded-lg bg-surface-elevated border border-white/10 flex-wrap'>
-                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='bold' title='{$boldText}' aria-label='{$boldText}'><i class='fa-solid fa-bold'></i></button>
-                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='italic' title='{$italicText}' aria-label='{$italicText}'><i class='fa-solid fa-italic'></i></button>
-                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='code' title='{$codeText}' aria-label='{$codeText}'><i class='fa-solid fa-code'></i></button>
-                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='link' title='{$linkText}' aria-label='{$linkText}'><i class='fa-solid fa-link'></i></button>
-                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='quote' title='{$quoteText}' aria-label='{$quoteText}'><i class='fa-solid fa-quote-left'></i></button>
+                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='bold' data-placeholder='{$boldPlaceholder}' title='{$boldText}' aria-label='{$boldText}'><i class='fa-solid fa-bold'></i></button>
+                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='italic' data-placeholder='{$italicPlaceholder}' title='{$italicText}' aria-label='{$italicText}'><i class='fa-solid fa-italic'></i></button>
+                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='code' data-placeholder='{$codePlaceholder}' title='{$codeText}' aria-label='{$codeText}'><i class='fa-solid fa-code'></i></button>
+                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='link' data-placeholder='{$linkPlaceholder}' data-link-prompt-title='{$linkPromptTitle}' data-link-prompt-placeholder='{$linkPromptPlaceholder}' title='{$linkText}' aria-label='{$linkText}'><i class='fa-solid fa-link'></i></button>
+                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='quote' data-placeholder='{$quotePlaceholder}' title='{$quoteText}' aria-label='{$quoteText}'><i class='fa-solid fa-quote-left'></i></button>
                 </div>
                 <div class='form-group w-full mb-0'>
                     <textarea name='content' id='thread-reply-textarea' rows='5' class='form-textarea form-textarea--reply w-full rounded-xl p-4' placeholder='{$placeholder}' required></textarea>
                 </div>
-                <div id='reply-preview-box' class='reply-preview-box hidden p-4 rounded-xl bg-surface-elevated border border-white/10 text-sm leading-relaxed' role='region' aria-label='Preview'></div>
+                <div id='reply-preview-box' class='reply-preview-box hidden p-4 rounded-xl bg-surface-elevated border border-white/10 text-sm leading-relaxed' role='region' aria-label='Preview' data-empty-text='{$previewEmptyText}' data-loading-text='{$previewLoadingText}'></div>
                 <div class='flex items-center justify-between flex-wrap gap-4 pt-2'>
                     <div class='flex items-center gap-3'>
                         {$attachmentsHtml}
                     </div>
-                    <button type='submit' class='btn btn--primary inline-flex items-center gap-2' id='reply-submit-btn'>
+                    <button type='submit' class='btn btn--primary inline-flex items-center gap-2' id='reply-submit-btn' data-submitting-label='{$submittingLabel}'>
                         <i class='fa-solid fa-paper-plane text-xs'></i>
                         <span>{$replyLabel}</span>
                     </button>

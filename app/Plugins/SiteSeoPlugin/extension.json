@@ -1,0 +1,30 @@
+{
+    "id": "site_seo",
+    "type": "plugin",
+    "version": "1.0.0",
+    "contractVersion": "1.0",
+    "provider": "App\\Plugins\\SiteSeoPlugin\\SiteSeoPluginServiceProvider",
+    "dependencies": {
+        "required": [
+            "experience"
+        ],
+        "optional": []
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\Plugins\\SiteSeoPlugin\\": ""
+        }
+    },
+    "resources": {
+        "routes": [
+            "Infrastructure/Http/Routes/web.php",
+            "Infrastructure/Http/Routes/api.php"
+        ],
+        "translations": [
+            "Resources/lang"
+        ],
+        "views": [
+            "Resources/views"
+        ]
+    }
+}

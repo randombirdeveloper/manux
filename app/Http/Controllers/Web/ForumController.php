@@ -47,9 +47,10 @@ class ForumController
                 'page' => $page,
                 'hasMore' => $hasMore,
             ]);
+            $currentPath = $request->getUri()->getPath();
             return new Psr7Response(200, [
                 'Content-Type' => 'text/html; charset=utf-8',
-                'HX-Push-Url' => '/?page=' . $page,
+                'HX-Push-Url' => ($currentPath !== '' ? $currentPath : route('forum.index')) . '?page=' . $page,
             ], $html);
         }
 
@@ -60,8 +61,20 @@ class ForumController
             'has_more_threads' => $hasMore,
         ];
 
-        $path = $request->getUri()->getPath();
-        $pageType = str_starts_with($path, '/categories') ? PageType::CATEGORIES_INDEX : PageType::HOME;
+        $routeName = (string)($request->getAttribute('route_name') ?? '');
+        $path = '/' . trim($request->getUri()->getPath(), '/');
+        $categoriesPaths = [];
+        if (class_exists(\App\Core\Routing\RouteCatalog::class)) {
+            $catalog = \App\Core\Routing\RouteCatalog::getDefaultInstance();
+            $def = $catalog->get('categories.index');
+            if ($def !== null) {
+                foreach ($catalog->getPathResolver()->resolveRegistrationPaths($def) as $rp) {
+                    $categoriesPaths[] = '/' . trim($rp, '/');
+                }
+            }
+        }
+        $isCategories = ($routeName === 'categories.index') || in_array($path, $categoriesPaths, true);
+        $pageType = $isCategories ? PageType::CATEGORIES_INDEX : PageType::HOME;
         $html = $this->renderer->renderPageType($pageType, $contextData);
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);

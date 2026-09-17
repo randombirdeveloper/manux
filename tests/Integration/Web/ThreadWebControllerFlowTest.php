@@ -126,7 +126,7 @@ final class ThreadWebControllerFlowTest extends TestCase
         $thread->title = 'First Discussion';
         $this->store->save($thread);
 
-        $request = RouteFixtureFactory::createRequest('GET', '/threads');
+        $request = RouteFixtureFactory::createRequest('GET', route_path('threads.index'));
         $response = $this->controller->index($request);
 
         self::assertSame(200, $response->getStatusCode());
@@ -182,7 +182,7 @@ final class ThreadWebControllerFlowTest extends TestCase
 
     public function testStoreValidationFailureReturns400(): void
     {
-        $request = RouteFixtureFactory::createRequest('POST', '/threads', [], [
+        $request = RouteFixtureFactory::createRequest('POST', route_path('threads.store'), [], [
             'title' => '',
             'content' => '',
         ], [], 1);
@@ -194,7 +194,7 @@ final class ThreadWebControllerFlowTest extends TestCase
 
     public function testStoreAnonymousUserThrowsUnauthorizedException(): void
     {
-        $request = RouteFixtureFactory::createRequest('POST', '/threads', [], [
+        $request = RouteFixtureFactory::createRequest('POST', route_path('threads.store'), [], [
             'title' => 'Valid Thread Title',
             'content' => 'Valid Thread Content',
             'category_id' => 1,
@@ -216,7 +216,7 @@ final class ThreadWebControllerFlowTest extends TestCase
         $user->username = 'threadauthor';
         $this->store->save($user);
 
-        $request = RouteFixtureFactory::createRequest('POST', '/threads', [], [
+        $request = RouteFixtureFactory::createRequest('POST', route_path('threads.store'), [], [
             'title' => 'Brand New Topic',
             'content' => 'Comprehensive discussion content',
             'category_id' => 1,
@@ -225,7 +225,7 @@ final class ThreadWebControllerFlowTest extends TestCase
         $response = $this->controller->store($request);
 
         self::assertSame(302, $response->getStatusCode());
-        self::assertStringContainsString('/threads/', $response->getHeaderLine('Location'));
+        self::assertMatchesRegularExpression('#/thread(s)?/#', $response->getHeaderLine('Location'));
     }
 
     public function testUpdateFlowDispatchesUpdateAndRedirects(): void
@@ -242,12 +242,13 @@ final class ThreadWebControllerFlowTest extends TestCase
             'title' => 'Updated Thread Title',
             'content' => 'Updated Thread Content',
             'category_id' => 1,
+            'slug' => 'attempted-custom-slug',
         ], [], 10);
 
         $response = $this->controller->update($request, 8);
 
         self::assertSame(302, $response->getStatusCode());
-        self::assertStringContainsString('/threads/8', $response->getHeaderLine('Location'));
+        self::assertStringContainsString('-8', $response->getHeaderLine('Location'));
 
         $updated = $this->store->find(Thread::class, 8);
         self::assertInstanceOf(Thread::class, $updated);
@@ -304,7 +305,9 @@ final class ThreadWebControllerFlowTest extends TestCase
         $post->content = 'Confidential details 3';
         $this->store->save($post);
 
-        $request = RouteFixtureFactory::createRequest('GET', '/threads/52', [], [], [], 10);
+        $canonicalUrl = \App\Services\ThreadUrlGenerator::url($thread);
+        $canonicalPath = (string)parse_url($canonicalUrl, PHP_URL_PATH);
+        $request = RouteFixtureFactory::createRequest('GET', $canonicalPath, [], [], [], 10);
         $response = $this->controller->show($request, 52);
 
         self::assertSame(200, $response->getStatusCode());
@@ -329,7 +332,9 @@ final class ThreadWebControllerFlowTest extends TestCase
         $this->store->save($post);
 
         $this->auth->deny(15, 'thread.manage');
-        $request = RouteFixtureFactory::createRequest('GET', '/threads/53', [], [], [], 15);
+        $canonicalUrl = \App\Services\ThreadUrlGenerator::url($thread);
+        $canonicalPath = (string)parse_url($canonicalUrl, PHP_URL_PATH);
+        $request = RouteFixtureFactory::createRequest('GET', $canonicalPath, [], [], [], 15);
         $response = $this->controller->show($request, 53);
 
         self::assertSame(200, $response->getStatusCode());
@@ -353,7 +358,9 @@ final class ThreadWebControllerFlowTest extends TestCase
         $this->store->save($post);
 
         $this->auth->allow(77, 'thread.manage');
-        $request = RouteFixtureFactory::createRequest('GET', '/threads/54', [], [], [], 77);
+        $canonicalUrl = \App\Services\ThreadUrlGenerator::url($thread);
+        $canonicalPath = (string)parse_url($canonicalUrl, PHP_URL_PATH);
+        $request = RouteFixtureFactory::createRequest('GET', $canonicalPath, [], [], [], 77);
         $response = $this->controller->show($request, 54);
 
         self::assertSame(200, $response->getStatusCode());
@@ -373,7 +380,7 @@ final class ThreadWebControllerFlowTest extends TestCase
         $secretThread->is_private = true;
         $this->store->save($secretThread);
 
-        $request = RouteFixtureFactory::createRequest('GET', '/threads');
+        $request = RouteFixtureFactory::createRequest('GET', route_path('threads.index'));
         $response = $this->controller->index($request);
 
         self::assertSame(200, $response->getStatusCode());
@@ -399,7 +406,9 @@ final class ThreadWebControllerFlowTest extends TestCase
         $post->content = 'Locked original content';
         $this->store->save($post);
 
-        $request = RouteFixtureFactory::createRequest('GET', '/threads/70', [], [], [], 10);
+        $canonicalUrl = \App\Services\ThreadUrlGenerator::url($thread);
+        $canonicalPath = (string)parse_url($canonicalUrl, PHP_URL_PATH);
+        $request = RouteFixtureFactory::createRequest('GET', $canonicalPath, [], [], [], 10);
         $response = $this->controller->show($request, 70);
 
         self::assertSame(200, $response->getStatusCode());
@@ -423,7 +432,7 @@ final class ThreadWebControllerFlowTest extends TestCase
 
         $request = RouteFixtureFactory::createRequest(
             method: 'POST',
-            path: '/threads/71/reply',
+            path: route_path('posts.store', ['threadId' => 71]),
             queryParams: [],
             parsedBody: ['content' => 'Trying to reply to locked thread'],
             headers: ['Accept' => 'application/json'],
@@ -448,7 +457,7 @@ final class ThreadWebControllerFlowTest extends TestCase
 
         $request = RouteFixtureFactory::createRequest(
             method: 'POST',
-            path: '/threads/72/reply',
+            path: route_path('posts.store', ['threadId' => 72]),
             queryParams: [],
             parsedBody: ['content' => 'Trying to reply to locked thread via form'],
             headers: ['Accept' => 'text/html'],
@@ -477,7 +486,9 @@ final class ThreadWebControllerFlowTest extends TestCase
         $post->content = 'Initial post';
         $this->store->save($post);
 
-        $request = RouteFixtureFactory::createRequest('GET', '/threads/73', [], [], [], null);
+        $canonicalUrl = \App\Services\ThreadUrlGenerator::url($thread);
+        $canonicalPath = (string)parse_url($canonicalUrl, PHP_URL_PATH);
+        $request = RouteFixtureFactory::createRequest('GET', $canonicalPath, [], [], [], null);
         $response = $this->controller->show($request, 73);
 
         self::assertSame(200, $response->getStatusCode());

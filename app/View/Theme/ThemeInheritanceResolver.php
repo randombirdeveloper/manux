@@ -17,25 +17,29 @@ class ThemeInheritanceResolver
 
     public function resolveTemplateCascade(string $template, string $activeTheme): string
     {
-        $config = $this->themeManager->getThemeConfig($activeTheme);
-        $parentTheme = $config['parent'] ?? 'default';
+        $cascade = [];
+        $visited = [];
+        $current = $activeTheme;
 
-        $cascade = [$activeTheme];
-        if ($parentTheme !== $activeTheme) {
-            $cascade[] = $parentTheme;
-        }
-        if (!in_array('default', $cascade, true)) {
-            $cascade[] = 'default';
+        while ($current !== null && !isset($visited[$current])) {
+            $visited[$current] = true;
+            $cascade[] = $current;
+            $config = $this->themeManager->getThemeConfig($current);
+            $parent = $config['parent'] ?? null;
+            $current = (is_string($parent) && $parent !== '') ? $parent : null;
         }
 
         foreach ($cascade as $theme) {
-            $path = __DIR__ . "/../../../themes/{$theme}/{$template}.php";
+            $path = \App\Core\Path::themes("{$theme}/{$template}.php");
             if (file_exists($path)) {
                 return $path;
             }
+            $twigPath = \App\Core\Path::themes("{$theme}/{$template}.twig");
+            if (file_exists($twigPath)) {
+                return $twigPath;
+            }
         }
 
-        return __DIR__ . "/../templates/{$template}.php";
+        return \App\Core\Path::app("View/templates/{$template}.php");
     }
 }
-

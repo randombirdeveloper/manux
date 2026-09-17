@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { routePath } from './helpers/routes.js';
 
 const viewports = [
     { name: 'mobile-small', width: 320, height: 600 },
@@ -12,15 +13,15 @@ const viewports = [
 ];
 
 const keyRoutes = [
-    { path: '/', expectedStatus: 200 },
-    { path: '/categories', expectedStatus: 200 },
-    { path: '/threads', expectedStatus: 200 },
-    { path: '/login', expectedStatus: 200 },
-    { path: '/register', expectedStatus: 200 },
-    { path: '/forgot-password', expectedStatus: 200 },
-    { path: '/shop', expectedStatus: 200 },
-    { path: '/leaderboard', expectedStatus: 200 },
-    { path: '/u/admin', expectedStatus: 200 },
+    { path: routePath('forum.index'), expectedStatus: 200 },
+    { path: routePath('categories.index'), expectedStatus: 200 },
+    { path: routePath('threads.index'), expectedStatus: 200 },
+    { path: routePath('login'), expectedStatus: 200 },
+    { path: routePath('register'), expectedStatus: 200 },
+    { path: routePath('password.request'), expectedStatus: 200 },
+    { path: routePath('shop.index'), expectedStatus: 200 },
+    { path: routePath('leaderboard.index'), expectedStatus: 200 },
+    { path: routePath('user.profile', { username: 'admin' }), expectedStatus: 200 },
 ];
 
 test.describe('Theme Shell and Route Status Verification', () => {
@@ -165,7 +166,7 @@ test.describe('Theme Mode and Interaction Verification', () => {
 
     test('narrow 320px mobile layout has no overlap on controls', async ({ page }) => {
         await page.setViewportSize({ width: 320, height: 600 });
-        await page.goto('/login');
+        await page.goto(routePath('login'));
 
         const submitBtn = page.locator('button[type="submit"]');
         await expect(submitBtn).toBeVisible();
@@ -222,10 +223,10 @@ test.describe('Theme Audit Visual Artifacts Capture', () => {
         await page.unroute('**/cdn.tailwindcss.com/**');
 
         await page.setViewportSize({ width: 1440, height: 900 });
-        await page.goto('/login', { waitUntil: 'networkidle' });
+        await page.goto(routePath('login'), { waitUntil: 'networkidle' });
         await page.screenshot({ path: path.join(artifactScreenshotsDir, 'login-desktop.png'), fullPage: false });
 
-        await page.goto('/threads', { waitUntil: 'networkidle' });
+        await page.goto(routePath('threads.index'), { waitUntil: 'networkidle' });
         await page.screenshot({ path: path.join(artifactScreenshotsDir, 'thread-desktop.png'), fullPage: false });
     });
 });

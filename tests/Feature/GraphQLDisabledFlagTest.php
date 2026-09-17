@@ -13,7 +13,7 @@ final class GraphQLDisabledFlagTest extends TestCase
     public function testDisabledGraphQLReturns410WithProblemDetails(): void
     {
         $controller = new GraphQLController(null, false);
-        $request = new Psr7Request('POST', '/graphql', [], (string)json_encode(['query' => '{ threads { id } }']));
+        $request = new Psr7Request('POST', route_path('graphql'), [], (string)json_encode(['query' => '{ threads { id } }']));
 
         $response = $controller->handle($request);
 

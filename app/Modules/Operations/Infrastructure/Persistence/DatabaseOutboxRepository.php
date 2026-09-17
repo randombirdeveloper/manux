@@ -8,9 +8,11 @@ use App\Application\Contracts\EntityStoreInterface;
 use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Domain\Entities\OutboxMessage;
+use App\Domain\Enums\OutboxStatus;
+use App\Domain\Repositories\OutboxRepositoryInterface as LegacyOutboxRepositoryInterface;
 use App\Modules\Operations\Domain\Repository\OutboxRepositoryInterface;
 
-final class DatabaseOutboxRepository implements OutboxRepositoryInterface
+final class DatabaseOutboxRepository implements OutboxRepositoryInterface, LegacyOutboxRepositoryInterface
 {
     private EntityStoreInterface $entityStore;
 
@@ -32,7 +34,7 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface
         $message = new OutboxMessage();
         $message->event_name = $eventType;
         $message->payload = (string)json_encode($payload, JSON_UNESCAPED_UNICODE);
-        $message->status = 'pending';
+        $message->setStatus(OutboxStatus::PENDING);
         $message->tenant_id = $tenantId;
         $this->entityStore->persist($message);
         $this->entityStore->flush();
@@ -41,14 +43,14 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface
 
     public function fetchPending(int $limit = 50): array
     {
-        return $this->entityStore->findBy(OutboxMessage::class, ['status' => 'pending'], ['id' => 'ASC'], $limit);
+        return $this->entityStore->findBy(OutboxMessage::class, ['status' => OutboxStatus::PENDING->value], ['id' => 'ASC'], $limit);
     }
 
     public function markProcessed(int $id): void
     {
         $msg = $this->entityStore->find(OutboxMessage::class, $id);
         if ($msg instanceof OutboxMessage) {
-            $msg->status = 'processed';
+            $msg->setStatus(OutboxStatus::PROCESSED);
             $msg->processed_at = date('Y-m-d H:i:s');
             $this->entityStore->persist($msg);
             $this->entityStore->flush();
@@ -59,7 +61,7 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface
     {
         $msg = $this->entityStore->find(OutboxMessage::class, $id);
         if ($msg instanceof OutboxMessage) {
-            $msg->status = 'failed';
+            $msg->setStatus(OutboxStatus::FAILED);
             $msg->error = $error;
             $this->entityStore->persist($msg);
             $this->entityStore->flush();
@@ -96,7 +98,7 @@ final class DatabaseOutboxRepository implements OutboxRepositoryInterface
         }
 
         $msg->processed_at = null;
-        $msg->status = 'pending';
+        $msg->setStatus(OutboxStatus::PENDING);
         $this->save($msg);
         return true;
     }

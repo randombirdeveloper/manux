@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace App\Logging;
 
 use App\Logging\handlers\HandlerInterface;
+use App\Logging\handlers\JsonStreamHandler;
 use App\Logging\handlers\StreamHandler;
 use Psr\Log\AbstractLogger;
-use Psr\Log\InvalidArgumentException;
 
 class Logger extends AbstractLogger
 {
-
     private array $handlers = [];
     private array $globalContext = [];
 
@@ -24,9 +23,19 @@ class Logger extends AbstractLogger
         }
     }
 
+    public static function createJson(string $stream = 'storage/logs/app.json', string $minLevel = 'debug', bool $rotateDaily = false): self
+    {
+        return new self([new JsonStreamHandler($stream, $minLevel, $rotateDaily)]);
+    }
+
     public function addHandler(HandlerInterface $handler): void
     {
         $this->handlers[] = $handler;
+    }
+
+    public function getHandlers(): array
+    {
+        return $this->handlers;
     }
 
     public function withContext(array $context): self
@@ -41,6 +50,11 @@ class Logger extends AbstractLogger
         $this->globalContext['request_id'] = $requestId;
     }
 
+    public function setTraceId(string $traceId): void
+    {
+        $this->globalContext['trace_id'] = $traceId;
+    }
+
     public function log($level, \Stringable|string $message, array $context = []): void
     {
         $msg = (string)$message;
@@ -50,4 +64,3 @@ class Logger extends AbstractLogger
         }
     }
 }
-

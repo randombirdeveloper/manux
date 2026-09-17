@@ -42,7 +42,7 @@ class ReportApiController extends ApiController
                 'target_type' => $report->target_type,
                 'target_id' => $report->target_id,
                 'reason' => $report->reason,
-                'status' => $report->status,
+                'status' => $report->getStatus()->toLegacyString(),
                 'created_at' => $report->created_at,
             ],
         ], 201);

@@ -78,12 +78,10 @@ class CategorySystemAndRbacInheritanceTest extends TestCase
     public function testAdminCategoryControllerIndexResponse(): void
     {
         $connection = new \App\Database\Connection(['driver' => 'sqlite', 'database' => ':memory:']);
-        $pdo = $connection->getPdo();
-        $pdo->exec("CREATE TABLE IF NOT EXISTS categories (id INTEGER PRIMARY KEY, name TEXT, slug TEXT, description TEXT, color TEXT, is_active INTEGER DEFAULT 1, display_order INTEGER DEFAULT 0, icon TEXT, layout TEXT, version INTEGER DEFAULT 1, deleted_at TEXT, created_at TEXT)");
-        $pdo->exec("CREATE TABLE IF NOT EXISTS category_role_access (id INTEGER PRIMARY KEY, category_id INTEGER, role TEXT)");
+        (new \App\Database\MigrationRunner($connection))->runUp();
         $em = new \App\Database\EntityManager($connection);
         $controller = AdminCategoryControllerFactory::create($em);
-        $res = $controller->index(new Psr7Request('GET', '/admin/categories'));
+        $res = $controller->index(new Psr7Request('GET', route_path('admin.categories.store')));
 
         $this->assertSame(200, $res->getStatusCode(), 'Admin category controller index must return status 200');
     }

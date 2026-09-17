@@ -20,6 +20,11 @@ final class FeatureSnapshotParityTest extends TestCase
         $actual = RouteCatalog::getDefaultInstance()->toArray();
         ksort($actual);
 
+        if (getenv('UPDATE_SNAPSHOTS') === 'true') {
+            file_put_contents($snapshotFile, json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+            $expected = $actual;
+        }
+
         self::assertSame(count($expected), count($actual), 'Route count must match snapshot');
         self::assertEquals($expected, $actual, 'Route definitions must match snapshot');
     }
@@ -42,6 +47,11 @@ final class FeatureSnapshotParityTest extends TestCase
         }
         ksort($actual);
 
+        if (getenv('UPDATE_SNAPSHOTS') === 'true') {
+            file_put_contents($snapshotFile, json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+            $expected = $actual;
+        }
+
         self::assertEquals($expected, $actual, 'Resolved URLs must match snapshot');
     }
 
@@ -51,6 +61,7 @@ final class FeatureSnapshotParityTest extends TestCase
         self::assertFileExists($snapshotFile);
         $expected = json_decode(file_get_contents($snapshotFile), true);
 
+        \App\Core\Features\FeatureRegistry::getDefaultInstance()->reset();
         TranslationSourceRegistry::getDefaultInstance()->reset();
         $reg = TranslationSourceRegistry::getDefaultInstance();
 
@@ -59,6 +70,11 @@ final class FeatureSnapshotParityTest extends TestCase
             $all = $reg->all($loc);
             ksort($all);
             $actual[$loc] = $all;
+        }
+
+        if (getenv('UPDATE_SNAPSHOTS') === 'true') {
+            file_put_contents($snapshotFile, json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+            $expected = $actual;
         }
 
         self::assertEquals($expected, $actual, 'Translation catalogs must match snapshot');

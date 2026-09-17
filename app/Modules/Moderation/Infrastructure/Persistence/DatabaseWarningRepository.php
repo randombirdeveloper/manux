@@ -38,11 +38,14 @@ class DatabaseWarningRepository implements WarningRepositoryInterface, LegacyWar
         $now = date('Y-m-d H:i:s');
         $warnings = $this->entityStore->findBy(UserWarning::class, [
             'user_id' => $userId,
-            'status' => 'active',
         ]);
 
         $total = 0;
         foreach ($warnings as $w) {
+            $status = is_object($w) ? ($w->status ?? null) : null;
+            if ($status !== 1 && $status !== '1' && $status !== 'active') {
+                continue;
+            }
             if ($w instanceof UserWarning) {
                 if ($w->expires_at === null || $w->expires_at === '' || $w->expires_at > $now) {
                     $total += (int)$w->points;

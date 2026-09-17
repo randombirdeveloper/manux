@@ -21,21 +21,21 @@ final class DigestNotification
             : __('notifications.digest.subject_daily');
 
         $html = '<div style="font-family:sans-serif;line-height:1.6;color:#333;">';
-        $html .= '<h2>' . htmlspecialchars($subject, ENT_QUOTES, 'UTF-8') . '</h2>';
+        $html .= '<h2>' . sanitize($subject) . '</h2>';
 
         if (!empty($this->notifications)) {
-            $html .= '<h3>' . htmlspecialchars(__('notifications.title'), ENT_QUOTES, 'UTF-8') . '</h3><ul>';
+            $html .= '<h3>' . sanitize(__('notifications.title')) . '</h3><ul>';
             foreach ($this->notifications as $item) {
-                $type = htmlspecialchars((string)($item['type'] ?? 'Notification'), ENT_QUOTES, 'UTF-8');
+                $type = sanitize((string)($item['type'] ?? 'Notification'));
                 $html .= '<li>' . $type . '</li>';
             }
             $html .= '</ul>';
         }
 
         if (!empty($this->threads)) {
-            $html .= '<h3>' . htmlspecialchars(__('feeds.title.site'), ENT_QUOTES, 'UTF-8') . '</h3><ul>';
+            $html .= '<h3>' . sanitize(__('feeds.title.site')) . '</h3><ul>';
             foreach ($this->threads as $thread) {
-                $title = htmlspecialchars((string)($thread['title'] ?? ''), ENT_QUOTES, 'UTF-8');
+                $title = sanitize((string)($thread['title'] ?? ''));
                 $html .= '<li>' . $title . '</li>';
             }
             $html .= '</ul>';

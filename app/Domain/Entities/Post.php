@@ -13,11 +13,21 @@ class Post
     public string $created_at = '';
     public string $updated_at = '';
     public ?string $deleted_at = null;
+    public ?string $author_name = null;
 
-    public function __construct()
+    public function __construct(array $attributes = [])
     {
-        $this->created_at = date('Y-m-d H:i:s');
-        $this->updated_at = date('Y-m-d H:i:s');
+        foreach ($attributes as $key => $val) {
+            if (property_exists($this, $key)) {
+                $this->{$key} = $val;
+            }
+        }
+        if (empty($this->created_at)) {
+            $this->created_at = date('Y-m-d H:i:s');
+        }
+        if (empty($this->updated_at)) {
+            $this->updated_at = date('Y-m-d H:i:s');
+        }
     }
 
     public function getContent(): string

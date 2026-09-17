@@ -28,15 +28,15 @@ if ($customHeaderHtml !== null && $customHeaderHtml !== '') {
 } else {
 ?>
 <a href="#main-content" class="skip-to-content sr-only">
-    <?= htmlspecialchars($skipText) ?>
+    <?= sanitize($skipText) ?>
 </a>
 <header class="site-header <?= $stickyClass ?>" id="site-header">
     <?php load_partial('header-nav', get_defined_vars()); ?>
-    <div id="mobile-search-bar" class="site-header__mobile-search-bar hidden" role="region" aria-label="<?= htmlspecialchars((string)__('theme.header.search_placeholder')) ?>">
-        <form action="<?= htmlspecialchars(function_exists('route') ? route('search.results') : url('/search')) ?>" method="get" class="site-header__mobile-search-form" role="search">
+    <div id="mobile-search-bar" class="site-header__mobile-search-bar hidden" role="region" aria-label="<?= sanitize((string)__('theme.header.search_placeholder')) ?>">
+        <form action="<?= sanitize(route('search.results')) ?>" method="get" class="site-header__mobile-search-form" role="search">
             <i class="fa-solid fa-magnifying-glass site-header__mobile-search-icon" aria-hidden="true"></i>
-            <input type="search" name="q" id="mobile-search-input" class="site-header__mobile-search-input" placeholder="<?= htmlspecialchars((string)__('theme.header.search_placeholder')) ?>" autocomplete="off" />
-            <button type="button" id="mobile-search-close" class="site-header__mobile-search-close" aria-label="<?= htmlspecialchars((string)__('search_engine.clear_search')) ?>">
+            <input type="search" name="q" id="mobile-search-input" class="site-header__mobile-search-input" placeholder="<?= sanitize((string)__('theme.header.search_placeholder')) ?>" autocomplete="off" />
+            <button type="button" id="mobile-search-close" class="site-header__mobile-search-close" aria-label="<?= sanitize((string)__('search_engine.clear_search')) ?>">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </form>
@@ -49,4 +49,3 @@ if ($customHeaderHtml !== null && $customHeaderHtml !== '') {
 <?php
 }
 ?>
-<script src="<?= htmlspecialchars(theme_asset('js/header.js')) ?>" defer></script>

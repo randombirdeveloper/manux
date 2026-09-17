@@ -78,12 +78,12 @@ final class AdminEnhancedModulesTest extends TestCase
             $translator
         );
 
-        $htmlReq = new Psr7Request('GET', '/admin/system', ['Accept' => 'text/html']);
+        $htmlReq = new Psr7Request('GET', route_path('admin.system'), ['Accept' => 'text/html']);
         $htmlRes = $controller->index($htmlReq);
         self::assertSame(200, $htmlRes->getStatusCode());
         self::assertStringContainsString('text/html', $htmlRes->getHeaderLine('Content-Type'));
 
-        $jsonReq = new Psr7Request('GET', '/admin/system', ['Accept' => 'application/json']);
+        $jsonReq = new Psr7Request('GET', route_path('admin.system'), ['Accept' => 'application/json']);
         $jsonRes = $controller->index($jsonReq);
         self::assertSame(200, $jsonRes->getStatusCode());
         $payload = json_decode((string)$jsonRes->getBody(), true);
@@ -123,11 +123,11 @@ final class AdminEnhancedModulesTest extends TestCase
             $translator
         );
 
-        $banReq = new Psr7Request('POST', '/admin/security/ban', ['Content-Type' => 'application/x-www-form-urlencoded'], 'ip_address=192.168.10.50&reason=SpamBot');
+        $banReq = new Psr7Request('POST', route_path('admin.security.ban'), ['Content-Type' => 'application/x-www-form-urlencoded'], 'ip_address=192.168.10.50&reason=SpamBot');
         $banRes = $controller->ban($banReq);
         self::assertSame(302, $banRes->getStatusCode());
 
-        $jsonReq = new Psr7Request('GET', '/admin/security', ['Accept' => 'application/json']);
+        $jsonReq = new Psr7Request('GET', route_path('admin.security'), ['Accept' => 'application/json']);
         $jsonRes = $controller->index($jsonReq);
         $payload = json_decode((string)$jsonRes->getBody(), true);
         self::assertIsArray($payload);
@@ -135,7 +135,7 @@ final class AdminEnhancedModulesTest extends TestCase
         self::assertNotEmpty($data['banned_ips']);
 
         $bannedId = (int)$data['banned_ips'][0]['id'];
-        $unbanReq = new Psr7Request('POST', "/admin/security/unban/{$bannedId}");
+        $unbanReq = new Psr7Request('POST', route_path('admin.security.unban', ['id' => $bannedId]));
         $unbanRes = $controller->unban($unbanReq, $bannedId);
         self::assertSame(302, $unbanRes->getStatusCode());
     }
@@ -149,15 +149,15 @@ final class AdminEnhancedModulesTest extends TestCase
             $translator
         );
 
-        $cacheReq = new Psr7Request('POST', '/admin/maintenance/cache');
+        $cacheReq = new Psr7Request('POST', route_path('admin.maintenance.cache'));
         $cacheRes = $controller->clearCache($cacheReq);
         self::assertSame(302, $cacheRes->getStatusCode());
 
-        $toggleReq = new Psr7Request('POST', '/admin/maintenance/toggle', ['Content-Type' => 'application/x-www-form-urlencoded'], 'maintenance_mode=1&maintenance_message=Upgrading&maintenance_allowed_ips=127.0.0.1');
+        $toggleReq = new Psr7Request('POST', route_path('admin.maintenance.toggle'), ['Content-Type' => 'application/x-www-form-urlencoded'], 'maintenance_mode=1&maintenance_message=Upgrading&maintenance_allowed_ips=127.0.0.1');
         $toggleRes = $controller->toggleMaintenance($toggleReq);
         self::assertSame(302, $toggleRes->getStatusCode());
 
-        $jsonReq = new Psr7Request('GET', '/admin/maintenance', ['Accept' => 'application/json']);
+        $jsonReq = new Psr7Request('GET', route_path('admin.maintenance'), ['Accept' => 'application/json']);
         $jsonRes = $controller->index($jsonReq);
         $payload = json_decode((string)$jsonRes->getBody(), true);
         self::assertIsArray($payload);
@@ -165,11 +165,11 @@ final class AdminEnhancedModulesTest extends TestCase
         self::assertTrue($data['maintenance_active']);
         self::assertSame('Upgrading', $data['maintenance_message']);
 
-        $optReq = new Psr7Request('POST', '/admin/maintenance/optimize');
+        $optReq = new Psr7Request('POST', route_path('admin.maintenance.optimize'));
         $optRes = $controller->optimizeDb($optReq);
         self::assertSame(302, $optRes->getStatusCode());
 
-        $pruneReq = new Psr7Request('POST', '/admin/maintenance/prune', ['Content-Type' => 'application/x-www-form-urlencoded'], 'type=audit_logs');
+        $pruneReq = new Psr7Request('POST', route_path('admin.maintenance.prune'), ['Content-Type' => 'application/x-www-form-urlencoded'], 'type=audit_logs');
         $pruneRes = $controller->pruneData($pruneReq);
         self::assertSame(302, $pruneRes->getStatusCode());
     }
@@ -190,14 +190,14 @@ final class AdminEnhancedModulesTest extends TestCase
             $translator
         );
 
-        $indexReq = new Psr7Request('GET', '/admin/media', ['Accept' => 'application/json']);
+        $indexReq = new Psr7Request('GET', route_path('admin.media'), ['Accept' => 'application/json']);
         $indexRes = $controller->index($indexReq);
         self::assertSame(200, $indexRes->getStatusCode());
         $payload = json_decode((string)$indexRes->getBody(), true);
         $data = $payload['data'] ?? $payload;
         self::assertGreaterThanOrEqual(1, $data['total_files']);
 
-        $cleanReq = new Psr7Request('POST', '/admin/media/clean');
+        $cleanReq = new Psr7Request('POST', route_path('admin.media.clean'));
         $cleanRes = $controller->cleanOrphans($cleanReq);
         self::assertSame(302, $cleanRes->getStatusCode());
 
@@ -216,11 +216,11 @@ final class AdminEnhancedModulesTest extends TestCase
             $translator
         );
 
-        $createReq = new Psr7Request('POST', '/admin/announcements/create', ['Content-Type' => 'application/x-www-form-urlencoded'], 'title=ServerMaintenance&content=Tonightatmidnight&type=warning&target_audience=all&is_active=1');
+        $createReq = new Psr7Request('POST', route_path('admin.announcements.create'), ['Content-Type' => 'application/x-www-form-urlencoded'], 'title=ServerMaintenance&content=Tonightatmidnight&type=warning&target_audience=all&is_active=1');
         $createRes = $controller->create($createReq);
         self::assertSame(302, $createRes->getStatusCode());
 
-        $jsonReq = new Psr7Request('GET', '/admin/announcements', ['Accept' => 'application/json']);
+        $jsonReq = new Psr7Request('GET', route_path('admin.announcements'), ['Accept' => 'application/json']);
         $jsonRes = $controller->index($jsonReq);
         $payload = json_decode((string)$jsonRes->getBody(), true);
         self::assertIsArray($payload);
@@ -228,7 +228,7 @@ final class AdminEnhancedModulesTest extends TestCase
         self::assertNotEmpty($data['announcements']);
 
         $announcementId = (int)$data['announcements'][0]['id'];
-        $deleteReq = new Psr7Request('POST', "/admin/announcements/delete/{$announcementId}");
+        $deleteReq = new Psr7Request('POST', route_path('admin.announcements.delete', ['id' => $announcementId]));
         $deleteRes = $controller->delete($deleteReq, $announcementId);
         self::assertSame(302, $deleteRes->getStatusCode());
     }
@@ -242,11 +242,11 @@ final class AdminEnhancedModulesTest extends TestCase
             $translator
         );
 
-        $indexReq = new Psr7Request('GET', '/admin/mail-test', ['Accept' => 'application/json']);
+        $indexReq = new Psr7Request('GET', route_path('admin.mail_test'), ['Accept' => 'application/json']);
         $indexRes = $controller->index($indexReq);
         self::assertSame(200, $indexRes->getStatusCode());
 
-        $sendReq = new Psr7Request('POST', '/admin/mail-test/send', ['Content-Type' => 'application/x-www-form-urlencoded'], 'recipient=test@example.com&subject=Hello&body=World');
+        $sendReq = new Psr7Request('POST', route_path('admin.mail_test.send'), ['Content-Type' => 'application/x-www-form-urlencoded'], 'recipient=test@example.com&subject=Hello&body=World');
         $sendRes = $controller->sendTest($sendReq);
         self::assertSame(302, $sendRes->getStatusCode());
     }
@@ -255,7 +255,7 @@ final class AdminEnhancedModulesTest extends TestCase
     {
         $controller = new SpotlightApiController();
 
-        $req = new Psr7Request('GET', '/api/v1/admin/spotlight?q=settings');
+        $req = new Psr7Request('GET', route_path('api.admin.spotlight') . '?q=settings');
         $res = $controller->search($req);
         self::assertSame(200, $res->getStatusCode());
         $payload = json_decode((string)$res->getBody(), true);

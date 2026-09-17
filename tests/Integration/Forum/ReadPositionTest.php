@@ -139,7 +139,7 @@ final class ReadPositionTest extends TestCase
         $_SESSION['user_id'] = (int)$user->id;
 
         $controller = app(ThreadWebController::class);
-        $request = new Psr7Request('GET', '/threads/' . (int)$thread->id);
+        $request = new Psr7Request('GET', thread_url($thread));
         $response = $controller->show($request, (int)$thread->id);
 
         $this->assertSame(200, $response->getStatusCode());

@@ -41,16 +41,16 @@ final class AdminSocialControllerTest extends TestCase
 
     public function testAdminSocialControllerIndexAndAdd(): void
     {
-        $indexResp = $this->controller->index(new Psr7Request('GET', '/admin/social'));
+        $indexResp = $this->controller->index(new Psr7Request('GET', route_path('admin.social.store')));
         $this->assertSame(200, $indexResp->getStatusCode());
 
-        $addResp = $this->controller->add(new Psr7Request('GET', '/admin/social/add'));
+        $addResp = $this->controller->add(new Psr7Request('GET', route_path('admin.social.add')));
         $this->assertSame(200, $addResp->getStatusCode());
     }
 
     public function testAdminSocialControllerStoreAndValidation(): void
     {
-        $invalidReq = (new Psr7Request('POST', '/admin/social'))->withParsedBody([
+        $invalidReq = (new Psr7Request('POST', route_path('admin.social.store')))->withParsedBody([
             'platform' => 'unsupported_platform',
             'url' => 'https://example.com',
         ]);
@@ -58,14 +58,14 @@ final class AdminSocialControllerTest extends TestCase
         $this->assertSame(302, $invalidResp->getStatusCode());
         $this->assertNotEmpty($_SESSION['flash_error'] ?? '');
 
-        $invalidUrlReq = (new Psr7Request('POST', '/admin/social'))->withParsedBody([
+        $invalidUrlReq = (new Psr7Request('POST', route_path('admin.social.store')))->withParsedBody([
             'platform' => 'instagram',
             'url' => 'not-a-valid-url',
         ]);
         $invalidUrlResp = $this->controller->store($invalidUrlReq);
         $this->assertSame(302, $invalidUrlResp->getStatusCode());
 
-        $validReq = (new Psr7Request('POST', '/admin/social'))->withParsedBody([
+        $validReq = (new Psr7Request('POST', route_path('admin.social.store')))->withParsedBody([
             'platform' => 'instagram',
             'url' => 'https://instagram.com/forum_official',
             'sort_order' => 1,
@@ -97,10 +97,10 @@ final class AdminSocialControllerTest extends TestCase
             ['id' => 'soc_test1', 'platform' => 'discord', 'url' => 'https://discord.gg/forum', 'sort_order' => 1],
         ]);
 
-        $editResp = $this->controller->edit(new Psr7Request('GET', '/admin/social/edit/soc_test1'), 'soc_test1');
+        $editResp = $this->controller->edit(new Psr7Request('GET', route_path('admin.social.edit', ['id' => 'soc_test1'])), 'soc_test1');
         $this->assertSame(200, $editResp->getStatusCode());
 
-        $updateReq = (new Psr7Request('POST', '/admin/social/update/soc_test1'))->withParsedBody([
+        $updateReq = (new Psr7Request('POST', route_path('admin.social.update', ['id' => 'soc_test1'])))->withParsedBody([
             'platform' => 'threads',
             'url' => 'https://threads.net/@forum',
             'sort_order' => 1,
@@ -121,7 +121,7 @@ final class AdminSocialControllerTest extends TestCase
             ['id' => 'soc_item2', 'platform' => 'youtube', 'url' => 'https://youtube.com/test', 'sort_order' => 2],
         ]);
 
-        $reorderReq = (new Psr7Request('POST', '/admin/social/reorder'))->withParsedBody([
+        $reorderReq = (new Psr7Request('POST', route_path('admin.social.reorder')))->withParsedBody([
             'id' => 'soc_item2',
             'direction' => 'up',
         ]);
@@ -132,7 +132,7 @@ final class AdminSocialControllerTest extends TestCase
         $this->assertSame('youtube', $reordered[0]['platform']);
         $this->assertSame('github', $reordered[1]['platform']);
 
-        $delResp = $this->controller->destroy(new Psr7Request('POST', '/admin/social/delete/soc_item1'), 'soc_item1');
+        $delResp = $this->controller->destroy(new Psr7Request('POST', route_path('admin.social.delete', ['id' => 'soc_item1'])), 'soc_item1');
         $this->assertSame(302, $delResp->getStatusCode());
 
         $afterDel = $this->controller->getLinks();
@@ -161,7 +161,7 @@ final class AdminSocialControllerTest extends TestCase
             ['id' => 'soc_item3', 'platform' => 'discord', 'url' => 'https://discord.gg/test', 'sort_order' => 3],
         ]);
 
-        $reorderReq = (new Psr7Request('POST', '/admin/social/reorder-ajax'))->withParsedBody([
+        $reorderReq = (new Psr7Request('POST', route_path('admin.social.reorder_ajax')))->withParsedBody([
             'order' => ['soc_item3', 'soc_item1', 'soc_item2'],
         ]);
         $reorderResp = $this->controller->reorderAjax($reorderReq);

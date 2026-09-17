@@ -6,21 +6,24 @@ namespace App\Infrastructure\Services;
 
 use App\Application\Contracts\MaintenanceManagerInterface;
 use App\Database\Connection;
+use App\Database\EntityManager;
 use App\Settings\SettingsSchemaManager;
-use PDO;
 use Throwable;
 
 class DefaultMaintenanceManager implements MaintenanceManagerInterface
 {
     private Connection $connection;
     private SettingsSchemaManager $settings;
+    private EntityManager $entityManager;
 
     public function __construct(
         ?Connection $connection = null,
-        ?SettingsSchemaManager $settings = null
+        ?SettingsSchemaManager $settings = null,
+        ?EntityManager $entityManager = null
     ) {
         $this->connection = $connection ?? (app()->has(Connection::class) ? app(Connection::class) : new Connection());
         $this->settings = $settings ?? (app()->has(SettingsSchemaManager::class) ? app(SettingsSchemaManager::class) : new SettingsSchemaManager());
+        $this->entityManager = $entityManager ?? new EntityManager($this->connection);
     }
 
     public function isMaintenanceActive(): bool
@@ -47,8 +50,8 @@ class DefaultMaintenanceManager implements MaintenanceManagerInterface
 
     public function clearCache(): void
     {
-        $cacheDir = defined('ROOT_DIR') ? ROOT_DIR . '/storage/cache' : dirname(__DIR__, 3) . '/storage/cache';
-        $viewsDir = defined('ROOT_DIR') ? ROOT_DIR . '/storage/views' : dirname(__DIR__, 3) . '/storage/views';
+        $cacheDir = \App\Core\Path::storage('cache');
+        $viewsDir = \App\Core\Path::storage('views');
 
         $this->deleteDirFiles($cacheDir);
         $this->deleteDirFiles($viewsDir);
@@ -61,39 +64,26 @@ class DefaultMaintenanceManager implements MaintenanceManagerInterface
     public function optimizeDatabase(): void
     {
         try {
-            $pdo = $this->connection->getPdo();
-            $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-
-            if ($driver === 'sqlite') {
-                $pdo->exec('VACUUM');
-                $pdo->exec('ANALYZE');
-            }
+            $this->entityManager->optimizeDatabase();
         } catch (Throwable $e) {
-            $optimized = false;
+            error_log('[DefaultMaintenanceManager] optimizeDatabase failed: ' . $e->getMessage());
         }
     }
 
     public function pruneData(string $type): void
     {
         try {
-            $pdo = $this->connection->getPdo();
             if ($type === 'audit_logs') {
                 $ninetyDaysAgo = date('Y-m-d H:i:s', strtotime('-90 days'));
-                $stmt = $pdo->prepare('DELETE FROM audit_logs WHERE created_at < :date');
-                if ($stmt !== false) {
-                    $stmt->execute(['date' => $ninetyDaysAgo]);
-                }
+                $this->entityManager->tableDelete('audit_logs', ['created_at' => ['<', $ninetyDaysAgo]]);
             } elseif ($type === 'failed_jobs') {
-                $pdo->exec('DELETE FROM failed_jobs');
+                $this->entityManager->tableDelete('failed_jobs');
             } elseif ($type === 'tokens') {
                 $now = date('Y-m-d H:i:s');
-                $stmt = $pdo->prepare('DELETE FROM personal_access_tokens WHERE expires_at IS NOT NULL AND expires_at < :now');
-                if ($stmt !== false) {
-                    $stmt->execute(['now' => $now]);
-                }
+                $this->entityManager->tableDelete('personal_access_tokens', ['expires_at' => ['<', $now]]);
             }
         } catch (Throwable $e) {
-            $pruned = false;
+            error_log('[DefaultMaintenanceManager] pruneData failed: ' . $e->getMessage());
         }
     }
 
@@ -110,7 +100,11 @@ class DefaultMaintenanceManager implements MaintenanceManagerInterface
 
         foreach ($files as $file) {
             if (is_file($file) && !str_ends_with($file, '.gitkeep')) {
-                @unlink($file);
+                try {
+                    unlink($file);
+                } catch (Throwable $e) {
+                    error_log((string)__('errors.internal_error') . ': ' . $file . ' - ' . $e->getMessage());
+                }
             }
         }
     }

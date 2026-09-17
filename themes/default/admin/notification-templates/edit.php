@@ -40,13 +40,13 @@ $form = FormBuilder::create(route('admin.notification_templates.update', ['id' =
         <div>
             <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
                 <i class="fa-solid fa-pen-to-square text-brand-600"></i>
-                <span><?= htmlspecialchars(__('admin.modules.notification_templates.edit_template'), ENT_QUOTES, 'UTF-8') ?></span>
+                <span><?= sanitize(__('admin.modules.notification_templates.edit_template')) ?></span>
             </h1>
         </div>
         <div>
             <a href="<?= route('admin.notification_templates') ?>" class="px-4 py-2 rounded-xl text-xs font-bold bg-dark-surface border border-dark-border text-dark-muted hover:text-white transition-all flex items-center gap-2 no-underline">
                 <i class="fa-solid fa-arrow-left"></i>
-                <span><?= htmlspecialchars(__('admin.common.back'), ENT_QUOTES, 'UTF-8') ?></span>
+                <span><?= sanitize(__('admin.common.back')) ?></span>
             </a>
         </div>
     </div>

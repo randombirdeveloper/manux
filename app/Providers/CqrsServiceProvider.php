@@ -46,6 +46,7 @@ use App\Database\Connection;
 use App\Domain\Repositories\PostReactionRepositoryInterface;
 use App\Domain\Repositories\PostRepositoryInterface;
 use App\Domain\Repositories\ThreadRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
 use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 use App\Modules\Messaging\Domain\Repository\ConversationMessageRepositoryInterface;
@@ -98,6 +99,7 @@ final class CqrsServiceProvider extends ServiceProvider
             $outboxRepo = $this->container->get(OutboxRepositoryInterface::class);
             $auditLogs = $this->container->get(AuditLogRepositoryInterface::class);
             $notifications = $this->container->has(NotificationRepositoryInterface::class) ? $this->container->get(NotificationRepositoryInterface::class) : null;
+            $categories = $this->container->has(CategoryRepositoryInterface::class) ? $this->container->get(CategoryRepositoryInterface::class) : null;
 
             $validator = $this->container->has(Validator::class) ? $this->container->get(Validator::class) : new Validator();
             $outbox = new OutboxDispatcher($outboxRepo);
@@ -117,7 +119,7 @@ final class CqrsServiceProvider extends ServiceProvider
             $bus->pipe(new AuditMiddleware($auditLogs, $logger, $clock));
 
             $bus->register(CreateThreadCommand::class, new CreateThreadHandler($threads, $validator, $outbox, $posts, $prefixes));
-            $bus->register(AcceptSolutionCommand::class, new AcceptSolutionHandler($posts, $threads, $users, $outbox, $translator));
+            $bus->register(AcceptSolutionCommand::class, new AcceptSolutionHandler($posts, $threads, $users, $outbox, $translator, 15, $categories));
             $bus->register(CreatePostCommand::class, new CreatePostHandler($posts, $validator, $threads));
             $bus->register(UpdateThreadCommand::class, new UpdateThreadHandler($threads, $validator, $authorization, $outbox, $translator, $prefixes, $posts));
             $bus->register(DeleteThreadCommand::class, new DeleteThreadHandler($threads, $authorization, $outbox, $translator));

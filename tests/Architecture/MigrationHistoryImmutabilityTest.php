@@ -11,7 +11,7 @@ final class MigrationHistoryImmutabilityTest extends TestCase
     public function testReleasedMigrationChecksumsMatchManifest(): void
     {
         $root = dirname(__DIR__, 2);
-        $checksums = require $root . '/database/migration-checksums.php';
+        $checksums = \App\Core\FileLoader::load('database.migration_checksums');
         $actual = [];
 
         foreach ($checksums as $file => $expectedHash) {

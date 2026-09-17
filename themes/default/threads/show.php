@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+\App\View\Theme\StyleLoader::getInstance()->enqueue('theme_postbit_js')->enqueue('theme_code_highlight_js');
+
 $postbitOrientation = (string)($postbitOrientation ?? 'horizontal');
 $displayPosts = $posts ?? [];
 if (empty($displayPosts) && isset($thread) && ($pagination['page'] ?? 1) === 1) {
@@ -26,9 +28,16 @@ if ($solutionPost === null) {
         }
     }
 }
+if ($solutionPost !== null) {
+    if (is_object($thread)) {
+        $thread->is_solved = true;
+    } elseif (is_array($thread)) {
+        $thread['is_solved'] = true;
+    }
+}
 
 $threadId = (int)($thread->id ?? 0);
-$threadUrl = function_exists('route') ? route('threads.show', ['id' => $threadId]) : url('/threads/' . $threadId);
+$threadUrl = thread_url($thread);
 
 $componentSlots = [
     'thread' => $thread,
@@ -60,7 +69,7 @@ $replyEditorComp = new \App\View\Components\Forum\ReplyEditorComponent();
 $forumStatsComp = new \App\View\Components\Forum\ForumStatsComponent();
 ?>
 <div class="site-container py-6 max-w-[1248px] mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <div class="thread-detail-stream w-full flex flex-col gap-6" data-live-thread="<?= $threadId ?>">
+    <div class="thread-detail-stream w-full flex flex-col gap-6" data-live-thread="<?= $threadId ?>" data-presence-url="<?= sanitize(route('api.v1.post.threads.id.presence', ['id' => $threadId]), 'url') ?>" data-typing-url="<?= sanitize(route('api.v1.post.threads.id.typing', ['id' => $threadId]), 'url') ?>">
         <div class="thread-detail__breadcrumb w-full">
             <?= $breadcrumbComp->render([], $componentSlots) ?>
         </div>
@@ -73,10 +82,10 @@ $forumStatsComp = new \App\View\Components\Forum\ForumStatsComponent();
             <div class="ai-summary-card card p-5 rounded-2xl border border-white/10 bg-surface-elevated">
                 <div class="ai-summary-card__header flex items-center gap-2 text-primary text-sm font-semibold mb-2">
                     <i class="fa-solid fa-robot" aria-hidden="true"></i>
-                    <span><?= htmlspecialchars((string)__('threads.ai_summary_title')) ?></span>
+                    <span><?= sanitize((string)__('threads.ai_summary_title')) ?></span>
                 </div>
                 <div class="ai-summary-card__body text-sm text-muted leading-relaxed">
-                    <?= nl2br(htmlspecialchars((string)($aiSummary->summary ?? ''))) ?>
+                    <?= nl2br(sanitize((string)($aiSummary->summary ?? ''))) ?>
                 </div>
             </div>
         <?php endif; ?>
@@ -88,10 +97,12 @@ $forumStatsComp = new \App\View\Components\Forum\ForumStatsComponent();
         <div class="thread-detail__reply w-full">
             <?= $replyEditorComp->render(['show_preview' => true, 'show_attachments' => true], $componentSlots) ?>
         </div>
+    </div>
+</div>
 
-        <div class="thread-detail__stats w-full">
-            <?= $forumStatsComp->render(['scope' => 'global'], $componentSlots) ?>
-        </div>
+<div class="site-container pb-6 mx-auto w-full">
+    <div class="thread-detail__stats w-full">
+        <?= $forumStatsComp->render(['scope' => 'global'], $componentSlots) ?>
     </div>
 </div>
 

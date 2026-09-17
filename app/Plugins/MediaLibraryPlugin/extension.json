@@ -1,0 +1,30 @@
+{
+    "id": "media-library",
+    "type": "plugin",
+    "version": "1.0.0",
+    "contractVersion": "1.0",
+    "provider": "App\\Plugins\\MediaLibraryPlugin\\MediaLibraryPluginServiceProvider",
+    "dependencies": {
+        "required": [
+            "identity_access"
+        ],
+        "optional": []
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\Plugins\\MediaLibraryPlugin\\": ""
+        }
+    },
+    "resources": {
+        "routes": [
+            "Infrastructure/Http/Routes/web.php",
+            "Infrastructure/Http/Routes/api.php"
+        ],
+        "translations": [
+            "Resources/lang"
+        ],
+        "views": [
+            "Resources/views"
+        ]
+    }
+}

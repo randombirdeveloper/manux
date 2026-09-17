@@ -25,18 +25,7 @@ final class MariaDbRepositoryContractTest extends TestCase
 {
     public function testUserRepositoryPersistsAndFindsCanonicalUser(): void
     {
-        $dsn = (string)($_ENV['TEST_MARIADB_DSN'] ?? getenv('TEST_MARIADB_DSN') ?: '');
-        if ($dsn === '') {
-            self::markTestSkipped('tests.mariadb.dsn_missing');
-        }
-
-        $pdo = new PDO(
-            $dsn,
-            (string)($_ENV['TEST_MARIADB_USERNAME'] ?? getenv('TEST_MARIADB_USERNAME') ?: ''),
-            (string)($_ENV['TEST_MARIADB_PASSWORD'] ?? getenv('TEST_MARIADB_PASSWORD') ?: ''),
-            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-        );
-        $connection = new Connection($pdo);
+        $connection = $this->connection();
         (new MigrationRunner($connection))->runUp();
         $repository = new EntityManagerUserRepository(new EntityManager($connection));
         $user = new User();
@@ -98,31 +87,66 @@ final class MariaDbRepositoryContractTest extends TestCase
         $first = $runner->runUp();
         self::assertNotEmpty($first);
         self::assertSame([], $runner->runUp());
+
+        $pluginMigrations = [
+            new \App\Plugins\ThreadSeoPlugin\Migrations\CreateCategorySeoMetadataTable(),
+            new \App\Plugins\HoneypotAuthPlugin\Migrations\CreateHoneypotLoginsTable(),
+        ];
+        foreach ($pluginMigrations as $pm) {
+            $pm->up($pdo);
+        }
+
         self::assertSame([], (new SchemaDriftInspector($connection, new EntityMetadataRegistry()))->inspect());
 
-        $_ENV['ADMIN_INITIAL_USERNAME'] = 'mariadb-admin';
-        $_ENV['ADMIN_INITIAL_EMAIL'] = 'mariadb-admin@example.test';
-        $_ENV['ADMIN_INITIAL_PASSWORD'] = 'mariadb-test-admin-password';
-        $seeder = new DatabaseSeeder();
-        $entityManager = new EntityManager($connection);
-        $seeder->run($entityManager);
-        $firstCounts = [
-            'roles' => (int)$pdo->query('SELECT COUNT(*) FROM roles')->fetchColumn(),
-            'permissions' => (int)$pdo->query('SELECT COUNT(*) FROM permissions')->fetchColumn(),
-            'role_permissions' => (int)$pdo->query('SELECT COUNT(*) FROM role_permissions')->fetchColumn(),
-            'users' => (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn(),
-        ];
-        $seeder->run($entityManager);
-        $secondCounts = [
-            'roles' => (int)$pdo->query('SELECT COUNT(*) FROM roles')->fetchColumn(),
-            'permissions' => (int)$pdo->query('SELECT COUNT(*) FROM permissions')->fetchColumn(),
-            'role_permissions' => (int)$pdo->query('SELECT COUNT(*) FROM role_permissions')->fetchColumn(),
-            'users' => (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn(),
-        ];
+        $origUsername = $_ENV['ADMIN_INITIAL_USERNAME'] ?? null;
+        $origEmail = $_ENV['ADMIN_INITIAL_EMAIL'] ?? null;
+        $origPassword = $_ENV['ADMIN_INITIAL_PASSWORD'] ?? null;
 
-        self::assertSame($firstCounts, $secondCounts);
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM role_permissions rp LEFT JOIN roles r ON r.id = rp.role_id WHERE r.id IS NULL')->fetchColumn());
-        self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM role_permissions rp LEFT JOIN permissions p ON p.id = rp.permission_id WHERE p.id IS NULL')->fetchColumn());
+        try {
+            $_ENV['ADMIN_INITIAL_USERNAME'] = 'mariadb-admin';
+            $_ENV['ADMIN_INITIAL_EMAIL'] = 'mariadb-admin@example.test';
+            $_ENV['ADMIN_INITIAL_PASSWORD'] = 'mariadb-test-admin-password';
+            $seeder = new DatabaseSeeder();
+            $entityManager = new EntityManager($connection);
+            $seeder->run($entityManager);
+            $firstCounts = [
+                'roles' => (int)$pdo->query('SELECT COUNT(*) FROM roles')->fetchColumn(),
+                'permissions' => (int)$pdo->query('SELECT COUNT(*) FROM permissions')->fetchColumn(),
+                'role_permissions' => (int)$pdo->query('SELECT COUNT(*) FROM role_permissions')->fetchColumn(),
+                'users' => (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn(),
+            ];
+            $seeder->run($entityManager);
+            $secondCounts = [
+                'roles' => (int)$pdo->query('SELECT COUNT(*) FROM roles')->fetchColumn(),
+                'permissions' => (int)$pdo->query('SELECT COUNT(*) FROM permissions')->fetchColumn(),
+                'role_permissions' => (int)$pdo->query('SELECT COUNT(*) FROM role_permissions')->fetchColumn(),
+                'users' => (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn(),
+            ];
+
+            self::assertSame($firstCounts, $secondCounts);
+            self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM role_permissions rp LEFT JOIN roles r ON r.id = rp.role_id WHERE r.id IS NULL')->fetchColumn());
+            self::assertSame(0, (int)$pdo->query('SELECT COUNT(*) FROM role_permissions rp LEFT JOIN permissions p ON p.id = rp.permission_id WHERE p.id IS NULL')->fetchColumn());
+        } finally {
+            if ($origUsername !== null) {
+                $_ENV['ADMIN_INITIAL_USERNAME'] = $origUsername;
+            } else {
+                unset($_ENV['ADMIN_INITIAL_USERNAME']);
+            }
+            if ($origEmail !== null) {
+                $_ENV['ADMIN_INITIAL_EMAIL'] = $origEmail;
+            } else {
+                unset($_ENV['ADMIN_INITIAL_EMAIL']);
+            }
+            if ($origPassword !== null) {
+                $_ENV['ADMIN_INITIAL_PASSWORD'] = $origPassword;
+            } else {
+                unset($_ENV['ADMIN_INITIAL_PASSWORD']);
+            }
+        }
+
+        foreach (array_reverse($pluginMigrations) as $pm) {
+            $pm->down($pdo);
+        }
 
         $rolledBack = $runner->rollback();
         self::assertSame(array_reverse($first), $rolledBack);
@@ -136,12 +160,12 @@ final class MariaDbRepositoryContractTest extends TestCase
         (new MigrationRunner($connection))->runUp();
         $store = new EntityManager($connection);
 
-        $layouts = new LayoutManager($connection);
+        $layouts = new LayoutManager(new \App\Modules\Experience\Infrastructure\Persistence\DatabasePageLayoutRepository($connection));
         $layoutId = $layouts->saveLayout('Contract Layout', 'contract-layout', ['sections' => []]);
         self::assertGreaterThan(0, $layoutId);
         self::assertSame([], $layouts->getLayoutBySlug('contract-layout')['layout_data']['sections']);
 
-        $themes = new ThemeCustomizer($connection);
+        $themes = new ThemeCustomizer(new \App\Modules\Experience\Infrastructure\Persistence\DatabaseThemeCustomizationRepository($connection));
         self::assertTrue($themes->saveCustomization('default', 'colors', 'primary', '#123456'));
         self::assertSame('#123456', $themes->getCustomizations('default')['colors']['primary']);
 
@@ -151,7 +175,7 @@ final class MariaDbRepositoryContractTest extends TestCase
         $report->target_type = 'thread';
         $report->target_id = 1;
         $report->reason = 'contract';
-        $report->status = 'pending';
+        $report->setStatus(\App\Domain\Enums\ReportStatus::PENDING);
         $reports->save($report);
         self::assertSame($report->id, $reports->findById((int)$report->id)?->id);
 
@@ -168,14 +192,29 @@ final class MariaDbRepositoryContractTest extends TestCase
     private function connection(): Connection
     {
         $dsn = (string)($_ENV['TEST_MARIADB_DSN'] ?? getenv('TEST_MARIADB_DSN') ?: '');
-        if ($dsn === '') {
+        if ($dsn !== '') {
+            return new Connection(new PDO(
+                $dsn,
+                (string)($_ENV['TEST_MARIADB_USERNAME'] ?? getenv('TEST_MARIADB_USERNAME') ?: ''),
+                (string)($_ENV['TEST_MARIADB_PASSWORD'] ?? getenv('TEST_MARIADB_PASSWORD') ?: ''),
+                [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+            ));
+        }
+
+        $host = (string)($_ENV['DB_HOST'] ?? getenv('DB_HOST') ?: '127.0.0.1');
+        $port = (string)($_ENV['DB_PORT'] ?? getenv('DB_PORT') ?: '3306');
+        $user = (string)($_ENV['DB_USERNAME'] ?? getenv('DB_USERNAME') ?: 'forum_user');
+        $pass = (string)($_ENV['DB_PASSWORD'] ?? getenv('DB_PASSWORD') ?: 'forum_secret');
+        $driver = (string)($_ENV['DB_CONNECTION'] ?? getenv('DB_CONNECTION') ?: 'mariadb');
+
+        if (!in_array($driver, ['mariadb', 'mysql'], true)) {
             self::markTestSkipped('tests.mariadb.dsn_missing');
         }
 
         return new Connection(new PDO(
-            $dsn,
-            (string)($_ENV['TEST_MARIADB_USERNAME'] ?? getenv('TEST_MARIADB_USERNAME') ?: ''),
-            (string)($_ENV['TEST_MARIADB_PASSWORD'] ?? getenv('TEST_MARIADB_PASSWORD') ?: ''),
+            "mysql:host={$host};port={$port};dbname=manux_test_direct;charset=utf8mb4",
+            $user,
+            $pass,
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
         ));
     }

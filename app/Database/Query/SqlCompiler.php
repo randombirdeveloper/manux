@@ -1,0 +1,164 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Database\Query;
+
+use RuntimeException;
+
+class SqlCompiler
+{
+    public static function escapeIdentifier(string $id): string
+    {
+        $clean = trim($id, '`"\' ');
+        if (preg_match('/^[a-zA-Z0-9_]+$/', $clean) === 1) {
+            return "`{$clean}`";
+        }
+        return $id;
+    }
+
+    public static function escapeTableWithAlias(string $table): string
+    {
+        if (preg_match('/^([a-zA-Z0-9_]+)(?:\s+(?:as\s+)?([a-zA-Z0-9_]+))?$/i', trim($table), $matches)) {
+            $t = "`{$matches[1]}`";
+            if (!empty($matches[2])) {
+                $t .= " AS `{$matches[2]}`";
+            }
+            return $t;
+        }
+        return $table;
+    }
+
+    public static function escapeColumn(string $col): string
+    {
+        $col = trim($col);
+        if ($col === '*') {
+            return '*';
+        }
+
+        if (str_contains($col, '.')) {
+            $parts = explode('.', $col, 2);
+            $prefix = self::escapeIdentifier($parts[0]);
+            $field = $parts[1] === '*' ? '*' : self::escapeIdentifier($parts[1]);
+            return "{$prefix}.{$field}";
+        }
+
+        return self::escapeIdentifier($col);
+    }
+
+    public static function compileSelect(QueryBuilder $builder, array &$bindings): string
+    {
+        $table = $builder->getTable();
+        if (empty($table)) {
+            throw new RuntimeException('Table must be specified for query');
+        }
+
+        $select = $builder->isDistinct() ? 'SELECT DISTINCT ' : 'SELECT ';
+        $cols = [];
+        foreach ($builder->getColumns() as $col) {
+            if (is_array($col) && isset($col['raw'])) {
+                $cols[] = $col['raw'];
+            } else {
+                $cols[] = self::escapeColumn($col);
+            }
+        }
+        $select .= implode(', ', $cols);
+
+        $from = ' FROM ' . self::escapeIdentifier($table);
+        if ($builder->getTableAlias() !== null) {
+            $from .= ' AS ' . self::escapeIdentifier($builder->getTableAlias());
+        }
+
+        $joins = '';
+        foreach ($builder->getJoins() as $j) {
+            $joins .= ' ' . $j['type'] . ' JOIN ' . self::escapeTableWithAlias($j['table']) . ' ON ' . self::escapeColumn($j['first']) . ' ' . $j['operator'] . ' ' . self::escapeColumn($j['second']);
+        }
+
+        $wheres = self::compileWheres($builder->getWheres(), $bindings);
+        $whereSql = !empty($wheres) ? ' WHERE ' . $wheres : '';
+
+        $groups = '';
+        $groupList = $builder->getGroups();
+        if (!empty($groupList)) {
+            $escapedGroups = array_map(fn($g) => self::escapeColumn($g), $groupList);
+            $groups = ' GROUP BY ' . implode(', ', $escapedGroups);
+        }
+
+        $havings = '';
+        $havingList = $builder->getHavings();
+        if (!empty($havingList)) {
+            $hParts = [];
+            foreach ($havingList as $idx => $h) {
+                $prefix = $idx === 0 ? '' : $h['boolean'] . ' ';
+                $hParts[] = $prefix . self::escapeColumn($h['column']) . ' ' . $h['operator'] . ' :' . $h['param'];
+            }
+            $havings = ' HAVING ' . implode(' ', $hParts);
+        }
+
+        $orders = '';
+        $orderList = $builder->getOrders();
+        if (!empty($orderList)) {
+            $oParts = [];
+            foreach ($orderList as $o) {
+                if (isset($o['raw'])) {
+                    $oParts[] = $o['raw'];
+                } else {
+                    $oParts[] = self::escapeColumn($o['column']) . ' ' . $o['direction'];
+                }
+            }
+            $orders = ' ORDER BY ' . implode(', ', $oParts);
+        }
+
+        $limit = '';
+        $limitVal = $builder->getLimit();
+        if ($limitVal !== null) {
+            $limit = ' LIMIT ' . $limitVal;
+            $offsetVal = $builder->getOffset();
+            if ($offsetVal !== null) {
+                $limit .= ' OFFSET ' . $offsetVal;
+            }
+        }
+
+        return $select . $from . $joins . $whereSql . $groups . $havings . $orders . $limit;
+    }
+
+    public static function compileWheres(array $wheres, array &$bindings): string
+    {
+        if (empty($wheres)) {
+            return '';
+        }
+
+        $parts = [];
+        foreach ($wheres as $idx => $w) {
+            $prefix = $idx === 0 ? '' : $w['boolean'] . ' ';
+
+            if ($w['type'] === 'basic') {
+                $parts[] = $prefix . self::escapeColumn($w['column']) . ' ' . $w['operator'] . ' :' . $w['param'];
+            } elseif ($w['type'] === 'in') {
+                $op = $w['not'] ? 'NOT IN' : 'IN';
+                $parts[] = $prefix . self::escapeColumn($w['column']) . " {$op} (" . $w['placeholders'] . ')';
+            } elseif ($w['type'] === 'null') {
+                $op = $w['not'] ? 'IS NOT NULL' : 'IS NULL';
+                $parts[] = $prefix . self::escapeColumn($w['column']) . " {$op}";
+            } elseif ($w['type'] === 'between') {
+                $parts[] = $prefix . self::escapeColumn($w['column']) . ' BETWEEN :' . $w['p1'] . ' AND :' . $w['p2'];
+            } elseif ($w['type'] === 'exists') {
+                $op = $w['not'] ? 'NOT EXISTS' : 'EXISTS';
+                $parts[] = $prefix . "{$op} (" . $w['sql'] . ')';
+            } elseif ($w['type'] === 'raw') {
+                $parts[] = $prefix . '(' . $w['sql'] . ')';
+            } elseif ($w['type'] === 'nested') {
+                $nestedBindings = [];
+                $nestedSql = self::compileWheres($w['query']->getWheres(), $nestedBindings);
+                if (!empty($nestedSql)) {
+                    $parts[] = $prefix . '(' . $nestedSql . ')';
+                    foreach ($w['query']->getBindings() as $k => $v) {
+                        $bindings[$k] = $v;
+                    }
+                }
+            }
+        }
+
+        return implode(' ', $parts);
+    }
+}

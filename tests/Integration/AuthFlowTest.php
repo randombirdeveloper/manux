@@ -55,7 +55,7 @@ class AuthFlowTest extends TestCase
         );
 
         
-        $regReq = new Psr7Request('POST', '/api/v1/auth/register', [], json_encode([
+        $regReq = new Psr7Request('POST', route_path('api.v1.post.auth.register'), [], json_encode([
             'username' => 'authuser',
             'email' => 'authuser@example.com',
             'password' => 'secret123',
@@ -64,7 +64,7 @@ class AuthFlowTest extends TestCase
         $this->assertTrue($regRes->getStatusCode() === 201, 'Registration should return 201 Created');
 
         
-        $loginReq = new Psr7Request('POST', '/api/v1/auth/login', [], json_encode([
+        $loginReq = new Psr7Request('POST', route_path('api.v1.post.auth.login'), [], json_encode([
             'email' => 'authuser@example.com',
             'password' => 'secret123',
         ]));
@@ -72,7 +72,7 @@ class AuthFlowTest extends TestCase
         $this->assertTrue($loginRes->getStatusCode() === 200, 'Login should return 200 OK');
 
         
-        $forgotReq = new Psr7Request('POST', '/api/v1/auth/forgot-password', [], json_encode([
+        $forgotReq = new Psr7Request('POST', route_path('api.v1.post.auth.forgot.password'), [], json_encode([
             'email' => 'authuser@example.com',
         ]));
         $forgotRes = $controller->forgotPassword($forgotReq);
@@ -85,7 +85,7 @@ class AuthFlowTest extends TestCase
         $this->assertNotNull($token);
 
         
-        $resetReq = new Psr7Request('POST', '/api/v1/auth/reset-password', [], json_encode([
+        $resetReq = new Psr7Request('POST', route_path('api.v1.post.auth.reset.password'), [], json_encode([
             'token' => $token,
             'password' => 'newsecret456',
         ]));
@@ -96,7 +96,7 @@ class AuthFlowTest extends TestCase
         $this->assertSame(400, $reusedResetRes->getStatusCode());
 
         
-        $newLoginReq = new Psr7Request('POST', '/api/v1/auth/login', [], json_encode([
+        $newLoginReq = new Psr7Request('POST', route_path('api.v1.post.auth.login'), [], json_encode([
             'email' => 'authuser@example.com',
             'password' => 'newsecret456',
         ]));
@@ -108,7 +108,7 @@ class AuthFlowTest extends TestCase
     {
         $mailer = new MailerFake();
         $controller = new AuthApiController(new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em), $this->translator, null, null, null, $mailer);
-        $request = new Psr7Request('POST', '/api/v1/auth/forgot-password', [], json_encode([
+        $request = new Psr7Request('POST', route_path('api.v1.post.auth.forgot.password'), [], json_encode([
             'email' => 'missing-account@example.test',
         ]));
 

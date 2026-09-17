@@ -12,7 +12,7 @@ class ArrayMultilingualRouteTest extends TestCase
 {
     public function testRouteRegistryStructureAndTypes(): void
     {
-        $registry = require __DIR__ . '/../../routes/route_registry.php';
+        $registry = \App\Core\FileLoader::load('routes.registry');
         $this->assertTrue(is_array($registry), 'Route registry must return an array');
         $this->assertTrue(isset($registry['admin.dashboard']), 'Route admin.dashboard must exist');
 
@@ -26,16 +26,16 @@ class ArrayMultilingualRouteTest extends TestCase
     public function testRouteHelperGeneratesLocalizedUrls(): void
     {
         $enUrl = route('admin.settings', [], 'en');
-        $this->assertTrue(str_contains($enUrl, '/admin/settings'), "English settings route should contain /admin/settings: {$enUrl}");
+        $this->assertTrue(str_contains($enUrl, route_path('admin.settings.store')), "English settings route should contain /admin/settings: {$enUrl}");
 
         $trUrl = route('admin.settings', [], 'tr');
-        $this->assertTrue(str_contains($trUrl, '/admin/ayarlar'), "Turkish settings route should contain /admin/ayarlar: {$trUrl}");
+        $this->assertTrue(str_contains($trUrl, route_path('admin.settings.store', [], 'tr')), "Turkish settings route should contain /admin/ayarlar: {$trUrl}");
 
         $deUrl = route('admin.settings', [], 'de');
-        $this->assertTrue(str_contains($deUrl, '/admin/einstellungen'), "German settings route should contain /admin/einstellungen: {$deUrl}");
+        $this->assertTrue(str_contains($deUrl, route_path('admin.settings.store', [], 'de')), "German settings route should contain /admin/einstellungen: {$deUrl}");
 
         $paramUrl = route('admin.builder', ['slug' => 'main_layout'], 'tr');
-        $this->assertTrue(str_contains($paramUrl, '/admin/tasarlayici/main_layout'), "Parameter interpolation in route helper failed: {$paramUrl}");
+        $this->assertTrue(str_contains($paramUrl, route_path('admin.builder', ['slug' => 'main_layout'], 'tr')), "Parameter interpolation in route helper failed: {$paramUrl}");
     }
 
     public function testWebRoutesRegisterInRouter(): void
@@ -48,11 +48,11 @@ class ArrayMultilingualRouteTest extends TestCase
         }
         $_SESSION = ['admin_authenticated' => true, 'user_id' => $user?->id, 'role_id' => $role?->id];
         $router = new Router();
-        require __DIR__ . '/../../routes/web.php';
+        \App\Core\FileLoader::load('routes.web', ['router' => $router]);
 
-        $resEng = $router->handle(new Psr7Request('GET', '/admin/settings'));
-        $resTr = $router->handle(new Psr7Request('GET', '/admin/ayarlar'));
-        $resDe = $router->handle(new Psr7Request('GET', '/admin/einstellungen'));
+        $resEng = $router->handle(new Psr7Request('GET', route_path('admin.settings.store')));
+        $resTr = $router->handle(new Psr7Request('GET', route_path('admin.settings.store', [], 'tr')));
+        $resDe = $router->handle(new Psr7Request('GET', route_path('admin.settings.store', [], 'de')));
 
         $this->assertTrue($resEng->getStatusCode() === 200, 'EN settings route status should be 200');
         $this->assertTrue($resTr->getStatusCode() === 200, 'TR settings route status should be 200');

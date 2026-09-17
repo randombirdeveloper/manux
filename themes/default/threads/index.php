@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-if (!empty($content)) {
-    echo $content;
+if (has_content() || !empty($content)) {
+    load_content();
     return;
 }
 
@@ -23,6 +23,6 @@ if ($isHtmx) {
 }
 ?>
 <div class="site-container py-6">
-    <?php \App\View\ViewRenderer::include(\App\Core\Path::themePartial('default', 'breadcrumbs.php'), get_defined_vars()); ?>
+    <?php \App\Core\FileLoader::include(\App\Core\Path::themePartial('default', 'breadcrumbs.php'), get_defined_vars()); ?>
     <?= $listHtml ?>
 </div>

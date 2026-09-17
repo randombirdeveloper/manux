@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 if (!defined('APP_NAME')) {
-    define('APP_NAME', 'Manux');
+    define('APP_NAME', (string)($_ENV['APP_NAME'] ?? getenv('APP_NAME') ?: 'Manux'));
 }
 
 use App\Core\App;
@@ -11,23 +11,16 @@ use App\Core\Config;
 use App\Core\Container;
 use App\Exceptions\GlobalErrorHandler;
 use App\Http\Pipeline;
-use App\Http\Middlewares\RequestIdMiddleware;
-use App\Http\Middlewares\ErrorHandlingMiddleware;
-use App\Http\Middlewares\LocaleMiddleware;
-use App\Http\Middlewares\SecurityHeadersMiddleware;
-use App\Http\Middlewares\CorsMiddleware;
-use App\Http\Middlewares\HtmxMiddleware;
-use App\Application\Contracts\LoginSecurityInterface;
-use App\Http\Middlewares\SecuritySessionMiddleware;
+use App\Http\PipelineFactory;
 use App\Http\Router;
-use App\Http\Middlewares\CsrfMiddleware;
-use App\Http\Middlewares\RateLimiterMiddleware;
 
-if (file_exists(__DIR__ . '/../vendor/autoload.php')) {
-    require_once __DIR__ . '/../vendor/autoload.php';
+$baseDir = dirname(__DIR__);
+$autoloadPath = $baseDir . '/vendor/autoload.php';
+if (file_exists($autoloadPath)) {
+    require_once $autoloadPath;
 }
 
-$envPath = __DIR__ . '/../.env';
+$envPath = $baseDir . '/.env';
 if (file_exists($envPath)) {
     foreach (file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
         $line = trim($line);
@@ -68,28 +61,15 @@ if (file_exists(\App\Core\Path::webRoutes())) {
 if (file_exists(\App\Core\Path::apiRoutes())) {
     \App\Core\Routing\RouteFileLoader::loadForRouter($router, \App\Core\Path::apiRoutes());
 }
-if ($container->has(\App\Plugins\PluginManager::class)) {
-    $container->get(\App\Plugins\PluginManager::class);
+if ($container->has(\App\Core\Features\FeatureAvailabilityInterface::class)) {
+    $container->get(\App\Core\Features\FeatureAvailabilityInterface::class);
 }
 
-$pipeline = new Pipeline();
-$pipeline->pipe(new ErrorHandlingMiddleware($container));
-$pipeline->pipe(new RequestIdMiddleware());
-$pipeline->pipe(new LocaleMiddleware());
-$pipeline->pipe(new HtmxMiddleware());
-if ($container->has(LoginSecurityInterface::class)) {
-    $pipeline->pipe(new SecuritySessionMiddleware($container->get(LoginSecurityInterface::class)));
-}
-$pipeline->pipe(new SecurityHeadersMiddleware());
-$pipeline->pipe(new \App\Http\Middlewares\DemoModeMiddleware());
-$pipeline->pipe(new CsrfMiddleware());
-$pipeline->pipe(new RateLimiterMiddleware(null, 300, 60, 'global'));
-$cache = $container->has(\Psr\SimpleCache\CacheInterface::class)
-    ? $container->get(\Psr\SimpleCache\CacheInterface::class)
-    : new \App\Cache\Cache();
-$container->instance(\Psr\SimpleCache\CacheInterface::class, $cache);
-$pipeline->pipe(new \App\Http\Middlewares\IdempotencyMiddleware($cache));
+$bootCoordinator = new \App\Adapters\AppBootCoordinator();
+$bootCoordinator->boot($container, $router);
 
+$pipelineFactory = new PipelineFactory($container);
+$pipeline = $pipelineFactory->create();
 $container->instance(Pipeline::class, $pipeline);
 
 return new App($container, null, $pipeline, $router);

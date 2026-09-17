@@ -21,7 +21,7 @@ final class BackupManager implements BackupManagerInterface
         ?Connection $connection = null,
         ?SettingsSchemaManager $settings = null
     ) {
-        $this->backupDir = $backupDir ?? dirname(__DIR__, 2) . '/storage/backups';
+        $this->backupDir = $backupDir ?? \App\Core\Path::storage('backups');
         if (!is_dir($this->backupDir)) {
             @mkdir($this->backupDir, 0775, true);
         }
@@ -51,86 +51,8 @@ final class BackupManager implements BackupManagerInterface
         $fileName = "backup_{$timestamp}.sql";
         $filePath = "{$this->backupDir}/{$fileName}";
 
-        $pdo = $this->connection->getPdo();
-        $driver = method_exists($this->connection, 'getDriverName') ? $this->connection->getDriverName() : (string)$pdo->getAttribute(\PDO::ATTR_DRIVER_NAME);
-
-        $output = "-- Database Backup generated at " . date('Y-m-d H:i:s') . "\n";
-        $output .= "-- Driver: {$driver}\n\n";
-
-        if ($driver === 'sqlite') {
-            $tablesStmt = $pdo->query("SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
-            $tables = $tablesStmt ? $tablesStmt->fetchAll(PDO::FETCH_ASSOC) : [];
-
-            foreach ($tables as $t) {
-                $tableName = $t['name'];
-                $tableSql = $t['sql'];
-
-                $output .= "DROP TABLE IF EXISTS `{$tableName}`;\n";
-                $output .= "{$tableSql};\n\n";
-
-                $rowsStmt = $pdo->query("SELECT * FROM `{$tableName}`");
-                if ($rowsStmt) {
-                    while ($row = $rowsStmt->fetch()) {
-                        if (!is_array($row)) {
-                            continue;
-                        }
-                        $cols = array_map(function ($col) {
-                            return "`" . str_replace("`", "``", (string)$col) . "`";
-                        }, array_keys($row));
-
-                        $vals = array_map(function ($val) use ($pdo) {
-                            if ($val === null) {
-                                return "NULL";
-                            }
-                            return $pdo->quote((string)$val);
-                        }, array_values($row));
-
-                        $output .= "INSERT INTO `{$tableName}` (" . implode(', ', $cols) . ") VALUES (" . implode(', ', $vals) . ");\n";
-                    }
-                    $output .= "\n";
-                }
-            }
-        } else {
-            $tablesStmt = $pdo->query("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'");
-            $tables = $tablesStmt ? $tablesStmt->fetchAll(PDO::FETCH_NUM) : [];
-
-            foreach ($tables as $t) {
-                $tableName = $t[0];
-                $output .= "DROP TABLE IF EXISTS `{$tableName}`;\n";
-
-                $createStmt = $pdo->query("SHOW CREATE TABLE `{$tableName}`");
-                if ($createStmt) {
-                    $createRow = $createStmt->fetch();
-                    if (is_array($createRow)) {
-                        $output .= ($createRow['Create Table'] ?? '') . ";\n\n";
-                    }
-                }
-
-                $rowsStmt = $pdo->query("SELECT * FROM `{$tableName}`");
-                if ($rowsStmt) {
-                    while ($row = $rowsStmt->fetch()) {
-                        if (!is_array($row)) {
-                            continue;
-                        }
-                        $cols = array_map(function ($col) {
-                            return "`" . str_replace("`", "``", (string)$col) . "`";
-                        }, array_keys($row));
-
-                        $vals = array_map(function ($val) use ($pdo) {
-                            if ($val === null) {
-                                return "NULL";
-                            }
-                            return $pdo->quote((string)$val);
-                        }, array_values($row));
-
-                        $output .= "INSERT INTO `{$tableName}` (" . implode(', ', $cols) . ") VALUES (" . implode(', ', $vals) . ");\n";
-                    }
-                    $output .= "\n";
-                }
-            }
-        }
-
-        file_put_contents($filePath, $output);
+        $backupService = new \App\Database\Backup\DatabaseBackupService($this->connection);
+        $backupService->exportSql($filePath);
 
         if (class_exists(ZipArchive::class)) {
             $zipName = "backup_{$timestamp}.zip";

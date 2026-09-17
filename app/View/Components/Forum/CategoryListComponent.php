@@ -32,6 +32,7 @@ class CategoryListComponent extends AbstractComponent
             'title' => '',
             'layout' => 'grid',
             'columns' => 2,
+            'limit' => 6,
         ];
     }
 
@@ -44,6 +45,7 @@ class CategoryListComponent extends AbstractComponent
             'title' => 'text',
             'layout' => 'select:grid,list',
             'columns' => 'select:1,2,3',
+            'limit' => 'number',
         ];
     }
 
@@ -120,8 +122,16 @@ class CategoryListComponent extends AbstractComponent
         $expandLabel = (string)__('theme.sections.expand');
         $contextKey = $curCatId > 0 ? "cat_{$curCatId}" : 'home';
         $storageKey = "collapse_{$contextKey}_{$widgetId}";
+        $allCategoriesUrl = route('categories.index');
+        $viewAllLabel = (string)__('theme.header.view_all');
 
-        $html = "<section class='panel category-section forum-card' id='widget-{$widgetId}'>
+        $limit = isset($p['limit']) ? (int)$p['limit'] : 6;
+        $hasMoreCategories = $limit > 0 && count($parentCategories) > $limit;
+        $displayedCategories = ($limit > 0 && count($parentCategories) > $limit)
+            ? array_slice($parentCategories, 0, $limit)
+            : $parentCategories;
+
+        $html = "<section class='panel category-section forum-card category-block' id='widget-{$widgetId}'>
             <div class='panel__header'>
                 <h2 class='panel__title'>
                     <span class='panel__title-icon'>
@@ -151,7 +161,7 @@ class CategoryListComponent extends AbstractComponent
             $threadRepo = app(\App\Domain\Repositories\ThreadRepositoryInterface::class);
         }
 
-        foreach ($parentCategories as $cat) {
+        foreach ($displayedCategories as $cat) {
             $catId = (int)($cat->id ?? 0);
             $name = $this->sanitize($cat->name ?? '');
             $catSlug = $this->sanitize((string)($cat->slug ?? $catId));
@@ -161,36 +171,32 @@ class CategoryListComponent extends AbstractComponent
             $desc = $this->sanitize($cat->description ?? '');
             $rawIcon = (string)($cat->icon ?? 'fa-folder');
             $layoutType = $cat->layout_type ?? 'large';
-
-            $accentClass = 'category-card__icon--accent-' . ($catId % 6);
+            $catColor = !empty($cat->color) ? $this->sanitize((string)$cat->color) : '';
+            $colorStyle = $catColor !== '' ? " style='color: {$catColor};'" : '';
 
             $iconMarkup = is_fa_icon($rawIcon)
-                ? "<i class='" . htmlspecialchars(normalize_fa_icon($rawIcon, 'fa-folder')) . "'></i>"
-                : "<span>" . htmlspecialchars($rawIcon) . "</span>";
+                ? "<i class='" . sanitize(normalize_fa_icon($rawIcon, 'fa-folder')) . "'></i>"
+                : "<span>" . sanitize($rawIcon) . "</span>";
 
-            $catUrl = function_exists('route')
-                ? route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId])
-                : site_url('/category/' . $catSlug);
+            $catUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId]);
             $compactModifier = $layoutType === 'compact' ? ' category-card--compact' : '';
 
             $threadCount = (int)($cat->threads_count ?? ($cat->thread_count ?? ($threadRepo !== null ? $threadRepo->count(['category_id' => $catId]) : 0)));
-            $lastAct = $cat->last_activity ?? ($cat->updated_at ?? ($cat->created_at ?? null));
-            $lastActStr = $lastAct && function_exists('format_localized_date') ? format_localized_date((string)$lastAct) : '';
             $topicsWord = $threadCount === 1
                 ? (string)__('components.category_list.topics_count_single', ['count' => (string)$threadCount])
                 : (string)__('components.category_list.topics_count_multiple', ['count' => (string)$threadCount]);
 
-            $html .= "<div class='category-card{$compactModifier}'>
+            $html .= "<div class='category-card card{$compactModifier}' data-href='{$catUrl}' role='link' tabindex='0'>
                 <div class='category-card__inner'>";
 
             if ($showIcons) {
-                $html .= "<div class='category-card__icon {$accentClass}'>{$iconMarkup}</div>";
+                $html .= "<div class='category-card__icon'{$colorStyle}>{$iconMarkup}</div>";
             }
 
             $html .= "<div class='category-card__content'>
                     <div class='category-card__top'>
                         <h3 class='category-card__title'>
-                            <a href='{$catUrl}'>{$name}</a>
+                            <a href='{$catUrl}' class='category-card__title-link' hx-boost='false'>{$name}</a>
                         </h3>
                     </div>";
 
@@ -201,18 +207,16 @@ class CategoryListComponent extends AbstractComponent
             $html .= "<div class='category-card__meta'>
                 <span class='category-card__meta-item'>
                     <i class='fa-regular fa-comments text-[11px] mr-1'></i>{$topicsWord}
-                </span>";
-            if ($lastActStr !== '') {
-                $html .= "<span class='category-card__meta-separator'>·</span>
-                <span class='category-card__meta-item'>
-                    <i class='fa-regular fa-clock text-[11px] mr-1'></i>{$lastActStr}
-                </span>";
-            }
-            $html .= "</div>";
+                </span>
+            </div>";
 
             if ($showSub && !empty($subCategoriesMap[$catId])) {
+                $allSubs = $subCategoriesMap[$catId];
+                $visibleSubs = array_slice($allSubs, 0, 2);
+                $remainingSubs = count($allSubs) - 2;
+
                 $html .= "<div class='category-card__subcategories'>";
-                foreach ($subCategoriesMap[$catId] as $subCat) {
+                foreach ($visibleSubs as $subCat) {
                     $subName = $this->sanitize($subCat->name ?? '');
                     $subId = (int)($subCat->id ?? 0);
                     $subSlug = (string)($subCat->slug ?? $subId);
@@ -221,15 +225,20 @@ class CategoryListComponent extends AbstractComponent
                     }
                     $rawSubIcon = (string)($subCat->icon ?? 'fa-folder');
                     $subIconMarkup = is_fa_icon($rawSubIcon)
-                        ? "<i class='" . htmlspecialchars(normalize_fa_icon($rawSubIcon, 'fa-folder')) . " subcategory-pill__icon'></i>"
-                        : "<span class='subcategory-pill__icon'>" . htmlspecialchars($rawSubIcon) . "</span>";
-                    $subUrl = function_exists('route')
-                        ? route('categories.show', ['slug' => $subSlug, 'id' => (string)$subId])
-                        : site_url('/category/' . $subSlug);
+                        ? "<i class='" . sanitize(normalize_fa_icon($rawSubIcon, 'fa-folder')) . " subcategory-pill__icon'></i>"
+                        : "<span class='subcategory-pill__icon'>" . sanitize($rawSubIcon) . "</span>";
+                    $subUrl = route('categories.show', ['slug' => $subSlug, 'id' => (string)$subId]);
 
-                    $html .= "<a href='{$subUrl}' class='subcategory-pill'>
+                    $html .= "<a href='{$subUrl}' class='subcategory-pill' hx-boost='false'>
                         {$subIconMarkup}
                         <span>{$subName}</span>
+                    </a>";
+                }
+
+                if ($remainingSubs > 0) {
+                    $moreLabel = (string)__('theme.sidebar_nav.subcategories_more', ['count' => (string)$remainingSubs]);
+                    $html .= "<a href='{$catUrl}' class='subcategory-pill subcategory-pill--more' hx-boost='false'>
+                        <span>{$moreLabel}</span>
                     </a>";
                 }
                 $html .= "</div>";
@@ -238,7 +247,18 @@ class CategoryListComponent extends AbstractComponent
             $html .= "</div></div></div>";
         }
 
-        $html .= "</div></section>";
+        $html .= "</div>";
+
+        if ($hasMoreCategories) {
+            $html .= "<div class='category-section__footer text-center pt-3'>
+                <a href='{$allCategoriesUrl}' class='btn btn--ghost btn--sm' hx-boost='false'>
+                    <span>{$viewAllLabel}</span>
+                    <i class='fa-solid fa-arrow-right ml-1 text-xs'></i>
+                </a>
+            </div>";
+        }
+
+        $html .= "</section>";
         return $html;
     }
 }

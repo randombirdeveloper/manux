@@ -61,18 +61,35 @@ class DraftApiController extends ApiController
     public function save(Psr7Request $request): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
+        $tenantId = (string)($request->getAttribute('tenant_id') ?? '1');
         $body = is_array($request->getParsedBody()) ? $request->getParsedBody() : [];
 
         $type = (string)($body['type'] ?? 'thread');
         $categoryId = !empty($body['category_id']) ? (int)$body['category_id'] : null;
         $title = !empty($body['title']) ? trim((string)$body['title']) : null;
         $content = (string)($body['content'] ?? '');
+        $clientRevision = isset($body['revision']) ? (int)$body['revision'] : null;
 
-        $draft = $this->repository->saveDraft($userId, $type, $categoryId, $title, $content);
+        $existing = $this->repository?->findDraft($userId, $type, $categoryId);
+        if ($existing instanceof TopicDraft) {
+            if ($clientRevision !== null && (int)$existing->revision !== $clientRevision) {
+                return $this->jsonResponse([
+                    'success' => false,
+                    'error' => 'draft_conflict',
+                ], 409);
+            }
+            $nextRevision = (int)$existing->revision + 1;
+        } else {
+            $nextRevision = 1;
+        }
+
+        $draft = $this->repository->saveDraft($userId, $type, $categoryId, $title, $content, $tenantId, $nextRevision);
 
         return $this->jsonResponse([
+            'success' => true,
             'message' => __('plugins.topic_draft.saved_success'),
             'draft_id' => $draft->id,
+            'revision' => (int)$draft->revision,
             'updated_at' => $draft->updated_at,
         ]);
     }

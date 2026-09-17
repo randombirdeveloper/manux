@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Core\Routing;
 
+use App\Core\Features\FeatureAvailabilityInterface;
 use App\Core\Features\FeatureRegistry;
-use App\Plugins\PluginManager;
 use InvalidArgumentException;
 
 final class RouteCatalog
@@ -13,6 +13,14 @@ final class RouteCatalog
     private static ?self $defaultInstance = null;
 
     private array $routes = [];
+
+    private array $aliases = [
+        'admin.path' => 'admin.dashboard',
+        'admin.home' => 'admin.dashboard',
+        'admin' => 'admin.dashboard',
+        'home' => 'forum.index',
+        'login.path' => 'login',
+    ];
 
     private LocalizedPathResolver $pathResolver;
 
@@ -45,7 +53,52 @@ final class RouteCatalog
         }
 
         $this->loaded = true;
+
+        $cachePath = self::getCachePath();
+        if (file_exists($cachePath)) {
+            $data = \App\Core\ConfigLoader::loadFile($cachePath);
+            if (is_array($data)) {
+                foreach ($data as $name => $routeData) {
+                    if (is_array($routeData)) {
+                        $this->routes[$name] = RouteDefinition::fromArray($routeData);
+                    }
+                }
+                return;
+            }
+        }
+
         $this->loadFromFeatures();
+    }
+
+    public static function getCachePath(): string
+    {
+        return \App\Core\Path::storage('framework/cache/routes.cache.php');
+    }
+
+    public function compileCache(?string $cachePath = null): int
+    {
+        $this->ensureLoaded();
+        $path = $cachePath ?? self::getCachePath();
+        $dir = dirname($path);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+
+        $data = $this->toArray();
+        $content = "<?php\n\ndeclare(strict_types=1);\n\nreturn " . var_export($data, true) . ";\n";
+        file_put_contents($path, $content, LOCK_EX);
+
+        return count($data);
+    }
+
+    public static function clearCache(?string $cachePath = null): bool
+    {
+        $path = $cachePath ?? self::getCachePath();
+        if (file_exists($path)) {
+            return unlink($path);
+        }
+
+        return false;
     }
 
     public function register(RouteDefinition $route): void
@@ -62,16 +115,28 @@ final class RouteCatalog
         $this->routes[$name] = $route;
     }
 
+    public function registerAlias(string $alias, string $targetRouteName): void
+    {
+        $this->aliases[$alias] = $targetRouteName;
+    }
+
+    public function resolveAlias(string $name): string
+    {
+        return $this->aliases[$name] ?? $name;
+    }
+
     public function has(string $name): bool
     {
         $this->ensureLoaded();
-        return isset($this->routes[$name]);
+        $target = $this->resolveAlias($name);
+        return isset($this->routes[$target]);
     }
 
     public function get(string $name): ?RouteDefinition
     {
         $this->ensureLoaded();
-        return $this->routes[$name] ?? null;
+        $target = $this->resolveAlias($name);
+        return $this->routes[$target] ?? null;
     }
 
     public function all(): array
@@ -86,13 +151,22 @@ final class RouteCatalog
         return array_filter($this->routes, static fn(RouteDefinition $r): bool => $r->getScope() === $scope);
     }
 
+    public function isPluginActive(string $plugin): bool
+    {
+        if (function_exists('app') && app()->has(FeatureAvailabilityInterface::class)) {
+            return app(FeatureAvailabilityInterface::class)->isFeatureActive($plugin);
+        }
+
+        return true;
+    }
+
     public function getActiveRoutes(): array
     {
         $this->ensureLoaded();
         return array_filter($this->routes, function (RouteDefinition $route): bool {
             $plugin = $route->getPlugin();
             if ($plugin !== null && $plugin !== '') {
-                return PluginManager::isPluginAttached($plugin);
+                return $this->isPluginActive($plugin);
             }
             return true;
         });
@@ -114,6 +188,11 @@ final class RouteCatalog
         return $this->pathResolver;
     }
 
+    public function setPathResolver(LocalizedPathResolver $pathResolver): void
+    {
+        $this->pathResolver = $pathResolver;
+    }
+
     public function toArray(): array
     {
         $this->ensureLoaded();
@@ -128,18 +207,21 @@ final class RouteCatalog
     public function reset(): void
     {
         $this->routes = [];
+        $this->aliases = [
+            'admin.path' => 'admin.dashboard',
+            'admin.home' => 'admin.dashboard',
+            'admin' => 'admin.dashboard',
+            'home' => 'forum.index',
+            'login.path' => 'login',
+        ];
         $this->loaded = false;
+        $this->pathResolver = new LocalizedPathResolver();
     }
 
     private function loadFromFeatures(): void
     {
         $registry = FeatureRegistry::getDefaultInstance();
         $manifests = $registry->getManifests();
-
-        if (empty($manifests)) {
-            $this->loadBootstrapManifests();
-            $manifests = $registry->getManifests();
-        }
 
         foreach ($manifests as $manifest) {
             $provider = $registry->getProvider($manifest->getId());
@@ -149,31 +231,6 @@ final class RouteCatalog
                 } elseif (is_array($route)) {
                     $this->register(RouteDefinition::fromArray($route));
                 }
-            }
-        }
-    }
-
-    private function loadBootstrapManifests(): void
-    {
-        $registry = FeatureRegistry::getDefaultInstance();
-        $modulesConfigFile = \App\Core\Path::modulesConfig();
-        $providers = \App\Core\ConfigLoader::loadFile($modulesConfigFile);
-        if (is_array($providers)) {
-            foreach ($providers as $providerClass) {
-                if (is_string($providerClass) && class_exists($providerClass) && method_exists($providerClass, 'manifest')) {
-                    $manifest = $providerClass::manifest();
-                    if ($manifest instanceof \App\Core\Features\FeatureManifest && !$registry->hasManifest($manifest->getId())) {
-                        $registry->registerManifest($manifest);
-                    }
-                }
-            }
-        }
-
-        $pluginManifests = glob(\App\Core\Path::app('Plugins/*/manifest.php')) ?: [];
-        foreach ($pluginManifests as $manifestFile) {
-            $manifest = \App\Core\ConfigLoader::loadFile($manifestFile);
-            if ($manifest instanceof \App\Core\Features\FeatureManifest && !$registry->hasManifest($manifest->getId())) {
-                $registry->registerManifest($manifest);
             }
         }
     }

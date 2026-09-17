@@ -18,9 +18,9 @@ final class DigestJobIdempotencyTest extends TestCase
     {
         $pdo = new PDO('sqlite::memory:');
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $pdo->exec('CREATE TABLE outbox_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, event_name TEXT, event_type TEXT, payload TEXT, status TEXT, created_at TEXT, processed_at TEXT)');
 
         $this->connection = new Connection($pdo);
+        (new \App\Database\MigrationRunner($this->connection))->runUp();
         $this->tracker = new DigestTracker(new \App\Modules\Operations\Infrastructure\Persistence\DatabaseOutboxRepository($this->connection));
     }
 

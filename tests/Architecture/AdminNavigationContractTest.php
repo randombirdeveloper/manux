@@ -11,7 +11,7 @@ final class AdminNavigationContractTest extends TestCase
 {
     public function testEveryNavigationTargetIsCanonicalReadableAndPermissionProtected(): void
     {
-        $registry = require dirname(__DIR__, 2) . '/routes/route_registry.php';
+        $registry = \App\Core\FileLoader::load('routes.registry');
         $violations = [];
 
         foreach ((new SidebarConfig())->getSections() as $section) {

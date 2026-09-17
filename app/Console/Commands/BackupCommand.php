@@ -20,7 +20,7 @@ class BackupCommand implements CommandInterface
 
     public function execute(array $args = []): int
     {
-        $backupDir = __DIR__ . '/../../../storage/backups';
+        $backupDir = \App\Core\Path::storage('backups');
         if (!is_dir($backupDir)) {
             @mkdir($backupDir, 0755, true);
         }

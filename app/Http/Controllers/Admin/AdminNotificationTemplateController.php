@@ -26,9 +26,9 @@ class AdminNotificationTemplateController extends AbstractAdminController
         $templates = $this->templateService->getAllTemplates();
         $stats = $this->templateService->getStats($templates);
 
-        $editLabel = htmlspecialchars($this->trans('admin.common.edit'));
-        $deleteLabel = htmlspecialchars($this->trans('admin.common.delete'));
-        $confirmDel = htmlspecialchars($this->trans('admin.modules.notification_templates.confirm_delete'));
+        $editLabel = sanitize($this->trans('admin.common.edit'));
+        $deleteLabel = sanitize($this->trans('admin.common.delete'));
+        $confirmDel = sanitize($this->trans('admin.modules.notification_templates.confirm_delete'));
 
         $tableBuilder = TableBuilder::create()
             ->addStatCard($this->trans('admin.modules.notification_templates.stat_total'), $stats['total'], 'fa-bell', 'brand')
@@ -36,13 +36,13 @@ class AdminNotificationTemplateController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.notification_templates.stat_database'), $stats['database'], 'fa-inbox', 'emerald')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
             ->addColumn('event_key', $this->trans('admin.modules.notification_templates.event_key'), function($val) {
-                return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2.5 py-1 rounded border border-brand-600/30 font-bold'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2.5 py-1 rounded border border-brand-600/30 font-bold'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('channel', $this->trans('admin.modules.notification_templates.channel'), function($val) {
-                return "<span class='text-white text-xs font-semibold'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-white text-xs font-semibold'>" . sanitize((string)$val) . "</span>";
             }, 'center')
             ->addColumn('subject', $this->trans('admin.modules.notification_templates.subject'), function($val) {
-                return "<span class='text-dark-muted text-xs'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-dark-muted text-xs'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.notification_templates.edit', ['id' => $row['id']]);

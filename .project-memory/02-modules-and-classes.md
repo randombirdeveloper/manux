@@ -9,6 +9,9 @@ Bu dosya, 713 bildirimin tamamını tek tek tekrar etmek yerine proje akışın�
 | `App` | `app/Core/App.php` | HTTP isteğini router ve global pipeline üzerinden yürütür. | `handle(request)`, Container, `Pipeline`, `Router`, `Translator` |
 | `Container` | `app/Core/Container.php` | Reflection tabanlı DI/singleton çözümleme. | `bind`, `singleton`, `instance`, `get`; service provider bağları |
 | `Config` / `ServiceProvider` | `app/Core/` | Config yükleme ve provider altyapısı. | `config/*.php`, `app/Providers/*` |
+| `FeatureRegistry` / `FeatureDiscoverer` | `app/Core/Features/` | Sıfır-konfigürasyon dinamik modül ve eklenti keşfi ve otonom kayıt. | `discover`, `registerFeatures`, `getManifests`, `getProvider` |
+| Çekirdek Yönlendirme Sözleşmeleri | `app/Core/Routing/Contracts/` | Dil politikası ve parametre dönüşüm arayüzleri. | `RouteLocalizationPolicyInterface`, `RouteParameterTransformerInterface` |
+| Otonom Modüller | `app/Modules/<Ad>/` | Otonom modül sınırları (`Forum`, `IdentityAccess`, `Engagement`, `Messaging`, `Experience`, `Operations`, `Moderation`, `Discovery`). | `*ServiceProvider`, `FeatureProviderInterface`, `manifest()` |
 | `Router` | `app/Http/Router.php` | HTTP metodu/path eşleştirme, middleware ve reflection ile argüman bağlama. | `get/post/put/delete/patch`, `handle`, `dispatchHandler`; route registry |
 | PSR-7 tipleri | `app/Http/Psr7*.php` | Request/response/URI adaptasyonu. | Router ve tüm controller'lar |
 | Middleware zinciri | `app/Http/Middlewares/*.php` | Hata, request ID, locale, güvenlik başlıkları, CSRF, limit, auth, tenant ve idempotency uygular. | `Pipeline`; `MiddlewareInterface` |

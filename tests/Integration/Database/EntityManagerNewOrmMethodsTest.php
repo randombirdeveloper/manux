@@ -6,8 +6,10 @@ namespace Tests\Integration\Database;
 
 use App\Database\Connection;
 use App\Database\EntityManager;
+use App\Database\MigrationRunner;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\User;
+use App\Plugins\ForumOverviewPlugin\Migrations\CreateForumOverviewSettingsTable;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
@@ -18,51 +20,20 @@ final class EntityManagerNewOrmMethodsTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->pdo = new PDO('sqlite::memory:');
-        $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
+        (new MigrationRunner($connection))->runUp();
+        $this->pdo = $connection->getPdo();
+        (new CreateForumOverviewSettingsTable())->up($this->pdo);
 
-        $this->pdo->exec('CREATE TABLE users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username TEXT NOT NULL,
-            email TEXT NOT NULL,
-            password_hash TEXT NOT NULL,
-            role_id INTEGER NOT NULL DEFAULT 1,
-            reputation INTEGER NOT NULL DEFAULT 0,
-            deleted_at TEXT NULL,
-            created_at TEXT NOT NULL
-        )');
-
-        $this->pdo->exec('CREATE TABLE posts (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            thread_id INTEGER NOT NULL,
-            user_id INTEGER NOT NULL,
-            content TEXT NOT NULL,
-            created_at TEXT NOT NULL,
-            deleted_at TEXT NULL
-        )');
-
-        $this->pdo->exec('CREATE TABLE thread_prefix_categories (
-            prefix_id INTEGER NOT NULL,
-            category_id INTEGER NOT NULL,
-            PRIMARY KEY (prefix_id, category_id)
-        )');
-
-        $this->pdo->exec('CREATE TABLE forum_overview_settings (
-            tenant_key TEXT PRIMARY KEY,
-            config_json TEXT NOT NULL,
-            schema_version INTEGER NOT NULL DEFAULT 1,
-            created_at TEXT NOT NULL,
-            updated_at TEXT NOT NULL
-        )');
-
-        $this->em = new EntityManager(new Connection($this->pdo));
+        $this->em = new EntityManager($connection);
     }
 
     public function testCountGroupedBy(): void
     {
-        $this->pdo->exec("INSERT INTO posts (thread_id, user_id, content, created_at) VALUES (1, 10, 'P1', '2026-09-01')");
-        $this->pdo->exec("INSERT INTO posts (thread_id, user_id, content, created_at) VALUES (1, 11, 'P2', '2026-09-01')");
-        $this->pdo->exec("INSERT INTO posts (thread_id, user_id, content, created_at) VALUES (2, 10, 'P3', '2026-09-01')");
+        $now = '2026-09-01 12:00:00';
+        $this->em->tableUpsert('posts', ['thread_id' => 1, 'user_id' => 10, 'content' => 'P1', 'created_at' => $now, 'updated_at' => $now], ['id']);
+        $this->em->tableUpsert('posts', ['thread_id' => 1, 'user_id' => 11, 'content' => 'P2', 'created_at' => $now, 'updated_at' => $now], ['id']);
+        $this->em->tableUpsert('posts', ['thread_id' => 2, 'user_id' => 10, 'content' => 'P3', 'created_at' => $now, 'updated_at' => $now], ['id']);
 
         $counts = $this->em->countGroupedBy(Post::class, 'thread_id', ['thread_id' => [1, 2]]);
 
@@ -72,8 +43,9 @@ final class EntityManagerNewOrmMethodsTest extends TestCase
 
     public function testPluck(): void
     {
-        $this->pdo->exec("INSERT INTO users (username, email, password_hash, created_at) VALUES ('alice', 'alice@test.com', 'h', '2026-09-01')");
-        $this->pdo->exec("INSERT INTO users (username, email, password_hash, created_at) VALUES ('bob', 'bob@test.com', 'h', '2026-09-01')");
+        $now = '2026-09-01 12:00:00';
+        $this->em->tableUpsert('users', ['username' => 'alice', 'email' => 'alice@test.com', 'password_hash' => 'h', 'created_at' => $now, 'updated_at' => $now], ['id']);
+        $this->em->tableUpsert('users', ['username' => 'bob', 'email' => 'bob@test.com', 'password_hash' => 'h', 'created_at' => $now, 'updated_at' => $now], ['id']);
 
         $usernames = $this->em->pluck(User::class, 'username', [], ['username' => 'ASC']);
         self::assertSame(['alice', 'bob'], $usernames);
@@ -81,7 +53,8 @@ final class EntityManagerNewOrmMethodsTest extends TestCase
 
     public function testIncrementAndDecrement(): void
     {
-        $this->pdo->exec("INSERT INTO users (id, username, email, password_hash, reputation, created_at) VALUES (1, 'alice', 'alice@test.com', 'h', 10, '2026-09-01')");
+        $now = '2026-09-01 12:00:00';
+        $this->em->tableUpsert('users', ['id' => 1, 'username' => 'alice', 'email' => 'alice@test.com', 'password_hash' => 'h', 'reputation' => 10, 'created_at' => $now, 'updated_at' => $now], ['id']);
 
         $updated = $this->em->increment(User::class, 'reputation', 5, ['id' => 1]);
         self::assertSame(1, $updated);

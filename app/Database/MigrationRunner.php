@@ -14,7 +14,7 @@ class MigrationRunner
     public function __construct(?Connection $connection = null, ?string $migrationsDir = null)
     {
         $this->connection = $connection ?? new Connection();
-        $this->migrationsDir = $migrationsDir ?? __DIR__ . '/../../database/migrations';
+        $this->migrationsDir = $migrationsDir ?? \App\Core\Path::database('migrations');
     }
 
     public function runUp(): array
@@ -117,6 +117,17 @@ class MigrationRunner
     {
         $driver = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
 
+        if ($driver !== 'sqlite') {
+            try {
+                $check = $pdo->query("SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'migrations' LIMIT 1");
+                if ($check !== false && $check->fetchColumn() !== false) {
+                    return;
+                }
+            } catch (\Throwable $e) {
+                error_log('[migration.runner] ensureMigrationsTable check: ' . $e->getMessage());
+            }
+        }
+
         if ($driver === 'sqlite') {
             $sql = "CREATE TABLE IF NOT EXISTS migrations (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -164,4 +175,35 @@ class MigrationRunner
         $stmt = $pdo->query("SELECT MAX(batch) FROM migrations");
         return $stmt ? (int)$stmt->fetchColumn() : 0;
     }
+
+    public function getPendingMigrations(): array
+    {
+        $pdo = $this->connection->getPdo();
+        $this->ensureMigrationsTable($pdo);
+        $executed = $this->getExecutedMigrations($pdo);
+
+        $glob = glob($this->migrationsDir . '/*.php');
+        $files = is_array($glob) ? $glob : [];
+        sort($files);
+
+        $pending = [];
+        foreach ($files as $file) {
+            $name = basename($file, '.php');
+            if (in_array($name, $executed, true)) {
+                continue;
+            }
+
+            $content = (string)file_get_contents($file);
+            $hasDestructive = (bool)preg_match('/\b(DROP\s+TABLE|DROP\s+COLUMN|TRUNCATE)\b/i', $content);
+
+            $pending[] = [
+                'name' => $name,
+                'file' => $file,
+                'is_destructive' => $hasDestructive,
+            ];
+        }
+
+        return $pending;
+    }
 }
+

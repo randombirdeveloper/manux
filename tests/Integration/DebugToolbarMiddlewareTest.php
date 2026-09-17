@@ -64,7 +64,7 @@ final class DebugToolbarMiddlewareTest extends TestCase
     public function testMiddlewareBypassesForApiRequests(): void
     {
         $middleware = new DebugToolbarMiddleware($this->profiler, true);
-        $request = new Psr7Request('GET', '/api/v1/threads');
+        $request = new Psr7Request('GET', route_path('api.v1.post.threads'));
 
         $handler = new class implements RequestHandlerInterface {
             public function handle(ServerRequestInterface $request): ResponseInterface {
@@ -188,7 +188,7 @@ final class DebugToolbarMiddlewareTest extends TestCase
     public function testRequestAttributeAndProfilerResetPerRequest(): void
     {
         $middleware = new DebugToolbarMiddleware($this->profiler, true);
-        $request = new Psr7Request('GET', '/feed');
+        $request = new Psr7Request('GET', route_path('feed.index'));
 
         $this->profiler->record('SELECT 1 FROM previous_worker_request', 5.0);
         self::assertSame(1, $this->profiler->getQueryCount());

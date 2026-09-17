@@ -4,118 +4,184 @@ declare(strict_types=1);
 
 namespace App\Database;
 
+use App\Core\Env;
+use App\Exceptions\ConfigurationException;
+use App\Exceptions\DatabaseConnectionException;
 use PDO;
+use Throwable;
 
 class Connection
 {
+    private static ?Connection $sharedInstance = null;
     private mixed $pdo = null;
+    private mixed $readPdo = null;
     private array $config;
+    private array $statementCache = [];
+    private int $statementCacheLimit = 50;
+
+    public static function setSharedInstance(?Connection $instance): void
+    {
+        self::$sharedInstance = $instance;
+    }
+
+    public static function getSharedInstance(): ?Connection
+    {
+        return self::$sharedInstance;
+    }
+
+    public function getConfig(): array
+    {
+        return $this->config;
+    }
 
     public function __construct(array|MemoryPdo|PDO $config = [])
     {
+        if (Env::bool('DB_FALLBACK_SQLITE', false) || (isset($_ENV['DB_FALLBACK_SQLITE']) && strtolower((string)$_ENV['DB_FALLBACK_SQLITE']) === 'true')) {
+            throw new ConfigurationException(
+                'Automatic SQLite fallback via DB_FALLBACK_SQLITE has been removed. ' .
+                'MariaDB/MySQL is the primary database. Explicitly set DB_CONNECTION=sqlite and DB_SQLITE_DATABASE if SQLite is required.'
+            );
+        }
+
         if ($config instanceof PDO || $config instanceof MemoryPdo) {
             $this->pdo = $config;
             $this->config = ['driver' => 'memory'];
         } else {
             if (empty($config)) {
-                $driver = $_ENV['DB_CONNECTION'] ?? 'mariadb';
+                if (self::$sharedInstance !== null) {
+                    $this->pdo = self::$sharedInstance->getPdo();
+                    $this->config = self::$sharedInstance->getConfig();
+                    $this->statementCacheLimit = (int)($this->config['statement_cache_size'] ?? 50);
+                    return;
+                }
+                $driver = Env::string('DB_CONNECTION', 'mariadb');
                 if ($driver === 'sqlite') {
                     $this->config = [
                         'driver'   => 'sqlite',
-                        'database' => $_ENV['DB_DATABASE'] ?? __DIR__ . '/../../storage/database.sqlite',
+                        'database' => Env::string('DB_SQLITE_DATABASE', \App\Core\Path::storage('database.sqlite')),
                     ];
                 } else {
                     $this->config = [
                         'driver'   => $driver,
-                        'host'     => $_ENV['DB_HOST'] ?? '127.0.0.1',
-                        'port'     => (int)($_ENV['DB_PORT'] ?? 3306),
-                        'database' => $_ENV['DB_DATABASE'] ?? 'manux',
-                        'username' => $_ENV['DB_USERNAME'] ?? 'forum_user',
-                        'password' => $_ENV['DB_PASSWORD'] ?? '',
+                        'host'     => Env::string('DB_HOST', '127.0.0.1'),
+                        'port'     => Env::int('DB_PORT', 3306),
+                        'database' => Env::string('DB_DATABASE', 'manux'),
+                        'username' => Env::string('DB_USERNAME', 'forum_user'),
+                        'password' => Env::string('DB_PASSWORD', ''),
                     ];
                 }
             } else {
                 $this->config = $config;
             }
         }
+
+        $this->statementCacheLimit = (int)($this->config['statement_cache_size'] ?? Env::int('DB_STATEMENT_CACHE_SIZE', 50));
+    }
+
+    public function getDriver(): string
+    {
+        return (string)($this->config['driver'] ?? Env::string('DB_CONNECTION', 'mariadb'));
+    }
+
+    public function getPdoDriver(): string
+    {
+        $pdo = $this->getPdo();
+        if ($pdo instanceof PDO) {
+            return (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        }
+        return 'memory';
+    }
+
+    public function isMariaDb(): bool
+    {
+        return strtolower($this->getDriver()) === 'mariadb';
+    }
+
+    public function isMySql(): bool
+    {
+        $driver = strtolower($this->getDriver());
+        return $driver === 'mysql' || $driver === 'mariadb';
+    }
+
+    public function isSqlite(): bool
+    {
+        return strtolower($this->getDriver()) === 'sqlite';
+    }
+
+    public function ping(): bool
+    {
+        try {
+            $pdo = $this->getPdo();
+            if ($pdo instanceof PDO) {
+                return $pdo->query('SELECT 1') !== false;
+            }
+            return true;
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    public function forRead(): PDO|MemoryPdo
+    {
+        if (isset($this->config['read']) && is_array($this->config['read']) && !empty($this->config['read'])) {
+            if ($this->readPdo === null) {
+                $readConfig = array_merge($this->config, $this->config['read']);
+                unset($readConfig['read'], $readConfig['write']);
+                $readConnection = new self($readConfig);
+                $this->readPdo = $readConnection->getPdo();
+            }
+            return $this->readPdo;
+        }
+
+        return $this->getPdo();
+    }
+
+    public function forWrite(): PDO|MemoryPdo
+    {
+        return $this->getPdo();
+    }
+
+    public function prepareCached(string $sql, array $options = []): \PDOStatement|MemoryPdoStatement|false
+    {
+        $pdo = $this->getPdo();
+        if (!$pdo instanceof PDO) {
+            return $pdo->prepare($sql);
+        }
+
+        $cacheKey = md5($sql . serialize($options));
+        if (isset($this->statementCache[$cacheKey])) {
+            return $this->statementCache[$cacheKey];
+        }
+
+        $stmt = $pdo->prepare($sql, $options);
+        if ($stmt !== false) {
+            if (count($this->statementCache) >= $this->statementCacheLimit) {
+                array_shift($this->statementCache);
+            }
+            $this->statementCache[$cacheKey] = $stmt;
+        }
+
+        return $stmt;
+    }
+
+    public function clearStatementCache(): void
+    {
+        $this->statementCache = [];
+    }
+
+    public function getStatementCacheSize(): int
+    {
+        return count($this->statementCache);
     }
 
     public function getPdo(): PDO|MemoryPdo
     {
         if ($this->pdo === null) {
-            $driver = $this->config['driver'] ?? ($_ENV['DB_CONNECTION'] ?? 'mariadb');
-            $availableDrivers = class_exists(\PDO::class) ? PDO::getAvailableDrivers() : [];
+            $this->pdo = PdoConnectionFactory::create($this->getDriver(), $this->config);
+        }
 
-            if ($driver === 'memory') {
-                $this->pdo = new MemoryPdo(':memory:');
-            } elseif ($driver === 'sqlite') {
-                $path = $this->config['database'] ?? ':memory:';
-                $dsn = ($path === ':memory:' || $path === '') ? 'sqlite::memory:' : "sqlite:{$path}";
-                if ($path !== ':memory:' && $path !== '') {
-                    $dir = dirname($path);
-                    if (!is_dir($dir)) {
-                        @mkdir($dir, 0755, true);
-                    }
-                }
-                $this->pdo = new PDO($dsn, null, null, [
-                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                ]);
-            } else {
-                $primaryHost = $this->config['host'] ?? $_ENV['DB_HOST'] ?? getenv('DB_HOST') ?: '127.0.0.1';
-                $port = (int)($this->config['port'] ?? $_ENV['DB_PORT'] ?? getenv('DB_PORT') ?: 3306);
-                $database = $this->config['database'] ?? $_ENV['DB_DATABASE'] ?? getenv('DB_DATABASE') ?: 'manux';
-                $username = !empty($this->config['username']) ? $this->config['username'] : ($_ENV['DB_USERNAME'] ?? getenv('DB_USERNAME') ?: 'forum_user');
-                $password = !empty($this->config['password']) ? $this->config['password'] : ($_ENV['DB_PASSWORD'] ?? getenv('DB_PASSWORD') ?: '');
-
-                $hostsToTry = array_values(array_unique([
-                    $primaryHost,
-                    '127.0.0.1',
-                    'mariadb',
-                    'localhost',
-                ]));
-
-                $connected = false;
-                $lastException = null;
-
-                foreach ($hostsToTry as $h) {
-                    try {
-                        $dsn = "mysql:host={$h};port={$port};dbname={$database};charset=utf8mb4";
-                        $this->pdo = new PDO($dsn, $username, $password, [
-                            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                        ]);
-                        $connected = true;
-                        break;
-                    } catch (\Throwable $ex) {
-                        $lastException = $ex;
-                        error_log("[Connection] Failed connecting to MariaDB host {$h}:{$port}: " . $ex->getMessage());
-                    }
-                }
-
-                if (!$connected) {
-                    $allowFallback = defined('PHPUNIT_RUNNING')
-                        || (isset($_ENV['DB_FALLBACK_SQLITE']) && $_ENV['DB_FALLBACK_SQLITE'] === 'true');
-
-                    if ($allowFallback) {
-                        $sqlitePath = $this->config['database'] ?? ':memory:';
-                        $dsn = ($sqlitePath === ':memory:' || $sqlitePath === '') ? 'sqlite::memory:' : "sqlite:{$sqlitePath}";
-                        if (in_array('sqlite', PDO::getAvailableDrivers(), true)) {
-                            $this->pdo = new PDO($dsn, null, null, [
-                                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                            ]);
-                        } else {
-                            $this->pdo = new MemoryPdo();
-                        }
-                    } else {
-                        $errMsg = $lastException->getMessage();
-                        throw new \RuntimeException(
-                            "MariaDB Connection Failed! Unable to connect to MariaDB database '{$database}' on host '{$primaryHost}:{$port}'. Error: [{$errMsg}]."
-                        );
-                    }
-                }
-            }
+        if ($this->pdo instanceof PDO && QueryProfiler::getInstance()->isEnabled()) {
+            QueryProfiler::getInstance()->attach($this->pdo);
         }
 
         return $this->pdo;
@@ -161,7 +227,7 @@ class Connection
 
     public function acquireLock(string $name = 'migration_lock', int $timeout = 10): bool
     {
-        if (($this->config['driver'] ?? 'sqlite') === 'sqlite') {
+        if ($this->isSqlite()) {
             return true;
         }
 
@@ -180,7 +246,7 @@ class Connection
 
     public function releaseLock(string $name = 'migration_lock'): bool
     {
-        if (($this->config['driver'] ?? 'sqlite') === 'sqlite') {
+        if ($this->isSqlite()) {
             return true;
         }
 

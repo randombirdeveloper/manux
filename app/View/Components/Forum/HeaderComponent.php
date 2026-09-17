@@ -81,7 +81,7 @@ final class HeaderComponent extends AbstractComponent
         $skipText = (string)__('theme.skip_to_content');
 
         return "<a href='#main-content' class='sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-brand-600 focus:text-white focus:rounded-lg focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-white'>
-            " . htmlspecialchars($skipText) . "
+            " . sanitize($skipText) . "
         </a>
         <header class='site-header navbar header-navbar w-full bg-dark-surface/95 backdrop-blur-md border-b border-white/10 {$stickyClass} {$headerTypeClass} transition-all duration-200' id='site-header' data-header-type='{$headerType}' data-search-enabled='" . ($showSearch ? 'true' : 'false') . "'>
             {$innerHtml}

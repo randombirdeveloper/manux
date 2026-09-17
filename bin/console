@@ -3,14 +3,36 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/../app/helpers.php';
 require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/../app/helpers.php';
+
+$envPath = __DIR__ . '/../.env';
+if (file_exists($envPath)) {
+    foreach (file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#')) {
+            continue;
+        }
+        if (str_contains($line, '=')) {
+            [$k, $v] = explode('=', $line, 2);
+            $v = trim($v, "\"' ");
+            $k = trim($k);
+            $envVal = getenv($k);
+            if ($envVal !== false) {
+                $_ENV[$k] = $envVal;
+            } elseif (!isset($_ENV[$k])) {
+                $_ENV[$k] = $v;
+                putenv($k . '=' . $v);
+            }
+        }
+    }
+}
 
 use App\Console\Kernel;
 use App\Core\Container;
 
 $container = new Container();
-$providers = require __DIR__ . '/../config/providers.php';
+$providers = (array) \App\Core\ConfigLoader::loadFile(\App\Core\Path::providersConfig());
 foreach ($providers as $providerClass) {
     if (class_exists($providerClass)) {
         $provider = new $providerClass($container);

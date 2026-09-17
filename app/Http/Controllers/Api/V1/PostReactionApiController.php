@@ -143,4 +143,12 @@ class PostReactionApiController extends ApiController
             'summary' => $summary,
         ]);
     }
+
+    public function available(Psr7Request $request): Psr7Response
+    {
+        return $this->jsonResponse([
+            'types' => ReactionType::values(),
+            'emoji_map' => ReactionType::getEmojiMap(),
+        ]);
+    }
 }

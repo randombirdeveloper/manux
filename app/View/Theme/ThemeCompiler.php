@@ -14,7 +14,7 @@ class ThemeCompiler
     public function __construct(?ThemeCustomizer $customizer = null, ?string $distPath = null)
     {
         $this->customizer = $customizer ?? new ThemeCustomizer();
-        $this->distPath = $distPath ?? __DIR__ . '/../../../public/assets/css';
+        $this->distPath = $distPath ?? \App\Core\Path::public('assets/css');
     }
 
     public function compileThemeCss(string $themeSlug): string

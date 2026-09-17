@@ -17,7 +17,7 @@ final class ThemePackageInstaller
 
     public function __construct(?string $themesPath = null)
     {
-        $this->themesPath = $themesPath ?? __DIR__ . '/../../../themes';
+        $this->themesPath = $themesPath ?? \App\Core\Path::themes();
     }
 
     public function validateManifest(array $manifest): bool

@@ -1,0 +1,26 @@
+{
+    "id": "profile_visitors",
+    "type": "plugin",
+    "version": "1.0.0",
+    "contractVersion": "1.0",
+    "provider": "App\\Plugins\\ProfileVisitorsPlugin\\ProfileVisitorsPluginServiceProvider",
+    "dependencies": {
+        "required": [
+            "identity_access"
+        ],
+        "optional": []
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\Plugins\\ProfileVisitorsPlugin\\": ""
+        }
+    },
+    "resources": {
+        "translations": [
+            "Resources/lang"
+        ],
+        "views": [
+            "Resources/views"
+        ]
+    }
+}

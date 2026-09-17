@@ -13,7 +13,7 @@ final class FeatureFlagArchitectureTest extends TestCase
         $featuresPath = dirname(__DIR__, 2) . '/config/features.php';
         self::assertFileExists($featuresPath);
 
-        $features = require $featuresPath;
+        $features = \App\Core\FileLoader::load($featuresPath);
         self::assertIsArray($features);
 
         $requiredKeys = ['graphql', 'theme_marketplace', 'theme_licensing', 'realtime', 's3_storage'];

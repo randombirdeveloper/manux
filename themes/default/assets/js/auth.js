@@ -166,8 +166,8 @@
         if (typeof window.Swal !== 'undefined') {
             const config = document.querySelector('[data-swal-config]')?.dataset || {};
             const swalMixin = window.Swal.mixin({
-                confirmButtonText: config.swalOk || 'OK',
-                cancelButtonText: config.swalCancel || 'Cancel',
+                confirmButtonText: config.swalOk || '',
+                cancelButtonText: config.swalCancel || '',
                 customClass: {
                     popup: 'swal2-custom-popup',
                     title: 'swal2-custom-title',

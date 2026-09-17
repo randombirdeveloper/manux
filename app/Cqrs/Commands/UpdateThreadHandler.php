@@ -116,7 +116,7 @@ final class UpdateThreadHandler implements CommandHandlerInterface
     {
         $thread->title = trim($command->title);
         $thread->content = trim($command->content);
-        $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $command->title), '-'));
+        $thread->slug = \App\Services\ThreadSlugService::generate($thread->title, (int)$thread->id);
         $thread->category_id = $command->category_id;
         $thread->prefix_id = $command->prefix_id;
         if ($command->is_pinned !== $thread->is_pinned && $this->authorization->allows($command->user_id, 'thread.pin')) {

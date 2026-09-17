@@ -62,7 +62,7 @@ class LeaderboardComponent extends AbstractComponent
         $title = (string)__('gamification.leaderboard.title');
         $pointsLabel = (string)__('gamification.leaderboard.points');
         $viewAllLabel = (string)__('components.forum.view_all_topics');
-        $leaderboardUrl = function_exists('route') ? route('leaderboard.index') : url('/leaderboard');
+        $leaderboardUrl = route('leaderboard.index');
 
         $formatInitials = static function (string $name): string {
             $clean = trim((string)preg_replace('/^@/', '', $name));
@@ -100,10 +100,10 @@ class LeaderboardComponent extends AbstractComponent
                     continue;
                 }
                 $item = $topThree[$idx];
-                $uName = htmlspecialchars((string)($item['username'] ?? ''));
+                $uName = sanitize((string)($item['username'] ?? ''));
                 $uPts = number_format((int)($item['reputation'] ?? 0));
                 $uRank = (int)($item['rank'] ?? ($idx + 1));
-                $uInitials = htmlspecialchars($formatInitials((string)($item['username'] ?? '')));
+                $uInitials = sanitize($formatInitials((string)($item['username'] ?? '')));
                 $crownClass = $uRank === 1 ? 'text-warning' : ($uRank === 2 ? 'text-muted' : 'text-amber-700');
                 $html .= "<div class='flex flex-col items-center p-2 rounded-lg bg-surface border border-border/50'>";
                 $html .= "<div class='text-sm mb-1 {$crownClass}'><i class='fa-solid fa-crown'></i></div>";
@@ -118,11 +118,11 @@ class LeaderboardComponent extends AbstractComponent
         $html .= "<ul class='divide-y divide-border m-0 p-0 list-none'>";
         foreach ($leaderboard as $index => $row) {
             $rank = (int)($row['rank'] ?? ($index + 1));
-            $name = htmlspecialchars((string)($row['username'] ?? ''));
+            $name = sanitize((string)($row['username'] ?? ''));
             $pts = number_format((int)($row['reputation'] ?? 0));
             $titleBadge = (string)($row['rank_title'] ?? '');
             $userId = (int)($row['user_id'] ?? 0);
-            $initials = htmlspecialchars($formatInitials((string)($row['username'] ?? '')));
+            $initials = sanitize($formatInitials((string)($row['username'] ?? '')));
             $isAnonymous = !empty($row['is_anonymous']);
             $profileUrl = function_exists('route')
                 ? route('user.profile', ['username' => $row['username'] ?? '', 'id' => (string)$userId])
@@ -143,7 +143,7 @@ class LeaderboardComponent extends AbstractComponent
                 $html .= "<a href='{$profileUrl}' class='text-xs font-medium text-heading hover:text-primary transition-colors truncate'>{$name}</a>";
             }
             if ($titleBadge !== '') {
-                $html .= "<span class='leaderboard-badge text-[10px] hidden sm:inline-flex'>" . htmlspecialchars($titleBadge) . "</span>";
+                $html .= "<span class='leaderboard-badge text-[10px] hidden sm:inline-flex'>" . sanitize($titleBadge) . "</span>";
             }
             $html .= "</div>";
             $html .= "</div>";

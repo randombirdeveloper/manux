@@ -135,6 +135,7 @@ class RbacEngine implements PermissionCheckerInterface
                     'thread.delete_any' => $this->getPermissionLabel('thread.delete_any', $locale),
                     'thread.lock' => $this->getPermissionLabel('thread.lock', $locale),
                     'thread.pin' => $this->getPermissionLabel('thread.pin', $locale),
+                    'feed.discover.view' => $this->getPermissionLabel('feed.discover.view', $locale),
                 ],
             ],
             'posts' => [
@@ -181,6 +182,7 @@ class RbacEngine implements PermissionCheckerInterface
                 'permissions' => [
                     'theme.view' => $this->getPermissionLabel('theme.view', $locale),
                     'theme.customize' => $this->getPermissionLabel('theme.customize', $locale),
+                    'theme.pagebuilder.publish' => $this->getPermissionLabel('theme.pagebuilder.publish', $locale),
                     'theme.install' => $this->getPermissionLabel('theme.install', $locale),
                     'plugin.view' => $this->getPermissionLabel('plugin.view', $locale),
                     'plugin.manage' => $this->getPermissionLabel('plugin.manage', $locale),

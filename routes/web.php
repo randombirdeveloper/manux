@@ -9,10 +9,20 @@ if (isset($router) && $router instanceof Router) {
     $registrar = new RouteRegistrar($router);
     $registrar->registerWebRoutes();
 
-    $router->get('/forgot-password', ['App\Http\Controllers\Web\AuthWebController', 'showForgotPassword']);
-    $router->post('/forgot-password', ['App\Http\Controllers\Web\AuthWebController', 'forgotPassword']);
-    $router->get('/reset-password', ['App\Http\Controllers\Web\AuthWebController', 'showResetPassword']);
-    $router->post('/reset-password', ['App\Http\Controllers\Web\AuthWebController', 'resetPassword']);
+    $webFallbackRoutes = [
+        ['get', '/forgot-password', ['App\Http\Controllers\Web\AuthWebController', 'showForgotPassword']],
+        ['post', '/forgot-password', ['App\Http\Controllers\Web\AuthWebController', 'forgotPassword']],
+        ['get', '/reset-password', ['App\Http\Controllers\Web\AuthWebController', 'showResetPassword']],
+        ['post', '/reset-password', ['App\Http\Controllers\Web\AuthWebController', 'resetPassword']],
+        ['get', '/sitemap.xml', ['App\Http\Controllers\Web\SitemapWebController', 'index']],
+        ['get', '/robots.txt', ['App\Http\Controllers\Web\SitemapWebController', 'robots']],
+    ];
+
+    foreach ($webFallbackRoutes as [$method, $path, $handler]) {
+        if (method_exists($router, $method)) {
+            $router->{$method}($path, $handler);
+        }
+    }
 }
 
 if (isset($router) && in_array((string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: 'production'), ['local', 'development', 'testing'], true)) {
@@ -20,4 +30,3 @@ if (isset($router) && in_array((string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?:
         throw new \RuntimeException((string)__('errors.internal_error'));
     });
 }
-

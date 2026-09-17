@@ -6,14 +6,14 @@ namespace App\Cache;
 
 use Psr\SimpleCache\CacheInterface;
 
-class Cache implements CacheInterface
+class Cache implements CacheInterface, TtlAwareAdapterInterface
 {
     private string $storageDir;
     private array $activeTags = [];
 
     public function __construct(?string $storageDir = null)
     {
-        $this->storageDir = $storageDir ?? __DIR__ . '/../../storage/cache';
+        $this->storageDir = $storageDir ?? \App\Core\Path::storage('cache');
         if (!is_dir($this->storageDir)) {
             @mkdir($this->storageDir, 0755, true);
         }
@@ -38,7 +38,7 @@ class Cache implements CacheInterface
             return $default;
         }
 
-        $data = @unserialize($content, ['allowed_classes' => false]);
+        $data = @unserialize($content, ['allowed_classes' => true]);
         if (!is_array($data) || !isset($data['expires_at'])) {
             return $default;
         }
@@ -51,14 +51,48 @@ class Cache implements CacheInterface
         return $data['value'];
     }
 
+    public function getRemainingTtl(string $key): ?int
+    {
+        $filePath = $this->getFilePath($key);
+        if (!file_exists($filePath)) {
+            return null;
+        }
+
+        $content = @file_get_contents($filePath);
+        if ($content === false) {
+            return null;
+        }
+
+        $data = @unserialize($content, ['allowed_classes' => true]);
+        if (!is_array($data) || !isset($data['expires_at'])) {
+            return null;
+        }
+
+        if ($data['expires_at'] === 0) {
+            return 0;
+        }
+
+        $diff = (int)$data['expires_at'] - time();
+        return max(0, $diff);
+    }
+
     public function set(string $key, mixed $value, \DateInterval|int|null $ttl = null): bool
     {
-        $expiresAt = 0;
-        if ($ttl instanceof \DateInterval) {
-            $now = new \DateTimeImmutable();
-            $expiresAt = $now->add($ttl)->getTimestamp();
-        } elseif (is_int($ttl) && $ttl > 0) {
-            $expiresAt = time() + $ttl;
+        if ($ttl !== null) {
+            $seconds = 0;
+            if ($ttl instanceof \DateInterval) {
+                $now = new \DateTimeImmutable();
+                $seconds = $now->add($ttl)->getTimestamp() - time();
+            } elseif (is_int($ttl)) {
+                $seconds = $ttl;
+            }
+
+            if ($seconds <= 0) {
+                return $this->delete($key);
+            }
+            $expiresAt = time() + $seconds;
+        } else {
+            $expiresAt = 0;
         }
 
         $data = [
@@ -80,8 +114,13 @@ class Cache implements CacheInterface
     public function delete(string $key): bool
     {
         $filePath = $this->getFilePath($key);
-        if (file_exists($filePath)) {
-            return @unlink($filePath);
+        if (is_file($filePath)) {
+            try {
+                return unlink($filePath);
+            } catch (\Throwable $e) {
+                error_log((string)__('errors.internal_error') . ': ' . $filePath . ' - ' . $e->getMessage());
+                return false;
+            }
         }
         return true;
     }
@@ -91,7 +130,13 @@ class Cache implements CacheInterface
         $files = glob($this->storageDir . '/*.cache');
         if (is_array($files)) {
             foreach ($files as $file) {
-                @unlink($file);
+                if (is_file($file)) {
+                    try {
+                        unlink($file);
+                    } catch (\Throwable $e) {
+                        error_log((string)__('errors.internal_error') . ': ' . $file . ' - ' . $e->getMessage());
+                    }
+                }
             }
         }
         return true;

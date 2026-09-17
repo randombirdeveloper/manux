@@ -29,9 +29,9 @@ class AdminBadgeController extends AbstractAdminController
     {
         $badges = $this->queries->getBadgesByMinimumReputation();
 
-        $editLabel = htmlspecialchars($this->trans('admin.common.edit'));
-        $deleteLabel = htmlspecialchars($this->trans('admin.common.delete'));
-        $confirmDel = htmlspecialchars($this->trans('admin.modules.badges.confirm_delete'));
+        $editLabel = sanitize($this->trans('admin.common.edit'));
+        $deleteLabel = sanitize($this->trans('admin.common.delete'));
+        $confirmDel = sanitize($this->trans('admin.modules.badges.confirm_delete'));
 
         $totalBadges = count($badges);
         $activeBadges = count(array_filter($badges, fn($b) => !empty($b->is_active)));
@@ -44,19 +44,19 @@ class AdminBadgeController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.badges.inactive_badges'), $inactiveBadges, 'fa-ban', 'purple')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
             ->addColumn('name', $this->trans('admin.modules.badges.name'), function($val) {
-                return "<span class='text-white font-bold flex items-center gap-2'><i class='fa-solid fa-award text-amber-400'></i>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-white font-bold flex items-center gap-2'><i class='fa-solid fa-award text-amber-400'></i>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('description', $this->trans('admin.modules.badges.description'), function($val) {
-                return "<span class='text-dark-muted text-xs'>" . htmlspecialchars((string)($val ?: '-')) . "</span>";
+                return "<span class='text-dark-muted text-xs'>" . sanitize((string)($val ?: '-')) . "</span>";
             })
             ->addColumn('min_reputation', $this->trans('admin.modules.badges.min_reputation'), function($val) {
-                return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2.5 py-1 rounded border border-brand-600/30 font-bold'>" . htmlspecialchars($this->trans('admin.modules.badges.reputation_points', ['points' => (string)$val])) . "</span>";
+                return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2.5 py-1 rounded border border-brand-600/30 font-bold'>" . sanitize($this->trans('admin.modules.badges.reputation_points', ['points' => (string)$val])) . "</span>";
             }, 'center')
             ->addColumn('status', $this->trans('admin.common.status'), function($val) {
                 if (!empty($val)) {
-                    return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . htmlspecialchars($this->trans('admin.common.active')) . "</span>";
+                    return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . sanitize($this->trans('admin.common.active')) . "</span>";
                 }
-                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'><span class='w-1.5 h-1.5 rounded-full bg-zinc-400'></span>" . htmlspecialchars($this->trans('admin.common.inactive')) . "</span>";
+                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'><span class='w-1.5 h-1.5 rounded-full bg-zinc-400'></span>" . sanitize($this->trans('admin.common.inactive')) . "</span>";
             })
             ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.badges.edit', ['id' => $row['id']]);
@@ -115,7 +115,7 @@ class AdminBadgeController extends AbstractAdminController
         }
 
         return $this->render('admin/badges/edit', [
-            'pageTitle' => $this->trans('admin.modules.badges.edit_badge') . ': ' . htmlspecialchars($badge->name),
+            'pageTitle' => $this->trans('admin.modules.badges.edit_badge') . ': ' . sanitize($badge->name),
             'activeRoute' => 'badges',
             'badge' => $badge,
         ]);

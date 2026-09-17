@@ -30,15 +30,85 @@ class AdminAuthMiddleware implements MiddlewareInterface
         }
         $path = '/' . trim($path, '/');
 
-        $adminPrefix = function_exists('admin_prefix') ? admin_prefix() : 'admin';
-        $adminBasePath = '/' . trim($adminPrefix, '/');
+        $routeName = (string)($request->getAttribute('route_name') ?? '');
+        $isAdminRoute = ($routeName !== '' && (str_starts_with($routeName, 'admin.') || $routeName === 'admin'));
 
-        $isAdminPath = ($path === $adminBasePath || str_starts_with($path, $adminBasePath . '/') || str_contains($path, $adminBasePath));
-        if (!$isAdminPath) {
+        $adminDir = function_exists('admin_dir') ? admin_dir() : (function_exists('admin_prefix') ? admin_prefix() : 'admin');
+        $adminBasePath = '/' . trim($adminDir, '/');
+
+        $adminPrefixes = [$adminBasePath];
+        if (function_exists('__')) {
+            $supportedLocales = supported_locales();
+            foreach ($supportedLocales as $loc) {
+                $transPrefix = __('routes.admin_prefix', [], $loc);
+                if ($transPrefix !== '' && $transPrefix !== 'routes.admin_prefix' && !str_starts_with($transPrefix, 'routes.')) {
+                    $adminPrefixes[] = '/' . trim($transPrefix, '/');
+                }
+            }
+        }
+        $adminPrefixes = array_values(array_unique($adminPrefixes));
+
+        $isAdminPath = false;
+        foreach ($adminPrefixes as $prefix) {
+            if ($path === $prefix || str_starts_with($path, $prefix . '/')) {
+                $isAdminPath = true;
+                break;
+            }
+        }
+
+        if (!$isAdminRoute && !$isAdminPath) {
             return $handler->handle($request);
         }
 
-        if ($path === $adminBasePath . '/login' || $path === $adminBasePath . '/logout' || str_contains($path, $adminBasePath . '/login')) {
+        $loginRouteNames = ['admin.login', 'admin.login.post', 'admin.logout'];
+        $isLoginRoute = ($routeName !== '' && in_array($routeName, $loginRouteNames, true));
+
+        if (!$isLoginRoute) {
+            $knownLoginPaths = [];
+            if (function_exists('route')) {
+                $catalog = \App\Core\Routing\RouteCatalog::getDefaultInstance();
+                foreach ($loginRouteNames as $name) {
+                    $def = $catalog->get($name);
+                    if ($def !== null) {
+                        foreach ($catalog->getPathResolver()->resolveRegistrationPaths($def) as $rp) {
+                            $knownLoginPaths[] = '/' . trim($rp, '/');
+                        }
+                    }
+                }
+            }
+
+            $catalog = class_exists(\App\Core\Routing\RouteCatalog::class)
+                ? \App\Core\Routing\RouteCatalog::getDefaultInstance()
+                : null;
+            $supportedLocales = supported_locales();
+            $authKeywords = ['login', 'logout'];
+            if (function_exists('route_path')) {
+                foreach ($supportedLocales as $loc) {
+                    foreach (['login', 'logout', 'admin.login', 'admin.logout'] as $rn) {
+                        if ($catalog !== null && !$catalog->has($rn)) {
+                            continue;
+                        }
+                        $rp = route_path($rn, [], $loc);
+                        $authKeywords[] = trim($rp, '/');
+                        $parts = explode('/', trim($rp, '/'));
+                        $authKeywords[] = end($parts);
+                    }
+                }
+            }
+            $authKeywords = array_values(array_unique(array_filter($authKeywords)));
+
+            foreach ($adminPrefixes as $prefix) {
+                foreach ($authKeywords as $kw) {
+                    $knownLoginPaths[] = $prefix . '/' . $kw;
+                }
+            }
+
+            if (in_array($path, array_unique($knownLoginPaths), true)) {
+                $isLoginRoute = true;
+            }
+        }
+
+        if ($isLoginRoute) {
             return $handler->handle($request);
         }
 
@@ -63,7 +133,13 @@ class AdminAuthMiddleware implements MiddlewareInterface
 
         if (!$isAuthenticated) {
             $accept = $request->getHeaderLine('Accept');
-            if (str_contains($accept, 'application/json') || str_contains($path, '/search/live')) {
+            $contentType = $request->getHeaderLine('Content-Type');
+            $isJson = str_contains($accept, 'application/json')
+                || str_contains($contentType, 'application/json')
+                || str_starts_with($path, '/api/')
+                || str_contains($path, '/search/live');
+
+            if ($isJson) {
                 $exception = new UnauthorizedException(__('errors.unauthorized'));
                 $exceptionHandler = function_exists('app') && app()->has(ExceptionHandler::class)
                     ? app(ExceptionHandler::class)
@@ -71,8 +147,30 @@ class AdminAuthMiddleware implements MiddlewareInterface
                 return $exceptionHandler->handle($exception, $request);
             }
 
-            $loginUrl = function_exists('route') ? route('admin.login') : ($adminBasePath . '/login');
-            return new Psr7Response(302, ['Location' => $loginUrl]);
+            $loginTargetUrl = route('admin.login');
+
+            $isHtmx = strtolower($request->getHeaderLine('HX-Request')) === 'true';
+            if ($isHtmx) {
+                return new Psr7Response(200, [
+                    'HX-Redirect' => $loginTargetUrl,
+                    'Content-Type' => 'text/html; charset=UTF-8',
+                ], '');
+            }
+
+            if (function_exists('redirect')) {
+                if ($routeName === '' && $adminDir !== 'admin' && (str_starts_with($path, $adminBasePath . '/') || $path === $adminBasePath)) {
+                    return redirect($loginTargetUrl);
+                }
+                $catalog = class_exists(\App\Core\Routing\RouteCatalog::class) ? \App\Core\Routing\RouteCatalog::getDefaultInstance() : null;
+                $hasRegisteredAdminLogin = $catalog !== null && $catalog->has('admin.login');
+                if ($hasRegisteredAdminLogin) {
+                    return redirect('admin.login');
+                }
+            }
+
+            return new Psr7Response(302, [
+                'Location' => $loginTargetUrl,
+            ]);
         }
 
         if ($userId === 1 || $roleId === 1) {

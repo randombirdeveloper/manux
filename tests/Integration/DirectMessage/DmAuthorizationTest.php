@@ -91,21 +91,21 @@ final class DmAuthorizationTest extends TestCase
         $membership1->tenant_id = $tenant1;
         $membership1->user_id = 401;
         $membership1->role_id = 1;
-        $membership1->status = 'active';
+        $membership1->setStatus(\App\Domain\Enums\TenantMembershipStatus::ACTIVE);
         $this->em->save($membership1);
 
         $membership2 = new TenantMembership();
         $membership2->tenant_id = $tenant1;
         $membership2->user_id = 402;
         $membership2->role_id = 1;
-        $membership2->status = 'active';
+        $membership2->setStatus(\App\Domain\Enums\TenantMembershipStatus::ACTIVE);
         $this->em->save($membership2);
 
         $membershipForeign = new TenantMembership();
         $membershipForeign->tenant_id = $tenant2;
         $membershipForeign->user_id = 403;
         $membershipForeign->role_id = 1;
-        $membershipForeign->status = 'active';
+        $membershipForeign->setStatus(\App\Domain\Enums\TenantMembershipStatus::ACTIVE);
         $this->em->save($membershipForeign);
 
         $sendCrossTenant = $this->manager->sendMessage(401, 403, 0, 'Cross tenant message', $tenant1);
@@ -129,15 +129,15 @@ final class DmAuthorizationTest extends TestCase
         $sendResult = $this->manager->sendMessage(501, 502, 0, 'API auth test message');
         $cId = (int)$sendResult['conversation_id'];
 
-        $outsiderReq = (new Psr7Request('GET', "/api/v1/dm/messages/{$cId}"))->withAttribute('auth_user_id', 999);
+        $outsiderReq = (new Psr7Request('GET', route_path('api.v1.get.dm.messages.id', ['id' => $cId])))->withAttribute('auth_user_id', 999);
         $outsiderResp = $controller->messages($outsiderReq, $cId);
         self::assertSame(403, $outsiderResp->getStatusCode());
 
-        $outsiderReadReq = (new Psr7Request('POST', "/api/v1/dm/read/{$cId}"))->withAttribute('auth_user_id', 999);
+        $outsiderReadReq = (new Psr7Request('POST', route_path('api.v1.post.dm.read.id', ['id' => $cId])))->withAttribute('auth_user_id', 999);
         $outsiderReadResp = $controller->read($outsiderReadReq, $cId);
         self::assertSame(403, $outsiderReadResp->getStatusCode());
 
-        $memberReq = (new Psr7Request('GET', "/api/v1/dm/messages/{$cId}"))->withAttribute('auth_user_id', 501);
+        $memberReq = (new Psr7Request('GET', route_path('api.v1.get.dm.messages.id', ['id' => $cId])))->withAttribute('auth_user_id', 501);
         $memberResp = $controller->messages($memberReq, $cId);
         self::assertSame(200, $memberResp->getStatusCode());
     }
@@ -152,7 +152,7 @@ final class DmAuthorizationTest extends TestCase
         $block->created_at = date('Y-m-d H:i:s');
         $this->em->save($block);
 
-        $req = (new Psr7Request('POST', '/api/v1/dm/send', [], json_encode([
+        $req = (new Psr7Request('POST', route_path('api.v1.post.dm.send'), [], json_encode([
             'recipient_id' => 602,
             'content' => 'Hello should be blocked',
         ])))->withAttribute('auth_user_id', 601);

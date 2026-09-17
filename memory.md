@@ -1,5 +1,87 @@
 # memory.md — Proje Hafızası
 
+## 2026-09-15 — Profil Avatar Katmanı, URL Üretimi, HTMX 403/404 Gezinme ve Ekran İdempotensi Düzeltmesi
+
+Kullanıcının talimatı doğrultusunda profil katmanlama, URL oluşturma, HTMX hata yönetimi ve idempotent ekran başlatma geliştirmeleri katı kurallarla (sıfır yorum satırı, sıfır hardcoded metin, temiz mimari, TR/EN/DE dil paritesi) tamamlanmıştır:
+- **Avatar Katman Sırası ve Yükleme Katmanı (`themes/default/assets/css/pages.css`)**:
+  - `.profile-cover` için `isolation: isolate; z-index: 1;`, `.profile-header` için `z-index: 5;`, `.profile-avatar-wrap` için `z-index: 6;` ve `position: relative;` tanımlandı; kapak karartmasının avatarın üst bölümüne taşması önlendi.
+  - Avatar yükleme katmanı (`.profile-avatar-upload-overlay`) varsayılanda `opacity: 0; pointer-events: none;` ile gizlendi; yalnızca `:hover`, `:focus` ve `:focus-within` durumlarında `opacity: 1; pointer-events: auto;` ile görünür kılındı.
+- **Konu ve Gönderi URL Çözümlemesi (`app/Services/ThreadUrlGenerator.php`)**:
+  - Slug sonundaki kimlik ile gerçek konu kimliğinin uyuşmadığı (ör. slug ID'si 13 fakat konu ID'si 15 olduğu) durumlar otomatik tespit edildi; `ThreadSlugService::generate($title, $id)` ile kanonik ve geçerli URL yeniden üretildi.
+  - Gönderi çapa bağlantıları (`#post-{$postId}`) ve sorgu parametreleri korundu.
+  - `tests/Unit/Services/ThreadUrlGeneratorTest.php` birim testi eklendi.
+- **HTMX 403/404 Boosted Gezinme ve Ağ Hata Yönetimi (`themes/default/assets/js/core/app.js`, `resources/assets/js/htmx-extensions.js`)**:
+  - `htmx:beforeSwap` dinleyicisine 403 (Erişim Engellendi) ve 404 (Sayfa Bulunamadı) durumları için boosted gezinmelerde DOM takasını (`detail.shouldSwap = true`, `detail.isError = false`) zorlama ve tarayıcı adres çubuğunu `window.history.pushState` ile eşitleme davranışı eklendi.
+  - Ağ hatalarında (offline, zaman aşımı, 500) `#spa-progress-bar` resetlendi ve SweetAlert2 hata bildirimi bağlandı.
+  - `tests/Frontend/spa-progress-bar.test.js` altında 3 yeni test eklendi.
+- **İdempotent Ekran Başlatma (`themes/default/assets/js/profile-social.js`, `themes/default/assets/js/user-settings.js`)**:
+  - `initProfileSocial(scope = document)` ve `initUserSettings(scope = document)` fonksiyonları `window` nesnesine bağlandı.
+  - Olay dinleyicileri `data-bound="1"` özniteliği ile sarmalanarak çifte bağlanma engellendi.
+  - Başlatma mekanizmaları `DOMContentLoaded`, `htmx:afterSwap`, `htmx:afterSettle` ve `htmx:historyRestore` olaylarına bağlandı.
+  - `tests/Frontend/profile-social.test.js` ve `tests/Frontend/user-settings.test.js` testleri güncellendi.
+- **Derleme ve Doğrulama**:
+  - `npm run build` ile CSS, tema paketleri ve manifest güncellendi.
+  - Vitest: 27 dosya, 152 test %100 yeşil.
+  - PHPUnit: 2029 test, 19235 assertion %100 yeşil.
+  - Mimari: 118 test, 5970 assertion %100 yeşil.
+
+## 2026-09-14 — 500 Dahili Sunucu Hatası Sayfasında Kopyalama, Parçacık (Particles) ve Tema Düzenleyicisi Düzeltmesi
+
+Kullanıcının ilettiği 500 dahili hata sayfasında kopyalama ve parçacık efektinin çalışmaması sorunu ve ilişkili bileşenler katı kalite ve mimari standartları (sıfır yorum satırı, sıfır hardcoded metin, temiz mimari, TR/EN/DE dil desteği) korunarak giderilmiştir:
+- **Kök Neden 1 — Kopyalama Butonlarının Tıklamayı Yakalayamaması (`error-page.js`)**:
+  - `admin-theme-bootstrap.js` açılışta `document.documentElement` etiketine `data-theme-accent="crimson"` özniteliğini eklemektedir. `error-page.js` içinde yer alan `document.querySelectorAll('[data-theme-accent]')` seçicisi `button` yerine `<html>` kök etiketini de bir buton gibi seçiyor ve üzerine `e.stopPropagation()` içeren bir tıklama dinleyicisi bağlıyordu.
+  - Sayfa üzerindeki herhangi bir yere (hata kopyalama butonu, stack trace kopyalama butonu veya zaman damgası/durum kartları) tıklandığında, olay `HTML` etiketine ulaştığı anda yayılım durduruluyor ve `document` üzerindeki dinleyiciler asla tetiklenmiyordu. Ayrıca `updateAccentColors` fonksiyonu `<html>` etiketini de aksan butonu sanarak üzerine `ring-2 ring-white` ekliyordu.
+  - Seçiciler `button[data-theme-accent]` ve `button[data-theme-mode]` olarak spesifik hale getirildi. `#btn-copy-error`, `#btn-copy-trace` ve `[data-copyable-card]` elemanlarına doğrudan dinleyiciler eklenerek güvenli hale getirildi; kopyalama geri bildirimleri (ikon yeşil onay işareti, buton metni "Kopyalandı!", kart `is-copied` arka planı) sağlandı.
+- **Kök Neden 2 — Alt Kartlarda Hover'da Kopyalama İkonunun Görünmemesi ve Üst Butonların Taşması (`500.php`, `error-page.css`, `error-page.js`)**:
+  - **Alt Bilgi Kartları (`error-info-card`)**: `card-copy-icon` üzerinde bulunan `opacity-0` utility sınıfı ve çakışan stiller temizlendi. `error-page.css` içinde `.error-info-card:hover .card-copy-icon` ve `.error-info-card.is-copied .card-copy-icon` için `opacity: 1 !important; transform: scale(1); pointer-events: auto; color: currentColor;` tanımlandı. Normal durumdaki `.card-icon` ise hoverda `opacity: 0 !important; transform: scale(0.7);` ile gizlendi. JS `triggerCardFeedback` fonksiyonunun kopyalama sonrasında `opacity-0` sınıfını geri eklemesi engellendi; tıklamada `fa-check` ve zümrüt yeşili geri bildirimi sağlandı.
+  - **Üst Kopyalama Butonları (`#btn-copy-error`, `#btn-copy-trace`)**: `.btn` sınıfının `gap: 0.5rem` (8px) kuralı ile ikondaki `mr-1` (4px) kuralının çifte boşluk (12px) yaratarak metnin taşmasına sebep olması giderildi. İkonlardan `mr-1` kaldırıldı; butonlar için `gap: 5px !important;`, `padding: 5px 12px !important;`, `white-space: nowrap !important;`, `font-size: 11px !important;` ve `border-radius: 6px !important;` tanımlanarak hem karanlık hem aydınlık modda kompakt rozet görünümü sağlandı.
+- **Kök Neden 3 — Parçacık Efektinin (Particles Canvas) Görünmemesi/Aksaklığı (`error-page.css`, `error-page.js`)**:
+  - `error-page.css` içinde `#particles-canvas` için CSS kuralı bulunmadığından, Tailwind CDN'siz ortamlarda canvas statik akışta kalıyor, 1080px yer kaplayıp kartı aşağı itiyor ve arkaplanda görünmüyordu.
+  - `error-page.css` içine `#particles-canvas` için `position: fixed; top: 0; left: 0; right: 0; bottom: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0;` kuralları eklendi.
+  - Kartı ekranın ortasına alan `.error-page-wrapper` (`min-height: 100vh; display: flex; align-items: center; justify-content: center; z-index: 1;`) ve `.hidden` (`display: none !important;`) sınıfları tanımlandı.
+  - Parçacık motoruna responsive yeniden boyutlandırma, mobil dokunma (`touchmove`, `touchend`) desteği ve 5 aksan rengi (`crimson`, `emerald`, `indigo`, `amber`, `cyan`) için dinamik RGB çözümleyicisi eklendi.
+- **Kök Neden 4 — Tema Düzenleyicisi ve Kapatma Butonu (`error-page.css`, `error-page.js`)**:
+  - `[data-theme-customizer-close]` butonunun id araması yerine doğru öznitelikle seçilmesi sağlandı.
+  - `#theme-customizer-toggle` ve `#theme-customizer-panel` için `z-index: 50` ve sabit konumlandırma tanımlanarak kart wrapper'ının buton tıklamalarını engellemesi önlendi.
+  - `cyan` aksanı `error-page.css` ve `error-page.js` içine dahil edildi.
+  - Varlıklar `php bin/build-assets.php` ile derlendi ve manifest güncellendi.
+- **Test ve Doğrulama**:
+  - `tests/Integration/ErrorPageFixesTest.php`: 6 test, 35 assertion %100 yeşil.
+  - `tests/E2E/error-page-fixes.spec.js`: Playwright ile headless Chromium üzerinde 3/3 test (kart hover ikon opaklığı, buton boşluk ve taşma kontrolü dahil) %100 yeşil.
+  - Vitest: 26 dosya, 143 test %100 yeşil.
+  - Architecture: 118 test, 5794 assertion %100 yeşil.
+
+## 2026-09-14 — Overview ve Kullanıcı Menüsü Gezinme Bağlantıları ile Forum İstatistikleri Genişlik Düzeltmesi
+
+Kullanıcının ilettiği üç hata ve gezinme/yerleşim aksaklığı katı kalite ve mimari standartları (sıfır yorum satırı, sıfır hardcoded metin, temiz mimari, TR/EN/DE dil desteği) korunarak giderilmiştir:
+- **Sorun 1 — Overview Bağlantılarının Yönlendirmemesi (`topic_row.php`, `reply_row.php`, `shell.php`, `member_row.php`, `totals.php`)**: `head.php` içindeki global `<body hx-boost="true">` özniteliği ve overview bileşeninin periyodik `hx-get` auto-refresh yapısı nedeniyle, konu başlıklarına, yanıtlara, kategori etiketlerine, üye adlarına ve "Yeni Konu" butonuna tıklandığında HTMX isteği yakalayıp bileşen içine gömmeye çalışıyordu. İlgili tüm bağlantı ve butonlara `hx-boost="false"` özniteliği eklendi; URL fallback fonksiyonları (`site_url` / `route`) güvenli hale getirildi.
+- **Sorun 2 — Kullanıcı Açılır Menüsünün (Dropdown) Yönlendirmemesi (`header-nav.php`, `header-compact.php`, `header-mobile-menu.php`)**: Oturum açıldığında sağ üstteki kullanıcı menüsü öğeleri (Profil, Ayarlar, Bildirimler, Yer İmleri, Abonelikler) HTMX boosting nedeniyle tetiklenemiyor, menü `htmx:afterSwap` ile anında kapanıyordu. Klasik başlık, kompakt sol menü başlığı ve mobil çekmece menüsündeki tüm kullanıcı menü bağlantılarına `hx-boost="false"` eklendi.
+- **Sorun 3 — Forum İstatistiklerinin Bazı Sayfalarda Daralması (`layout-sidebar.css`, `forum.css`, `community.css`, `threads/show.php`, `DatabasePageLayoutRepository.php`)**:
+  - `layout-sidebar.css` üzerinde `.layout-sidebar__info-widgets .site-statistics-section` ve `.site-container` için `max-width: 100% !important; padding: 0 !important;` geçersiz kılmaları eklendi; sol menü yerleşiminde istatistik bileşeninin çifte padding ve dar container ile sıkışması önlendi.
+  - `forum.css` ve `community.css` içindeki `.statistics-grid` çakışması `display: grid; repeat(2, minmax(0, 1fr))` (mobil) ve `repeat(4, minmax(0, 1fr))` (geniş ekran) ile birleştirildi; `.statistics-grid--cols-2` desteği sağlandı.
+  - `.site-shell:has(.thread-header-card)` altında `--container-max: 1248px` tanımının istatistikleri daraltması engellendi (`.site-statistics-section .site-container { max-width: 1440px !important; }`).
+  - `threads/show.php` içinde `thread-detail__stats` bileşeni 1248px'lik konu detay akışından çıkarılarak bağımsız tam genişlikli `site-container` içine taşındı; `DatabasePageLayoutRepository` üzerinde `col-thread-stats` span 12 olarak tanımlandı.
+- **Test ve Doğrulama**:
+  - `tests/Integration/NavigationAndLayoutFixesTest.php`: 9 test, 35 assertion %100 yeşil.
+  - `tests/E2E/navigation-and-layout-fixes.spec.js`: Playwright ile headless Chromium üzerinde 3/3 test %100 yeşil.
+  - Vitest: 26 dosya, 143 test %100 yeşil.
+  - PHPUnit: 1946 test, 18511 assertion %100 yeşil.
+  - Architecture: 118 test, 5794 assertion %100 yeşil.
+  - Tema varlıkları Vite ile yeniden derlendi (`npm run build:theme`, `php bin/build-assets.php`).
+
+## 2026-09-14 — Debug Toolbar Renk Şeması ve Sidebar F5 Yükleme Animasyonu İyileştirmesi
+
+Kullanıcının iki talebi katı kalite standartları (sıfır yorum satırı, sıfır hardcoded metin, temiz mimari) korunarak tamamlandı:
+- **Debug Toolbar Renk Şeması Uyumu (`debug-toolbar.css`)**: Eski jenerik mavi/camgöbeği (`#38bdf8`) tonları, temanın aktif renk şeması değişkenleriyle (`--color-primary`, `--brand-primary`, `--brand-border`, `--brand-shadow`, `--color-primary-subtle`) değiştirildi. Tetikleyici düğme böcek ikonu, sorgu rozeti (`--info`/`--primary`), panel böcek ikonu, panel üst kenarlığı (`border-top: 2px solid var(--color-primary)`), kapatma düğmesi üzerine gelme rengi ve odak halkaları birincil renge uyarlandı. Aydınlık ve karanlık mod ile tüm tema aksanlarında (`crimson`, `emerald`, `indigo`, `amber`, `cyan`) tam uyum sağlandı.
+- **Sidebar F5 Yükleme ve Genişleyip Daralma Animasyonu Düzeltmesi (`layout-sidebar.css`, `sidebar-nav.js`, `main.php`, `navigation-sidebar.php`, `header-compact.php`)**:
+  - **Sunucu Taraflı Durum ve Sıfır Layout Shift (Cookie & SSR)**: Menü durumu `localStorage` ile birlikte `sidebar_state` çerezine (`max-age=31536000; SameSite=Lax`) yazıldı. `main.php` ve `navigation-sidebar.php` şablonları sunucu tarafında çerezi okuyarak `data-sidebar-state` değerini doğrudan HTML çıktısına (`full`, `icons` veya `closed`) yansıttı; `header-compact.php` üzerindeki gezinme düğmesinin `aria-expanded` ve çok dilli `aria-label`/`data-label-*` öznitelikleri ilk render'da senkronize edildi.
+  - **Yükleme Esnasında Geçişleri Devre Dışı Bırakma**: `layout-sidebar.css` üzerinde `.layout-sidebar__nav` genişlik geçişi yalnızca `.layout-sidebar.is-ready` sınıfı varken etkinleştirildi; `.layout-sidebar:not(.is-ready) .layout-sidebar__nav` ve `.layout-sidebar.no-transition` için `transition: none !important` tanımlandı.
+  - **İstemci Başlatma**: `sidebar-nav.js` içinde sayfa açılışında kayıtlı durum uygulandıktan sonra `requestAnimationFrame` ile `.is-ready` sınıfı eklendi. Böylece sayfa F5 ile yenilendiğinde menü genişleyip daralmadan doğrudan son boyutunda açılır; kullanıcı butona bastığında ise 0.22s akıcı animasyon çalışır.
+- **Test ve Doğrulama**:
+  - Vitest: 26 dosya, 143 test %100 yeşil (`sidebar-nav.test.js` ve `debug-toolbar.test.js`).
+  - PHPUnit: Architecture (118/118 test, 5794 assertion) ve `ForumLayoutSettingsTest` (10/10 test) %100 yeşil.
+  - Playwright E2E: `layout-switch.spec.js` ve yeni `sidebar-f5-debug.spec.js` (7 test %100 yeşil). F5 sonrası menü genişliği anında 64px ve debug araç çubuğu birincil renkleri görsel ekran görüntüleriyle (`debug_primary_verified.png`, `debug_light_primary_verified.png`, `sidebar_icons_reloaded.png`) doğrulandı.
+
 ## 2026-09-14 — Debug Toolbar Açılır Panele Dönüştürüldü (StyleLoader, Vite ve HTMX Entegrasyonu)
 
 Debug toolbar yatay sabit alt şeritten, sağ altta kayan kompakt tetikleyici düğme ve açılır panele dönüştürüldü. Üç ana sorun ve tüm mimari gereksinimler giderildi:

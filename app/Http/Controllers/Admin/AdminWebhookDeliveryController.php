@@ -28,10 +28,10 @@ class AdminWebhookDeliveryController extends AbstractAdminController
         $tableBuilder = TableBuilder::create()
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
             ->addColumn('target_url', $this->trans('admin.modules.webhook_deliveries.target_url'), function($val) {
-                return "<span class='font-mono text-xs text-dark-muted'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='font-mono text-xs text-dark-muted'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('event', $this->trans('admin.modules.webhook_deliveries.event'), function($val) {
-                return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2 py-0.5 rounded border border-brand-600/30 font-bold'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='font-mono text-xs text-brand-400 bg-brand-600/15 px-2 py-0.5 rounded border border-brand-600/30 font-bold'>" . sanitize((string)$val) . "</span>";
             }, 'center')
             ->addColumn('status_code', $this->trans('admin.modules.webhook_deliveries.status_code'), function($val) {
                 $code = (int)$val;
@@ -39,10 +39,10 @@ class AdminWebhookDeliveryController extends AbstractAdminController
                 return "<span class='inline-flex items-center px-2.5 py-1 rounded text-xs font-mono font-bold border {$class}'>" . $code . "</span>";
             }, 'center')
             ->addColumn('duration_ms', $this->trans('admin.modules.webhook_deliveries.duration_ms'), function($val) {
-                return "<span class='font-mono text-xs text-dark-muted'>" . htmlspecialchars((string)$val) . " ms</span>";
+                return "<span class='font-mono text-xs text-dark-muted'>" . sanitize((string)$val) . " ms</span>";
             }, 'center')
             ->addColumn('delivered_at', $this->trans('admin.modules.webhook_deliveries.delivered_at'), function($val) {
-                return "<span class='text-dark-muted text-xs font-mono'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-dark-muted text-xs font-mono'>" . sanitize((string)$val) . "</span>";
             }, 'center');
 
         foreach ($deliveries as $d) {

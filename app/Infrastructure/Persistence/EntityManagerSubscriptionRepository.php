@@ -89,7 +89,7 @@ class EntityManagerSubscriptionRepository implements SubscriptionRepositoryInter
             $lastPostAuthor = null;
             if ($lastPost !== null) {
                 $lastAuthorUser = $this->em->find(\App\Domain\Entities\User::class, (int)$lastPost->user_id);
-                $lastPostAuthor = $lastAuthorUser?->username ?? null;
+                $lastPostAuthor = $lastAuthorUser instanceof \App\Domain\Entities\User ? $lastAuthorUser->username : null;
             }
 
             $results[] = [
@@ -104,9 +104,9 @@ class EntityManagerSubscriptionRepository implements SubscriptionRepositoryInter
                 'is_pinned' => !empty($thread->is_pinned),
                 'created_at' => (string)$thread->created_at,
                 'updated_at' => (string)$thread->updated_at,
-                'category_name' => $category?->name ?? '',
-                'category_slug' => $category?->slug ?? '',
-                'author_username' => $author?->username ?? '',
+                'category_name' => $category instanceof \App\Domain\Entities\Category ? (string)$category->name : '',
+                'category_slug' => $category instanceof \App\Domain\Entities\Category ? (string)$category->slug : '',
+                'author_username' => $author instanceof \App\Domain\Entities\User ? (string)$author->username : '',
                 'reply_count' => $replyCount,
                 'last_active_at' => $lastPost?->created_at ?? $thread->created_at,
                 'last_post_author' => $lastPostAuthor,

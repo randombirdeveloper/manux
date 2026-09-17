@@ -88,7 +88,7 @@ final class ForumStatsConsistencyTest extends TestCase
 
         $stats = null;
         ob_start();
-        include $partialPath;
+        \App\Core\FileLoader::include($partialPath, ['stats' => $stats]);
         $rendered = (string)ob_get_clean();
 
         self::assertNotEmpty($rendered);
@@ -96,7 +96,7 @@ final class ForumStatsConsistencyTest extends TestCase
         self::assertStringContainsString('statistics-grid', $rendered);
     }
 
-    public function testUserProfileControllerSuppliesForumStats(): void
+    public function testUserProfileControllerDoesNotSupplyForumStats(): void
     {
         $mockUserRepo = $this->createMock(UserRepositoryInterface::class);
         $mockThreadRepo = $this->createMock(ThreadRepositoryInterface::class);
@@ -106,6 +106,7 @@ final class ForumStatsConsistencyTest extends TestCase
         $user->username = 'tester77';
         $user->email = 'tester77@example.com';
 
+        $mockUserRepo->method('find')->with(77)->willReturn($user);
         $mockUserRepo->method('findByUsername')->willReturn($user);
         $mockThreadRepo->method('findByUser')->willReturn([]);
 
@@ -115,11 +116,7 @@ final class ForumStatsConsistencyTest extends TestCase
             ->with(
                 'user/profile',
                 self::callback(function (array $data): bool {
-                    return isset($data['forumStats'])
-                        && is_array($data['forumStats'])
-                        && array_key_exists('threads_count', $data['forumStats'])
-                        && array_key_exists('posts_count', $data['forumStats'])
-                        && array_key_exists('members_count', $data['forumStats']);
+                    return !isset($data['forumStats']);
                 }),
                 'layouts/main'
             )
@@ -132,8 +129,8 @@ final class ForumStatsConsistencyTest extends TestCase
             view: $view
         );
 
-        $request = new Psr7Request('GET', '/u/tester77');
-        $response = $controller->profile($request, 'tester77');
+        $request = new Psr7Request('GET', '/u/tester77-77');
+        $response = $controller->profile($request, 'tester77', 77);
 
         self::assertSame(200, $response->getStatusCode());
     }

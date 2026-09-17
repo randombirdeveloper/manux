@@ -30,18 +30,23 @@ class NotificationApiController extends ApiController
         $sourceFilter = !empty($queryParams['source']) ? (string)$queryParams['source'] : null;
         $unreadOnly = !empty($queryParams['unread_only']);
 
+        $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
         $criteria = ['user_id' => $userId];
         if ($typeFilter !== null) {
             $criteria['type'] = $typeFilter;
         }
-
-        $notifications = $this->notifications->findBy($criteria, ['id' => 'DESC'], 50);
-        if (empty($notifications)) {
-            $notifications = $this->notifications->findBy([], ['id' => 'DESC'], 50);
+        if ($unreadOnly) {
+            $criteria['read_at'] = null;
+        }
+        $sinceId = !empty($queryParams['since_id']) ? (int)$queryParams['since_id'] : null;
+        if ($sinceId !== null && $sinceId > 0) {
+            $criteria['id'] = ['operator' => '>', 'value' => $sinceId];
         }
 
+        $notifications = $this->notifications->findBy($criteria, ['id' => 'DESC'], 50);
+
         if ($unreadOnly) {
-            $notifications = array_filter($notifications, static fn(NotificationEntity $n) => $n->read_at === null);
+            $notifications = array_filter($notifications, static fn(NotificationEntity $n) => $n->read_at === null && empty($n->is_read));
         }
 
         if ($sourceFilter !== null) {
@@ -54,6 +59,7 @@ class NotificationApiController extends ApiController
 
         $items = array_values(array_map(function (NotificationEntity $n) {
             $data = json_decode($n->data, true) ?? [];
+            $isRead = ($n->read_at !== null) || (!empty($n->is_read) && $n->is_read == 1);
             return [
                 'id' => $n->id,
                 'user_id' => $n->user_id,
@@ -61,15 +67,54 @@ class NotificationApiController extends ApiController
                 'source_type' => $data['source_type'] ?? ($data['source'] ?? 'user'),
                 'title' => $data['title'] ?? ucfirst(str_replace('_', ' ', $n->type)),
                 'text' => $data['message'] ?? $data['text'] ?? $this->translator->trans('messages.notification_details'),
+                'url' => $data['url'] ?? $data['target_url'] ?? null,
                 'icon' => $data['icon'] ?? 'fa-bell',
                 'color' => $data['color'] ?? 'text-brand-400',
                 'bg' => $data['bg'] ?? 'bg-brand-500/15',
                 'read_at' => $n->read_at,
-                'unread' => $n->read_at === null,
+                'is_read' => $isRead,
+                'unread' => !$isRead,
                 'created_at' => $n->created_at,
                 'time' => ($n->created_at && ($timeStr = strtotime((string)$n->created_at)) !== false) ? date('H:i', $timeStr) : $this->translator->trans('messages.just_now'),
             ];
         }, $notifications));
+
+        $viewMode = (string)($queryParams['view'] ?? '');
+        if ($viewMode === 'grouped') {
+            $grouped = [];
+            foreach ($items as $item) {
+                $type = $item['type'];
+                if (in_array($type, ['reply', 'new_reply', 'reaction', 'post_reaction', 'thread_reaction'], true)) {
+                    $day = substr((string)$item['created_at'], 0, 10);
+                    $threadId = $item['data']['thread_id'] ?? 0;
+                    $groupKey = "{$type}_{$threadId}_{$day}";
+                    if (!isset($grouped[$groupKey])) {
+                        $grouped[$groupKey] = $item;
+                        $grouped[$groupKey]['group_count'] = 1;
+                        $grouped[$groupKey]['sub_items'] = [$item];
+                    } else {
+                        $count = (int)($grouped[$groupKey]['group_count'] ?? 1);
+                        $grouped[$groupKey]['group_count'] = $count + 1;
+                        $grouped[$groupKey]['sub_items'][] = $item;
+                        if ($item['unread']) {
+                            $grouped[$groupKey]['unread'] = true;
+                        }
+                    }
+                } else {
+                    $grouped[] = $item;
+                }
+            }
+
+            $unreadCount = $this->notifications->countUnreadByUser($userId);
+            $lastItem = end($items);
+            $nextCursor = $lastItem ? (int)$lastItem['id'] : null;
+
+            return $this->jsonResponse([
+                'items' => array_values($grouped),
+                'unread_count' => $unreadCount,
+                'next_cursor' => $nextCursor,
+            ]);
+        }
 
         return $this->jsonResponse($items);
     }
@@ -77,11 +122,10 @@ class NotificationApiController extends ApiController
     public function unreadCount(Psr7Request $request): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
-        $notifications = $this->notifications->findBy(['user_id' => $userId]);
-        $unread = array_filter($notifications, static fn(NotificationEntity $n) => $n->read_at === null);
+        $count = $this->notifications->countUnreadByUser($userId);
 
         return $this->jsonResponse([
-            'unread_count' => count($unread),
+            'unread_count' => $count,
         ]);
     }
 

@@ -84,6 +84,7 @@ final class DmChatApiController extends ApiController
             $code = match ($err) {
                 'plugins.direct_message.recipient_not_found' => 404,
                 'plugins.direct_message.unauthorized' => 403,
+                'messages.dm_privacy_blocked' => 403,
                 default => 422,
             };
             return $this->jsonError($err, $code);

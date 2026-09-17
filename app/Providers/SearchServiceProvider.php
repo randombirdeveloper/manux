@@ -45,5 +45,25 @@ class SearchServiceProvider extends ServiceProvider
                 $this->container->has(SearchQueryRecorderInterface::class) ? $this->container->get(SearchQueryRecorderInterface::class) : null
             );
         });
+
+        $this->container->singleton(\App\Application\Contracts\InstantSearchProviderInterface::class, function () {
+            return new \App\Infrastructure\Services\DefaultInstantSearchProvider(
+                $this->container->has(SearchManager::class) ? $this->container->get(SearchManager::class) : null,
+                $this->container->get(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class),
+                $this->container->has(\App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface::class) ? $this->container->get(\App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface::class) : null,
+                $this->container->has(\App\Domain\Repositories\UserRepositoryInterface::class) ? $this->container->get(\App\Domain\Repositories\UserRepositoryInterface::class) : null
+            );
+        });
+
+        $this->container->singleton(\App\Application\Contracts\SpotlightSearchProviderInterface::class, function () {
+            return new \App\Infrastructure\Services\DefaultSpotlightSearchProvider(
+                $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class),
+                $this->container->get(\App\I18n\Translator::class),
+                $this->container->has(\Psr\Log\LoggerInterface::class) ? $this->container->get(\Psr\Log\LoggerInterface::class) : null,
+                $this->container->get(\App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface::class),
+                $this->container->get(\App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface::class),
+                $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\RoleRepositoryInterface::class)
+            );
+        });
     }
 }

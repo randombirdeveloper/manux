@@ -3,15 +3,18 @@
 declare(strict_types=1);
 
 namespace App\Domain\Entities;
+
+use App\Domain\Enums\UserRole;
+
 class Role
 {
-    public const ROLE_SUPER_ADMIN = 1;
-    public const ROLE_ADMIN = 2;
-    public const ROLE_MODERATOR = 3;
-    public const ROLE_VIP = 4;
-    public const ROLE_MEMBER = 5;
-    public const ROLE_BANNED = 6;
-    public const ROLE_GUEST = 7;
+    public const ROLE_SUPER_ADMIN = UserRole::SUPER_ADMIN->value;
+    public const ROLE_ADMIN = UserRole::ADMIN->value;
+    public const ROLE_MODERATOR = UserRole::MODERATOR->value;
+    public const ROLE_VIP = UserRole::VIP->value;
+    public const ROLE_MEMBER = UserRole::MEMBER->value;
+    public const ROLE_BANNED = UserRole::BANNED->value;
+    public const ROLE_GUEST = UserRole::GUEST->value;
     public ?int $id = null;
     public string $name = '';
     public string $slug = '';
@@ -30,14 +33,16 @@ class Role
         $this->updated_at = date('Y-m-d H:i:s');
     }
 
-    public function getBadgeData(): array
+    public function getBadgeData(?\App\I18n\Translator $translator = null): array
     {
         $design = $this->getBadgeDesign();
-        $translator = function_exists('app') ? app(\App\I18n\Translator::class) : null;
         $text = $design->text !== '' ? $design->text : (string)$this->name;
+        $translatedText = $translator !== null
+            ? $translator->trans($text)
+            : (function_exists('__') ? (string)__($text) : $text);
 
         return array_merge($design->toArray(), [
-            'text' => $translator ? $translator->trans($text) : $text,
+            'text' => $translatedText,
             'css' => $design->css,
             'style' => $design->toCssInlineStyle(),
         ]);

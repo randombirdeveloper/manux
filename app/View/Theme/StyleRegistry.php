@@ -1,0 +1,265 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\View\Theme;
+
+final class StyleRegistry
+{
+    public static function getDefaults(): array
+    {
+        return [
+        'fontawesome' => [
+            'type' => 'css',
+            'src' => 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
+            'attributes' => ['crossorigin' => 'anonymous', 'referrerpolicy' => 'no-referrer'],
+        ],
+        'sweetalert2' => [
+            'type' => 'css',
+            'src' => 'https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css',
+            'attributes' => [],
+        ],
+        'sweetalert2_js' => [
+            'type' => 'js',
+            'src' => 'https://cdn.jsdelivr.net/npm/sweetalert2@11',
+            'attributes' => ['defer' => 'defer'],
+            'in_footer' => false,
+        ],
+        'outfit' => [
+            'type' => 'css',
+            'src' => 'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap',
+            'attributes' => [],
+        ],
+        'inter' => [
+            'type' => 'css',
+            'src' => 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap',
+            'attributes' => [],
+        ],
+        'theme_fonts' => [
+            'type' => 'css',
+            'src' => 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&display=swap',
+            'attributes' => [],
+        ],
+        'roboto' => [
+            'type' => 'css',
+            'src' => 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap',
+            'attributes' => [],
+        ],
+        'fira_code' => [
+            'type' => 'css',
+            'src' => 'https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&display=swap',
+            'attributes' => [],
+        ],
+        'jetbrains_mono' => [
+            'type' => 'css',
+            'src' => 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap',
+            'attributes' => [],
+        ],
+        'admin_tailwind' => [
+            'type' => 'css',
+            'src' => 'asset:css/tailwind.css',
+            'attributes' => [],
+        ],
+        'tailwind_cdn' => [
+            'type' => 'js',
+            'src' => 'https://cdn.tailwindcss.com',
+            'attributes' => [],
+            'in_footer' => false,
+        ],
+        'htmx' => [
+            'type' => 'js',
+            'src' => 'https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js',
+            'attributes' => ['defer' => 'defer'],
+            'in_footer' => false,
+        ],
+        'theme_core' => [
+            'type' => 'css',
+            'src' => 'theme_asset:css/style.css',
+            'attributes' => [],
+        ],
+        'theme_app_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/core/app.js',
+            'attributes' => ['type' => 'module'],
+            'in_footer' => true,
+        ],
+        'theme_postbit_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/postbit.js',
+            'attributes' => ['defer' => 'defer'],
+            'in_footer' => true,
+        ],
+        'theme_mobile_bar_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/mobile-bottom-bar.js',
+            'attributes' => ['defer' => 'defer'],
+            'in_footer' => true,
+        ],
+        'theme_code_highlight_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/code-highlight.js',
+            'attributes' => ['defer' => 'defer'],
+            'in_footer' => true,
+        ],
+        'theme_header_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/header.js',
+            'attributes' => ['type' => 'module'],
+            'in_footer' => true,
+        ],
+        'theme_leaderboard_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/leaderboard.js',
+            'attributes' => ['type' => 'module'],
+            'in_footer' => true,
+        ],
+        'blog_css' => [
+            'type' => 'css',
+            'src' => 'theme_asset:css/blog.css',
+            'attributes' => [],
+        ],
+        'blog_slider_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/blog-slider.js',
+            'attributes' => ['type' => 'module'],
+            'in_footer' => true,
+        ],
+        'blog_editor_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/blog-editor.js',
+            'attributes' => ['type' => 'module'],
+            'in_footer' => true,
+        ],
+        'blog_admin_tags_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/blog-admin-tags.js',
+            'attributes' => ['type' => 'module'],
+            'in_footer' => true,
+        ],
+        'blog_view_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/blog-view.js',
+            'attributes' => ['type' => 'module'],
+            'in_footer' => true,
+        ],
+        'admin_css' => [
+            'type' => 'css',
+            'src' => 'asset:css/admin.css',
+            'attributes' => [],
+        ],
+        'admin_search_css' => [
+            'type' => 'css',
+            'src' => 'asset:css/admin-search.css',
+            'attributes' => [],
+        ],
+        'admin_roles_css' => [
+            'type' => 'css',
+            'src' => 'asset:css/admin-roles.css',
+            'attributes' => [],
+        ],
+        'admin_roles_js' => [
+            'type' => 'js',
+            'src' => 'asset:js/admin-roles.js',
+            'attributes' => ['defer' => 'defer'],
+            'in_footer' => true,
+        ],
+        'admin_table_bulk_css' => [
+            'type' => 'css',
+            'src' => 'asset:css/table-bulk.css',
+            'attributes' => [],
+        ],
+        'admin_theme_bootstrap_js' => [
+            'type' => 'js',
+            'src' => 'asset:js/admin-theme-bootstrap.js',
+            'attributes' => [],
+            'in_footer' => false,
+        ],
+        'theme_critical' => [
+            'type' => 'css',
+            'src' => 'theme_asset:css/critical.css',
+            'attributes' => [],
+        ],
+        'theme_customizer_js' => [
+            'type' => 'js',
+            'src' => 'asset:js/theme-customizer.js',
+            'attributes' => [],
+            'in_footer' => false,
+        ],
+        'moderation_js' => [
+            'type' => 'js',
+            'src' => 'asset:js/moderation.js',
+            'attributes' => ['defer' => 'defer'],
+            'in_footer' => true,
+        ],
+        'theme_tokens' => [
+            'type' => 'css',
+            'src' => 'theme_asset:css/tokens.css',
+            'attributes' => [],
+        ],
+        'theme_auth_css' => [
+            'type' => 'css',
+            'src' => 'theme_asset:css/auth.css',
+            'attributes' => [],
+        ],
+        'theme_auth_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/auth.js',
+            'attributes' => ['type' => 'module'],
+            'in_footer' => true,
+        ],
+        'debug_toolbar_css' => [
+            'type' => 'css',
+            'src' => 'theme_asset:css/debug-toolbar.css',
+            'attributes' => [],
+        ],
+        'debug_toolbar_js' => [
+            'type' => 'js',
+            'src' => 'theme_asset:js/debug-toolbar.js',
+            'attributes' => ['type' => 'module'],
+            'in_footer' => true,
+        ],
+        'admin_utils_js' => ['type' => 'js', 'src' => 'asset:js/admin-utils.js', 'attributes' => [], 'in_footer' => true],
+        'csp_style_registry_js' => ['type' => 'js', 'src' => 'asset:js/csp-style-registry.js', 'attributes' => [], 'in_footer' => true],
+        'admin_sidebar_js' => ['type' => 'js', 'src' => 'asset:js/admin-sidebar.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'admin_header_popovers_js' => ['type' => 'js', 'src' => 'asset:js/admin-header-popovers.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'admin_custom_select_js' => ['type' => 'js', 'src' => 'asset:js/admin-custom-select.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'admin_table_export_js' => ['type' => 'js', 'src' => 'asset:js/admin-table-export.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'admin_upload_fields_js' => ['type' => 'js', 'src' => 'asset:js/admin-upload-fields.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'admin_theme_customizer_js' => ['type' => 'js', 'src' => 'asset:js/admin-theme-customizer.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'admin_js' => ['type' => 'js', 'src' => 'asset:js/admin.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'admin_tables_sortable_js' => ['type' => 'js', 'src' => 'asset:js/admin-tables-sortable.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'admin_topics_js' => ['type' => 'js', 'src' => 'asset:js/admin-topics.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'admin_categories_js' => ['type' => 'js', 'src' => 'asset:js/admin-categories.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'badge_designer_helpers_js' => ['type' => 'js', 'src' => 'asset:js/badge-designer-helpers.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'badge_designer_js' => ['type' => 'js', 'src' => 'asset:js/badge-designer.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'admin_login_js' => ['type' => 'js', 'src' => 'asset:js/admin-login.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'admin_table_bulk_js' => ['type' => 'js', 'src' => 'asset:js/table-bulk.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'table_bulk_js' => ['type' => 'js', 'src' => 'asset:js/table-bulk.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'analytics_dashboard_js' => ['type' => 'js', 'src' => 'asset:js/analytics-dashboard.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'admin_localization_js' => ['type' => 'js', 'src' => 'asset:js/admin-localization.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'attachment_uploader_css' => ['type' => 'css', 'src' => 'theme_asset:css/attachment-uploader.css', 'attributes' => []],
+        'thread_composer_css' => ['type' => 'css', 'src' => 'theme_asset:css/thread-composer.css', 'attributes' => []],
+        'threads_form_js' => ['type' => 'js', 'src' => 'theme_asset:js/threads-form.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'attachment_uploader_js' => ['type' => 'js', 'src' => 'theme_asset:js/attachment-uploader.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'profile_social_js' => ['type' => 'js', 'src' => 'theme_asset:js/profile-social.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'user_settings_js' => ['type' => 'js', 'src' => 'theme_asset:js/user-settings.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'live_designer_css' => ['type' => 'css', 'src' => 'theme_asset:css/live-designer.css', 'attributes' => []],
+        'discovery_feed_css' => ['type' => 'css', 'src' => 'theme_asset:css/discovery-feed.css', 'attributes' => []],
+        'discovery_feed_js' => ['type' => 'js', 'src' => 'theme_asset:js/discovery-feed.js', 'attributes' => ['type' => 'module'], 'in_footer' => true],
+        'error_page_css' => ['type' => 'css', 'src' => 'asset:css/error-page.css', 'attributes' => []],
+        'error_page_js' => ['type' => 'js', 'src' => 'asset:js/error-page.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'zenith_theme_css' => ['type' => 'css', 'src' => 'asset:themes/zenith/assets/css/theme.css', 'attributes' => []],
+        'zenith_theme_js' => ['type' => 'js', 'src' => 'asset:themes/zenith/assets/js/theme.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'sortablejs' => ['type' => 'js', 'src' => 'https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'apexcharts' => ['type' => 'js', 'src' => 'https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js', 'attributes' => ['defer' => 'defer', 'integrity' => 'sha384-LoktLSu+KN7O05Gi2Epno0XhcstpeXAu40T7IP2JC5OZ2qKi/oE9znxViQS3yYn5', 'crossorigin' => 'anonymous'], 'in_footer' => true],
+        'media_library_css' => ['type' => 'css', 'src' => 'theme_asset:css/media-library.css', 'attributes' => []],
+        'tier_editor_css' => ['type' => 'css', 'src' => 'theme_asset:css/tier-editor.css', 'attributes' => []],
+        'media_library_js' => ['type' => 'js', 'src' => 'theme_asset:js/media-library.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'tier_editor_js' => ['type' => 'js', 'src' => 'theme_asset:js/tier-editor.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+        'swagger_ui_css' => ['type' => 'css', 'src' => 'https://unpkg.com/swagger-ui-dist@5/swagger-ui.css', 'attributes' => []],
+        'swagger_ui_bundle_js' => ['type' => 'js', 'src' => 'https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js', 'attributes' => [], 'in_footer' => true],
+        'swagger_ui_preset_js' => ['type' => 'js', 'src' => 'https://unpkg.com/swagger-ui-dist@5/swagger-ui-standalone-preset.js', 'attributes' => [], 'in_footer' => true],
+        'swagger_ui_init_js' => ['type' => 'js', 'src' => 'asset:js/swagger-init.js', 'attributes' => ['defer' => 'defer'], 'in_footer' => true],
+    ];
+    }
+}

@@ -21,19 +21,19 @@ class DataTableComponent
         $html .= '<thead><tr>';
 
         foreach ($columns as $col) {
-            $label = htmlspecialchars($col['label'] ?? '');
+            $label = sanitize($col['label'] ?? '');
             $html .= "<th>{$label}</th>";
         }
 
         if (!empty($actions)) {
-            $actionsHeader = htmlspecialchars($this->translator->trans('admin.common.actions'));
+            $actionsHeader = sanitize($this->translator->trans('admin.common.actions'));
             $html .= "<th class=\"text-right\">{$actionsHeader}</th>";
         }
 
         $html .= '</tr></thead><tbody>';
 
         if (empty($items)) {
-            $noDataText = htmlspecialchars($this->translator->trans('admin.common.no_records_found'));
+            $noDataText = sanitize($this->translator->trans('admin.common.no_records_found'));
             $colCount = count($columns) + (!empty($actions) ? 1 : 0);
             $html .= "<tr><td colspan=\"{$colCount}\" class=\"text-center py-6 text-muted\">{$noDataText}</td></tr>";
         } else {
@@ -45,7 +45,7 @@ class DataTableComponent
                     if (isset($col['formatter']) && is_callable($col['formatter'])) {
                         $val = call_user_func($col['formatter'], $val, $item);
                     } else {
-                        $val = htmlspecialchars((string)$val);
+                        $val = sanitize((string)$val);
                     }
                     $html .= "<td>{$val}</td>";
                 }
@@ -53,7 +53,7 @@ class DataTableComponent
                 if (!empty($actions)) {
                     $html .= '<td class="text-right flex justify-end gap-2">';
                     foreach ($actions as $action) {
-                        $label = htmlspecialchars($action['label'] ?? '');
+                        $label = sanitize($action['label'] ?? '');
                         $type = $action['type'] ?? 'secondary';
                         $url = $action['url'] ?? '#';
                         if (is_callable($url)) {
@@ -74,7 +74,7 @@ class DataTableComponent
             $totalPages = (int)$pagination['total_pages'];
             $html .= '<div class="card-footer flex justify-between items-center"><span class="text-sm text-secondary">';
             $pageText = $this->translator->trans('admin.common.page_of', ['current' => (string)$currentPage, 'total' => (string)$totalPages]);
-            $html .= htmlspecialchars($pageText) . '</span><div class="flex gap-1">';
+            $html .= sanitize($pageText) . '</span><div class="flex gap-1">';
 
             for ($p = 1; $p <= $totalPages; $p++) {
                 $btnClass = $p === $currentPage ? 'btn-primary' : 'btn-ghost';

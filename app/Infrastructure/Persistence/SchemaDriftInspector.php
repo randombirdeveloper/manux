@@ -6,22 +6,24 @@ namespace App\Infrastructure\Persistence;
 
 use App\Application\Contracts\SchemaDriftInspectorInterface;
 use App\Database\Connection;
+use App\Database\DatabaseInspectionService;
 use App\Infrastructure\Persistence\Metadata\EntityMetadataRegistry;
-use PDO;
 
 final class SchemaDriftInspector implements SchemaDriftInspectorInterface
 {
+    private DatabaseInspectionService $inspectionService;
+
     public function __construct(
         private readonly Connection $connection,
-        private readonly EntityMetadataRegistry $metadata
+        private readonly EntityMetadataRegistry $metadata,
+        ?DatabaseInspectionService $inspectionService = null
     ) {
+        $this->inspectionService = $inspectionService ?? new DatabaseInspectionService($this->connection);
     }
 
     public function inspect(): array
     {
-        $pdo = $this->connection->getPdo();
-        $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
-        $tables = $this->tableNames($driver);
+        $tables = array_fill_keys($this->inspectionService->getTableNames(), true);
         $drift = [];
 
         foreach ($this->metadata->all() as $entity) {
@@ -30,7 +32,7 @@ final class SchemaDriftInspector implements SchemaDriftInspectorInterface
                 continue;
             }
 
-            $columns = $this->columnNames($driver, $entity->table);
+            $columns = $this->inspectionService->getTableColumns($entity->table);
             foreach ($entity->columns as $property => $definition) {
                 $column = (string)($definition['name'] ?? $property);
                 if (!isset($columns[$column])) {
@@ -40,37 +42,5 @@ final class SchemaDriftInspector implements SchemaDriftInspectorInterface
         }
 
         return $drift;
-    }
-
-    private function tableNames(string $driver): array
-    {
-        $pdo = $this->connection->getPdo();
-        $query = $driver === 'sqlite'
-            ? "SELECT name FROM sqlite_master WHERE type = 'table'"
-            : 'SHOW TABLES';
-        $stmt = $pdo->query($query);
-        $rows = $stmt !== false ? $stmt->fetchAll(PDO::FETCH_COLUMN) : [];
-
-        return array_fill_keys(array_map('strval', $rows), true);
-    }
-
-    private function columnNames(string $driver, string $table): array
-    {
-        if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $table) !== 1) {
-            throw new \InvalidArgumentException(__('errors.invalid_schema_identifier'));
-        }
-
-        $pdo = $this->connection->getPdo();
-        if ($driver === 'sqlite') {
-            $stmt = $pdo->query('PRAGMA table_info("' . $table . '")');
-            $rows = $stmt !== false ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
-            $names = array_column($rows, 'name');
-        } else {
-            $stmt = $pdo->query('SHOW COLUMNS FROM `' . $table . '`');
-            $rows = $stmt !== false ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
-            $names = array_column($rows, 'Field');
-        }
-
-        return array_fill_keys(array_map('strval', $names), true);
     }
 }

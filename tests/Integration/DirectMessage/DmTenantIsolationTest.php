@@ -9,6 +9,7 @@ use App\Application\Contracts\EntityStoreInterface;
 use App\Core\Container;
 use App\Database\Connection;
 use App\Database\EntityManager;
+use App\Database\MigrationRunner;
 use App\Domain\Entities\TenantMembership;
 use App\Http\Controllers\Api\V1\DmChatApiController;
 use App\Http\Psr7Request;
@@ -26,7 +27,8 @@ final class DmTenantIsolationTest extends TestCase
         $this->container = new Container();
         Container::setInstance($this->container);
 
-        $connection = new Connection();
+        $connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
+        (new MigrationRunner($connection))->runUp();
         $this->em = new EntityManager($connection);
         $this->container->singleton(EntityStoreInterface::class, fn() => $this->em);
 
@@ -163,14 +165,14 @@ final class DmTenantIsolationTest extends TestCase
         self::assertArrayHasKey('conversation_id', $sendResult);
         $cId = (int)$sendResult['conversation_id'];
 
-        $wrongTenantReq = (new Psr7Request('GET', "/api/v1/dm/messages/{$cId}"))
+        $wrongTenantReq = (new Psr7Request('GET', route_path('api.v1.get.dm.messages.id', ['id' => $cId])))
             ->withAttribute('auth_user_id', $userA)
             ->withAttribute('tenant_id', $tenant2);
 
         $wrongTenantResp = $controller->messages($wrongTenantReq, $cId);
         self::assertSame(403, $wrongTenantResp->getStatusCode());
 
-        $correctTenantReq = (new Psr7Request('GET', "/api/v1/dm/messages/{$cId}"))
+        $correctTenantReq = (new Psr7Request('GET', route_path('api.v1.get.dm.messages.id', ['id' => $cId])))
             ->withAttribute('auth_user_id', $userA)
             ->withAttribute('tenant_id', $tenant1);
 
@@ -186,7 +188,7 @@ final class DmTenantIsolationTest extends TestCase
         $membership->tenant_id = $tenantId;
         $membership->user_id = $userId;
         $membership->role_id = 1;
-        $membership->status = 'active';
+        $membership->setStatus(\App\Domain\Enums\TenantMembershipStatus::ACTIVE);
         $this->em->save($membership);
     }
 }

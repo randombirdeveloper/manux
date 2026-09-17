@@ -4,7 +4,7 @@
   "author": "Antigravity Core Team",
   "description": "Enterprise dark-red MyBB and XenForo inspired forum theme",
   "parent": null,
-  "supports": ["page-builder", "dark-mode", "rtl", "custom-colors", "postbit-orientation", "header-schemas"],
+  "supports": ["page-builder", "dark-mode", "rtl", "custom-colors", "postbit-orientation", "header-schemas", "sidebar-layout"],
   "regions": ["header", "sidebar-left", "sidebar-right", "footer", "before-content", "after-content"],
   "defaults": {
     "colors": {
@@ -29,6 +29,9 @@
     "header": {
       "header_type": "classic",
       "sticky_behavior": "sticky"
+    },
+    "layout": {
+      "mode": "classic"
     }
   }
 }

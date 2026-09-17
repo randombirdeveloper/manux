@@ -10,6 +10,9 @@ $siteName = (string)($siteName ?? __('admin.common.default_site_name'));
 $siteDesc = (string)($siteDesc ?? '');
 $siteKeywords = (string)($siteKeywords ?? '');
 $siteAuthor = (string)($siteAuthor ?? '');
+\App\View\Theme\StyleLoader::getInstance()
+    ->setScope('admin')
+    ->enqueue('admin_login_js');
 ?>
 <!DOCTYPE html>
 <html lang="<?= htmlspecialchars($_SESSION['locale'] ?? 'en') ?>" class="dark">
@@ -33,7 +36,6 @@ $siteAuthor = (string)($siteAuthor ?? '');
         </section>
         <p class="text-center text-xs text-dark-muted">&copy; <?= date('Y') ?> <?= htmlspecialchars($siteName) ?> <?= htmlspecialchars(__('admin.login.footer')) ?></p>
     </div>
-    <script src="<?= htmlspecialchars(asset('js/admin.js')) ?>" defer></script>
-    <script src="<?= htmlspecialchars(asset('js/admin-login.js')) ?>" defer></script>
+    <?= \App\View\Theme\StyleLoader::getInstance()->renderScripts(true) ?>
 </body>
 </html>

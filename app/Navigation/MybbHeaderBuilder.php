@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Navigation;
 
 use App\I18n\Translator;
-use App\Plugins\PluginManager;
 
 class MybbHeaderBuilder
 {
@@ -33,36 +32,36 @@ class MybbHeaderBuilder
 
     public function render(): string
     {
-        $dashboardRoute = function_exists('route') ? route('admin.dashboard') : (function_exists('admin_url') ? admin_url() : '/admin');
-        $messagesRoute = function_exists('route') ? route('admin.private_messages') : (function_exists('admin_url') ? admin_url('private-messages') : '/admin/private-messages');
-        $settingsRoute = function_exists('route') ? route('admin.settings') : '/admin/settings';
-        $rolesRoute = function_exists('route') ? route('admin.roles') : '/admin/roles';
-        $logoutRoute = function_exists('route') ? route('admin.logout') : '/admin/logout';
-        $siteUrl = function_exists('route') ? route('forum.index') : '/';
+        $dashboardRoute = route('admin.dashboard');
+        $messagesRoute = route('admin.private_messages');
+        $settingsRoute = route('admin.settings');
+        $rolesRoute = route('admin.roles');
+        $logoutRoute = route('admin.logout');
+        $siteUrl = route('forum.index');
 
-        $searchPlaceholder = htmlspecialchars($this->translator->trans('admin.header.search_placeholder'));
-        $messagesTitle = htmlspecialchars($this->translator->trans('admin.popover.private_messages'));
-        $notificationsTitle = htmlspecialchars($this->translator->trans('admin.popover.notifications'));
-        $markAllReadText = htmlspecialchars($this->translator->trans('admin.popover.mark_all_read'));
-        $viewAllMessagesText = htmlspecialchars($this->translator->trans('admin.popover.view_all_messages'));
-        $viewAllNotificationsText = htmlspecialchars($this->translator->trans('admin.popover.view_all_notifications'));
-        $superAdminText = htmlspecialchars($this->translator->trans('admin.common.super_admin'));
-        $viewSiteText = htmlspecialchars($this->translator->trans('admin.header.view_site'));
-        $systemSettingsText = htmlspecialchars($this->translator->trans('admin.nav.settings'));
-        $rolesPermissionsText = htmlspecialchars($this->translator->trans('admin.nav.roles'));
-        $logoutText = htmlspecialchars($this->translator->trans('admin.header.sign_out'));
-        $adminPanelTitle = htmlspecialchars($this->translator->trans('admin.common.admin_panel'));
+        $searchPlaceholder = sanitize($this->translator->trans('admin.header.search_placeholder'));
+        $messagesTitle = sanitize($this->translator->trans('admin.popover.private_messages'));
+        $notificationsTitle = sanitize($this->translator->trans('admin.popover.notifications'));
+        $markAllReadText = sanitize($this->translator->trans('admin.popover.mark_all_read'));
+        $viewAllMessagesText = sanitize($this->translator->trans('admin.popover.view_all_messages'));
+        $viewAllNotificationsText = sanitize($this->translator->trans('admin.popover.view_all_notifications'));
+        $superAdminText = sanitize($this->translator->trans('admin.common.super_admin'));
+        $viewSiteText = sanitize($this->translator->trans('admin.header.view_site'));
+        $systemSettingsText = sanitize($this->translator->trans('admin.nav.settings'));
+        $rolesPermissionsText = sanitize($this->translator->trans('admin.nav.roles'));
+        $logoutText = sanitize($this->translator->trans('admin.header.sign_out'));
+        $adminPanelTitle = sanitize($this->translator->trans('admin.common.admin_panel'));
 
-        $siteName = htmlspecialchars((string)(new \App\Settings\SettingsSchemaManager())->getSetting('site_name', 'MANUX'));
-        $sessionUser = htmlspecialchars($_SESSION['user']['username'] ?? $_SESSION['admin_username'] ?? $this->translator->trans('admin.common.admin_user'));
-        $sessionEmail = htmlspecialchars($_SESSION['user']['email'] ?? '');
-        $userInitials = htmlspecialchars(mb_strtoupper(mb_substr($sessionUser, 0, 2, 'UTF-8'), 'UTF-8'));
+        $siteName = sanitize((string)(new \App\Settings\SettingsSchemaManager())->getSetting('site_name', 'MANUX'));
+        $sessionUser = sanitize($_SESSION['user']['username'] ?? $_SESSION['admin_username'] ?? $this->translator->trans('admin.common.admin_user'));
+        $sessionEmail = sanitize($_SESSION['user']['email'] ?? '');
+        $userInitials = sanitize(mb_strtoupper(mb_substr($sessionUser, 0, 2, 'UTF-8'), 'UTF-8'));
 
         $tabsHtml = $this->renderTabs($this->config->getTabs());
 
-        $notifUrl = function_exists('route') ? route('api.v1.get.notifications') : (function_exists('url') ? url('/api/v1/notifications') : '/api/v1/notifications');
-        $convUrl = function_exists('route') ? route('api.v1.get.conversations') : (function_exists('url') ? url('/api/v1/conversations') : '/api/v1/conversations');
-        $viewMsgUrl = function_exists('route') ? route('admin.private_messages.view', ['id' => 0]) : '/admin/ozel-mesajlar/view/0';
+        $notifUrl = route('api.v1.get.notifications');
+        $convUrl = route('api.v1.get.conversations');
+        $viewMsgUrl = route('admin.private_messages.view', ['id' => 0]);
 
         $locale = strtolower(\App\Domain\LocaleContext::get() ?: ($_SESSION['locale'] ?? 'tr'));
         $languages = function_exists('supported_languages') ? supported_languages($locale) : [];
@@ -71,10 +70,10 @@ class MybbHeaderBuilder
 
         $languageItemsHtml = '';
         foreach ($languages as $lang) {
-            $lCode = htmlspecialchars($lang['code']);
-            $lName = htmlspecialchars($lang['name']);
-            $lFlag = htmlspecialchars($lang['flag']);
-            $lUrl = htmlspecialchars($lang['url']);
+            $lCode = sanitize($lang['code']);
+            $lName = sanitize($lang['name']);
+            $lFlag = sanitize($lang['flag']);
+            $lUrl = sanitize($lang['url']);
             $languageItemsHtml .= <<<ITEM
                     <a href="{$lUrl}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold text-white hover:bg-dark-hover transition-colors no-underline">
                         <img src="{$lFlag}" class="w-5 h-3.5 object-cover rounded-sm shadow-sm" alt="{$lCode}" />
@@ -83,7 +82,7 @@ class MybbHeaderBuilder
 ITEM;
         }
 
-        $searchLiveUrl = function_exists('route') ? route('admin.search.live') : '/admin/search/live';
+        $searchLiveUrl = route('admin.search.live');
 
         return <<<HTML
 <div id="mybb-header-nav" class="bg-dark-surface border-b border-dark-border shadow-lg z-40 sticky top-0">
@@ -228,129 +227,6 @@ HTML;
 
     private function renderTabs(array $tabs): string
     {
-        $html = '';
-
-        static $routeRegistry = null;
-        if ($routeRegistry === null) {
-            $routeRegistry = (array)\App\Core\ConfigLoader::loadFile(\App\Core\Path::routeRegistry());
-        }
-
-        $activeClean = str_replace(['admin.', 'admin_'], '', $this->activeRoute);
-
-        foreach ($tabs as $groupKey => $tab) {
-            $hasChildren = isset($tab['children']) && is_array($tab['children']) && !empty($tab['children']);
-
-            if ($hasChildren) {
-                $visibleChildren = [];
-                foreach ($tab['children'] as $child) {
-                    $childRouteKey = (string)($child['route'] ?? '');
-                    $childPlugin = $child['plugin'] ?? ($routeRegistry[$childRouteKey]['plugin'] ?? null);
-                    if (is_string($childPlugin) && $childPlugin !== '' && !PluginManager::isPluginAttached($childPlugin)) {
-                        continue;
-                    }
-                    $visibleChildren[] = $child;
-                }
-                if (empty($visibleChildren)) {
-                    continue;
-                }
-                $tab['children'] = $visibleChildren;
-
-                $isGroupActive = false;
-                foreach ($tab['children'] as $child) {
-                    $childKey = $child['key'] ?? '';
-                    $childRoute = $child['route'] ?? '';
-                    $cKeyClean = str_replace(['admin.', 'admin_'], '', $childKey);
-                    $cRouteClean = str_replace(['admin.', 'admin_'], '', $childRoute);
-
-                    if ($this->activeRoute === $childKey || $this->activeRoute === $childRoute || $activeClean === $cKeyClean || $activeClean === $cRouteClean) {
-                        $isGroupActive = true;
-                        break;
-                    }
-                }
-            } else {
-                $tabRouteKey = (string)($tab['route'] ?? '');
-                $tabPlugin = $tab['plugin'] ?? ($routeRegistry[$tabRouteKey]['plugin'] ?? null);
-                if (is_string($tabPlugin) && $tabPlugin !== '' && !PluginManager::isPluginAttached($tabPlugin)) {
-                    continue;
-                }
-
-                $tabKey = $tab['key'] ?? $groupKey;
-                $tabRoute = $tab['route'] ?? '';
-                $tKeyClean = str_replace(['admin.', 'admin_'], '', $tabKey);
-                $tRouteClean = str_replace(['admin.', 'admin_'], '', $tabRoute);
-                $isGroupActive = ($this->activeRoute === $tabKey || $this->activeRoute === $tabRoute || $activeClean === $tKeyClean || $activeClean === $tRouteClean);
-            }
-
-            $rawLabel = $tab['label'] ?? '';
-            $label = htmlspecialchars(function_exists('__') ? __($rawLabel) : $this->translator->trans($rawLabel));
-            $icon = htmlspecialchars($tab['icon'] ?? 'fa-circle');
-
-            if ($hasChildren) {
-                $activeClass = $isGroupActive ? 'bg-brand-600/15 text-brand-400 border-brand-600/30' : 'text-dark-muted hover:text-white hover:bg-dark-surface border-transparent';
-
-                $childrenHtml = '';
-                foreach ($tab['children'] as $child) {
-                    $childKey = $child['key'] ?? '';
-                    $childRouteName = $child['route'] ?? 'admin.dashboard';
-                    try {
-                        $childUrl = htmlspecialchars(route($childRouteName));
-                    } catch (\Throwable) {
-                        $childUrl = '#';
-                    }
-
-                    $cKeyClean = str_replace(['admin.', 'admin_'], '', $childKey);
-                    $cRouteClean = str_replace(['admin.', 'admin_'], '', $childRouteName);
-                    $isChildActive = ($this->activeRoute === $childKey || $this->activeRoute === $childRouteName || $activeClean === $cKeyClean || $activeClean === $cRouteClean);
-
-                    $rawChildLabel = $child['label'] ?? '';
-                    $childLabel = htmlspecialchars(function_exists('__') ? __($rawChildLabel) : $this->translator->trans($rawChildLabel));
-                    $childIcon = htmlspecialchars($child['icon'] ?? 'fa-circle');
-                    $childActiveClass = $isChildActive ? 'bg-brand-600 text-white font-semibold' : 'text-dark-muted hover:text-white hover:bg-dark-hover';
-
-                    $childrenHtml .= <<<HTML
-                        <a href="{$childUrl}" class="mybb-dropdown-item flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium no-underline transition-colors {$childActiveClass}">
-                            <i class="fa-solid {$childIcon} text-xs w-4 text-center"></i>
-                            <span>{$childLabel}</span>
-                        </a>
-HTML;
-                }
-
-                $dropdownId = "mybb-dropdown-menu-{$groupKey}";
-
-                $html .= <<<HTML
-                <div class="relative mybb-tab-group py-1" data-mybb-tab-group="{$groupKey}">
-                    <button type="button" data-mybb-dropdown-toggle="{$dropdownId}" class="px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer border {$activeClass}">
-                        <i class="fa-solid {$icon} text-xs"></i>
-                        <span>{$label}</span>
-                        <i class="fa-solid fa-chevron-down text-[9px] opacity-70 transition-transform mybb-chevron"></i>
-                    </button>
-                    <div id="{$dropdownId}" class="hidden mybb-dropdown-menu absolute left-0 top-full pt-1.5 z-50 w-52">
-                        <div class="bg-dark-surface border border-dark-border rounded-xl shadow-2xl p-1.5 space-y-1 backdrop-blur-md">
-                            {$childrenHtml}
-                        </div>
-                    </div>
-                </div>
-HTML;
-            } else {
-                $routeName = $tab['route'] ?? 'admin.dashboard';
-                try {
-                    $url = htmlspecialchars(route($routeName));
-                } catch (\Throwable) {
-                    $url = '#';
-                }
-                $activeClass = $isGroupActive ? 'bg-brand-600/15 text-brand-400 border-brand-600/30' : 'text-dark-muted hover:text-white hover:bg-dark-surface border-transparent';
-
-                $html .= <<<HTML
-                <div class="py-1">
-                    <a href="{$url}" class="px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-2 transition-all no-underline border {$activeClass}">
-                        <i class="fa-solid {$icon} text-xs"></i>
-                        <span>{$label}</span>
-                    </a>
-                </div>
-HTML;
-            }
-        }
-
-        return $html;
+        return (new MybbHeaderTabsRenderer($this->translator))->render($tabs, $this->activeRoute);
     }
 }

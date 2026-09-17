@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Form\FormBuilder;
 
-$langForm = FormBuilder::create(route('admin.languages.update', ['id' => htmlspecialchars($code)]), 'POST')
+$langForm = FormBuilder::create(route('admin.languages.update', ['id' => sanitize($code)]), 'POST')
     ->setSubmitLabel(__('admin.common.save'))
     ->textarea('translations_json', [
         'label' => __('admin.common.edit_keys'),
@@ -18,12 +18,12 @@ $langForm = FormBuilder::create(route('admin.languages.update', ['id' => htmlspe
         <div>
             <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
                 <i class="fa-solid fa-language text-brand-600"></i>
-                <span><?= htmlspecialchars($pageTitle) ?></span>
+                <span><?= sanitize($pageTitle) ?></span>
             </h1>
         </div>
         <a href="<?= route('admin.languages') ?>" class="bg-dark-surface hover:bg-dark-elevated text-dark-muted hover:text-white text-xs font-semibold px-4 py-2 rounded-lg border border-dark-border transition-all flex items-center gap-2">
             <i class="fa-solid fa-arrow-left"></i>
-            <span><?= htmlspecialchars(__('admin.common.cancel'), ENT_QUOTES, 'UTF-8') ?></span>
+            <span><?= sanitize(__('admin.common.cancel')) ?></span>
         </a>
     </div>
 

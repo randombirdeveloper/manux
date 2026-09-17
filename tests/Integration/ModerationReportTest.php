@@ -46,13 +46,13 @@ class ModerationReportTest extends TestCase
     {
         $manager = new ReportManager(new EntityReportRepository($this->em));
         $report = $manager->submitReport(1, 'post', 10, 'Inappropriate content');
-        self::assertSame('pending', $report->status);
+        self::assertSame('pending', $report->getStatus()->toLegacyString());
 
         $pending = $manager->getPendingReports();
         self::assertCount(1, $pending);
 
         $resolved = $manager->resolveReport($report->id, 'resolved');
-        self::assertSame('resolved', $resolved->status);
+        self::assertSame('resolved', $resolved->getStatus()->toLegacyString());
     }
 
     public function testProfanityFilterAndModerationEngine(): void

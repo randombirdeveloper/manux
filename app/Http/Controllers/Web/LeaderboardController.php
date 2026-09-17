@@ -43,6 +43,10 @@ final class LeaderboardController
             ], JSON_UNESCAPED_UNICODE));
         }
 
+        if (class_exists(\App\View\Theme\StyleLoader::class)) {
+            \App\View\Theme\StyleLoader::getInstance()->enqueueLeaderboard();
+        }
+
         $html = $this->view->render('gamification/leaderboard', [
             'leaderboard' => $leaderboard,
             'period' => $period,

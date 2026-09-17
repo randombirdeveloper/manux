@@ -40,12 +40,12 @@ $memberForm = FormBuilder::create(route('admin.members.store'), 'POST')
         <div>
             <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
                 <i class="fa-solid fa-user-plus text-brand-600"></i>
-                <span><?= htmlspecialchars(__('admin.modules.members.create_member'), ENT_QUOTES, 'UTF-8') ?></span>
+                <span><?= sanitize(__('admin.modules.members.create_member')) ?></span>
             </h1>
         </div>
         <a href="<?= route('admin.members') ?>" class="bg-dark-surface hover:bg-dark-elevated text-dark-muted hover:text-white text-xs font-semibold px-4 py-2 rounded-lg border border-dark-border transition-all flex items-center gap-2">
             <i class="fa-solid fa-arrow-left"></i>
-            <span><?= htmlspecialchars(__('admin.common.cancel'), ENT_QUOTES, 'UTF-8') ?></span>
+            <span><?= sanitize(__('admin.common.cancel')) ?></span>
         </a>
     </div>
 

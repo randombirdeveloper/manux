@@ -34,6 +34,13 @@ async def run_test():
 
         # Interact with the page elements to simulate user flow
         # -> navigate
+        await page.goto("http://localhost:8080")
+        try:
+            await page.wait_for_load_state("domcontentloaded", timeout=5000)
+        except Exception:
+            pass
+        
+        # -> Navigate to the /admin URL to open the admin area and observe what page is shown (expect a login page).
         await page.goto("http://localhost:8080/admin")
         try:
             await page.wait_for_load_state("domcontentloaded", timeout=5000)
@@ -42,16 +49,14 @@ async def run_test():
         
         # --> Assertions to verify final state
         
-        # --> The login page is displayed with username and password inputs and a Sign In button.
-        await page.locator("xpath=/html/body/div[1]/div[2]/form/div[3]/button").nth(0).scroll_into_view_if_needed()
+        # --> Unauthenticated navigation to /admin redirected to the admin login page and shows the login form.
         # Assert-outcome: passed
-        # Assert: The Sign In button is visible on the login page.
-        await expect(page.locator("xpath=/html/body/div[1]/div[2]/form/div[3]/button").nth(0)).to_be_visible(timeout=15000), "The Sign In button is visible on the login page."
-        
-        # --> The unauthenticated visitor was redirected to the admin login URL.
+        # Assert: URL contains '/admin/login'.
+        await expect(page).to_have_url(re.compile("/admin/login"), timeout=15000), "URL contains '/admin/login'."
+        await page.get_by_text("Username or EmailPassword").nth(0).scroll_into_view_if_needed()
         # Assert-outcome: passed
-        # Assert: The current URL contains '/admin/login', indicating redirection to the login page.
-        await expect(page).to_have_url(re.compile("/admin/login"), timeout=15000), "The current URL contains '/admin/login', indicating redirection to the login page."
+        # Assert: The admin login form is visible on the page.
+        await expect(page.get_by_text("Username or EmailPassword").nth(0)).to_be_visible(timeout=15000), "The admin login form is visible on the page."
         await asyncio.sleep(5)
 
     finally:

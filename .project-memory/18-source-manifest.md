@@ -2816,3 +2816,51 @@ Bu ek aşağıdaki dosyalar için önceki planlama ekinin yerini alan güncel ha
 | `docs/roadmap/dil-url-ve-tarih-yonetimi-plani.md` | 52940 | `338efc4117d5634e991abe988af235ab24630859839ae125bee7bdbbefe872de` |
 | `CHANGELOG.md` | 45005 | `cafd12298d6f65734a3ea9ffb8d0adffe9d8d8f28bddb80cec23bba62f81f14c` |
 | `memory.md` | 11507 | `2ab98ca075bb6e96777724bcada1ae5b863efafab3572cdcce4a5bc6b4e76499` |
+
+
+## 2026-09-12 — Altyapı, performans ve kullanılabilirlik planı dokümantasyon eki
+
+Bu ek yalnız aşağıdaki dokümantasyon dosyalarını kaydeder. Önceki kaynak snapshot'ı yenilenmemiştir; güncel uygulama veya test/performans doğrulaması iddiası içermez.
+
+| Dosya | Bayt | SHA-256 |
+| --- | --- | --- |
+| `docs/roadmap/altyapi-performans-ve-kullanilabilirlik-plani.md` | 31773 | `16a033ba5c7f1b0b900fbeeb918e5ae9d43c5d4106c8eb2b15f6ee0d13f4b177` |
+| `CHANGELOG.md` | 52762 | `a5112a6809dc35302d9f640c491370f8c229e9c668db12850ab2bf1b3f9b6e29` |
+| `memory.md` | 34166 | `27837aa1866c85577ebb9c353fe2eada7a29b32f56dc5fec358f38542b5d0592` |
+
+
+## 2026-09-12 — DevTools startTime düzeltmesi kısmi kaynak eki
+
+Yalnız aşağıdaki dosyalar için güncel hash kaydıdır; önceki tam kaynak snapshot'ı yenilenmemiştir. Derlenmiş varlıklar kendi asset manifestlerinde izlenir.
+
+| Dosya | Bayt | SHA-256 |
+| --- | --- | --- |
+| `resources/assets/js/theme-customizer.js` | 9707 | `261db26b82ea9ab5594277ba19017f035b40d5325a470e1ac8efeb007fdea6ac` |
+| `public/assets/js/theme-customizer.js` | 8823 | `a06f315a8089b7ea290bade0873eb8b777fc4d4090ee323fd4d52d7c67fcc216` |
+| `themes/default/assets/js/core/vitals.js` | 4804 | `5de6c7e818403cf3c1fc9208223dc8c0886cc41f2d5ccbd411967b261b952d2e` |
+| `tests/Frontend/web-vitals.test.js` | 3824 | `15d5678593e842b55b33fc46bb1a335076e4342b943a023655d4d94b476d1dfc` |
+| `tests/Frontend/theme-customizer-runtime.test.js` | 1921 | `67b24498ec82575fef10c96805ad2d1a7c70d64b0f385bb2426ac1d69141f85d` |
+| `CHANGELOG.md` | 54147 | `e02e8b692acfcefbc981821c36de5677da310dbe2840dbbf95c631b135ccd8f6` |
+| `memory.md` | 35504 | `0b8d177b68d3d19e41bfd7da8fd919a7630d27fa253ffd842baa3f61d2c57cbe` |
+
+
+## 2026-09-12 — CSS preload düzeltmesi kısmi kaynak eki
+
+Yalnız bu düzeltmeyle değişen kaynak/dokümantasyon hashleri; tam kaynak snapshot'ı yenilenmedi.
+
+| Dosya | Bayt | SHA-256 |
+| --- | --- | --- |
+| `themes/default/partials/head.php` | 7257 | `81fc9979d849fc0cc1cbe971b72b011d094d7d897b4e55a4d2fd7db1bdb002b9` |
+| `CHANGELOG.md` | 54820 | `de81ac80498f46517de5706aa38611f5d56c336b55dfc66ac0c40518120d5d0d` |
+| `memory.md` | 35892 | `3055ba855ff5e3e5218b743a28e6210777f562900cf7e96bdf9689d8a8ea53d3` |
+
+
+## 2026-09-12 — Overview responsive ve arama planı dokümantasyon eki
+
+Yalnız aşağıdaki dokümantasyon dosyalarının güncel hashleri; önceki kaynak snapshot'ı yenilenmedi. Uygulama veya yeni test sonucu iddiası içermez.
+
+| Dosya | Bayt | SHA-256 |
+| --- | --- | --- |
+| `docs/roadmap/overview-responsive-ve-arama-iyilestirme-plani.md` | 34661 | `f7ebb4ec74385af6d3cfc4d39f59b20c564328f10cd8059b1a3a7aca390d4038` |
+| `CHANGELOG.md` | 55758 | `08fe27f79f3c1807ccfe3c07bb875d60461702147b9152b8040fac96b279c070` |
+| `memory.md` | 36382 | `0f6c48bc7906ff2645c5792a2bb882e692ac9194ebcb234b66d2c5c7e15f90d3` |

@@ -12,7 +12,7 @@ $statPosts = (int)($forumStats['posts'] ?? 0);
 $statMembers = (int)($forumStats['members'] ?? 0);
 $latestMemberName = (string)($forumStats['latest_member'] ?? '');
 ?>
-<section class="site-statistics-section" id="forum-statistics" aria-label="<?= htmlspecialchars((string)__('theme.sidebar.statistics')) ?>">
+<section class="site-statistics-section" id="forum-statistics" aria-label="<?= sanitize((string)__('theme.sidebar.statistics')) ?>">
     <div class="site-container">
         <div class="statistics-shell">
             <div class="statistics-header">
@@ -20,7 +20,7 @@ $latestMemberName = (string)($forumStats['latest_member'] ?? '');
                     <span class="statistics-header__icon">
                         <i class="fa-solid fa-chart-pie"></i>
                     </span>
-                    <span><?= htmlspecialchars((string)__('theme.sidebar.statistics')) ?></span>
+                    <span><?= sanitize((string)__('theme.sidebar.statistics')) ?></span>
                 </h2>
             </div>
 
@@ -31,7 +31,7 @@ $latestMemberName = (string)($forumStats['latest_member'] ?? '');
                     </div>
                     <div class="stat-metric-content">
                         <div class="stat-metric-value"><?= number_format($statThreads) ?></div>
-                        <div class="stat-metric-label"><?= htmlspecialchars((string)__('admin.nav.topics')) ?></div>
+                        <div class="stat-metric-label"><?= sanitize((string)__('admin.nav.topics')) ?></div>
                     </div>
                 </div>
 
@@ -41,7 +41,7 @@ $latestMemberName = (string)($forumStats['latest_member'] ?? '');
                     </div>
                     <div class="stat-metric-content">
                         <div class="stat-metric-value"><?= number_format($statPosts) ?></div>
-                        <div class="stat-metric-label"><?= htmlspecialchars((string)__('admin.analytics.posts')) ?></div>
+                        <div class="stat-metric-label"><?= sanitize((string)__('admin.analytics.posts')) ?></div>
                     </div>
                 </div>
 
@@ -51,7 +51,7 @@ $latestMemberName = (string)($forumStats['latest_member'] ?? '');
                     </div>
                     <div class="stat-metric-content">
                         <div class="stat-metric-value"><?= number_format($statMembers) ?></div>
-                        <div class="stat-metric-label"><?= htmlspecialchars((string)__('admin.nav.members')) ?></div>
+                        <div class="stat-metric-label"><?= sanitize((string)__('admin.nav.members')) ?></div>
                     </div>
                 </div>
 
@@ -60,10 +60,10 @@ $latestMemberName = (string)($forumStats['latest_member'] ?? '');
                         <i class="fa-solid fa-user-plus"></i>
                     </div>
                     <div class="stat-metric-content">
-                        <div class="stat-metric-value stat-metric-value--text" title="<?= htmlspecialchars($latestMemberName) ?>">
-                            <?= htmlspecialchars($latestMemberName !== '' ? $latestMemberName : '-') ?>
+                        <div class="stat-metric-value stat-metric-value--text" title="<?= sanitize($latestMemberName) ?>">
+                            <?= sanitize($latestMemberName !== '' ? $latestMemberName : '-') ?>
                         </div>
-                        <div class="stat-metric-label"><?= htmlspecialchars((string)__('theme.sidebar.latest_member')) ?></div>
+                        <div class="stat-metric-label"><?= sanitize((string)__('theme.sidebar.latest_member')) ?></div>
                     </div>
                 </div>
             </div>

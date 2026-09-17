@@ -61,5 +61,55 @@ class AuthServiceProvider extends ServiceProvider
                     : null
             );
         });
+
+        $this->container->singleton(\App\Application\Auth\PasswordPolicyService::class, function () {
+            return new \App\Application\Auth\PasswordPolicyService($this->container->get(\App\I18n\Translator::class));
+        });
+
+        $this->container->singleton(\App\Application\Auth\RememberLoginService::class, function () {
+            return new \App\Application\Auth\RememberLoginService(
+                $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\RememberLoginTokenRepositoryInterface::class)
+            );
+        });
+
+        $this->container->singleton(\App\Application\Auth\EmailVerificationService::class, function () {
+            return new \App\Application\Auth\EmailVerificationService(
+                $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\EmailVerificationTokenRepositoryInterface::class),
+                $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class),
+                $this->container->has(\App\Notifications\MailerInterface::class) ? $this->container->get(\App\Notifications\MailerInterface::class) : null,
+                $this->container->get(\App\I18n\Translator::class)
+            );
+        });
+
+        $this->container->singleton(\App\Application\Auth\RegistrationFlowService::class, function () {
+            return new \App\Application\Auth\RegistrationFlowService(
+                $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class),
+                $this->container->get(\App\Application\Auth\PasswordPolicyService::class),
+                $this->container->get(\App\Settings\SettingsSchemaManager::class),
+                $this->container->get(\App\Application\Contracts\SessionAuthenticatorInterface::class),
+                $this->container->get(\App\Cqrs\Outbox\OutboxDispatcher::class),
+                $this->container->get(\App\Application\Auth\EmailVerificationService::class),
+                $this->container->get(\App\I18n\Translator::class)
+            );
+        });
+
+        $this->container->singleton(\App\Application\Auth\AuthenticationFlowService::class, function () {
+            return new \App\Application\Auth\AuthenticationFlowService(
+                $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class),
+                $this->container->get(\App\Application\Contracts\SessionAuthenticatorInterface::class),
+                $this->container->get(\App\Application\Auth\RememberLoginService::class),
+                $this->container->has(\App\Application\Contracts\LoginSecurityInterface::class) ? $this->container->get(\App\Application\Contracts\LoginSecurityInterface::class) : null,
+                $this->container->get(\App\Settings\SettingsSchemaManager::class),
+                $this->container->get(\App\I18n\Translator::class)
+            );
+        });
+
+        $this->container->singleton(\App\Http\Middlewares\RememberLoginMiddleware::class, function () {
+            return new \App\Http\Middlewares\RememberLoginMiddleware(
+                $this->container->get(\App\Application\Auth\RememberLoginService::class),
+                $this->container->get(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class),
+                $this->container->get(\App\Application\Contracts\SessionAuthenticatorInterface::class)
+            );
+        });
     }
 }

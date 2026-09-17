@@ -20,6 +20,6 @@ final class TableColumn
         if (is_callable($this->formatter)) {
             return (string)($this->formatter)($val, $row);
         }
-        return htmlspecialchars((string)($val ?? ''), ENT_QUOTES, 'UTF-8');
+        return sanitize((string)($val ?? ''));
     }
 }

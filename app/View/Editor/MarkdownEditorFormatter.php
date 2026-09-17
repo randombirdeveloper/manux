@@ -19,7 +19,7 @@ class MarkdownEditorFormatter implements RichEditorFormatterInterface
         $content = $this->protectInlineCode($content, $placeholders);
         $content = $this->protectQuotes($content, $placeholders);
 
-        $html = htmlspecialchars($content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $html = sanitize($content);
         $html = $this->parseFormatting($html);
         $html = nl2br($html);
         $html = $this->restorePlaceholders($html, $placeholders);
@@ -36,7 +36,7 @@ class MarkdownEditorFormatter implements RichEditorFormatterInterface
     {
         return (string)preg_replace_callback('/```(?:[a-zA-Z0-9_-]*)\r?\n([\s\S]*?)```/s', function (array $matches) use (&$placeholders): string {
             $key = '##CODEBLOCK_' . count($placeholders) . '##';
-            $escaped = htmlspecialchars(trim($matches[1]), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $escaped = sanitize(trim($matches[1]));
             $placeholders[$key] = '<pre class="bg-dark-bg/80 p-4 rounded-xl border border-white/10 overflow-x-auto text-xs font-mono my-3"><code>' . $escaped . '</code></pre>';
             return $key;
         }, $content);
@@ -46,7 +46,7 @@ class MarkdownEditorFormatter implements RichEditorFormatterInterface
     {
         return (string)preg_replace_callback('/`([^`\r\n]+)`/', function (array $matches) use (&$placeholders): string {
             $key = '##INLINECODE_' . count($placeholders) . '##';
-            $escaped = htmlspecialchars($matches[1], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $escaped = sanitize($matches[1]);
             $placeholders[$key] = '<code>' . $escaped . '</code>';
             return $key;
         }, $content);
@@ -57,9 +57,9 @@ class MarkdownEditorFormatter implements RichEditorFormatterInterface
         $iterations = 0;
         while ($iterations < 5 && preg_match('/\[quote(?:="([^"]*)")?\]([\s\S]*?)\[\/quote\]/i', $content)) {
             $content = (string)preg_replace_callback('/\[quote(?:="([^"]*)")?\]([\s\S]*?)\[\/quote\]/i', function (array $matches) use (&$placeholders): string {
-                $author = trim($matches[1]) !== '' ? htmlspecialchars(trim($matches[1]), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : '';
+                $author = trim($matches[1]) !== '' ? sanitize(trim($matches[1])) : '';
                 $body = trim($matches[2]);
-                $bodyHtml = nl2br(htmlspecialchars($body, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
+                $bodyHtml = nl2br(sanitize($body));
                 $authorHtml = $author !== '' ? '<div class="post-quote__author font-semibold text-xs text-primary mb-1"><i class="fa-solid fa-quote-left mr-1.5 opacity-60"></i>' . $author . ':</div>' : '';
                 $key = '##QUOTEBLOCK_' . count($placeholders) . '##';
                 $placeholders[$key] = '<blockquote class="post-quote my-3 p-3.5 rounded-xl border-l-4 border-l-primary bg-dark-bg/60 border border-white/5">' . $authorHtml . '<div class="post-quote__body text-xs text-dark-muted leading-relaxed">' . $bodyHtml . '</div></blockquote>';
@@ -76,7 +76,7 @@ class MarkdownEditorFormatter implements RichEditorFormatterInterface
         $html = (string)preg_replace('/\*([^\*]+)\*/s', '<em>$1</em>', $html);
         $html = (string)preg_replace_callback('/\[([^\]]+)\]\((https?:\/\/[^\s\)\'"]+|\/[^\s\)\'"]*)\)/i', function (array $matches): string {
             $label = $matches[1];
-            $url = htmlspecialchars($matches[2], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $url = sanitize($matches[2]);
             return '<a href="' . $url . '" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">' . $label . '</a>';
         }, $html);
         return $html;

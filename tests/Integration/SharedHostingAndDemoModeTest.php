@@ -33,8 +33,8 @@ class SharedHostingAndDemoModeTest extends TestCase
 
         $middleware = new DemoModeMiddleware($settingsMgr);
 
-        $getReq = new Psr7Request('GET', '/admin/categories');
-        $postReq = new Psr7Request('POST', '/admin/categories', [], 'json', '1.1', [], [], ['Accept' => 'application/json']);
+        $getReq = new Psr7Request('GET', route_path('admin.categories.store'));
+        $postReq = new Psr7Request('POST', route_path('admin.categories.store'), [], 'json', '1.1', [], [], ['Accept' => 'application/json']);
 
         $dummyHandler = new class implements \Psr\Http\Server\RequestHandlerInterface {
             public function handle(\Psr\Http\Message\ServerRequestInterface $request): \Psr\Http\Message\ResponseInterface {
@@ -59,7 +59,7 @@ class SharedHostingAndDemoModeTest extends TestCase
         $settingsMgr->updateSetting('custom_404_content', 'AradÄ±ÄŸÄ±nÄ±z iÃ§erik kaldÄ±rÄ±lmÄ±ÅŸtÄ±r.');
 
         $router = new Router();
-        require __DIR__ . '/../../routes/web.php';
+        \App\Core\FileLoader::load('routes.web', ['router' => $router]);
 
         $req = new Psr7Request('GET', '/non-existent-route-999');
         $res = $router->handle($req);
@@ -74,7 +74,7 @@ class SharedHostingAndDemoModeTest extends TestCase
         $controller = app(AdminSettingsController::class);
 
         
-        $req = new Psr7Request('POST', '/admin/settings', [], 'php://input', '1.1', [], [], [], ['site_name' => 'Hacked Name']);
+        $req = new Psr7Request('POST', route_path('admin.settings.store'), [], 'php://input', '1.1', [], [], [], ['site_name' => 'Hacked Name']);
         $req = $req->withAttribute('user_id', 999);
 
         $res = $controller->store($req);

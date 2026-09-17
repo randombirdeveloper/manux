@@ -14,7 +14,7 @@ final class LanguageManager
 
     public function __construct(?string $langDir = null)
     {
-        $this->langDir = $langDir ?? (dirname(__DIR__, 2) . '/lang');
+        $this->langDir = $langDir ?? \App\Core\Path::lang();
         $this->loadConfiguration();
         $this->discoverInstalledLanguages();
     }
@@ -141,12 +141,15 @@ final class LanguageManager
         }
 
         $country = strtolower($country);
-        $localThemePath = dirname(__DIR__, 2) . '/themes/default/assets/images/flags/' . $country . '.png';
-        $publicFlagsPath = dirname(__DIR__, 2) . '/public/assets/images/flags/' . $country . '.png';
+        $localThemePath = \App\Core\Path::themes('default/assets/images/flags/' . $country . '.png');
+        $publicFlagsPath = \App\Core\Path::public('assets/images/flags/' . $country . '.png');
 
         if (file_exists($localThemePath) || file_exists($publicFlagsPath)) {
             if (function_exists('theme_asset')) {
                 return theme_asset('images/flags/' . $country . '.png');
+            }
+            if (function_exists('asset')) {
+                return asset('images/flags/' . $country . '.png');
             }
             return '/themes/default/assets/images/flags/' . $country . '.png';
         }
@@ -154,7 +157,7 @@ final class LanguageManager
         return 'https://flagcdn.com/w40/' . $country . '.png';
     }
 
-    public function getLanguages(?string $currentLocale = null): array
+    public function getLanguages(?string $currentLocale = null, ?string $currentRouteName = null, array $routeParams = []): array
     {
         $activeLocale = $currentLocale ?? $this->getCurrentLocale();
         $result = [];
@@ -162,7 +165,7 @@ final class LanguageManager
         foreach ($this->languages as $code => $data) {
             $item = $data;
             $item['is_active'] = ($code === $activeLocale);
-            $item['url'] = $this->getSwitchUrl($code);
+            $item['url'] = $this->getSwitchUrl($code, null, $currentRouteName, $routeParams);
             $result[$code] = $item;
         }
 
@@ -205,7 +208,7 @@ final class LanguageManager
         return $this->defaultLocale;
     }
 
-    public function getLanguage(string $code, ?string $currentLocale = null): ?array
+    public function getLanguage(string $code, ?string $currentLocale = null, ?string $currentRouteName = null, array $routeParams = []): ?array
     {
         $activeLocale = $currentLocale ?? $this->getCurrentLocale();
         if (!isset($this->languages[$code])) {
@@ -214,12 +217,16 @@ final class LanguageManager
 
         $data = $this->languages[$code];
         $data['is_active'] = ($code === $activeLocale);
-        $data['url'] = $this->getSwitchUrl($code);
+        $data['url'] = $this->getSwitchUrl($code, null, $currentRouteName, $routeParams);
         return $data;
     }
 
-    public function getSwitchUrl(string $code, ?string $currentQuery = null): string
-    {
+    public function getSwitchUrl(
+        string $code,
+        ?string $currentQuery = null,
+        ?string $currentRouteName = null,
+        array $routeParams = []
+    ): string {
         $params = [];
         if ($currentQuery !== null) {
             parse_str(ltrim($currentQuery, '?'), $params);
@@ -227,7 +234,26 @@ final class LanguageManager
             parse_str($_SERVER['QUERY_STRING'], $params);
         }
 
+        unset($params['_csrf'], $params['csrf_token'], $params['token']);
+
+        if ($currentRouteName !== null && function_exists('route')) {
+            try {
+                $url = route($currentRouteName, $routeParams, $code);
+                unset($params['lang'], $params['locale']);
+                if (!empty($params)) {
+                    $sep = str_contains($url, '?') ? '&' : '?';
+                    return $url . $sep . http_build_query($params);
+                }
+                return $url;
+            } catch (\Throwable) {
+                $params['lang'] = $code;
+                unset($params['locale']);
+                return '?' . http_build_query($params);
+            }
+        }
+
         $params['lang'] = $code;
+        unset($params['locale']);
         return '?' . http_build_query($params);
     }
 

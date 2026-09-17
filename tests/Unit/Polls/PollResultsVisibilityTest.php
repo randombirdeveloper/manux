@@ -46,7 +46,7 @@ final class PollResultsVisibilityTest extends TestCase
         $opt->votes_count = 5;
         $this->store->save($opt);
 
-        $request = new Psr7Request('GET', '/api/v1/polls/1/results');
+        $request = new Psr7Request('GET', route_path('api.v1.get.polls.id.results', ['id' => 1]));
         $response = $this->controller->results($request, 1);
 
         self::assertSame(200, $response->getStatusCode());
@@ -69,7 +69,7 @@ final class PollResultsVisibilityTest extends TestCase
         $opt->votes_count = 10;
         $this->store->save($opt);
 
-        $request = new Psr7Request('GET', '/api/v1/polls/2/results');
+        $request = new Psr7Request('GET', route_path('api.v1.get.polls.id.results', ['id' => 2]));
         $response = $this->controller->results($request, 2);
 
         $body = json_decode((string)$response->getBody(), true);
@@ -102,7 +102,7 @@ final class PollResultsVisibilityTest extends TestCase
         $opt->votes_count = 7;
         $this->store->save($opt);
 
-        $request = new Psr7Request('GET', '/api/v1/polls/3/results');
+        $request = new Psr7Request('GET', route_path('api.v1.get.polls.id.results', ['id' => 3]));
         $response = $this->controller->results($request, 3);
         $body = json_decode((string)$response->getBody(), true);
         self::assertNull($body['data']['options'][0]['votes_count']);

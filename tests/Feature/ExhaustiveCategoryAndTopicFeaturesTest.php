@@ -161,7 +161,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
             'prefix_id' => (string)$prefixId,
             'content' => 'Bu konu yönetici tarafından farklı bir üye adına oluşturulmuştur.',
         ];
-        $request = (new Psr7Request('POST', '/admin/topics/add'))->withParsedBody($data);
+        $request = (new Psr7Request('POST', route_path('admin.topics.add')))->withParsedBody($data);
 
         $response = $controller->store($request);
         $this->assertSame(302, $response->getStatusCode());
@@ -206,7 +206,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
             'selected_ids' => [$id1, $id2],
             'ids' => [$id1, $id2],
         ];
-        $request = (new Psr7Request('POST', '/admin/topics/bulk'))->withParsedBody($data);
+        $request = (new Psr7Request('POST', route_path('admin.topics.bulk')))->withParsedBody($data);
 
         $response = $controller->bulkAction($request);
         $this->assertSame(302, $response->getStatusCode());
@@ -221,7 +221,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
     public function testAdminTopicIndexRendersAuthorAvatars(): void
     {
         $controller = app(AdminTopicController::class);
-        $request = new Psr7Request('GET', '/admin/topics');
+        $request = new Psr7Request('GET', route_path('admin.topics.store'));
         $response = $controller->index($request);
 
         $this->assertSame(200, $response->getStatusCode());
@@ -263,7 +263,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
             'category_id' => '1',
             'content' => 'Güvenli XSS Test İçeriği',
         ];
-        $request = (new Psr7Request('POST', '/admin/topics/add'))->withParsedBody($data);
+        $request = (new Psr7Request('POST', route_path('admin.topics.add')))->withParsedBody($data);
 
         $response = $controller->store($request);
         $this->assertSame(302, $response->getStatusCode());
@@ -348,7 +348,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $controller = AdminCategoryControllerFactory::create($this->em);
 
         
-        $reqParent = (new Psr7Request('POST', '/admin/categories/bulk'))->withParsedBody([
+        $reqParent = (new Psr7Request('POST', route_path('admin.categories.bulk')))->withParsedBody([
             'bulk_action' => 'set_parent',
             'target_parent_id' => (string)$parentId,
             'selected_ids' => [$childId],
@@ -359,7 +359,7 @@ class ExhaustiveCategoryAndTopicFeaturesTest extends TestCase
         $this->assertSame($parentId, (int)$refreshedChild->parent_id);
 
         
-        $reqRoles = (new Psr7Request('POST', '/admin/categories/bulk'))->withParsedBody([
+        $reqRoles = (new Psr7Request('POST', route_path('admin.categories.bulk')))->withParsedBody([
             'bulk_action' => 'set_roles',
             'target_roles' => ['moderator', 'member'],
             'selected_ids' => [$childId],

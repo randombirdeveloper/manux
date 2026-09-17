@@ -150,7 +150,7 @@ final class UpdateThreadHandlerTest extends TestCase
 
         self::assertSame('<script>alert("xss")</script> Yeni Konu', $result->title);
         self::assertSame('<b>Bold text</b> content here', $result->content);
-        self::assertSame('script-alert-xss-script-yeni-konu', $result->slug);
+        self::assertSame('script-alert-xss-script-yeni-konu-7', $result->slug);
         self::assertSame(2, $result->category_id);
         self::assertSame(3, $result->prefix_id);
         self::assertTrue((bool)$result->is_locked);

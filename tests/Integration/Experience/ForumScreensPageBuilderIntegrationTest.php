@@ -341,7 +341,7 @@ final class ForumScreensPageBuilderIntegrationTest extends TestCase
         self::assertStringContainsString('thread_id', $html);
         self::assertStringContainsString("value='42'", $html);
         self::assertTrue(
-            str_contains($html, 'threadId=42') || str_contains($html, '/threads/42/reply') || str_contains($html, '42'),
+            str_contains($html, 'threadId=42') || str_contains($html, route_path('posts.store', ['threadId' => 42])) || str_contains($html, '42'),
             'Reply form action should contain thread identifier'
         );
         self::assertTrue(

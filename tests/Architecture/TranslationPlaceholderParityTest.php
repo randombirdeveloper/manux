@@ -34,7 +34,7 @@ final class TranslationPlaceholderParityTest extends TestCase
     {
         $catalog = [];
         foreach (glob($directory . '/*.php') ?: [] as $file) {
-            $this->flatten(require $file, pathinfo($file, PATHINFO_FILENAME), $catalog);
+            $this->flatten(\App\Core\FileLoader::load($file), pathinfo($file, PATHINFO_FILENAME), $catalog);
         }
 
         ksort($catalog);

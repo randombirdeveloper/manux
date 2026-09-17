@@ -12,21 +12,32 @@ $customFooterText = (function_exists('app') && app()->has(\App\Settings\Settings
     : '';
 $footerDescription = $customFooterText !== '' ? $customFooterText : (string)__('theme.footer.tagline');
 
+$footerBgSetting = (function_exists('app') && app()->has(\App\Settings\SettingsSchemaManager::class))
+    ? trim((string)app(\App\Settings\SettingsSchemaManager::class)->getSetting('footer_background_image', ''))
+    : '';
+$footerBgUrl = $footerBgSetting !== '' ? \App\Core\UploadPathConfig::getFooterUrl($footerBgSetting) : null;
+$hasFooterBg = $footerBgUrl !== null && $footerBgUrl !== '';
+
 $showSocial = !isset($show_social) || (bool)$show_social;
 $showQuickLinks = !isset($show_quick_links) || (bool)$show_quick_links;
 ?>
-<footer class="site-footer" id="site-footer" role="contentinfo">
+<footer class="site-footer<?= $hasFooterBg ? ' site-footer--has-bg' : '' ?>" id="site-footer" role="contentinfo"<?= $hasFooterBg ? ' data-footer-bg="' . sanitize($footerBgUrl) . '"' : '' ?>>
+    <?php if ($hasFooterBg): ?>
+        <div class="site-footer__bg-layer" aria-hidden="true">
+            <img src="<?= sanitize($footerBgUrl) ?>" alt="" class="site-footer__bg-img" />
+        </div>
+    <?php endif; ?>
     <div class="site-container">
         <div class="site-footer__grid">
             <div class="site-footer__col">
                 <div class="footer-brand">
                     <span class="footer-brand__icon">
-                        <i class="<?= htmlspecialchars(normalize_fa_icon((string)$footerLogoIcon, 'fa-comments')) ?>"></i>
+                        <i class="<?= sanitize(normalize_fa_icon((string)$footerLogoIcon, 'fa-comments')) ?>"></i>
                     </span>
-                    <span class="footer-brand__name"><?= htmlspecialchars($appFullName) ?></span>
+                    <span class="footer-brand__name"><?= sanitize($appFullName) ?></span>
                 </div>
                 <p class="footer-desc">
-                    <?= htmlspecialchars($footerDescription) ?>
+                    <?= sanitize($footerDescription) ?>
                 </p>
             </div>
 
@@ -35,25 +46,25 @@ $showQuickLinks = !isset($show_quick_links) || (bool)$show_quick_links;
                 <?php if ($showQuickLinks): ?>
                 <div>
                     <h3 class="site-footer__title">
-                        <?= htmlspecialchars((string)__('theme.footer.quick_links')) ?>
+                        <?= sanitize((string)__('theme.footer.quick_links')) ?>
                     </h3>
                     <ul class="footer-nav-list">
                         <li>
-                            <a href="<?= htmlspecialchars(route('forum.index')) ?>" class="inline-flex items-center gap-2">
+                            <a href="<?= sanitize(route('forum.index')) ?>" class="inline-flex items-center gap-2">
                                 <i class="fa-solid fa-angle-right text-[10px] text-primary"></i>
-                                <span><?= htmlspecialchars((string)__('theme.breadcrumbs.home')) ?></span>
+                                <span><?= sanitize((string)__('theme.breadcrumbs.home')) ?></span>
                             </a>
                         </li>
                         <li>
-                            <a href="<?= htmlspecialchars(function_exists('route') ? route('threads.index') : url('/threads')) ?>" class="inline-flex items-center gap-2">
+                            <a href="<?= sanitize(route('threads.index')) ?>" class="inline-flex items-center gap-2">
                                 <i class="fa-solid fa-angle-right text-[10px] text-primary"></i>
-                                <span><?= htmlspecialchars((string)__('theme.breadcrumbs.prefix')) ?></span>
+                                <span><?= sanitize((string)__('theme.breadcrumbs.prefix')) ?></span>
                             </a>
                         </li>
                         <li>
-                            <a href="<?= htmlspecialchars(route('leaderboard.index')) ?>" class="inline-flex items-center gap-2">
+                            <a href="<?= sanitize(route('leaderboard.index')) ?>" class="inline-flex items-center gap-2">
                                 <i class="fa-solid fa-angle-right text-[10px] text-primary"></i>
-                                <span><?= htmlspecialchars((string)__('components.forum.leaderboard')) ?></span>
+                                <span><?= sanitize((string)__('components.forum.leaderboard')) ?></span>
                             </a>
                         </li>
                     </ul>
@@ -63,7 +74,7 @@ $showQuickLinks = !isset($show_quick_links) || (bool)$show_quick_links;
                 <?php if ($showSocial): ?>
                 <div>
                     <h3 class="site-footer__title">
-                        <?= htmlspecialchars((string)__('theme.footer.follow_us')) ?>
+                        <?= sanitize((string)__('theme.footer.follow_us')) ?>
                     </h3>
                     <?php if (class_exists('\App\View\Theme\ThemeHookEngine')): ?>
                         <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('footer_social') ?>
@@ -74,30 +85,30 @@ $showQuickLinks = !isset($show_quick_links) || (bool)$show_quick_links;
             <?php endif; ?>
 
             <div class="site-footer__col">
-                <?php $isAuthPage = str_contains((string)($_SERVER['REQUEST_URI'] ?? ''), '/login') || str_contains((string)($_SERVER['REQUEST_URI'] ?? ''), '/register'); ?>
+                <?php $isAuthPage = in_array($currentRouteName ?? '', ['login', 'login.post', 'register', 'register.post'], true) || (function_exists('route') && (str_contains((string)($_SERVER['REQUEST_URI'] ?? ''), route('login')) || str_contains((string)($_SERVER['REQUEST_URI'] ?? ''), route('register')))); ?>
                 <?php if (!$isAuthPage): ?>
                 <div>
                     <h3 class="site-footer__title">
-                        <?= htmlspecialchars((string)__('plugins.newsletter.title')) ?>
+                        <?= sanitize((string)__('plugins.newsletter.title')) ?>
                     </h3>
                     <p class="footer-desc mb-2">
-                        <?= htmlspecialchars((string)__('plugins.newsletter.tagline')) ?>
+                        <?= sanitize((string)__('plugins.newsletter.tagline')) ?>
                     </p>
-                    <form id="footer-newsletter-form" class="footer-newsletter" method="POST" action="<?= htmlspecialchars(url('/api/v1/newsletter/subscribe')) ?>"
-                          data-swal-success="<?= htmlspecialchars((string)__('plugins.newsletter.subscribed_success')) ?>"
-                          data-swal-error-fallback="<?= htmlspecialchars((string)__('plugins.newsletter.subscribe_failed')) ?>"
-                          data-swal-network-fallback="<?= htmlspecialchars((string)__('plugins.newsletter.network_error')) ?>">
+                    <form id="footer-newsletter-form" class="footer-newsletter" method="POST" action="<?= sanitize(url('/api/v1/newsletter/subscribe')) ?>"
+                          data-swal-success="<?= sanitize((string)__('plugins.newsletter.subscribed_success')) ?>"
+                          data-swal-error-fallback="<?= sanitize((string)__('plugins.newsletter.subscribe_failed')) ?>"
+                          data-swal-network-fallback="<?= sanitize((string)__('plugins.newsletter.network_error')) ?>">
                         <?= csrf_field() ?>
                         <div class="footer-newsletter__input-wrap">
                             <span class="footer-newsletter__icon">
                                 <i class="fa-regular fa-envelope"></i>
                             </span>
                             <input type="email" name="email" id="footer-newsletter-email" required
-                                   placeholder="<?= htmlspecialchars((string)__('plugins.newsletter.email_placeholder')) ?>"
+                                   placeholder="<?= sanitize((string)__('plugins.newsletter.email_placeholder')) ?>"
                                    class="footer-newsletter__input" />
                         </div>
                         <button type="submit" id="footer-newsletter-submit" class="btn btn--primary btn--sm">
-                            <span><?= htmlspecialchars((string)__('plugins.newsletter.subscribe_btn')) ?></span>
+                            <span><?= sanitize((string)__('plugins.newsletter.subscribe_btn')) ?></span>
                             <i class="fa-solid fa-arrow-right text-[10px]"></i>
                         </button>
                     </form>
@@ -106,7 +117,7 @@ $showQuickLinks = !isset($show_quick_links) || (bool)$show_quick_links;
 
                 <div>
                     <h3 class="site-footer__title">
-                        <?= htmlspecialchars((string)__('theme.footer.language')) ?>
+                        <?= sanitize((string)__('theme.footer.language')) ?>
                     </h3>
                     <?php load_partial('language-switcher', get_defined_vars()); ?>
                 </div>
@@ -115,11 +126,11 @@ $showQuickLinks = !isset($show_quick_links) || (bool)$show_quick_links;
 
         <div class="site-footer__bottom">
             <div>
-                <span><?= '&copy; ' . date('Y') . ' ' . htmlspecialchars($appName) . '. ' . htmlspecialchars($footerRights) ?></span>
+                <span><?= '&copy; ' . date('Y') . ' ' . sanitize($appName) . '. ' . sanitize($footerRights) ?></span>
             </div>
             <div>
-                <button type="button" id="back-to-top" class="back-to-top" aria-label="<?= htmlspecialchars((string)__('theme.footer.back_to_top')) ?>">
-                    <span><?= htmlspecialchars((string)__('theme.footer.back_to_top')) ?></span>
+                <button type="button" id="back-to-top" class="back-to-top" aria-label="<?= sanitize((string)__('theme.footer.back_to_top')) ?>">
+                    <span><?= sanitize((string)__('theme.footer.back_to_top')) ?></span>
                     <i class="fa-solid fa-chevron-up text-[10px]"></i>
                 </button>
             </div>

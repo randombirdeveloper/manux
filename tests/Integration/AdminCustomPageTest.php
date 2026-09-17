@@ -33,7 +33,7 @@ class AdminCustomPageTest extends TestCase
         $this->assertSame('Özel Sayfalar', $tr->trans('admin.nav.custom_pages'));
 
         $controller = new AdminCustomPageController();
-        $response = $controller->index(new Psr7Request('GET', '/admin/custom-pages'));
+        $response = $controller->index(new Psr7Request('GET', route_path('admin.custom_pages.store')));
 
         $this->assertSame(200, $response->getStatusCode());
         $body = (string)$response->getBody();

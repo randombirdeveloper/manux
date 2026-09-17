@@ -15,4 +15,5 @@ return [
     'timezone' => 'UTC',
     'locale' => $_ENV['APP_LOCALE'] ?? 'tr',
     'fallback_locale' => 'en',
+    'supported_locales' => ['tr', 'en', 'de'],
 ];

@@ -29,9 +29,25 @@ class PageBuilderRenderer
 
     public function renderLayoutData(array $layoutData, string $slug = 'home', array $contextData = [], ?string $layout = null): string
     {
-        if ($slug === 'home') {
+        $tenantId = (string)($contextData['tenant_id'] ?? ($_SESSION['tenant_id'] ?? 'default'));
+        $themeResolver = function_exists('app') && app()->has(\App\Services\ThemeResolutionService::class)
+            ? app(\App\Services\ThemeResolutionService::class)
+            : null;
+        $schemaVersion = (int)($layoutData['schema_version'] ?? 1);
+        $isV3 = $schemaVersion >= 3 || isset($layoutData['nodes']);
+
+        if (!$isV3 && $themeResolver !== null && $themeResolver->resolveLayout($tenantId)->isSidebar()) {
+            $layoutData = SidebarLayoutAdapter::adapt($layoutData);
+        }
+
+        
+        if (isset($layoutData['nodes']) && empty($layoutData['sections'])) {
+            
+        }
+
+        if ($slug === 'home' && !$isV3) {
             $hasBottomStats = false;
-            $hasOverviewRendered = false;
+            $renderedSingletons = [];
             foreach ($layoutData['sections'] as &$section) {
                 if (($section['id'] ?? '') === 'sec-forum-stats') {
                     $hasBottomStats = true;
@@ -51,12 +67,12 @@ class PageBuilderRenderer
                         if ($wKey !== null && !empty($column[$wKey])) {
                             $deduped = [];
                             foreach ($column[$wKey] as $w) {
-                                $wName = $w['component'] ?? ($w['name'] ?? '');
-                                if ($wName === 'forum-overview' || $wName === 'forum_overview') {
-                                    if ($hasOverviewRendered) {
+                                $wName = (string)($w['component'] ?? ($w['name'] ?? ''));
+                                if ($this->builderEngine->getRegistry()->isSingleton($wName)) {
+                                    if (isset($renderedSingletons[$wName])) {
                                         continue;
                                     }
-                                    $hasOverviewRendered = true;
+                                    $renderedSingletons[$wName] = true;
                                 }
                                 $deduped[] = $w;
                             }
@@ -93,13 +109,47 @@ class PageBuilderRenderer
                     ],
                 ];
             }
+        } elseif ($isV3 && isset($layoutData['sections'])) {
+            
+            $renderedSingletons = [];
+            foreach ($layoutData['sections'] as &$section) {
+                foreach ($section['rows'] as &$row) {
+                    foreach ($row['columns'] as &$column) {
+                        $wKey = isset($column['widgets']) ? 'widgets' : (isset($column['components']) ? 'components' : null);
+                        if ($wKey !== null && !empty($column[$wKey])) {
+                            $deduped = [];
+                            foreach ($column[$wKey] as $w) {
+                                $wName = (string)($w['component'] ?? ($w['name'] ?? ''));
+                                if ($this->builderEngine->getRegistry()->isSingleton($wName)) {
+                                    if (isset($renderedSingletons[$wName])) {
+                                        continue;
+                                    }
+                                    $renderedSingletons[$wName] = true;
+                                }
+                                $deduped[] = $w;
+                            }
+                            $column[$wKey] = $deduped;
+                        }
+                    }
+                    unset($column);
+                }
+                unset($row);
+            }
+            unset($section);
         }
         $slotName = "layout.{$slug}.lead";
-        $hasOverviewWidget = $this->hasComponentInLayout($layoutData, 'forum-overview');
+        $excludedSlotOwners = [];
+        if ($this->hasComponentInLayout($layoutData, 'forum-overview') || $this->hasComponentInLayout($layoutData, 'forum_overview')) {
+            $excludedSlotOwners[] = 'forum_overview';
+        }
+        if ($this->hasComponentInLayout($layoutData, 'blog-slider') || $this->hasComponentInLayout($layoutData, 'blog_slider')) {
+            $excludedSlotOwners[] = 'blog_slider';
+            $excludedSlotOwners[] = 'blog';
+        }
 
         $leadHtml = '';
-        if (!$hasOverviewWidget && \App\View\SlotRegistry::hasSlot($slotName)) {
-            $leadHtml = \App\View\SlotRegistry::render($slotName, $contextData);
+        if (\App\View\SlotRegistry::hasSlot($slotName)) {
+            $leadHtml = \App\View\SlotRegistry::renderFiltered($slotName, $contextData, $excludedSlotOwners);
         }
 
         $hasStatsWidget = $this->hasComponentInLayout($layoutData, 'forum-stats');

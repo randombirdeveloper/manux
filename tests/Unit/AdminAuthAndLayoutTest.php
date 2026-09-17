@@ -15,7 +15,7 @@ class AdminAuthAndLayoutTest extends TestCase
     public function testAdminAuthFormRendering(): void
     {
         $controller = app(AdminAuthController::class);
-        $request = new Psr7Request('GET', '/admin/login');
+        $request = new Psr7Request('GET', route_path('admin.login'));
         $response = $controller->showLogin($request);
 
         $this->assertSame(200, $response->getStatusCode());
@@ -27,7 +27,7 @@ class AdminAuthAndLayoutTest extends TestCase
     public function testAdminAuthInvalidCredentials(): void
     {
         $controller = app(AdminAuthController::class);
-        $request = (new Psr7Request('POST', '/admin/login'))->withParsedBody([
+        $request = (new Psr7Request('POST', route_path('admin.login.post')))->withParsedBody([
             'username' => 'invalid_admin',
             'password' => 'wrong_password',
         ]);
@@ -41,13 +41,13 @@ class AdminAuthAndLayoutTest extends TestCase
     public function testAdminDashboardRendersStandaloneAdminLayout(): void
     {
         $controller = new AdminBuilderWebController();
-        $request = new Psr7Request('GET', '/admin');
+        $request = new Psr7Request('GET', route_path('admin.dashboard'));
         $response = $controller->dashboard($request);
 
         $this->assertSame(200, $response->getStatusCode());
         $body = (string)$response->getBody();
         $this->assertStringContainsString(__('admin.common.default_site_name'), $body);
         $this->assertStringContainsString("id='sidebar'", $body);
-        $this->assertStringNotContainsString('href="/login"', $body);
+        $this->assertStringNotContainsString('href="' . route_path('login') . '"', $body);
     }
 }

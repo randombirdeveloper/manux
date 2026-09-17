@@ -37,24 +37,30 @@ class RateLimiterMiddleware implements MiddlewareInterface
         $clientIp = $request->getServerParams()['REMOTE_ADDR'] ?? '127.0.0.1';
         $userId = $request->getAttribute('user_id');
         $identifier = $userId ? "user_{$userId}" : "ip_{$clientIp}";
-        $key = 'rate_limit_' . $this->prefix . '_' . md5($identifier);
 
-        $hits = (int)$this->cache->get($key, 0);
+        [$limit, $decay] = $this->resolveLimitsForPath($path);
+        $windowKey = 'rate_limit_sliding_' . $this->prefix . '_' . md5($identifier);
+        $now = microtime(true);
+        $timestamps = $this->getSlidingWindowHits($windowKey, $now, $decay);
 
-        if ($hits >= $this->maxAttempts) {
+        if (count($timestamps) >= $limit) {
+            $oldest = !empty($timestamps) ? min($timestamps) : $now;
+            $retryAfter = max(1, (int)ceil($oldest + $decay - $now));
+            $resetAt = (int)ceil($oldest + $decay);
+
             $headers = [
-                'X-RateLimit-Limit' => (string)$this->maxAttempts,
+                'X-RateLimit-Limit' => (string)$limit,
                 'X-RateLimit-Remaining' => '0',
-                'X-RateLimit-Reset' => (string)(time() + $this->decaySeconds),
-                'Retry-After' => (string)$this->decaySeconds,
+                'X-RateLimit-Reset' => (string)$resetAt,
+                'Retry-After' => (string)$retryAfter,
             ];
 
-            $msg = __('messages.too_many_requests');
-            if ($msg === 'messages.too_many_requests') {
-                $msg = 'Çok fazla istek gönderildi. Lütfen daha sonra tekrar deneyiniz.';
+            $msg = __('rate_limit.exceeded', ['seconds' => (string)$retryAfter]);
+            if ($msg === 'rate_limit.exceeded') {
+                $msg = __('messages.too_many_requests');
             }
 
-            $exception = new RateLimitExceededException($this->decaySeconds, $msg, 0, null, $headers);
+            $exception = new RateLimitExceededException($retryAfter, $msg, 0, null, $headers);
             $exceptionHandler = function_exists('app') && app()->has(ExceptionHandler::class)
                 ? app(ExceptionHandler::class)
                 : new ExceptionHandler();
@@ -62,16 +68,42 @@ class RateLimiterMiddleware implements MiddlewareInterface
             return $exceptionHandler->handle($exception, $request);
         }
 
-        $hits++;
-        $this->cache->set($key, $hits, $this->decaySeconds);
+        $timestamps[] = $now;
+        $this->cache->set($windowKey, $timestamps, $decay * 2);
 
         $response = $handler->handle($request);
 
-        $remaining = max(0, $this->maxAttempts - $hits);
+        $remaining = max(0, $limit - count($timestamps));
+        $oldest = min($timestamps);
+        $resetAt = (int)ceil($oldest + $decay);
 
         return $response
-            ->withHeader('X-RateLimit-Limit', (string)$this->maxAttempts)
+            ->withHeader('X-RateLimit-Limit', (string)$limit)
             ->withHeader('X-RateLimit-Remaining', (string)$remaining)
-            ->withHeader('X-RateLimit-Reset', (string)(time() + $this->decaySeconds));
+            ->withHeader('X-RateLimit-Reset', (string)$resetAt);
+    }
+
+    private function resolveLimitsForPath(string $path): array
+    {
+        if (str_starts_with($path, '/api/auth') || str_starts_with($path, '/auth/login')) {
+            return [min($this->maxAttempts, 10), 60];
+        }
+        return [$this->maxAttempts, $this->decaySeconds];
+    }
+
+    private function getSlidingWindowHits(string $key, float $now, int $decaySeconds): array
+    {
+        $windowStart = $now - (float)$decaySeconds;
+        $raw = $this->cache->get($key, []);
+        $timestamps = is_array($raw) ? $raw : [];
+
+        $valid = [];
+        foreach ($timestamps as $ts) {
+            if (is_numeric($ts) && (float)$ts > $windowStart) {
+                $valid[] = (float)$ts;
+            }
+        }
+
+        return $valid;
     }
 }

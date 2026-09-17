@@ -104,7 +104,7 @@ final class PinnedThreadsComponent extends AbstractComponent
             $authorName = $this->sanitize((string)($thread->author_name ?? ($thread->username ?? __('admin.common.admin_user'))));
             $authorAvatar = (string)($thread->author_avatar ?? ($thread->avatar ?? ''));
             $initials = mb_strtoupper(mb_substr($authorName !== '' ? $authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
-            $threadUrl = function_exists('route') ? route('threads.show', ['id' => $tId]) : '/threads/' . $tId;
+            $threadUrl = thread_url($thread);
             $replyCount = (int)($thread->reply_count ?? ($thread->posts_count ?? 0));
             $viewCount = (int)($thread->views ?? 0);
             $createdAt = $this->sanitize(substr((string)($thread->created_at ?? ''), 0, 10));
@@ -113,7 +113,7 @@ final class PinnedThreadsComponent extends AbstractComponent
             $isSolved = !empty($thread->is_solved) || !empty($thread->has_solution);
 
             $avatarHtml = $authorAvatar !== ''
-                ? "<img src='" . htmlspecialchars($authorAvatar) . "' alt='{$authorName}' class='thread-card__avatar' />"
+                ? "<img src='" . sanitize($authorAvatar) . "' alt='{$authorName}' class='thread-card__avatar' />"
                 : "<span class='avatar-fallback avatar-fallback--md'>{$initials}</span>";
 
             $html .= "<div class='thread-card thread-card--pinned'>
@@ -122,17 +122,17 @@ final class PinnedThreadsComponent extends AbstractComponent
                     <div class='thread-card__content'>
                         <div class='thread-card__header'>
                             <span class='badge badge--primary'>
-                                <i class='fa-solid fa-thumbtack mr-1'></i>" . htmlspecialchars((string)__('messages.pinned')) . "
+                                <i class='fa-solid fa-thumbtack mr-1'></i>" . sanitize((string)__('messages.pinned')) . "
                             </span>";
 
             if ($prefixName !== null) {
                 $html .= "<span class='badge badge--outline'>{$prefixName}</span>";
             }
             if ($isSolved) {
-                $html .= "<span class='badge badge--success'><i class='fa-solid fa-check mr-1'></i>" . htmlspecialchars((string)__('threads.solution_badge')) . "</span>";
+                $html .= "<span class='badge badge--success'><i class='fa-solid fa-check mr-1'></i>" . sanitize((string)__('threads.solution_badge')) . "</span>";
             }
             if ($isLocked) {
-                $html .= "<span class='badge badge--warning'><i class='fa-solid fa-lock mr-1'></i>" . htmlspecialchars((string)__('admin.common.locked')) . "</span>";
+                $html .= "<span class='badge badge--warning'><i class='fa-solid fa-lock mr-1'></i>" . sanitize((string)__('admin.common.locked')) . "</span>";
             }
 
             $html .= "<h3 class='thread-card__title'>
@@ -148,7 +148,7 @@ final class PinnedThreadsComponent extends AbstractComponent
             </div>
             <div class='thread-card__stats'>
                 <div class='thread-card__replies'>
-                    <span class='thread-card__replies-count'>{$replyCount}</span> " . htmlspecialchars((string)__('messages.replies')) . "
+                    <span class='thread-card__replies-count'>{$replyCount}</span> " . sanitize((string)__('messages.replies')) . "
                 </div>
             </div>
         </div>";

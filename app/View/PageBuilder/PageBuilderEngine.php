@@ -64,10 +64,6 @@ class PageBuilderEngine
             'poll-widget' => PollWidgetComponent::class,
             'leaderboard' => LeaderboardComponent::class,
         ];
-        if (class_exists(\App\Plugins\ForumOverviewPlugin\Components\ForumOverviewComponent::class)) {
-            $core['forum-overview'] = \App\Plugins\ForumOverviewPlugin\Components\ForumOverviewComponent::class;
-            $core['forum_overview'] = \App\Plugins\ForumOverviewPlugin\Components\ForumOverviewComponent::class;
-        }
         foreach ($core as $name => $class) {
             if ($this->registry->get($name) === null) {
                 $this->registry->register(new $class());
@@ -136,14 +132,17 @@ class PageBuilderEngine
         $fullWidth = !empty($section['settings']['full_width']);
         $containerClass = $fullWidth ? 'container--fluid' : 'container';
 
-        $html = "<section class='builder-section builder-section--bg-{$style}'>
-            <div class='{$containerClass}'>";
-
+        $rowsHtml = '';
         foreach ($rows as $row) {
-            $html .= $this->renderRow($row, $contextData);
+            $rowsHtml .= $this->renderRow($row, $contextData);
         }
 
-        $html .= "</div></section>";
+        if (trim($rowsHtml) === '') {
+            return '';
+        }
+
+        $html = "<section class='builder-section builder-section--bg-{$style}'>
+            <div class='{$containerClass}'>{$rowsHtml}</div></section>";
         return $html;
     }
 
@@ -181,12 +180,16 @@ class PageBuilderEngine
             $gridClass = "{$semanticGap} {$semanticAlign}";
         }
 
-        $html = "<div class='builder-row {$gridClass}'>";
+        $columnsHtml = '';
         foreach ($columns as $index => $column) {
-            $html .= $this->renderColumn($column, $contextData, $colCount, $index);
+            $columnsHtml .= $this->renderColumn($column, $contextData, $colCount, $index);
         }
-        $html .= "</div>";
 
+        if (trim($columnsHtml) === '') {
+            return '';
+        }
+
+        $html = "<div class='builder-row {$gridClass}'>{$columnsHtml}</div>";
         return $html;
     }
 
@@ -225,12 +228,16 @@ class PageBuilderEngine
 
         $colClasses = trim("builder-column {$spanClass} {$spanWideClass} {$orderClass} {$alignClass}");
 
-        $html = "<div class='{$colClasses}'>";
+        $widgetsHtml = '';
         foreach ($widgets as $widget) {
-            $html .= $this->renderWidget($widget, $contextData);
+            $widgetsHtml .= $this->renderWidget($widget, $contextData);
         }
-        $html .= "</div>";
 
+        if (!empty($widgets) && trim($widgetsHtml) === '') {
+            return '';
+        }
+
+        $html = "<div class='{$colClasses}'>{$widgetsHtml}</div>";
         return $html;
     }
 

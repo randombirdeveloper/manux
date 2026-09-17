@@ -27,7 +27,7 @@ class MakePluginCommand implements CommandInterface
         }
 
         $studlyName = ucfirst((string)preg_replace('/[^a-zA-Z0-9]/', '', $name));
-        $pluginDir = __DIR__ . '/../../Plugins/' . $studlyName;
+        $pluginDir = \App\Core\Path::app('Plugins/' . $studlyName);
 
         if (is_dir($pluginDir)) {
             echo __('cli.command_result', ['status' => __('cli.status_error'), 'message' => __('cli.plugin_already_exists')]) . PHP_EOL;

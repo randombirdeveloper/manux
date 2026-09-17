@@ -1,6 +1,138 @@
 # Changelog
 
-## [2026-09-11] URL ve tarih yönetimi planı — kapsam tamamlama (sürüm 2)
+## [2026-09-17] Genel Tasarım ve UX Geliştirme Yol Haritası, Overview Sekme Gezinmesi, Header Mimarisi ve Avatar Kararı
+
+- **Genel Tasarım ve UX Yol Haritası (`docs/roadmap/genel-tasarim-ve-ux-gelistirme-plani.md`)**:
+  - Forum genel tasarımı, duyarlılık, erişilebilirlik ve arayüz sözleşmelerini tek bir çatı altında toplayan kapsamlı geliştirme planı belgelendi.
+  - Açık olan çekirdek izolasyonu ve dinamik modül mimarisi (`cekirdek-izolasyonu-dinamik-uzanti-solid-plani.md`) ayrı kapsamda korundu.
+- **Topluluk Üyeleri ve Avatar Kararı (`community.css`, `ActiveMembersComponent.php`)**:
+  - Baş harf avatarlarının ve mevcut avatar adedinin korunması kararlaştırıldı; yapay avatar azaltma ve 6 avatar sınırı önerileri kaldırıldı.
+  - Dar ekranlarda avatarların gizlenmek veya kaydırılmak yerine yeni satırlara esnek geçişi (`flex-wrap: wrap; gap: 8px;`) sağlandı.
+  - Baş harf avatarları için WCAG AA 4.5:1 kontrastı, klavye odağı ve erişilebilir profil bağlantıları güvenceye alındı.
+- **Forum Overview Sekme Gezinmesi (`tabs.php`, `shell.php`, `overview.js`, `tabs.css`)**:
+  - Bileşen iç genişliğine göre dinamik görünür sekme sayısı ve grup kaydırma okları (`data-overview-nav="prev|next"`) entegre edildi.
+  - Ok tıklamalarının seçili sekmeyi ve HTMX yenileme hedefini değiştirmemesi sağlandı.
+  - Bütün sekmeler sığdığında okların gizlenmesi ve alanın eşit dağıtılması (`flex: 1 1 0%`) uygulandı.
+- **Header Mimarisi ve Tek Satır Menü (`header-nav.php`, `header.css`, `forum.css`)**:
+  - 4 açık bölge oluşturuldu: `[Logo]` `[Esnek Arama (180–360px)]` `[Tek Satır Navigasyon]` `[Tema & Kullanıcı Araçları]`.
+  - Menü bağlantılarına `white-space: nowrap !important; flex-shrink: 0; min-height: 44px;` uygulanarak "Ana Sayfa" ve "Liderlik Tablosu"nun alt satıra düşmesi engellendi.
+  - Alt kategori şeridi (`.mini-header`) tek satır yatay kaydırılabilir hale getirildi ve "+ Yeni Konu" butonu sağda sabitlendi.
+  - Konu detayına özel CSS yamaları temizlenerek ortak `header.css` içine taşındı.
+- **Test ve Doğrulama**:
+  - PHPUnit: 2,196 test, 22,065 assertion %100 yeşil.
+  - Vitest: 30 dosya, 173 test %100 yeşil (`community-members.test.js` eklendi).
+  - Playwright: `navigation-and-layout-fixes.spec.js` ve `layout-switch.spec.js` %100 yeşil.
+  - Vite & Tailwind: CSS/JS paketleri hatasız derlendi.
+  - agents.md kuralları (%100 sıfır yorum satırı, %100 i18n/sıfır hardcoded metin) eksiksiz korundu.
+
+## [2026-09-16] Çekirdek Yalıtımı, Dinamik Modül/Eklenti Mimarisi ve SOLID Dönüşümü
+
+- **Çekirdek Katmanı Yalıtımı (`app/Core`, `bootstrap/app.php`)**:
+  - `RouteLocalizationPolicyInterface`, `RouteLocalizationPolicyProviderInterface` ve `RouteParameterTransformerInterface` çekirdek sözleşmeleri eklendi.
+  - `LocalizedPathResolver.php` içerisindeki somut `Operations` modülü, `LocalizationPolicy` entity'si, `UserRepositoryInterface` ve `UserSlugService` bağımlılıkları tamamen kaldırılarak arayüzler üzerinden soyutlandı.
+  - `RouteRegistrar.php`, `RouteCatalog.php` ve `ViewResolver.php` içerisindeki somut `\App\Plugins\PluginManager::class` referansları kaldırılarak `FeatureAvailabilityInterface` üzerinden soyutlandı.
+  - `bootstrap/app.php` içerisindeki somut `PluginManager` çağrısı `FeatureAvailabilityInterface` sözleşmesi üzerinden sorgulanır hale getirildi.
+  - `app/Core` ve `bootstrap/app.php` altında `App\Modules`, `App\Plugins` ve `App\Domain` referansları sıfırlandı (AST/Regex ile doğrulandı).
+- **Dinamik Modül Keşfi ve Otonom Yaşam Döngüsü (`FeatureDiscoverer.php`, `FeatureRegistry.php`)**:
+  - `FeatureDiscoverer.php` güçlendirilerek `app/Modules/*` altındaki tüm sağlayıcıları zero-config ile otomatik keşfedecek mekanizma eklendi.
+  - `FeatureRegistry::registerFeatures(Container $container)` metodu eklenerek keşfedilen tüm modül ve eklentilerin otonom olarak container'a kaydolması sağlandı.
+- **Monolitik Tanrı Sağlayıcının Dağıtılması (`DatabaseServiceProvider.php`)**:
+  - `DatabaseServiceProvider.php` içindeki 8 modülün repository binding'leri ilgili modüllerin kendi `ServiceProvider` sınıflarına (`ForumServiceProvider`, `IdentityAccessServiceProvider`, `EngagementServiceProvider`, `MessagingServiceProvider`, `ExperienceServiceProvider`, `OperationsServiceProvider`, `ModerationServiceProvider`, `DiscoveryServiceProvider`) taşındı.
+  - `DatabaseServiceProvider` doğrudan somut modül sağlayıcıları yerine `FeatureRegistry::getDefaultInstance()->registerFeatures($this->container)` çağrısı ile tamamen modül-bağımsız hale getirildi.
+- **Mimari Güvence Testleri (`tests/Architecture`)**:
+  - `CoreIsolationBoundaryTest.php`: `app/Core` ve `bootstrap/app.php` dizinlerinin modül/eklenti/domain bağımsızlığını denetler.
+  - `ModuleAutonomyArchitectureTest.php`: Tüm modüllerin geçerli `ServiceProvider` ve `FeatureManifest` sunduğunu ve `DatabaseServiceProvider`'ın modülleri doğrudan başlatmadığını denetler.
+- **Test ve Doğrulama**:
+  - PHPUnit: 2,153 test, 21,932 assertion %100 yeşil (0 hata, 0 regresyon).
+  - Mimari: 127 test, 6,905 assertion %100 yeşil.
+  - agents.md kuralları (%100 sıfır yorum satırı, %100 i18n/sıfır hardcoded metin) eksiksiz uygulandı.
+
+
+- **Domain & Depolama**: `ForumLayoutMode` enum, `ForumLayoutContext` DTO, `ForumLayoutSettingsRepositoryInterface`, `PdoForumLayoutSettingsRepository` ve `ForumLayoutSettingsService`. Çoklu yönetici çakışmalarını önlemek için `theme_customizations` tablosuna `version` sütunu (`database/migrations/114_add_version_to_theme_customizations.php`) ve `OptimisticLockException` eklendi.
+- **Ayrı Revizyon Mimarisi**: `ForumLayoutRevision` Domain Entity'si, `ForumLayoutRevisionRepositoryInterface` arayüzü, `PdoForumLayoutRevisionRepository` implementasyonu ve `database/migrations/115_create_forum_layout_revisions_table.php` migrasyonu eklendi. Her yerleşim kaydında otomatik sürüm geçmişi oluşturulması ve yönetim panelinde tablo olarak listelenmesi sağlandı.
+- **Kompakt Başlık ve Flexbox/Grid Düzen**: Logo ve topluluk adını tekilleştiren `header-brand.php`, 56px yüksekliğinde yapışkan `header-compact.php` ve `themes/default/assets/css/layout-sidebar.css` stilleri.
+- **Üç Durumlu Gezinme Menüsü**: `ForumNavigationProvider` servisi ve `navigation-sidebar.php`. `sidebar-nav.js` ile masaüstünde 3 durumlu döngü (`full` 256px -> `icons` 64px -> `closed` 0px), kiracı/tema izolasyonlu localStorage durumu, mobilde klavye erişilebilir (Escape, Tab focus trap) off-canvas çekmece, depolama hata toleransı ve ekran boyutu geçiş senkronizasyonu.
+- **Page Builder Uyumluluğu**: `SidebarLayoutAdapter` ile sağ sütun widget'larının veritabanı şablonu bozulmadan çalışma zamanında bellek üzerinde içerik alanının altına (`.layout-sidebar__info-widgets`) taşınması sağlandı.
+- **Yönetim Paneli & Genişletilmiş Canlı Önizleme**: `AdminThemeController` altında `GET /admin/themes/layout`, `POST /admin/themes/layout` ve `GET/POST /admin/themes/layout/preview` uç noktaları; `themes/default/admin/themes/layout.php` görsel kart önizlemeli ve revizyon geçmişi tablolu şablonu; forum ana sayfasında yapışkan canlı önizleme bildirim şeridi (`.layout-preview-banner`); `SidebarConfig` menü bağlantısı.
+- **HTMX Senkronizasyonu**: `HtmxMiddleware` yanıtlarına `X-Layout-Version` eklendi; sürüm uyuşmazlığında istemci tarafında sayfayı otomatik yenileyen mekanizma kuruldu.
+- **Çoklu Dil (i18n)**: Türkçe (`tr`), İngilizce (`en`) ve Almanca (`de`) dil dosyalarına `theme.layout_selector` (önizleme ve revizyon dahil) ve `theme.sidebar_nav` anahtarları eksiksiz eklendi.
+- **Test ve Doğrulama**: `ForumLayoutSettingsTest`, `ForumLayoutRevisionTest`, `SidebarLayoutAdapterTest`, `AdminThemeLayoutControllerTest`, `ForumLayoutModeTest` (25 test, 109 assertion %100 yeşil), Vitest `sidebar-nav.test.js` (10 test %100 yeşil), Playwright `layout-switch.spec.js` E2E testi ve Vite asset derlemesi 0 hata ile doğrulandı.
+
+## [2026-09-12] Overview responsive sekmeleri ve arama iyileştirme planı
+
+- `docs/roadmap/overview-responsive-ve-arama-iyilestirme-plani.md` eklendi. Overview için bileşen genişliğine göre 2/3 görünür sekme, önceki/sonraki okları, dokunma/klavye ve HTMX yaşam döngüsü; arama için semantic görünüm, query/kapsam/filtre/sıralama, sayfalama, görünürlük ve mesaj hedefleri planlandı.
+- Kaynak bulguları: mobil Overview sekmelerini sıkıştıran flex kuralı; Tailwind yüklenmeyen forumda utility sınıflarına bağımlı arama şablonu; `total_pages` / `totalPages` uyuşmazlığı; bazı genel arama sonuçlarında tekil ek sorgular.
+- Yerel 390/768 px gözleminde arama input'u 206px, başlık kartı padding'i 0px çıktı. Bu bir başlangıç gözlemidir; yeni uygulama/test/build kanıtı değildir. 10 iş paketi, kabul matrisi ve rollback sözleşmesi eklendi; uygulama kodu ve ayarlar değiştirilmedi.
+
+## [2026-09-12] Kullanılmayan CSS preload isteklerinin kaldırılması
+
+- `themes/default/partials/head.php` içindeki `tokens.css` ve `layout.css` preload satırları kaldırıldı. Bu kaynaklar Vite ana stil paketine zaten dahil; ayrı URL istekleri tüketilmiyordu. Kritik stil dosyasının mevcut preload/stylesheet yüklemesi korundu.
+- Doğrulama: PHP lint, `npm run build` ve AssetManifestAndCspTest (4 test, 230 assertion) geçti. `http://localhost:8080/` üzerinde Chromium kontrolünde HTTP 200, ana stylesheet yüklü, tokens/layout için ayrı istek yok ve load sonrasındaki 6,5 saniyede preload uyarısı yok. Tam PHP/JS/E2E süitleri çalıştırılmadı.
+
+## [2026-09-12] DevTools startTime hatası ve global hata bastırmanın kaldırılması
+
+- Kullanıcının `VM*:2:19429 / reportAllChanges` ve `:2:5652 / n.timeout` izi, [GoogleChrome/web-vitals #792](https://github.com/GoogleChrome/web-vitals/issues/792) kaydıyla eşleşiyor. Proje bakımcısı sorunun DevTools'ta olduğunu ve Chrome 153'te düzeltildiğini bildiriyor; npm paketini değiştirmek DevTools'un gömülü kodunu güncellemez.
+- `resources/assets/js/theme-customizer.js` ve public uyumluluk kopyasından global timer/onerror sarmalayıcıları, `vitals.js` içinden mesaj metnine göre hatayı gizleyen dinleyici kaldırıldı. Hata olayları iptal edilmiyor; tema ve ölçüm davranışları korunuyor.
+- Web Vitals testleri boş entries ile INP bildirimi, tekil başlatma ve hata görünürlüğünü kapsıyor. Yeni `theme-customizer-runtime.test.js`, kaynak/public betiklerinin timer ve hata dinleyicilerine dokunmadığını doğruluyor.
+- Doğrulama: tam JS koşusu 64 test geçti; public kopyayı da kapsayan son hedefli koşu 12 test geçti. `npm run build` ve AssetManifestAndCspTest (4 test, 230 assertion) başarılı. Chromium 153.0.8010.12 izole gerçek web-vitals/tema smoke kontrolünde pageerror yok, timer kimlikleri korundu. Kullanıcının DevTools oturumu veya bütün forum E2E akışı yeniden üretilmedi; tam PHP/PHPStan çalıştırılmadı.
+
+## [2026-09-12] Altyapı, performans ve kullanılabilirlik planı
+
+- `docs/roadmap/altyapi-performans-ve-kullanilabilirlik-plani.md` eklendi: güncel kaynak gözlemleri, gerçek akış ölçümü, üretim paketi, kuyruk/cache doğruluğu, sorgu ve tarayıcı optimizasyonu, kullanım akışları ve aşamalı teslim için 16 iş paketi.
+- Mevcut optimizasyonlar ile tarihsel raporların kapsamı ayrıldı; öncelik, süre aralıkları, kabul hedefleri ve geri alma kanıtları tanımlandı.
+- Bu kayıt planlama teslimidir. Uygulama/veri değişikliği ve yeni test/build sonucu içermez.
+
+## [2026-09-11] Faz 12, 13.1, 13.3, 14.1, 15.1, 15.2, 16.1 — UI/UX, Scheduler ve Performans Geliştirmeleri
+
+- **Faz 12 (Kritik Düzeltmeler & Kural Uyumu)**:
+  - `postbit.js` içindeki ham metinler HTML5 `data-*` özniteliklerine ve `en/tr/de` çevirilerine taşındı (`agents.md` Kural 2 tam uyumu).
+  - Yanıt editörü format butonları (`bold`, `italic`, `code`, `link`, `quote`) aktif hale getirildi; SweetAlert2 URL girişi eklendi.
+  - `#reply-attachments-input` ID uyumsuzluğu düzeltildi; önizleme alanında DOM-XSS sanitizasyonu sağlandı.
+  - PHP 8.4+ deprecation'ları sıfırlandı (3 -> 0): `$prefix->text_color`, `tenant_id` açık alan tanımları.
+- **Faz 16.1 (CI Pipeline Güçlendirme)**:
+  - GitHub Actions iş akışına mimari kurallar, i18n paritesi, migration idempotency, snapshot doğrulama, PHPStan ve Vitest adımları entegre edildi.
+- **Faz 13.1 (Spotlight / Global Komut Paleti Cmd+K)**:
+  - Glassmorphism modal (`spotlight.css`, `spotlight-modal.js`, `spotlight-modal.php`), ok tuşlarıyla navigasyon, anlık kategori filtreleri ve header hızlı arama tetikleyicisi eklendi.
+- **Faz 14.1 (Merkezi Görev Zamanlayıcısı `schedule:run`)**:
+  - `ScheduleRunCommand` oluşturuldu ve `Kernel.php`'ye kaydedildi. Periyodik görevler: otomatik yedekleme (`BackupManager`), sitemap yenileme (`SitemapGenerator`), süresi dolmuş oturum/2FA temizliği (`user_security_sessions`, `two_factor_recovery_codes`), outbox log temizliği (`OutboxRepositoryInterface::purgeProcessed`) ve digest e-posta işleri (`SendDigestJob`, `DigestTracker`).
+  - Atomik dosya kilidi (`flock`) ile mükerrer çalışma koruması, `config/schedule.php` yapılandırması ve `en/tr/de` CLI çevirileri tamamlandı.
+- **Faz 15.1 & 15.2 (İyimser Güncellemeler & Kaynak Önyükleme)**:
+  - `topic-actions.js` içinde yer imi çıkarma, takip bırakma ve konu kaydetme eylemlerine anlık iyimser (optimistic) arayüz güncellemesi ve hata durumunda otomatik geri alma (rollback) eklendi.
+  - `head.php` içine Google Fonts ve CDN için `preconnect` ve `dns-prefetch` optimizasyonları tanımlandı.
+- **Faz 13.3 (Gelişmiş Bildirim Çekmecesi - Slide-Over Drawer)**:
+  - Sağdan kayarak açılan modern glassmorphism bildirim çekmecesi (`notification-drawer.css`, `notification-drawer.js`, `notification-drawer.php`).
+  - Kategori sekmeleri (Tümü, Okunmamış, Yanıtlar, Bahsetmeler, Rozetler, Sistem), tek tıkla "Tümünü Okundu Say" optimistik eylemi ve anlık sayaç güncellemesi bağlandı.
+  - Çeviri paritesi (`en/tr/de`) sağlandı, `translation_snapshot.json` senkronize edildi.
+- **Kalite & Test Durumu**:
+  - PHPUnit: 1.477 test, 14.701 assertion, **0 hata, 0 deprecation**.
+  - Mimari: 118 test, 4.965 assertion, **%100 yeşil**.
+  - PHPStan: 1.662 dosyada Seviye 8 **0 hata**.
+  - Vitest: 9 test dosyası, 31 test **%100 yeşil**.
+
+- **Şifre Hash Algoritması & Otomatik Rehash**: `MemberCommandService`, `AdminAuthService`, `AuthApiController` ve `LoginUserHandler` üzerindeki tüm şifreleme mekanizmaları `PASSWORD_ARGON2ID` standardına birleştirildi. Giriş esnasında eski hash'leri otomatik rehash eden mekanizma bağlandı.
+- **SSRF Koruması & Webhook Güvenliği**: `WebhookTargetValidator` ile özel ve ayrılmış IP blokları (IPv4/IPv6 private/reserved ranges) filtrelendi; DNS rebinding'e karşı `CURLOPT_RESOLVE` ile IP sabitlemesi ve HTTPS zorunluluğu doğrulandı.
+- **Attachment ve Dosya Silme Güvenliği**: `@unlink` yerine `is_file()` kontrolü, `unlink()` ve `try/catch` blokları içinde `errors.internal_error` loglaması sağlandı (`LocalDriver`, `AttachmentService`, `DefaultMediaManager`, `Cache`, `DefaultMaintenanceManager`).
+- **HTTP Önbellek & ETag Desteği (`HttpCacheMiddleware`)**: Güvenli GET/HEAD istekleri için otomatik ETag üretimi, `If-None-Match` ile 304 Not Modified yanıtı, `Vary` ve `Cache-Control` başlıkları entegre edildi.
+- **SQL Fallback Arama Bellek İyileştirmesi**: `SearchManager` SQL fallback akışında veritabanı seviyesinde filtreleme (`DatabaseSearchFallback`) sağlandı ve konteyner bağımlılığı güçlendirildi.
+- **PHPStan Seviye 8**: 1.661 dosyada 0 hata ile en üst seviye tip güvenliği (`[OK] No errors`) sağlandı.
+- **Mimari ve Test İzolasyonu**: `RouteAliasMiddlewareTest` ve `LocalizationMultiTenancyIsolationTest` için test süreç izolasyonu (`tearDown` / `reset`) eklendi; tüm test süiti 1.472 test, 14.686 assertion ile %100 yeşile ulaştırıldı.
+- **Geliştirici Dokümantasyonu**: `docs/CONTRIBUTING.md`, `docs/DEVELOPMENT.md` ve güncel `README.md` hazırlandı.
+
+## [2026-09-11] Kapsamlı Forum Geliştirme Eylem Planı (Faz 0 - Faz 11 Tamamlandı)
+
+- **Faz 0 (Kural ve Mimari Uyumu)**: Birinci taraf tüm dosyalardaki yorum satırları, satır içi betikler ve stiller temizlendi. Raw SQL allowlist ve çeviri paritesi sağlandı.
+- **Faz 1 (Statik Analiz)**: PHPStan Seviye 5 analizi 1.660 dosyada 0 hataya sıfırlandı.
+- **Faz 2 (Dil, URL ve Tarih Sistemi)**: Yönetim panelinden yapılandırılabilir yerelleştirme politikaları, IntlDateTimeFormatterAdapter, RouteAliasMiddleware ve `tr/en/de` çoklu dil paritesi tamamlandı.
+- **Faz 3 (SEO & Feed Mimarisi)**: `StructuredDataBuilder` ile kategori `CollectionPage` JSON-LD desteği, `OpenGraphBuilder` ile zengin sosyal kart etiketleri ve ETag/304 destekli Atom/RSS feed uç noktaları entegre edildi.
+- **Faz 4 (Tasarım & UI/UX)**: Konu listeleri için shimmer efektli iskelet yükleme (`skeleton.css`, `skeleton-thread-list.php`), WCAG uyumlu mobil alt gezinme çubuğu (`mobile-bottom-bar`), tek tıkla kopyalama destekli kod blokları (`code-highlight.js`) ve mikro-animasyonlar eklendi.
+- **Faz 5 (Q&A Modu & Anketler)**: Kategori bazlı `is_qa_mode` çözüldü desteği (`AcceptSolutionHandler`), çözüm kabulünde outbox itibar ödülü ve anketlerde süre aşımı/mükerrer oy kuralları uygulandı.
+- **Faz 6 (2FA & Oturum Yönetimi)**: Hash'li tek kullanımlık kurtarma kodlarının atomik tüketimi, rol bazlı 2FA zorunluluğu ve çoklu cihaz oturum listeleme/sonlandırma özellikleri bağlandı.
+- **Faz 7 (Gamification & Liderlik)**: `LevelEngine` ile seviye/XP hesaplama, rozet kazanım ilerleme göstergesi (`BadgeEngine::progress`) ve opt-out korumalı dönemsel liderlik tabloları sunuldu.
+- **Faz 8 (Performans & Önbellek)**: SQLite WAL modu, PRAGMA ayarları ve etiket tabanlı hibrit önbellek geçersizleştirme (`HybridCacheManager`) sertleştirildi.
+- **Faz 9 (Genişletilebilir Emoji Reaksiyonları)**: Dinamik, yapılandırılabilir ve enum'a bağımlı kalmayan reaksiyon sistemi (`ReactionType`, `PostReactionApiController::available`) devreye alındı.
+- **Faz 10 (Çoklu LLM API & PWA)**: OpenAI, Claude, Ollama ve DeepSeek (`DeepSeekProvider`) API entegrasyonu tamamlandı. Yönetici panelinden seçilebilir PWA modu ("Ana Ekrana Ekle" vs "Tamamen Çevrimdışı") eklendi.
+- **Faz 11 (Multi-tenant İzolasyon)**: TenantContextMiddleware, CrossTenant IDOR matrisi, DM/reaksiyon tenant filtreleri ve test veritabanı izolasyonu %100 yeşile ulaştırıldı.
+- **Test Kapsamı**: 117 Mimari + 600 Birim + 91 Özellik + 650 Entegrasyon + 9 Performans olmak üzere toplam 1.467 test %100 başarıyla geçti.
 
 - Planın altı URL kombinasyonu, bağımlı tarih seçenekleri, admin istek/hata sözleşmeleri ve yalnız tarih/yalnız URL değişiminde bağımsız legacy geçişi tamamlandı.
 - Tenant/worker revision etkinleştirmesi, tema pathname bağımlılıkları, 12 somut uygulama işi ve 301 cache'i sonrası döngüsüz geri alma koşulları eklendi.

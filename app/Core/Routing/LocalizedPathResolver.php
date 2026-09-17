@@ -4,18 +4,67 @@ declare(strict_types=1);
 
 namespace App\Core\Routing;
 
+use App\Core\Routing\Contracts\RouteLocalizationPolicyInterface;
+use App\Core\Routing\Contracts\RouteLocalizationPolicyProviderInterface;
+use App\Core\Routing\Contracts\RouteParameterTransformerInterface;
+use Throwable;
+
 final class LocalizedPathResolver
 {
     private array $supportedLocales;
+    private ?RouteLocalizationPolicyInterface $policy = null;
+    private ?RouteLocalizationPolicyProviderInterface $policyRepository = null;
+    private ?RouteParameterTransformerInterface $parameterTransformer = null;
 
-    public function __construct(array $supportedLocales = ['en', 'tr', 'de'])
-    {
+    public function __construct(
+        array $supportedLocales = [],
+        ?RouteLocalizationPolicyInterface $policy = null,
+        ?RouteLocalizationPolicyProviderInterface $policyRepository = null,
+        ?RouteParameterTransformerInterface $parameterTransformer = null
+    ) {
+        if (empty($supportedLocales)) {
+            $supportedLocales = supported_locales();
+        }
+
         $this->supportedLocales = $supportedLocales;
+        $this->policy = $policy;
+        $this->policyRepository = $policyRepository;
+        $this->parameterTransformer = $parameterTransformer;
+    }
+
+    public function setPolicy(?RouteLocalizationPolicyInterface $policy): void
+    {
+        $this->policy = $policy;
+    }
+
+    public function getPolicy(): ?RouteLocalizationPolicyInterface
+    {
+        if ($this->policy !== null) {
+            return $this->policy;
+        }
+
+        if ($this->policyRepository !== null) {
+            try {
+                $tenant = $this->resolveCurrentTenantId();
+                $found = $this->policyRepository->findByTenantId($tenant);
+                if ($found !== null) {
+                    $this->policy = $found;
+                    return $this->policy;
+                }
+            } catch (Throwable $e) {
+                if (function_exists('app') && app()->has(\Psr\Log\LoggerInterface::class)) {
+                    app(\Psr\Log\LoggerInterface::class)->debug($e->getMessage());
+                }
+                return null;
+            }
+        }
+
+        return null;
     }
 
     public function resolveRegistrationPaths(RouteDefinition $route): array
     {
-        if ($route->getScope() === RouteScope::API) {
+        if ($route->getScope() === RouteScope::API || $route->getPolicyType() === RouteDefinition::POLICY_STABLE_MACHINE) {
             $path = $route->getPath() ?? '';
             return $path !== '' ? [$path] : [];
         }
@@ -26,14 +75,16 @@ final class LocalizedPathResolver
         $fallbackChildSlug = (string)($route->getSlug() ?? '');
 
         $paths = [];
+        $basePaths = [];
+
         foreach ($this->supportedLocales as $locale) {
             $prefix = $prefixHref !== '' ? __($prefixHref, [], $locale) : '';
-            if ($prefix === $prefixHref) {
+            if ($prefix === $prefixHref || str_starts_with($prefix, 'routes.')) {
                 $prefix = $fallbackPrefixSlug;
             }
 
             $child = $childHref !== '' ? __($childHref, [], $locale) : '';
-            if ($child === $childHref) {
+            if ($child === $childHref || str_starts_with($child, 'routes.')) {
                 $child = $fallbackChildSlug;
             }
 
@@ -42,13 +93,28 @@ final class LocalizedPathResolver
                 $fullPath = '/';
             }
 
+            $basePaths[$fullPath] = true;
             $paths[$fullPath] = true;
         }
 
         if ($fallbackChildSlug !== '') {
             $fallbackPath = '/' . trim(trim($fallbackPrefixSlug, '/') . '/' . trim($fallbackChildSlug, '/'), '/');
             if ($fallbackPath !== '//') {
+                $basePaths[$fallbackPath] = true;
                 $paths[$fallbackPath] = true;
+            }
+        }
+
+        if ($route->getPolicyType() === RouteDefinition::POLICY_LOCALIZED_PUBLIC) {
+            foreach (array_keys($basePaths) as $basePath) {
+                foreach ($this->supportedLocales as $lang) {
+                    if ($basePath === '/') {
+                        $paths['/' . $lang] = true;
+                        $paths['/' . $lang . '/'] = true;
+                    } else {
+                        $paths['/' . $lang . $basePath] = true;
+                    }
+                }
             }
         }
 
@@ -57,7 +123,7 @@ final class LocalizedPathResolver
 
     public function resolveUrl(RouteDefinition $route, array $params = [], ?string $locale = null): string
     {
-        if ($route->getScope() === RouteScope::API) {
+        if ($route->getScope() === RouteScope::API || $route->getPolicyType() === RouteDefinition::POLICY_STABLE_MACHINE) {
             $pathTemplate = $route->getPath() ?? '';
             foreach ($params as $key => $val) {
                 $pathTemplate = (string)preg_replace('/\{' . preg_quote((string)$key, '/') . '(?::[^}]+)?\}/', rawurlencode((string)$val), $pathTemplate);
@@ -66,7 +132,17 @@ final class LocalizedPathResolver
         }
 
         if ($locale === null) {
-            $locale = function_exists('current_locale') ? current_locale() : 'en';
+            $locale = function_exists('current_locale') ? current_locale() : 'tr';
+        }
+
+        $policy = $this->getPolicy();
+
+        $wordLocale = $locale;
+        if ($policy !== null && !$policy->isLegacyUrl()) {
+            $urlMode = $policy->getUrlMode();
+            if ($urlMode === 'fixed') {
+                $wordLocale = $policy->getUrlFixedLocale();
+            }
         }
 
         $prefixHref = (string)($route->getPrefixHref() ?? '');
@@ -74,12 +150,12 @@ final class LocalizedPathResolver
         $fallbackPrefixSlug = (string)($route->getPrefixSlug() ?? '');
         $fallbackChildSlug = (string)($route->getSlug() ?? '');
 
-        $prefix = $prefixHref !== '' ? __($prefixHref, [], $locale) : '';
+        $prefix = $prefixHref !== '' ? __($prefixHref, [], $wordLocale) : '';
         if ($prefix === $prefixHref || str_starts_with($prefix, 'routes.')) {
             $prefix = $fallbackPrefixSlug;
         }
 
-        $child = $childHref !== '' ? __($childHref, [], $locale) : '';
+        $child = $childHref !== '' ? __($childHref, [], $wordLocale) : '';
         if ($child === $childHref || str_starts_with($child, 'routes.')) {
             $child = $fallbackChildSlug;
         }
@@ -93,6 +169,11 @@ final class LocalizedPathResolver
             $pathTemplate = (string)preg_replace('/\{' . preg_quote((string)$key, '/') . '(?::[^}]+)?\}/', rawurlencode((string)$val), $pathTemplate);
         }
 
+        $transformer = $this->parameterTransformer ?? (function_exists('app') && app()->has(RouteParameterTransformerInterface::class) ? app(RouteParameterTransformerInterface::class) : null);
+        if ($transformer !== null) {
+            $pathTemplate = $transformer->transform($pathTemplate, $params);
+        }
+
         if (str_contains($pathTemplate, '{slug}') && isset($params['id'])) {
             $pathTemplate = str_replace('{slug}', rawurlencode((string)$params['id']), $pathTemplate);
         }
@@ -100,6 +181,43 @@ final class LocalizedPathResolver
             $pathTemplate = str_replace('{id}', rawurlencode((string)$params['slug']), $pathTemplate);
         }
 
-        return site_url($pathTemplate);
+        $langQueryToAppend = null;
+
+        if ($policy !== null && !$policy->isLegacyUrl() && $route->getPolicyType() === RouteDefinition::POLICY_LOCALIZED_PUBLIC) {
+            $prefixMode = $policy->getUrlPrefixMode();
+            $defaultLocale = $policy->getUrlDefaultLocale();
+
+            if ($prefixMode === 'all') {
+                $langPrefix = '/' . $locale;
+                $pathTemplate = $pathTemplate === '/' ? $langPrefix : $langPrefix . $pathTemplate;
+            } elseif ($prefixMode === 'except_default') {
+                if ($locale !== $defaultLocale) {
+                    $langPrefix = '/' . $locale;
+                    $pathTemplate = $pathTemplate === '/' ? $langPrefix : $langPrefix . $pathTemplate;
+                }
+            } elseif ($prefixMode === 'none') {
+                if ($locale !== $defaultLocale) {
+                    $langQueryToAppend = $locale;
+                }
+            }
+        }
+
+        $url = site_url($pathTemplate);
+
+        if ($langQueryToAppend !== null) {
+            $separator = str_contains($url, '?') ? '&' : '?';
+            $url .= "{$separator}lang=" . rawurlencode($langQueryToAppend);
+        }
+
+        return $url;
+    }
+
+    private function resolveCurrentTenantId(): string
+    {
+        if (function_exists('app') && app()->has('tenant_id')) {
+            return (string)app()->get('tenant_id');
+        }
+
+        return 'default';
     }
 }

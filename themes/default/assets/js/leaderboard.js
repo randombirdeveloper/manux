@@ -176,11 +176,16 @@ const renderTable = (leaderboard, i18n, sort = 'reputation') => {
 };
 
 const renderEmpty = (i18n) => {
-  return `<div class="card p-12 text-center text-muted"><i class="fa-solid fa-trophy text-3xl mb-3 block text-dim"></i><p class="text-sm m-0">${escapeHtml(i18n.no_results || 'No results found.')}</p></div>`;
+  return `<div class="card p-12 text-center text-muted"><i class="fa-solid fa-trophy text-3xl mb-3 block text-dim"></i><p class="text-sm m-0">${escapeHtml(i18n.no_results || '')}</p></div>`;
 };
 
-export const initLeaderboard = () => {
-  const container = document.getElementById('leaderboard-app');
+let leaderboardPopstateBound = false;
+let currentLoadDataFn = null;
+
+export const initLeaderboard = (root = document) => {
+  if (typeof document === 'undefined') return;
+
+  const container = (root && root.querySelector) ? root.querySelector('#leaderboard-app') || document.getElementById('leaderboard-app') : document.getElementById('leaderboard-app');
   if (!container) return;
 
   let i18n = {};
@@ -190,7 +195,7 @@ export const initLeaderboard = () => {
     i18n = {};
   }
 
-  const contentEl = document.getElementById('leaderboard-content');
+  const contentEl = container.querySelector('#leaderboard-content') || document.getElementById('leaderboard-content');
   if (!contentEl) return;
 
   const periodLinks = container.querySelectorAll('.leaderboard-filter-btn[data-period]');
@@ -198,20 +203,21 @@ export const initLeaderboard = () => {
 
   let currentPeriod = container.dataset.initialPeriod || 'all_time';
   let currentSort = container.dataset.initialSort || 'reputation';
+  const baseUrl = container.dataset.leaderboardUrl || window.location.pathname.split('?')[0] || '';
 
   const updateButtons = () => {
     periodLinks.forEach(link => {
       const isActive = link.dataset.period === currentPeriod;
       link.classList.toggle('leaderboard-filter-btn--active', isActive);
       link.setAttribute('aria-selected', isActive ? 'true' : 'false');
-      link.href = `/leaderboard?period=${encodeURIComponent(link.dataset.period)}&sort=${encodeURIComponent(currentSort)}`;
+      link.href = `${baseUrl}?period=${encodeURIComponent(link.dataset.period)}&sort=${encodeURIComponent(currentSort)}`;
     });
 
     sortLinks.forEach(link => {
       const isActive = link.dataset.sort === currentSort;
       link.classList.toggle('leaderboard-sort-btn--active', isActive);
       link.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-      link.href = `/leaderboard?period=${encodeURIComponent(currentPeriod)}&sort=${encodeURIComponent(link.dataset.sort)}`;
+      link.href = `${baseUrl}?period=${encodeURIComponent(currentPeriod)}&sort=${encodeURIComponent(link.dataset.sort)}`;
     });
   };
 
@@ -237,7 +243,7 @@ export const initLeaderboard = () => {
   const loadData = async (period, sort, pushHistory = true) => {
     contentEl.classList.add('is-loading');
     try {
-      const url = `/leaderboard?period=${encodeURIComponent(period)}&sort=${encodeURIComponent(sort)}&ajax=1`;
+      const url = `${baseUrl}?period=${encodeURIComponent(period)}&sort=${encodeURIComponent(sort)}&ajax=1`;
       const response = await fetch(url, {
         headers: {
           'X-Requested-With': 'XMLHttpRequest',
@@ -253,17 +259,22 @@ export const initLeaderboard = () => {
       if (data.success && Array.isArray(data.leaderboard)) {
         updateView(period, sort, data.leaderboard);
         if (pushHistory) {
-          window.history.pushState({ period, sort }, '', `/leaderboard?period=${encodeURIComponent(period)}&sort=${encodeURIComponent(sort)}`);
+          window.history.pushState({ period, sort }, '', `${baseUrl}?period=${encodeURIComponent(period)}&sort=${encodeURIComponent(sort)}`);
         }
       }
     } catch {
-      window.location.href = `/leaderboard?period=${encodeURIComponent(period)}&sort=${encodeURIComponent(sort)}`;
+      window.location.href = `${baseUrl}?period=${encodeURIComponent(period)}&sort=${encodeURIComponent(sort)}`;
     } finally {
       contentEl.classList.remove('is-loading');
     }
   };
 
+  currentLoadDataFn = loadData;
+
   periodLinks.forEach(link => {
+    if (link.dataset.leaderboardBound) return;
+    link.dataset.leaderboardBound = 'true';
+
     link.addEventListener('click', (e) => {
       e.preventDefault();
       const period = link.dataset.period;
@@ -273,6 +284,9 @@ export const initLeaderboard = () => {
   });
 
   sortLinks.forEach(link => {
+    if (link.dataset.leaderboardBound) return;
+    link.dataset.leaderboardBound = 'true';
+
     link.addEventListener('click', (e) => {
       e.preventDefault();
       const sort = link.dataset.sort;
@@ -281,22 +295,41 @@ export const initLeaderboard = () => {
     });
   });
 
-  window.addEventListener('popstate', (e) => {
-    const urlParams = new URL(window.location.href).searchParams;
-    const period = (e.state && e.state.period) || urlParams.get('period') || 'all_time';
-    const sort = (e.state && e.state.sort) || urlParams.get('sort') || 'reputation';
-    loadData(period, sort, false);
-  });
+  if (!leaderboardPopstateBound && typeof window !== 'undefined') {
+    leaderboardPopstateBound = true;
+    window.addEventListener('popstate', (e) => {
+      const el = document.getElementById('leaderboard-app');
+      if (!el) return;
+      const urlParams = new URL(window.location.href).searchParams;
+      const period = (e.state && e.state.period) || urlParams.get('period') || 'all_time';
+      const sort = (e.state && e.state.sort) || urlParams.get('sort') || 'reputation';
+      if (typeof currentLoadDataFn === 'function') {
+        currentLoadDataFn(period, sort, false);
+      }
+    });
+  }
 };
 
-window.initLeaderboard = initLeaderboard;
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initLeaderboard);
-} else {
-  initLeaderboard();
+if (typeof window !== 'undefined') {
+  window.initLeaderboard = initLeaderboard;
 }
 
-document.addEventListener('htmx:afterSwap', () => {
-  initLeaderboard();
-});
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => initLeaderboard());
+  } else {
+    initLeaderboard();
+  }
+
+  document.addEventListener('htmx:load', (e) => {
+    initLeaderboard(e.target instanceof Element ? e.target : document);
+  });
+
+  document.addEventListener('htmx:afterSettle', (e) => {
+    initLeaderboard(e.target instanceof Element ? e.target : document);
+  });
+
+  document.addEventListener('htmx:historyRestore', () => {
+    initLeaderboard();
+  });
+}

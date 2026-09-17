@@ -40,9 +40,9 @@ final class OpenGraphBuilder
             if ($content === '') {
                 continue;
             }
-            $escapedContent = htmlspecialchars($content, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+            $escapedContent = sanitize($content);
             $attribute = str_starts_with($property, 'twitter:') ? 'name' : 'property';
-            $html[] = sprintf('<meta %s="%s" content="%s">', $attribute, htmlspecialchars($property, ENT_QUOTES, 'UTF-8'), $escapedContent);
+            $html[] = sprintf('<meta %s="%s" content="%s">', $attribute, sanitize($property), $escapedContent);
         }
 
         return implode(PHP_EOL, $html);

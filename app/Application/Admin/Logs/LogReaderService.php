@@ -10,7 +10,7 @@ final class LogReaderService
 
     public function __construct(?string $logPath = null)
     {
-        $this->logPath = $logPath ?? (dirname(__DIR__, 4) . '/storage/logs/app.log');
+        $this->logPath = $logPath ?? \App\Core\Path::storage('logs/app.log');
     }
 
     public function getRecentLines(int $limit = 100): array

@@ -43,6 +43,22 @@ class DatabaseAttachmentRepository implements AttachmentRepositoryInterface, Leg
         return $this->entityStore->findBy(Attachment::class, ['thread_id' => $threadId], ['id' => 'ASC']);
     }
 
+    public function findByThreadActive(int $threadId): array
+    {
+        return $this->entityStore->findBy(Attachment::class, [
+            'thread_id' => $threadId,
+            'status' => \App\Domain\Enums\AttachmentStatus::ACTIVE->value,
+        ], ['id' => 'ASC']);
+    }
+
+    public function findPendingByUser(int $userId): array
+    {
+        return $this->entityStore->findBy(Attachment::class, [
+            'user_id' => $userId,
+            'status' => \App\Domain\Enums\AttachmentStatus::PENDING->value,
+        ], ['id' => 'ASC']);
+    }
+
     public function save(object $attachment): void
     {
         $this->entityStore->save($attachment);

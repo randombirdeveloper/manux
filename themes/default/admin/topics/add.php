@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+\App\View\Theme\StyleLoader::getInstance()->enqueue('admin_topics_js');
+
 $storeUrl = route('admin.topics.store');
 ?>
 
@@ -14,14 +16,14 @@ $storeUrl = route('admin.topics.store');
             </div>
             <div>
                 <h1 class="text-xl font-bold text-white tracking-wide m-0">
-                    <?= htmlspecialchars(__('admin.modules.topics.create_topic'), ENT_QUOTES, 'UTF-8') ?>
+                    <?= sanitize(__('admin.modules.topics.create_topic')) ?>
                 </h1>
-                <p class="text-xs text-dark-muted mt-0.5 m-0"><?= htmlspecialchars(__('admin.modules.topics.create_topic_desc'), ENT_QUOTES, 'UTF-8') ?></p>
+                <p class="text-xs text-dark-muted mt-0.5 m-0"><?= sanitize(__('admin.modules.topics.create_topic_desc')) ?></p>
             </div>
         </div>
         <a href="<?= route('admin.topics') ?>" class="bg-dark-bg hover:bg-dark-elevated text-dark-muted hover:text-white text-xs font-semibold px-4 py-2.5 rounded-xl border border-dark-border transition-all flex items-center gap-2 no-underline">
             <i class="fa-solid fa-arrow-left"></i>
-            <span><?= htmlspecialchars(__('admin.common.cancel'), ENT_QUOTES, 'UTF-8') ?></span>
+            <span><?= sanitize(__('admin.common.cancel')) ?></span>
         </a>
     </div>
 
@@ -35,10 +37,10 @@ $storeUrl = route('admin.topics.store');
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
                             <i class="fa-solid fa-heading text-brand-500"></i>
-                            <span><?= htmlspecialchars(__('admin.modules.topics.topic_title'), ENT_QUOTES, 'UTF-8') ?></span>
+                            <span><?= sanitize(__('admin.modules.topics.topic_title')) ?></span>
                         </label>
                         <input type="text" id="adminInputTitle" name="title" required 
-                               placeholder="<?= htmlspecialchars(__('threads.title_placeholder'), ENT_QUOTES, 'UTF-8') ?>"
+                               placeholder="<?= sanitize(__('threads.title_placeholder')) ?>"
                                class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-brand-500 transition-colors shadow-inner">
                     </div>
 
@@ -46,12 +48,12 @@ $storeUrl = route('admin.topics.store');
                         <div>
                             <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
                                 <i class="fa-solid fa-folder text-amber-400"></i>
-                                <span><?= htmlspecialchars(__('admin.modules.categories.title'), ENT_QUOTES, 'UTF-8') ?></span>
+                                <span><?= sanitize(__('admin.modules.categories.title')) ?></span>
                             </label>
                             <select id="adminSelectCategory" name="category_id" data-searchable="true" class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500 transition-colors">
                                 <?php if (!empty($categories)): ?>
                                     <?php foreach ($categories as $c): ?>
-                                        <option value="<?= $c->id ?>"><?= htmlspecialchars($c->name) ?></option>
+                                        <option value="<?= $c->id ?>"><?= sanitize($c->name) ?></option>
                                     <?php endforeach; ?>
                                 <?php endif; ?>
                             </select>
@@ -59,13 +61,13 @@ $storeUrl = route('admin.topics.store');
                         <div>
                             <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
                                 <i class="fa-solid fa-tags text-indigo-400"></i>
-                                <span><?= htmlspecialchars(__('threads.prefix_label'), ENT_QUOTES, 'UTF-8') ?></span>
+                                <span><?= sanitize(__('threads.prefix_label')) ?></span>
                             </label>
                             <select id="adminSelectPrefix" name="prefix_id" class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500 transition-colors">
-                                <option value=""><?= htmlspecialchars(__('threads.no_prefix'), ENT_QUOTES, 'UTF-8') ?></option>
+                                <option value=""><?= sanitize(__('threads.no_prefix')) ?></option>
                                 <?php if (!empty($prefixes)): ?>
                                     <?php foreach ($prefixes as $p): ?>
-                                        <option value="<?= $p->id ?>"><?= htmlspecialchars($p->title ?? $p->name ?? '') ?></option>
+                                        <option value="<?= $p->id ?>"><?= sanitize($p->title ?? $p->name ?? '') ?></option>
                                     <?php endforeach; ?>
                                 <?php endif; ?>
                             </select>
@@ -75,7 +77,7 @@ $storeUrl = route('admin.topics.store');
                     <div>
                         <label class="block text-xs font-semibold uppercase tracking-wider text-dark-muted mb-2 flex items-center gap-2">
                             <i class="fa-solid fa-user-gear text-purple-400"></i>
-                            <span><?= htmlspecialchars(__('admin.modules.topics.owner_label'), ENT_QUOTES, 'UTF-8') ?></span>
+                            <span><?= sanitize(__('admin.modules.topics.owner_label')) ?></span>
                         </label>
                         <select id="adminSelectUser" name="user_id" data-searchable="true" class="w-full bg-dark-bg border border-dark-border/80 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-brand-500 transition-colors">
                             <?php 
@@ -84,11 +86,11 @@ $storeUrl = route('admin.topics.store');
                                 $isCurrent = ($u->id === $currentUserId);
                             ?>
                                 <option value="<?= $u->id ?>" <?= $isCurrent ? 'selected' : '' ?>>
-                                    <?= htmlspecialchars($u->username) . ' (ID: #' . $u->id . ') ' . ($isCurrent ? '- ' . __('admin.modules.topics.me_active') : '') ?>
+                                    <?= sanitize($u->username) . ' (ID: #' . $u->id . ') ' . ($isCurrent ? '- ' . __('admin.modules.topics.me_active') : '') ?>
                                 </option>
                             <?php endforeach; ?>
                         </select>
-                        <p class="text-[11px] text-dark-muted mt-1.5 m-0"><?= htmlspecialchars(__('admin.modules.topics.owner_desc'), ENT_QUOTES, 'UTF-8') ?></p>
+                        <p class="text-[11px] text-dark-muted mt-1.5 m-0"><?= sanitize(__('admin.modules.topics.owner_desc')) ?></p>
                     </div>
                 </div>
 
@@ -101,8 +103,8 @@ $storeUrl = route('admin.topics.store');
                                 <i class="fa-solid fa-thumbtack text-base"></i>
                             </div>
                             <div>
-                                <span class="block text-xs font-bold text-white group-hover:text-emerald-400 transition-colors"><?= htmlspecialchars(__('admin.modules.topics.pin'), ENT_QUOTES, 'UTF-8') ?></span>
-                                <span class="block text-[11px] text-dark-muted"><?= htmlspecialchars(__('admin.modules.topics.pin_desc'), ENT_QUOTES, 'UTF-8') ?></span>
+                                <span class="block text-xs font-bold text-white group-hover:text-emerald-400 transition-colors"><?= sanitize(__('admin.modules.topics.pin')) ?></span>
+                                <span class="block text-[11px] text-dark-muted"><?= sanitize(__('admin.modules.topics.pin_desc')) ?></span>
                             </div>
                         </div>
                         <div class="relative inline-flex items-center shrink-0">
@@ -118,8 +120,8 @@ $storeUrl = route('admin.topics.store');
                                 <i class="fa-solid fa-lock text-base"></i>
                             </div>
                             <div>
-                                <span class="block text-xs font-bold text-white group-hover:text-amber-400 transition-colors"><?= htmlspecialchars(__('admin.modules.topics.lock'), ENT_QUOTES, 'UTF-8') ?></span>
-                                <span class="block text-[11px] text-dark-muted"><?= htmlspecialchars(__('admin.modules.topics.lock_desc'), ENT_QUOTES, 'UTF-8') ?></span>
+                                <span class="block text-xs font-bold text-white group-hover:text-amber-400 transition-colors"><?= sanitize(__('admin.modules.topics.lock')) ?></span>
+                                <span class="block text-[11px] text-dark-muted"><?= sanitize(__('admin.modules.topics.lock_desc')) ?></span>
                             </div>
                         </div>
                         <div class="relative inline-flex items-center shrink-0">
@@ -134,21 +136,21 @@ $storeUrl = route('admin.topics.store');
                     <div class="flex items-center justify-between border-b border-dark-border/60 pb-3">
                         <label class="text-xs font-semibold uppercase tracking-wider text-dark-muted flex items-center gap-2">
                             <i class="fa-solid fa-align-left text-brand-400"></i>
-                            <span><?= htmlspecialchars(__('admin.modules.topics.content'), ENT_QUOTES, 'UTF-8') ?></span>
+                            <span><?= sanitize(__('admin.modules.topics.content')) ?></span>
                         </label>
                         <button type="button" id="adminBtnToggleCode" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-dark-bg hover:bg-dark-elevated text-dark-muted hover:text-white transition-all flex items-center gap-1.5 border border-dark-border">
                             <i class="fa-solid fa-code"></i>
-                            <span><?= htmlspecialchars(__('admin.modules.topics.editor_code_toggle'), ENT_QUOTES, 'UTF-8') ?></span>
+                            <span><?= sanitize(__('admin.modules.topics.editor_code_toggle')) ?></span>
                         </button>
                     </div>
 
                     
-                    <?php \App\View\ViewRenderer::include(__DIR__ . '/../partials/wysiwyg-toolbar.php', get_defined_vars()); ?>
+                    <?php \App\Core\FileLoader::include('theme.default.admin_wysiwyg_toolbar', get_defined_vars()); ?>
 
                     
                     <div id="adminEditorVisual" contenteditable="true" 
                          class="min-h-[220px] max-h-[400px] overflow-y-auto bg-dark-bg border border-dark-border/80 rounded-xl p-4 text-sm text-white focus:outline-none focus:border-brand-500 leading-relaxed shadow-inner">
-                        <p><?= htmlspecialchars(__('admin.modules.topics.editor_placeholder'), ENT_QUOTES, 'UTF-8') ?></p>
+                        <p><?= sanitize(__('admin.modules.topics.editor_placeholder')) ?></p>
                     </div>
 
                     
@@ -159,7 +161,7 @@ $storeUrl = route('admin.topics.store');
                 <div class="flex items-center justify-end gap-3 pt-2">
                     <button type="submit" class="w-full sm:w-auto bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs px-6 py-3 rounded-xl transition-all shadow-lg shadow-brand-600/30 flex items-center justify-center gap-2">
                         <i class="fa-solid fa-floppy-disk"></i>
-                        <span><?= htmlspecialchars(__('admin.common.save'), ENT_QUOTES, 'UTF-8') ?></span>
+                        <span><?= sanitize(__('admin.common.save')) ?></span>
                     </button>
                 </div>
             </form>
@@ -173,30 +175,30 @@ $storeUrl = route('admin.topics.store');
                 <div class="flex items-center justify-between border-b border-dark-border/60 pb-3">
                     <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-400">
                         <i class="fa-solid fa-eye text-sm"></i>
-                        <span><?= htmlspecialchars(__('admin.modules.topics.admin_sim_title'), ENT_QUOTES, 'UTF-8') ?></span>
+                        <span><?= sanitize(__('admin.modules.topics.admin_sim_title')) ?></span>
                     </div>
-                    <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono border border-emerald-500/20"><?= htmlspecialchars(__('threads.instant_view'), ENT_QUOTES, 'UTF-8') ?></span>
+                    <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-mono border border-emerald-500/20"><?= sanitize(__('threads.instant_view')) ?></span>
                 </div>
 
                 
                 <div class="space-y-3">
                     <div class="flex items-center gap-2 flex-wrap">
                         <span id="adminPreviewPrefixBadge" class="hidden px-2.5 py-1 rounded-md text-[11px] font-bold bg-brand-600/20 text-brand-400 border border-brand-500/30">
-                            <i class="fa-solid fa-tag mr-1"></i><span id="adminPreviewPrefixText"><?= htmlspecialchars(__('threads.no_prefix'), ENT_QUOTES, 'UTF-8') ?></span>
+                            <i class="fa-solid fa-tag mr-1"></i><span id="adminPreviewPrefixText"><?= sanitize(__('threads.no_prefix')) ?></span>
                         </span>
                         <span id="adminPreviewCategoryBadge" class="px-2.5 py-1 rounded-md text-[11px] font-semibold bg-dark-bg text-dark-muted border border-dark-border">
-                            <i class="fa-solid fa-folder mr-1 text-amber-400"></i><span id="adminPreviewCategoryText"><?= htmlspecialchars(__('messages.default_category'), ENT_QUOTES, 'UTF-8') ?></span>
+                            <i class="fa-solid fa-folder mr-1 text-amber-400"></i><span id="adminPreviewCategoryText"><?= sanitize(__('messages.default_category')) ?></span>
                         </span>
                         <span id="adminPreviewPinnedBadge" class="hidden px-2.5 py-1 rounded-md text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                            <i class="fa-solid fa-thumbtack mr-1"></i><?= htmlspecialchars(__('threads.pin_label'), ENT_QUOTES, 'UTF-8') ?>
+                            <i class="fa-solid fa-thumbtack mr-1"></i><?= sanitize(__('threads.pin_label')) ?>
                         </span>
                         <span id="adminPreviewLockedBadge" class="hidden px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                            <i class="fa-solid fa-lock mr-1"></i><?= htmlspecialchars(__('threads.lock_label'), ENT_QUOTES, 'UTF-8') ?>
+                            <i class="fa-solid fa-lock mr-1"></i><?= sanitize(__('threads.lock_label')) ?>
                         </span>
                     </div>
 
                     <h2 id="adminPreviewTitle" class="text-lg font-bold text-white leading-snug m-0 break-words">
-                        <?= htmlspecialchars(__('threads.preview_placeholder_title'), ENT_QUOTES, 'UTF-8') ?>
+                        <?= sanitize(__('threads.preview_placeholder_title')) ?>
                     </h2>
 
                     <div class="flex items-center gap-3 text-xs text-dark-muted border-b border-dark-border/40 pb-3 pt-1">
@@ -204,15 +206,15 @@ $storeUrl = route('admin.topics.store');
                             A
                         </div>
                         <div>
-                            <span id="adminPreviewAuthorName" class="font-bold text-white"><?= htmlspecialchars(__('threads.sys_admin'), ENT_QUOTES, 'UTF-8') ?></span>
-                            <span class="text-[10px] text-dark-muted block"><?= htmlspecialchars(__('threads.created_just_now'), ENT_QUOTES, 'UTF-8') ?></span>
+                            <span id="adminPreviewAuthorName" class="font-bold text-white"><?= sanitize(__('threads.sys_admin')) ?></span>
+                            <span class="text-[10px] text-dark-muted block"><?= sanitize(__('threads.created_just_now')) ?></span>
                         </div>
                     </div>
                 </div>
 
                 
                 <div id="adminPreviewContent" class="text-xs text-dark-muted leading-relaxed space-y-2 min-h-[80px] p-3 rounded-xl bg-dark-bg/60 border border-dark-border/40 break-words">
-                    <?= htmlspecialchars(__('admin.modules.topics.preview_admin_desc'), ENT_QUOTES, 'UTF-8') ?>
+                    <?= sanitize(__('admin.modules.topics.preview_admin_desc')) ?>
                 </div>
 
                 
@@ -220,11 +222,11 @@ $storeUrl = route('admin.topics.store');
                     <div class="flex items-center justify-between">
                         <h4 class="text-xs font-bold uppercase tracking-wider text-white m-0 flex items-center gap-2">
                             <i class="fa-solid fa-comments text-brand-400"></i>
-                            <span><?= htmlspecialchars(__('admin.modules.topics.simulated_replies'), ENT_QUOTES, 'UTF-8') ?> (<span id="adminSimRepliesCount">2</span>)</span>
+                            <span><?= sanitize(__('admin.modules.topics.simulated_replies')) ?> (<span id="adminSimRepliesCount">2</span>)</span>
                         </h4>
                         <button type="button" id="adminBtnAddSimReply" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-brand-600/20 hover:bg-brand-600 text-brand-300 hover:text-white transition-all border border-brand-500/30 flex items-center gap-1">
                             <i class="fa-solid fa-plus text-[10px]"></i>
-                            <span><?= htmlspecialchars(__('admin.modules.topics.add_sample_reply'), ENT_QUOTES, 'UTF-8') ?></span>
+                            <span><?= sanitize(__('admin.modules.topics.add_sample_reply')) ?></span>
                         </button>
                     </div>
 
@@ -235,12 +237,12 @@ $storeUrl = route('admin.topics.store');
                                     <div class="w-6 h-6 rounded-full bg-indigo-600/40 text-indigo-300 font-bold flex items-center justify-center text-[10px]">
                                         M
                                     </div>
-                                    <span class="font-bold text-white"><?= htmlspecialchars(__('admin.modules.topics.moderator_role'), ENT_QUOTES, 'UTF-8') ?></span>
+                                    <span class="font-bold text-white"><?= sanitize(__('admin.modules.topics.moderator_role')) ?></span>
                                 </div>
-                                <span class="text-[10px] text-dark-muted font-mono"><?= htmlspecialchars(__('admin.modules.topics.simulation_tag'), ENT_QUOTES, 'UTF-8') ?></span>
+                                <span class="text-[10px] text-dark-muted font-mono"><?= sanitize(__('admin.modules.topics.simulation_tag')) ?></span>
                             </div>
                             <p class="text-xs text-dark-muted leading-relaxed m-0">
-                                <?= htmlspecialchars(__('admin.modules.topics.sim_preview_text'), ENT_QUOTES, 'UTF-8') ?>
+                                <?= sanitize(__('admin.modules.topics.sim_preview_text')) ?>
                             </p>
                         </div>
                     </div>
@@ -252,4 +254,3 @@ $storeUrl = route('admin.topics.store');
     </div>
 </div>
 
-<script src="<?= asset('js/admin-topics.js') ?>"></script>

@@ -25,9 +25,9 @@ class TranslationOverrideApiController extends ApiController
         $theme = (string)($params['theme'] ?? $this->themeManager->getActiveTheme());
         $tenant = $this->tenantId($request);
 
-        $allowedLocales = ['en', 'tr', 'de'];
+        $allowedLocales = $this->allowedLocales();
         if (!in_array($locale, $allowedLocales, true)) {
-            $locale = 'en';
+            $locale = $allowedLocales[0] ?? 'en';
         }
 
         $overrides = $this->repository->getOverrides($locale, $theme, $tenant);
@@ -53,7 +53,7 @@ class TranslationOverrideApiController extends ApiController
         $theme = trim((string)($data['theme_name'] ?? $this->themeManager->getActiveTheme()));
         $tenant = $this->tenantId($request);
 
-        $allowedLocales = ['en', 'tr', 'de'];
+        $allowedLocales = $this->allowedLocales();
         if (!in_array($locale, $allowedLocales, true)) {
             throw new ValidationException(['locale' => [__('validation.in', ['attribute' => 'locale'])]]);
         }
@@ -85,7 +85,7 @@ class TranslationOverrideApiController extends ApiController
         $theme = trim((string)($data['theme_name'] ?? ($params['theme_name'] ?? $this->themeManager->getActiveTheme())));
         $tenant = $this->tenantId($request);
 
-        $allowedLocales = ['en', 'tr', 'de'];
+        $allowedLocales = $this->allowedLocales();
         if (!in_array($locale, $allowedLocales, true)) {
             throw new ValidationException(['locale' => [__('validation.in', ['attribute' => 'locale'])]]);
         }
@@ -114,7 +114,7 @@ class TranslationOverrideApiController extends ApiController
         $locale = isset($data['locale']) ? strtolower(trim((string)$data['locale'])) : null;
         $tenant = $this->tenantId($request);
 
-        $allowedLocales = ['en', 'tr', 'de'];
+        $allowedLocales = $this->allowedLocales();
         if ($locale !== null && !in_array($locale, $allowedLocales, true)) {
             throw new ValidationException(['locale' => [__('validation.in', ['attribute' => 'locale'])]]);
         }
@@ -125,6 +125,11 @@ class TranslationOverrideApiController extends ApiController
             'message' => __('messages.success'),
             'status' => 'reset',
         ]);
+    }
+
+    private function allowedLocales(): array
+    {
+        return supported_locales();
     }
 
     private function tenantId(Psr7Request $request): string

@@ -52,7 +52,7 @@ final class SQLiteRepositoryContractTest extends TestCase
         $report->target_type = 'thread';
         $report->target_id = 1;
         $report->reason = 'contract';
-        $report->status = 'pending';
+        $report->setStatus(\App\Domain\Enums\ReportStatus::PENDING);
         $reports->save($report);
         self::assertSame($report->id, $reports->findById((int)$report->id)?->id);
         self::assertNotEmpty($reports->findPending());

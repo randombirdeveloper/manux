@@ -10,6 +10,14 @@ return array (
     'edit' => 'Kategori Düzenleme',
     'view' => 'Kategorileri Görüntüleme',
   ),
+  'feed' => 
+  array (
+    'discover' => 
+    array (
+      'view' => 'Keşif Akışını Görüntüleme',
+    ),
+    'discover_view' => 'Keşif Akışını Görüntüleme',
+  ),
   'groups' => 
   array (
     'categories' => 'Kategori Yönetimi',
@@ -76,6 +84,11 @@ return array (
   array (
     'customize' => 'Tema Özelleştirme',
     'install' => 'Tema Yükleme/Silme',
+    'pagebuilder' => 
+    array (
+      'publish' => 'Tasarım ve Yerleşim Yayınlama',
+    ),
+    'pagebuilder_publish' => 'Tasarım ve Yerleşim Yayınlama',
     'view' => 'Temaları Listeleme',
   ),
   'thread' => 

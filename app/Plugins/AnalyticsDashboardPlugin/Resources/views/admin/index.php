@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+\App\View\Theme\StyleLoader::getInstance()
+    ->enqueue('apexcharts')
+    ->enqueue('analytics_dashboard_js');
 ?>
 <div class="space-y-6" data-analytics-dashboard data-url="<?= htmlspecialchars($analyticsDataUrl, ENT_QUOTES, 'UTF-8') ?>" data-users-label="<?= htmlspecialchars(__('admin.analytics.users'), ENT_QUOTES, 'UTF-8') ?>" data-threads-label="<?= htmlspecialchars(__('admin.analytics.threads'), ENT_QUOTES, 'UTF-8') ?>" data-posts-label="<?= htmlspecialchars(__('admin.analytics.posts'), ENT_QUOTES, 'UTF-8') ?>">
     <div class="flex items-center justify-between gap-4">
@@ -22,4 +25,4 @@ declare(strict_types=1);
         <section class="card p-6"><h2 class="text-lg font-bold text-white"><?= htmlspecialchars(__('admin.analytics.categories'), ENT_QUOTES, 'UTF-8') ?></h2><div class="space-y-2" data-analytics-categories></div></section>
     </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js" integrity="sha384-LoktLSu+KN7O05Gi2Epno0XhcstpeXAu40T7IP2JC5OZ2qKi/oE9znxViQS3yYn5" crossorigin="anonymous" defer></script>
+

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Application\Services\ForumLayoutSettingsService;
+use App\Domain\ValueObjects\ForumLayoutContext;
+use App\Domain\ValueObjects\ForumLayoutMode;
 use App\Modules\Experience\Domain\Repository\UserThemePreferenceRepositoryInterface;
 use App\View\ThemeCustomizer;
 use App\View\ThemeManager;
@@ -13,7 +16,8 @@ class ThemeResolutionService
     public function __construct(
         private readonly ?ThemeManager $themeManager = null,
         private readonly ?ThemeCustomizer $themeCustomizer = null,
-        private readonly ?UserThemePreferenceRepositoryInterface $userPrefs = null
+        private readonly ?UserThemePreferenceRepositoryInterface $userPrefs = null,
+        private readonly ?ForumLayoutSettingsService $layoutSettingsService = null
     ) {
     }
 
@@ -68,5 +72,64 @@ class ThemeResolutionService
         }
 
         return $defaultOrientation;
+    }
+
+    public function resolveLayout(string $tenantId = 'default', ?string $themeName = null): ForumLayoutMode
+    {
+        $resolvedTheme = $themeName ?? $this->resolveTheme($tenantId);
+        $themeManager = $this->themeManager ?? (function_exists('app') && app()->has(ThemeManager::class) ? app(ThemeManager::class) : new ThemeManager());
+        $themeConfig = $themeManager->getThemeConfig($resolvedTheme);
+        $supports = $themeConfig['supports'] ?? [];
+        if (!in_array('sidebar-layout', $supports, true)) {
+            return ForumLayoutMode::Classic;
+        }
+
+        $previewMode = $_GET['preview_layout'] ?? ($_SESSION['forum_layout_preview'] ?? null);
+        if (is_string($previewMode) && ($previewMode === 'classic' || $previewMode === 'sidebar')) {
+            $previewEnum = ForumLayoutMode::tryFrom($previewMode);
+            if ($previewEnum !== null) {
+                return $previewEnum;
+            }
+        }
+
+        $service = $this->layoutSettingsService ?? (function_exists('app') && app()->has(ForumLayoutSettingsService::class) ? app(ForumLayoutSettingsService::class) : null);
+        if ($service === null) {
+            return ForumLayoutMode::Classic;
+        }
+
+        return $service->getMode($resolvedTheme, $tenantId);
+    }
+
+    public function isPreviewMode(): bool
+    {
+        $previewMode = $_GET['preview_layout'] ?? ($_SESSION['forum_layout_preview'] ?? null);
+        return is_string($previewMode) && ($previewMode === 'classic' || $previewMode === 'sidebar');
+    }
+
+    public function getPreviewMode(): ?ForumLayoutMode
+    {
+        $previewMode = $_GET['preview_layout'] ?? ($_SESSION['forum_layout_preview'] ?? null);
+        if (is_string($previewMode) && ($previewMode === 'classic' || $previewMode === 'sidebar')) {
+            return ForumLayoutMode::tryFrom($previewMode);
+        }
+
+        return null;
+    }
+
+    public function resolveLayoutContext(string $tenantId = 'default', ?string $themeName = null): ForumLayoutContext
+    {
+        $resolvedTheme = $themeName ?? $this->resolveTheme($tenantId);
+        $layoutMode = $this->resolveLayout($tenantId, $resolvedTheme);
+        $service = $this->layoutSettingsService ?? (function_exists('app') && app()->has(ForumLayoutSettingsService::class) ? app(ForumLayoutSettingsService::class) : null);
+        if ($service === null) {
+            return new ForumLayoutContext($tenantId, $resolvedTheme, $layoutMode, 1);
+        }
+
+        $context = $service->getContext($resolvedTheme, $tenantId);
+        if ($context->layout !== $layoutMode) {
+            return $context->withMode($layoutMode);
+        }
+
+        return $context;
     }
 }

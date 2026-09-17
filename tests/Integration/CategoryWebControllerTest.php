@@ -62,7 +62,7 @@ final class CategoryWebControllerTest extends TestCase
 
     public function testShowReturns404ForNonexistentCategory(): void
     {
-        $request = new Psr7Request('GET', '/category/nonexistent');
+        $request = new Psr7Request('GET', route_path('categories.show', ['slug' => 'nonexistent']));
         $response = $this->controller->show($request, 'nonexistent');
 
         self::assertSame(404, $response->getStatusCode());
@@ -86,7 +86,7 @@ final class CategoryWebControllerTest extends TestCase
 
         $prefix = new ThreadPrefix();
         $prefix->name = 'Guide';
-        $prefix->color = '#10b981';
+        $prefix->text_color = '#10b981';
         $prefix->bg_color = 'rgba(16,185,129,0.15)';
         $this->em->save($prefix);
         $prefixId = (int)$prefix->id;
@@ -104,7 +104,7 @@ final class CategoryWebControllerTest extends TestCase
             $this->em->save($thread);
         }
 
-        $requestPage1 = new Psr7Request('GET', '/category/general-discussion?page=1');
+        $requestPage1 = new Psr7Request('GET', route_path('categories.show', ['slug' => 'general-discussion']) . '?page=1');
         $responsePage1 = $this->controller->show($requestPage1, 'general-discussion');
 
         self::assertSame(200, $responsePage1->getStatusCode());
@@ -112,14 +112,14 @@ final class CategoryWebControllerTest extends TestCase
         self::assertStringContainsString('General Discussion', $htmlPage1);
         self::assertStringContainsString('page=2', $htmlPage1);
 
-        $requestPage2 = new Psr7Request('GET', '/category/general-discussion?page=2');
+        $requestPage2 = new Psr7Request('GET', route_path('categories.show', ['slug' => 'general-discussion']) . '?page=2');
         $responsePage2 = $this->controller->show($requestPage2, 'general-discussion');
 
         self::assertSame(200, $responsePage2->getStatusCode());
         $htmlPage2 = (string)$responsePage2->getBody();
         self::assertStringContainsString('page=1', $htmlPage2);
 
-        $requestPrefix = new Psr7Request('GET', "/category/general-discussion?prefix={$prefixId}");
+        $requestPrefix = new Psr7Request('GET', route_path('categories.show', ['slug' => 'general-discussion']) . '?prefix={$prefixId}');
         $responsePrefix = $this->controller->show($requestPrefix, 'general-discussion');
 
         self::assertSame(200, $responsePrefix->getStatusCode());
@@ -135,7 +135,7 @@ final class CategoryWebControllerTest extends TestCase
         $category->is_active = false;
         $this->em->save($category);
 
-        $request = new Psr7Request('GET', '/category/archived-section');
+        $request = new Psr7Request('GET', route_path('categories.show', ['slug' => 'archived-section']));
         $response = $this->controller->show($request, 'archived-section');
 
         self::assertSame(403, $response->getStatusCode());
@@ -152,7 +152,7 @@ final class CategoryWebControllerTest extends TestCase
         $_SESSION['user_id'] = 45;
         $this->auth->deny(45, 'category.manage');
 
-        $request = new Psr7Request('GET', '/category/hidden-archive');
+        $request = new Psr7Request('GET', route_path('categories.show', ['slug' => 'hidden-archive']));
         $response = $this->controller->show($request, 'hidden-archive');
 
         self::assertSame(403, $response->getStatusCode());
@@ -169,7 +169,7 @@ final class CategoryWebControllerTest extends TestCase
         $_SESSION['user_id'] = 88;
         $this->auth->allow(88, 'category.manage');
 
-        $request = new Psr7Request('GET', '/category/staff-archive');
+        $request = new Psr7Request('GET', route_path('categories.show', ['slug' => 'staff-archive']));
         $response = $this->controller->show($request, 'staff-archive');
 
         self::assertSame(200, $response->getStatusCode());

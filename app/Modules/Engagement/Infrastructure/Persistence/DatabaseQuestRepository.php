@@ -10,9 +10,10 @@ use App\Database\EntityManager;
 use App\Domain\Entities\DailyQuest;
 use App\Domain\Entities\User;
 use App\Domain\Entities\UserQuestProgress;
+use App\Domain\Repositories\QuestRepositoryInterface as LegacyQuestRepositoryInterface;
 use App\Modules\Engagement\Domain\Repository\QuestRepositoryInterface;
 
-class DatabaseQuestRepository implements QuestRepositoryInterface
+class DatabaseQuestRepository implements QuestRepositoryInterface, LegacyQuestRepositoryInterface
 {
     private EntityStoreInterface $em;
 

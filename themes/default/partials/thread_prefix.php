@@ -21,7 +21,7 @@ if ($translatedName === $prefixKey) {
     $translatedName = $pName !== '' ? $pName : (string)__('threads.prefix_label') . ' #' . $pId;
 }
 ?>
-<span class="prefix-badge prefix-badge--default" data-prefix-id="<?= $pId ?>" data-prefix-bg="<?= htmlspecialchars($pBg) ?>" data-prefix-color="<?= htmlspecialchars($pColor) ?>">
+<span class="prefix-badge prefix-badge--default" data-prefix-id="<?= $pId ?>" data-prefix-bg="<?= sanitize($pBg) ?>" data-prefix-color="<?= sanitize($pColor) ?>">
     <i class="fa-solid fa-tag text-[10px]"></i>
-    <span><?= htmlspecialchars($translatedName) ?></span>
+    <span><?= sanitize($translatedName) ?></span>
 </span>

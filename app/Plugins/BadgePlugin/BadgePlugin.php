@@ -53,8 +53,7 @@ class BadgePlugin implements PluginInterface
                 return '';
             }
 
-            $componentPath = __DIR__ . '/Resources/views/components/badge_list.php';
-            return \App\View\ViewRenderer::capture($componentPath, ['badges' => $badges]);
+            return \App\Core\FileLoader::capture('plugin.badge.views.badge_list', ['badges' => $badges]);
         });
 
         if ($container->has(Router::class)) {

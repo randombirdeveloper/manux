@@ -44,7 +44,7 @@ class GraphQLAndOAuthTest extends TestCase
         };
         $controller = new GraphQLController($executor, true);
 
-        $req = new Psr7Request('POST', '/graphql', [], json_encode([
+        $req = new Psr7Request('POST', route_path('graphql'), [], json_encode([
             'query' => '{ threads { id title } posts { id content } }',
         ]));
         $res = $controller->handle($req);
@@ -58,7 +58,7 @@ class GraphQLAndOAuthTest extends TestCase
     public function testGraphQLIsExplicitlyDisabledByDefault(): void
     {
         $controller = new GraphQLController();
-        $request = new Psr7Request('POST', '/graphql', [], json_encode(['query' => '{ threads { id } }']));
+        $request = new Psr7Request('POST', route_path('graphql'), [], json_encode(['query' => '{ threads { id } }']));
 
         self::assertSame(410, $controller->handle($request)->getStatusCode());
     }

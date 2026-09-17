@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+\App\View\Theme\StyleLoader::getInstance()->enqueue('theme_postbit_js')->enqueue('theme_code_highlight_js');
+
 use App\Events\Hook;
 
 if (!isset($post)) {
@@ -92,9 +94,9 @@ $isLocked = !empty($thread->is_locked);
 $replyAvail = $replyAvailability ?? [];
 $isGuest = !empty($replyAvail['is_guest']) || ($currentUserId <= 0);
 $canReply = !empty($replyAvail['can_reply']) || (empty($replyAvail) && !$isLocked && $currentUserId > 0);
-$threadIdVal = isset($thread) && is_object($thread) ? (int)$thread->id : (int)($post->thread_id ?? 0);
-$threadUrl = function_exists('route') ? route('threads.show', ['id' => $threadIdVal]) : "/threads/{$threadIdVal}";
-$loginUrl = (string)($replyAvail['login_url'] ?? ((function_exists('route') ? route('login') : '/login') . '?return_to=' . urlencode($threadUrl . '#reply-editor')));
+$threadTarget = (isset($thread) && is_object($thread)) ? $thread : (int)($post->thread_id ?? 0);
+$threadUrl = thread_url($threadTarget);
+$loginUrl = (string)($replyAvail['login_url'] ?? (route('login') . '?return_to=' . urlencode($threadUrl . '#reply-editor')));
 
 $postsPerms = $postsPermissions ?? [];
 $canManageThreads = !empty($postsPerms['can_manage_threads']);
@@ -113,6 +115,8 @@ $filteredContent = class_exists(Hook::class)
 
 $formatter = new \App\View\Editor\MarkdownEditorFormatter();
 $renderedContent = $formatter->render((string)$filteredContent);
+$ugcProcessor = new \App\Seo\UgcLinkProcessor();
+$renderedContent = $ugcProcessor->process($renderedContent);
 
 $postAttachmentsHtml = function_exists('render_slot') ? render_slot('post.attachments', ['post_id' => $postId]) : '';
 
@@ -124,67 +128,50 @@ $hasExtraStats = (!empty($visibleUserFields['posts_count']) && $postAuthorPostsC
     || !empty($visibleUserFields['reputation'])
     || (!empty($visibleUserFields['join_date']) && $postAuthorJoined !== '');
 
-$displayDate = substr($postCreatedAt, 0, 16);
-if ($postCreatedAt !== '') {
-    $timeVal = strtotime($postCreatedAt);
-    if ($timeVal !== false) {
-        $locale = function_exists('current_locale') ? current_locale() : ($_SESSION['locale'] ?? 'tr');
-        $d = (int)date('j', $timeVal);
-        $m = (int)date('n', $timeVal);
-        $y = date('Y', $timeVal);
-        $hm = date('H:i', $timeVal);
-        $trM = [1 => 'Oca', 2 => 'Şub', 3 => 'Mar', 4 => 'Nis', 5 => 'May', 6 => 'Haz', 7 => 'Tem', 8 => 'Ağu', 9 => 'Eyl', 10 => 'Eki', 11 => 'Kas', 12 => 'Ara'];
-        $enM = [1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'May', 6 => 'Jun', 7 => 'Jul', 8 => 'Aug', 9 => 'Sep', 10 => 'Oct', 11 => 'Nov', 12 => 'Dec'];
-        $deM = [1 => 'Jan', 2 => 'Feb', 3 => 'Mär', 4 => 'Apr', 5 => 'Mai', 6 => 'Jun', 7 => 'Jul', 8 => 'Aug', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Dez'];
-        $monthStr = match ($locale) {
-            'en' => $enM[$m] ?? (string)$m,
-            'de' => $deM[$m] ?? (string)$m,
-            default => $trM[$m] ?? (string)$m,
-        };
-        $displayDate = "{$d} {$monthStr} {$y} {$hm}";
-    }
-}
+$displayDate = function_exists('format_date_role') 
+    ? format_date_role($postCreatedAt, 'date_time')
+    : substr($postCreatedAt, 0, 16);
 ?>
 <article class="postbit <?= $orientation === 'vertical' ? 'postbit--vertical' : 'postbit--horizontal' ?> <?= $isSolution ? 'postbit--solution' : '' ?>" id="post-<?= $postId ?>" data-post-id="<?= $postId ?>">
     <div class="postbit__header">
         <div class="postbit__header-meta">
             <span class="postbit__number">#<?= $postNumber ?></span>
-            <time datetime="<?= htmlspecialchars($postCreatedAt) ?>"><?= htmlspecialchars($displayDate) ?></time>
+            <time datetime="<?= sanitize($postCreatedAt) ?>"><?= sanitize($displayDate) ?></time>
             <?php if (!empty($lastReadPostId) && $postId > (int)$lastReadPostId): ?>
                 <span class="badge badge--primary text-[10px]">
-                    <i class="fa-solid fa-sparkles mr-1" aria-hidden="true"></i><?= htmlspecialchars((string)__('theme.read_position.new_posts')) ?>
+                    <i class="fa-solid fa-sparkles mr-1" aria-hidden="true"></i><?= sanitize((string)__('theme.read_position.new_posts')) ?>
                 </span>
             <?php endif; ?>
             <?php if ($isSolution): ?>
                 <span class="badge badge--success">
-                    <i class="fa-solid fa-check mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.solution')) ?>
+                    <i class="fa-solid fa-check mr-1" aria-hidden="true"></i><?= sanitize(__('theme.postbit.solution')) ?>
                 </span>
             <?php endif; ?>
         </div>
         <div class="postbit__header-actions">
-            <a href="#post-<?= $postId ?>" class="postbit__permalink" aria-label="<?= htmlspecialchars((string)__('threads.link_to_post')) ?>" title="<?= htmlspecialchars((string)__('threads.link_to_post')) ?>">
+            <a href="#post-<?= $postId ?>" class="postbit__permalink" aria-label="<?= sanitize((string)__('threads.link_to_post')) ?>" title="<?= sanitize((string)__('threads.link_to_post')) ?>">
                 <i class="fa-solid fa-link text-xs" aria-hidden="true"></i>
             </a>
 
             <?php if ($hasPostMenu): ?>
                 <div class="dropdown postbit__menu-dropdown">
-                    <button type="button" class="btn btn--ghost btn--icon btn--xs dropdown-toggle" aria-expanded="false" aria-haspopup="true" aria-label="<?= htmlspecialchars((string)__('threads.more_actions')) ?>" title="<?= htmlspecialchars((string)__('threads.more_actions')) ?>">
+                    <button type="button" class="btn btn--ghost btn--icon btn--xs dropdown-toggle" aria-expanded="false" aria-haspopup="true" aria-label="<?= sanitize((string)__('threads.more_actions')) ?>" title="<?= sanitize((string)__('threads.more_actions')) ?>">
                         <i class="fa-solid fa-ellipsis text-xs" aria-hidden="true"></i>
                     </button>
                     <div class="dropdown-menu dropdown-menu--right text-xs">
                         <?php if ($canEditThis && $postNumber === 1): ?>
-                            <a href="<?= htmlspecialchars(route('threads.edit', ['id' => $thread->id])) ?>" class="dropdown-item">
-                                <i class="fa-solid fa-pen-to-square mr-1.5" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.edit')) ?>
+                            <a href="<?= sanitize(route('threads.edit', ['id' => $thread->id])) ?>" class="dropdown-item">
+                                <i class="fa-solid fa-pen-to-square mr-1.5" aria-hidden="true"></i><?= sanitize(__('theme.postbit.edit')) ?>
                             </a>
                         <?php endif; ?>
                         <?php if ($canDeleteThis): ?>
-                            <button type="button" class="dropdown-item dropdown-item--danger w-full text-left" data-action="delete-post" data-post-id="<?= $postId ?>" data-confirm="<?= htmlspecialchars(__('theme.postbit.delete_confirm')) ?>">
-                                <i class="fa-solid fa-trash mr-1.5" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.delete')) ?>
+                            <button type="button" class="dropdown-item dropdown-item--danger w-full text-left" data-action="delete-post" data-post-id="<?= $postId ?>" data-delete-url="<?= sanitize(route('api.v1.delete.posts.id', ['id' => $postId]), 'url') ?>" data-confirm="<?= sanitize(__('theme.postbit.delete_confirm')) ?>" data-swal-confirm-text="<?= sanitize(__('theme.postbit.delete')) ?>" data-swal-cancel-text="<?= sanitize(__('admin.common.cancel')) ?>" data-swal-post-deleted="<?= sanitize(__('theme.postbit.delete_success')) ?>">
+                                <i class="fa-solid fa-trash mr-1.5" aria-hidden="true"></i><?= sanitize(__('theme.postbit.delete')) ?>
                             </button>
                         <?php endif; ?>
                         <?php if ($canReportThis): ?>
-                            <button type="button" class="dropdown-item w-full text-left text-dim" data-report-post="<?= $postId ?>" data-post-id="<?= $postId ?>" aria-label="<?= htmlspecialchars(__('theme.postbit.report')) ?>">
-                                <i class="fa-solid fa-flag mr-1.5" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.report')) ?>
+                            <button type="button" class="dropdown-item w-full text-left text-dim" data-report-post="<?= $postId ?>" data-post-id="<?= $postId ?>" aria-label="<?= sanitize(__('theme.postbit.report')) ?>" data-report-title="<?= sanitize(__('theme.postbit.report_title')) ?>" data-report-placeholder="<?= sanitize(__('theme.postbit.report_placeholder')) ?>" data-report-submit="<?= sanitize(__('messages.submit')) ?>" data-report-cancel="<?= sanitize(__('admin.common.cancel')) ?>" data-report-required="<?= sanitize(__('theme.postbit.report_reason_required')) ?>" data-report-success="<?= sanitize(__('theme.postbit.report_success')) ?>" data-report-fail="<?= sanitize(__('theme.postbit.operation_failed')) ?>">
+                                <i class="fa-solid fa-flag mr-1.5" aria-hidden="true"></i><?= sanitize(__('theme.postbit.report')) ?>
                             </button>
                         <?php endif; ?>
                     </div>
@@ -196,37 +183,36 @@ if ($postCreatedAt !== '') {
     <div class="postbit__body-wrap">
         <div class="postbit__user">
             <?php
-            $authorIdentifier = $postAuthorName !== '' ? $postAuthorName : (string)$postAuthorId;
-            $authorProfileUrl = function_exists('route')
-                ? route('user.profile', ['username' => $authorIdentifier, 'id' => $authorIdentifier])
-                : url('/u/' . rawurlencode($authorIdentifier));
+            $authorProfileUrl = (function_exists('route') && $postAuthorId > 0)
+                ? route('user.profile', ['username' => ($postAuthorName !== '' ? $postAuthorName : 'user'), 'id' => (string)$postAuthorId])
+                : '#';
             ?>
             <?php if (!empty($visibleUserFields['avatar'])): ?>
                 <div class="postbit__avatar-wrap" data-user-card-hover data-user-id="<?= $postAuthorId ?>">
-                    <a href="<?= htmlspecialchars($authorProfileUrl) ?>" class="block">
+                    <a href="<?= sanitize($authorProfileUrl) ?>" class="block">
                         <?php if ($postAuthorAvatar !== ''): ?>
-                            <img src="<?= htmlspecialchars($postAuthorAvatar) ?>" alt="<?= htmlspecialchars($postAuthorName) ?>" class="postbit__avatar" />
+                            <img src="<?= sanitize($postAuthorAvatar) ?>" alt="<?= sanitize($postAuthorName) ?>" class="postbit__avatar" width="48" height="48" loading="<?= $postNumber > 1 ? 'lazy' : 'eager' ?>" decoding="async" />
                         <?php else: ?>
-                            <div class="postbit__avatar-fallback postbit__avatar-fallback--palette-<?= $paletteIndex ?>"><?= htmlspecialchars($authorInitials) ?></div>
+                            <div class="postbit__avatar-fallback postbit__avatar-fallback--palette-<?= $paletteIndex ?>"><?= sanitize($authorInitials) ?></div>
                         <?php endif; ?>
                     </a>
                     <?php if (!empty($visibleUserFields['online_status']) && $hasVerifiedOnline): ?>
-                        <span class="postbit__online-dot <?= $postIsOnline ? 'postbit__online-dot--online' : 'postbit__online-dot--offline' ?>" title="<?= htmlspecialchars($postIsOnline ? __('theme.postbit.online') : __('theme.postbit.offline')) ?>"></span>
+                        <span class="postbit__online-dot <?= $postIsOnline ? 'postbit__online-dot--online' : 'postbit__online-dot--offline' ?>" title="<?= sanitize($postIsOnline ? __('theme.postbit.online') : __('theme.postbit.offline')) ?>"></span>
                     <?php endif; ?>
                 </div>
             <?php endif; ?>
 
             <div class="postbit__user-details">
                 <?php if (!empty($visibleUserFields['username'])): ?>
-                    <a href="<?= htmlspecialchars($authorProfileUrl) ?>" class="postbit__username hover:text-primary font-bold" data-user-card-hover data-user-id="<?= $postAuthorId ?>">
-                        <?= htmlspecialchars($postAuthorName) ?>
+                    <a href="<?= sanitize($authorProfileUrl) ?>" class="postbit__username hover:text-primary font-bold" data-user-card-hover data-user-id="<?= $postAuthorId ?>">
+                        <?= sanitize($postAuthorName) ?>
                     </a>
                 <?php endif; ?>
                 <?php if (!empty($visibleUserFields['badge'])): ?>
-                    <span class="postbit__user-badge"><?= htmlspecialchars($postAuthorRole) ?></span>
+                    <span class="postbit__user-badge"><?= sanitize($postAuthorRole) ?></span>
                 <?php endif; ?>
                 <?php if (!empty($visibleUserFields['custom_title']) && $postAuthorTitle !== ''): ?>
-                    <span class="postbit__user-title"><?= htmlspecialchars($postAuthorTitle) ?></span>
+                    <span class="postbit__user-title"><?= sanitize($postAuthorTitle) ?></span>
                 <?php endif; ?>
             </div>
 
@@ -237,20 +223,20 @@ if ($postCreatedAt !== '') {
                         data-user-card-trigger
                         aria-controls="user-hover-card"
                         data-user-id="<?= $postAuthorId ?>"
-                        data-username="<?= htmlspecialchars($postAuthorName) ?>"
-                        data-avatar="<?= htmlspecialchars(!empty($visibleUserFields['avatar']) ? $postAuthorAvatar : '') ?>"
-                        data-role="<?= htmlspecialchars(!empty($visibleUserFields['badge']) ? $postAuthorRole : '') ?>"
-                        data-title="<?= htmlspecialchars(!empty($visibleUserFields['custom_title']) ? $postAuthorTitle : '') ?>"
+                        data-username="<?= sanitize($postAuthorName) ?>"
+                        data-avatar="<?= sanitize(!empty($visibleUserFields['avatar']) ? $postAuthorAvatar : '') ?>"
+                        data-role="<?= sanitize(!empty($visibleUserFields['badge']) ? $postAuthorRole : '') ?>"
+                        data-title="<?= sanitize(!empty($visibleUserFields['custom_title']) ? $postAuthorTitle : '') ?>"
                         data-posts="<?= !empty($visibleUserFields['posts_count']) ? $postAuthorPostsCount : '' ?>"
                         data-reputation="<?= !empty($visibleUserFields['reputation']) ? $postAuthorRep : '' ?>"
-                        data-joined="<?= htmlspecialchars(!empty($visibleUserFields['join_date']) ? substr($postAuthorJoined, 0, 10) : '') ?>"
-                        data-profile-url="<?= htmlspecialchars($authorProfileUrl) ?>"
+                        data-joined="<?= sanitize(!empty($visibleUserFields['join_date']) ? (function_exists('format_localized_date') ? format_localized_date($postAuthorJoined) : substr($postAuthorJoined, 0, 10)) : '') ?>"
+                        data-profile-url="<?= sanitize($authorProfileUrl) ?>"
                         aria-haspopup="dialog"
                         aria-expanded="false"
-                        aria-label="<?= htmlspecialchars((string)__('threads.member_info')) ?>"
-                        title="<?= htmlspecialchars((string)__('threads.member_info')) ?>">
+                        aria-label="<?= sanitize((string)__('threads.member_info')) ?>"
+                        title="<?= sanitize((string)__('threads.member_info')) ?>">
                     <i class="fa-solid fa-circle-info text-[11px]" aria-hidden="true"></i>
-                    <span><?= htmlspecialchars((string)__('threads.member_info')) ?></span>
+                    <span><?= sanitize((string)__('threads.member_info')) ?></span>
                 </button>
             </div>
         </div>
@@ -267,11 +253,11 @@ if ($postCreatedAt !== '') {
             <?php if ($signatureVisible && $postSignature !== ''): ?>
                 <div class="postbit__signature-wrap">
                     <div class="postbit__signature" id="signature-<?= $postId ?>">
-                        <?= nl2br(htmlspecialchars($postSignature)) ?>
+                        <?= nl2br(sanitize($postSignature)) ?>
                     </div>
                     <?php if (mb_strlen($postSignature) > 120 || substr_count($postSignature, "\n") >= 3): ?>
                         <button type="button" class="postbit__signature-toggle" data-action="toggle-signature" data-target="signature-<?= $postId ?>" aria-expanded="false">
-                            <span class="signature-toggle-text"><?= htmlspecialchars((string)__('threads.expand_signature')) ?></span>
+                            <span class="signature-toggle-text"><?= sanitize((string)__('threads.expand_signature')) ?></span>
                             <i class="fa-solid fa-chevron-down text-[10px] ml-1" aria-hidden="true"></i>
                         </button>
                     <?php endif; ?>
@@ -322,17 +308,17 @@ if ($postCreatedAt !== '') {
                                 }
                             }
                             $isActive = isset($activeReactionMap[$typeKey]);
-                            $endpoint = "/api/v1/posts/{$postId}/reactions/{$typeKey}";
+                            $endpoint = route_path('api.v1.put.posts.id.reactions.type', ['id' => $postId, 'type' => $typeKey]);
                             ?>
                             <button type="button"
                                 class="reaction-btn <?= $isActive ? 'reaction-btn--active' : '' ?>"
-                                data-endpoint="<?= htmlspecialchars($endpoint) ?>"
+                                data-endpoint="<?= sanitize($endpoint) ?>"
                                 data-post-id="<?= $postId ?>"
-                                data-reaction-type="<?= htmlspecialchars($typeKey) ?>"
+                                data-reaction-type="<?= sanitize($typeKey) ?>"
                                 data-active="<?= $isActive ? 'true' : 'false' ?>"
-                                data-csrf="<?= htmlspecialchars(csrf_token()) ?>"
-                                title="<?= htmlspecialchars($typeItem['label']) ?>"
-                                aria-label="<?= htmlspecialchars($typeItem['label']) ?>">
+                                data-csrf="<?= sanitize(csrf_token()) ?>"
+                                title="<?= sanitize($typeItem['label']) ?>"
+                                aria-label="<?= sanitize($typeItem['label']) ?>">
                                 <span class="reaction-btn__icon <?= $typeItem['color'] ?>" aria-hidden="true">
                                     <i class="<?= $typeItem['icon'] ?>"></i>
                                 </span>
@@ -347,34 +333,34 @@ if ($postCreatedAt !== '') {
                 <div class="postbit__actions-group">
                     <?php if (isset($thread) && $currentUserId === (int)($thread->user_id ?? 0) && !$isSolution && $currentUserId !== $postAuthorId && !$isLocked && $postId > 0): ?>
                         <?php $solutionUrl = route('posts.accept_solution', ['threadId' => (int)$thread->id, 'postId' => $postId]); ?>
-                        <form action="<?= htmlspecialchars($solutionUrl) ?>" method="POST" class="postbit__action-form" data-confirm="<?= htmlspecialchars(__('theme.postbit.mark_solution')) ?>" <?= confirmation_dataset($solutionUrl) ?>>
+                        <form action="<?= sanitize($solutionUrl) ?>" method="POST" class="postbit__action-form" data-confirm="<?= sanitize(__('theme.postbit.mark_solution')) ?>" <?= confirmation_dataset($solutionUrl) ?>>
                             <?= csrf_field() ?>
                             <button type="submit" class="btn btn--sm btn--primary">
-                                <i class="fa-solid fa-check mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.mark_solution')) ?>
+                                <i class="fa-solid fa-check mr-1" aria-hidden="true"></i><?= sanitize(__('theme.postbit.mark_solution')) ?>
                             </button>
                         </form>
                     <?php endif; ?>
 
                     <?php if (!$isLocked && !empty($visibleActions['quote']) && $postId > 0): ?>
                         <?php if ($canReply): ?>
-                            <button type="button" class="btn btn--ghost btn--sm" data-action="quote" data-author="<?= htmlspecialchars($postAuthorName) ?>" data-content="<?= htmlspecialchars((string)$filteredContent) ?>">
-                                <i class="fa-solid fa-quote-left mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.quote')) ?>
+                            <button type="button" class="btn btn--ghost btn--sm" data-action="quote" data-author="<?= sanitize($postAuthorName) ?>" data-content="<?= sanitize((string)$filteredContent) ?>">
+                                <i class="fa-solid fa-quote-left mr-1" aria-hidden="true"></i><?= sanitize(__('theme.postbit.quote')) ?>
                             </button>
                         <?php elseif ($isGuest): ?>
-                            <a href="<?= htmlspecialchars($loginUrl) ?>" class="btn btn--ghost btn--sm" title="<?= htmlspecialchars((string)__('threads.guest_reply_notice')) ?>">
-                                <i class="fa-solid fa-quote-left mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.quote')) ?>
-                            </a>
+                            <button type="button" class="btn btn--ghost btn--sm" data-action="quote" data-guest-action="login" data-login-url="<?= sanitize($loginUrl) ?>" data-author="<?= sanitize($postAuthorName) ?>" data-content="<?= sanitize((string)$filteredContent) ?>" title="<?= sanitize((string)__('threads.guest_reply_notice')) ?>">
+                                <i class="fa-solid fa-quote-left mr-1" aria-hidden="true"></i><?= sanitize(__('theme.postbit.quote')) ?>
+                            </button>
                         <?php endif; ?>
                     <?php endif; ?>
 
                     <?php if (!$isLocked && !empty($visibleActions['reply'])): ?>
                         <?php if ($canReply): ?>
                             <a href="#reply-editor" class="btn btn--ghost btn--sm">
-                                <i class="fa-solid fa-reply mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.reply')) ?>
+                                <i class="fa-solid fa-reply mr-1" aria-hidden="true"></i><?= sanitize(__('theme.postbit.reply')) ?>
                             </a>
                         <?php elseif ($isGuest): ?>
-                            <a href="<?= htmlspecialchars($loginUrl) ?>" class="btn btn--ghost btn--sm">
-                                <i class="fa-solid fa-reply mr-1" aria-hidden="true"></i><?= htmlspecialchars(__('theme.postbit.reply')) ?>
+                            <a href="<?= sanitize($loginUrl) ?>" class="btn btn--ghost btn--sm">
+                                <i class="fa-solid fa-reply mr-1" aria-hidden="true"></i><?= sanitize(__('theme.postbit.reply')) ?>
                             </a>
                         <?php endif; ?>
                     <?php endif; ?>

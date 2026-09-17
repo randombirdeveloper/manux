@@ -1,0 +1,117 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Web\Forum;
+
+use App\Domain\Entities\Thread;
+use App\Domain\Repositories\UserRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
+use App\Services\PostPageResolver;
+use App\Settings\SettingsSchemaManager;
+use App\View\ViewModels\PostViewItem;
+
+final class ThreadPostViewAssembler
+{
+    public function buildAuthorsMap(?UserRepositoryInterface $users, array $posts, int $threadUserId): array
+    {
+        if ($users === null) {
+            return [];
+        }
+
+        $authorIds = array_values(array_unique(array_filter(array_map(static fn(object $p): int => (int)($p->user_id ?? 0), $posts))));
+        if (!in_array($threadUserId, $authorIds, true)) {
+            $authorIds[] = $threadUserId;
+        }
+
+        $authorsMap = [];
+        $usersList = $users->findBy(['id' => $authorIds]);
+        foreach ($usersList as $u) {
+            $authorsMap[(int)$u->id] = $u;
+        }
+
+        return $authorsMap;
+    }
+
+    public function buildPostViews(array $posts, array $authorsMap, int $threadId, string $anonFallback): array
+    {
+        $postViews = [];
+        foreach ($posts as $post) {
+            $uid = (int)($post->user_id ?? 0);
+            $u = $authorsMap[$uid] ?? null;
+            $authorName = $u !== null ? (string)$u->username : (string)($post->author_name ?? $post->username ?? $anonFallback);
+            $authorAvatar = $u !== null ? (string)($u->avatar ?? '') : (string)($post->author_avatar ?? $post->avatar ?? '');
+            $roleName = $u !== null ? (string)($u->role ?? '') : (string)($post->role_name ?? '');
+            $customTitle = $u !== null ? (string)($u->custom_title ?? '') : (string)($post->custom_title ?? '');
+            $authorPostsCount = $u !== null ? (int)($u->post_count ?? 1) : (int)($post->author_posts_count ?? 1);
+            $authorJoined = $u !== null ? (string)($u->created_at ?? '') : (string)($post->author_joined ?? '');
+            $authorReputation = $u !== null ? (int)($u->reputation ?? 0) : (int)($post->author_reputation ?? 0);
+            $isOnline = $u !== null ? !empty($u->is_online) : false;
+
+            $postViews[] = new PostViewItem(
+                id: (int)$post->id,
+                threadId: (int)($post->thread_id ?? $threadId),
+                userId: $uid,
+                authorName: $authorName,
+                authorAvatar: $authorAvatar,
+                roleName: $roleName,
+                customTitle: $customTitle,
+                authorPostsCount: $authorPostsCount,
+                authorJoined: $authorJoined,
+                authorReputation: $authorReputation,
+                isOnline: $isOnline,
+                createdAt: (string)($post->created_at ?? ''),
+                isSolution: !empty($post->is_solution),
+                content: (string)($post->content ?? ''),
+                signature: (string)($post->signature ?? ($u->signature ?? ''))
+            );
+        }
+
+        return $postViews;
+    }
+
+    public function buildSolutionPost(
+        ?PostRepositoryInterface $posts,
+        ?SettingsSchemaManager $settings,
+        ?UserRepositoryInterface $users,
+        array $authorsMap,
+        Thread $thread,
+        int $perPage,
+        string $anonFallback
+    ): array {
+        $id = (int)$thread->id;
+        $solutionPosts = $posts?->findBy(['thread_id' => $id, 'is_solution' => 1], [], 1) ?? [];
+        if (empty($solutionPosts)) {
+            return [null, null];
+        }
+
+        $solutionPostRaw = $solutionPosts[0];
+        $solId = is_object($solutionPostRaw) && isset($solutionPostRaw->id) ? (int)$solutionPostRaw->id : 0;
+        if ($solId <= 0) {
+            return [null, null];
+        }
+
+        $solPage = PostPageResolver::resolvePageForPost($id, $solId, $posts, $settings, $perPage);
+        $solutionJumpUrl = function_exists('thread_url')
+            ? thread_url($thread, ['page' => $solPage], 'post-' . $solId)
+            : (route('threads.show', ['id' => $id]) . '?page=' . $solPage . '#post-' . $solId);
+
+        $solUserId = (int)($solutionPostRaw->user_id ?? 0);
+        $solAuthor = $authorsMap[$solUserId] ?? ($users?->find($solUserId));
+        $solAuthorName = $solAuthor !== null ? (string)$solAuthor->username : $anonFallback;
+        $solAuthorAvatar = $solAuthor !== null ? (string)($solAuthor->avatar ?? '') : '';
+
+        $solutionPost = (object)[
+            'id' => $solId,
+            'thread_id' => $id,
+            'user_id' => $solUserId,
+            'author_name' => $solAuthorName,
+            'author_avatar' => $solAuthorAvatar,
+            'content' => (string)($solutionPostRaw->content ?? ''),
+            'created_at' => (string)($solutionPostRaw->created_at ?? ''),
+            'is_solution' => true,
+        ];
+
+        return [$solutionPost, $solutionJumpUrl];
+    }
+}

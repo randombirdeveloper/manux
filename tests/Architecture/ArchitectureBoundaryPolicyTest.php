@@ -79,4 +79,24 @@ final class ArchitectureBoundaryPolicyTest extends TestCase
 
         self::assertSame([], $violations);
     }
+
+    public function testDomainLayerDoesNotUseServiceLocator(): void
+    {
+        $domainDir = dirname(__DIR__, 2) . '/app/Domain';
+        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($domainDir));
+        $violations = [];
+
+        foreach ($iterator as $file) {
+            if (!$file->isFile() || strtolower($file->getExtension()) !== 'php') {
+                continue;
+            }
+
+            $content = (string)file_get_contents($file->getPathname());
+            if (preg_match('/\bapp\s*\(|\bContainer::getInstance\b/', $content) === 1) {
+                $violations[] = $file->getPathname();
+            }
+        }
+
+        self::assertSame([], $violations);
+    }
 }

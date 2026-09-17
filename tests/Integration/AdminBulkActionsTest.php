@@ -19,7 +19,7 @@ final class AdminBulkActionsTest extends TestCase
     public function testTagBulkActionRedirectsSuccessfully(): void
     {
         $controller = app(AdminTagController::class);
-        $request = (new Psr7Request('POST', '/admin/tags/bulk'))->withParsedBody([
+        $request = (new Psr7Request('POST', route_path('admin.tags.bulk')))->withParsedBody([
             'bulk_action' => 'deactivate',
             'selected_ids' => [1],
         ]);
@@ -31,7 +31,7 @@ final class AdminBulkActionsTest extends TestCase
     public function testBadgeBulkActionRedirectsSuccessfully(): void
     {
         $controller = app(AdminBadgeController::class);
-        $request = (new Psr7Request('POST', '/admin/badges/bulk'))->withParsedBody([
+        $request = (new Psr7Request('POST', route_path('admin.badges.bulk')))->withParsedBody([
             'bulk_action' => 'deactivate',
             'selected_ids' => [1],
         ]);
@@ -43,7 +43,7 @@ final class AdminBulkActionsTest extends TestCase
     public function testPrefixBulkActionRedirectsSuccessfully(): void
     {
         $controller = app(AdminPrefixController::class);
-        $request = (new Psr7Request('POST', '/admin/prefixes/bulk'))->withParsedBody([
+        $request = (new Psr7Request('POST', route_path('admin.prefixes.bulk')))->withParsedBody([
             'bulk_action' => 'activate',
             'selected_ids' => [1],
         ]);
@@ -55,7 +55,7 @@ final class AdminBulkActionsTest extends TestCase
     public function testWebhookBulkActionRedirectsSuccessfully(): void
     {
         $controller = app(AdminWebhookController::class);
-        $request = (new Psr7Request('POST', '/admin/webhooks/bulk'))->withParsedBody([
+        $request = (new Psr7Request('POST', route_path('admin.webhooks.bulk')))->withParsedBody([
             'bulk_action' => 'deactivate',
             'selected_ids' => [1],
         ]);
@@ -67,7 +67,7 @@ final class AdminBulkActionsTest extends TestCase
     public function testAnnouncementBulkActionRedirectsSuccessfully(): void
     {
         $controller = app(AdminAnnouncementController::class);
-        $request = (new Psr7Request('POST', '/admin/announcements/bulk'))->withParsedBody([
+        $request = (new Psr7Request('POST', route_path('admin.announcements.bulk')))->withParsedBody([
             'bulk_action' => 'activate',
             'selected_ids' => [1],
         ]);
@@ -79,7 +79,7 @@ final class AdminBulkActionsTest extends TestCase
     public function testSocialBulkActionRedirectsSuccessfully(): void
     {
         $controller = app(AdminSocialController::class);
-        $request = (new Psr7Request('POST', '/admin/social/bulk'))->withParsedBody([
+        $request = (new Psr7Request('POST', route_path('admin.social.bulk')))->withParsedBody([
             'bulk_action' => 'deactivate',
             'selected_ids' => ['soc_github'],
         ]);
@@ -91,7 +91,7 @@ final class AdminBulkActionsTest extends TestCase
     public function testCustomPageBulkActionRedirectsSuccessfully(): void
     {
         $controller = new AdminCustomPageController();
-        $request = (new Psr7Request('POST', '/admin/custom-pages/bulk'))->withParsedBody([
+        $request = (new Psr7Request('POST', route_path('admin.custom_pages.bulk')))->withParsedBody([
             'bulk_action' => 'activate',
             'selected_ids' => [1],
         ]);

@@ -60,7 +60,7 @@ class WebRoutingAndControllersTest extends TestCase
     {
         $controller = $this->createThreadController();
 
-        $reqIndex = new Psr7Request('GET', '/threads');
+        $reqIndex = new Psr7Request('GET', route_path('threads.index'));
         $resIndex = $controller->index($reqIndex);
         $this->assertEquals(200, $resIndex->getStatusCode());
         $this->assertStringContainsString('text/html', $resIndex->getHeaderLine('Content-Type'));
@@ -75,11 +75,11 @@ class WebRoutingAndControllersTest extends TestCase
         $controller = $this->createThreadController();
         $this->authenticateAs(1);
 
-        $reqCreate = new Psr7Request('GET', '/threads/create');
+        $reqCreate = new Psr7Request('GET', route_path('threads.create'));
         $resCreate = $controller->create($reqCreate);
         $this->assertEquals(200, $resCreate->getStatusCode());
 
-        $reqStore = (new Psr7Request('POST', '/threads/create'))
+        $reqStore = (new Psr7Request('POST', route_path('threads.store')))
             ->withParsedBody([
                 'title' => 'Web Test Thread Title',
                 'content' => 'Web Test Thread Content Body',
@@ -97,7 +97,7 @@ class WebRoutingAndControllersTest extends TestCase
         $this->em->save($thread);
         $threadId = $thread->id ?? 1;
 
-        $reqReply = (new Psr7Request('POST', "/threads/{$threadId}/reply"))
+        $reqReply = (new Psr7Request('POST', route_path('posts.store', ['threadId' => $threadId])))
             ->withParsedBody(['content' => 'Web Test Reply Content Body']);
         $resReply = $controller->storeReply($reqReply, $threadId);
         $this->assertEquals(302, $resReply->getStatusCode());
@@ -109,16 +109,16 @@ class WebRoutingAndControllersTest extends TestCase
 
         $level = ob_get_level();
         try {
-            $reqShowLogin = new Psr7Request('GET', '/login');
+            $reqShowLogin = new Psr7Request('GET', route_path('login'));
             $resShowLogin = $controller->showLogin($reqShowLogin);
             $this->assertEquals(200, $resShowLogin->getStatusCode());
 
-            $reqShowReg = new Psr7Request('GET', '/register');
+            $reqShowReg = new Psr7Request('GET', route_path('register'));
             $resShowReg = $controller->showRegister($reqShowReg);
             $this->assertEquals(200, $resShowReg->getStatusCode());
 
             $uniqueEmail = 'web_test_' . uniqid() . '@example.com';
-            $reqRegister = (new Psr7Request('POST', '/register'))
+            $reqRegister = (new Psr7Request('POST', route_path('register.post')))
                 ->withParsedBody([
                     'username' => 'webuser_' . uniqid(),
                     'email' => $uniqueEmail,
@@ -127,7 +127,7 @@ class WebRoutingAndControllersTest extends TestCase
             $resRegister = $controller->register($reqRegister);
             $this->assertEquals(302, $resRegister->getStatusCode());
 
-            $reqLogin = (new Psr7Request('POST', '/login'))
+            $reqLogin = (new Psr7Request('POST', route_path('login.post')))
                 ->withParsedBody([
                     'email' => $uniqueEmail,
                     'password' => 'secret123',
@@ -135,7 +135,7 @@ class WebRoutingAndControllersTest extends TestCase
             $resLogin = $controller->login($reqLogin);
             $this->assertEquals(302, $resLogin->getStatusCode());
 
-            $reqLogout = new Psr7Request('POST', '/logout');
+            $reqLogout = new Psr7Request('POST', route_path('logout'));
             $resLogout = $controller->logout($reqLogout);
             $this->assertEquals(302, $resLogout->getStatusCode());
         } finally {
@@ -160,9 +160,13 @@ class WebRoutingAndControllersTest extends TestCase
         $userRepo = new EntityManagerUserRepository($this->em);
         $threadRepo = new EntityManagerThreadRepository($this->em);
         $controller = new UserWebController($userRepo, $threadRepo);
-        $req = new Psr7Request('GET', '/u/admin');
-        $res = $controller->profile($req, 'admin');
+        $req = new Psr7Request('GET', '/u/admin-1');
+        $res = $controller->profile($req, 'admin', 1);
         $this->assertContains($res->getStatusCode(), [200, 404]);
+
+        $reqPureId = new Psr7Request('GET', '/u/1');
+        $resPureId = $controller->profile($reqPureId, '1');
+        $this->assertSame(404, $resPureId->getStatusCode());
     }
 
     private function createThreadController(): ThreadWebController

@@ -139,7 +139,7 @@ class CqrsAndOutboxDeepPipelineTest extends TestCase
         $message = $dispatcher->dispatch($event);
 
         $this->assertInstanceOf(OutboxMessage::class, $message);
-        $this->assertEquals('pending', $message->status);
+        $this->assertEquals('pending', $message->getStatus()->toLegacyString());
         $this->assertEquals(DummyCqrsEvent::class, $message->event_name);
         $this->assertStringContainsString('ThreadCreatedNotification', $message->payload);
     }

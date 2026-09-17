@@ -164,4 +164,67 @@ final class AcceptSolutionHandlerTest extends TestCase
         self::assertInstanceOf(User::class, $refreshedAuthor);
         self::assertSame(100, $refreshedAuthor->reputation);
     }
+
+    public function testQaModeRejectsNonQaCategory(): void
+    {
+        $category = new \App\Domain\Entities\Category();
+        $category->id = 7;
+        $category->is_qa_mode = false;
+        $this->store->save($category);
+
+        $catRepo = new \App\Infrastructure\Persistence\EntityManagerCategoryRepository($this->store);
+        $posts = new EntityManagerPostRepository($this->store);
+        $threads = new EntityManagerThreadRepository($this->store);
+        $users = new EntityManagerUserRepository($this->store);
+        $qaHandler = new AcceptSolutionHandler($posts, $threads, $users, $this->outbox, $this->translator, 15, $catRepo);
+
+        $thread = new Thread();
+        $thread->id = 100;
+        $thread->category_id = 7;
+        $thread->user_id = 10;
+        $this->store->save($thread);
+
+        $post = new Post();
+        $post->id = 500;
+        $post->thread_id = 100;
+        $post->user_id = 20;
+        $this->store->save($post);
+
+        $this->expectException(ForbiddenException::class);
+        $qaHandler->handle(new AcceptSolutionCommand(100, 500, 10));
+    }
+
+    public function testQaModeAllowsQaCategory(): void
+    {
+        $category = new \App\Domain\Entities\Category();
+        $category->id = 8;
+        $category->is_qa_mode = true;
+        $this->store->save($category);
+
+        $catRepo = new \App\Infrastructure\Persistence\EntityManagerCategoryRepository($this->store);
+        $posts = new EntityManagerPostRepository($this->store);
+        $threads = new EntityManagerThreadRepository($this->store);
+        $users = new EntityManagerUserRepository($this->store);
+        $qaHandler = new AcceptSolutionHandler($posts, $threads, $users, $this->outbox, $this->translator, 15, $catRepo);
+
+        $thread = new Thread();
+        $thread->id = 101;
+        $thread->category_id = 8;
+        $thread->user_id = 10;
+        $this->store->save($thread);
+
+        $post = new Post();
+        $post->id = 501;
+        $post->thread_id = 101;
+        $post->user_id = 20;
+        $this->store->save($post);
+
+        $user = new User();
+        $user->id = 20;
+        $user->reputation = 0;
+        $this->store->save($user);
+
+        $result = $qaHandler->handle(new AcceptSolutionCommand(101, 501, 10));
+        self::assertTrue($result->is_solution);
+    }
 }

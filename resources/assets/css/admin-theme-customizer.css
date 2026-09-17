@@ -11,12 +11,18 @@
     color: var(--brand-primary);
 }
 
+#theme-customizer-panel [data-theme-accent="crimson"] { background-color: #eb1536 !important; }
+#theme-customizer-panel [data-theme-accent="emerald"] { background-color: #10b981 !important; }
+#theme-customizer-panel [data-theme-accent="indigo"] { background-color: #6366f1 !important; }
+#theme-customizer-panel [data-theme-accent="amber"] { background-color: #f59e0b !important; }
+#theme-customizer-panel [data-theme-accent="cyan"] { background-color: #06b6d4 !important; }
+
 #theme-customizer-panel [data-theme-accent][aria-pressed="true"] {
-    box-shadow: 0 0 0 2px var(--bg-dark-surface), 0 0 0 4px var(--brand-primary);
+    box-shadow: 0 0 0 2px var(--bg-dark-surface, #181d28), 0 0 0 4px var(--brand-primary);
 }
 
 #theme-customizer-panel [data-theme-accent][aria-pressed="true"] .check-icon {
-    opacity: 1;
+    opacity: 1 !important;
 }
 
 .theme-switching :is(.transition-all, .transition-colors, .transition-transform, .custom-checkbox, .table-checkbox, .checkbox-wrapper, .custom-select-option, .search-result-item),

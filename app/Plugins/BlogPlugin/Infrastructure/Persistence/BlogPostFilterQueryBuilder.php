@@ -1,0 +1,145 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Plugins\BlogPlugin\Infrastructure\Persistence;
+
+use App\Plugins\BlogPlugin\Domain\Enums\BlogPostStatus;
+use App\Plugins\BlogPlugin\Domain\Enums\BlogSearchScope;
+
+final class BlogPostFilterQueryBuilder
+{
+    public function build(string $tenantId, array $filters): array
+    {
+        $params = ['tenant_id' => $tenantId];
+        $where = ['p.tenant_id = :tenant_id'];
+
+        if (empty($filters['include_deleted'])) {
+            $where[] = 'p.deleted_at IS NULL';
+        }
+
+        $isPublishedOnly = ($filters['status'] ?? '') === BlogPostStatus::PUBLISHED->value;
+        if (!empty($filters['status'])) {
+            $where[] = 'p.status = :status';
+            $params['status'] = $filters['status'];
+        }
+
+        $revIdExpression = $isPublishedOnly
+            ? 'p.published_revision_id'
+            : 'COALESCE(p.published_revision_id, p.current_revision_id)';
+
+        if ($isPublishedOnly) {
+            $where[] = 'p.published_revision_id IS NOT NULL';
+        }
+
+        if (!empty($filters['author_id'])) {
+            $where[] = 'p.author_id = :author_id';
+            $params['author_id'] = (int)$filters['author_id'];
+        }
+
+        if (!empty($filters['date_from'])) {
+            $where[] = 'COALESCE(p.published_at, p.created_at) >= :date_from';
+            $params['date_from'] = (string)$filters['date_from'];
+        }
+
+        if (!empty($filters['date_to'])) {
+            $where[] = 'COALESCE(p.published_at, p.created_at) <= :date_to';
+            $params['date_to'] = (string)$filters['date_to'];
+        }
+
+        $join = $this->buildCategoryAndTagJoins($filters, $revIdExpression, $params);
+        $join .= $this->buildSearchScopeConditions($filters, $revIdExpression, $where, $params);
+        $orderSql = $this->buildOrderSql($filters, $join, $revIdExpression);
+
+        return [$join, implode(' AND ', $where), $params, $orderSql];
+    }
+
+    private function buildCategoryAndTagJoins(array $filters, string $revIdExpression, array &$params): string
+    {
+        $join = '';
+
+        if (!empty($filters['category_id'])) {
+            $join .= " INNER JOIN blog_post_revisions rev_cat ON rev_cat.id = {$revIdExpression}
+                       INNER JOIN blog_revision_categories rc ON rc.revision_id = rev_cat.id AND rc.category_id = :cat_id";
+            $params['cat_id'] = (int)$filters['category_id'];
+        }
+
+        if (!empty($filters['tag_id'])) {
+            $join .= " INNER JOIN blog_post_revisions rev_tag ON rev_tag.id = {$revIdExpression}
+                       INNER JOIN blog_revision_tags rt ON rt.revision_id = rev_tag.id AND rt.tag_id = :tag_id";
+            $params['tag_id'] = (int)$filters['tag_id'];
+        }
+
+        return $join;
+    }
+
+    private function buildSearchScopeConditions(array $filters, string $revIdExpression, array &$where, array &$params): string
+    {
+        if (empty($filters['search'])) {
+            return '';
+        }
+
+        $scope = BlogSearchScope::fromOrDefault($filters['scope'] ?? 'general');
+        $join = " LEFT JOIN blog_post_revisions rev_search ON rev_search.id = {$revIdExpression}";
+
+        switch ($scope) {
+            case BlogSearchScope::TITLE:
+                $where[] = 'rev_search.title LIKE :search';
+                $params['search'] = '%' . $filters['search'] . '%';
+                break;
+            case BlogSearchScope::CONTENT:
+                $where[] = 'rev_search.content LIKE :search';
+                $params['search'] = '%' . $filters['search'] . '%';
+                break;
+            case BlogSearchScope::AUTHOR:
+                $join .= ' LEFT JOIN users u_author ON u_author.id = p.author_id';
+                $where[] = 'u_author.username LIKE :search';
+                $params['search'] = '%' . $filters['search'] . '%';
+                break;
+            case BlogSearchScope::TAG:
+                $join .= " LEFT JOIN blog_revision_tags rt_search ON rt_search.revision_id = {$revIdExpression}
+                           LEFT JOIN blog_tags t_search ON t_search.id = rt_search.tag_id";
+                $where[] = 't_search.name LIKE :search';
+                $params['search'] = '%' . $filters['search'] . '%';
+                break;
+            case BlogSearchScope::GENERAL:
+            default:
+                $join .= " LEFT JOIN users u_author ON u_author.id = p.author_id
+                           LEFT JOIN blog_revision_tags rt_search ON rt_search.revision_id = {$revIdExpression}
+                           LEFT JOIN blog_tags t_search ON t_search.id = rt_search.tag_id";
+                $where[] = '(rev_search.title LIKE :search_title OR rev_search.content LIKE :search_content OR p.slug LIKE :search_slug OR u_author.username LIKE :search_author OR t_search.name LIKE :search_tag)';
+                $searchVal = '%' . $filters['search'] . '%';
+                $params['search_title'] = $searchVal;
+                $params['search_content'] = $searchVal;
+                $params['search_slug'] = $searchVal;
+                $params['search_author'] = $searchVal;
+                $params['search_tag'] = $searchVal;
+                break;
+        }
+
+        return $join;
+    }
+
+    private function buildOrderSql(array $filters, string &$join, string $revIdExpression): string
+    {
+        $orderBy = (string)($filters['order_by'] ?? 'newest');
+
+        if ($orderBy === 'views' || $orderBy === 'most_viewed') {
+            return 'ORDER BY p.view_count DESC, p.published_at DESC';
+        }
+
+        if ($orderBy === 'created_asc' || $orderBy === 'oldest') {
+            return 'ORDER BY p.published_at ASC, p.created_at ASC';
+        }
+
+        if ($orderBy === 'title_asc' || $orderBy === 'title') {
+            if (!str_contains($join, 'rev_search')) {
+                $join .= " LEFT JOIN blog_post_revisions rev_sort ON rev_sort.id = {$revIdExpression}";
+                return 'ORDER BY rev_sort.title ASC, p.id ASC';
+            }
+            return 'ORDER BY rev_search.title ASC, p.id ASC';
+        }
+
+        return 'ORDER BY p.published_at DESC, p.created_at DESC';
+    }
+}

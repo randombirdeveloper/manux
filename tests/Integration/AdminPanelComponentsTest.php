@@ -40,7 +40,7 @@ class AdminPanelComponentsTest extends TestCase
 
     public function testFormBuilderIconInputRendering(): void
     {
-        $form = FormBuilder::create('/search', 'GET')
+        $form = FormBuilder::create(route_path('search.results'), 'GET')
             ->text('q', ['label' => 'Search', 'icon' => 'fa-magnifying-glass']);
 
         $html = $form->render();
@@ -133,7 +133,7 @@ class AdminPanelComponentsTest extends TestCase
         $this->assertTrue(file_exists($customizerPartial), 'Theme customizer partial template must exist in themes/default/admin/partials');
 
         ob_start();
-        include $customizerPartial;
+        \App\Core\FileLoader::include($customizerPartial);
         $html = ob_get_clean();
 
         $this->assertTrue(str_contains($html, 'data-theme-customizer-toggle'), 'Theme customizer must render toggle button attribute');
@@ -153,7 +153,7 @@ class AdminPanelComponentsTest extends TestCase
         $this->assertTrue(file_exists($headerPartial), 'Header partial template must exist');
 
         ob_start();
-        include $headerPartial;
+        \App\Core\FileLoader::include($headerPartial);
         $html = ob_get_clean();
 
         $this->assertTrue(str_contains($html, 'id="sidebar-toggle-header"'), 'Header must contain sidebar-toggle-header button');
@@ -230,16 +230,16 @@ class AdminPanelComponentsTest extends TestCase
     {
         $controller = app(AdminRoleController::class);
 
-        $indexReq = new Psr7Request('GET', '/admin/roles');
+        $indexReq = new Psr7Request('GET', route_path('admin.roles'));
         $indexRes = $controller->index($indexReq);
         $this->assertTrue($indexRes->getStatusCode() === 200, 'AdminRoleController::index must return 200 status code');
 
-        $editReq = new Psr7Request('GET', '/admin/roles/edit/1', [], '', ['id' => '1']);
+        $editReq = new Psr7Request('GET', route_path('admin.roles.edit', ['id' => 1]), [], '', ['id' => '1']);
         $editRes = $controller->edit($editReq);
         $this->assertTrue($editRes->getStatusCode() === 200, 'AdminRoleController::edit must return 200 status code');
         $this->assertTrue(str_contains((string)$editRes->getBody(), 'role_id'), 'Edit page must contain role_id form input');
 
-        $storeReq = new Psr7Request('POST', '/admin/roles/permissions', [], '', [], ['role_id' => '1']);
+        $storeReq = new Psr7Request('POST', route_path('admin.roles.store'), [], '', [], ['role_id' => '1']);
         $storeRes = $controller->store($storeReq);
         $this->assertTrue($storeRes->getStatusCode() === 302, 'AdminRoleController::store must redirect after persistence');
     }

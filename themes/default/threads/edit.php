@@ -3,4 +3,4 @@
 declare(strict_types=1);
 
 $isEdit = true;
-\App\View\ViewRenderer::include(__DIR__ . '/partials/form.php', get_defined_vars());
+\App\Core\FileLoader::include('theme.default.threads_form', get_defined_vars());

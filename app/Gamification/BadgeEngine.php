@@ -51,5 +51,32 @@ class BadgeEngine
 
         return $awarded;
     }
+
+    public function progress(int $userId, int $userReputation): array
+    {
+        $badges = $this->em->findAll(Badge::class);
+        $progress = [];
+
+        foreach ($badges as $badge) {
+            if (!$badge instanceof Badge) {
+                continue;
+            }
+
+            $minRep = max(1, (int)$badge->min_reputation);
+            $current = min($minRep, max(0, $userReputation));
+            $pct = min(100.0, max(0.0, round(($current / $minRep) * 100, 1)));
+
+            $progress[] = [
+                'badge_id' => $badge->id,
+                'name' => $badge->name,
+                'current' => $current,
+                'target' => $minRep,
+                'percentage' => $pct,
+                'is_unlocked' => $userReputation >= $minRep,
+            ];
+        }
+
+        return $progress;
+    }
 }
 

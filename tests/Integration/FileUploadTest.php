@@ -28,7 +28,7 @@ class FileUploadTest extends TestCase
         $this->setUp();
         $controller = new UploadApiController($this->storage, $this->translator);
 
-        $req = new Psr7Request('POST', '/api/v1/upload', [], json_encode([
+        $req = new Psr7Request('POST', route_path('api.v1.post.upload'), [], json_encode([
             'filename' => 'avatar.png',
             'content_base64' => base64_encode($this->png()),
         ]));
@@ -40,7 +40,7 @@ class FileUploadTest extends TestCase
         $this->assertTrue($this->storage->exists($body['data']['path']), 'File should exist on storage');
 
         
-        $reqInvalid = new Psr7Request('POST', '/api/v1/upload', [], json_encode([
+        $reqInvalid = new Psr7Request('POST', route_path('api.v1.post.upload'), [], json_encode([
             'filename' => 'script.exe',
             'content_base64' => base64_encode('malicious_code'),
         ]));

@@ -7,7 +7,7 @@ return [
     'disks' => [
         'local' => [
             'driver' => 'local',
-            'root' => __DIR__ . '/../storage/uploads',
+            'root' => \App\Core\Path::storage('uploads'),
         ],
         's3' => [
             'driver' => 's3',

@@ -32,10 +32,10 @@ class AdminQueueController extends AbstractAdminController
         $failedJobs = $this->queueService->getRecentFailedJobs(50);
         $stats = $this->queueService->getStats();
 
-        $retryLabel = htmlspecialchars($this->trans('admin.modules.queue.retry'), ENT_QUOTES, 'UTF-8');
-        $deleteLabel = htmlspecialchars($this->trans('admin.common.delete'), ENT_QUOTES, 'UTF-8');
-        $confirmRetry = htmlspecialchars($this->trans('admin.modules.queue.confirm_retry'), ENT_QUOTES, 'UTF-8');
-        $confirmDelete = htmlspecialchars($this->trans('admin.common.delete'), ENT_QUOTES, 'UTF-8');
+        $retryLabel = sanitize($this->trans('admin.modules.queue.retry'));
+        $deleteLabel = sanitize($this->trans('admin.common.delete'));
+        $confirmRetry = sanitize($this->trans('admin.modules.queue.confirm_retry'));
+        $confirmDelete = sanitize($this->trans('admin.common.delete'));
 
         $tableBuilder = TableBuilder::create()
             ->addStatCard($this->trans('admin.modules.queue.queue_driver'), (string)$stats['queue_driver'], 'fa-server', 'brand')
@@ -43,20 +43,20 @@ class AdminQueueController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.queue.failed_jobs'), (int)$stats['failed_jobs_count'], 'fa-circle-xmark', 'rose')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
             ->addColumn('queue', $this->trans('admin.modules.queue.queue_name'), function ($val) {
-                return "<span class='font-mono text-xs text-brand-400 font-bold'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
+                return "<span class='font-mono text-xs text-brand-400 font-bold'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('payload', $this->trans('admin.modules.queue.payload'), function ($val) {
                 $snippet = mb_strimwidth((string)$val, 0, 80, '...');
-                return "<span class='font-mono text-xs text-dark-muted'>" . htmlspecialchars($snippet, ENT_QUOTES, 'UTF-8') . "</span>";
+                return "<span class='font-mono text-xs text-dark-muted'>" . sanitize($snippet) . "</span>";
             })
             ->addColumn('failed_at', $this->trans('admin.modules.queue.failed_at'), function ($val) {
-                return "<span class='font-mono text-xs text-dark-muted'>" . htmlspecialchars((string)$val, ENT_QUOTES, 'UTF-8') . "</span>";
+                return "<span class='font-mono text-xs text-dark-muted'>" . sanitize((string)$val) . "</span>";
             }, 'center')
             ->addColumn('actions', $this->trans('admin.common.actions'), function ($val, $row) use ($retryLabel, $deleteLabel, $confirmRetry, $confirmDelete) {
                 $retryUrl = route('admin.queue.retry', ['id' => $row['id']]);
                 $delUrl = route('admin.queue.delete', ['id' => $row['id']]);
                 $viewUrl = route('admin.queue.view', ['id' => $row['id']]);
-                $viewLabel = htmlspecialchars($this->trans('admin.common.view'), ENT_QUOTES, 'UTF-8');
+                $viewLabel = sanitize($this->trans('admin.common.view'));
 
                 return "<div class='flex justify-end items-center gap-2'>
                     <a href='{$viewUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-600/20 hover:bg-slate-600 text-slate-300 hover:text-white transition-all'>{$viewLabel}</a>

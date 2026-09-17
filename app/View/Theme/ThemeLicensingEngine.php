@@ -12,7 +12,7 @@ class ThemeLicensingEngine
 
     public function __construct(?string $storagePath = null, ?LicenseVerifierInterface $verifier = null)
     {
-        $this->storagePath = $storagePath ?? (dirname(__DIR__, 3) . '/storage/cache/licenses.json');
+        $this->storagePath = $storagePath ?? \App\Core\Path::storage('cache/licenses.json');
         $this->verifier = $verifier;
         $this->loadPersistedLicenses();
     }

@@ -26,11 +26,11 @@ class AdminSocialController extends AbstractAdminController
     {
         $socialLinks = $this->socialService->getLinks();
 
-        $editLabel = htmlspecialchars($this->trans('admin.common.edit'));
-        $deleteLabel = htmlspecialchars($this->trans('admin.common.delete'));
-        $confirmDel = htmlspecialchars($this->trans('admin.modules.social.confirm_delete'));
-        $moveUpLabel = htmlspecialchars($this->trans('admin.modules.social.move_up'));
-        $moveDownLabel = htmlspecialchars($this->trans('admin.modules.social.move_down'));
+        $editLabel = sanitize($this->trans('admin.common.edit'));
+        $deleteLabel = sanitize($this->trans('admin.common.delete'));
+        $confirmDel = sanitize($this->trans('admin.modules.social.confirm_delete'));
+        $moveUpLabel = sanitize($this->trans('admin.modules.social.move_up'));
+        $moveDownLabel = sanitize($this->trans('admin.modules.social.move_down'));
 
         $totalSocial = count($socialLinks);
         $activeSocial = count(array_filter($socialLinks, fn($l) => !empty($l['url'])));
@@ -44,7 +44,7 @@ class AdminSocialController extends AbstractAdminController
             ->addColumn('order', $this->trans('admin.modules.social.order'), function($val, $row) use ($moveUpLabel, $moveDownLabel) {
                 $reorderUpUrl = route('admin.social.reorder');
                 $reorderDownUrl = route('admin.social.reorder');
-                $id = htmlspecialchars((string)$row['id']);
+                $id = sanitize((string)$row['id']);
 
                 return "<div class='flex items-center gap-2' data-sort-id='{$id}'>
                     <button type='button' class='p-1 text-dark-muted hover:text-white cursor-grab active:cursor-grabbing transition-colors' data-drag-handle title='{$this->trans('admin.modules.social.order')}'>
@@ -70,10 +70,10 @@ class AdminSocialController extends AbstractAdminController
                 </div>";
             }, 'left')
             ->addColumn('platform', $this->trans('admin.modules.social.platform'), function($val, $row) {
-                $icon = htmlspecialchars((string)($row['icon'] ?? 'fa-solid fa-globe'));
-                $color = htmlspecialchars((string)($row['color'] ?? '#6366F1'));
-                $textColor = htmlspecialchars((string)($row['textColor'] ?? (($color === '#FFFC00' || $color === '#53FC18') ? '#000000' : '#ffffff')));
-                $label = htmlspecialchars((string)$val);
+                $icon = sanitize((string)($row['icon'] ?? 'fa-solid fa-globe'));
+                $color = sanitize((string)($row['color'] ?? '#6366F1'));
+                $textColor = sanitize((string)($row['textColor'] ?? (($color === '#FFFC00' || $color === '#53FC18') ? '#000000' : '#ffffff')));
+                $label = sanitize((string)$val);
                 return "<div class='flex items-center gap-3'>
                     <div class='platform-icon-badge w-8 h-8 rounded-lg flex items-center justify-center shadow-sm' data-dynamic-bg='{$color}' data-dynamic-text='{$textColor}' data-color='{$color}'>
                         <i class='{$icon} text-sm'></i>
@@ -82,7 +82,7 @@ class AdminSocialController extends AbstractAdminController
                 </div>";
             })
             ->addColumn('url', $this->trans('admin.modules.social.url'), function($val) {
-                $safeUrl = htmlspecialchars((string)$val);
+                $safeUrl = sanitize((string)$val);
                 return "<a href='{$safeUrl}' target='_blank' rel='noopener noreferrer' class='font-mono text-xs text-brand-400 hover:text-brand-300 hover:underline inline-flex items-center gap-1.5 max-w-[180px] sm:max-w-xs truncate min-w-0'>
                     <span class='truncate min-w-0'>{$safeUrl}</span>
                     <i class='fa-solid fa-arrow-up-right-from-square text-[10px] opacity-70 shrink-0'></i>
@@ -90,9 +90,9 @@ class AdminSocialController extends AbstractAdminController
             })
             ->addColumn('status', $this->trans('admin.common.status'), function($val) {
                 if (!empty($val)) {
-                    return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . htmlspecialchars(__('admin.common.active')) . "</span>";
+                    return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . sanitize(__('admin.common.active')) . "</span>";
                 }
-                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'><span class='w-1.5 h-1.5 rounded-full bg-zinc-400'></span>" . htmlspecialchars(__('admin.common.inactive')) . "</span>";
+                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'><span class='w-1.5 h-1.5 rounded-full bg-zinc-400'></span>" . sanitize(__('admin.common.inactive')) . "</span>";
             })
             ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.social.edit', ['id' => $row['id']]);

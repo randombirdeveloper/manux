@@ -316,14 +316,17 @@ final class AccessMatrixBoundaryTest extends TestCase
         $outsiderResp = $controller->show($outsiderReq, $threadId);
         self::assertSame(403, $outsiderResp->getStatusCode());
 
+        $canonicalUrl = \App\Services\ThreadUrlGenerator::url($thread);
+        $canonicalPath = (string)parse_url($canonicalUrl, PHP_URL_PATH);
+
         $_SESSION['user_id'] = $authorId;
-        $authorReq = new Psr7Request('GET', "/threads/{$threadId}");
+        $authorReq = new Psr7Request('GET', $canonicalPath);
         $authorResp = $controller->show($authorReq, $threadId);
         self::assertSame(200, $authorResp->getStatusCode());
 
         $_SESSION['user_id'] = 777;
         $this->auth->allow(777, 'thread.manage');
-        $managerReq = new Psr7Request('GET', "/threads/{$threadId}");
+        $managerReq = new Psr7Request('GET', $canonicalPath);
         $managerResp = $controller->show($managerReq, $threadId);
         self::assertSame(200, $managerResp->getStatusCode());
     }
@@ -345,19 +348,19 @@ final class AccessMatrixBoundaryTest extends TestCase
         );
 
         $_SESSION = [];
-        $guestReq = new Psr7Request('GET', '/category/deactivated-category');
+        $guestReq = new Psr7Request('GET', route_path('categories.show', ['slug' => 'deactivated-category']));
         $guestResp = $controller->show($guestReq, 'deactivated-category');
         self::assertSame(403, $guestResp->getStatusCode());
 
         $_SESSION['user_id'] = 123;
         $this->auth->deny(123, 'category.manage');
-        $memberReq = new Psr7Request('GET', '/category/deactivated-category');
+        $memberReq = new Psr7Request('GET', route_path('categories.show', ['slug' => 'deactivated-category']));
         $memberResp = $controller->show($memberReq, 'deactivated-category');
         self::assertSame(403, $memberResp->getStatusCode());
 
         $_SESSION['user_id'] = 456;
         $this->auth->allow(456, 'category.manage');
-        $adminReq = new Psr7Request('GET', '/category/deactivated-category');
+        $adminReq = new Psr7Request('GET', route_path('categories.show', ['slug' => 'deactivated-category']));
         $adminResp = $controller->show($adminReq, 'deactivated-category');
         self::assertSame(200, $adminResp->getStatusCode());
     }

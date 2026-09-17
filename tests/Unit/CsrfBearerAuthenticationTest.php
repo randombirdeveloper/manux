@@ -20,7 +20,7 @@ class CsrfBearerAuthenticationTest extends TestCase
         $jwt = new JwtManager('csrf-test-secret-value-with-32-bytes');
         $middleware = new CsrfMiddleware($jwt);
         $handler = $this->successfulHandler();
-        $request = (new Psr7Request('POST', '/api/v1/threads'))
+        $request = (new Psr7Request('POST', route_path('api.v1.post.threads')))
             ->withHeader('Authorization', 'Bearer ' . $jwt->generateToken(42));
 
         $response = $middleware->process($request, $handler);
@@ -32,7 +32,7 @@ class CsrfBearerAuthenticationTest extends TestCase
     {
         $middleware = new CsrfMiddleware(new JwtManager('csrf-test-secret-value-with-32-bytes'));
         $handler = $this->successfulHandler();
-        $request = (new Psr7Request('POST', '/api/v1/threads'))
+        $request = (new Psr7Request('POST', route_path('api.v1.post.threads')))
             ->withHeader('Authorization', 'Bearer invalid-token')
             ->withHeader('X-CSRF-Token', 'invalid-csrf-token');
 

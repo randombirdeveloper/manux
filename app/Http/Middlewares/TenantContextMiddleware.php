@@ -21,11 +21,28 @@ final class TenantContextMiddleware implements MiddlewareInterface
     {
         $tenant = $request instanceof Psr7Request ? $this->resolver->resolve($request) : 'default';
         $claims = (array)$request->getAttribute('auth_claims', []);
-        if (is_string($claims['tenant_id'] ?? null) && $claims['tenant_id'] !== '') {
-            $claimRequest = $request instanceof Psr7Request
-                ? $request->withHeader('X-Tenant-ID', $claims['tenant_id'])
-                : $request;
-            $tenant = $claimRequest instanceof Psr7Request ? $this->resolver->resolve($claimRequest) : $tenant;
+
+        if ($request instanceof Psr7Request) {
+            $hostTenant = $this->resolver->resolveHostTenant($request);
+            if (is_string($claims['tenant_id'] ?? null) && $claims['tenant_id'] !== '') {
+                $claimedTenant = $this->resolver->normalize($claims['tenant_id']);
+                if ($hostTenant !== 'default' && $hostTenant !== $claimedTenant) {
+                    return new \App\Http\Psr7Response(
+                        403,
+                        ['Content-Type' => 'application/json'],
+                        json_encode([
+                            'success' => false,
+                            'error' => 'tenant_context_mismatch',
+                            'message' => 'Requested tenant does not match authorized credentials.',
+                        ]) ?: ''
+                    );
+                }
+                $tenant = $claimedTenant;
+            }
+        }
+
+        if (function_exists('app')) {
+            app()->instance('tenant_id', $tenant);
         }
 
         return $handler->handle($request->withAttribute('tenant_id', $tenant));

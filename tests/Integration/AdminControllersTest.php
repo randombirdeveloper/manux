@@ -20,7 +20,7 @@ use App\I18n\Translator;
 use App\Http\Psr7Request;
 use App\Search\SearchManager;
 use App\View\TemplateEngine;
-require_once __DIR__ . '/../../database/seeders/DatabaseSeeder.php';
+\App\Core\FileLoader::requireOnce('database.seeder');
 use Database\Seeders\DatabaseSeeder;
 
 final class AdminControllersTest extends TestCase
@@ -61,7 +61,7 @@ final class AdminControllersTest extends TestCase
     {
         $searchManager = new SearchManager();
         $controller = $this->createSearchController($searchManager);
-        $request = new Psr7Request('POST', '/admin/search/reindex');
+        $request = new Psr7Request('POST', route_path('admin.search.reindex'));
         $response = $controller->reindex($request);
 
         $this->assertTrue($response->getStatusCode() === 200, 'AdminSearchController reindex should return 200 OK');
@@ -76,7 +76,7 @@ final class AdminControllersTest extends TestCase
         $searchManager = new SearchManager();
         $controller = $this->createSearchController($searchManager);
 
-        $request = (new Psr7Request('GET', '/admin/search/live'))->withQueryParams(['q' => 'cat']);
+        $request = (new Psr7Request('GET', route_path('admin.search.live')))->withQueryParams(['q' => 'cat']);
         $response = $controller->liveSearch($request);
 
         $this->assertTrue($response->getStatusCode() === 200, 'AdminSearchController liveSearch should return 200 OK');
@@ -115,7 +115,7 @@ final class AdminControllersTest extends TestCase
     public function testAdminLogControllerLogs(): void
     {
         $controller = app(AdminLogController::class);
-        $request = new Psr7Request('GET', '/admin/logs');
+        $request = new Psr7Request('GET', route_path('admin.logs'));
         $response = $controller->logs($request);
 
         $this->assertTrue($response->getStatusCode() === 200, 'AdminLogController logs should return 200 OK');
@@ -143,7 +143,7 @@ final class AdminControllersTest extends TestCase
             new AdminResponder(new TemplateEngine(), $translator),
             $translator
         );
-        $request = new Psr7Request('GET', '/admin/audit', ['Accept' => 'application/json']);
+        $request = new Psr7Request('GET', route_path('admin.audit'), ['Accept' => 'application/json']);
         $response = $controller->index($request);
 
         $this->assertTrue($response->getStatusCode() === 200, 'AdminAuditController index should return 200 OK');

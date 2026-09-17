@@ -16,9 +16,14 @@ abstract class AbstractAdminController
         protected readonly Translator $translator
     ) {}
 
-    protected function redirect(string $to, int $status = 302): Psr7Response
+    protected function redirect(string $to, array|int $paramsOrStatus = [], int $status = 302): Psr7Response
     {
-        return $this->responder->redirect($to, $status);
+        return $this->responder->redirect($to, $paramsOrStatus, $status);
+    }
+
+    protected function redirectRoute(string $name, array $params = [], int $status = 302): Psr7Response
+    {
+        return $this->responder->redirectRoute($name, $params, $status);
     }
 
     protected function render(string $view, array $data = [], int $status = 200, string $layout = 'layouts/admin'): Psr7Response

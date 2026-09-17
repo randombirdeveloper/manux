@@ -6,11 +6,12 @@ namespace Tests\Feature;
 
 use App\Application\Auth\UserSessionService;
 use App\Database\Connection;
+use App\Database\EntityManager;
+use App\Database\MigrationRunner;
 use App\Http\Controllers\Web\UserSessionController;
 use App\Http\Psr7Request;
 use App\I18n\Translator;
 use App\View\TemplateEngine;
-use PDO;
 use PHPUnit\Framework\TestCase;
 
 final class UserSessionManagementTest extends TestCase
@@ -21,15 +22,14 @@ final class UserSessionManagementTest extends TestCase
 
     protected function setUp(): void
     {
-        $pdo = new PDO('sqlite::memory:');
-        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-        $pdo->exec('CREATE TABLE user_security_sessions (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, session_hash TEXT, ip_address TEXT, user_agent TEXT, device_name TEXT NULL, location_city TEXT NULL, last_seen_at TEXT, revoked_at TEXT NULL, created_at TEXT)');
+        $this->connection = new Connection(['driver' => 'sqlite', 'database' => ':memory:']);
+        (new MigrationRunner($this->connection))->runUp();
+        $em = new EntityManager($this->connection);
 
-        $pdo->exec("INSERT INTO user_security_sessions (id, user_id, session_hash, ip_address, user_agent, last_seen_at, revoked_at, created_at) VALUES (1, 10, 'current_hash', '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0)', '2026-09-01 12:00:00', NULL, '2026-09-01 12:00:00')");
-        $pdo->exec("INSERT INTO user_security_sessions (id, user_id, session_hash, ip_address, user_agent, last_seen_at, revoked_at, created_at) VALUES (2, 10, 'mobile_hash', '192.168.1.5', 'Mozilla/5.0 (iPhone; CPU iPhone OS 16)', '2026-09-01 11:00:00', NULL, '2026-09-01 11:00:00')");
-        $pdo->exec("INSERT INTO user_security_sessions (id, user_id, session_hash, ip_address, user_agent, last_seen_at, revoked_at, created_at) VALUES (3, 10, 'other_hash', '10.0.0.1', 'Mozilla/5.0 (Macintosh; Intel Mac OS X)', '2026-09-01 10:00:00', NULL, '2026-09-01 10:00:00')");
+        $em->tableUpsert('user_security_sessions', ['id' => 1, 'user_id' => 10, 'session_hash' => 'current_hash', 'ip_address' => '127.0.0.1', 'user_agent' => 'Mozilla/5.0 (Windows NT 10.0)', 'last_seen_at' => '2026-09-01 12:00:00', 'revoked_at' => null, 'created_at' => '2026-09-01 12:00:00'], ['id']);
+        $em->tableUpsert('user_security_sessions', ['id' => 2, 'user_id' => 10, 'session_hash' => 'mobile_hash', 'ip_address' => '192.168.1.5', 'user_agent' => 'Mozilla/5.0 (iPhone; CPU iPhone OS 16)', 'last_seen_at' => '2026-09-01 11:00:00', 'revoked_at' => null, 'created_at' => '2026-09-01 11:00:00'], ['id']);
+        $em->tableUpsert('user_security_sessions', ['id' => 3, 'user_id' => 10, 'session_hash' => 'other_hash', 'ip_address' => '10.0.0.1', 'user_agent' => 'Mozilla/5.0 (Macintosh; Intel Mac OS X)', 'last_seen_at' => '2026-09-01 10:00:00', 'revoked_at' => null, 'created_at' => '2026-09-01 10:00:00'], ['id']);
 
-        $this->connection = new Connection($pdo);
         $this->sessionService = new UserSessionService(new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseUserSessionRepository($this->connection));
 
         $view = new class extends TemplateEngine {
@@ -53,7 +53,7 @@ final class UserSessionManagementTest extends TestCase
 
     public function testIndexListsActiveSessions(): void
     {
-        $request = new Psr7Request('GET', '/user/sessions');
+        $request = new Psr7Request('GET', route_path('user.sessions.index'));
         $response = $this->controller->index($request);
 
         self::assertSame(200, $response->getStatusCode());
@@ -62,7 +62,7 @@ final class UserSessionManagementTest extends TestCase
 
     public function testRevokeSpecificSession(): void
     {
-        $request = new Psr7Request('POST', '/user/sessions/destroy/2');
+        $request = new Psr7Request('POST', route_path('user.sessions.destroy', ['id' => 2]));
         $response = $this->controller->destroy($request, ['id' => 2]);
 
         self::assertSame(200, $response->getStatusCode());

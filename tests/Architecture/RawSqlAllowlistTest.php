@@ -5,57 +5,35 @@ declare(strict_types=1);
 namespace Tests\Architecture;
 
 use PHPUnit\Framework\TestCase;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
 
 final class RawSqlAllowlistTest extends TestCase
 {
-    private const ALLOWED_CLASSES = [
-        'SchemaDriftInspector',
-        'BackupManager',
-        'DefaultMaintenanceManager',
-        'DefaultSystemMetricsProvider',
-        'DatabaseSearchFallback',
-        'DatabaseFeedQueryPort',
-        'DatabaseAnalyticsQueryPort',
-        'DatabaseLeaderboardQueryPort',
-        'SystemReadinessProbe',
-        'DatabaseOverviewQueryPort',
-        'DatabaseSearchQueryPort',
-    ];
-
     public function testOnlyAllowlistedInfrastructureAdaptersExecuteRawSql(): void
     {
-        $appDir = dirname(__DIR__, 2) . '/app';
-        $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($appDir));
-        $violations = [];
+        \App\Core\FileLoader::requireOnce('bin.sql_audit');
 
-        foreach ($iterator as $file) {
-            if (!$file->isFile() || strtolower($file->getExtension()) !== 'php') {
-                continue;
-            }
+        $rootDir = dirname(__DIR__, 2);
+        $scanner = new \SqlAuditScanner($rootDir, [
+            'format' => 'json',
+            'output' => '/dev/null',
+            'check' => true,
+        ]);
 
-            $path = $file->getPathname();
-            $relativePath = str_replace($appDir . '/', '', $path);
+        $exitCode = $scanner->run();
+        $violations = $scanner->getViolations();
 
-            if (str_starts_with($relativePath, 'Database/')) {
-                continue;
-            }
-
-            if (str_contains($relativePath, '/Migrations/')) {
-                continue;
-            }
-
-            $content = (string)file_get_contents($path);
-
-            if (preg_match('/->(?:prepare|exec|query)\s*\(/', $content) === 1) {
-                $className = pathinfo($path, PATHINFO_FILENAME);
-                if (!in_array($className, self::ALLOWED_CLASSES, true)) {
-                    $violations[] = $relativePath . " ({$className} is not in allowlist)";
-                }
-            }
+        $formattedViolations = [];
+        foreach ($violations as $v) {
+            $formattedViolations[] = sprintf(
+                '%s:%d [%s] - %s',
+                $v['file'],
+                $v['line'],
+                $v['operation'],
+                $v['snippet']
+            );
         }
 
-        self::assertSame([], $violations);
+        self::assertSame([], $formattedViolations, "Architecture violation: Application layer contains unauthorized raw SQL or direct PDO calls.");
+        self::assertSame(0, $exitCode);
     }
 }

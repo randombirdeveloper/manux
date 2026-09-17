@@ -10,7 +10,7 @@ RUN apk add --no-cache \
     libzip-dev \
     oniguruma-dev \
     mariadb-client \
-    && docker-php-ext-install pdo pdo_mysql intl gd zip opcache
+    && docker-php-ext-install pdo pdo_mysql intl gd zip opcache pcntl
 
 RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers \
     && pecl install redis \
@@ -32,6 +32,7 @@ RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers \
     && pecl install xdebug \
     && docker-php-ext-enable xdebug \
     && apk del .build-deps
+COPY docker/php/php-dev.ini /usr/local/etc/php/conf.d/zz-dev.ini
 COPY --from=deps-dev /var/www/html/vendor /var/www/html/vendor
 COPY . .
 RUN composer dump-autoload --optimize
@@ -46,6 +47,10 @@ RUN { \
         echo 'opcache.interned_strings_buffer=16'; \
         echo 'opcache.max_accelerated_files=20000'; \
         echo 'opcache.validate_timestamps=0'; \
+        echo 'opcache.preload=/var/www/html/config/preload.php'; \
+        echo 'opcache.preload_user=www-data'; \
+        echo 'opcache.jit=off'; \
+        echo 'opcache.jit_buffer_size=0'; \
     } > /usr/local/etc/php/conf.d/opcache-recommended.ini
 RUN { \
         echo '[www]'; \
@@ -54,6 +59,7 @@ RUN { \
         echo 'pm.start_servers = 10'; \
         echo 'pm.min_spare_servers = 5'; \
         echo 'pm.max_spare_servers = 20'; \
+        echo 'pm.max_requests = 1000'; \
         echo 'pm.status_path = /status'; \
         echo 'ping.path = /ping'; \
     } > /usr/local/etc/php-fpm.d/zz-docker-prod.conf

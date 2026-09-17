@@ -14,7 +14,7 @@ class AdminRoleManagementTest extends TestCase
     public function testIndexRendersRolesTableAndCreateModalButton(): void
     {
         $controller = app(AdminRoleController::class);
-        $request = new Psr7Request('GET', '/admin/roles');
+        $request = new Psr7Request('GET', route_path('admin.roles'));
         $response = $controller->index($request);
 
         $this->assertSame(200, $response->getStatusCode());
@@ -27,7 +27,7 @@ class AdminRoleManagementTest extends TestCase
     public function testCreateRoleWithValidInput(): void
     {
         $controller = app(AdminRoleController::class);
-        $request = new Psr7Request('POST', '/admin/roles/create', [], json_encode(['name' => 'Test Community Moderator', 'description' => 'Handles forum moderation']));
+        $request = new Psr7Request('POST', route_path('admin.roles.create'), [], json_encode(['name' => 'Test Community Moderator', 'description' => 'Handles forum moderation']));
         $response = $controller->create($request);
 
         $this->assertSame(302, $response->getStatusCode());
@@ -37,7 +37,7 @@ class AdminRoleManagementTest extends TestCase
     public function testCreateRoleWithEmptyNameShowsValidationError(): void
     {
         $controller = app(AdminRoleController::class);
-        $request = new Psr7Request('POST', '/admin/roles/create', [], json_encode(['name' => '   ', 'description' => 'Test']));
+        $request = new Psr7Request('POST', route_path('admin.roles.create'), [], json_encode(['name' => '   ', 'description' => 'Test']));
         $response = $controller->create($request);
 
         $this->assertSame(302, $response->getStatusCode());
@@ -47,7 +47,7 @@ class AdminRoleManagementTest extends TestCase
     public function testUpdateRoleSuccessfully(): void
     {
         $controller = app(AdminRoleController::class);
-        $request = new Psr7Request('POST', '/admin/roles/update', [], json_encode(['role_id' => 3, 'name' => 'Lead Moderator', 'description' => 'Updated desc']));
+        $request = new Psr7Request('POST', route_path('admin.roles.update'), [], json_encode(['role_id' => 3, 'name' => 'Lead Moderator', 'description' => 'Updated desc']));
         $response = $controller->update($request);
 
         $this->assertSame(302, $response->getStatusCode());
@@ -57,7 +57,7 @@ class AdminRoleManagementTest extends TestCase
     public function testUpdateRoleWithInvalidData(): void
     {
         $controller = app(AdminRoleController::class);
-        $request = new Psr7Request('POST', '/admin/roles/update', [], json_encode(['role_id' => 0, 'name' => '']));
+        $request = new Psr7Request('POST', route_path('admin.roles.update'), [], json_encode(['role_id' => 0, 'name' => '']));
         $response = $controller->update($request);
 
         $this->assertSame(302, $response->getStatusCode());
@@ -67,7 +67,7 @@ class AdminRoleManagementTest extends TestCase
     public function testDeleteMissingRoleReturnsValidationError(): void
     {
         $controller = app(AdminRoleController::class);
-        $request = new Psr7Request('POST', '/admin/roles/delete/999');
+        $request = new Psr7Request('POST', route_path('admin.roles.delete', ['id' => 999]));
         $response = $controller->delete($request);
 
         $this->assertSame(302, $response->getStatusCode());
@@ -77,7 +77,7 @@ class AdminRoleManagementTest extends TestCase
     public function testDeleteSystemRoleFailsWithProtectionMessage(): void
     {
         $controller = app(AdminRoleController::class);
-        $request = new Psr7Request('POST', '/admin/roles/delete/1');
+        $request = new Psr7Request('POST', route_path('admin.roles.delete', ['id' => 1]));
         $response = $controller->delete($request);
 
         $this->assertSame(302, $response->getStatusCode());
@@ -87,7 +87,7 @@ class AdminRoleManagementTest extends TestCase
     public function testEditPermissionsViewRendersAllPermissionGroups(): void
     {
         $controller = app(AdminRoleController::class);
-        $request = new Psr7Request('GET', '/admin/roles/edit/2');
+        $request = new Psr7Request('GET', route_path('admin.roles.edit', ['id' => 2]));
         $response = $controller->edit($request);
 
         $this->assertSame(200, $response->getStatusCode());
@@ -101,7 +101,7 @@ class AdminRoleManagementTest extends TestCase
     public function testStorePermissionsSavesSuccessfully(): void
     {
         $controller = app(AdminRoleController::class);
-        $request = new Psr7Request('POST', '/admin/roles/permissions', [], json_encode(['role_id' => 2, 'permissions' => ['thread.view', 'thread.create']]));
+        $request = new Psr7Request('POST', route_path('admin.roles.store'), [], json_encode(['role_id' => 2, 'permissions' => ['thread.view', 'thread.create']]));
         $response = $controller->store($request);
 
         $this->assertSame(302, $response->getStatusCode());
@@ -111,7 +111,7 @@ class AdminRoleManagementTest extends TestCase
     public function testDeleteGuestSystemRoleFailsWithProtectionMessage(): void
     {
         $controller = app(AdminRoleController::class);
-        $request = new Psr7Request('POST', '/admin/roles/delete/7');
+        $request = new Psr7Request('POST', route_path('admin.roles.delete', ['id' => 7]));
         $response = $controller->delete($request);
 
         $this->assertSame(302, $response->getStatusCode());

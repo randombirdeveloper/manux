@@ -32,7 +32,7 @@ final class AdminPluginControllerTest extends TestCase
     {
         $this->assertTrue($this->pluginManager->isAttached('honeypot'));
 
-        $request = new Psr7Request('POST', '/admin/plugins/toggle/honeypot');
+        $request = new Psr7Request('POST', route_path('admin.plugins.toggle', ['id' => 'honeypot']));
         $response = $this->controller->toggle($request, 'honeypot');
         $this->assertSame(302, $response->getStatusCode());
 
@@ -50,13 +50,13 @@ final class AdminPluginControllerTest extends TestCase
 
     public function testPluginUpdateFromSettingsForm(): void
     {
-        $requestDisable = (new Psr7Request('POST', '/admin/plugins/update/honeypot'))
+        $requestDisable = (new Psr7Request('POST', route_path('admin.plugins.update', ['id' => 'honeypot'])))
             ->withParsedBody([]);
         $responseDisable = $this->controller->update($requestDisable, 'honeypot');
         $this->assertSame(302, $responseDisable->getStatusCode());
         $this->assertFalse($this->pluginManager->isAttached('honeypot'));
 
-        $requestEnable = (new Psr7Request('POST', '/admin/plugins/update/honeypot'))
+        $requestEnable = (new Psr7Request('POST', route_path('admin.plugins.update', ['id' => 'honeypot'])))
             ->withParsedBody(['is_enabled' => '1']);
         $responseEnable = $this->controller->update($requestEnable, 'honeypot');
         $this->assertSame(302, $responseEnable->getStatusCode());
@@ -65,7 +65,7 @@ final class AdminPluginControllerTest extends TestCase
 
     public function testPluginBulkAction(): void
     {
-        $requestBulkDisable = (new Psr7Request('POST', '/admin/plugins/bulk'))
+        $requestBulkDisable = (new Psr7Request('POST', route_path('admin.plugins.bulk')))
             ->withParsedBody([
                 'bulk_action' => 'disable',
                 'selected_ids' => ['honeypot', 'social_media'],
@@ -76,7 +76,7 @@ final class AdminPluginControllerTest extends TestCase
         $this->assertFalse($this->pluginManager->isAttached('honeypot'));
         $this->assertFalse($this->pluginManager->isAttached('social_media'));
 
-        $requestBulkEnable = (new Psr7Request('POST', '/admin/plugins/bulk'))
+        $requestBulkEnable = (new Psr7Request('POST', route_path('admin.plugins.bulk')))
             ->withParsedBody([
                 'bulk_action' => 'enable',
                 'selected_ids' => ['honeypot', 'social_media'],
@@ -91,7 +91,7 @@ final class AdminPluginControllerTest extends TestCase
     public function testEditViewPassesCorrectPluginState(): void
     {
         $this->pluginService->enablePlugin('honeypot');
-        $request = new Psr7Request('GET', '/admin/plugins/edit/honeypot');
+        $request = new Psr7Request('GET', route_path('admin.plugins.edit', ['id' => 'honeypot']));
         $response = $this->controller->edit($request, 'honeypot');
         $this->assertSame(200, $response->getStatusCode());
         $body = (string)$response->getBody();
@@ -106,13 +106,13 @@ final class AdminPluginControllerTest extends TestCase
 
     public function testPluginBulkActionWithEmptySelectionFlashesError(): void
     {
-        $requestEmpty = (new Psr7Request('POST', '/admin/plugins/bulk'))
+        $requestEmpty = (new Psr7Request('POST', route_path('admin.plugins.bulk')))
             ->withParsedBody([
                 'bulk_action' => 'disable',
                 'selected_ids' => [],
             ]);
         $response = $this->controller->bulkAction($requestEmpty);
         $this->assertSame(302, $response->getStatusCode());
-        $this->assertStringEndsWith('/admin/plugins', $response->getHeaderLine('Location'));
+        $this->assertStringEndsWith(route_path('admin.plugins.store'), $response->getHeaderLine('Location'));
     }
 }

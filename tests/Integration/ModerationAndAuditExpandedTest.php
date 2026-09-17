@@ -66,11 +66,11 @@ class ModerationAndAuditExpandedTest extends TestCase
         $mgr = new ReportManager(new EntityReportRepository($this->em));
         $report = $mgr->submitReport(1, 'post', 42, 'Inappropriate language');
         $this->assertTrue($report->id > 0, 'Created report ID should be positive integer');
-        $this->assertTrue($report->status === 'pending', 'New report status should be pending');
+        $this->assertTrue($report->getStatus()->toLegacyString() === 'pending', 'New report status should be pending');
 
         $mgr->resolveReport($report->id, 'dismissed');
         $updatedReport = $this->em->find(Report::class, $report->id);
-        $this->assertTrue($updatedReport->status === 'dismissed', 'Resolved report status match');
+        $this->assertTrue($updatedReport->getStatus()->toLegacyString() === 'dismissed', 'Resolved report status match');
     }
 
     public function testAuditLoggerRecord(): void

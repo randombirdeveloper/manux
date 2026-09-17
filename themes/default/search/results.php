@@ -4,191 +4,406 @@ declare(strict_types=1);
 
 $query = (string)($query ?? '');
 $scope = (string)($scope ?? 'forum');
-$threadId = isset($thread_id) ? (int)$thread_id : 0;
+$threadId = isset($thread_id) && is_numeric($thread_id) ? (int)$thread_id : null;
+$categoryId = isset($category_id) && is_numeric($category_id) ? (int)$category_id : null;
+$sort = (string)($sort ?? ($scope === 'thread' ? 'oldest' : 'relevance'));
 $results = (array)($results ?? []);
 $total = (int)($total ?? 0);
 $page = (int)($page ?? 1);
-$perPage = (int)($perPage ?? 20);
-$totalPages = (int)($totalPages ?? 0);
+$perPage = (int)($perPage ?? ($per_page ?? 20));
+$totalPages = (int)($totalPages ?? ($total_pages ?? 0));
+$categories = (array)($categories ?? []);
+$state = (string)($state ?? ($query === '' ? 'initial' : 'results'));
 $error = (string)($error ?? '');
 $warning = (string)($warning ?? '');
 
-$searchAction = function_exists('route') ? route('search.results') : url('/search');
-$entireForumUrl = $searchAction . ($query !== '' ? '?q=' . urlencode($query) . '&scope=forum' : '');
+$author = (string)($author ?? '');
+$dateFrom = (string)($date_from ?? '');
+$dateTo = (string)($date_to ?? '');
+$hasSolution = !empty($has_solution);
+$unanswered = !empty($unanswered);
+$hasAttachments = !empty($has_attachments);
+$viewMode = (string)($view ?? ($view_mode ?? 'compact'));
+
+$searchAction = route('search.results');
+
+$entireForumUrl = $searchAction;
+$entireForumParams = [];
+if ($query !== '') {
+    $entireForumParams['q'] = $query;
+}
+$entireForumParams['scope'] = 'forum';
+if (!empty($entireForumParams)) {
+    $entireForumUrl .= '?' . http_build_query($entireForumParams);
+}
+
+$buildSearchUrl = static function (array $overrides = []) use ($searchAction, $query, $scope, $threadId, $categoryId, $sort, $author, $dateFrom, $dateTo, $hasSolution, $unanswered, $hasAttachments, $viewMode): string {
+    $params = [];
+    if (isset($_GET['lang']) && is_string($_GET['lang'])) {
+        $params['lang'] = $_GET['lang'];
+    }
+    if ($query !== '') {
+        $params['q'] = $query;
+    }
+    $params['scope'] = $scope;
+    if ($scope === 'thread' && $threadId !== null && $threadId > 0) {
+        $params['thread_id'] = $threadId;
+    }
+    if ($categoryId !== null && $categoryId > 0 && $scope === 'forum') {
+        $params['category_id'] = $categoryId;
+    }
+    if ($sort !== '' && $sort !== ($scope === 'thread' ? 'oldest' : 'relevance')) {
+        $params['sort'] = $sort;
+    }
+    if ($author !== '') {
+        $params['author'] = $author;
+    }
+    if ($dateFrom !== '') {
+        $params['date_from'] = $dateFrom;
+    }
+    if ($dateTo !== '') {
+        $params['date_to'] = $dateTo;
+    }
+    if ($hasSolution) {
+        $params['has_solution'] = '1';
+    }
+    if ($unanswered) {
+        $params['unanswered'] = '1';
+    }
+    if ($hasAttachments) {
+        $params['has_attachments'] = '1';
+    }
+    if ($viewMode !== 'compact') {
+        $params['view'] = $viewMode;
+    }
+
+    foreach ($overrides as $k => $v) {
+        if ($v === null) {
+            unset($params[$k]);
+        } else {
+            $params[$k] = $v;
+        }
+    }
+
+    return $searchAction . (!empty($params) ? '?' . http_build_query($params) : '');
+};
+
+$highlightMatch = static function (string $text, string $searchQuery): string {
+    $escapedText = sanitize($text);
+    $cleanQuery = trim($searchQuery);
+    if ($cleanQuery === '') {
+        return $escapedText;
+    }
+
+    $escapedQuery = preg_quote($cleanQuery, '/');
+    return (string)preg_replace('/(' . $escapedQuery . ')/iu', '<mark>$1</mark>', $escapedText);
+};
 ?>
-<div class="site-container py-8 max-w-[1280px] mx-auto w-full px-4 sm:px-6 lg:px-8">
-    <div class="search-page flex flex-col gap-6 w-full">
-        <div class="search-page__header card p-6 w-full bg-surface border border-white/10 rounded-2xl">
-            <h1 class="text-2xl lg:text-[28px] font-bold text-white tracking-tight leading-snug mb-4">
-                <?= htmlspecialchars((string)__('search_engine.title')) ?>
+<div class="site-container">
+    <div class="search-page">
+        <div class="search-page__header">
+            <h1 class="search-page__title">
+                <?= sanitize((string)__('search_engine.title')) ?>
             </h1>
+            <p class="search-page__subtitle">
+                <?= sanitize((string)__('search_engine.search_subtitle')) ?>
+            </p>
 
-            <form action="<?= htmlspecialchars($searchAction) ?>" method="GET" class="search-form flex flex-col sm:flex-row gap-3 w-full" role="search">
-                <div class="relative flex-1">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-sm pointer-events-none" aria-hidden="true"></i>
-                    <input type="search"
-                           name="q"
-                           id="search-page-input"
-                           value="<?= htmlspecialchars($query) ?>"
-                           placeholder="<?= htmlspecialchars((string)($scope === 'thread' ? __('search_engine.search_thread_placeholder') : __('search_engine.search_forum_placeholder'))) ?>"
-                           class="form-control pl-10 pr-10 h-11 w-full rounded-xl bg-surface-elevated border border-white/10 text-white placeholder:text-muted focus:border-primary text-sm"
-                           autocomplete="off"
-                           required />
-                    <?php if ($query !== ''): ?>
-                        <a href="<?= htmlspecialchars($searchAction . ($scope === 'thread' && $threadId > 0 ? '?scope=thread&thread_id=' . $threadId : '')) ?>"
-                           class="absolute right-3.5 top-1/2 -translate-y-1/2 text-dark-muted hover:text-white text-xs"
-                           title="<?= htmlspecialchars((string)__('search_engine.clear_search')) ?>"
-                           aria-label="<?= htmlspecialchars((string)__('search_engine.clear_search')) ?>">
-                            <i class="fa-solid fa-xmark"></i>
-                        </a>
-                    <?php endif; ?>
+            <form action="<?= sanitize($searchAction) ?>" method="GET" class="search-form" data-error-empty="<?= sanitize((string)__('search_engine.empty_query_warning')) ?>" role="search">
+                <input type="hidden" name="view" value="<?= sanitize($viewMode) ?>" />
+                <div class="search-form__bar">
+                    <div class="search-form__field">
+                        <i class="fa-solid fa-magnifying-glass search-form__field-icon" aria-hidden="true"></i>
+                        <input type="search"
+                               name="q"
+                               id="search-page-input"
+                               value="<?= sanitize($query) ?>"
+                               placeholder="<?= sanitize((string)($scope === 'thread' ? __('search_engine.search_thread_placeholder') : __('search_engine.search_forum_placeholder'))) ?>"
+                               class="search-form__input"
+                               autocomplete="off"
+                               aria-label="<?= sanitize((string)__('search_engine.search_label')) ?>"
+                               required />
+                        <?php if ($query !== ''): ?>
+                            <a href="<?= sanitize($buildSearchUrl(['q' => null, 'page' => null])) ?>"
+                               class="search-form__clear"
+                               title="<?= sanitize((string)__('search_engine.clear_search')) ?>"
+                               aria-label="<?= sanitize((string)__('search_engine.clear_search')) ?>">
+                                <i class="fa-solid fa-xmark"></i>
+                            </a>
+                        <?php endif; ?>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary search-form__submit">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <span><?= sanitize((string)__('search_engine.search_button')) ?></span>
+                    </button>
                 </div>
 
-                <?php if ($scope === 'thread' && $threadId > 0): ?>
-                    <input type="hidden" name="scope" value="thread" />
-                    <input type="hidden" name="thread_id" value="<?= $threadId ?>" />
-                <?php else: ?>
-                    <input type="hidden" name="scope" value="forum" />
-                <?php endif; ?>
-
-                <button type="submit" class="btn btn--primary h-11 px-6 rounded-xl inline-flex items-center justify-center gap-2 font-semibold">
-                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
-                    <span><?= htmlspecialchars((string)__('search_engine.search_button')) ?></span>
-                </button>
-            </form>
-
-            <div class="search-meta flex items-center justify-between flex-wrap gap-2 mt-4 pt-4 border-t border-white/5 text-xs text-dark-muted">
-                <div class="flex items-center gap-2">
-                    <span class="badge badge--neutral text-[11px]">
-                        <?= htmlspecialchars((string)($scope === 'thread' ? __('search_engine.scope_thread') : __('search_engine.scope_forum'))) ?>
-                    </span>
-                    <?php if ($query !== ''): ?>
-                        <span>
-                            <?= htmlspecialchars((string)__('search_engine.results_count', ['count' => (string)$total, 'query' => $query])) ?>
+                <div class="search-filters">
+                    <?php if ($scope === 'thread' && $threadId !== null && $threadId > 0): ?>
+                        <input type="hidden" name="scope" value="thread" />
+                        <input type="hidden" name="thread_id" value="<?= $threadId ?>" />
+                        <span class="badge badge--neutral">
+                            <?= sanitize((string)__('search_engine.scope_thread')) ?>
                         </span>
+                        <a href="<?= sanitize($entireForumUrl) ?>" class="text-xs text-primary font-medium">
+                            <i class="fa-solid fa-globe mr-1"></i><?= sanitize((string)__('search_engine.search_entire_forum')) ?>
+                        </a>
+                    <?php elseif ($scope === 'blog'): ?>
+                        <input type="hidden" name="scope" value="blog" />
+                        <span class="badge badge--neutral">
+                            <?= sanitize((string)__('search_engine.scope_blog')) ?>
+                        </span>
+                        <a href="<?= sanitize($entireForumUrl) ?>" class="text-xs text-primary font-medium">
+                            <i class="fa-solid fa-globe mr-1"></i><?= sanitize((string)__('search_engine.search_entire_forum')) ?>
+                        </a>
+                    <?php else: ?>
+                        <input type="hidden" name="scope" value="forum" />
+                        <?php if (!empty($categories)): ?>
+                            <div class="search-filter-group">
+                                <label for="search-filter-category" class="sr-only"><?= sanitize((string)__('search_engine.categories_filter')) ?></label>
+                                <select name="category_id" id="search-filter-category" class="search-filter-select">
+                                    <option value=""><?= sanitize((string)__('search_engine.all_categories')) ?></option>
+                                    <?php foreach ($categories as $cat): ?>
+                                        <?php $catId = (int)($cat['id'] ?? 0); ?>
+                                        <option value="<?= $catId ?>" <?= $categoryId === $catId ? 'selected' : '' ?>>
+                                            <?= sanitize((string)($cat['name'] ?? '')) ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        <?php endif; ?>
+
+                        <div class="search-filter-group">
+                            <label for="search-filter-sort" class="sr-only"><?= sanitize((string)__('search_engine.sort_label')) ?></label>
+                            <select name="sort" id="search-filter-sort" class="search-filter-select">
+                                <option value="relevance" <?= $sort === 'relevance' ? 'selected' : '' ?>><?= sanitize((string)__('search_engine.sort_relevance')) ?></option>
+                                <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>><?= sanitize((string)__('search_engine.sort_newest')) ?></option>
+                                <option value="oldest" <?= $sort === 'oldest' ? 'selected' : '' ?>><?= sanitize((string)__('search_engine.sort_oldest')) ?></option>
+                            </select>
+                        </div>
+
+                        <button type="button" class="btn btn--outline btn--sm search-filter-toggle" id="search-filter-toggle" aria-expanded="false" aria-controls="search-advanced-filters">
+                            <i class="fa-solid fa-sliders mr-1" aria-hidden="true"></i>
+                            <span><?= sanitize((string)__('search_engine.filter_filters')) ?></span>
+                        </button>
                     <?php endif; ?>
                 </div>
 
-                <?php if ($scope === 'thread' && $threadId > 0): ?>
-                    <div>
-                        <a href="<?= htmlspecialchars($entireForumUrl) ?>" class="text-primary hover:underline inline-flex items-center gap-1.5 font-medium">
-                            <i class="fa-solid fa-globe text-[11px]"></i>
-                            <span><?= htmlspecialchars((string)__('search_engine.search_entire_forum')) ?></span>
+                <div class="search-advanced-filters" id="search-advanced-filters" hidden>
+                    <div class="search-advanced-filters__grid">
+                        <div class="search-field-group">
+                            <label for="search-filter-author" class="search-field-label"><?= sanitize((string)__('search_engine.filter_author')) ?></label>
+                            <input type="text" name="author" id="search-filter-author" value="<?= sanitize($author) ?>" class="search-filter-input" />
+                        </div>
+                        <div class="search-field-group">
+                            <label for="search-filter-date-from" class="search-field-label"><?= sanitize((string)__('search_engine.filter_date_from')) ?></label>
+                            <input type="date" name="date_from" id="search-filter-date-from" value="<?= sanitize($dateFrom) ?>" class="search-filter-input" />
+                        </div>
+                        <div class="search-field-group">
+                            <label for="search-filter-date-to" class="search-field-label"><?= sanitize((string)__('search_engine.filter_date_to')) ?></label>
+                            <input type="date" name="date_to" id="search-filter-date-to" value="<?= sanitize($dateTo) ?>" class="search-filter-input" />
+                        </div>
+                    </div>
+                    <div class="search-advanced-filters__checkboxes">
+                        <label class="search-checkbox-label">
+                            <input type="checkbox" name="has_solution" value="1" <?= $hasSolution ? 'checked' : '' ?> />
+                            <span><?= sanitize((string)__('search_engine.filter_has_solution')) ?></span>
+                        </label>
+                        <label class="search-checkbox-label">
+                            <input type="checkbox" name="unanswered" value="1" <?= $unanswered ? 'checked' : '' ?> />
+                            <span><?= sanitize((string)__('search_engine.filter_unanswered')) ?></span>
+                        </label>
+                        <label class="search-checkbox-label">
+                            <input type="checkbox" name="has_attachments" value="1" <?= $hasAttachments ? 'checked' : '' ?> />
+                            <span><?= sanitize((string)__('search_engine.filter_has_attachments')) ?></span>
+                        </label>
+                    </div>
+                    <div class="search-advanced-filters__actions">
+                        <button type="submit" class="btn btn--primary btn--sm">
+                            <i class="fa-solid fa-check mr-1" aria-hidden="true"></i>
+                            <span><?= sanitize((string)__('search_engine.filter_apply')) ?></span>
+                        </button>
+                        <a href="<?= sanitize($searchAction . '?q=' . urlencode($query)) ?>" class="btn btn--ghost btn--sm">
+                            <span><?= sanitize((string)__('search_engine.filter_reset')) ?></span>
                         </a>
                     </div>
+                </div>
+
+                <?php if ($query !== '' && $state === 'results'): ?>
+                    <?php
+                    $from = max(1, ($page - 1) * $perPage + 1);
+                    $to = min($total, $page * $perPage);
+                    ?>
+                    <div class="search-meta">
+                        <div class="search-meta__count">
+                            <?= sanitize((string)__('search_engine.results_range', [
+                                'query' => $query,
+                                'total' => (string)$total,
+                                'from' => (string)$from,
+                                'to' => (string)$to,
+                            ])) ?>
+                        </div>
+                        <div class="search-view-switch" role="group" aria-label="<?= sanitize((string)__('search_engine.view_mode')) ?>">
+                            <a href="<?= sanitize($buildSearchUrl(['view' => 'compact'])) ?>" class="btn btn--icon btn--sm <?= $viewMode === 'compact' ? 'btn--primary' : 'btn--outline' ?>" title="<?= sanitize((string)__('search_engine.view_compact')) ?>" aria-label="<?= sanitize((string)__('search_engine.view_compact')) ?>">
+                                <i class="fa-solid fa-bars" aria-hidden="true"></i>
+                            </a>
+                            <a href="<?= sanitize($buildSearchUrl(['view' => 'card'])) ?>" class="btn btn--icon btn--sm <?= $viewMode === 'card' ? 'btn--primary' : 'btn--outline' ?>" title="<?= sanitize((string)__('search_engine.view_card')) ?>" aria-label="<?= sanitize((string)__('search_engine.view_card')) ?>">
+                                <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </div>
                 <?php endif; ?>
-            </div>
+            </form>
         </div>
 
-        <div class="search-page__body flex flex-col gap-4 w-full">
+        <div class="search-page__body">
             <?php if ($warning !== ''): ?>
-                <div class="card p-4 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-center gap-3 text-amber-200 text-sm">
-                    <i class="fa-solid fa-circle-info text-base text-amber-400 shrink-0"></i>
-                    <span><?= htmlspecialchars((string)__('search_engine.scope_changed_warning')) ?></span>
+                <div class="mb-4">
+                    <?= render_status_card([
+                        'variant' => 'warning',
+                        'icon' => 'fa-solid fa-circle-info',
+                        'message' => (string)__('search_engine.scope_changed_warning'),
+                    ]) ?>
                 </div>
             <?php endif; ?>
-            <?php if ($error === 'thread_not_accessible'): ?>
-                <div class="card p-8 text-center bg-surface border border-rose-500/20 rounded-2xl">
-                    <i class="fa-solid fa-lock text-3xl mb-3 text-rose-400 block" aria-hidden="true"></i>
-                    <h3 class="text-base font-semibold text-white mb-2"><?= htmlspecialchars((string)__('search_engine.thread_not_accessible')) ?></h3>
-                    <p class="text-sm text-muted max-w-md mx-auto mb-4"><?= htmlspecialchars((string)__('search_engine.scope_changed_warning')) ?></p>
-                    <a href="<?= htmlspecialchars($entireForumUrl) ?>" class="btn btn--primary btn--sm inline-flex items-center gap-1.5">
-                        <i class="fa-solid fa-globe text-xs"></i>
-                        <span><?= htmlspecialchars((string)__('search_engine.search_entire_forum')) ?></span>
-                    </a>
-                </div>
-            <?php elseif ($error === 'search_failed'): ?>
-                <div class="card p-8 text-center bg-surface border border-rose-500/20 rounded-2xl">
-                    <i class="fa-solid fa-triangle-exclamation text-3xl mb-3 text-rose-400 block" aria-hidden="true"></i>
-                    <h3 class="text-base font-semibold text-white mb-2"><?= htmlspecialchars((string)__('search_engine.search_failed')) ?></h3>
-                    <p class="text-sm text-muted max-w-md mx-auto"><?= htmlspecialchars((string)__('search_engine.no_results_desc')) ?></p>
-                </div>
-            <?php elseif ($query === ''): ?>
-                <div class="card p-8 text-center bg-surface border border-white/10 rounded-2xl text-muted">
-                    <i class="fa-solid fa-magnifying-glass text-3xl mb-3 text-dark-muted block"></i>
-                    <p class="m-0 text-sm"><?= htmlspecialchars((string)__('search_engine.empty_query_warning')) ?></p>
-                </div>
-            <?php elseif (empty($results)): ?>
-                <div class="card p-8 text-center bg-surface border border-white/10 rounded-2xl">
-                    <i class="fa-regular fa-folder-open text-3xl mb-3 text-dark-muted block"></i>
-                    <h3 class="text-base font-semibold text-white mb-2"><?= htmlspecialchars((string)__('search_engine.no_results_title')) ?></h3>
-                    <p class="text-sm text-muted max-w-md mx-auto mb-4"><?= htmlspecialchars((string)__('search_engine.no_results_desc')) ?></p>
-                    <?php if ($scope === 'thread' && $threadId > 0): ?>
-                        <a href="<?= htmlspecialchars($entireForumUrl) ?>" class="btn btn--outline btn--sm">
-                            <i class="fa-solid fa-globe mr-1.5"></i>
-                            <span><?= htmlspecialchars((string)__('search_engine.search_entire_forum')) ?></span>
-                        </a>
-                    <?php endif; ?>
-                </div>
+
+            <?php if ($state === 'thread_forbidden'): ?>
+                <?= render_status_card([
+                    'variant' => 'danger',
+                    'class' => 'search-status-card search-status-card--danger',
+                    'icon' => 'fa-solid fa-lock',
+                    'title' => (string)__('search_engine.thread_not_accessible'),
+                    'message' => (string)__('search_engine.scope_changed_warning'),
+                    'actions' => [
+                        [
+                            'label' => (string)__('search_engine.search_entire_forum'),
+                            'url' => $entireForumUrl,
+                            'class' => 'btn btn--primary btn--sm',
+                            'icon' => 'fa-solid fa-globe',
+                        ]
+                    ]
+                ]) ?>
+            <?php elseif ($state === 'error'): ?>
+                <?= render_status_card([
+                    'variant' => 'danger',
+                    'class' => 'search-status-card search-status-card--danger',
+                    'icon' => 'fa-solid fa-triangle-exclamation',
+                    'title' => (string)__('search_engine.search_failed'),
+                    'message' => (string)__('search_engine.service_unavailable'),
+                ]) ?>
+            <?php elseif ($state === 'invalid'): ?>
+                <?= render_status_card([
+                    'variant' => 'warning',
+                    'class' => 'search-status-card search-status-card--warning',
+                    'icon' => 'fa-solid fa-circle-exclamation',
+                    'title' => (string)__('search_engine.invalid_query'),
+                    'message' => (string)__('search_engine.empty_query_warning'),
+                ]) ?>
+            <?php elseif ($state === 'initial'): ?>
+                <?= render_status_card([
+                    'variant' => 'neutral',
+                    'class' => 'search-status-card',
+                    'icon' => 'fa-solid fa-magnifying-glass',
+                    'title' => (string)__('search_engine.title'),
+                    'message' => (string)__('search_engine.empty_query_warning'),
+                ]) ?>
+            <?php elseif ($state === 'no_results'): ?>
+                <?php
+                $noResultsActions = [];
+                if ($scope === 'thread' && $threadId !== null && $threadId > 0) {
+                    $noResultsActions[] = [
+                        'label' => (string)__('search_engine.search_entire_forum'),
+                        'url' => $entireForumUrl,
+                        'class' => 'btn btn--outline btn--sm',
+                        'icon' => 'fa-solid fa-globe',
+                    ];
+                }
+                ?>
+                <?= render_status_card([
+                    'variant' => 'neutral',
+                    'class' => 'search-status-card',
+                    'icon' => 'fa-solid fa-magnifying-glass',
+                    'title' => (string)__('search_engine.no_results_title'),
+                    'message' => (string)__('search_engine.no_results_desc'),
+                    'actions' => $noResultsActions,
+                ]) ?>
             <?php else: ?>
-                <div class="search-results-list flex flex-col gap-3 w-full">
+                <div class="search-results-list search-results-list--<?= $viewMode === 'card' ? 'card' : 'compact' ?>">
                     <?php foreach ($results as $item): ?>
                         <?php
                         $itemTitle = \App\Services\TextPresenter::normalizeTitle((string)($item['title'] ?? ''));
                         $itemSnippet = (string)($item['snippet'] ?? '');
                         $itemAuthor = \App\Services\TextPresenter::safeText((string)($item['author_name'] ?? ''));
                         $itemCreatedAt = (string)($item['created_at'] ?? '');
-                        $itemDate = substr($itemCreatedAt, 0, 10);
+                        $itemDate = function_exists('format_localized_date') ? format_localized_date($itemCreatedAt) : substr($itemCreatedAt, 0, 10);
                         $itemUrl = (string)($item['target_url'] ?? '#');
                         $itemCategory = \App\Services\TextPresenter::safeText((string)($item['category_name'] ?? ''));
                         $itemType = (string)($item['type'] ?? 'thread');
-                        $itemPostNumber = isset($item['post_number']) ? (int)$item['post_number'] : 0;
+                        $matchingPostId = isset($item['matching_post_id']) && is_numeric($item['matching_post_id']) ? (int)$item['matching_post_id'] : null;
+                        $itemPostNumber = isset($item['post_number']) && is_numeric($item['post_number']) ? (int)$item['post_number'] : 0;
                         ?>
-                        <article class="search-result-card card p-5 bg-surface border border-white/10 hover:border-white/20 rounded-xl transition duration-150 flex flex-col gap-2">
-                            <div class="flex items-center justify-between gap-3 flex-wrap">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <?php if ($itemType === 'post'): ?>
-                                        <span class="badge badge--neutral text-[10px] uppercase font-semibold">
-                                            <i class="fa-regular fa-comment mr-1"></i><?= htmlspecialchars((string)__('admin.analytics.posts')) ?>
+                        <article class="search-result-card">
+                            <div class="search-result-card__header">
+                                <div class="search-result-card__title-row">
+                                    <?php if ($itemType === 'post' || $matchingPostId !== null): ?>
+                                        <span class="badge badge--neutral">
+                                            <i class="fa-regular fa-comment mr-1" aria-hidden="true"></i><?= sanitize((string)__('admin.analytics.posts')) ?>
                                         </span>
                                     <?php else: ?>
-                                        <span class="badge badge--primary text-[10px] uppercase font-semibold">
-                                            <i class="fa-solid fa-layer-group mr-1"></i><?= htmlspecialchars((string)__('admin.nav.topics')) ?>
+                                        <span class="badge badge--primary">
+                                            <i class="fa-solid fa-layer-group mr-1" aria-hidden="true"></i><?= sanitize((string)__('admin.nav.topics')) ?>
                                         </span>
                                     <?php endif; ?>
-                                    <h2 class="text-base font-bold text-white m-0 tracking-tight">
-                                        <a href="<?= htmlspecialchars($itemUrl) ?>" class="hover:text-primary transition-colors">
+                                    <h2 class="search-result-card__title">
+                                        <a href="<?= sanitize($itemUrl) ?>">
                                             <?= $itemTitle ?>
                                         </a>
                                     </h2>
                                 </div>
                                 <?php if ($itemCategory !== ''): ?>
-                                    <span class="badge badge--ghost text-[11px] font-medium inline-flex items-center gap-1">
-                                        <i class="fa-solid fa-folder text-warning text-[10px]" aria-hidden="true"></i>
+                                    <span class="badge badge--ghost">
+                                        <i class="fa-solid fa-folder mr-1" aria-hidden="true"></i>
                                         <span><?= $itemCategory ?></span>
                                     </span>
                                 <?php endif; ?>
                             </div>
 
                             <?php if ($itemSnippet !== ''): ?>
-                                <p class="search-result-snippet text-sm text-muted leading-relaxed m-0 line-clamp-3">
-                                    <?= htmlspecialchars($itemSnippet) ?>
+                                <p class="search-result-card__snippet">
+                                    <?= $highlightMatch($itemSnippet, $query) ?>
                                 </p>
                             <?php endif; ?>
 
-                            <div class="search-result-footer flex items-center justify-between gap-3 pt-2 border-t border-white/5 text-xs text-dark-muted flex-wrap">
-                                <div class="flex items-center gap-3">
-                                    <span class="inline-flex items-center gap-1 text-white font-medium">
-                                        <i class="fa-regular fa-user text-primary" aria-hidden="true"></i>
+                            <div class="search-result-card__footer">
+                                <div class="search-result-card__meta">
+                                    <span class="search-result-card__author">
+                                        <i class="fa-regular fa-user" aria-hidden="true"></i>
                                         <span><?= $itemAuthor ?></span>
                                     </span>
-                                    <span>&bull;</span>
-                                    <time datetime="<?= htmlspecialchars($itemCreatedAt) ?>" class="inline-flex items-center gap-1">
-                                        <i class="fa-regular fa-calendar text-primary" aria-hidden="true"></i>
-                                        <span><?= htmlspecialchars($itemDate) ?></span>
+                                    <time datetime="<?= sanitize($itemCreatedAt) ?>" class="inline-flex items-center gap-1">
+                                        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                                        <span><?= sanitize($itemDate) ?></span>
                                     </time>
                                     <?php if ($itemType === 'post' && $itemPostNumber > 0): ?>
-                                        <span>&bull;</span>
                                         <span class="text-primary font-medium">
-                                            <?= htmlspecialchars((string)__('search_engine.in_post', ['number' => (string)$itemPostNumber])) ?>
+                                            <?= sanitize((string)__('search_engine.in_post', ['number' => (string)$itemPostNumber])) ?>
                                         </span>
                                     <?php endif; ?>
                                 </div>
 
                                 <div>
-                                    <a href="<?= htmlspecialchars($itemUrl) ?>" class="text-xs text-primary hover:underline font-semibold inline-flex items-center gap-1">
-                                        <span><?= htmlspecialchars((string)__('search_engine.jump_to_post')) ?></span>
-                                        <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                    <a href="<?= sanitize($itemUrl) ?>" class="search-result-card__action-btn">
+                                        <?php if ($itemType === 'post' || $matchingPostId !== null): ?>
+                                            <span><?= sanitize((string)__('search_engine.jump_to_post')) ?></span>
+                                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                        <?php elseif ($itemType === 'blog'): ?>
+                                            <span><?= sanitize((string)__('blog.read_more')) ?></span>
+                                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                        <?php else: ?>
+                                            <span><?= sanitize((string)__('search_engine.view_thread')) ?></span>
+                                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                                        <?php endif; ?>
                                     </a>
                                 </div>
                             </div>
@@ -197,22 +412,19 @@ $entireForumUrl = $searchAction . ($query !== '' ? '?q=' . urlencode($query) . '
                 </div>
 
                 <?php if ($totalPages > 1): ?>
-                    <?php
-                    $basePaginationUrl = $searchAction . '?q=' . urlencode($query) . '&scope=' . urlencode($scope);
-                    if ($scope === 'thread' && $threadId > 0) {
-                        $basePaginationUrl .= '&thread_id=' . $threadId;
-                    }
-                    ?>
-                    <nav class="flex items-center justify-center gap-2 py-6" aria-label="<?= htmlspecialchars((string)__('admin.nav.topics')) ?>">
+                    <nav class="search-pagination" aria-label="<?= sanitize((string)__('admin.nav.topics')) ?>">
                         <?php if ($page > 1): ?>
-                            <a href="<?= htmlspecialchars($basePaginationUrl . '&page=' . ($page - 1)) ?>" class="btn btn--sm btn--outline">
-                                <i class="fa-solid fa-chevron-left mr-1"></i><?= htmlspecialchars((string)__('messages.previous')) ?>
+                            <a href="<?= sanitize($buildSearchUrl(['page' => $page - 1])) ?>" class="btn btn--sm btn--outline">
+                                <i class="fa-solid fa-chevron-left mr-1" aria-hidden="true"></i>
+                                <span><?= sanitize((string)__('messages.previous')) ?></span>
                             </a>
                         <?php endif; ?>
 
                         <?php for ($p = 1; $p <= $totalPages; $p++): ?>
                             <?php if ($p === 1 || $p === $totalPages || abs($p - $page) <= 2): ?>
-                                <a href="<?= htmlspecialchars($basePaginationUrl . '&page=' . $p) ?>" class="btn btn--sm <?= $p === $page ? 'btn--primary' : 'btn--outline' ?>">
+                                <a href="<?= sanitize($buildSearchUrl(['page' => $p])) ?>"
+                                   class="btn btn--sm <?= $p === $page ? 'btn--primary' : 'btn--outline' ?>"
+                                   <?= $p === $page ? 'aria-current="page"' : '' ?>>
                                     <?= $p ?>
                                 </a>
                             <?php elseif (abs($p - $page) === 3): ?>
@@ -221,19 +433,14 @@ $entireForumUrl = $searchAction . ($query !== '' ? '?q=' . urlencode($query) . '
                         <?php endfor; ?>
 
                         <?php if ($page < $totalPages): ?>
-                            <a href="<?= htmlspecialchars($basePaginationUrl . '&page=' . ($page + 1)) ?>" class="btn btn--sm btn--outline">
-                                <?= htmlspecialchars((string)__('messages.next')) ?><i class="fa-solid fa-chevron-right ml-1"></i>
+                            <a href="<?= sanitize($buildSearchUrl(['page' => $page + 1])) ?>" class="btn btn--sm btn--outline">
+                                <span><?= sanitize((string)__('messages.next')) ?></span>
+                                <i class="fa-solid fa-chevron-right ml-1" aria-hidden="true"></i>
                             </a>
                         <?php endif; ?>
                     </nav>
                 <?php endif; ?>
             <?php endif; ?>
         </div>
-
-        <?php if (isset($forumStats) && is_array($forumStats)): ?>
-            <div class="mt-4">
-                <?php \App\View\ViewRenderer::include(dirname(__DIR__) . '/partials/forum-statistics.php', array_merge(get_defined_vars(), ['stats' => $forumStats])); ?>
-            </div>
-        <?php endif; ?>
     </div>
 </div>

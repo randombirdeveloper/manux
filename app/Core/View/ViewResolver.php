@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Core\View;
 
-use App\Plugins\PluginManager;
+use App\Core\Features\FeatureAvailabilityInterface;
 use App\Security\PathSanitizer;
 use App\View\ThemeManager;
 
@@ -72,10 +72,10 @@ final class ViewResolver
         }
 
         $activeTheme = PathSanitizer::sanitizeFilename($themeManager->getActiveTheme());
-        $parentTheme = 'default';
+        $parentTheme = method_exists($themeManager, 'getParentTheme') ? $themeManager->getParentTheme($activeTheme) : null;
         $safeRelative = PathSanitizer::sanitizePath($relativeView);
         $safeView = PathSanitizer::sanitizePath($view);
-        $themesBase = dirname(__DIR__, 3) . '/themes';
+        $themesBase = \App\Core\Path::themes();
 
         $candidate1 = "{$themesBase}/{$activeTheme}/plugins/{$pluginId}/{$safeRelative}.php";
         if (file_exists($candidate1)) {
@@ -87,7 +87,7 @@ final class ViewResolver
             return $candidate2;
         }
 
-        if ($activeTheme !== $parentTheme) {
+        if ($parentTheme !== null && $activeTheme !== $parentTheme) {
             $candidate3 = "{$themesBase}/{$parentTheme}/plugins/{$pluginId}/{$safeRelative}.php";
             if (file_exists($candidate3)) {
                 return $candidate3;
@@ -109,13 +109,8 @@ final class ViewResolver
 
     private function isPluginExplicitlyDetached(string $pluginId): bool
     {
-        if (function_exists('app') && app()->has(PluginManager::class)) {
-            $manager = app(PluginManager::class);
-            return !$manager->isAttached($pluginId);
-        }
-
-        if (PluginManager::getStaticInstance() !== null) {
-            return !PluginManager::getStaticInstance()->isAttached($pluginId);
+        if (function_exists('app') && app()->has(FeatureAvailabilityInterface::class)) {
+            return !app(FeatureAvailabilityInterface::class)->isFeatureActive($pluginId);
         }
 
         return false;

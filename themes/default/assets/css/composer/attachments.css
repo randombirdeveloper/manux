@@ -1,0 +1,137 @@
+.thread-composer .attachment-uploader {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+.thread-composer .attachment-dropzone {
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-lg, 10px);
+    padding: 20px 16px;
+    text-align: center;
+    background-color: var(--color-bg-subtle, rgba(255, 255, 255, 0.02));
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.thread-composer .attachment-dropzone:hover,
+.thread-composer .attachment-dropzone.is-dragover {
+    border-color: var(--color-primary);
+    background-color: var(--brand-muted-bg, rgba(235, 21, 54, 0.08));
+}
+
+.thread-composer .attachment-dropzone-icon {
+    font-size: 28px;
+    color: var(--color-primary);
+    margin-bottom: 2px;
+}
+
+.thread-composer .attachment-dropzone-text {
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    margin: 0;
+}
+
+.thread-composer .attachment-dropzone-browse {
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+}
+
+.thread-composer .attachment-dropzone-hint {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-dim);
+    margin: 0;
+}
+
+.thread-composer .attachment-items-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    width: 100%;
+}
+
+@media (min-width: 640px) {
+    .thread-composer .attachment-items-grid {
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+}
+
+.thread-composer .attachment-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    background-color: var(--color-bg-elevated, var(--color-surface));
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md, 8px);
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.thread-composer .attachment-thumb-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm, 6px);
+    background-color: var(--color-bg-base);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    color: var(--color-text-secondary);
+}
+
+.thread-composer .attachment-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.thread-composer .attachment-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.thread-composer .attachment-name {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+}
+
+.thread-composer .attachment-meta {
+    font-size: 11px;
+    color: var(--color-text-dim);
+}
+
+.thread-composer .attachment-remove-btn {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: transparent;
+    border: none;
+    border-radius: var(--radius-sm, 6px);
+    color: var(--color-text-dim);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.thread-composer .attachment-remove-btn:hover {
+    color: var(--color-danger);
+    background-color: var(--color-danger-subtle, rgba(239, 68, 68, 0.1));
+}

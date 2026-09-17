@@ -6,6 +6,11 @@ Bu kayıt, doğrulanmış kaynak davranışları ile README/mimari iddiaları ar
 
 ## Çözülen ve Güncellenen Maddeler (2026-09-11)
 
+- **P0 Şifre Algoritması Standardizasyonu ve Otomatik Rehash:** `MemberCommandService`, `AdminAuthService`, `AuthApiController` ve `LoginUserHandler` üzerindeki tüm şifreleme mekanizmaları `PASSWORD_ARGON2ID` standardına birleştirildi. Giriş esnasında eski hash'leri otomatik rehash eden mekanizma bağlandı.
+- **P0 Test Süreç İzolasyonu:** `RouteAliasMiddlewareTest` ve `LocalizationMultiTenancyIsolationTest` singleton RouteCatalog ve Container sızıntıları `tearDown` metotları ve `RouteCatalog::reset()` güçlendirmesiyle izole edildi; test paketi 1.472 testte %100 yeşile ulaştı.
+- **P1 Attachment ve Dosya Silme Güvenliği:** `LocalDriver`, `AttachmentService`, `DefaultMediaManager`, `Cache` ve `DefaultMaintenanceManager` üzerindeki `@unlink` çağrıları `is_file()` kontrolü, `unlink()` ve `try/catch` blokları içinde `errors.internal_error` loglamasıyla güvenli hale getirildi.
+- **P1 HTTP Önbellek ve ETag Altyapısı:** `HttpCacheMiddleware` oluşturuldu; GET/HEAD istekleri için ETag üretimi, `If-None-Match` ile 304 Not Modified yanıtı, `Vary` ve `Cache-Control` başlıkları entegre edildi.
+- **P1 PHPStan Seviye 8 En Üst Kalite:** `phpstan.neon` level 8'de 1.661 dosya 0 hata ile doğrulandı.
 - **P0 DM Yetki ve Katılımcılık Denetimi:** `DefaultDirectMessageManager` ve `DmChatApiController` üzerinde katılımcılık (`isParticipant`), engel (`isBlockedBetween`) ve kiracı (`tenant_id`) kontrolleri bağlandı. Yetkisiz mesaj okuma ve okundu işaretlemeler engellendi; engellenen kullanıcı gönderimlerine 422, katılımcı olmayan isteklere 403 döndürüldü. Konuşma listeleme sorguları batched sorgularla optimize edildi.
 - **P0 Yanıt Taslağı Kullanıcı İzolasyonu:** `postbit.js` yanıt taslağı localStorage anahtarları `forum_reply_draft_u${userId}_thread_${threadId}` şeklinde izole edildi; anonim kullanıcılar için taslak yazımı devre dışı bırakıldı ve oturum kapatma formunda taslak anahtarlarının temizlenmesi garanti altına alındı.
 - **P1 Arama Doğruluğu ve Sayfalama Konumlandırması:** Sabit `20` gönderi varsayımı yerine merkezi `PostPageResolver` kullanılarak gönderi sayfa konumlandırması dinamikleştirildi; arama sonuçlarında erişilemeyen veya silinmiş konular için açık hata ve boş durum kartları oluşturuldu.

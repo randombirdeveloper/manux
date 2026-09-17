@@ -84,7 +84,7 @@ class LastTopicsComponent extends AbstractComponent
             }
         }
 
-        $allTopicsUrl = function_exists('route') ? route('threads.index') : '/threads';
+        $allTopicsUrl = route('threads.index');
         $viewAllLabel = (string)__('components.forum.view_all_topics');
         $topicsCount = count($threads);
         $topicsBadge = (string)$topicsCount;
@@ -109,17 +109,23 @@ class LastTopicsComponent extends AbstractComponent
             <div id='{$bodyId}' class='last-topics__body'>";
 
         if ($hasError) {
-            $errorMsg = htmlspecialchars((string)__('components.forum.load_error'), ENT_QUOTES, 'UTF-8');
-            $retryLabel = htmlspecialchars((string)__('components.forum.retry'), ENT_QUOTES, 'UTF-8');
+            $errorMsg = sanitize((string)__('components.forum.load_error'));
+            $retryLabel = sanitize((string)__('components.forum.retry'));
             $html .= "<div class='last-topics__error'>
                 <p class='last-topics__error-message'>{$errorMsg}</p>
                 <a href='{$allTopicsUrl}' class='btn btn--sm btn--outline'>{$retryLabel}</a>
             </div>";
         } elseif (empty($threads)) {
-            $emptyMsg = htmlspecialchars((string)__('components.forum.no_threads'), ENT_QUOTES, 'UTF-8');
-            $html .= "<div class='last-topics__empty'>
-                <p class='last-topics__empty-message'>{$emptyMsg}</p>
-            </div>";
+            $emptyTitle = (string)__('components.forum.no_threads');
+            $emptyDesc = (string)__('theme.empty.create_first_thread');
+            $html .= "<div class='p-3 last-topics__empty'>";
+            $html .= render_status_card([
+                'variant' => 'info',
+                'icon' => 'fa-solid fa-comments',
+                'title' => $emptyTitle,
+                'message' => $emptyDesc,
+            ]);
+            $html .= "</div>";
         } else {
             $html .= "<div class='last-topics__list'>";
             foreach ($threads as $t) {
@@ -138,15 +144,15 @@ class LastTopicsComponent extends AbstractComponent
                 if ($catId > 0) {
                     $catUrl = function_exists('route') && $catSlug !== ''
                         ? route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId])
-                        : site_url('/category/' . $catSlug);
+                        : route('categories.show', ['slug' => $catSlug]);
                 }
 
-                $threadUrl = function_exists('route')
-                    ? route('threads.show', ['id' => $tid])
-                    : "/threads/{$tid}";
+                $threadUrl = function_exists('thread_url')
+                    ? thread_url($t)
+                    : (function_exists('route') ? route('threads.show', ['slug' => ($t->slug ?? $tid), 'id' => $tid]) : "/threads/{$tid}");
 
                 $avatarMarkup = $authorAvatar !== ''
-                    ? "<img src='" . htmlspecialchars($authorAvatar, ENT_QUOTES, 'UTF-8') . "' alt='{$authorName}' class='last-topics__avatar' />"
+                    ? "<img src='" . sanitize($authorAvatar) . "' alt='{$authorName}' class='last-topics__avatar' />"
                     : "<span class='avatar-fallback avatar-fallback--sm'>{$initials}</span>";
 
                 $categoryMarkup = '';
@@ -154,7 +160,7 @@ class LastTopicsComponent extends AbstractComponent
                     $categoryMarkup = "<a href='{$catUrl}' class='last-topics__item-category'>{$catName}</a><span class='last-topics__separator'>&bull;</span>";
                 }
 
-                $repliesLabel = htmlspecialchars((string)__('messages.replies'), ENT_QUOTES, 'UTF-8');
+                $repliesLabel = sanitize((string)__('messages.replies'));
 
                 $html .= "<article class='last-topics__item'>
                     <div class='last-topics__item-avatar'>

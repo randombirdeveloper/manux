@@ -33,13 +33,14 @@ class ControllersExhaustiveTest extends TestCase
     public function testThreadController(): void
     {
         $controller = app(ThreadController::class);
-        $request = new Psr7Request('GET', '/threads');
+        $request = new Psr7Request('GET', route_path('threads.index'));
         $response = $controller->index($request);
         $this->assertEquals(200, $response->getStatusCode());
 
-        $showReq = new Psr7Request('GET', '/threads/show/1');
+        $threadPath = function_exists('thread_url') ? (string)parse_url(thread_url(1), PHP_URL_PATH) : route_path('threads.show', ['id' => 1]);
+        $showReq = new Psr7Request('GET', $threadPath);
         $showRes = $controller->show($showReq, 1);
-        $this->assertContains($showRes->getStatusCode(), [200, 404]);
+        $this->assertContains($showRes->getStatusCode(), [200, 301, 404]);
     }
 
     public function testAssetController(): void
@@ -57,7 +58,7 @@ class ControllersExhaustiveTest extends TestCase
     public function testNotificationApiController(): void
     {
         $controller = new NotificationApiController();
-        $request = (new Psr7Request('GET', '/api/v1/notifications'))->withAttribute('auth_user_id', 1);
+        $request = (new Psr7Request('GET', route_path('api.v1.get.notifications')))->withAttribute('auth_user_id', 1);
         $response = $controller->index($request);
 
         $this->assertEquals(200, $response->getStatusCode());
@@ -101,11 +102,11 @@ class ControllersExhaustiveTest extends TestCase
     public function testPollApiController(): void
     {
         $controller = new PollApiController();
-        $showReq = new Psr7Request('GET', '/api/v1/polls/1');
+        $showReq = new Psr7Request('GET', route_path('api.v1.get.polls.id', ['id' => 1]));
         $showRes = $controller->show($showReq, 1);
         $this->assertContains($showRes->getStatusCode(), [200, 404]);
 
-        $voteReq = (new Psr7Request('POST', '/api/v1/polls/1/vote', [], json_encode(['option_id' => 1])))->withAttribute('auth_user_id', 1);
+        $voteReq = (new Psr7Request('POST', route_path('api.v1.post.polls.id.vote', ['id' => 1]), [], json_encode(['option_id' => 1])))->withAttribute('auth_user_id', 1);
         $voteRes = $controller->vote($voteReq, 1);
         $this->assertContains($voteRes->getStatusCode(), [200, 404]);
     }
@@ -113,12 +114,12 @@ class ControllersExhaustiveTest extends TestCase
     public function testTagAndBadgeApiControllers(): void
     {
         $tagCtrl = new TagApiController();
-        $tagReq = new Psr7Request('GET', '/api/v1/tags');
+        $tagReq = new Psr7Request('GET', route_path('api.v1.post.tags'));
         $tagRes = $tagCtrl->index($tagReq);
         $this->assertEquals(200, $tagRes->getStatusCode());
 
         $badgeCtrl = new BadgeApiController();
-        $badgeReq = new Psr7Request('GET', '/api/v1/badges');
+        $badgeReq = new Psr7Request('GET', route_path('api.v1.get.badges'));
         $badgeRes = $badgeCtrl->index($badgeReq);
         $this->assertEquals(200, $badgeRes->getStatusCode());
     }
@@ -126,7 +127,7 @@ class ControllersExhaustiveTest extends TestCase
     public function testConversationApiController(): void
     {
         $convCtrl = new ConversationApiController();
-        $request = (new Psr7Request('GET', '/api/v1/conversations'))->withAttribute('auth_user_id', 1);
+        $request = (new Psr7Request('GET', route_path('api.v1.post.conversations')))->withAttribute('auth_user_id', 1);
         $response = $convCtrl->index($request);
         $this->assertEquals(200, $response->getStatusCode());
     }

@@ -47,7 +47,7 @@ class PrivateMessagingAndOAuthProvidersTest extends TestCase
             $this->translator
         );
 
-        $reqCreate = (new Psr7Request('POST', '/api/v1/conversations', [], json_encode([
+        $reqCreate = (new Psr7Request('POST', route_path('api.v1.post.conversations'), [], json_encode([
             'title' => 'Project Alignment',
             'creator_id' => 1,
             'message' => 'Hello, let us align on the new DDD architecture!',
@@ -58,13 +58,13 @@ class PrivateMessagingAndOAuthProvidersTest extends TestCase
         $bodyCreate = json_decode((string)$resCreate->getBody(), true);
         $convId = $bodyCreate['data']['conversation']['id'];
 
-        $reqMsg = (new Psr7Request('POST', "/api/v1/conversations/{$convId}/messages", [], json_encode([
+        $reqMsg = (new Psr7Request('POST', route_path('api.v1.get.conversations.id.messages', ['id' => $convId]), [], json_encode([
             'message' => 'Sounds great, I reviewed the domain entities!',
         ])))->withAttribute('auth_user_id', 1);
         $resMsg = $controller->sendMessage($reqMsg, $convId);
         $this->assertTrue($resMsg->getStatusCode() === 201, 'Send message should return 201 Created');
 
-        $resList = $controller->messages((new Psr7Request('GET', "/api/v1/conversations/{$convId}/messages"))->withAttribute('auth_user_id', 1), $convId);
+        $resList = $controller->messages((new Psr7Request('GET', route_path('api.v1.get.conversations.id.messages', ['id' => $convId])))->withAttribute('auth_user_id', 1), $convId);
         $this->assertTrue($resList->getStatusCode() === 200, 'Get messages should return 200 OK');
         $bodyList = json_decode((string)$resList->getBody(), true);
         $this->assertTrue(count($bodyList['data']['data']) === 2, 'Should contain 2 conversation messages');

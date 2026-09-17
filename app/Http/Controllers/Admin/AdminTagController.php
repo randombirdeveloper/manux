@@ -28,9 +28,9 @@ class AdminTagController extends AbstractAdminController
     {
         $tags = $this->queries->getAllTags();
 
-        $editLabel = htmlspecialchars($this->trans('admin.common.edit'));
-        $deleteLabel = htmlspecialchars($this->trans('admin.common.delete'));
-        $confirmDel = htmlspecialchars($this->trans('admin.modules.tags.confirm_delete'));
+        $editLabel = sanitize($this->trans('admin.common.edit'));
+        $deleteLabel = sanitize($this->trans('admin.common.delete'));
+        $confirmDel = sanitize($this->trans('admin.modules.tags.confirm_delete'));
 
         $totalTags = count($tags);
         $activeTags = count(array_filter($tags, fn($t) => $t instanceof Tag && !empty($t->is_active)));
@@ -43,18 +43,18 @@ class AdminTagController extends AbstractAdminController
             ->addStatCard($this->trans('admin.modules.tags.stat_inactive'), $inactiveTags, 'fa-ban', 'purple')
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
             ->addColumn('name', $this->trans('admin.modules.tags.name'), function($val, $row) {
-                $color = htmlspecialchars((string)($row['color'] ?? '#3b82f6'));
+                $color = sanitize((string)($row['color'] ?? '#3b82f6'));
                 $displayName = str_starts_with((string)$val, 'seed.') ? $this->trans((string)$val) : (string)$val;
-                return "<span class='tag-color-preview inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold' data-tag-color='{$color}'><i class='fa-solid fa-tag text-[10px]'></i>" . htmlspecialchars($displayName) . "</span>";
+                return "<span class='tag-color-preview inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold' data-tag-color='{$color}'><i class='fa-solid fa-tag text-[10px]'></i>" . sanitize($displayName) . "</span>";
             })
             ->addColumn('slug', $this->trans('admin.modules.tags.slug'), function($val) {
-                return "<span class='font-mono text-xs text-dark-muted'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='font-mono text-xs text-dark-muted'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('status', $this->trans('admin.common.status'), function($val) {
                 if (!empty($val)) {
-                    return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . htmlspecialchars(__('admin.common.active')) . "</span>";
+                    return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400'></span>" . sanitize(__('admin.common.active')) . "</span>";
                 }
-                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/20'><span class='w-1.5 h-1.5 rounded-full bg-purple-400'></span>" . htmlspecialchars(__('admin.common.inactive')) . "</span>";
+                return "<span class='inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/20'><span class='w-1.5 h-1.5 rounded-full bg-purple-400'></span>" . sanitize(__('admin.common.inactive')) . "</span>";
             })
             ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($editLabel, $deleteLabel, $confirmDel) {
                 $editUrl = route('admin.tags.edit', ['id' => $row['id']]);
@@ -117,7 +117,7 @@ class AdminTagController extends AbstractAdminController
         }
 
         return $this->render('admin/tags/edit', [
-            'pageTitle' => $this->trans('admin.modules.tags.edit_tag') . ': ' . htmlspecialchars($tag->name),
+            'pageTitle' => $this->trans('admin.modules.tags.edit_tag') . ': ' . sanitize($tag->name),
             'activeRoute' => 'tags',
             'tag' => $tag,
         ]);

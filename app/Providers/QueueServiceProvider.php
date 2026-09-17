@@ -24,7 +24,7 @@ class QueueServiceProvider extends ServiceProvider
         });
 
         $this->container->singleton(QueueWorkerHeartbeatInterface::class, function () {
-            return new FileQueueWorkerHeartbeat(__DIR__ . '/../../storage/queue/worker-heartbeat.json');
+            return new FileQueueWorkerHeartbeat(\App\Core\Path::storage('queue/worker-heartbeat.json'));
         });
 
         $this->container->singleton(QueueInterface::class, function () {

@@ -7,10 +7,10 @@
   --color-text-secondary: #9CA3AF;
   --color-text-muted: #6B7280;
 
-  --color-primary: #E0233F;
-  --color-primary-hover: #C81D37;
-  --color-primary-active: #B0172F;
-  --color-primary-subtle: rgba(224, 35, 63, 0.12);
+  --color-primary: var(--brand-primary, #eb1536);
+  --color-primary-hover: var(--brand-hover, #be123c);
+  --color-primary-active: #9f1239;
+  --color-primary-subtle: var(--brand-muted-bg, rgba(235, 21, 54, 0.12));
   --color-on-primary: #FFFFFF;
 
   --color-success: #22C55E;

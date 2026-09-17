@@ -6,6 +6,7 @@ namespace App\Domain\Entities;
 class Thread
 {
     public ?int $id = null;
+    public ?int $tenant_id = null;
     public int $category_id = 0;
     public int $user_id = 0;
     public string $title = '';
@@ -28,10 +29,19 @@ class Thread
     public ?int $reply_count = null;
     public bool $is_solved = false;
 
-    public function __construct()
+    public function __construct(array $attributes = [])
     {
-        $this->created_at = date('Y-m-d H:i:s');
-        $this->updated_at = date('Y-m-d H:i:s');
+        foreach ($attributes as $key => $val) {
+            if (property_exists($this, $key)) {
+                $this->{$key} = $val;
+            }
+        }
+        if (empty($this->created_at)) {
+            $this->created_at = date('Y-m-d H:i:s');
+        }
+        if (empty($this->updated_at)) {
+            $this->updated_at = date('Y-m-d H:i:s');
+        }
     }
 
     public function getIsLocked(): bool

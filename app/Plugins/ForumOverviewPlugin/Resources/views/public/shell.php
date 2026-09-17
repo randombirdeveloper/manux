@@ -16,13 +16,35 @@ if ($isMember && !in_array('member', $settings->visitorVisibility, true)) {
 
 $safeInstanceKey = preg_replace('/[^a-zA-Z0-9_-]/', '-', (string)($instanceKey ?? 'primary')) ?: 'primary';
 $overviewId = 'overview-' . substr(hash('sha256', $tenantKey . ':' . $safeInstanceKey), 0, 12);
-$activeTab = in_array($settings->defaultTab, $settings->enabledTabs, true) ? $settings->defaultTab : ($settings->enabledTabs[0] ?? 'recent_topics');
+
+$visibleTabs = [];
+foreach ($settings->enabledTabs as $tabKey) {
+    $isTopicBlock = in_array($tabKey, ['recent_topics', 'active_topics', 'recent_replies', 'most_replied_topics', 'most_viewed_topics', 'unanswered_topics'], true);
+    if ($settings->hideEmptyBlocks && !$isTopicBlock) {
+        $blockData = $snapshot->get($tabKey);
+        if ($tabKey === 'forum_totals') {
+            $totalCount = (int)($blockData['total_topics'] ?? 0) + (int)($blockData['total_posts'] ?? 0) + (int)($blockData['total_members'] ?? 0);
+            if ($totalCount === 0) {
+                continue;
+            }
+        } elseif (empty($blockData)) {
+            continue;
+        }
+    }
+    $visibleTabs[] = $tabKey;
+}
+
+if (empty($visibleTabs) && !empty($settings->enabledTabs)) {
+    $visibleTabs = $settings->enabledTabs;
+}
+
+$activeTab = in_array($settings->defaultTab, $visibleTabs, true) ? $settings->defaultTab : ($visibleTabs[0] ?? 'recent_topics');
 $activePaneId = $overviewId . '-panel-' . $activeTab;
 $collapseStorageKey = 'overview:' . $tenantKey . ':' . $safeInstanceKey . ':collapsed';
 $autoRefreshAttrs = '';
 if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30) {
     $interval = $settings->autoRefreshIntervalSeconds;
-    $fragmentUrl = function_exists('route') ? route('plugins_forum_overview_fragment') : '/overview/fragment';
+    $fragmentUrl = route('plugins_forum_overview_fragment');
     $autoRefreshAttrs = ' hx-get="' . htmlspecialchars($fragmentUrl . '?tab=' . rawurlencode($activeTab)) . '" hx-trigger="every ' . $interval . 's" hx-target="#' . htmlspecialchars($activePaneId) . '" hx-swap="innerHTML"';
 }
 ?>
@@ -37,12 +59,12 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
             </h2>
             <div class="overview-header__actions">
                 <?php
-                $createTopicUrl = function_exists('route') ? route('threads.create') : '/threads/create';
+                $createTopicUrl = route('threads.create');
                 $newTopicUrl = $isMember
                     ? $createTopicUrl
-                    : (function_exists('route') ? route('login') . '?return=' . urlencode($createTopicUrl) : '/login?return=' . urlencode($createTopicUrl));
+                    : route('login') . '?return=' . urlencode($createTopicUrl);
                 ?>
-                <a href="<?= htmlspecialchars($newTopicUrl) ?>" class="btn btn--primary btn--sm overview-new-topic-btn">
+                <a href="<?= htmlspecialchars($newTopicUrl) ?>" class="btn btn--primary btn--sm overview-new-topic-btn" hx-boost="false">
                     <i class="fa-solid fa-plus"></i>
                     <span><?= htmlspecialchars(ltrim((string)__('plugins.forum_overview.new_topic', [], $locale), '+ ')) ?></span>
                 </a>
@@ -63,6 +85,8 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
                 'locale' => $locale ?? 'en',
                 'templateEngine' => $templateEngine,
                 'overviewId' => $overviewId,
+                'visibleTabs' => $visibleTabs,
+                'activeTab' => $activeTab,
             ]) ?>
         <?php else: ?>
             <?= $templateEngine->render('plugin.forum_overview::public/tabs', [
@@ -73,6 +97,8 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
                 'locale' => $locale ?? 'en',
                 'templateEngine' => $templateEngine,
                 'overviewId' => $overviewId,
+                'visibleTabs' => $visibleTabs,
+                'activeTab' => $activeTab,
             ]) ?>
         <?php endif; ?>
     </div>

@@ -132,8 +132,7 @@ class SocialMediaPlugin implements PluginInterface
             return '';
         }
 
-        $componentPath = __DIR__ . '/Resources/views/components/links.php';
-        return \App\View\ViewRenderer::capture($componentPath, ['links' => $links]);
+        return \App\Core\FileLoader::capture('plugin.social_media.views.links', ['links' => $links]);
     }
 
     public function getMigrations(): array

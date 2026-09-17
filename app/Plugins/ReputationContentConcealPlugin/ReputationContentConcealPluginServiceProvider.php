@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace App\Plugins\ReputationContentConcealPlugin;
 
-use App\Core\Container;
+use Framework\Contracts\Extension\RegistrationContext;
+use Framework\Contracts\Extension\RuntimeContext;
 use App\Core\Features\FeatureManifest;
 use App\Core\Features\FeatureProviderInterface;
 use App\Core\Features\FeatureType;
@@ -20,17 +21,21 @@ final class ReputationContentConcealPluginServiceProvider implements FeatureProv
         return new FeatureManifest('reputation_conceal', FeatureType::PLUGIN, self::class, 100);
     }
 
-    public function register(Container $container): void
+    public function register(RegistrationContext $context): void
+    {
+    }
+
+    public function boot(RuntimeContext $context): void
     {
     }
 
     public function routes(): array
     {
         $definitions = [];
-        $webFile = __DIR__ . '/Infrastructure/Http/Routes/web.php';
+        $webFile = \App\Core\Path::plugin('ReputationContentConcealPlugin', 'Infrastructure/Http/Routes/web.php');
         $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($webFile, RouteScope::WEB, 'reputation_conceal'));
 
-        $apiFile = __DIR__ . '/Infrastructure/Http/Routes/api.php';
+        $apiFile = \App\Core\Path::plugin('ReputationContentConcealPlugin', 'Infrastructure/Http/Routes/api.php');
         $definitions = array_merge($definitions, \App\Core\Routing\RouteFileLoader::load($apiFile, RouteScope::API, 'reputation_conceal'));
 
         return $definitions;
@@ -39,9 +44,9 @@ final class ReputationContentConcealPluginServiceProvider implements FeatureProv
     public function translations(): array
     {
         $sources = [];
-        $locales = ['en', 'tr', 'de'];
+        $locales = supported_locales();
         foreach ($locales as $locale) {
-            $dir = __DIR__ . "/Resources/lang/{$locale}";
+            $dir = \App\Core\Path::plugin('ReputationContentConcealPlugin', "Resources/lang/{$locale}");
             if (is_dir($dir)) {
                 $files = glob($dir . '/*.php') ?: [];
                 foreach ($files as $file) {
@@ -61,7 +66,7 @@ final class ReputationContentConcealPluginServiceProvider implements FeatureProv
 
     public function views(): array
     {
-        $viewDir = __DIR__ . '/Resources/views';
+        $viewDir = \App\Core\Path::plugin('ReputationContentConcealPlugin', 'Resources/views');
         if (is_dir($viewDir)) {
             return [new ViewSource('reputation_conceal', 'plugin.reputation_conceal', $viewDir, array (
   0 => 'admin/conceal/settings',

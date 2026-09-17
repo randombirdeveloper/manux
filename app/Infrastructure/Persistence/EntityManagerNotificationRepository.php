@@ -48,8 +48,7 @@ class EntityManagerNotificationRepository implements NotificationRepositoryInter
 
     public function findUnreadByUser(int $userId, int $limit = 50): array
     {
-        $all = $this->findBy(['user_id' => $userId], ['created_at' => 'DESC'], $limit);
-        return array_values(array_filter($all, static fn(NotificationEntity $n): bool => $n->read_at === null));
+        return $this->findBy(['user_id' => $userId, 'read_at' => null], ['created_at' => 'DESC'], $limit);
     }
 
     public function markAsRead(int $notificationId): void
@@ -74,6 +73,10 @@ class EntityManagerNotificationRepository implements NotificationRepositoryInter
 
     public function countUnreadByUser(int $userId): int
     {
-        return count($this->findUnreadByUser($userId, 1000));
+        return $this->em->count(NotificationEntity::class, [
+            'user_id' => $userId,
+            'read_at' => null,
+        ]);
     }
 }
+

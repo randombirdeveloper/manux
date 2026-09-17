@@ -13,7 +13,7 @@ class UserWarning
     public ?string $custom_reason = null;
     public int $points = 20;
     public ?string $expires_at = null;
-    public string $status = 'active';
+    public int|string $status = 1;
     public string $created_at = '';
 
     public function __construct()

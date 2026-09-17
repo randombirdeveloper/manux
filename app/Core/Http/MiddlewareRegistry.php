@@ -109,42 +109,12 @@ final class MiddlewareRegistry
         $registry = \App\Core\Features\FeatureRegistry::getDefaultInstance();
         $manifests = $registry->getManifests();
 
-        if (empty($manifests)) {
-            $this->loadBootstrapManifests();
-            $manifests = $registry->getManifests();
-        }
-
         foreach ($manifests as $manifest) {
             $provider = $registry->getProvider($manifest->getId());
             foreach ($provider->middlewares() as $middleware) {
                 if ($middleware instanceof MiddlewareDefinition) {
                     $this->register($middleware);
                 }
-            }
-        }
-    }
-
-    private function loadBootstrapManifests(): void
-    {
-        $registry = \App\Core\Features\FeatureRegistry::getDefaultInstance();
-        $modulesConfigFile = \App\Core\Path::modulesConfig();
-        $providers = \App\Core\ConfigLoader::loadFile($modulesConfigFile);
-        if (is_array($providers)) {
-            foreach ($providers as $providerClass) {
-                if (is_string($providerClass) && class_exists($providerClass) && method_exists($providerClass, 'manifest')) {
-                    $manifest = $providerClass::manifest();
-                    if ($manifest instanceof \App\Core\Features\FeatureManifest && !$registry->hasManifest($manifest->getId())) {
-                        $registry->registerManifest($manifest);
-                    }
-                }
-            }
-        }
-
-        $pluginManifests = glob(\App\Core\Path::app('Plugins/*/manifest.php')) ?: [];
-        foreach ($pluginManifests as $manifestFile) {
-            $manifest = \App\Core\ConfigLoader::loadFile($manifestFile);
-            if ($manifest instanceof \App\Core\Features\FeatureManifest && !$registry->hasManifest($manifest->getId())) {
-                $registry->registerManifest($manifest);
             }
         }
     }

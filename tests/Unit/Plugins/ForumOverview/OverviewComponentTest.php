@@ -97,7 +97,11 @@ final class OverviewComponentTest extends TestCase
         self::assertNotEmpty($html);
         self::assertStringContainsString('overview-shell', $html);
         self::assertStringContainsString('data-overview-root', $html);
+        self::assertStringContainsString('data-overview-track', $html);
+        self::assertStringContainsString('data-overview-nav="prev"', $html);
+        self::assertStringContainsString('data-overview-nav="next"', $html);
         self::assertStringContainsString('role="tablist"', $html);
+        self::assertStringContainsString('data-tab-key="recent_topics"', $html);
         self::assertStringContainsString('aria-selected="true"', $html);
         self::assertStringContainsString('overview-new-topic-btn', $html);
     }
@@ -145,6 +149,8 @@ final class OverviewComponentTest extends TestCase
 
         $htmlTr = $component->render([], ['locale' => 'tr', 'widget_id' => 'overview-tr']);
         self::assertStringContainsString('Genel Bakış', $htmlTr);
+        self::assertStringContainsString('Önceki sekmeler', $htmlTr);
+        self::assertStringContainsString('Sonraki sekmeler', $htmlTr);
         self::assertStringContainsString('Yeni', $htmlTr);
         self::assertStringContainsString('Aktif', $htmlTr);
         self::assertStringContainsString('Son Yanıtlar', $htmlTr);
@@ -154,6 +160,8 @@ final class OverviewComponentTest extends TestCase
 
         $htmlEn = $component->render([], ['locale' => 'en', 'widget_id' => 'overview-en']);
         self::assertStringContainsString('Overview', $htmlEn);
+        self::assertStringContainsString('Previous tabs', $htmlEn);
+        self::assertStringContainsString('Next tabs', $htmlEn);
         self::assertStringContainsString('New', $htmlEn);
         self::assertStringContainsString('Active', $htmlEn);
         self::assertStringContainsString('Recent Replies', $htmlEn);

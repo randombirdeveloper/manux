@@ -28,17 +28,17 @@ class AdminModerationController extends AbstractAdminController
     {
         $reports = $this->queries->getReports(50);
 
-        $inspectLabel = htmlspecialchars($this->trans('admin.common.inspect'));
-        $resolveLabel = htmlspecialchars($this->trans('admin.modules.moderation.resolve'));
-        $dismissLabel = htmlspecialchars($this->trans('admin.modules.moderation.dismiss'));
+        $inspectLabel = sanitize($this->trans('admin.common.inspect'));
+        $resolveLabel = sanitize($this->trans('admin.modules.moderation.resolve'));
+        $dismissLabel = sanitize($this->trans('admin.modules.moderation.dismiss'));
 
         $tableBuilder = TableBuilder::create()
             ->addColumn('id', $this->trans('admin.common.id'), null, 'left')
             ->addColumn('target_type', $this->trans('admin.modules.moderation.target_type'), function($val, $row) {
-                return "<span class='uppercase text-xs font-bold text-brand-400 bg-brand-600/15 px-2 py-0.5 rounded border border-brand-600/30'>" . htmlspecialchars((string)$val) . " #" . $row['target_id'] . "</span>";
+                return "<span class='uppercase text-xs font-bold text-brand-400 bg-brand-600/15 px-2 py-0.5 rounded border border-brand-600/30'>" . sanitize((string)$val) . " #" . $row['target_id'] . "</span>";
             })
             ->addColumn('reason', $this->trans('admin.modules.moderation.reason'), function($val) {
-                return "<span class='text-white font-medium'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='text-white font-medium'>" . sanitize((string)$val) . "</span>";
             })
             ->addColumn('status', $this->trans('admin.common.status'), function($val) {
                 $css = match($val) {
@@ -46,7 +46,7 @@ class AdminModerationController extends AbstractAdminController
                     'dismissed' => 'bg-slate-500/15 text-slate-400 border-slate-500/30',
                     default => 'bg-amber-500/15 text-amber-400 border-amber-500/30',
                 };
-                return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border {$css}'>" . htmlspecialchars((string)$val) . "</span>";
+                return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border {$css}'>" . sanitize((string)$val) . "</span>";
             }, 'center')
             ->addColumn('actions', $this->trans('admin.common.actions'), function($val, $row) use ($inspectLabel, $resolveLabel, $dismissLabel) {
                 $inspectUrl = route('admin.moderation.edit', ['id' => $row['id']]);

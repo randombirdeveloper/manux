@@ -48,7 +48,7 @@ final class BreadcrumbComponent extends AbstractComponent
             if ($showHome) {
                 $breadcrumbs[] = [
                     'label' => (string)__('theme.breadcrumbs.home'),
-                    'url' => function_exists('route') ? route('forum.index') : '/',
+                    'url' => route('forum.index'),
                     'active' => false,
                 ];
             }
@@ -56,9 +56,19 @@ final class BreadcrumbComponent extends AbstractComponent
             if (isset($slots['category'])) {
                 $cat = $slots['category'];
                 $catId = is_object($cat) ? (int)($cat->id ?? 0) : (int)($cat['id'] ?? 0);
+                $parentId = is_object($cat) ? (int)($cat->parent_id ?? 0) : (int)($cat['parent_id'] ?? 0);
+                if ($parentId > 0 && function_exists('app') && app()->has(\App\Domain\Repositories\CategoryRepositoryInterface::class)) {
+                    $parentCat = app(\App\Domain\Repositories\CategoryRepositoryInterface::class)->find($parentId);
+                    if ($parentCat !== null) {
+                        $pName = is_object($parentCat) ? (string)($parentCat->name ?? '') : (string)($parentCat['name'] ?? '');
+                        $pSlug = is_object($parentCat) ? (string)($parentCat->slug ?? (string)$parentId) : (string)($parentCat['slug'] ?? (string)$parentId);
+                        $pUrl = route('categories.show', ['slug' => $pSlug, 'id' => (string)$parentId]);
+                        $breadcrumbs[] = ['label' => $pName, 'url' => $pUrl, 'active' => false];
+                    }
+                }
                 $catName = is_object($cat) ? (string)($cat->name ?? '') : (string)($cat['name'] ?? '');
                 $catSlug = is_object($cat) ? (string)($cat->slug ?? (string)$catId) : (string)($cat['slug'] ?? (string)$catId);
-                $catUrl = function_exists('route') ? route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId]) : '/category/' . $catSlug;
+                $catUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId]);
                 $isCatActive = !isset($slots['thread']);
                 $breadcrumbs[] = ['label' => $catName, 'url' => $catUrl, 'active' => $isCatActive];
             }
@@ -67,7 +77,7 @@ final class BreadcrumbComponent extends AbstractComponent
                 $thread = $slots['thread'];
                 $tId = is_object($thread) ? (int)($thread->id ?? 0) : (int)($thread['id'] ?? 0);
                 $tTitle = is_object($thread) ? (string)($thread->title ?? '') : (string)($thread['title'] ?? '');
-                $tUrl = function_exists('route') ? route('threads.show', ['id' => $tId]) : '/threads/' . $tId;
+                $tUrl = thread_url($thread);
                 $breadcrumbs[] = ['label' => $tTitle, 'url' => $tUrl, 'active' => true];
             }
 
@@ -77,7 +87,7 @@ final class BreadcrumbComponent extends AbstractComponent
                     $discLabel = !empty($slots['title']) ? (string)$slots['title'] : (string)__('theme.discussions.title');
                     $breadcrumbs[] = [
                         'label' => $discLabel,
-                        'url' => function_exists('route') ? route('threads.index') : '/threads',
+                        'url' => route('threads.index'),
                         'active' => true,
                     ];
                 }
@@ -92,7 +102,7 @@ final class BreadcrumbComponent extends AbstractComponent
             $breadcrumbs[0]['active'] = true;
         }
 
-        $html = "<nav class='breadcrumb-bar w-full' aria-label='" . htmlspecialchars((string)__('theme.breadcrumbs.nav')) . "'>
+        $html = "<nav class='breadcrumb-bar w-full' aria-label='" . sanitize((string)__('theme.breadcrumbs.nav')) . "'>
             <ol class='breadcrumb-list' itemscope itemtype='https://schema.org/BreadcrumbList'>";
 
         $total = count($breadcrumbs);
@@ -114,7 +124,7 @@ final class BreadcrumbComponent extends AbstractComponent
                 }
                 $html .= "<span itemprop='name'>{$label}</span>";
             } else {
-                $html .= "<a itemprop='item' href='{$url}'>";
+                $html .= "<a itemprop='item' href='{$url}' hx-boost='false'>";
                 if ($i === 0 && $showHome) {
                     $html .= "<i class='fa-solid fa-house breadcrumb-item__icon mr-1' aria-hidden='true'></i>";
                 }

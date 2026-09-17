@@ -60,8 +60,7 @@ class DirectMessagePlugin implements PluginInterface
             $typePlaceholder = __('plugins.direct_message.type_message');
             $sendLabel = __('plugins.direct_message.send');
 
-            $componentPath = __DIR__ . '/Resources/views/components/chat_popover.php';
-            return \App\View\ViewRenderer::capture($componentPath, [
+            return \App\Core\FileLoader::capture('plugin.direct_message.views.chat_popover', [
                 'chatTitle' => $chatTitle,
                 'newMsgLabel' => $newMsgLabel,
                 'typePlaceholder' => $typePlaceholder,

@@ -13,7 +13,7 @@ use App\Domain\Entities\Category;
 use App\Domain\Entities\Post;
 use App\Domain\Entities\Thread;
 use App\Domain\Entities\User;
-require_once __DIR__ . '/../../database/seeders/DatabaseSeeder.php';
+\App\Core\FileLoader::requireOnce('database.seeder');
 use Database\Seeders\DatabaseSeeder;
 
 class DatabaseOrmTest extends TestCase

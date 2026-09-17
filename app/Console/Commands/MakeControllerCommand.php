@@ -28,7 +28,7 @@ class MakeControllerCommand implements CommandInterface
 
         $className = ucfirst($name);
         $isApi = str_ends_with($className, 'ApiController') || in_array('--api', $args);
-        $dir = $isApi ? __DIR__ . '/../../Http/Controllers/Api/V1' : __DIR__ . '/../../Controllers';
+        $dir = $isApi ? \App\Core\Path::app('Http/Controllers/Api/V1') : \App\Core\Path::app('Controllers');
 
         if (!is_dir($dir)) {
             @mkdir($dir, 0755, true);

@@ -32,17 +32,24 @@ class PersonalAccessToken
         } elseif (function_exists('app') && app()->has(TokenRepositoryInterface::class)) {
             $this->tokens = app(TokenRepositoryInterface::class);
         } else {
-            $this->tokens = new class implements TokenRepositoryInterface {
-                public function find(int $id): ?object { return null; }
-                public function findAll(): array { return []; }
-                public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array { return []; }
-                public function findOneBy(array $criteria): ?object { return null; }
-                public function save(object $entity): void {}
-                public function delete(object $entity): void {}
-                public function findByTokenHash(string $tokenHash): ?PersonalAccessTokenEntity { return null; }
-                public function findActiveByUser(int $userId): array { return []; }
-                public function revokeAllForUser(int $userId): int { return 0; }
-            };
+            $repoClass = 'App\Infrastructure\Persistence\EntityManagerTokenRepository';
+            $emClass = 'App\Database\EntityManager';
+            if (class_exists($repoClass) && class_exists($emClass)) {
+                $em = function_exists('app') && app()->has($emClass) ? app($emClass) : new $emClass();
+                $this->tokens = new $repoClass($em);
+            } else {
+                $this->tokens = new class implements TokenRepositoryInterface {
+                    public function find(int $id): ?object { return null; }
+                    public function findAll(): array { return []; }
+                    public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array { return []; }
+                    public function findOneBy(array $criteria): ?object { return null; }
+                    public function save(object $entity): void {}
+                    public function delete(object $entity): void {}
+                    public function findByTokenHash(string $tokenHash): ?PersonalAccessTokenEntity { return null; }
+                    public function findActiveByUser(int $userId): array { return []; }
+                    public function revokeAllForUser(int $userId): int { return 0; }
+                };
+            }
         }
     }
 

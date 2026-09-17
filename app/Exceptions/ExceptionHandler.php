@@ -177,7 +177,8 @@ final class ExceptionHandler
     private function resolveLocale(): string
     {
         $locale = strtolower((string)($_GET['lang'] ?? $_SESSION['locale'] ?? $_COOKIE['locale'] ?? Config::get('app.locale', 'en')));
-        return in_array($locale, ['en', 'tr', 'de'], true) ? $locale : 'en';
+        $supported = supported_locales();
+        return in_array($locale, $supported, true) ? $locale : (string)Config::get('app.locale', 'en');
     }
 
     private function localeUrls(string $requestUri): array
@@ -187,7 +188,8 @@ final class ExceptionHandler
         parse_str((string)(parse_url($requestUri, PHP_URL_QUERY) ?: ''), $query);
         $urls = [];
 
-        foreach (['tr', 'en', 'de'] as $locale) {
+        $supported = supported_locales();
+        foreach ($supported as $locale) {
             $query['lang'] = $locale;
             $urls[$locale] = $path . '?' . http_build_query($query);
         }

@@ -109,4 +109,23 @@ class LocaleMiddlewareTest extends TestCase
         $this->assertTrue($response->getHeaderLine('Content-Language') === 'de');
         $this->assertTrue($translator->getLocale() === 'de');
     }
+
+    public function testPathPrefixOverridesCookieAndHeader(): void
+    {
+        $container = Container::getInstance();
+        $translator = new Translator('tr', 'tr');
+        $container->instance(Translator::class, $translator);
+
+        $_COOKIE['app_locale'] = 'tr';
+        $_SESSION['locale'] = 'tr';
+
+        $middleware = new LocaleMiddleware();
+        $request = (new Psr7Request('GET', '/en/threads/42'))
+            ->withHeader('Accept-Language', 'de-DE,de;q=0.9');
+
+        $response = $middleware->process($request, new DummyHandler());
+
+        $this->assertSame('en', $response->getHeaderLine('Content-Language'));
+        $this->assertSame('en', $translator->getLocale());
+    }
 }

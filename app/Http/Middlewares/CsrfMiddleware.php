@@ -47,15 +47,35 @@ class CsrfMiddleware implements MiddlewareInterface
         }
         $path = $request->getUri()->getPath();
         $normalizedPath = rtrim($path, '/') ?: '/';
-        $publicApiRoutes = [
-            '/api/v1/auth/login',
-            '/api/v1/auth/register',
-            '/api/v1/auth/forgot-password',
-            '/api/v1/auth/reset-password',
-            '/api/v1/newsletter/subscribe',
+        $routeName = (string)($request->getAttribute('route_name') ?? '');
+        $publicApiRouteNames = [
+            'api.v1.auth.login',
+            'api.v1.auth.register',
+            'api.v1.auth.forgot_password',
+            'api.v1.auth.reset_password',
+            'api.v1.newsletter.subscribe',
         ];
-        if (in_array($normalizedPath, $publicApiRoutes, true)) {
+        if ($routeName !== '' && in_array($routeName, $publicApiRouteNames, true)) {
             $isBearerApi = true;
+        }
+
+        if (!$isBearerApi) {
+            $publicApiPaths = [];
+            if (class_exists(\App\Core\Routing\RouteCatalog::class)) {
+                $catalog = \App\Core\Routing\RouteCatalog::getDefaultInstance();
+                foreach ($publicApiRouteNames as $name) {
+                    $def = $catalog->get($name);
+                    if ($def !== null) {
+                        $p = $def->getPath();
+                        if ($p !== null && $p !== '') {
+                            $publicApiPaths[] = rtrim($p, '/') ?: '/';
+                        }
+                    }
+                }
+            }
+            if (!empty($publicApiPaths) && in_array($normalizedPath, $publicApiPaths, true)) {
+                $isBearerApi = true;
+            }
         }
 
         if (!$isBearerApi && in_array($method, ['POST', 'PUT', 'DELETE', 'PATCH'], true)) {
@@ -69,7 +89,7 @@ class CsrfMiddleware implements MiddlewareInterface
             }
 
             $parsedBody = $request->getParsedBody();
-            $bodyToken = is_array($parsedBody) ? ($parsedBody['_token'] ?? null) : null;
+            $bodyToken = is_array($parsedBody) ? ($parsedBody['_token'] ?? ($parsedBody['csrf_token'] ?? null)) : null;
             $token = $bodyToken ?? $request->getHeaderLine('X-CSRF-Token');
 
             if (empty($token)) {
@@ -104,7 +124,7 @@ class CsrfMiddleware implements MiddlewareInterface
     public static function getField(): string
     {
         $token = self::getToken();
-        return '<input type="hidden" name="_token" value="' . htmlspecialchars($token, ENT_QUOTES, 'UTF-8') . '">';
+        return '<input type="hidden" name="_token" value="' . sanitize($token) . '">';
     }
 
     public static function ensureSessionStarted(): void

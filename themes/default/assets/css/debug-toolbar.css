@@ -45,8 +45,8 @@
 .debug-toolbar-trigger:hover {
     transform: translateY(-1px);
     background: var(--color-bg-hover, #222a38);
-    border-color: var(--color-border-strong, #3b465c);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    border-color: var(--brand-border, rgba(235, 21, 54, 0.40));
+    box-shadow: 0 6px 18px var(--brand-shadow, rgba(235, 21, 54, 0.25));
 }
 
 .debug-toolbar-trigger:focus-visible {
@@ -54,8 +54,13 @@
     outline-offset: 2px;
 }
 
+.debug-toolbar-trigger[aria-expanded="true"] {
+    border-color: var(--color-primary, #eb1536);
+    box-shadow: 0 0 0 1px var(--brand-border, rgba(235, 21, 54, 0.40)), 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
 .debug-toolbar-trigger__icon {
-    color: #38bdf8;
+    color: var(--color-primary, #eb1536);
     font-size: 13px;
 }
 
@@ -82,10 +87,11 @@
     border: 1px solid rgba(16, 185, 129, 0.35);
 }
 
-.debug-toolbar-trigger__badge--info {
-    background: rgba(56, 189, 248, 0.2);
-    color: #38bdf8;
-    border: 1px solid rgba(56, 189, 248, 0.35);
+.debug-toolbar-trigger__badge--info,
+.debug-toolbar-trigger__badge--primary {
+    background: var(--color-primary-subtle, rgba(235, 21, 54, 0.15));
+    color: var(--color-primary, #eb1536);
+    border: 1px solid var(--brand-border, rgba(235, 21, 54, 0.40));
 }
 
 .debug-toolbar-panel {
@@ -97,8 +103,9 @@
     flex-direction: column;
     background: var(--color-surface, #12161e);
     border: 1px solid var(--color-border, #293140);
+    border-top: 2px solid var(--color-primary, #eb1536);
     border-radius: var(--radius-lg, 14px);
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 20px var(--brand-shadow, rgba(235, 21, 54, 0.15));
     overflow: hidden;
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
@@ -137,7 +144,7 @@
 }
 
 .debug-toolbar-panel__icon {
-    color: #38bdf8;
+    color: var(--color-primary, #eb1536);
     font-size: 14px;
 }
 
@@ -165,8 +172,8 @@
 }
 
 .debug-toolbar-panel__close:hover {
-    color: var(--color-text, #ffffff);
-    background: var(--color-bg-subtle, rgba(255, 255, 255, 0.08));
+    color: var(--color-primary, #eb1536);
+    background: var(--color-primary-subtle, rgba(235, 21, 54, 0.10));
 }
 
 .debug-toolbar-panel__close:focus-visible {
@@ -235,10 +242,11 @@
     border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
-.debug-toolbar-panel__badge--info {
-    background: rgba(56, 189, 248, 0.15);
-    color: #38bdf8;
-    border: 1px solid rgba(56, 189, 248, 0.3);
+.debug-toolbar-panel__badge--info,
+.debug-toolbar-panel__badge--primary {
+    background: var(--color-primary-subtle, rgba(235, 21, 54, 0.15));
+    color: var(--color-primary, #eb1536);
+    border: 1px solid var(--brand-border, rgba(235, 21, 54, 0.35));
 }
 
 .debug-toolbar-panel__badge--warning {
@@ -258,21 +266,28 @@
     background: #ffffff;
     border-color: #cbd5e1;
     color: #0f172a;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
 }
 
 [data-theme="light"] .debug-toolbar-trigger:hover,
 .light .debug-toolbar-trigger:hover {
     background: #f8fafc;
-    border-color: #94a3b8;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+    border-color: var(--brand-border, rgba(235, 21, 54, 0.40));
+    box-shadow: 0 6px 18px var(--brand-shadow, rgba(235, 21, 54, 0.15));
+}
+
+[data-theme="light"] .debug-toolbar-trigger[aria-expanded="true"],
+.light .debug-toolbar-trigger[aria-expanded="true"] {
+    border-color: var(--color-primary, #eb1536);
+    box-shadow: 0 0 0 1px var(--brand-border, rgba(235, 21, 54, 0.30)), 0 6px 18px rgba(0, 0, 0, 0.10);
 }
 
 [data-theme="light"] .debug-toolbar-panel,
 .light .debug-toolbar-panel {
     background: #ffffff;
     border-color: #e2e8f0;
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12);
+    border-top-color: var(--color-primary, #eb1536);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12), 0 0 20px var(--brand-shadow, rgba(235, 21, 54, 0.10));
 }
 
 [data-theme="light"] .debug-toolbar-panel__header,
@@ -293,8 +308,8 @@
 
 [data-theme="light"] .debug-toolbar-panel__close:hover,
 .light .debug-toolbar-panel__close:hover {
-    color: #0f172a;
-    background: rgba(0, 0, 0, 0.05);
+    color: var(--color-primary, #eb1536);
+    background: var(--color-primary-subtle, rgba(235, 21, 54, 0.08));
 }
 
 [data-theme="light"] .debug-toolbar-panel__label,

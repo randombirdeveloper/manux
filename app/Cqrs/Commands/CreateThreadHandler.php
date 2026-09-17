@@ -64,7 +64,10 @@ class CreateThreadHandler implements CommandHandlerInterface
         $thread->content = trim($command->content);
         $thread->is_private = (bool)$command->is_private;
         $thread->participants = $command->participants;
-        $thread->slug = strtolower(trim((string)preg_replace('/[^A-Za-z0-9-]+/', '-', $command->title), '-')) . '-' . time() . '-' . bin2hex(random_bytes(3));
+        if ($command->guest_nickname !== null && $command->guest_nickname !== '') {
+            $thread->author_name = $command->guest_nickname;
+        }
+        $thread->slug = 'tmp-' . bin2hex(random_bytes(16));
 
         if ($command->prefix_id !== null && $command->prefix_id > 0) {
             $thread->prefix_id = $command->prefix_id;
@@ -82,11 +85,16 @@ class CreateThreadHandler implements CommandHandlerInterface
         $this->threads->save($thread);
 
         $threadId = (int)$thread->id;
+        $thread->slug = \App\Services\ThreadSlugService::generate($thread->title, $threadId);
+        $this->threads->save($thread);
 
         $post = new Post();
         $post->thread_id = $threadId;
         $post->user_id = $command->user_id;
         $post->content = $thread->content;
+        if ($command->guest_nickname !== null && $command->guest_nickname !== '') {
+            $post->author_name = $command->guest_nickname;
+        }
         $this->posts->save($post);
 
         $event = new ThreadCreated(
@@ -99,6 +107,11 @@ class CreateThreadHandler implements CommandHandlerInterface
 
         $this->outbox->dispatch($event);
         Hook::doAction('thread.created', $event);
+
+        if (function_exists('app') && (int)$thread->user_id > 0) {
+            $notificationService = app()->has(\App\Services\FollowerNotificationService::class) ? app(\App\Services\FollowerNotificationService::class) : new \App\Services\FollowerNotificationService();
+            $notificationService->notifyFollowersAboutThread((int)$thread->user_id, (int)$thread->id, (string)$thread->title);
+        }
 
         return $thread;
     }

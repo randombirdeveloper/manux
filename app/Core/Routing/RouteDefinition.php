@@ -6,6 +6,11 @@ namespace App\Core\Routing;
 
 final class RouteDefinition
 {
+    public const POLICY_LOCALIZED_PUBLIC = 'localized_public';
+    public const POLICY_STABLE_ADMIN = 'stable_admin';
+    public const POLICY_STABLE_MACHINE = 'stable_machine';
+    public const POLICY_SIGNED_BROWSER = 'signed_browser';
+
     private string $name;
     private RouteScope $scope;
     private array $methods;
@@ -20,6 +25,8 @@ final class RouteDefinition
     private ?string $plugin;
     private bool $authenticated;
     private array $responses;
+    private string $policyType;
+    private array $navigation;
 
     public function __construct(
         string $name,
@@ -35,7 +42,9 @@ final class RouteDefinition
         ?string $permission = null,
         ?string $plugin = null,
         bool $authenticated = false,
-        array $responses = []
+        array $responses = [],
+        ?string $policyType = null,
+        array $navigation = []
     ) {
         $this->name = $name;
         $this->callback = $callback;
@@ -51,6 +60,41 @@ final class RouteDefinition
         $this->plugin = $plugin;
         $this->authenticated = $authenticated;
         $this->responses = $responses;
+
+        $defaultNavigation = [
+            'home' => false,
+            'search' => false,
+            'create' => false,
+            'notifications' => false,
+            'profile' => false,
+            'thread' => false,
+        ];
+        $this->navigation = array_merge($defaultNavigation, array_intersect_key($navigation, $defaultNavigation));
+        foreach ($this->navigation as $k => $v) {
+            $this->navigation[$k] = (bool)$v;
+        }
+
+        $activeTargets = array_filter(
+            ['home', 'search', 'create', 'notifications', 'profile'],
+            fn(string $target): bool => $this->navigation[$target] === true
+        );
+        if (count($activeTargets) > 1) {
+            throw new \InvalidArgumentException(
+                sprintf("Route '%s' has multiple active navigation targets: %s", $name, implode(', ', $activeTargets))
+            );
+        }
+
+        if ($policyType !== null && $policyType !== '') {
+            $this->policyType = $policyType;
+        } elseif ($scope === RouteScope::API) {
+            $this->policyType = self::POLICY_STABLE_MACHINE;
+        } elseif (str_starts_with($name, 'admin.') || str_starts_with((string)$prefixHref, 'routes.admin')) {
+            $this->policyType = self::POLICY_STABLE_ADMIN;
+        } elseif (str_contains($name, 'verify') || str_contains($name, 'reset') || str_contains($name, 'unsubscribe')) {
+            $this->policyType = self::POLICY_SIGNED_BROWSER;
+        } else {
+            $this->policyType = self::POLICY_LOCALIZED_PUBLIC;
+        }
     }
 
     public static function fromArray(array $data, ?RouteScope $defaultScope = null, ?string $defaultPlugin = null): self
@@ -72,7 +116,9 @@ final class RouteDefinition
             isset($data['permission']) ? (string)$data['permission'] : null,
             isset($data['plugin']) ? (string)$data['plugin'] : $defaultPlugin,
             (bool)($data['authenticated'] ?? false),
-            (array)($data['responses'] ?? [])
+            (array)($data['responses'] ?? []),
+            isset($data['policy_type']) ? (string)$data['policy_type'] : null,
+            (array)($data['navigation'] ?? [])
         );
     }
 
@@ -146,6 +192,26 @@ final class RouteDefinition
         return $this->responses;
     }
 
+    public function getPolicyType(): string
+    {
+        return $this->policyType;
+    }
+
+    public function getNavigation(): array
+    {
+        return $this->navigation;
+    }
+
+    public function isNavigationTarget(string $target): bool
+    {
+        return !empty($this->navigation[$target]);
+    }
+
+    public function isThreadNavigation(): bool
+    {
+        return !empty($this->navigation['thread']);
+    }
+
     public function toArray(): array
     {
         $arr = [
@@ -153,6 +219,8 @@ final class RouteDefinition
             'scope' => $this->scope->value,
             'methods' => $this->methods,
             'callback' => $this->callback,
+            'policy_type' => $this->policyType,
+            'navigation' => $this->navigation,
         ];
 
         if ($this->scope === RouteScope::API) {

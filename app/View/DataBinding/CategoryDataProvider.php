@@ -62,17 +62,37 @@ class CategoryDataProvider implements DataProviderInterface
             $criteria['parent_id'] = null;
         }
 
+        $cacheKey = 'category_data_' . md5(serialize($params) . '_' . ($canManage ? '1' : '0'));
+        $cache = function_exists('app') && app()->has(\App\Cache\HybridCacheManager::class)
+            ? app(\App\Cache\HybridCacheManager::class)
+            : (function_exists('app') && app()->has(\Psr\SimpleCache\CacheInterface::class) ? app(\Psr\SimpleCache\CacheInterface::class) : null);
+
+        if ($cache !== null) {
+            $cached = $cache->get($cacheKey);
+            if (is_array($cached)) {
+                return $cached;
+            }
+        }
+
         try {
             $repo = $this->resolveRepository();
             if ($repo === null) {
                 return [];
             }
             $all = $repo->findBy($criteria, ['name' => 'ASC']);
+            $result = $all;
             if (($params['scope'] ?? '') === 'subcategories' && !empty($params['current_category_id'])) {
                 $curId = (int)$params['current_category_id'];
-                return array_values(array_filter($all, static fn(object $c): bool => (int)($c->parent_id ?? 0) === $curId));
+                $result = array_values(array_filter($all, static fn(object $c): bool => (int)($c->parent_id ?? 0) === $curId));
             }
-            return $all;
+            if ($cache !== null) {
+                if (method_exists($cache, 'tags')) {
+                    $cache->tags(['categories'])->set($cacheKey, $result, 3600);
+                } else {
+                    $cache->set($cacheKey, $result, 3600);
+                }
+            }
+            return $result;
         } catch (Throwable $e) {
             if (function_exists('app') && app()->has(\App\Logging\Logger::class)) {
                 app(\App\Logging\Logger::class)->warning($e->getMessage(), ['provider' => 'categories']);

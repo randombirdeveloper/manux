@@ -26,30 +26,27 @@ if (!is_array($data) || !isset($data['tables']) || !is_array($data['tables'])) {
 }
 
 use App\Database\MigrationRunner;
+use App\Database\Query\QueryBuilder;
 
 $tempDb = sys_get_temp_dir() . '/verify_restore_' . uniqid('', true) . '.sqlite';
 $tempPdo = new PDO('sqlite:' . $tempDb);
 $tempPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-(new MigrationRunner(new Connection($tempPdo)))->runUp();
+$connection = new Connection($tempPdo);
+(new MigrationRunner($connection))->runUp();
+$queryBuilder = new QueryBuilder($connection);
 
-$tempPdo->beginTransaction();
+$connection->beginTransaction();
 try {
     foreach ($data['tables'] as $table => $rows) {
         if (!is_array($rows) || $rows === []) {
             continue;
         }
-        $columns = array_keys($rows[0]);
-        $columnList = implode(', ', array_map(fn($c) => "`{$c}`", $columns));
-        $paramList = implode(', ', array_map(fn($c) => ":{$c}", $columns));
-        $stmt = $tempPdo->prepare("INSERT INTO {$table} ({$columnList}) VALUES ({$paramList})");
-        foreach ($rows as $row) {
-            $stmt->execute($row);
-        }
+        $queryBuilder->table($table)->batchInsert($rows);
     }
-    $tempPdo->commit();
+    $connection->commit();
 } catch (Throwable $e) {
-    $tempPdo->rollBack();
+    $connection->rollBack();
     @unlink($tempBackupFile);
     @unlink($tempDb);
     fwrite(STDERR, "Backup verification failed during restore: " . $e->getMessage() . PHP_EOL);
@@ -58,7 +55,7 @@ try {
 
 foreach ($data['tables'] as $table => $rows) {
     try {
-        $count = (int)$tempPdo->query("SELECT COUNT(*) FROM {$table}")->fetchColumn();
+        $count = $queryBuilder->table($table)->count();
         if ($count !== count($rows)) {
             @unlink($tempBackupFile);
             @unlink($tempDb);
@@ -70,7 +67,7 @@ foreach ($data['tables'] as $table => $rows) {
 }
 
 @unlink($tempBackupFile);
-unset($tempPdo);
+unset($connection, $queryBuilder, $tempPdo);
 @unlink($tempDb);
 
 echo "Backup verification PASSED: all tables and row checksums verified." . PHP_EOL;

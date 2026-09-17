@@ -46,7 +46,7 @@ class GlobalErrorHandlerRefactorTest extends TestCase
     public function testExceptionHandlerJsonResponseForApiRequest(): void
     {
         $handler = new ExceptionHandler();
-        $req = new Psr7Request('GET', '/api/v1/posts/999');
+        $req = new Psr7Request('GET', route_path('api.v1.delete.posts.id', ['id' => 999]));
 
         $res = $handler->handle(new NotFoundException('Post not found'), $req);
 
@@ -114,7 +114,7 @@ class GlobalErrorHandlerRefactorTest extends TestCase
         });
 
         $app = new App($container, new Translator(), $pipeline);
-        $req = new Psr7Request('GET', '/api/v1/threads/9999');
+        $req = new Psr7Request('GET', route_path('api.v1.delete.threads.id', ['id' => 9999]));
 
         $res = $app->handle($req);
 

@@ -78,10 +78,10 @@ final class AdminNewModulesTest extends TestCase
     {
         $controller = $this->createPollController();
 
-        $addResp = $controller->add(new Psr7Request('GET', '/admin/polls/add'));
+        $addResp = $controller->add(new Psr7Request('GET', route_path('admin.polls.add')));
         $this->assertSame(200, $addResp->getStatusCode());
 
-        $storeReq = (new Psr7Request('POST', '/admin/polls'))->withParsedBody([
+        $storeReq = (new Psr7Request('POST', route_path('admin.polls.store')))->withParsedBody([
             'question' => 'Favorite Framework?',
             'thread_id' => 1,
             'is_multiple_choice' => '1',
@@ -98,7 +98,7 @@ final class AdminNewModulesTest extends TestCase
         $options = $this->em->findBy(PollOption::class, ['poll_id' => $poll->id]);
         $this->assertCount(3, $options);
 
-        $indexResp = $controller->index(new Psr7Request('GET', '/admin/polls'));
+        $indexResp = $controller->index(new Psr7Request('GET', route_path('admin.polls.store')));
         $this->assertSame(200, $indexResp->getStatusCode());
 
         $editResp = $controller->edit(new Psr7Request('GET', "/admin/polls/edit/{$poll->id}"), (int)$poll->id);
@@ -125,10 +125,10 @@ final class AdminNewModulesTest extends TestCase
     {
         $controller = $this->createWebhookController();
 
-        $addResp = $controller->add(new Psr7Request('GET', '/admin/webhooks/add'));
+        $addResp = $controller->add(new Psr7Request('GET', route_path('admin.webhooks.add')));
         $this->assertSame(200, $addResp->getStatusCode());
 
-        $storeReq = (new Psr7Request('POST', '/admin/webhooks'))->withParsedBody([
+        $storeReq = (new Psr7Request('POST', route_path('admin.webhooks.store')))->withParsedBody([
             'target_url' => 'https://example.com/webhook',
             'event' => 'thread.created',
             'secret' => 'supersecret123',
@@ -142,7 +142,7 @@ final class AdminNewModulesTest extends TestCase
         $webhook = $webhooks[0];
         $this->assertSame('https://example.com/webhook', $webhook->target_url);
 
-        $indexResp = $controller->index(new Psr7Request('GET', '/admin/webhooks'));
+        $indexResp = $controller->index(new Psr7Request('GET', route_path('admin.webhooks.store')));
         $this->assertSame(200, $indexResp->getStatusCode());
 
         $editResp = $controller->edit(new Psr7Request('GET', "/admin/webhooks/edit/{$webhook->id}"), (int)$webhook->id);
@@ -160,7 +160,7 @@ final class AdminNewModulesTest extends TestCase
         $updated = $this->em->find(Webhook::class, $webhook->id);
         $this->assertInstanceOf(Webhook::class, $updated);
         $this->assertSame('https://example.com/webhook-updated', $updated->target_url);
-        $this->assertSame('inactive', $updated->status);
+        $this->assertSame('inactive', $updated->getStatus()->toLegacyString());
 
         $testResp = $controller->test(new Psr7Request('POST', "/admin/webhooks/test/{$webhook->id}"), (int)$webhook->id);
         $this->assertSame(302, $testResp->getStatusCode());
@@ -174,10 +174,10 @@ final class AdminNewModulesTest extends TestCase
     {
         $controller = $this->createNotificationTemplateController();
 
-        $addResp = $controller->add(new Psr7Request('GET', '/admin/notification-templates/add'));
+        $addResp = $controller->add(new Psr7Request('GET', route_path('admin.notification_templates.add')));
         $this->assertSame(200, $addResp->getStatusCode());
 
-        $storeReq = (new Psr7Request('POST', '/admin/notification-templates'))->withParsedBody([
+        $storeReq = (new Psr7Request('POST', route_path('admin.notification_templates.store')))->withParsedBody([
             'event_key' => 'welcome_email',
             'channel' => 'mail',
             'subject' => 'Welcome to Forum!',
@@ -190,7 +190,7 @@ final class AdminNewModulesTest extends TestCase
         $this->assertNotEmpty($settings);
         $setting = $settings[0];
 
-        $indexResp = $controller->index(new Psr7Request('GET', '/admin/notification-templates'));
+        $indexResp = $controller->index(new Psr7Request('GET', route_path('admin.notification_templates.store')));
         $this->assertSame(200, $indexResp->getStatusCode());
 
         $editResp = $controller->edit(new Psr7Request('GET', "/admin/notification-templates/edit/{$setting->key_name}"), $setting->key_name);
@@ -220,7 +220,7 @@ final class AdminNewModulesTest extends TestCase
         $this->em->flush();
 
         $controller = $this->createOutboxController();
-        $indexResp = $controller->index(new Psr7Request('GET', '/admin/outbox'));
+        $indexResp = $controller->index(new Psr7Request('GET', route_path('admin.outbox')));
         $this->assertSame(200, $indexResp->getStatusCode());
 
         $retryResp = $controller->retry(new Psr7Request('POST', "/admin/outbox/retry/{$outbox->id}"), (int)$outbox->id);
@@ -234,7 +234,7 @@ final class AdminNewModulesTest extends TestCase
         $this->em->persist($reloaded);
         $this->em->flush();
 
-        $purgeResp = $controller->purge(new Psr7Request('POST', '/admin/outbox/purge'));
+        $purgeResp = $controller->purge(new Psr7Request('POST', route_path('admin.outbox.purge')));
         $this->assertSame(302, $purgeResp->getStatusCode());
         $this->assertNull($this->em->find(OutboxMessage::class, $outbox->id));
     }
@@ -253,7 +253,7 @@ final class AdminNewModulesTest extends TestCase
         $this->em->flush();
 
         $controller = $this->createPostRevisionController();
-        $indexResp = $controller->index(new Psr7Request('GET', '/admin/post-revisions'));
+        $indexResp = $controller->index(new Psr7Request('GET', route_path('admin.post_revisions')));
         $this->assertSame(200, $indexResp->getStatusCode());
 
         $viewResp = $controller->view(new Psr7Request('GET', "/admin/post-revisions/view/{$revision->id}"), (int)$revision->id);
@@ -282,7 +282,7 @@ final class AdminNewModulesTest extends TestCase
         $this->em->flush();
 
         $controller = $this->createWebhookDeliveryController();
-        $resp = $controller->index(new Psr7Request('GET', '/admin/webhook-deliveries'));
+        $resp = $controller->index(new Psr7Request('GET', route_path('admin.webhook_deliveries')));
         $this->assertSame(200, $resp->getStatusCode());
     }
 
@@ -300,10 +300,10 @@ final class AdminNewModulesTest extends TestCase
         $this->em->flush();
 
         $controller = $this->createHoneypotController();
-        $indexResp = $controller->index(new Psr7Request('GET', '/admin/honeypot'));
+        $indexResp = $controller->index(new Psr7Request('GET', route_path('admin.honeypot')));
         $this->assertSame(200, $indexResp->getStatusCode());
 
-        $clearResp = $controller->clear(new Psr7Request('POST', '/admin/honeypot/clear'));
+        $clearResp = $controller->clear(new Psr7Request('POST', route_path('admin.honeypot.clear')));
         $this->assertSame(302, $clearResp->getStatusCode());
         $this->assertEmpty($this->em->findBy(SystemSetting::class, ['key_name' => 'honeypot_trap_test_1']));
     }
@@ -320,7 +320,7 @@ final class AdminNewModulesTest extends TestCase
         $this->em->flush();
 
         $controller = $this->createTokenController();
-        $indexResp = $controller->index(new Psr7Request('GET', '/admin/tokens'));
+        $indexResp = $controller->index(new Psr7Request('GET', route_path('admin.tokens')));
         $this->assertSame(200, $indexResp->getStatusCode());
 
         $revokeResp = $controller->revoke(new Psr7Request('POST', "/admin/tokens/revoke/{$token->id}"), (int)$token->id);
@@ -332,15 +332,15 @@ final class AdminNewModulesTest extends TestCase
     {
         $controller = new AuthOAuthWebController();
 
-        $redResp = $controller->redirect(new Psr7Request('GET', '/auth/oauth/github'), 'github');
+        $redResp = $controller->redirect(new Psr7Request('GET', route_path('auth.oauth.redirect', ['provider' => 'github'])), 'github');
         $this->assertSame(302, $redResp->getStatusCode());
         $loc = $redResp->getHeaderLine('Location');
-        $this->assertStringContainsString('/login', $loc);
+        $this->assertStringContainsString(route_path('login.post'), $loc);
 
-        $invalidResp = $controller->redirect(new Psr7Request('GET', '/auth/oauth/unknown'), 'unknown');
+        $invalidResp = $controller->redirect(new Psr7Request('GET', route_path('auth.oauth.redirect', ['provider' => 'unknown'])), 'unknown');
         $this->assertSame(302, $invalidResp->getStatusCode());
 
-        $callbackReq = (new Psr7Request('GET', '/auth/oauth/github/callback'))->withQueryParams([
+        $callbackReq = (new Psr7Request('GET', route_path('auth.oauth.callback', ['provider' => 'github'])))->withQueryParams([
             'code' => 'invalid_code',
             'state' => 'invalid_state',
         ]);

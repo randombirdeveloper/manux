@@ -114,6 +114,9 @@ final class SearchManager
         if ($this->databaseFallback !== null) {
             return $this->databaseFallback->search($indexName, $query, $limit);
         }
+        if (function_exists('app') && app()->has(SearchFallbackInterface::class)) {
+            return app(SearchFallbackInterface::class)->search($indexName, $query, $limit);
+        }
 
         $definitions = [
             'threads' => [Thread::class, ['title']],

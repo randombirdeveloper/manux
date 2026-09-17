@@ -52,14 +52,8 @@
                 const confirmText = btn.getAttribute('data-msg-confirm-text') || '';
 
                 if (isSystem) {
-                    if (window.showAlert) {
-                        window.showAlert(sysText, 'warning', sysTitle);
-                    } else if (typeof Swal !== 'undefined') {
-                        Swal.fire({
-                            icon: 'warning',
-                            title: sysTitle,
-                            text: sysText
-                        });
+                    if (window.AppNotify?.warning) {
+                        window.AppNotify.warning(sysText, sysTitle);
                     }
                     return;
                 }
@@ -68,6 +62,12 @@
                     const form = document.createElement('form');
                     form.method = 'POST';
                     form.action = deleteUrl;
+
+                    const methodInput = document.createElement('input');
+                    methodInput.type = 'hidden';
+                    methodInput.name = '_method';
+                    methodInput.value = 'DELETE';
+                    form.appendChild(methodInput);
 
                     const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
                     if (csrfToken) {
@@ -82,20 +82,33 @@
                     form.submit();
                 };
 
-                const swal = window.getSwalDark ? window.getSwalDark() : (typeof Swal !== 'undefined' ? Swal : null);
-                if (swal) {
-                    swal.fire({
-                        icon: 'warning',
+                if (window.AppNotify?.['confirm']) {
+                    window.AppNotify['confirm']({
                         title: confirmTitle,
                         text: confirmText,
-                        showCancelButton: true,
                         confirmButtonText: btn.getAttribute('data-msg-confirm-yes') || '',
                         cancelButtonText: btn.getAttribute('data-msg-confirm-no') || ''
                     }).then(function (result) {
-                        if (result.isConfirmed) {
+                        if (result && result.isConfirmed) {
                             doSubmit();
                         }
                     });
+                } else {
+                    const swal = window.getSwalDark ? window.getSwalDark() : (typeof Swal !== 'undefined' ? Swal : null);
+                    if (swal) {
+                        swal.fire({
+                            icon: 'warning',
+                            title: confirmTitle,
+                            text: confirmText,
+                            showCancelButton: true,
+                            confirmButtonText: btn.getAttribute('data-msg-confirm-yes') || '',
+                            cancelButtonText: btn.getAttribute('data-msg-confirm-no') || ''
+                        }).then(function (result) {
+                            if (result.isConfirmed) {
+                                doSubmit();
+                            }
+                        });
+                    }
                 }
             });
         });
@@ -113,12 +126,12 @@
                 requestAnimationFrame(function () {
                     document.querySelectorAll('[data-perm-item]').forEach(function (item) {
                         const text = item.getAttribute('data-perm-item') || '';
-                        item.style.display = (query === '' || text.includes(query)) ? 'flex' : 'none';
+                        item.classList.toggle('permission-filter-hidden', query !== '' && !text.includes(query));
                     });
 
                     if (query !== '') {
                         document.querySelectorAll('[data-permission-group]').forEach(function (group) {
-                            group.style.display = 'block';
+                            group.classList.remove('permission-filter-hidden');
                         });
                     } else {
                         const activeTab = document.querySelector('[data-perm-tab].active');
@@ -182,7 +195,7 @@
                 requestAnimationFrame(function () {
                     document.querySelectorAll('[data-permission-group]').forEach(function (group) {
                         const groupKey = group.getAttribute('data-group-key');
-                        group.style.display = (targetKey === 'all' || groupKey === targetKey) ? 'block' : 'none';
+                        group.classList.toggle('permission-filter-hidden', targetKey !== 'all' && groupKey !== targetKey);
                     });
                 });
             });
@@ -230,7 +243,7 @@
                 document.querySelectorAll('[data-perm-checkbox]').forEach(function (cb) {
                     const item = cb.closest('[data-perm-item]');
                     const group = cb.closest('[data-permission-group]');
-                    if (item && item.style.display !== 'none' && group && group.style.display !== 'none') {
+                    if (item && !item.classList.contains('permission-filter-hidden') && group && !group.classList.contains('permission-filter-hidden')) {
                         cb.checked = true;
                     }
                 });
@@ -245,7 +258,7 @@
                 document.querySelectorAll('[data-perm-checkbox]').forEach(function (cb) {
                     const item = cb.closest('[data-perm-item]');
                     const group = cb.closest('[data-permission-group]');
-                    if (item && item.style.display !== 'none' && group && group.style.display !== 'none') {
+                    if (item && !item.classList.contains('permission-filter-hidden') && group && !group.classList.contains('permission-filter-hidden')) {
                         cb.checked = false;
                     }
                 });

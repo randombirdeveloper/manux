@@ -71,69 +71,8 @@ final class ForumOverviewIntegrationTest extends TestCase
 
     private function setupSchema(): void
     {
+        (new \App\Database\MigrationRunner(new Connection($this->pdo)))->runUp();
         (new CreateForumOverviewSettingsTable())->up($this->pdo);
-
-        $this->pdo->exec('CREATE TABLE users (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            username VARCHAR(100) NOT NULL,
-            reputation INTEGER NOT NULL DEFAULT 0,
-            is_active INTEGER NOT NULL DEFAULT 1,
-            deleted_at DATETIME NULL,
-            created_at DATETIME NOT NULL
-        )');
-
-        $this->pdo->exec('CREATE TABLE categories (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            name VARCHAR(100) NOT NULL,
-            slug VARCHAR(100) NOT NULL,
-            icon VARCHAR(50) NULL,
-            tenant_id INTEGER NULL,
-            is_active INTEGER NOT NULL DEFAULT 1,
-            deleted_at DATETIME NULL
-        )');
-
-        $this->pdo->exec('CREATE TABLE threads (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title VARCHAR(255) NOT NULL,
-            slug VARCHAR(255) NOT NULL,
-            views INTEGER NOT NULL DEFAULT 0,
-            user_id INTEGER NOT NULL,
-            category_id INTEGER NOT NULL,
-            tenant_id INTEGER NULL,
-            is_private INTEGER NOT NULL DEFAULT 0,
-            deleted_at DATETIME NULL,
-            created_at DATETIME NOT NULL
-        )');
-
-        $this->pdo->exec('CREATE TABLE posts (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            thread_id INTEGER NOT NULL,
-            user_id INTEGER NOT NULL,
-            content TEXT NOT NULL,
-            tenant_id INTEGER NULL,
-            deleted_at DATETIME NULL,
-            created_at DATETIME NOT NULL
-        )');
-
-        $this->pdo->exec('CREATE TABLE user_security_sessions (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            user_id INTEGER NOT NULL,
-            last_seen_at DATETIME NOT NULL,
-            revoked_at DATETIME NULL
-        )');
-
-        $this->pdo->exec('CREATE TABLE tenants (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            slug VARCHAR(100) NOT NULL UNIQUE,
-            name VARCHAR(100) NOT NULL
-        )');
-
-        $this->pdo->exec('CREATE TABLE tenant_memberships (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            tenant_id INTEGER NOT NULL,
-            user_id INTEGER NOT NULL,
-            status VARCHAR(50) NOT NULL DEFAULT "active"
-        )');
     }
 
     private function seedTestData(): void
@@ -141,30 +80,30 @@ final class ForumOverviewIntegrationTest extends TestCase
         $now = date('Y-m-d H:i:s');
         $past = date('Y-m-d H:i:s', time() - 3600);
 
-        $this->pdo->exec("INSERT INTO tenants (id, slug, name) VALUES (1, 'default', 'Default Tenant')");
-        $this->pdo->exec("INSERT INTO tenants (id, slug, name) VALUES (2, 'other', 'Other Tenant')");
+        $this->pdo->exec("INSERT OR IGNORE INTO tenants (id, slug, name, status, created_at, updated_at) VALUES (1, 'default', 'Default Tenant', 'active', '{$now}', '{$now}')");
+        $this->pdo->exec("INSERT OR IGNORE INTO tenants (id, slug, name, status, created_at, updated_at) VALUES (2, 'other', 'Other Tenant', 'active', '{$now}', '{$now}')");
 
-        $this->pdo->exec("INSERT INTO users (id, username, reputation, is_active, created_at) VALUES (1, 'alice', 50, 1, '{$past}')");
-        $this->pdo->exec("INSERT INTO users (id, username, reputation, is_active, created_at) VALUES (2, 'bob', 120, 1, '{$now}')");
-        $this->pdo->exec("INSERT INTO users (id, username, reputation, is_active, deleted_at, created_at) VALUES (3, 'deleted_user', 10, 1, '{$past}', '{$now}')");
+        $this->pdo->exec("INSERT INTO users (id, username, email, password_hash, role_id, reputation, is_active, created_at, updated_at) VALUES (1, 'alice', 'alice@ex.com', 'h', 2, 50, 1, '{$past}', '{$past}')");
+        $this->pdo->exec("INSERT INTO users (id, username, email, password_hash, role_id, reputation, is_active, created_at, updated_at) VALUES (2, 'bob', 'bob@ex.com', 'h', 2, 120, 1, '{$now}', '{$now}')");
+        $this->pdo->exec("INSERT INTO users (id, username, email, password_hash, role_id, reputation, is_active, deleted_at, created_at, updated_at) VALUES (3, 'deleted_user', 'del@ex.com', 'h', 2, 10, 1, '{$past}', '{$past}', '{$now}')");
 
-        $this->pdo->exec("INSERT INTO tenant_memberships (tenant_id, user_id, status) VALUES (1, 1, 'active')");
-        $this->pdo->exec("INSERT INTO tenant_memberships (tenant_id, user_id, status) VALUES (1, 2, 'active')");
+        $this->pdo->exec("INSERT OR IGNORE INTO tenant_memberships (tenant_id, user_id, role_id, status, created_at) VALUES (1, 1, 1, 'active', '{$now}')");
+        $this->pdo->exec("INSERT OR IGNORE INTO tenant_memberships (tenant_id, user_id, role_id, status, created_at) VALUES (1, 2, 1, 'active', '{$now}')");
 
-        $this->pdo->exec("INSERT INTO categories (id, name, slug, icon, tenant_id, is_active) VALUES (1, 'General', 'general', 'fa-comments', 1, 1)");
-        $this->pdo->exec("INSERT INTO categories (id, name, slug, icon, tenant_id, is_active) VALUES (2, 'Tech', 'tech', 'fa-laptop', 1, 1)");
-        $this->pdo->exec("INSERT INTO categories (id, name, slug, icon, tenant_id, is_active, deleted_at) VALUES (3, 'Archived', 'archived', 'fa-archive', 1, 0, '{$now}')");
+        $this->pdo->exec("INSERT INTO categories (id, name, slug, description, icon, tenant_id, is_active, created_at, updated_at) VALUES (1, 'General', 'general', 'Desc', 'fa-comments', 1, 1, '{$now}', '{$now}')");
+        $this->pdo->exec("INSERT INTO categories (id, name, slug, description, icon, tenant_id, is_active, created_at, updated_at) VALUES (2, 'Tech', 'tech', 'Desc', 'fa-laptop', 1, 1, '{$now}', '{$now}')");
+        $this->pdo->exec("INSERT INTO categories (id, name, slug, description, icon, tenant_id, is_active, deleted_at, created_at, updated_at) VALUES (3, 'Archived', 'archived', 'Desc', 'fa-archive', 1, 0, '{$now}', '{$now}', '{$now}')");
 
-        $this->pdo->exec("INSERT INTO threads (id, title, slug, views, user_id, category_id, tenant_id, created_at) VALUES (1, 'First Thread', 'first-thread', 150, 1, 1, 1, '{$past}')");
-        $this->pdo->exec("INSERT INTO threads (id, title, slug, views, user_id, category_id, tenant_id, created_at) VALUES (2, 'Second Thread', 'second-thread', 50, 2, 2, 1, '{$now}')");
-        $this->pdo->exec("INSERT INTO threads (id, title, slug, views, user_id, category_id, tenant_id, deleted_at, created_at) VALUES (3, 'Deleted Thread', 'deleted-thread', 5, 1, 1, 1, '{$now}', '{$past}')");
-        $this->pdo->exec("INSERT INTO threads (id, title, slug, views, user_id, category_id, tenant_id, is_private, created_at) VALUES (4, 'Private Thread', 'private-thread', 25, 1, 1, 1, 1, '{$now}')");
+        $this->pdo->exec("INSERT INTO threads (id, title, slug, views, user_id, category_id, tenant_id, created_at, updated_at) VALUES (1, 'First Thread', 'first-thread', 150, 1, 1, 1, '{$past}', '{$past}')");
+        $this->pdo->exec("INSERT INTO threads (id, title, slug, views, user_id, category_id, tenant_id, created_at, updated_at) VALUES (2, 'Second Thread', 'second-thread', 50, 2, 2, 1, '{$now}', '{$now}')");
+        $this->pdo->exec("INSERT INTO threads (id, title, slug, views, user_id, category_id, tenant_id, deleted_at, created_at, updated_at) VALUES (3, 'Deleted Thread', 'deleted-thread', 5, 1, 1, 1, '{$now}', '{$past}', '{$past}')");
+        $this->pdo->exec("INSERT INTO threads (id, title, slug, views, user_id, category_id, tenant_id, is_private, created_at, updated_at) VALUES (4, 'Private Thread', 'private-thread', 25, 1, 1, 1, 1, '{$now}', '{$now}')");
 
-        $this->pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, tenant_id, created_at) VALUES (1, 1, 2, '<p>This is a reply to the first thread</p>', 1, '{$now}')");
-        $this->pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, tenant_id, created_at) VALUES (2, 1, 1, '<p>Another reply with <b>html</b> tags</p>', 1, '{$now}')");
-        $this->pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, tenant_id, deleted_at, created_at) VALUES (3, 1, 1, '<p>Deleted reply</p>', 1, '{$now}', '{$past}')");
+        $this->pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, tenant_id, created_at, updated_at) VALUES (1, 1, 2, '<p>This is a reply to the first thread</p>', 1, '{$now}', '{$now}')");
+        $this->pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, tenant_id, created_at, updated_at) VALUES (2, 1, 1, '<p>Another reply with <b>html</b> tags</p>', 1, '{$now}', '{$now}')");
+        $this->pdo->exec("INSERT INTO posts (id, thread_id, user_id, content, tenant_id, deleted_at, created_at, updated_at) VALUES (3, 1, 1, '<p>Deleted reply</p>', 1, '{$now}', '{$past}', '{$now}')");
 
-        $this->pdo->exec("INSERT INTO user_security_sessions (user_id, last_seen_at, revoked_at) VALUES (1, '{$now}', NULL)");
+        $this->pdo->exec("INSERT INTO user_security_sessions (user_id, session_hash, ip_address, user_agent, last_seen_at, revoked_at, created_at) VALUES (1, 'sess1', '127.0.0.1', 'Mozilla', '{$now}', NULL, '{$now}')");
     }
 
     public function testMigrationIdempotencyAndSettingsCrud(): void
@@ -285,6 +224,7 @@ final class ForumOverviewIntegrationTest extends TestCase
 
     public function testPluginAttachAndDetachLifecycle(): void
     {
+        SlotRegistry::clear();
         $plugin = new ForumOverviewPlugin();
         $plugin->attach();
 
@@ -359,7 +299,7 @@ final class ForumOverviewIntegrationTest extends TestCase
             new Translator('en', 'en')
         );
 
-        $request = new Psr7Request('GET', '/admin/plugins/forum-overview', [], '', '1.1', ['tenant_id' => 'default']);
+        $request = new Psr7Request('GET', route_path('admin.plugins.forum_overview.save'), [], '', '1.1', ['tenant_id' => 'default']);
         $response = $controller->index($request);
         self::assertSame(200, $response->getStatusCode());
         self::assertStringContainsString('Forum Overview', (string)$response->getBody());
@@ -370,7 +310,7 @@ final class ForumOverviewIntegrationTest extends TestCase
             'left_blocks' => ['recent_topics'],
             'right_blocks' => ['forum_totals'],
         ]);
-        $saveRequest = new Psr7Request('POST', '/admin/plugins/forum-overview', ['Content-Type' => 'application/json'], $saveBody, '1.1', [
+        $saveRequest = new Psr7Request('POST', route_path('admin.plugins.forum_overview.save'), ['Content-Type' => 'application/json'], $saveBody, '1.1', [
             'tenant_id' => 'default',
         ]);
         $saveResponse = $controller->update($saveRequest);
@@ -380,7 +320,7 @@ final class ForumOverviewIntegrationTest extends TestCase
         self::assertSame(OverviewLayoutMode::Columns, $savedSettings->mode);
         self::assertFalse($savedSettings->autoHomePlacement);
 
-        $resetRequest = new Psr7Request('POST', '/admin/plugins/forum-overview/settings', [], '', '1.1', ['tenant_id' => 'default']);
+        $resetRequest = new Psr7Request('POST', route_path('admin.plugins.forum_overview.reset'), [], '', '1.1', ['tenant_id' => 'default']);
         $resetResponse = $controller->reset($resetRequest);
         self::assertSame(302, $resetResponse->getStatusCode());
 
@@ -395,13 +335,13 @@ final class ForumOverviewIntegrationTest extends TestCase
 
         $controller = new ForumOverviewPublicController($this->dataService);
 
-        $request = new Psr7Request('GET', '/overview/fragment?tab=recent_topics', [], '', '1.1', ['tenant_id' => 'default']);
+        $request = new Psr7Request('GET', route_path('forum_overview.fragment') . '?tab=recent_topics', [], '', '1.1', ['tenant_id' => 'default']);
         $response = $controller->fragment($request);
         self::assertSame(200, $response->getStatusCode());
         self::assertStringContainsString('overview-block-container', (string)$response->getBody());
         self::assertStringContainsString('recent_topics', (string)$response->getBody());
 
-        $invalidRequest = new Psr7Request('GET', '/overview/fragment?tab=non_existent_tab', [], '', '1.1', ['tenant_id' => 'default']);
+        $invalidRequest = new Psr7Request('GET', route_path('forum_overview.fragment') . '?tab=non_existent_tab', [], '', '1.1', ['tenant_id' => 'default']);
         $invalidResponse = $controller->fragment($invalidRequest);
         self::assertSame(400, $invalidResponse->getStatusCode());
     }

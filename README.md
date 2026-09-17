@@ -22,26 +22,33 @@ Enterprise-grade, highly customizable PHP Forum Framework built with **DDD (Doma
 
 ```bash
 make install     # Install dependencies, run database migrations and seeder
-make test        # Run full PHP unit and integration test suite (165 tests)
-make migrate     # Execute database migrations (23 tables)
+make test        # Run full PHP test suite (1,465+ tests across Architecture, Unit, Feature, Integration)
+make migrate     # Execute database migrations
 make seed        # Populate database with realistic test data
-make dev         # Launch local development server on http://localhost:8000
-make check       # Execute linters and full test suite
+make dev         # Launch local development server on http://localhost:8080
+make check       # Execute linters, PHPStan (Level 8) and full test suite
 ```
 
 ---
 
 ## 📊 Test Suite & Verification
 
-The framework includes a custom PHPUnit-compatible test runner executing unit, feature, and integration tests with zero external dependencies:
+The framework includes comprehensive test coverage across all architectural layers with zero comments and zero hardcoded string invariants:
 
 ```bash
 php tests/runner.php
+# or
+vendor/bin/phpunit
 ```
 
 ```text
 --------------------------------------------------
-Test Results: 165 Passed, 0 Failed (Total: 165)
+Test Results: 1,473 Passed, 0 Failed (Total: 1,473)
+- Architecture: 118 tests
+- Unit: 605 tests
+- Feature: 91 tests
+- Integration: 650 tests
+- Performance: 9 tests
 --------------------------------------------------
 ```
 

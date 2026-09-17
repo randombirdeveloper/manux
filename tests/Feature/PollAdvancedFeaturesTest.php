@@ -48,7 +48,7 @@ final class PollAdvancedFeaturesTest extends TestCase
             $this->store->save($opt);
         }
 
-        $request = new Psr7Request('POST', '/api/v1/polls/1/vote', [], json_encode(['option_ids' => [1, 2, 3]]));
+        $request = new Psr7Request('POST', route_path('api.v1.post.polls.id.vote', ['id' => 1]), [], json_encode(['option_ids' => [1, 2, 3]]));
         $response = $this->controller->vote($request, 1);
 
         self::assertSame(422, $response->getStatusCode());
@@ -68,7 +68,7 @@ final class PollAdvancedFeaturesTest extends TestCase
         $opt->poll_id = 2;
         $this->store->save($opt);
 
-        $request = new Psr7Request('POST', '/api/v1/polls/2/vote', [], json_encode(['option_id' => 10]));
+        $request = new Psr7Request('POST', route_path('api.v1.post.polls.id.vote', ['id' => 2]), [], json_encode(['option_id' => 10]));
         $response = $this->controller->vote($request, 2);
 
         self::assertSame(422, $response->getStatusCode());
@@ -89,7 +89,7 @@ final class PollAdvancedFeaturesTest extends TestCase
         $opt->poll_id = 3;
         $this->store->save($opt);
 
-        $request = new Psr7Request('POST', '/api/v1/polls/3/vote', [], json_encode(['option_id' => 20]));
+        $request = new Psr7Request('POST', route_path('api.v1.post.polls.id.vote', ['id' => 3]), [], json_encode(['option_id' => 20]));
         $response = $this->controller->vote($request, 3);
 
         self::assertSame(200, $response->getStatusCode());

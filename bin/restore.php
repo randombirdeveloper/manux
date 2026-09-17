@@ -7,6 +7,7 @@ require_once __DIR__ . '/../vendor/autoload.php';
 
 use App\Core\CliBootstrap;
 use App\Database\Connection;
+use App\Database\Query\QueryBuilder;
 
 if (!isset($argv[1])) {
     fwrite(STDERR, "Usage: php bin/restore.php <backup-file.json>" . PHP_EOL);
@@ -23,7 +24,7 @@ $container = CliBootstrap::init();
 
 /** @var Connection $connection */
 $connection = $container->get(Connection::class);
-$pdo = $connection->getPdo();
+$builder = new QueryBuilder($connection);
 
 $data = json_decode((string)file_get_contents($inputFile), true);
 if (!is_array($data) || !isset($data['tables']) || !is_array($data['tables'])) {
@@ -31,30 +32,24 @@ if (!is_array($data) || !isset($data['tables']) || !is_array($data['tables'])) {
     exit(1);
 }
 
-$pdo->beginTransaction();
+$connection->beginTransaction();
 try {
     foreach ($data['tables'] as $table => $rows) {
         if (!preg_match('/^[a-zA-Z0-9_]+$/', (string)$table)) {
             continue;
         }
-        $pdo->exec("DELETE FROM {$table}");
+        $builder->newQuery()->table((string)$table)->delete();
         if (!is_array($rows) || $rows === []) {
             continue;
         }
-        $columns = array_keys($rows[0]);
-        $columnList = implode(', ', array_map(fn($c) => "`{$c}`", $columns));
-        $paramList = implode(', ', array_map(fn($c) => ":{$c}", $columns));
-        $stmt = $pdo->prepare("INSERT INTO {$table} ({$columnList}) VALUES ({$paramList})");
-        foreach ($rows as $row) {
-            $stmt->execute($row);
-        }
+        $builder->newQuery()->table((string)$table)->batchInsert($rows);
     }
-    $pdo->commit();
+    $connection->commit();
     echo "Restore completed successfully from: {$inputFile}" . PHP_EOL;
     exit(0);
 } catch (Throwable $e) {
-    if ($pdo->inTransaction()) {
-        $pdo->rollBack();
+    if ($connection->inTransaction()) {
+        $connection->rollBack();
     }
     fwrite(STDERR, "Restore failed: " . $e->getMessage() . PHP_EOL);
     exit(1);

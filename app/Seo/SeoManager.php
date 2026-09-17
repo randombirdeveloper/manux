@@ -19,8 +19,8 @@ class SeoManager
     {
         $url = $this->baseUrl . '/' . ltrim($path, '/');
         $fullTitle = "{$title} - {$this->siteName}";
-        $escTitle = htmlspecialchars($fullTitle, ENT_QUOTES, 'UTF-8');
-        $escDesc = htmlspecialchars($description, ENT_QUOTES, 'UTF-8');
+        $escTitle = sanitize($fullTitle);
+        $escDesc = sanitize($description);
         $imgTag = $imageUrl ? "<meta property=\"og:image\" content=\"{$imageUrl}\" />\n<meta name=\"twitter:image\" content=\"{$imageUrl}\" />\n" : '';
 
         return <<<HTML

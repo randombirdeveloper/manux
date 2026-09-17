@@ -15,7 +15,7 @@ class FileQueueDriver implements QueueInterface
 
     public function __construct(?string $storageDir = null, ?JobSerializerInterface $serializer = null)
     {
-        $this->storageDir = $storageDir ?? __DIR__ . '/../../../storage/queue';
+        $this->storageDir = $storageDir ?? \App\Core\Path::storage('queue');
         $this->serializer = $serializer ?? app(JobSerializerInterface::class);
         if (!is_dir($this->storageDir)) {
             try {
