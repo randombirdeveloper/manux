@@ -41,6 +41,13 @@ export class LiveDesignerApp {
       } catch (_) {}
     }
 
+    const isSidebarLayout = Boolean(document.querySelector('.layout-sidebar, [data-layout="sidebar"]'));
+    let savedDock = null;
+    try {
+      savedDock = localStorage.getItem('live_designer_dock');
+    } catch (_) {}
+    this.dockPosition = (savedDock === 'right' || savedDock === 'left') ? savedDock : (isSidebarLayout ? 'right' : 'left');
+
     this.init();
   }
 
@@ -51,11 +58,46 @@ export class LiveDesignerApp {
 
   init() {
     this.bindEvents();
+    this.applyDockPosition();
     window.liveDesignerApp = this;
+  }
+
+  toggleDock() {
+    this.setDockPosition(this.dockPosition === 'left' ? 'right' : 'left');
+  }
+
+  setDockPosition(pos) {
+    this.dockPosition = pos;
+    try {
+      localStorage.setItem('live_designer_dock', pos);
+    } catch (_) {}
+    this.applyDockPosition();
+  }
+
+  applyDockPosition() {
+    if (!this.panel) return;
+    const isRight = this.dockPosition === 'right';
+    this.panel.classList.toggle('live-designer-panel--dock-right', isRight);
+    if (this.isOpen) {
+      document.body.classList.toggle('designer-dock-right', isRight);
+    }
+    const dockBtn = this.panel.querySelector('#btn-designer-dock, [data-live-designer-dock]');
+    if (dockBtn) {
+      const tooltip = isRight
+        ? (window.ForumDesignerI18n?.dock_left_tooltip || 'Paneli Sola Sabitle')
+        : (window.ForumDesignerI18n?.dock_right_tooltip || 'Paneli Sağa Sabitle');
+      dockBtn.title = tooltip;
+      dockBtn.setAttribute('aria-label', tooltip);
+    }
   }
 
   bindEvents() {
     this.toggleBtn.addEventListener('click', () => this.toggle());
+
+    const dockBtn = this.panel.querySelector('#btn-designer-dock, [data-live-designer-dock]');
+    if (dockBtn) {
+      dockBtn.addEventListener('click', () => this.toggleDock());
+    }
 
     const closeBtn = this.panel.querySelector('[data-live-designer-close]');
     if (closeBtn) {
@@ -145,6 +187,7 @@ export class LiveDesignerApp {
     this.panel.classList.remove('hidden');
     this.toggleBtn.setAttribute('aria-expanded', 'true');
     document.body.classList.add('live-designer-open');
+    this.applyDockPosition();
 
     const themePanel = document.querySelector('#theme-customizer-panel');
     if (themePanel && !themePanel.classList.contains('hidden')) {
@@ -155,8 +198,8 @@ export class LiveDesignerApp {
     if (!this.draft) {
       await this.loadInitialData();
     }
-    await this.initCanvasSortables();
     this.injectCanvasDragHandles();
+    await this.initCanvasSortables();
   }
 
   close() {
@@ -167,6 +210,7 @@ export class LiveDesignerApp {
     this.panel.classList.add('hidden');
     this.toggleBtn.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('live-designer-open');
+    document.body.classList.remove('designer-dock-right');
     this.setViewport('desktop');
   }
 
@@ -439,10 +483,10 @@ export class LiveDesignerApp {
     if (sectionsContainer) {
       const sectionSortable = await this.sortableAdapter.makeSortable(sectionsContainer, 'canvas-sections', {
         draggable: '[data-shell-section]',
-        handle: null,
+        handle: '.section-drag-handle',
         ghostClass: 'designer-canvas-ghost',
         chosenClass: 'designer-canvas-chosen',
-        filter: 'a, button, input, select, textarea, [contenteditable], .live-designer-panel, .theme-customizer-panel, .spotlight-backdrop, .notification-drawer, script, style, link, meta',
+        filter: 'a, button, input, select, textarea, [contenteditable], .live-designer-panel, .theme-customizer-panel, .spotlight-backdrop, .notification-drawer, .builder-widget-wrapper, .site-footer__col, .sidebar-nav__item, script, style, link, meta',
         preventOnFilter: false,
         onEnd: (evt) => this.handleCanvasSectionMove(evt),
       });
@@ -455,7 +499,7 @@ export class LiveDesignerApp {
     if (mainContent) {
       const innerSectionsSortable = await this.sortableAdapter.makeSortable(mainContent, 'canvas-inner-sections', {
         draggable: '[data-builder-section]',
-        handle: null,
+        handle: '.inner-section-drag-handle, .builder-drag-handle',
         ghostClass: 'designer-canvas-ghost',
         chosenClass: 'designer-canvas-chosen',
         filter: 'a, button, input, select, textarea, [contenteditable], .builder-widget-wrapper',
@@ -514,7 +558,7 @@ export class LiveDesignerApp {
     if (footerGrid) {
       const footerSortable = await this.sortableAdapter.makeSortable(footerGrid, 'canvas-footer-cols', {
         draggable: '.site-footer__col',
-        handle: null,
+        handle: '.footer-col-drag-handle, .builder-drag-handle',
         ghostClass: 'designer-canvas-ghost',
         chosenClass: 'designer-canvas-chosen',
         filter: 'a, button, input, select, textarea, [contenteditable]',
@@ -537,6 +581,22 @@ export class LiveDesignerApp {
         if (innerSortable) {
           this.canvasSortables.push(innerSortable);
         }
+      }
+    }
+
+    const sidebarNavLists = document.querySelectorAll('.sidebar-nav__list');
+    for (const navList of sidebarNavLists) {
+      const navSortable = await this.sortableAdapter.makeSortable(navList, 'sidebar-nav', {
+        draggable: '.sidebar-nav__item',
+        handle: '.builder-drag-handle',
+        ghostClass: 'designer-canvas-ghost',
+        chosenClass: 'designer-canvas-chosen',
+        filter: 'a, button, input, select, textarea',
+        preventOnFilter: false,
+        onEnd: (evt) => this.handleSidebarNavMove(evt),
+      });
+      if (navSortable) {
+        this.canvasSortables.push(navSortable);
       }
     }
   }
@@ -568,7 +628,10 @@ export class LiveDesignerApp {
       '.site-footer__col > .footer-brand',
       '.site-footer__col > .footer-newsletter',
       '.site-footer__col > ul',
+      '.site-footer__col',
+      '[data-builder-section]',
       '.builder-widget-wrapper',
+      '.sidebar-nav__item',
     ];
 
     for (const selector of targets) {
@@ -578,10 +641,52 @@ export class LiveDesignerApp {
         }
       });
     }
+
+    document.querySelectorAll('[data-shell-section]').forEach((sec) => {
+      if (!sec.querySelector(':scope > .section-drag-handle')) {
+        const secKey = sec.dataset.shellSection || '';
+        let labelKey = 'drag_section';
+        if (secKey.includes('header')) labelKey = 'section_header';
+        else if (secKey.includes('main')) labelKey = 'section_main';
+        else if (secKey.includes('stat')) labelKey = 'section_stats';
+        else if (secKey.includes('footer')) labelKey = 'section_footer';
+        const secLabel = window.ForumDesignerI18n?.[labelKey] || window.ForumDesignerI18n?.drag_section || 'Bölüm';
+        const badge = document.createElement('span');
+        badge.className = 'section-drag-handle';
+        badge.innerHTML = `<i class="fa-solid fa-arrows-up-down-left-right"></i> <span>${secLabel}</span>`;
+        sec.insertAdjacentElement('afterbegin', badge);
+      }
+    });
+
+    document.querySelectorAll('.builder-drag-handle, .section-drag-handle').forEach((h) => {
+      h.addEventListener('pointerdown', (e) => e.stopPropagation());
+      h.addEventListener('mousedown', (e) => e.stopPropagation());
+    });
   }
 
   removeCanvasDragHandles() {
-    document.querySelectorAll('.builder-drag-handle').forEach((h) => h.remove());
+    document.querySelectorAll('.builder-drag-handle, .section-drag-handle').forEach((h) => h.remove());
+  }
+
+  handleSidebarNavMove(evt) {
+    const list = evt?.to || evt?.target;
+    if (!list) return;
+    const items = Array.from(list.querySelectorAll('.sidebar-nav__item'));
+    const order = items.map((item) => {
+      const link = item.querySelector('[data-nav-key]');
+      return link ? (link.dataset.navKey || link.getAttribute('href')) : item.textContent.trim();
+    });
+
+    if (this.draft) {
+      if (!this.draft.settings) this.draft.settings = {};
+      if (!this.draft.settings.sidebar_nav) this.draft.settings.sidebar_nav = {};
+      const sectionEl = list.closest('.sidebar-nav__section');
+      const sectionTitle = sectionEl?.querySelector('.sidebar-nav__section-title')?.textContent?.trim() || 'default';
+      this.draft.settings.sidebar_nav[sectionTitle] = order;
+      this.recordHistory();
+      this.hasChanges = true;
+      this.triggerAutoSave();
+    }
   }
 
   handleCanvasSectionMove(evt) {

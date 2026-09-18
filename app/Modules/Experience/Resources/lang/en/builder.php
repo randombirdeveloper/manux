@@ -183,4 +183,12 @@ return [
     'editing_props_for' => 'Editing :name Properties',
     'drag_handle_label' => 'Move',
     'apply_props' => 'Apply Changes',
+    'dock_left_tooltip' => 'Dock Panel to Left',
+    'dock_right_tooltip' => 'Dock Panel to Right',
+    'section_header' => 'Header Section',
+    'section_main' => 'Main Content Section',
+    'section_stats' => 'Statistics Section',
+    'section_footer' => 'Footer Section',
+    'drag_section' => 'Move Section',
+    'drag_sidebar_item' => 'Move Navigation Item',
 ];

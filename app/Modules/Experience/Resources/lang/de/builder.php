@@ -183,4 +183,12 @@ return [
     'editing_props_for' => 'Eigenschaften von :name bearbeiten',
     'drag_handle_label' => 'Verschieben',
     'apply_props' => 'Änderungen anwenden',
+    'dock_left_tooltip' => 'Panel links andocken',
+    'dock_right_tooltip' => 'Panel rechts andocken',
+    'section_header' => 'Header-Bereich',
+    'section_main' => 'Hauptinhaltsbereich',
+    'section_stats' => 'Statistik-Bereich',
+    'section_footer' => 'Footer-Bereich',
+    'drag_section' => 'Bereich verschieben',
+    'drag_sidebar_item' => 'Navigationselement verschieben',
 ];

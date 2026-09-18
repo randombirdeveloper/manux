@@ -91,6 +91,14 @@ $designerI18nJson = json_encode(function_exists('__') ? [
     'editing_props_for' => __('builder.editing_props_for', [], $currentLocale),
     'apply_props' => __('builder.apply_props', [], $currentLocale),
     'delete_confirm' => __('builder.delete_confirm', [], $currentLocale),
+    'dock_left_tooltip' => __('builder.dock_left_tooltip', [], $currentLocale),
+    'dock_right_tooltip' => __('builder.dock_right_tooltip', [], $currentLocale),
+    'section_header' => __('builder.section_header', [], $currentLocale),
+    'section_main' => __('builder.section_main', [], $currentLocale),
+    'section_stats' => __('builder.section_stats', [], $currentLocale),
+    'section_footer' => __('builder.section_footer', [], $currentLocale),
+    'drag_section' => __('builder.drag_section', [], $currentLocale),
+    'drag_sidebar_item' => __('builder.drag_sidebar_item', [], $currentLocale),
 ] : [], JSON_UNESCAPED_UNICODE);
 ?>
 
@@ -136,6 +144,9 @@ $designerI18nJson = json_encode(function_exists('__') ? [
                 <i class="fa-solid fa-circle-check"></i>
                 <span><?= sanitize((string)__('admin.common.saved', [], 'Kaydedildi')) ?></span>
             </span>
+            <button type="button" id="btn-designer-dock" data-live-designer-dock aria-label="<?= sanitize((string)__('builder.dock_right_tooltip', [], $currentLocale)) ?>" title="<?= sanitize((string)__('builder.dock_right_tooltip', [], $currentLocale)) ?>" class="live-designer-panel__dock">
+                <i class="fa-solid fa-arrows-left-right"></i>
+            </button>
             <button type="button" data-live-designer-close aria-label="<?= sanitize((string)__('admin.common.close')) ?>" class="live-designer-panel__close">
                 <i class="fa-solid fa-xmark"></i>
             </button>

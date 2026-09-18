@@ -88,16 +88,16 @@
         "bytes": 6987
     },
     "assets/css/style.css": {
-        "file": "assets/style-CaJqO8eh.css",
+        "file": "assets/style-B8WVOZL8.css",
         "name": "style",
         "names": [
             "style.css"
         ],
         "src": "assets/css/style.css",
         "isEntry": true,
-        "integrity": "sha384-pTA/jafjtnVVjDp8NvuUpCMgWKP80rEJhtB6qxZriMbjgkDx78JG++de2e9IdxtJ",
-        "sha256": "867139bda3604f25542b393c5013657a7387c971f732ba748e3ae19157fc5715",
-        "bytes": 299520
+        "integrity": "sha384-Q5qd2pRD3HT2tGZmVWs2x+dZGBdsqkb3EN0Wd/llEADV3mcoPjQd4A+B06bFpqa+",
+        "sha256": "94b56ba0ff3a47d8dd6ec53b0b68503bb24eec782b9ba61bd45c9f056ffa20c8",
+        "bytes": 303065
     },
     "assets/js/auth.js": {
         "file": "assets/auth-DpbbFguf.js",
@@ -137,7 +137,7 @@
         "bytes": 1845
     },
     "assets/js/builder/live-designer.js": {
-        "file": "assets/live-designer-BvERGuji.js",
+        "file": "assets/live-designer-DHLn50j2.js",
         "name": "live-designer",
         "src": "assets/js/builder/live-designer.js",
         "isEntry": true,
@@ -147,9 +147,9 @@
         "dynamicImports": [
             "../../node_modules/sortablejs/modular/sortable.esm.js"
         ],
-        "integrity": "sha384-bRWQr4jkcWVsK/mLCKT0jvILR0qBwWOGzLiaP6T15n1wR6TY0QAE6Omfqjhp+aSx",
-        "sha256": "8857abcd14b0669c76f498adf525d415b1a656dc1ce7ebfe382077f09980694e",
-        "bytes": 42660
+        "integrity": "sha384-EkKilz19Rr/Rjbw/ozHkerJlogyhX4Y3yxOApVVyb58xkItMVx1851ZEfI1W+/Ph",
+        "sha256": "d608f4d49fa8fa856398d4238aaf24dba9f75efaa5ae2ca0d6b47869459fb179",
+        "bytes": 45836
     },
     "assets/js/builder/page-builder.js": {
         "file": "assets/page-builder-6pUO4ENZ.js",
@@ -161,7 +161,7 @@
         "bytes": 15912
     },
     "assets/js/core/app.js": {
-        "file": "assets/main-BmwBcLn5.js",
+        "file": "assets/main-Cm7pmQIq.js",
         "name": "main",
         "src": "assets/js/core/app.js",
         "isEntry": true,
@@ -173,8 +173,8 @@
             "assets/js/builder/page-builder.js",
             "assets/js/builder/live-designer.js"
         ],
-        "integrity": "sha384-IqrTMLH8DVoiOXtD3w5/WPX5cVZmMq05fbWLfwN3VzP/95Z6osksFDb+Y9yxjaGm",
-        "sha256": "f8f4322b98a18c299fd60971b92e8617b28d06e0b05363a182ad2ed49131f62c",
+        "integrity": "sha384-ODKrWRV0zlkEUeRMh74aGK0akgmmm5zA4ZHpBkV9iOnznZqmNQjIfCzbwOOgP/Ck",
+        "sha256": "d2ab756ca13974c332adf16a73084cd5bd84da7aec0ccad972c28bf2da177292",
         "bytes": 58844
     },
     "assets/js/debug-toolbar.js": {

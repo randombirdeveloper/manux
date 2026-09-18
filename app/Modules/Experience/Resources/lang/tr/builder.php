@@ -183,4 +183,12 @@ return [
     'editing_props_for' => ':name Özellikleri',
     'drag_handle_label' => 'Taşı',
     'apply_props' => 'Değişiklikleri Uygula',
+    'dock_left_tooltip' => 'Paneli Sola Sabitle',
+    'dock_right_tooltip' => 'Paneli Sağa Sabitle',
+    'section_header' => 'Header Bölümü',
+    'section_main' => 'Ana İçerik Bölümü',
+    'section_stats' => 'İstatistikler Bölümü',
+    'section_footer' => 'Alt Bilgi Bölümü',
+    'drag_section' => 'Bölümü Taşı',
+    'drag_sidebar_item' => 'Menü Öğesini Taşı',
 ];
