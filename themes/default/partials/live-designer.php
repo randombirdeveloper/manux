@@ -42,6 +42,18 @@ $designerI18nJson = json_encode(function_exists('__') ? [
     'empty_nodes' => __('builder.empty_nodes', [], $currentLocale),
     'empty_catalog' => __('builder.empty_catalog', [], $currentLocale),
     'categories_load_error' => __('builder.categories_load_error', [], $currentLocale),
+    'widget_hero' => __('builder.widget_hero', [], $currentLocale),
+    'widget_blog_slider' => __('builder.widget_blog_slider', [], $currentLocale),
+    'widget_forum_overview' => __('builder.widget_forum_overview', [], $currentLocale),
+    'widget_category_list' => __('builder.widget_category_list', [], $currentLocale),
+    'widget_announcement' => __('builder.widget_announcement', [], $currentLocale),
+    'widget_active_members' => __('builder.widget_active_members', [], $currentLocale),
+    'widget_leaderboard' => __('builder.widget_leaderboard', [], $currentLocale),
+    'widget_forum_stats' => __('builder.widget_forum_stats', [], $currentLocale),
+    'column_content' => __('builder.column_content', [], $currentLocale),
+    'column_sidebar' => __('builder.column_sidebar', [], $currentLocale),
+    'section_main_content' => __('builder.section_main_content', [], $currentLocale),
+    'canvas_drag_widget' => __('builder.canvas_drag_widget', [], $currentLocale),
 ] : [], JSON_UNESCAPED_UNICODE);
 ?>
 

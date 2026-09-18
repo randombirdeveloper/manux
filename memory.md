@@ -1,6 +1,32 @@
 # memory.md — Proje Hafızası
 
-## 2026-09-18 — Canlı Sayfa Düzenleyici (Live Designer): Kayıt Rozeti Efektleri, Canlı Önizleme (Live Preview), Primary Buton ve Tuval Üzerinde Doğrudan Sürükle-Bırak (Sortable Canvas)
+## 2026-09-18 — Canlı Sayfa Düzenleyici (Live Designer): Granüler İçerik ve Bileşen Sıralama (Sortable Content & Widget Hierarchy)
+
+Kullanıcının "daha düzenlemeye müsait bir sistem istiyorum content içeriklerini de kendi içinde yer değişebilmek isyiyorum sadece header footer content üçlüsü yeterli değil her şeyin yeri değişebilsin" talebi doğrultusunda, Live Designer sistemi sadece üst düzey kabuk (Header, Content, Footer) ile sınırlı kalmayıp sayfa tuvalindeki tüm içerik bölümlerini (Hero, Blog Slider, Genel Bakış/Discussion Feed, Kategoriler, Duyurular, Aktif Üyeler, Lider Tablosu, İstatistikler) ve sütunlar arası tüm bileşenleri (widgets) hem tuval üzerinde hem de sol panel bileşen ağacında dinamik olarak taşınabilir, sıralanabilir ve sütunlar arası aktarılabilir hale getirilmiştir (sıfır yorum satırı, sıfır hardcoded metin, temiz mimari, TR/EN/DE dil paritesi):
+- **Granüler DOM Seçicileri ve Sarmalayıcılar (`PageBuilderEngine.php`, `live-designer.css`)**:
+  - `PageBuilderEngine::renderSection()` metodu `data-shell-section="{$sectionId}"` ve `data-builder-section="{$sectionId}"` özniteliklerini basıyor.
+  - `PageBuilderEngine::renderRow()` metodu `data-builder-row="{$rowId}"` yayıyor.
+  - `PageBuilderEngine::renderColumn()` metodu `data-shell-container="{$colId}"` ve `data-builder-col="{$colId}"` özniteliklerini üreterek bileşenlerin sütunlar arası aktarımına zemin hazırlıyor.
+  - `PageBuilderEngine::renderWidget()` metodu her bir bileşeni `.builder-widget-wrapper` (`data-shell-widget="{$widgetId}"`, `data-widget-id="{$widgetId}"`, `data-component="{$componentName}"`) içine sarıyor.
+  - `.builder-widget-wrapper` için tuval açıkken yumuşak kesikli neon çerçeve, tutma imleci (`cursor: grab`), hover aurası ve sürükleme stilleri (`.canvas-widget-ghost`, `.canvas-widget-chosen`) uygulandı.
+- **Düğüm-Bölüm Dönüşümü ve Hiyerarşik Veri Yapısı (`LayoutDocumentV3.php`, `ForumShellPresets.php`, `PageBuilderRenderer.php`)**:
+  - `LayoutDocumentV3::convertNodesToSections(array $nodes): array` metodu eklenerek iç içe ağaç düğümlerinin (section, row, column, widget) PageBuilder formatındaki bölümlerle çift yönlü dönüşümü sağlandı.
+  - `ForumShellPresets::getDefaultContentNodes()` ile klasik ve kenar çubuklu hazır şablonların varsayılan hiyerarşik içerik ağacı (Hero, Ana İçerik sütunları ve Forum İstatistikleri) tanımlandı.
+  - `PageBuilderRenderer::renderLayoutData()` gelen düğüm ağacını dönüştürerek canlı önizleme ve sayfa derlemesinde granüler yerleşimleri anında işler kıldı.
+- **İki Yönlü Çoklu Tuval Sıralama (Multi-Container Canvas Sortable) (`live-designer.js`, `live-designer.php`)**:
+  - `initCanvasSortables()` genişletilerek 4 katmanlı Sortable entegrasyonu sağlandı:
+    1. Üst düzey kabuk bölümleri (`#page-canvas` -> Header, Main, Footer).
+    2. İçerik bölümleri (`#main-content` -> Hero, Ana İçerik Bölümü, İstatistikler).
+    3. Sütun bileşenleri (`[data-shell-container]` -> `group: 'builder-widgets'`) ile sütun içi ve sütunlar arası (örneğin kenar çubuğundan ana akışa veya tersi) serbest sürükle-bırak.
+    4. Footer alt sütunları (`#shell-section-footer [data-shell-col]`).
+  - `handleCanvasWidgetMove()` ve `handleCanvasInnerSectionMove()` metotları ile tuval üzerinde taşınan bileşenlerin taslak ağacındaki (`draftDoc.nodes`) yerleri güncelleniyor, sol panel ağacı ve geri alma geçmişi senkronize ediliyor ve otomatik kayıt tetikleniyor.
+  - `getNodeDisplayInfo(node)` ile bileşen ağacında her bir widget için ayırt edici FontAwesome ikonları ve yerelleştirilmiş başlıklar gösterildi.
+- **Çoklu Dil (i18n) Desteği ve Snapshot Uyumu (`builder.php` TR/EN/DE, `translation_snapshot.json`)**:
+  - `builder.canvas_drag_widget`, `builder.column_content`, `builder.column_sidebar`, `builder.section_main_content` ve tüm varsayılan widget etiketleri (`widget_hero`, `widget_blog_slider`, `widget_forum_overview`, `widget_category_list`, `widget_announcement`, `widget_active_members`, `widget_leaderboard`, `widget_forum_stats`) eklendi.
+- **Kapsamlı Testler ve Doğrulama**:
+  - `tests/Unit/LayoutDocumentV3NodesToSectionsTest.php` 4/4 PHPUnit birim testi eklendi.
+  - `tests/Frontend/live-designer-granular-content-sortable.test.js` 6/6 Vitest uçtan uca ön yüz testi eklendi.
+  - 142 mimari test (6960 assertion), 1040 PHPUnit birim testi (3963 assertion) ve 213 Vitest testi %100 yeşil tamamlandı. Dosya boyutu limitleri (<= 300 satır) ve sıfır yorum kuralı korundu.
 
 Kullanıcının talimatları doğrultusunda Live Designer modülü baştan sona modernize edilmiş, kayıt durumu göstergesi başlıkta bağımsız ve animasyonlu bir cam hap rozete dönüştürülmüş, canlı önizleme (Live Preview) işlevi HMAC token ve çerez güvencesiyle ayağa kaldırılmış, açma butonu primary renge kavuşturulmuş ve sağ taraftaki canlı sayfa tuvali (canvas) üzerinde doğrudan sürükle-bırak (Sortable.js) desteği iki yönlü senkronizasyonla kazandırılmıştır (sıfır yorum satırı, sıfır hardcoded metin, temiz mimari, TR/EN/DE dil paritesi):
 - **Kayıt Durumu Rozeti ve Efektleri (`live-designer.php`, `live-designer.css`, `live-designer.js`)**:

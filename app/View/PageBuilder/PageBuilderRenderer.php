@@ -44,9 +44,22 @@ class PageBuilderRenderer
             }
         }
 
-        
-        if (isset($layoutData['nodes']) && empty($layoutData['sections'])) {
-            
+        if (!empty($layoutData['nodes'])) {
+            $converted = \App\Modules\Experience\Domain\Model\LayoutDocumentV3::convertNodesToSections($layoutData['nodes']);
+            if (!empty($converted)) {
+                $layoutData['sections'] = $converted;
+            }
+        } else {
+            $shellResolver = function_exists('app') && app()->has(\App\View\Shell\ForumShell::class) ? app(\App\View\Shell\ForumShell::class) : new \App\View\Shell\ForumShell();
+            $previewData = $shellResolver->getPreviewTokenData();
+            if ($previewData !== null) {
+                $draftDoc = $shellResolver->resolveShellDocument($tenantId, 'default', (int)$previewData['user_id'], true);
+                $converted = \App\Modules\Experience\Domain\Model\LayoutDocumentV3::convertNodesToSections($draftDoc->nodes);
+                if (!empty($converted)) {
+                    $layoutData['sections'] = $converted;
+                    $isV3 = true;
+                }
+            }
         }
 
         if ($slug === 'home' && !$isV3) {

@@ -515,3 +515,44 @@ body.live-designer-open .site-footer__col:active {
     background: rgba(255, 255, 255, 0.35);
     color: #ffffff;
 }
+
+body.live-designer-open .builder-widget-wrapper {
+    position: relative;
+    cursor: grab;
+    outline: 1.5px dashed rgba(99, 102, 241, 0.4);
+    border-radius: 8px;
+    transition: outline 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+body.live-designer-open .builder-widget-wrapper:hover {
+    outline-color: var(--color-primary, #6366f1);
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.2);
+}
+
+body.live-designer-open .builder-widget-wrapper:active {
+    cursor: grabbing;
+}
+
+body.live-designer-open [data-shell-container] {
+    min-height: 48px;
+    transition: background 0.15s ease;
+}
+
+body.live-designer-open [data-shell-container]:hover {
+    background: rgba(99, 102, 241, 0.02);
+}
+
+body.live-designer-open [data-builder-section] {
+    position: relative;
+    cursor: grab;
+    outline: 1.5px dashed rgba(148, 163, 184, 0.3);
+    transition: outline 0.15s ease;
+}
+
+body.live-designer-open [data-builder-section]:hover {
+    outline-color: rgba(99, 102, 241, 0.6);
+}
+
+body.live-designer-open [data-builder-section]:active {
+    cursor: grabbing;
+}

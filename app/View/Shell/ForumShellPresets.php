@@ -59,7 +59,7 @@ final class ForumShellPresets
                         'type' => 'container',
                         'role' => 'main',
                         'props' => ['is_system_main' => true],
-                        'children' => [],
+                        'children' => self::getDefaultContentNodes(),
                     ],
                     [
                         'id' => 'shell-after-content',
@@ -156,7 +156,7 @@ final class ForumShellPresets
                                 'type' => 'container',
                                 'role' => 'main',
                                 'props' => ['is_system_main' => true],
-                                'children' => [],
+                                'children' => self::getDefaultContentNodes(),
                             ],
                             [
                                 'id' => 'shell-after-content',
@@ -191,21 +191,78 @@ final class ForumShellPresets
         ];
 
         return new LayoutDocumentV3(
-            scope: LayoutDocumentV3::SCOPE_SHELL,
-            scopeKey: self::PRESET_SIDEBAR,
-            theme: $theme,
-            nodes: $nodes,
-            componentTemplates: [],
-            responsiveOverrides: [
-                'tablet' => [
-                    'shell-info-sidebar' => ['visibility' => 'hidden'],
-                ],
-                'mobile' => [
-                    'shell-nav-sidebar' => ['visibility' => 'hidden'],
-                    'shell-info-sidebar' => ['visibility' => 'hidden'],
+            LayoutDocumentV3::SCOPE_SHELL, self::PRESET_SIDEBAR, $theme, $nodes, [],
+            [
+                'tablet' => ['shell-info-sidebar' => ['visibility' => 'hidden']],
+                'mobile' => ['shell-nav-sidebar' => ['visibility' => 'hidden'], 'shell-info-sidebar' => ['visibility' => 'hidden']],
+            ],
+            ['preset' => self::PRESET_SIDEBAR]
+        );
+    }
+
+    public static function getDefaultContentNodes(): array
+    {
+        return [
+            [
+                'id' => 'sec-hero', 'type' => 'container', 'role' => 'section',
+                'props' => ['background' => 'transparent', 'full_width' => false],
+                'children' => [
+                    [
+                        'id' => 'row-hero', 'type' => 'container', 'role' => 'row', 'props' => ['gap' => 'md', 'align' => 'stretch'],
+                        'children' => [
+                            [
+                                'id' => 'col-hero', 'type' => 'container', 'role' => 'column', 'props' => ['span' => 12],
+                                'children' => [
+                                    ['id' => 'w-hero', 'type' => 'component', 'name' => 'hero', 'props' => ['align' => 'left']],
+                                ],
+                            ],
+                        ],
+                    ],
                 ],
             ],
-            settings: ['preset' => self::PRESET_SIDEBAR]
-        );
+            [
+                'id' => 'sec-main', 'type' => 'container', 'role' => 'section',
+                'props' => ['background' => 'transparent', 'full_width' => false],
+                'children' => [
+                    [
+                        'id' => 'row-main', 'type' => 'container', 'role' => 'row', 'props' => ['gap' => 'md', 'align' => 'stretch'],
+                        'children' => [
+                            [
+                                'id' => 'col-content', 'type' => 'container', 'role' => 'column', 'props' => ['span' => 8, 'span_wide' => 8],
+                                'children' => [
+                                    ['id' => 'w-overview', 'type' => 'component', 'name' => 'forum-overview', 'props' => ['mode' => 'tabs']],
+                                    ['id' => 'w-categories', 'type' => 'component', 'name' => 'category-list', 'props' => ['show_icons' => true, 'show_subcategories' => true, 'columns' => 1, 'layout' => 'list']],
+                                ],
+                            ],
+                            [
+                                'id' => 'col-sidebar', 'type' => 'container', 'role' => 'column', 'props' => ['span' => 4, 'span_wide' => 4],
+                                'children' => [
+                                    ['id' => 'w-announcement', 'type' => 'component', 'name' => 'announcement', 'props' => []],
+                                    ['id' => 'w-active-members', 'type' => 'component', 'name' => 'active-members', 'props' => []],
+                                    ['id' => 'w-leaderboard', 'type' => 'component', 'name' => 'leaderboard', 'props' => []],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            [
+                'id' => 'sec-forum-stats', 'type' => 'container', 'role' => 'section',
+                'props' => ['background' => 'transparent', 'full_width' => false],
+                'children' => [
+                    [
+                        'id' => 'row-forum-stats', 'type' => 'container', 'role' => 'row', 'props' => ['gap' => 'md', 'align' => 'stretch'],
+                        'children' => [
+                            [
+                                'id' => 'col-forum-stats', 'type' => 'container', 'role' => 'column', 'props' => ['span' => 12],
+                                'children' => [
+                                    ['id' => 'w-forum-stats', 'type' => 'component', 'name' => 'forum-stats', 'props' => ['scope' => 'global', 'columns' => 4]],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ];
     }
 }

@@ -141,9 +141,8 @@ class PageBuilderEngine
             return '';
         }
 
-        $html = "<section class='builder-section builder-section--bg-{$style}'>
-            <div class='{$containerClass}'>{$rowsHtml}</div></section>";
-        return $html;
+        $sectionId = (string)($section['id'] ?? uniqid('sec_', false));
+        return "<section class='builder-section builder-section--bg-{$style}' data-shell-section='{$sectionId}' data-builder-section='{$sectionId}'><div class='{$containerClass}'>{$rowsHtml}</div></section>";
     }
 
     public function renderRow(array $row, array $contextData = []): string
@@ -189,8 +188,8 @@ class PageBuilderEngine
             return '';
         }
 
-        $html = "<div class='builder-row {$gridClass}'>{$columnsHtml}</div>";
-        return $html;
+        $rowId = (string)($row['id'] ?? uniqid('row_', false));
+        return "<div class='builder-row {$gridClass}' data-builder-row='{$rowId}'>{$columnsHtml}</div>";
     }
 
     public function renderColumn(array $column, array $contextData = [], int $colCount = 1, int $colIndex = 0): string
@@ -237,8 +236,8 @@ class PageBuilderEngine
             return '';
         }
 
-        $html = "<div class='{$colClasses}'>{$widgetsHtml}</div>";
-        return $html;
+        $colId = (string)($column['id'] ?? uniqid('col_', false));
+        return "<div class='{$colClasses}' data-shell-container='{$colId}' data-builder-col='{$colId}'>{$widgetsHtml}</div>";
     }
 
     public function renderWidget(array $widget, array $contextData = []): string
@@ -259,13 +258,18 @@ class PageBuilderEngine
                 $fallback = $this->registry->get('last-topics') ?? $this->registry->get('thread-list');
                 if ($fallback !== null) {
                     $widgetContext = array_merge($contextData, ['widget_id' => $widgetId]);
-                    return $fallback->render($props, $widgetContext);
+                    $fallbackOutput = $fallback->render($props, $widgetContext);
+                    return trim($fallbackOutput) !== '' ? "<div class='builder-widget-wrapper' data-shell-widget='{$widgetId}' data-widget-id='{$widgetId}' data-component='{$componentName}'>{$fallbackOutput}</div>" : '';
                 }
             }
             return '';
         }
 
         $widgetContext = array_merge($contextData, ['widget_id' => $widgetId]);
-        return $component->render($props, $widgetContext);
+        $rendered = $component->render($props, $widgetContext);
+        if (trim($rendered) === '') {
+            return '';
+        }
+        return "<div class='builder-widget-wrapper' data-shell-widget='{$widgetId}' data-widget-id='{$widgetId}' data-component='{$componentName}'>{$rendered}</div>";
     }
 }

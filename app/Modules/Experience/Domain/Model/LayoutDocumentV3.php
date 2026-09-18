@@ -15,14 +15,9 @@ final class LayoutDocumentV3 implements JsonSerializable
     public const SCOPE_PAGE_SPECIFIC = 'page_specific';
 
     public function __construct(
-        public readonly string $scope,
-        public readonly string $scopeKey,
-        public readonly string $theme = 'default',
-        public array $nodes = [],
-        public array $componentTemplates = [],
-        public array $responsiveOverrides = [],
-        public array $settings = [],
-        public readonly int $schemaVersion = self::SCHEMA_VERSION
+        public readonly string $scope, public readonly string $scopeKey, public readonly string $theme = 'default',
+        public array $nodes = [], public array $componentTemplates = [], public array $responsiveOverrides = [],
+        public array $settings = [], public readonly int $schemaVersion = self::SCHEMA_VERSION
     ) {
         $validScopes = [self::SCOPE_SHELL, self::SCOPE_PAGE_TYPE, self::SCOPE_PAGE_SPECIFIC];
         if (!in_array($this->scope, $validScopes, true)) {
@@ -41,21 +36,11 @@ final class LayoutDocumentV3 implements JsonSerializable
         $responsiveOverrides = (array)($data['responsive_overrides'] ?? []);
         $settings = (array)($data['settings'] ?? []);
 
-        
         if (empty($nodes) && !empty($data['sections'])) {
             $nodes = self::convertLegacySectionsToNodes((array)$data['sections']);
         }
 
-        return new self(
-            scope: $scope,
-            scopeKey: $scopeKey,
-            theme: $theme,
-            nodes: $nodes,
-            componentTemplates: $componentTemplates,
-            responsiveOverrides: $responsiveOverrides,
-            settings: $settings,
-            schemaVersion: $schemaVersion
-        );
+        return new self($scope, $scopeKey, $theme, $nodes, $componentTemplates, $responsiveOverrides, $settings, $schemaVersion);
     }
 
     public static function validate(array $data): array
@@ -134,6 +119,70 @@ final class LayoutDocumentV3 implements JsonSerializable
         }
 
         return $nodes;
+    }
+
+    public static function convertNodesToSections(array $nodes): array
+    {
+        $sectionNodes = self::extractSectionNodes($nodes);
+        $sections = [];
+
+        foreach ($sectionNodes as $sIndex => $sectionNode) {
+            $sectionId = (string)($sectionNode['id'] ?? "sec-{$sIndex}");
+            $sectionSettings = (array)($sectionNode['props'] ?? []);
+            $rows = [];
+
+            $childRows = (array)($sectionNode['children'] ?? []);
+            foreach ($childRows as $rIndex => $childRow) {
+                if (($childRow['role'] ?? '') === 'row' || ($childRow['type'] ?? '') === 'container') {
+                    $rowId = (string)($childRow['id'] ?? "{$sectionId}-row-{$rIndex}");
+                    $rowSettings = (array)($childRow['props'] ?? []);
+                    $columns = [];
+
+                    $childCols = (array)($childRow['children'] ?? []);
+                    foreach ($childCols as $cIndex => $childCol) {
+                        if (($childCol['role'] ?? '') === 'column' || ($childCol['type'] ?? '') === 'container') {
+                            $colId = (string)($childCol['id'] ?? "{$rowId}-col-{$cIndex}");
+                            $colSettings = (array)($childCol['props'] ?? []);
+                            $widgets = [];
+
+                            foreach ((array)($childCol['children'] ?? []) as $w) {
+                                if (($w['type'] ?? '') === 'component') {
+                                    $widgets[] = [
+                                        'id' => (string)($w['id'] ?? uniqid('w_', false)),
+                                        'component' => (string)($w['name'] ?? ($w['component'] ?? 'custom-html')),
+                                        'props' => (array)($w['props'] ?? []),
+                                    ];
+                                }
+                            }
+                            $columns[] = ['id' => $colId, 'settings' => $colSettings, 'widgets' => $widgets];
+                        }
+                    }
+                    $rows[] = ['id' => $rowId, 'settings' => $rowSettings, 'columns' => $columns];
+                }
+            }
+
+            $sections[] = ['id' => $sectionId, 'settings' => $sectionSettings, 'rows' => $rows];
+        }
+
+        return $sections;
+    }
+
+    private static function extractSectionNodes(array $nodes): array
+    {
+        $sections = [];
+        foreach ($nodes as $node) {
+            $role = (string)($node['role'] ?? '');
+            $id = (string)($node['id'] ?? '');
+            if ($role === 'section' || str_starts_with($id, 'sec-') || str_starts_with($id, 'section-')) {
+                $sections[] = $node;
+            } elseif (!empty($node['children']) && is_array($node['children'])) {
+                $nested = self::extractSectionNodes($node['children']);
+                foreach ($nested as $n) {
+                    $sections[] = $n;
+                }
+            }
+        }
+        return $sections;
     }
 
     public function findNode(string $nodeId): ?array
@@ -229,14 +278,9 @@ final class LayoutDocumentV3 implements JsonSerializable
     public function toArray(): array
     {
         return [
-            'schema_version' => $this->schemaVersion,
-            'scope' => $this->scope,
-            'scope_key' => $this->scopeKey,
-            'theme' => $this->theme,
-            'nodes' => $this->nodes,
-            'component_templates' => $this->componentTemplates,
-            'responsive_overrides' => $this->responsiveOverrides,
-            'settings' => $this->settings,
+            'schema_version' => $this->schemaVersion, 'scope' => $this->scope, 'scope_key' => $this->scopeKey,
+            'theme' => $this->theme, 'nodes' => $this->nodes, 'component_templates' => $this->componentTemplates,
+            'responsive_overrides' => $this->responsiveOverrides, 'settings' => $this->settings,
         ];
     }
 

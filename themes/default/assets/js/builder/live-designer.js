@@ -217,21 +217,59 @@ export class LiveDesignerApp {
     });
   }
 
+  getNodeDisplayInfo(node) {
+    const isContainer = node.type === 'container';
+    const name = node.name || '';
+    const role = node.role || '';
+    const id = node.id || '';
+
+    const iconMap = {
+      hero: 'fa-star text-amber-400',
+      blog_slider: 'fa-newspaper text-emerald-400',
+      'blog-slider': 'fa-newspaper text-emerald-400',
+      'forum-overview': 'fa-comments text-indigo-400',
+      'category-list': 'fa-folder-tree text-blue-400',
+      announcement: 'fa-scroll text-purple-400',
+      'active-members': 'fa-users text-cyan-400',
+      leaderboard: 'fa-trophy text-yellow-400',
+      'forum-stats': 'fa-chart-pie text-rose-400',
+      'header-brand': 'fa-font text-blue-400',
+      'quick-search': 'fa-magnifying-glass text-indigo-400',
+      'header-nav': 'fa-compass text-teal-400',
+      'header-user-menu': 'fa-user-circle text-purple-400',
+      'footer-columns': 'fa-table-columns text-slate-400',
+      section: 'fa-layer-group text-brand-400',
+      column: 'fa-columns text-sky-400',
+      row: 'fa-grip-lines text-slate-400',
+      header: 'fa-window-maximize text-blue-400',
+      footer: 'fa-window-minimize text-slate-400',
+      main: 'fa-table-cells-large text-indigo-400',
+    };
+
+    const icon = iconMap[name] || iconMap[role] || (isContainer ? 'fa-folder text-brand-500' : 'fa-cube text-brand-500');
+    const keyName = name ? name.replace(/-/g, '_') : '';
+    const label = window.ForumDesignerI18n?.[`widget_${keyName}`]
+      || window.ForumDesignerI18n?.[id]
+      || window.ForumDesignerI18n?.[role]
+      || name || role || id;
+
+    return { icon, label };
+  }
+
   buildTreeHtml(nodes) {
     let html = '<ul class="designer-tree-branch space-y-1">';
     for (const node of nodes) {
       const isContainer = node.type === 'container';
       const hasChildren = isContainer && Array.isArray(node.children) && node.children.length > 0;
-      const label = node.name || node.role || node.id;
-      const icon = isContainer ? 'fa-folder' : 'fa-cube';
+      const { icon, label } = this.getNodeDisplayInfo(node);
 
       html += `
         <li class="designer-tree-item" data-node-id="${node.id}" data-type="${node.type}">
           <div class="designer-tree-node" data-node-id="${node.id}">
             <div class="flex items-center gap-2">
               <span class="designer-drag-handle"><i class="fa-solid fa-grip-vertical text-xs"></i></span>
-              <i class="fa-solid ${icon} text-brand-500 text-xs"></i>
-              <span class="font-medium">${label}</span>
+              <i class="fa-solid ${icon} text-xs"></i>
+              <span class="font-medium text-xs truncate max-w-[180px]" title="${label}">${label}</span>
             </div>
           </div>
           ${hasChildren ? this.buildTreeHtml(node.children) : ''}
@@ -308,6 +346,39 @@ export class LiveDesignerApp {
       }
     }
 
+    const mainContent = document.querySelector('.site-main, [data-shell-section="shell-main"]') || document.querySelector('#main-content');
+    if (mainContent) {
+      const innerSectionsSortable = await this.sortableAdapter.makeSortable(mainContent, 'canvas-inner-sections', {
+        draggable: '[data-builder-section]',
+        handle: null,
+        ghostClass: 'designer-canvas-ghost',
+        chosenClass: 'designer-canvas-chosen',
+        filter: 'a, button, input, select, textarea, [contenteditable], .builder-widget-wrapper',
+        preventOnFilter: false,
+        onEnd: (evt) => this.handleCanvasInnerSectionMove(evt),
+      });
+      if (innerSectionsSortable) {
+        this.canvasSortables.push(innerSectionsSortable);
+      }
+    }
+
+    const colContainers = document.querySelectorAll('[data-shell-container], [data-builder-col], .builder-column');
+    for (const col of colContainers) {
+      if (col.classList.contains('site-footer__grid') || col.dataset.shellContainer === 'footer-columns') continue;
+      const widgetSortable = await this.sortableAdapter.makeSortable(col, 'builder-widgets', {
+        draggable: '.builder-widget-wrapper, [data-shell-widget]',
+        handle: null,
+        ghostClass: 'designer-canvas-ghost',
+        chosenClass: 'designer-canvas-chosen',
+        filter: 'a, button, input, select, textarea, [contenteditable]',
+        preventOnFilter: false,
+        onEnd: (evt) => this.handleCanvasWidgetMove(evt),
+      });
+      if (widgetSortable) {
+        this.canvasSortables.push(widgetSortable);
+      }
+    }
+
     const footerGrid = document.querySelector('.site-footer__grid');
     if (footerGrid) {
       const footerSortable = await this.sortableAdapter.makeSortable(footerGrid, 'canvas-footer-cols', {
@@ -343,6 +414,95 @@ export class LiveDesignerApp {
     const sectionEls = Array.from(sectionsContainer.querySelectorAll('[data-shell-section]'));
     const sectionKeys = sectionEls.map((el) => el.dataset.shellSection);
     this.reorderNodesBySectionKeys(sectionKeys);
+    this.recordHistory();
+    this.renderTree();
+    this.hasChanges = true;
+    this.triggerAutoSave();
+  }
+
+  handleCanvasInnerSectionMove(evt) {
+    const mainEl = document.querySelector('.site-main, [data-shell-section="shell-main"]') || document.querySelector('#main-content');
+    if (!mainEl || !this.draft?.documents?.shell?.nodes) return;
+    const sectionEls = Array.from(mainEl.querySelectorAll('[data-builder-section]'));
+    const sectionIds = sectionEls.map((el) => el.dataset.builderSection || el.dataset.shellSection || el.id);
+
+    const findMainNode = (list) => {
+      for (const item of list) {
+        if (item.id === 'shell-main-container' || item.role === 'main') {
+          return item;
+        }
+        if (Array.isArray(item.children)) {
+          const found = findMainNode(item.children);
+          if (found) return found;
+        }
+      }
+      return null;
+    };
+
+    const mainNode = findMainNode(this.draft.documents.shell.nodes);
+    if (mainNode && Array.isArray(mainNode.children)) {
+      const sorted = [];
+      for (const id of sectionIds) {
+        const idx = mainNode.children.findIndex((n) => n.id === id);
+        if (idx !== -1) {
+          sorted.push(mainNode.children.splice(idx, 1)[0]);
+        }
+      }
+      mainNode.children = [...sorted, ...mainNode.children];
+    }
+
+    this.recordHistory();
+    this.renderTree();
+    this.hasChanges = true;
+    this.triggerAutoSave();
+  }
+
+  handleCanvasWidgetMove(evt) {
+    const itemEl = evt?.item;
+    if (!itemEl || !this.draft?.documents?.shell?.nodes) return;
+    const widgetId = itemEl.dataset.shellWidget || itemEl.dataset.widgetId || itemEl.id;
+    if (!widgetId) return;
+
+    const toCol = evt.to;
+    const targetColId = toCol ? (toCol.dataset.shellContainer || toCol.dataset.builderCol || toCol.id) : null;
+    const newIndex = typeof evt.newIndex === 'number' ? evt.newIndex : 0;
+
+    const nodes = this.draft.documents.shell.nodes;
+
+    const findAndRemove = (list, id) => {
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].id === id) {
+          return list.splice(i, 1)[0];
+        }
+        if (Array.isArray(list[i].children)) {
+          const found = findAndRemove(list[i].children, id);
+          if (found) return found;
+        }
+      }
+      return null;
+    };
+
+    const movedNode = findAndRemove(nodes, widgetId);
+    if (!movedNode) return;
+
+    const insertIntoCol = (list, colId) => {
+      for (const item of list) {
+        if (item.id === colId) {
+          item.children = item.children || [];
+          item.children.splice(newIndex, 0, movedNode);
+          return true;
+        }
+        if (Array.isArray(item.children) && insertIntoCol(item.children, colId)) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    if (!targetColId || !insertIntoCol(nodes, targetColId)) {
+      nodes.push(movedNode);
+    }
+
     this.recordHistory();
     this.renderTree();
     this.hasChanges = true;
@@ -448,6 +608,28 @@ export class LiveDesignerApp {
       if (el && el.parentNode === container) {
         container.appendChild(el);
       }
+    }
+
+    const syncWidgetHierarchy = (node) => {
+      if (node.role === 'column' || node.type === 'container') {
+        const colEl = document.querySelector(`[data-shell-container="${node.id}"], [data-builder-col="${node.id}"]`);
+        if (colEl && Array.isArray(node.children)) {
+          for (const child of node.children) {
+            const wEl = document.querySelector(`[data-shell-widget="${child.id}"], [data-widget-id="${child.id}"]`);
+            if (wEl) {
+              colEl.appendChild(wEl);
+            }
+          }
+        }
+      }
+      if (Array.isArray(node.children)) {
+        for (const child of node.children) {
+          syncWidgetHierarchy(child);
+        }
+      }
+    };
+    for (const rootNode of this.draft.documents.shell.nodes) {
+      syncWidgetHierarchy(rootNode);
     }
   }
 
