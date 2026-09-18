@@ -99,6 +99,9 @@ $designerI18nJson = json_encode(function_exists('__') ? [
     'section_footer' => __('builder.section_footer', [], $currentLocale),
     'drag_section' => __('builder.drag_section', [], $currentLocale),
     'drag_sidebar_item' => __('builder.drag_sidebar_item', [], $currentLocale),
+    'drag_footer_col' => __('builder.drag_footer_col', [], $currentLocale),
+    'drag_sidebar_section' => __('builder.drag_sidebar_section', [], $currentLocale),
+    'drag_link' => __('builder.drag_link', [], $currentLocale),
 ] : [], JSON_UNESCAPED_UNICODE);
 ?>
 

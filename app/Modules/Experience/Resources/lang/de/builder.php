@@ -191,4 +191,7 @@ return [
     'section_footer' => 'Footer-Bereich',
     'drag_section' => 'Bereich verschieben',
     'drag_sidebar_item' => 'Navigationselement verschieben',
+    'drag_footer_col' => 'Spalte verschieben',
+    'drag_sidebar_section' => 'Bereich verschieben',
+    'drag_link' => 'Link verschieben',
 ];

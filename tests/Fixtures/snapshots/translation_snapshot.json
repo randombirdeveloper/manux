@@ -2114,7 +2114,10 @@
             "section_stats": "Statistics Section",
             "section_footer": "Footer Section",
             "drag_section": "Move Section",
-            "drag_sidebar_item": "Move Navigation Item"
+            "drag_sidebar_item": "Move Navigation Item",
+            "drag_footer_col": "Move Column",
+            "drag_sidebar_section": "Move Section",
+            "drag_link": "Move Link"
         },
         "cache": {
             "cleared": "Cache cleared successfully.",
@@ -7296,7 +7299,10 @@
             "section_stats": "İstatistikler Bölümü",
             "section_footer": "Alt Bilgi Bölümü",
             "drag_section": "Bölümü Taşı",
-            "drag_sidebar_item": "Menü Öğesini Taşı"
+            "drag_sidebar_item": "Menü Öğesini Taşı",
+            "drag_footer_col": "Sütunu Taşı",
+            "drag_sidebar_section": "Bölümü Taşı",
+            "drag_link": "Bağlantıyı Taşı"
         },
         "cache": {
             "cleared": "Önbellek başarıyla temizlendi.",
@@ -12478,7 +12484,10 @@
             "section_stats": "Statistik-Bereich",
             "section_footer": "Footer-Bereich",
             "drag_section": "Bereich verschieben",
-            "drag_sidebar_item": "Navigationselement verschieben"
+            "drag_sidebar_item": "Navigationselement verschieben",
+            "drag_footer_col": "Spalte verschieben",
+            "drag_sidebar_section": "Bereich verschieben",
+            "drag_link": "Link verschieben"
         },
         "cache": {
             "cleared": "Cache erfolgreich geleert.",

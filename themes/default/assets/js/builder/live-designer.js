@@ -164,6 +164,10 @@ export class LiveDesignerApp {
 
     document.addEventListener('click', (e) => {
       if (!this.isOpen) return;
+      const link = e.target.closest('a');
+      if (link && !link.closest('#live-designer-panel') && !link.closest('.live-preview-banner')) {
+        e.preventDefault();
+      }
       const widgetWrapper = e.target.closest('.builder-widget-wrapper');
       if (widgetWrapper && !e.target.closest('#live-designer-panel')) {
         const widgetId = widgetWrapper.dataset.shellWidget || widgetWrapper.dataset.widgetId || widgetWrapper.id;
@@ -558,7 +562,7 @@ export class LiveDesignerApp {
     if (footerGrid) {
       const footerSortable = await this.sortableAdapter.makeSortable(footerGrid, 'canvas-footer-cols', {
         draggable: '.site-footer__col',
-        handle: '.footer-col-drag-handle, .builder-drag-handle',
+        handle: '.footer-col-drag-handle',
         ghostClass: 'designer-canvas-ghost',
         chosenClass: 'designer-canvas-chosen',
         filter: 'a, button, input, select, textarea, [contenteditable]',
@@ -572,8 +576,8 @@ export class LiveDesignerApp {
       const footerCols = footerGrid.querySelectorAll('.site-footer__col');
       for (const col of footerCols) {
         const innerSortable = await this.sortableAdapter.makeSortable(col, 'canvas-footer-inner', {
-          draggable: '.footer-brand, .footer-desc, .footer-nav-list, .footer-newsletter, h3, > div',
-          handle: '.builder-drag-handle',
+          draggable: '> div, .footer-brand, .footer-desc, .footer-newsletter',
+          handle: '.footer-block-drag-handle, .builder-drag-handle',
           ghostClass: 'designer-canvas-ghost',
           chosenClass: 'designer-canvas-chosen',
           onEnd: (evt) => this.handleCanvasFooterInnerMove(evt),
@@ -584,14 +588,46 @@ export class LiveDesignerApp {
       }
     }
 
+    const footerNavLists = document.querySelectorAll('.footer-nav-list');
+    for (const navList of footerNavLists) {
+      const linksSortable = await this.sortableAdapter.makeSortable(navList, 'canvas-footer-links', {
+        draggable: 'li',
+        handle: null,
+        ghostClass: 'designer-canvas-ghost',
+        chosenClass: 'designer-canvas-chosen',
+        filter: '',
+        preventOnFilter: false,
+        onEnd: (evt) => this.handleCanvasFooterLinkMove(evt),
+      });
+      if (linksSortable) {
+        this.canvasSortables.push(linksSortable);
+      }
+    }
+
+    const sidebarNav = document.querySelector('#sidebar-nav');
+    if (sidebarNav) {
+      const sidebarSecSortable = await this.sortableAdapter.makeSortable(sidebarNav, 'sidebar-sections', {
+        draggable: '.sidebar-nav__section',
+        handle: '.sidebar-section-drag-handle, .sidebar-nav__section-title',
+        ghostClass: 'designer-canvas-ghost',
+        chosenClass: 'designer-canvas-chosen',
+        filter: '.sidebar-nav__list, .sidebar-nav__item, input, button',
+        preventOnFilter: false,
+        onEnd: (evt) => this.handleSidebarSectionMove(evt),
+      });
+      if (sidebarSecSortable) {
+        this.canvasSortables.push(sidebarSecSortable);
+      }
+    }
+
     const sidebarNavLists = document.querySelectorAll('.sidebar-nav__list');
     for (const navList of sidebarNavLists) {
       const navSortable = await this.sortableAdapter.makeSortable(navList, 'sidebar-nav', {
         draggable: '.sidebar-nav__item',
-        handle: '.builder-drag-handle',
+        handle: null,
         ghostClass: 'designer-canvas-ghost',
         chosenClass: 'designer-canvas-chosen',
-        filter: 'a, button, input, select, textarea',
+        filter: '',
         preventOnFilter: false,
         onEnd: (evt) => this.handleSidebarNavMove(evt),
       });
@@ -627,9 +663,7 @@ export class LiveDesignerApp {
       '.site-footer__col > h3',
       '.site-footer__col > .footer-brand',
       '.site-footer__col > .footer-newsletter',
-      '.site-footer__col > ul',
-      '.site-footer__col',
-      '[data-builder-section]',
+      '.footer-nav-list > li',
       '.builder-widget-wrapper',
       '.sidebar-nav__item',
     ];
@@ -641,6 +675,35 @@ export class LiveDesignerApp {
         }
       });
     }
+
+    document.querySelectorAll('.site-footer__col').forEach((col) => {
+      if (!col.querySelector(':scope > .footer-col-drag-handle')) {
+        const colBadge = document.createElement('span');
+        colBadge.className = 'footer-col-drag-handle';
+        colBadge.title = window.ForumDesignerI18n?.drag_footer_col || 'Sütunu Taşı';
+        colBadge.innerHTML = '<i class="fa-solid fa-arrows-left-right"></i>';
+        col.insertAdjacentElement('afterbegin', colBadge);
+      }
+    });
+
+    document.querySelectorAll('.sidebar-nav__section-title').forEach((title) => {
+      if (!title.querySelector(':scope > .sidebar-section-drag-handle')) {
+        const secBadge = document.createElement('span');
+        secBadge.className = 'sidebar-section-drag-handle';
+        secBadge.title = window.ForumDesignerI18n?.drag_sidebar_section || 'Bölümü Taşı';
+        secBadge.innerHTML = '<i class="fa-solid fa-grip-vertical"></i>';
+        title.appendChild(secBadge);
+      }
+    });
+
+    document.querySelectorAll('[data-builder-section]').forEach((sec) => {
+      if (!sec.querySelector(':scope > .inner-section-drag-handle')) {
+        const handle = document.createElement('span');
+        handle.className = 'inner-section-drag-handle builder-drag-handle';
+        handle.innerHTML = '<i class="fa-solid fa-grip-lines"></i>';
+        sec.insertAdjacentElement('afterbegin', handle);
+      }
+    });
 
     document.querySelectorAll('[data-shell-section]').forEach((sec) => {
       if (!sec.querySelector(':scope > .section-drag-handle')) {
@@ -657,15 +720,44 @@ export class LiveDesignerApp {
         sec.insertAdjacentElement('afterbegin', badge);
       }
     });
-
-    document.querySelectorAll('.builder-drag-handle, .section-drag-handle').forEach((h) => {
-      h.addEventListener('pointerdown', (e) => e.stopPropagation());
-      h.addEventListener('mousedown', (e) => e.stopPropagation());
-    });
   }
 
   removeCanvasDragHandles() {
-    document.querySelectorAll('.builder-drag-handle, .section-drag-handle').forEach((h) => h.remove());
+    document.querySelectorAll('.builder-drag-handle, .section-drag-handle, .footer-col-drag-handle, .sidebar-section-drag-handle, .inner-section-drag-handle').forEach((h) => h.remove());
+  }
+
+  handleSidebarSectionMove(evt) {
+    const sidebarNav = evt?.to || evt?.target || document.querySelector('#sidebar-nav');
+    if (!sidebarNav) return;
+    const sections = Array.from(sidebarNav.querySelectorAll('.sidebar-nav__section'));
+    const order = sections.map((sec) => sec.querySelector('.sidebar-nav__section-title')?.textContent?.trim() || '');
+
+    if (this.draft) {
+      if (!this.draft.settings) this.draft.settings = {};
+      this.draft.settings.sidebar_sections_order = order;
+      this.recordHistory();
+      this.hasChanges = true;
+      this.triggerAutoSave();
+    }
+  }
+
+  handleCanvasFooterLinkMove(evt) {
+    const list = evt?.to || evt?.target;
+    if (!list) return;
+    const links = Array.from(list.querySelectorAll('li')).map((li) => {
+      const a = li.querySelector('a');
+      return a ? (a.getAttribute('href') || a.textContent.trim()) : li.textContent.trim();
+    });
+
+    if (this.draft) {
+      if (!this.draft.settings) this.draft.settings = {};
+      if (!this.draft.settings.footer_links) this.draft.settings.footer_links = {};
+      const colId = list.closest('.site-footer__col')?.dataset?.shellCol || 'default';
+      this.draft.settings.footer_links[colId] = links;
+      this.recordHistory();
+      this.hasChanges = true;
+      this.triggerAutoSave();
+    }
   }
 
   handleSidebarNavMove(evt) {

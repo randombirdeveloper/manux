@@ -191,4 +191,7 @@ return [
     'section_footer' => 'Alt Bilgi Bölümü',
     'drag_section' => 'Bölümü Taşı',
     'drag_sidebar_item' => 'Menü Öğesini Taşı',
+    'drag_footer_col' => 'Sütunu Taşı',
+    'drag_sidebar_section' => 'Bölümü Taşı',
+    'drag_link' => 'Bağlantıyı Taşı',
 ];

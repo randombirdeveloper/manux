@@ -114,7 +114,7 @@ describe('LiveDesignerApp Drag Isolation and Conflict Prevention', () => {
     expect(footerHandle.textContent).toContain('Alt Bilgi');
   });
 
-  it('stops event propagation on handle mousedown and pointerdown', async () => {
+  it('allows events to bubble to sortable container while maintaining handle separation', async () => {
     app = new LiveDesignerApp();
     await app.open();
 
@@ -122,15 +122,20 @@ describe('LiveDesignerApp Drag Isolation and Conflict Prevention', () => {
     const handle = widget.querySelector('.builder-drag-handle');
     expect(handle).not.toBeNull();
 
-    let parentReceivedEvent = false;
-    widget.addEventListener('pointerdown', () => {
-      parentReceivedEvent = true;
+    let containerReceivedEvent = false;
+    const container = document.querySelector('[data-shell-container="col-1"]');
+    container.addEventListener('pointerdown', () => {
+      containerReceivedEvent = true;
     });
 
     const pointerEvent = new Event('pointerdown', { bubbles: true, cancelable: true });
     handle.dispatchEvent(pointerEvent);
 
-    expect(parentReceivedEvent).toBe(false);
+    expect(containerReceivedEvent).toBe(true);
+
+    const sectionHandle = document.querySelector('#site-header > .section-drag-handle');
+    expect(handle.matches('.section-drag-handle')).toBe(false);
+    expect(sectionHandle.matches('.builder-drag-handle')).toBe(false);
   });
 
   it('removes all section and builder handles upon closing', async () => {

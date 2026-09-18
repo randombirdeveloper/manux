@@ -191,4 +191,7 @@ return [
     'section_footer' => 'Footer Section',
     'drag_section' => 'Move Section',
     'drag_sidebar_item' => 'Move Navigation Item',
+    'drag_footer_col' => 'Move Column',
+    'drag_sidebar_section' => 'Move Section',
+    'drag_link' => 'Move Link',
 ];
