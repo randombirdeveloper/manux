@@ -352,11 +352,26 @@ export class LiveDesignerApp {
       const icon = c.icon ? (c.icon.startsWith('fa-') ? c.icon : `fa-${c.icon}`) : 'fa-cube';
       return `
         <div class="designer-catalog-item" data-component-name="${c.name}">
-          <i class="fa-solid ${icon} text-primary text-base"></i>
-          <span class="font-semibold text-xs truncate max-w-full">${label}</span>
+          <div class="flex items-center gap-2 min-w-0">
+            <i class="fa-solid ${icon} text-primary text-base"></i>
+            <span class="font-semibold text-xs truncate max-w-full">${label}</span>
+          </div>
+          <button type="button" class="designer-catalog-add-btn" data-add-component="${c.name}" title="${window.ForumDesignerI18n?.add_widget || 'Ekle'}">
+            <i class="fa-solid fa-plus text-[10px]"></i>
+          </button>
         </div>
       `;
     }).join('');
+
+    list.querySelectorAll('.designer-catalog-add-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const compName = btn.dataset.addComponent;
+        if (compName) {
+          this.addComponentToColumn(compName);
+        }
+      });
+    });
 
     this.sortableAdapter.makeSortable(list, 'builder-widgets', {
       group: {
@@ -732,6 +747,66 @@ export class LiveDesignerApp {
     this.hasChanges = true;
     this.triggerAutoSave();
     this.selectNode(uniqueId);
+  }
+
+  addComponentToColumn(compName, targetCol = null) {
+    const col = targetCol || document.querySelector('[data-shell-container]:not(.site-footer__grid), .builder-column');
+    if (!col || !compName || !this.draft?.documents?.shell?.nodes) return null;
+
+    const targetColId = col.dataset.shellContainer || col.dataset.builderCol || col.id;
+    const catalogItem = this.catalog.find((c) => c.name === compName) || {};
+    const defaultProps = Object.assign({}, catalogItem.default_props || {});
+    const uniqueId = `w_${compName.replace(/-/g, '_')}_${Date.now()}`;
+
+    const newNode = {
+      id: uniqueId,
+      type: 'component',
+      name: compName,
+      props: defaultProps,
+    };
+
+    const nodes = this.draft.documents.shell.nodes;
+    const insertIntoCol = (list, colId) => {
+      for (const item of list) {
+        if (item.id === colId) {
+          item.children = item.children || [];
+          item.children.push(newNode);
+          return true;
+        }
+        if (Array.isArray(item.children) && insertIntoCol(item.children, colId)) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    if (targetColId) {
+      insertIntoCol(nodes, targetColId);
+    } else {
+      nodes.push(newNode);
+    }
+
+    const previewHtml = this.renderWidgetPreviewHtml(newNode);
+    const wrapper = document.createElement('div');
+    wrapper.className = 'builder-widget-wrapper designer-selected';
+    wrapper.dataset.shellWidget = uniqueId;
+    wrapper.dataset.widgetId = uniqueId;
+    wrapper.dataset.component = compName;
+    wrapper.innerHTML = `<span class="builder-drag-handle"><i class="fa-solid fa-grip-vertical"></i></span>${previewHtml}`;
+
+    col.appendChild(wrapper);
+
+    wrapper.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.selectNode(uniqueId);
+    });
+
+    this.recordHistory();
+    this.renderTree();
+    this.hasChanges = true;
+    this.triggerAutoSave();
+    this.selectNode(uniqueId);
+    return wrapper;
   }
 
   handleCanvasHeaderItemMove(evt) {
