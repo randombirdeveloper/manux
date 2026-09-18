@@ -63,6 +63,16 @@ class PageBuilderEngine
             'search-box' => SearchBoxComponent::class,
             'poll-widget' => PollWidgetComponent::class,
             'leaderboard' => LeaderboardComponent::class,
+            'custom-card' => \App\View\Components\Custom\CustomCardComponent::class,
+            'custom-accordion' => \App\View\Components\Custom\AccordionComponent::class,
+            'custom-text' => \App\View\Components\Custom\CustomTextComponent::class,
+            'custom-image' => \App\View\Components\Custom\CustomImageComponent::class,
+            'custom-button' => \App\View\Components\Custom\CustomButtonComponent::class,
+            'custom-link' => \App\View\Components\Custom\CustomLinkComponent::class,
+            'custom-alert' => \App\View\Components\Custom\CustomAlertComponent::class,
+            'custom-spacer' => \App\View\Components\Custom\SpacerComponent::class,
+            'custom-divider' => \App\View\Components\Custom\DividerComponent::class,
+            'custom-video' => \App\View\Components\Custom\CustomVideoComponent::class,
         ];
         foreach ($core as $name => $class) {
             if ($this->registry->get($name) === null) {

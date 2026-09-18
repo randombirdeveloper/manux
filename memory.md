@@ -1,5 +1,41 @@
 # memory.md — Proje Hafızası
 
+## 2026-09-18 — Canlı Sayfa Düzenleyici: Hazır Bileşen Sistemi, Katalogdan Tuvale Sürükle-Bırak, Satır İçi Özellik Düzenleyici ve Granüler Sıralama Tutamaçları
+
+Kullanıcının "buildera bazı hazır componentler ekle bu componentlerin başlıkları ve içerikleri direkt builder üzerinden düzenlenebilir olsun çok kapsamlı bir sistem olsun card eklenebililr , açılır kapanır card eklenebilir link , yazı , resim(link veya upload) , bir sürü şey eklenebilir olsun kusursuz bugsuz bir sistem olmasını istiyorum", "BİLEŞENLER SÜRÜKLE BIRAK YAPILARAK SAYFAYA KONABİLSİN", "sürükle bırak olayını daha optimize hale getirmek istiyorum ve header liste itemlerini , footer item yerlerini hepsini değiştriebilmek istiyorum gerekirse küçük bir tutamaç ekleyebilirsin fazla küçük olanlar için" ve `this.catalog.map is not a function` hata bildirimleri doğrultusunda sistem kapsamlı şekilde tamamlandı:
+- **Katalog API Hata Düzeltmesi (`live-designer.js`)**:
+  - `loadInitialData()` içinde `this.catalog` ataması nesne veya dizi dönüşlerine karşı korumalı hale getirildi (`this.catalog = Array.isArray(catRes.data) ? catRes.data : (catRes.data?.catalog || []);`). Böylece `.map()` tipi hatası tamamen giderildi.
+- **Katalogdan Tuvale Doğrudan Sürükle-Bırak (Catalog-to-Canvas Drag and Drop)**:
+  - Sol paneldeki katalog listesi SortableJS `group: { name: 'builder-widgets', pull: 'clone', put: false }` ile donatıldı.
+  - Tuvaldeki sütun ve bölümlere (`[data-shell-container]`, `.builder-column`) sürükleme yapıldığında `onAdd` kancası ile katalog öğesi tanınır, otomatik benzersiz widget kimliği oluşturulur, varsayılan özellikleriyle taslak ağacına eklenir ve doğrudan canlı tuvalde WYSIWYG önizlemesiyle DOM elemanına dönüştürülür.
+  - Eklenen bileşen anında seçilerek otomatik olarak Özellikler (Properties) sekmesine odaklanır.
+- **10 Yeni Hazır Bileşen (`app/View/Components/Custom/`)**:
+  - `CustomCardComponent` (`custom-card`): Başlık, açıklama, rozet, görsel URL, bağlantı URL ve 3 varyant (default, hoverable, glass).
+  - `AccordionComponent` (`custom-accordion`): `<details>/<summary>` semantik yapısıyla açılır kapanır panel, varsayılan açık/kapalı seçeneği.
+  - `CustomTextComponent` (`custom-text`): Zengin metin (WYSIWYG), sola/ortaya/sağa hizalama, XSS korumalı sanitizasyon.
+  - `CustomImageComponent` (`custom-image`): Duyarlı görsel, alt metin, başlık/açıklama, genişlik (full, 3/4, 1/2, 1/3) ve opsiyonel bağlantı.
+  - `CustomButtonComponent` (`custom-button`): Eylem butonu, varyantlar (primary, secondary, outline, ghost), ikon ve hedef pencere.
+  - `CustomLinkComponent` (`custom-link`): İkonlu, açıklamalı interaktif bağlantı kartı.
+  - `CustomAlertComponent` (`custom-alert`): 4 renk varyantlı (info, success, warning, danger) bildirim ve duyuru kutusu.
+  - `SpacerComponent` (`custom-spacer`): Dikey boşluk ayarlayıcı (sm, md, lg, xl).
+  - `DividerComponent` (`custom-divider`): Ayırıcı çizgi (solid, dashed, dotted) ve renk desteği.
+  - `CustomVideoComponent` (`custom-video`): YouTube, Vimeo veya doğrudan HTML5 video oynatıcı, poster ve otomatik oynatma.
+  - Tüm bileşenler `PageBuilderEngine` ve `ComponentRegistry`'ye otomatik kaydedildi.
+- **Satır İçi Özellik Düzenleyici (Inline Property Editor) (`live-designer.js`, `live-designer.css`)**:
+  - Tuvalde veya ağaçta herhangi bir bileşene tıklandığında Özellikler sekmesinde dinamik form üretilir: metin (`input`), uzun metin (`textarea`), zengin metin (`contenteditable` + mini toolbar), açılır menü (`select`), aç/kapa (`toggle switch`), renk seçici (`color picker`).
+  - Formdaki her değişiklik tuval üzerindeki bileşende anlık (canlı) olarak güncellenir (`updateCanvasWidgetPreview`) ve taslak otomatik kaydedilir.
+  - Güvenli silme aksiyonu (`deleteNode`) eklendi.
+- **Header ve Footer Granüler Sıralaması ve Küçük Tutamaçlar (`.builder-drag-handle`)**:
+  - Header içindeki logo, arama çubuğu, navigasyon menüsü ve kullanıcı araçları için `.site-header__inner` üzerinde Sortable etkinleştirildi.
+  - Footer sütunları içindeki bağlantı listeleri, duyuru kutuları ve alt elemanlar için iç Sortable eklendi.
+  - Küçük öğeler için `.builder-drag-handle` tutamaçları dinamik olarak enjekte edildi; tuval üzerinde hover ve tutma imleçleriyle ergonomik sürükleme sağlandı.
+- **Çoklu Dil (i18n) Paritesi (`builder.php`, `custom_components.php`)**:
+  - TR, EN ve DE dillerinde tüm yeni bileşen adları, özellik etiketleri, varyant seçenekleri ve varsayılan içerikler eksiksiz yerelleştirildi.
+- **Testler ve Mimari Doğrulama**:
+  - PHPUnit: `CustomCardComponentTest`, `AccordionComponentTest`, `CustomComponentsRegistrationTest` (11 test, 97 assertion).
+  - Vitest: `live-designer-catalog-bug-fix.test.js`, `live-designer-property-editor.test.js`, `live-designer-header-footer-sortable.test.js` (9 yeni test).
+  - Toplam 222 Vitest testi ve 2288 PHPUnit testi %100 yeşil; `NoFirstPartyCommentsTest` (sıfır yorum kuralı) ve `FileSizeLimitTest` (<= 300 satır kuralı) korundu.
+
 ## 2026-09-18 — Canlı Sayfa Düzenleyici (Live Designer): Granüler İçerik ve Bileşen Sıralama (Sortable Content & Widget Hierarchy)
 
 Kullanıcının "daha düzenlemeye müsait bir sistem istiyorum content içeriklerini de kendi içinde yer değişebilmek isyiyorum sadece header footer content üçlüsü yeterli değil her şeyin yeri değişebilsin" talebi doğrultusunda, Live Designer sistemi sadece üst düzey kabuk (Header, Content, Footer) ile sınırlı kalmayıp sayfa tuvalindeki tüm içerik bölümlerini (Hero, Blog Slider, Genel Bakış/Discussion Feed, Kategoriler, Duyurular, Aktif Üyeler, Lider Tablosu, İstatistikler) ve sütunlar arası tüm bileşenleri (widgets) hem tuval üzerinde hem de sol panel bileşen ağacında dinamik olarak taşınabilir, sıralanabilir ve sütunlar arası aktarılabilir hale getirilmiştir (sıfır yorum satırı, sıfır hardcoded metin, temiz mimari, TR/EN/DE dil paritesi):

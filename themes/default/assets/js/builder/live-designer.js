@@ -1,4 +1,3 @@
-
 import { SortableAdapter } from './sortable-adapter.js';
 
 export class LiveDesignerApp {
@@ -25,6 +24,7 @@ export class LiveDesignerApp {
     this.isSaving = false;
     this.saveTimeout = null;
     this.canvasSortables = [];
+    this.selectedNodeId = null;
 
     this.sortableAdapter = new SortableAdapter({
       onMove: (moveData) => this.handleNodeMove(moveData),
@@ -103,6 +103,33 @@ export class LiveDesignerApp {
         this.redo();
       }
     });
+
+    const treeSearch = this.panel.querySelector('#designer-tree-search');
+    if (treeSearch) {
+      treeSearch.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        this.filterTreeNodes(query);
+      });
+    }
+
+    const catalogSearch = this.panel.querySelector('#designer-catalog-search');
+    if (catalogSearch) {
+      catalogSearch.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        this.filterCatalogItems(query);
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!this.isOpen) return;
+      const widgetWrapper = e.target.closest('.builder-widget-wrapper');
+      if (widgetWrapper && !e.target.closest('#live-designer-panel')) {
+        const widgetId = widgetWrapper.dataset.shellWidget || widgetWrapper.dataset.widgetId || widgetWrapper.id;
+        if (widgetId) {
+          this.selectNode(widgetId);
+        }
+      }
+    });
   }
 
   async toggle() {
@@ -129,11 +156,14 @@ export class LiveDesignerApp {
       await this.loadInitialData();
     }
     await this.initCanvasSortables();
+    this.injectCanvasDragHandles();
   }
 
   close() {
     this.isOpen = false;
     this.destroyCanvasSortables();
+    this.removeCanvasDragHandles();
+    this.clearSelection();
     this.panel.classList.add('hidden');
     this.toggleBtn.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('live-designer-open');
@@ -173,7 +203,7 @@ export class LiveDesignerApp {
         fetch(draftsEndpoint, { headers: { Accept: 'application/json' } }).then((r) => r.json()).catch(() => null),
       ]);
 
-      this.catalog = catRes.data || [];
+      this.catalog = Array.isArray(catRes.data) ? catRes.data : (catRes.data?.catalog || []);
       if (draftRes && draftRes.data) {
         this.draft = draftRes.data;
       } else {
@@ -192,7 +222,6 @@ export class LiveDesignerApp {
       }
       this.setSaveStatus('saved', window.ForumDesignerI18n?.status_saved || '');
     } catch (err) {
-      console.error('[LiveDesigner] Failed to load data:', err);
       this.setSaveStatus('error', window.ForumDesignerI18n?.status_save_error || '');
     }
   }
@@ -215,6 +244,23 @@ export class LiveDesignerApp {
     treeLists.forEach((list) => {
       this.sortableAdapter.makeSortable(list, 'designer-tree');
     });
+
+    container.querySelectorAll('.designer-tree-node').forEach((nodeEl) => {
+      nodeEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const nodeId = nodeEl.dataset.nodeId;
+        if (nodeId) {
+          this.selectNode(nodeId);
+        }
+      });
+    });
+
+    if (this.selectedNodeId) {
+      const selectedEl = container.querySelector(`.designer-tree-node[data-node-id="${this.selectedNodeId}"]`);
+      if (selectedEl) {
+        selectedEl.classList.add('selected');
+      }
+    }
   }
 
   getNodeDisplayInfo(node) {
@@ -238,6 +284,16 @@ export class LiveDesignerApp {
       'header-nav': 'fa-compass text-teal-400',
       'header-user-menu': 'fa-user-circle text-purple-400',
       'footer-columns': 'fa-table-columns text-slate-400',
+      'custom-card': 'fa-id-card text-sky-400',
+      'custom-accordion': 'fa-bars-staggered text-purple-400',
+      'custom-text': 'fa-align-left text-emerald-400',
+      'custom-image': 'fa-image text-amber-400',
+      'custom-button': 'fa-hand-pointer text-indigo-400',
+      'custom-link': 'fa-link text-blue-400',
+      'custom-alert': 'fa-circle-exclamation text-rose-400',
+      'custom-spacer': 'fa-arrows-up-down text-slate-400',
+      'custom-divider': 'fa-minus text-slate-400',
+      'custom-video': 'fa-video text-red-400',
       section: 'fa-layer-group text-brand-400',
       column: 'fa-columns text-sky-400',
       row: 'fa-grip-lines text-slate-400',
@@ -262,10 +318,11 @@ export class LiveDesignerApp {
       const isContainer = node.type === 'container';
       const hasChildren = isContainer && Array.isArray(node.children) && node.children.length > 0;
       const { icon, label } = this.getNodeDisplayInfo(node);
+      const isSelected = node.id === this.selectedNodeId ? ' selected' : '';
 
       html += `
         <li class="designer-tree-item" data-node-id="${node.id}" data-type="${node.type}">
-          <div class="designer-tree-node" data-node-id="${node.id}">
+          <div class="designer-tree-node${isSelected}" data-node-id="${node.id}">
             <div class="flex items-center gap-2">
               <span class="designer-drag-handle"><i class="fa-solid fa-grip-vertical text-xs"></i></span>
               <i class="fa-solid ${icon} text-xs"></i>
@@ -289,12 +346,45 @@ export class LiveDesignerApp {
       return;
     }
 
-    list.innerHTML = this.catalog.map((c) => `
-      <div class="designer-catalog-item" data-component-name="${c.name}">
-        <i class="fa-solid ${c.icon || 'fa-cube'} text-brand-400 text-base"></i>
-        <span class="font-semibold">${c.name}</span>
-      </div>
-    `).join('');
+    list.innerHTML = this.catalog.map((c) => {
+      const keyName = c.name ? c.name.replace(/-/g, '_') : '';
+      const label = window.ForumDesignerI18n?.[`widget_${keyName}`] || c.name;
+      const icon = c.icon ? (c.icon.startsWith('fa-') ? c.icon : `fa-${c.icon}`) : 'fa-cube';
+      return `
+        <div class="designer-catalog-item" data-component-name="${c.name}">
+          <i class="fa-solid ${icon} text-primary text-base"></i>
+          <span class="font-semibold text-xs truncate max-w-full">${label}</span>
+        </div>
+      `;
+    }).join('');
+
+    this.sortableAdapter.makeSortable(list, 'builder-widgets', {
+      group: {
+        name: 'builder-widgets',
+        pull: 'clone',
+        put: false,
+      },
+      sort: false,
+      draggable: '.designer-catalog-item',
+      ghostClass: 'designer-sortable-ghost',
+      handle: null,
+    });
+  }
+
+  filterCatalogItems(query) {
+    const items = this.panel.querySelectorAll('.designer-catalog-item');
+    items.forEach((item) => {
+      const text = item.textContent.toLowerCase();
+      item.style.display = text.includes(query) ? '' : 'none';
+    });
+  }
+
+  filterTreeNodes(query) {
+    const items = this.panel.querySelectorAll('.designer-tree-item');
+    items.forEach((item) => {
+      const text = item.querySelector('.designer-tree-node')?.textContent.toLowerCase() || '';
+      item.style.display = text.includes(query) ? '' : 'none';
+    });
   }
 
   async renderCategories() {
@@ -366,16 +456,42 @@ export class LiveDesignerApp {
     for (const col of colContainers) {
       if (col.classList.contains('site-footer__grid') || col.dataset.shellContainer === 'footer-columns') continue;
       const widgetSortable = await this.sortableAdapter.makeSortable(col, 'builder-widgets', {
-        draggable: '.builder-widget-wrapper, [data-shell-widget]',
+        group: {
+          name: 'builder-widgets',
+          pull: true,
+          put: true,
+        },
+        draggable: '.builder-widget-wrapper, [data-shell-widget], .designer-catalog-item',
         handle: null,
         ghostClass: 'designer-canvas-ghost',
         chosenClass: 'designer-canvas-chosen',
         filter: 'a, button, input, select, textarea, [contenteditable]',
         preventOnFilter: false,
-        onEnd: (evt) => this.handleCanvasWidgetMove(evt),
+        onAdd: (evt) => this.handleCatalogDrop(evt),
+        onEnd: (evt) => {
+          if (evt.from !== evt.to || (evt.from && !evt.from.id.includes('catalog'))) {
+            this.handleCanvasWidgetMove(evt);
+          }
+        },
       });
       if (widgetSortable) {
         this.canvasSortables.push(widgetSortable);
+      }
+    }
+
+    const headerInner = document.querySelector('.site-header__inner');
+    if (headerInner) {
+      const headerSortable = await this.sortableAdapter.makeSortable(headerInner, 'canvas-header-items', {
+        draggable: '.site-header__brand, .site-header__search, .site-header__nav, .navbar, .site-header__utilities',
+        handle: '.builder-drag-handle',
+        ghostClass: 'designer-canvas-ghost',
+        chosenClass: 'designer-canvas-chosen',
+        filter: 'a, button, input, select, textarea, [contenteditable]',
+        preventOnFilter: false,
+        onEnd: (evt) => this.handleCanvasHeaderItemMove(evt),
+      });
+      if (headerSortable) {
+        this.canvasSortables.push(headerSortable);
       }
     }
 
@@ -393,6 +509,20 @@ export class LiveDesignerApp {
       if (footerSortable) {
         this.canvasSortables.push(footerSortable);
       }
+
+      const footerCols = footerGrid.querySelectorAll('.site-footer__col');
+      for (const col of footerCols) {
+        const innerSortable = await this.sortableAdapter.makeSortable(col, 'canvas-footer-inner', {
+          draggable: '.footer-brand, .footer-desc, .footer-nav-list, .footer-newsletter, h3, > div',
+          handle: '.builder-drag-handle',
+          ghostClass: 'designer-canvas-ghost',
+          chosenClass: 'designer-canvas-chosen',
+          onEnd: (evt) => this.handleCanvasFooterInnerMove(evt),
+        });
+        if (innerSortable) {
+          this.canvasSortables.push(innerSortable);
+        }
+      }
     }
   }
 
@@ -407,6 +537,36 @@ export class LiveDesignerApp {
       }
     }
     this.canvasSortables = [];
+  }
+
+  injectCanvasDragHandles() {
+    this.removeCanvasDragHandles();
+    const handleHtml = '<span class="builder-drag-handle"><i class="fa-solid fa-grip-vertical"></i></span>';
+    const targets = [
+      '.site-header__brand',
+      '.site-header__search',
+      '.site-header__nav',
+      '.navbar.site-header__nav',
+      '.site-header__utilities',
+      '.site-footer__col > div',
+      '.site-footer__col > h3',
+      '.site-footer__col > .footer-brand',
+      '.site-footer__col > .footer-newsletter',
+      '.site-footer__col > ul',
+      '.builder-widget-wrapper',
+    ];
+
+    for (const selector of targets) {
+      document.querySelectorAll(selector).forEach((el) => {
+        if (!el.querySelector(':scope > .builder-drag-handle')) {
+          el.insertAdjacentHTML('afterbegin', handleHtml);
+        }
+      });
+    }
+  }
+
+  removeCanvasDragHandles() {
+    document.querySelectorAll('.builder-drag-handle').forEach((h) => h.remove());
   }
 
   handleCanvasSectionMove(evt) {
@@ -505,6 +665,129 @@ export class LiveDesignerApp {
 
     this.recordHistory();
     this.renderTree();
+    this.hasChanges = true;
+    this.triggerAutoSave();
+  }
+
+  handleCatalogDrop(evt) {
+    const droppedEl = evt?.item;
+    const toCol = evt?.to;
+    if (!droppedEl || !toCol) return;
+
+    const compName = droppedEl.dataset.componentName || '';
+    if (!compName) return;
+
+    const targetColId = toCol.dataset.shellContainer || toCol.dataset.builderCol || toCol.id;
+    const newIndex = typeof evt.newIndex === 'number' ? evt.newIndex : 0;
+
+    const catalogItem = this.catalog.find((c) => c.name === compName) || {};
+    const defaultProps = Object.assign({}, catalogItem.default_props || {});
+    const uniqueId = `w_${compName.replace(/-/g, '_')}_${Date.now()}`;
+
+    const newNode = {
+      id: uniqueId,
+      type: 'component',
+      name: compName,
+      props: defaultProps,
+    };
+
+    const nodes = this.draft.documents.shell.nodes;
+    const insertIntoCol = (list, colId) => {
+      for (const item of list) {
+        if (item.id === colId) {
+          item.children = item.children || [];
+          item.children.splice(newIndex, 0, newNode);
+          return true;
+        }
+        if (Array.isArray(item.children) && insertIntoCol(item.children, colId)) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    if (targetColId) {
+      insertIntoCol(nodes, targetColId);
+    } else {
+      nodes.push(newNode);
+    }
+
+    const previewHtml = this.renderWidgetPreviewHtml(newNode);
+    const wrapper = document.createElement('div');
+    wrapper.className = 'builder-widget-wrapper designer-selected';
+    wrapper.dataset.shellWidget = uniqueId;
+    wrapper.dataset.widgetId = uniqueId;
+    wrapper.dataset.component = compName;
+    wrapper.innerHTML = `<span class="builder-drag-handle"><i class="fa-solid fa-grip-vertical"></i></span>${previewHtml}`;
+
+    droppedEl.parentNode.replaceChild(wrapper, droppedEl);
+
+    wrapper.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.selectNode(uniqueId);
+    });
+
+    this.recordHistory();
+    this.renderTree();
+    this.hasChanges = true;
+    this.triggerAutoSave();
+    this.selectNode(uniqueId);
+  }
+
+  handleCanvasHeaderItemMove(evt) {
+    const headerInner = document.querySelector('.site-header__inner');
+    if (!headerInner || !this.draft?.documents?.shell?.nodes) return;
+
+    const findHeaderNode = (list) => {
+      for (const item of list) {
+        if (item.id === 'shell-header' || item.role === 'header') {
+          return item;
+        }
+        if (Array.isArray(item.children)) {
+          const found = findHeaderNode(item.children);
+          if (found) return found;
+        }
+      }
+      return null;
+    };
+
+    const headerNode = findHeaderNode(this.draft.documents.shell.nodes);
+    if (!headerNode || !Array.isArray(headerNode.children)) return;
+
+    const currentOrder = [];
+    headerInner.childNodes.forEach((child) => {
+      if (child.nodeType !== 1) return;
+      if (child.classList.contains('site-header__brand')) currentOrder.push('hdr-brand');
+      if (child.classList.contains('site-header__search')) currentOrder.push('hdr-search');
+      if (child.classList.contains('site-header__nav') || child.classList.contains('navbar')) currentOrder.push('hdr-nav');
+      if (child.classList.contains('site-header__utilities')) currentOrder.push('hdr-user');
+    });
+
+    if (currentOrder.length > 0) {
+      const sortedChildren = [];
+      for (const id of currentOrder) {
+        const found = headerNode.children.find((c) => c.id === id || c.name === id);
+        if (found) sortedChildren.push(found);
+      }
+      for (const child of headerNode.children) {
+        if (!sortedChildren.includes(child)) sortedChildren.push(child);
+      }
+      headerNode.children = sortedChildren;
+    }
+
+    this.recordHistory();
+    this.renderTree();
+    this.hasChanges = true;
+    this.triggerAutoSave();
+  }
+
+  handleCanvasFooterInnerMove(evt) {
+    const footerNode = this.draft?.documents?.shell?.nodes?.find((n) => n.role === 'footer' || n.id === 'shell-footer');
+    if (footerNode) {
+      footerNode.props = footerNode.props || {};
+      footerNode.props.inner_updated = Date.now();
+    }
+    this.recordHistory();
     this.hasChanges = true;
     this.triggerAutoSave();
   }
@@ -633,6 +916,354 @@ export class LiveDesignerApp {
     }
   }
 
+  selectNode(nodeId) {
+    this.selectedNodeId = nodeId;
+
+    document.querySelectorAll('.builder-widget-wrapper.designer-selected').forEach((el) => {
+      el.classList.remove('designer-selected');
+    });
+    document.querySelectorAll('.designer-tree-node.selected').forEach((el) => {
+      el.classList.remove('selected');
+    });
+
+    const canvasWidget = document.querySelector(`[data-shell-widget="${nodeId}"], [data-widget-id="${nodeId}"]`);
+    if (canvasWidget) {
+      canvasWidget.classList.add('designer-selected');
+    }
+
+    const treeNode = this.panel.querySelector(`.designer-tree-node[data-node-id="${nodeId}"]`);
+    if (treeNode) {
+      treeNode.classList.add('selected');
+    }
+
+    const node = this.findNodeById(this.draft?.documents?.shell?.nodes || [], nodeId);
+    this.renderPropertyEditor(node);
+    this.switchTab('properties');
+  }
+
+  clearSelection() {
+    this.selectedNodeId = null;
+    document.querySelectorAll('.builder-widget-wrapper.designer-selected').forEach((el) => {
+      el.classList.remove('designer-selected');
+    });
+    document.querySelectorAll('.designer-tree-node.selected').forEach((el) => {
+      el.classList.remove('selected');
+    });
+    this.renderPropertyEditor(null);
+  }
+
+  findNodeById(list, id) {
+    for (const item of list) {
+      if (item.id === id) return item;
+      if (Array.isArray(item.children)) {
+        const found = this.findNodeById(item.children, id);
+        if (found) return found;
+      }
+    }
+    return null;
+  }
+
+  renderPropertyEditor(node) {
+    const container = this.panel.querySelector('#designer-properties-container');
+    if (!container) return;
+
+    if (!node) {
+      container.innerHTML = `
+        <div class="status-card status-card--neutral status-card--compact">
+          <div class="status-card__icon"><i class="fa-solid fa-arrow-pointer"></i></div>
+          <div class="status-card__content"><p class="status-card__message">${window.ForumDesignerI18n?.no_component_selected || 'Bileşen seçiniz.'}</p></div>
+        </div>
+      `;
+      return;
+    }
+
+    const catalogItem = this.catalog.find((c) => c.name === node.name) || {};
+    const editableProps = catalogItem.editable_props || this.getFallbackEditableProps(node.name);
+    const { icon, label } = this.getNodeDisplayInfo(node);
+    const editingTitle = (window.ForumDesignerI18n?.editing_props_for || ':name Özellikleri').replace(':name', label);
+
+    let fieldsHtml = '';
+    const propKeys = Object.keys(editableProps);
+
+    if (propKeys.length === 0) {
+      fieldsHtml = `<p class="text-xs text-text-muted p-2">${window.ForumDesignerI18n?.no_documents_to_publish || 'Düzenlenebilir özellik bulunmuyor.'}</p>`;
+    } else {
+      for (const propKey of propKeys) {
+        const propType = editableProps[propKey];
+        const propLabel = window.ForumDesignerI18n?.[`prop_${propKey}`] || propKey;
+        const currentVal = node.props?.[propKey] ?? catalogItem.default_props?.[propKey] ?? '';
+
+        fieldsHtml += `<div class="designer-prop-field">`;
+        fieldsHtml += `<label class="designer-prop-label">${propLabel}</label>`;
+
+        if (propType === 'text') {
+          fieldsHtml += `<input type="text" class="designer-prop-input" data-prop-key="${propKey}" value="${this.escapeAttr(String(currentVal))}" />`;
+        } else if (propType === 'textarea') {
+          fieldsHtml += `<textarea class="designer-prop-input" rows="3" data-prop-key="${propKey}">${this.escapeHtml(String(currentVal))}</textarea>`;
+        } else if (propType === 'wysiwyg') {
+          fieldsHtml += `
+            <div class="designer-mini-toolbar">
+              <button type="button" class="btn btn--ghost btn--xs" data-wysiwyg-cmd="bold"><i class="fa-solid fa-bold"></i></button>
+              <button type="button" class="btn btn--ghost btn--xs" data-wysiwyg-cmd="italic"><i class="fa-solid fa-italic"></i></button>
+              <button type="button" class="btn btn--ghost btn--xs" data-wysiwyg-cmd="underline"><i class="fa-solid fa-underline"></i></button>
+            </div>
+            <div contenteditable="true" class="designer-prop-wysiwyg designer-input" data-prop-key="${propKey}">${String(currentVal)}</div>
+          `;
+        } else if (propType === 'toggle') {
+          const isChecked = Boolean(currentVal && currentVal !== 'false');
+          fieldsHtml += `
+            <label class="designer-switch">
+              <input type="checkbox" class="designer-prop-toggle" data-prop-key="${propKey}" ${isChecked ? 'checked' : ''} />
+              <span class="designer-slider"></span>
+            </label>
+          `;
+        } else if (propType.startsWith('select:')) {
+          const options = propType.replace('select:', '').split(',');
+          fieldsHtml += `<select class="designer-prop-input designer-prop-select" data-prop-key="${propKey}">`;
+          for (const opt of options) {
+            const isSelected = String(currentVal) === opt ? ' selected' : '';
+            const optLabel = window.ForumDesignerI18n?.[`variant_${opt}`]
+              || window.ForumDesignerI18n?.[`target_${opt}`]
+              || window.ForumDesignerI18n?.[`height_${opt}`]
+              || window.ForumDesignerI18n?.[`align_${opt}`]
+              || window.ForumDesignerI18n?.[`style_${opt}`]
+              || opt;
+            fieldsHtml += `<option value="${opt}"${isSelected}>${optLabel}</option>`;
+          }
+          fieldsHtml += `</select>`;
+        } else if (propType === 'color') {
+          fieldsHtml += `<input type="color" class="designer-prop-color" data-prop-key="${propKey}" value="${currentVal || '#6366f1'}" />`;
+        }
+        fieldsHtml += `</div>`;
+      }
+    }
+
+    container.innerHTML = `
+      <div class="designer-props-card">
+        <div class="designer-props-card__header">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid ${icon} text-sm"></i>
+            <span class="font-bold text-xs">${editingTitle}</span>
+          </div>
+          <span class="text-[10px] text-text-muted">${node.id}</span>
+        </div>
+        <div class="designer-props-card__body">
+          ${fieldsHtml}
+        </div>
+        <div class="designer-props-card__footer">
+          <button type="button" class="btn btn--danger btn--sm w-full" data-action="delete-node">
+            <i class="fa-solid fa-trash mr-1.5"></i>
+            <span>${window.ForumDesignerI18n?.delete_confirm || 'Sil'}</span>
+          </button>
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('input.designer-prop-input, textarea.designer-prop-input, select.designer-prop-select, input.designer-prop-color').forEach((input) => {
+      input.addEventListener('input', (e) => {
+        const key = e.target.dataset.propKey;
+        const val = e.target.value;
+        this.updateNodeProp(node.id, key, val);
+      });
+    });
+
+    container.querySelectorAll('.designer-prop-toggle').forEach((toggle) => {
+      toggle.addEventListener('change', (e) => {
+        const key = e.target.dataset.propKey;
+        const val = e.target.checked;
+        this.updateNodeProp(node.id, key, val);
+      });
+    });
+
+    container.querySelectorAll('.designer-prop-wysiwyg').forEach((editor) => {
+      editor.addEventListener('input', (e) => {
+        const key = e.target.dataset.propKey;
+        const val = e.target.innerHTML;
+        this.updateNodeProp(node.id, key, val);
+      });
+    });
+
+    container.querySelectorAll('[data-wysiwyg-cmd]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const cmd = e.currentTarget.dataset.wysiwygCmd;
+        document.execCommand(cmd, false, null);
+      });
+    });
+
+    const deleteBtn = container.querySelector('[data-action="delete-node"]');
+    if (deleteBtn) {
+      deleteBtn.addEventListener('click', () => this.deleteNode(node.id));
+    }
+  }
+
+  updateNodeProp(nodeId, propKey, value) {
+    const node = this.findNodeById(this.draft?.documents?.shell?.nodes || [], nodeId);
+    if (!node) return;
+    node.props = node.props || {};
+    node.props[propKey] = value;
+    this.updateCanvasWidgetPreview(node);
+    this.hasChanges = true;
+    this.triggerAutoSave();
+  }
+
+  updateCanvasWidgetPreview(node) {
+    const wrapper = document.querySelector(`[data-shell-widget="${node.id}"], [data-widget-id="${node.id}"]`);
+    if (!wrapper) return;
+    const previewHtml = this.renderWidgetPreviewHtml(node);
+    wrapper.innerHTML = `<span class="builder-drag-handle"><i class="fa-solid fa-grip-vertical"></i></span>${previewHtml}`;
+  }
+
+  async deleteNode(nodeId) {
+    if (window.Swal) {
+      const confirm = await window.Swal.fire({
+        icon: 'warning',
+        title: window.ForumDesignerI18n?.delete_confirm || 'Silmek istediğinize emin misiniz?',
+        showCancelButton: true,
+        confirmButtonText: window.ForumDesignerI18n?.publish_confirm_btn || 'Evet',
+        cancelButtonText: window.ForumDesignerI18n?.cancel_btn || 'İptal',
+      });
+      if (!confirm.isConfirmed) return;
+    }
+
+    const removeRecursive = (list, id) => {
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].id === id) {
+          return list.splice(i, 1)[0];
+        }
+        if (Array.isArray(list[i].children)) {
+          const found = removeRecursive(list[i].children, id);
+          if (found) return found;
+        }
+      }
+      return null;
+    };
+
+    removeRecursive(this.draft.documents.shell.nodes, nodeId);
+
+    const el = document.querySelector(`[data-shell-widget="${nodeId}"], [data-widget-id="${nodeId}"]`);
+    if (el) el.remove();
+
+    this.selectedNodeId = null;
+    this.recordHistory();
+    this.renderTree();
+    this.renderPropertyEditor(null);
+    this.hasChanges = true;
+    this.triggerAutoSave();
+  }
+
+  renderWidgetPreviewHtml(node) {
+    const name = node.name || '';
+    const p = node.props || {};
+    const esc = (t) => this.escapeHtml(String(t || ''));
+
+    if (name === 'custom-card') {
+      const title = esc(p.title || 'Custom Card');
+      const content = esc(p.content || '');
+      const badge = p.badge ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 mb-2">${esc(p.badge)}</span>` : '';
+      const img = p.image_url ? `<div class="w-full h-36 overflow-hidden rounded-t-xl mb-3"><img src="${esc(p.image_url)}" class="w-full h-full object-cover" /></div>` : '';
+      const variantClass = p.variant === 'glass' ? 'bg-surface/60 backdrop-blur-md' : (p.variant === 'hoverable' ? 'bg-surface hover:bg-surface-alt' : 'bg-surface');
+      return `<div class="rounded-xl border border-border p-4 mb-3 ${variantClass} shadow-sm">${img}${badge}<h4 class="font-bold text-base mb-1.5">${title}</h4><p class="text-xs text-text-muted mb-0 leading-relaxed">${content}</p></div>`;
+    }
+
+    if (name === 'custom-accordion') {
+      const title = esc(p.title || 'Accordion Title');
+      const content = esc(p.content || '');
+      const openAttr = p.expanded && p.expanded !== 'false' ? ' open' : '';
+      return `<details class="border border-border rounded-xl bg-surface p-3.5 mb-2.5 shadow-sm group"${openAttr}><summary class="flex items-center justify-between cursor-pointer list-none font-semibold text-xs select-none"><span>${title}</span><i class="fa-solid fa-chevron-down text-[10px] text-text-muted transition-transform group-open:rotate-180"></i></summary><div class="mt-2 text-xs text-text-muted leading-relaxed pt-2 border-t border-border/50">${content}</div></details>`;
+    }
+
+    if (name === 'custom-text') {
+      const content = String(p.content || '<p>Text block</p>');
+      const align = p.align === 'center' ? 'text-center' : (p.align === 'right' ? 'text-right' : 'text-left');
+      return `<div class="custom-text-block text-xs text-text-main leading-relaxed mb-3 ${align}">${content}</div>`;
+    }
+
+    if (name === 'custom-image') {
+      const src = p.src || '';
+      const alt = esc(p.alt || 'Image');
+      const caption = p.caption ? `<figcaption class="text-[11px] text-text-muted text-center mt-1.5">${esc(p.caption)}</figcaption>` : '';
+      if (!src) {
+        return `<div class="border-2 border-dashed border-border rounded-xl p-6 text-center text-text-muted mb-3 bg-surface/50"><i class="fa-regular fa-image text-2xl mb-1 block text-primary/60"></i><span class="text-xs">${alt}</span></div>`;
+      }
+      return `<figure class="mb-3"><img src="${esc(src)}" alt="${alt}" class="rounded-xl w-full h-auto object-cover shadow-sm" />${caption}</figure>`;
+    }
+
+    if (name === 'custom-button') {
+      const label = esc(p.label || 'Action Button');
+      const icon = p.icon ? `<i class="fa-solid ${esc(p.icon)} mr-1.5 text-xs"></i>` : '';
+      const variantClass = p.variant === 'secondary' ? 'btn btn--secondary' : (p.variant === 'outline' ? 'btn btn--outline' : (p.variant === 'ghost' ? 'btn btn--ghost' : 'btn btn--primary'));
+      return `<div class="my-2"><button type="button" class="${variantClass} btn--sm">${icon}<span>${label}</span></button></div>`;
+    }
+
+    if (name === 'custom-link') {
+      const label = esc(p.label || 'Link Title');
+      const icon = esc(p.icon || 'fa-arrow-up-right-from-square');
+      const desc = p.description ? `<span class="text-[11px] text-text-muted block mt-0.5">${esc(p.description)}</span>` : '';
+      return `<div class="flex items-center justify-between p-3 mb-2 rounded-xl bg-surface border border-border text-xs"><div class="flex items-center gap-2.5 min-w-0"><div class="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0"><i class="fa-solid ${icon} text-xs"></i></div><div class="min-w-0"><span class="font-semibold block truncate">${label}</span>${desc}</div></div><i class="fa-solid fa-chevron-right text-[10px] text-text-muted ml-2"></i></div>`;
+    }
+
+    if (name === 'custom-alert') {
+      const title = esc(p.title || 'Notice');
+      const msg = esc(p.message || '');
+      const variant = p.variant || 'info';
+      const colorMap = {
+        success: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300',
+        warning: 'bg-amber-500/10 border-amber-500/30 text-amber-300',
+        danger: 'bg-rose-500/10 border-rose-500/30 text-rose-300',
+        info: 'bg-blue-500/10 border-blue-500/30 text-blue-300',
+      };
+      const cls = colorMap[variant] || colorMap.info;
+      return `<div class="p-3 mb-2.5 rounded-xl border ${cls} text-xs leading-relaxed"><strong class="block mb-0.5 font-bold">${title}</strong><span>${msg}</span></div>`;
+    }
+
+    if (name === 'custom-spacer') {
+      const hMap = { sm: '16px', lg: '48px', xl: '64px', md: '32px' };
+      const h = hMap[p.height] || '32px';
+      return `<div style="height: ${h};" class="w-full flex items-center justify-center border border-dashed border-border/40 text-[10px] text-text-muted" aria-hidden="true">↕ ${h}</div>`;
+    }
+
+    if (name === 'custom-divider') {
+      const style = p.style || 'solid';
+      return `<hr class="my-4 border-t border-border" style="border-top-style: ${style};" />`;
+    }
+
+    if (name === 'custom-video') {
+      const src = esc(p.src || '');
+      const caption = p.caption ? `<p class="text-[11px] text-text-muted text-center mt-1">${esc(p.caption)}</p>` : '';
+      if (!src) {
+        return `<div class="border-2 border-dashed border-border rounded-xl p-6 text-center text-text-muted mb-3 bg-surface/50"><i class="fa-solid fa-play text-2xl mb-1 block text-primary/60"></i><span class="text-xs">Video</span></div>`;
+      }
+      return `<div class="mb-3"><div class="aspect-video w-full rounded-xl overflow-hidden shadow-sm bg-black flex items-center justify-center text-white text-xs"><i class="fa-solid fa-video mr-1.5"></i><span>${src}</span></div>${caption}</div>`;
+    }
+
+    const { icon, label } = this.getNodeDisplayInfo(node);
+    return `<div class="p-4 rounded-xl border border-border bg-surface mb-3 flex items-center gap-3"><i class="fa-solid ${icon} text-lg text-primary"></i><div><h4 class="font-bold text-xs">${label}</h4><p class="text-[10px] text-text-muted mb-0">${node.id}</p></div></div>`;
+  }
+
+  getFallbackEditableProps(componentName) {
+    const defaults = {
+      'custom-card': { title: 'text', content: 'textarea', image_url: 'text', badge: 'text', variant: 'select:default,hoverable,glass', link_url: 'text' },
+      'custom-accordion': { title: 'text', content: 'textarea', expanded: 'toggle', variant: 'select:default,bordered,flush' },
+      'custom-text': { content: 'wysiwyg', align: 'select:left,center,right' },
+      'custom-image': { src: 'text', alt: 'text', caption: 'text', width: 'select:full,3/4,1/2,1/3', link_url: 'text' },
+      'custom-button': { label: 'text', url: 'text', variant: 'select:primary,secondary,outline,ghost', icon: 'text', target: 'select:self,blank' },
+      'custom-link': { label: 'text', url: 'text', icon: 'text', description: 'text' },
+      'custom-alert': { title: 'text', message: 'textarea', variant: 'select:info,success,warning,danger' },
+      'custom-spacer': { height: 'select:sm,md,lg,xl' },
+      'custom-divider': { style: 'select:solid,dashed,dotted', color: 'text' },
+      'custom-video': { src: 'text', poster: 'text', caption: 'text', autoplay: 'toggle' },
+    };
+    return defaults[componentName] || { title: 'text' };
+  }
+
+  escapeHtml(str) {
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  }
+
+  escapeAttr(str) {
+    return String(str).replace(/"/g, '&quot;');
+  }
+
   validateDrop(componentName, targetRole) {
     return true;
   }
@@ -652,6 +1283,7 @@ export class LiveDesignerApp {
     this.redoStack.push(JSON.parse(JSON.stringify(this.draft)));
     this.draft = this.undoStack.pop();
     this.renderTree();
+    this.syncCanvasFromDraft();
     this.updateUndoRedoButtons();
     this.triggerAutoSave();
   }
@@ -661,6 +1293,7 @@ export class LiveDesignerApp {
     this.undoStack.push(JSON.parse(JSON.stringify(this.draft)));
     this.draft = this.redoStack.pop();
     this.renderTree();
+    this.syncCanvasFromDraft();
     this.updateUndoRedoButtons();
     this.triggerAutoSave();
   }
