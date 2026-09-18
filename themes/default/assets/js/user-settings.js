@@ -1,3 +1,4 @@
+(() => {
 const initUserSettings = (scope = document) => {
   const getSwal = () => {
     if (typeof window !== 'undefined' && typeof window.getSwalDark === 'function') {
@@ -598,3 +599,4 @@ if (typeof document !== 'undefined') {
     initUserSettings();
   });
 }
+})();

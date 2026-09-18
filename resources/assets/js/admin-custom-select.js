@@ -92,7 +92,9 @@ document.addEventListener('DOMContentLoaded', () => {
         trigger.setAttribute('aria-activedescendant', option.id);
         const searchInput = container.querySelector('[data-select-search]');
         if (searchInput) searchInput.setAttribute('aria-activedescendant', option.id);
-        option.scrollIntoView({ block: 'nearest' });
+        if (typeof option.scrollIntoView === 'function') {
+            option.scrollIntoView({ block: 'nearest' });
+        }
     }
 
     function configureCustomSelectAccessibility(container, index) {
@@ -158,7 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
         display.appendChild(wrapper);
     }
 
-    function syncCustomSelect(container) {
+    function syncCustomSelect(container, skipEvent = false) {
         const isMultiple = container.dataset.selectMultiple === 'true';
         const selectName = container.dataset.selectName;
         const inputName = isMultiple ? selectName + '[]' : selectName;
@@ -186,8 +188,31 @@ document.addEventListener('DOMContentLoaded', () => {
             firstInp = inp;
         }
 
-        if (firstInp) {
+        if (firstInp && !skipEvent) {
             firstInp.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+
+        const nativeSelect = container._nativeSelect || (container.nextElementSibling?.tagName === 'SELECT' ? container.nextElementSibling : null);
+        if (nativeSelect && nativeSelect.tagName === 'SELECT') {
+            Array.from(nativeSelect.options).forEach(opt => {
+                opt.selected = selectedValues.includes(opt.value);
+            });
+            if (!isMultiple && selectedValues.length > 0) {
+                nativeSelect.value = selectedValues[0];
+            }
+            if (!skipEvent) {
+                const changeEvt = new Event('change', { bubbles: true });
+                changeEvt._fromCustomSelect = true;
+                nativeSelect.dispatchEvent(changeEvt);
+                const inputEvt = new Event('input', { bubbles: true });
+                inputEvt._fromCustomSelect = true;
+                nativeSelect.dispatchEvent(inputEvt);
+                if (typeof nativeSelect.onchange === 'function') {
+                    try {
+                        nativeSelect.onchange.call(nativeSelect, changeEvt);
+                    } catch (_) {}
+                }
+            }
         }
 
         container.querySelectorAll('[data-select-option]').forEach(opt => {
@@ -219,6 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 trigger?.classList.remove('text-white');
             } else {
                 display.className = 'flex flex-wrap gap-1.5 flex-1 min-w-0';
+                display.replaceChildren();
                 selectedValues.forEach(v => {
                     const opt = findCustomSelectOption(container, v);
                     const label = opt ? opt.dataset.optionLabel : v;
@@ -414,8 +440,7 @@ document.addEventListener('DOMContentLoaded', () => {
             nativeSelect.dataset.customSelectConverted = 'true';
 
             const isMultiple = nativeSelect.multiple;
-            const selectName = nativeSelect.name;
-            if (!selectName) return;
+            const selectName = nativeSelect.name || nativeSelect.id || ('select_' + Math.random().toString(36).slice(2, 8));
 
             const placeholder = nativeSelect.getAttribute('placeholder') || uiText.selectPlaceholder || '';
             const options = [];
@@ -431,11 +456,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
 
+            const cleanClasses = (nativeSelect.className || '').replace(/\b(search-filter-select|form-control|form-select|custom-select-native-hidden)\b/g, '').trim();
             const container = document.createElement('div');
-            container.className = 'custom-select-container relative ' + (nativeSelect.className || '');
+            container.className = ('custom-select-container relative ' + cleanClasses).trim();
             container.dataset.customSelect = '';
             container.dataset.selectMultiple = isMultiple ? 'true' : 'false';
-            const isSearchable = nativeSelect.dataset.searchable === 'true' || nativeSelect.hasAttribute('data-searchable') || options.length >= 2;
+            const isSearchable = nativeSelect.dataset.searchable === 'true' || nativeSelect.hasAttribute('data-searchable') || options.length >= 3;
             container.dataset.selectSearchable = isSearchable ? 'true' : 'false';
             container.dataset.selectOptions = JSON.stringify(options.map(o => ({ value: o.value, label: o.label })));
             container.dataset.selectValue = JSON.stringify(selectedValues);
@@ -492,15 +518,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (isSearchable) {
                 const searchBox = document.createElement('div');
-                searchBox.className = 'p-2.5 border-b border-dark-border';
+                searchBox.className = 'custom-select-search-wrap p-2.5 border-b border-dark-border';
                 const searchWrapper = document.createElement('div');
                 searchWrapper.className = 'relative';
                 const searchIcon = document.createElement('span');
-                searchIcon.className = 'absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none';
+                searchIcon.className = 'custom-select-search-icon absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none';
                 searchIcon.appendChild(createCustomSelectIcon('fa-magnifying-glass'));
                 const searchInput = document.createElement('input');
                 searchInput.type = 'text';
-                searchInput.className = 'w-full bg-dark-bg border border-dark-border rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all';
+                searchInput.className = 'custom-select-search-input w-full bg-dark-bg border border-dark-border rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all';
                 searchInput.placeholder = uiText.selectSearchPlaceholder || '';
                 searchInput.dataset.selectSearch = '';
                 searchInput.autocomplete = 'off';
@@ -532,12 +558,68 @@ document.addEventListener('DOMContentLoaded', () => {
             nativeSelect.classList.add('custom-select-native-hidden');
             nativeSelect.removeAttribute('name');
             nativeSelect.disabled = true;
+            nativeSelect.tabIndex = -1;
+            nativeSelect.setAttribute('aria-hidden', 'true');
+            container._nativeSelect = nativeSelect;
+            nativeSelect._customContainer = container;
             nativeSelect.parentNode.insertBefore(container, nativeSelect);
+            syncCustomSelect(container, true);
+
+            nativeSelect.addEventListener('focus', () => {
+                trigger.focus();
+            });
+
+            nativeSelect.addEventListener('change', (e) => {
+                if (e._fromCustomSelect) return;
+                const newValues = [];
+                Array.from(nativeSelect.options).forEach(opt => {
+                    if (opt.selected) newValues.push(opt.value);
+                });
+                if (JSON.stringify(newValues) !== container.dataset.selectValue) {
+                    container.dataset.selectValue = JSON.stringify(newValues);
+                    syncCustomSelect(container);
+                }
+            });
         });
     }
 
     convertNativeSelectsToCustomSelects();
     document.querySelectorAll('[data-custom-select]').forEach(configureCustomSelectAccessibility);
+
+    ['htmx:afterSwap', 'htmx:load', 'turbo:load'].forEach(evtType => {
+        document.addEventListener(evtType, () => {
+            convertNativeSelectsToCustomSelects();
+            document.querySelectorAll('[data-custom-select]').forEach(configureCustomSelectAccessibility);
+        });
+    });
+
+    try {
+        const mutationObserver = new MutationObserver((mutations) => {
+            let needsConversion = false;
+            for (const m of mutations) {
+                for (const node of m.addedNodes) {
+                    if (node.nodeType === 1) {
+                        if (node.tagName === 'SELECT' && !node.dataset.customSelectConverted) {
+                            needsConversion = true;
+                            break;
+                        }
+                        if (node.querySelector && node.querySelector('select:not([data-custom-select-converted])')) {
+                            needsConversion = true;
+                            break;
+                        }
+                    }
+                }
+                if (needsConversion) break;
+            }
+            if (needsConversion) {
+                convertNativeSelectsToCustomSelects();
+                document.querySelectorAll('[data-custom-select]').forEach(configureCustomSelectAccessibility);
+            }
+        });
+        if (document.body) {
+            mutationObserver.observe(document.body, { childList: true, subtree: true });
+        }
+    } catch (_) {}
 
     document.addEventListener('keydown', (e) => {
         const container = e.target.closest('[data-custom-select]');

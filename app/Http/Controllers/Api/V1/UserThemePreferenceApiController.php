@@ -108,6 +108,15 @@ class UserThemePreferenceApiController extends ApiController
             }
         }
 
+        $rawLayout = $incoming['layout_mode'] ?? $incoming['layout'] ?? null;
+        if ($rawLayout !== null) {
+            $layoutMode = (string)$rawLayout;
+            if (!in_array($layoutMode, ['classic', 'sidebar'], true)) {
+                throw new \App\Exceptions\ValidationException(['layout_mode' => [__('validation.in', ['attribute' => 'layout_mode'])]]);
+            }
+            $cleanPrefs['layout_mode'] = $layoutMode;
+        }
+
         $this->preferences->savePreferences($userId, $cleanPrefs, $tenantId, $themeName);
 
         return $this->jsonResponse([

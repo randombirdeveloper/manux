@@ -3,16 +3,20 @@
 declare(strict_types=1);
 
 $currentLocale = (string)($_GET['lang'] ?? ($_SESSION['locale'] ?? 'tr'));
-$pageTitle = (string)($title ?? (defined('APP_NAME') ? APP_NAME : 'Manux Forum'));
-$siteTitle = (string)(defined('APP_NAME') ? APP_NAME : 'Manux Forum');
-$themeMode = (string)($_SESSION['theme_mode'] ?? 'dark');
+$siteTitle = (string)(function_exists('config') ? config('app.name', 'Manux Forum') : (defined('APP_NAME') ? APP_NAME : 'Manux Forum'));
+$rawPageTitle = (string)($title ?? ($page_title ?? ($pageTitle ?? '')));
+$pageTitle = ($rawPageTitle !== '' && $rawPageTitle !== $siteTitle) ? $rawPageTitle : '';
+$rawThemeMode = (string)($_COOKIE['theme_mode'] ?? ($_SESSION['theme_mode'] ?? 'dark'));
+$themeMode = in_array(strtolower(trim($rawThemeMode)), ['light', 'dark'], true) ? strtolower(trim($rawThemeMode)) : 'dark';
+$rawThemeAccent = (string)($_COOKIE['theme_accent'] ?? ($_SESSION['theme_accent'] ?? 'crimson'));
+$themeAccent = in_array(strtolower(trim($rawThemeAccent)), ['crimson', 'emerald', 'indigo', 'amber', 'cyan'], true) ? strtolower(trim($rawThemeAccent)) : 'crimson';
 $currentUserId = (int)($_SESSION['user_id'] ?? ($_SESSION['user']['id'] ?? ($_SESSION['auth_user_id'] ?? 0)));
 $csrfToken = class_exists(\App\Http\Middlewares\CsrfMiddleware::class)
     ? \App\Http\Middlewares\CsrfMiddleware::getToken()
     : '';
 ?>
 <!DOCTYPE html>
-<html lang="<?= sanitize($currentLocale) ?>" data-theme="<?= sanitize($themeMode) ?>" class="<?= $themeMode === 'light' ? 'light' : 'dark' ?>">
+<html lang="<?= sanitize($currentLocale) ?>" data-theme="<?= sanitize($themeMode) ?>" data-theme-accent="<?= sanitize($themeAccent) ?>" class="<?= $themeMode === 'light' ? 'light' : 'dark' ?> accent-<?= sanitize($themeAccent) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -76,6 +80,10 @@ $csrfToken = class_exists(\App\Http\Middlewares\CsrfMiddleware::class)
           data-swal-warning="<?= sanitize(__('admin.common.warning')) ?>"
           data-swal-info="<?= sanitize(__('admin.common.info')) ?>"
           data-swal-unauthorized="<?= sanitize(__('auth.unauthorized')) ?>"
+          data-select-placeholder="<?= sanitize(__('admin.common.select')) ?>"
+          data-select-search-placeholder="<?= sanitize(__('admin.common.search')) ?>"
+          data-selected-template="<?= sanitize(__('admin.common.selected', ['count' => ':count'])) ?>"
+          data-no-options="<?= sanitize(__('admin.common.no_options')) ?>"
           data-search-empty="<?= sanitize((string)__('search_engine.empty_query_warning')) ?>"
           data-swal-forbidden="<?= sanitize(__('auth.forbidden')) ?>"
           data-swal-rate-limit="<?= sanitize(__('auth.rate_limit_exceeded')) ?>"
@@ -120,12 +128,26 @@ $csrfToken = class_exists(\App\Http\Middlewares\CsrfMiddleware::class)
     if ($seoContext instanceof \App\Seo\SeoPageContext && function_exists('app') && app()->has(\App\Seo\Contracts\SeoMetadataResolverInterface::class)) {
         $seoResolver = app(\App\Seo\Contracts\SeoMetadataResolverInterface::class);
         $seoMeta = $seoResolver->resolve($seoContext);
-        if ($pageTitle !== '' && !$seoMeta->hasTitle()) {
-            $seoMeta->title = $pageTitle . ' - ' . $siteTitle;
+
+        $resolvedTitle = '';
+        if ($pageTitle !== '') {
+            $resolvedTitle = $pageTitle;
+        } elseif ($seoMeta->hasTitle() && $seoMeta->title !== $siteTitle) {
+            $resolvedTitle = $seoMeta->title;
         }
+
+        if ($resolvedTitle !== '') {
+            $seoMeta->title = str_ends_with($resolvedTitle, ' - ' . $siteTitle)
+                ? $resolvedTitle
+                : $resolvedTitle . ' - ' . $siteTitle;
+        } else {
+            $seoMeta->title = $siteTitle;
+        }
+
         echo (new \App\Seo\SeoMetadataRenderer())->render($seoMeta);
     } else {
-        echo '<title>' . sanitize($pageTitle . ' - ' . $siteTitle) . '</title>' . "\n";
+        $fullTitle = ($pageTitle !== '') ? ($pageTitle . ' - ' . $siteTitle) : $siteTitle;
+        echo '<title>' . sanitize($fullTitle) . '</title>' . "\n";
     }
     ?>
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('site_head_meta') ?>

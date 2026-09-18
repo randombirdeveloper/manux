@@ -127,6 +127,38 @@ class DesignDraftService
         return base64_encode("{$data}:{$hash}");
     }
 
+    public function validatePreviewToken(string $token): ?array
+    {
+        $decoded = base64_decode($token, true);
+        if ($decoded === false) {
+            return null;
+        }
+        $parts = explode(':', $decoded);
+        if (count($parts) !== 4) {
+            return null;
+        }
+        [$draftIdStr, $userIdStr, $timestampStr, $hash] = $parts;
+        $draftId = (int)$draftIdStr;
+        $userId = (int)$userIdStr;
+        $timestamp = (int)$timestampStr;
+        if ($draftId <= 0 || $userId <= 0 || $timestamp <= 0) {
+            return null;
+        }
+        if (abs(time() - $timestamp) > 14400) {
+            return null;
+        }
+        $secret = defined('JWT_SECRET') ? JWT_SECRET : 'forum_preview_secret';
+        $expectedHash = hash_hmac('sha256', "{$draftId}:{$userId}:{$timestamp}", $secret);
+        if (!hash_equals($expectedHash, $hash)) {
+            return null;
+        }
+        return [
+            'draft_id' => $draftId,
+            'user_id' => $userId,
+            'timestamp' => $timestamp,
+        ];
+    }
+
     private function formatDraftRow(array $row): array
     {
         return [

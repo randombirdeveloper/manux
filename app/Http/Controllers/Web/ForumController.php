@@ -75,6 +75,9 @@ class ForumController
         }
         $isCategories = ($routeName === 'categories.index') || in_array($path, $categoriesPaths, true);
         $pageType = $isCategories ? PageType::CATEGORIES_INDEX : PageType::HOME;
+        if ($isCategories) {
+            $contextData['title'] = (string)__('theme.sidebar_nav.categories');
+        }
         $html = $this->renderer->renderPageType($pageType, $contextData);
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);

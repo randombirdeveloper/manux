@@ -66,5 +66,9 @@ final class EngagementRepositoryRegistrar
         $context->singleton(UserBlockRepositoryInterface::class, function () use ($context) {
             return new DatabaseUserBlockRepository($context->get(EntityStoreInterface::class));
         });
+
+        $context->singleton(\App\Modules\Engagement\Application\Port\LeaderboardQueryPortInterface::class, function () use ($context) {
+            return new DatabaseLeaderboardQueryPort($context->get(Connection::class));
+        });
     }
 }

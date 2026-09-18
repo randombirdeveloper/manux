@@ -12,7 +12,11 @@ class NotificationQueryService
 
     public function __construct(?NotificationQueryPortInterface $port = null)
     {
-        $this->port = $port ?? (function_exists('app') && app()->has(NotificationQueryPortInterface::class) ? app(NotificationQueryPortInterface::class) : null);
+        $resolved = $port ?? (function_exists('app') && app()->has(NotificationQueryPortInterface::class) ? app(NotificationQueryPortInterface::class) : null);
+        if ($resolved === null) {
+            $resolved = new \App\Modules\Messaging\Infrastructure\Persistence\DatabaseNotificationQueryPort();
+        }
+        $this->port = $resolved;
     }
 
     public function getNotifications(int $userId, int $limit = 20, int $offset = 0): array

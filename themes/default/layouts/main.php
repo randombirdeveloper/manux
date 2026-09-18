@@ -22,7 +22,29 @@ $navDefaults = [
 ];
 $pageNavigation = array_merge($navDefaults, $pageNavigation);
 
-if ($themeResolver->isPreviewMode()):
+$forumShell = function_exists('app') && app()->has(\App\View\Shell\ForumShell::class)
+    ? app(\App\View\Shell\ForumShell::class)
+    : new \App\View\Shell\ForumShell();
+$livePreviewData = $forumShell->getPreviewTokenData();
+
+if ($livePreviewData !== null):
+?>
+<div class="live-preview-banner sticky top-0 z-50 shadow-md">
+    <div class="live-preview-banner__inner">
+        <div class="live-preview-banner__info">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span><?= sanitize((string)__('builder.live_preview_active', ['id' => (string)$livePreviewData['draft_id']], 'Canlı Tasarım Önizlemesi (Taslak #' . (string)$livePreviewData['draft_id'] . ')')) ?></span>
+        </div>
+        <div class="live-preview-banner__actions">
+            <a href="<?= sanitize(route('forum.index')) ?>" class="live-preview-banner__btn">
+                <i class="fa-solid fa-xmark mr-1"></i>
+                <?= sanitize((string)__('builder.live_preview_exit', [], 'Önizlemeyi Kapat')) ?>
+            </a>
+        </div>
+    </div>
+</div>
+<?php
+elseif ($themeResolver->isPreviewMode()):
 ?>
 <div class="layout-preview-banner bg-gradient-to-r from-blue-500 to-indigo-500 text-white px-4 py-2 text-xs flex items-center justify-between sticky top-0 z-50 shadow-md">
     <div class="flex items-center gap-2 font-medium">
@@ -51,6 +73,7 @@ if ($isSidebarLayout) {
     <?php load_partial('navigation-sidebar', get_defined_vars()); ?>
     <div class="layout-sidebar__content">
         <main class="site-main" id="main-content"
+              data-shell-section="shell-main"
               data-navigation="<?= sanitize(json_encode($pageNavigation, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>"
               data-nav-home="<?= !empty($pageNavigation['home']) ? 'true' : 'false' ?>"
               data-nav-search="<?= !empty($pageNavigation['search']) ? 'true' : 'false' ?>"
@@ -70,7 +93,7 @@ if ($isSidebarLayout) {
 
         if ($shouldShowStats):
         ?>
-            <div class="site-container layout-sidebar__info-widgets">
+            <div class="site-container layout-sidebar__info-widgets" data-shell-section="shell-stats">
                 <?php load_partial('forum-statistics', get_defined_vars()); ?>
             </div>
         <?php endif; ?>
@@ -88,6 +111,7 @@ if ($isSidebarLayout) {
     load_partial('header', get_defined_vars());
 ?>
 <main class="site-main" id="main-content"
+      data-shell-section="shell-main"
       data-navigation="<?= sanitize(json_encode($pageNavigation, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>"
       data-nav-home="<?= !empty($pageNavigation['home']) ? 'true' : 'false' ?>"
       data-nav-search="<?= !empty($pageNavigation['search']) ? 'true' : 'false' ?>"
@@ -106,7 +130,11 @@ if ($isSidebarLayout) {
         && (!isset($showGlobalStats) || (bool)$showGlobalStats);
 
     if ($shouldShowStats) {
-        load_partial('forum-statistics', get_defined_vars());
+?>
+    <div class="site-container layout-sidebar__info-widgets" data-shell-section="shell-stats">
+        <?php load_partial('forum-statistics', get_defined_vars()); ?>
+    </div>
+<?php
     }
     load_partial('theme-customizer', get_defined_vars());
     load_partial('live-designer', get_defined_vars());

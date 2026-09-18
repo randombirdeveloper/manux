@@ -50,6 +50,81 @@ $buildUrl = static function (array $overrides = []) use ($search, $scope, $sort,
     return route('blog.index') . ($qs !== '' ? '?' . $qs : '');
 };
 
+$userRoleId = (int)($_SESSION['role_id'] ?? ($_SESSION['user']['role_id'] ?? 0));
+$isAdmin = !empty($_SESSION['is_admin'])
+    || !empty($_SESSION['user']['is_admin'])
+    || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'admin')
+    || ($userRoleId === 1);
+
+$rbac = function_exists('app') && app()->has(\App\Auth\RbacEngine::class) ? app(\App\Auth\RbacEngine::class) : null;
+$canCreateBlog = $isAdmin || ($rbac !== null && $userRoleId > 0 && (
+    $rbac->roleHasPermission($userRoleId, 'blog.posts.create')
+    || $rbac->roleHasPermission($userRoleId, 'blog.create')
+));
+$createBlogUrl = function_exists('route') ? route('blog.author.create') : '/blog/yeni';
+
+$breadcrumbs = [
+    [
+        'label' => (string)__('theme.breadcrumbs.home'),
+        'url' => function_exists('route') ? route('forum.index') : '/',
+        'active' => false,
+    ],
+];
+
+if ($activeCategory !== null) {
+    $breadcrumbs[] = [
+        'label' => (string)__('blog.nav.blog'),
+        'url' => route('blog.index'),
+        'active' => false,
+    ];
+    $breadcrumbs[] = [
+        'label' => (string)$activeCategory->getName(),
+        'url' => route('blog.category', ['slug' => $activeCategory->getSlug()]),
+        'active' => true,
+    ];
+} elseif ($activeTag !== null) {
+    $breadcrumbs[] = [
+        'label' => (string)__('blog.nav.blog'),
+        'url' => route('blog.index'),
+        'active' => false,
+    ];
+    $breadcrumbs[] = [
+        'label' => '#' . (string)$activeTag->getName(),
+        'url' => route('blog.tag', ['slug' => $activeTag->getSlug()]),
+        'active' => true,
+    ];
+} elseif ($activeAuthor !== null) {
+    $breadcrumbs[] = [
+        'label' => (string)__('blog.nav.blog'),
+        'url' => route('blog.index'),
+        'active' => false,
+    ];
+    $breadcrumbs[] = [
+        'label' => (string)($activeAuthor['username'] ?? ''),
+        'url' => route('blog.index', ['author' => (int)($activeAuthor['id'] ?? 0)]),
+        'active' => true,
+    ];
+} elseif ($search !== '') {
+    $breadcrumbs[] = [
+        'label' => (string)__('blog.nav.blog'),
+        'url' => route('blog.index'),
+        'active' => false,
+    ];
+    $breadcrumbs[] = [
+        'label' => (string)__('blog.common.search_results'),
+        'url' => route('blog.index', ['q' => $search]),
+        'active' => true,
+    ];
+} else {
+    $breadcrumbs[] = [
+        'label' => (string)__('blog.nav.blog'),
+        'url' => route('blog.index'),
+        'active' => true,
+    ];
+}
+
+$breadcrumbComponent = new \App\View\Components\Forum\BreadcrumbComponent();
+
 ob_start();
 ?>
 <form id="blog-filter-form" action="<?= sanitize(route('blog.index')) ?>" method="GET" class="blog-filter-form" role="search">
@@ -57,9 +132,31 @@ ob_start();
 
     <div class="blog-filter-form__search-wrap">
         <div class="blog-filter-form__input-group">
-            <i class="fa-solid fa-magnifying-glass blog-filter-form__search-icon" aria-hidden="true"></i>
-            <input type="search" name="q" value="<?= sanitize($search) ?>" placeholder="<?= sanitize(__('blog.common.search_placeholder')) ?>" class="blog-filter-form__search-input" />
-            <select name="scope" class="blog-filter-form__scope-select" aria-label="<?= sanitize(__('blog.search.scope')) ?>">
+            <div class="blog-filter-form__search-box">
+                <i class="fa-solid fa-magnifying-glass blog-filter-form__search-icon" aria-hidden="true"></i>
+                <input type="search" name="q" value="<?= sanitize($search) ?>" placeholder="<?= sanitize(__('blog.common.search_placeholder')) ?>" class="blog-filter-form__search-input" autocomplete="off" />
+            </div>
+            <button type="button" class="blog-filter-toggle-btn<?= $hasActiveFilters ? ' is-active' : '' ?>" id="blog-filter-toggle" aria-expanded="<?= $hasActiveFilters ? 'true' : 'false' ?>" aria-controls="blog-filter-fields-panel" aria-label="<?= sanitize(__('blog.common.toggle_filters')) ?>">
+                <i class="fa-solid fa-filter" aria-hidden="true"></i>
+                <span class="blog-filter-toggle-btn__text"><?= sanitize(__('blog.common.filters')) ?></span>
+                <?php if ($hasActiveFilters): ?>
+                    <span class="blog-filter-toggle-btn__dot" aria-hidden="true"></span>
+                <?php endif; ?>
+                <i class="fa-solid fa-chevron-down blog-filter-toggle-btn__chevron" aria-hidden="true"></i>
+            </button>
+            <button type="submit" class="blog-filter-search-submit" aria-label="<?= sanitize(__('blog.common.search_button')) ?>">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="blog-filter-form__fields<?= $hasActiveFilters ? ' is-expanded' : '' ?>" id="blog-filter-fields-panel">
+        <div class="blog-filter-field blog-filter-field--scope">
+            <label for="filter-scope" class="blog-filter-label">
+                <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                <span><?= sanitize(__('blog.search.scope')) ?></span>
+            </label>
+            <select name="scope" id="filter-scope" class="form-select form-select--sm">
                 <?php foreach (\App\Plugins\BlogPlugin\Domain\Enums\BlogSearchScope::cases() as $scopeCase): ?>
                     <option value="<?= sanitize($scopeCase->value) ?>"<?= $scope === $scopeCase->value ? ' selected' : '' ?>>
                         <?= sanitize($scopeCase->label()) ?>
@@ -67,11 +164,12 @@ ob_start();
                 <?php endforeach; ?>
             </select>
         </div>
-    </div>
 
-    <div class="blog-filter-form__fields">
         <div class="blog-filter-field blog-filter-field--sort">
-            <label for="filter-sort" class="blog-filter-label"><?= sanitize(__('blog.common.sort')) ?></label>
+            <label for="filter-sort" class="blog-filter-label">
+                <i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i>
+                <span><?= sanitize(__('blog.common.sort')) ?></span>
+            </label>
             <select name="sort" id="filter-sort" class="form-select form-select--sm">
                 <option value="newest"<?= in_array($sort, ['newest', 'date'], true) ? ' selected' : '' ?>><?= sanitize(__('blog.common.sort_latest')) ?></option>
                 <option value="oldest"<?= $sort === 'oldest' ? ' selected' : '' ?>><?= sanitize(__('blog.common.sort_oldest')) ?></option>
@@ -80,40 +178,54 @@ ob_start();
             </select>
         </div>
 
-        <div class="blog-filter-field">
-            <label for="filter-category" class="blog-filter-label"><?= sanitize(__('blog.common.filter_category')) ?></label>
+        <div class="blog-filter-field blog-filter-field--category">
+            <label for="filter-category" class="blog-filter-label">
+                <i class="fa-solid fa-folder" aria-hidden="true"></i>
+                <span><?= sanitize(__('blog.common.filter_category')) ?></span>
+            </label>
             <select name="category" id="filter-category" class="form-select form-select--sm">
-                <option value=""><?= sanitize(__('blog.common.all')) ?></option>
+                <option value=""><?= sanitize(__('blog.common.all_categories')) ?></option>
                 <?php foreach ($categories as $cat): ?>
                     <option value="<?= (int)$cat->getId() ?>"<?= (int)$categoryId === (int)$cat->getId() ? ' selected' : '' ?>><?= sanitize($cat->getName()) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
 
-        <div class="blog-filter-field">
-            <label for="filter-tag" class="blog-filter-label"><?= sanitize(__('blog.common.filter_tag')) ?></label>
+        <div class="blog-filter-field blog-filter-field--tag">
+            <label for="filter-tag" class="blog-filter-label">
+                <i class="fa-solid fa-hashtag" aria-hidden="true"></i>
+                <span><?= sanitize(__('blog.common.filter_tag')) ?></span>
+            </label>
             <select name="tag" id="filter-tag" class="form-select form-select--sm">
-                <option value=""><?= sanitize(__('blog.common.all')) ?></option>
+                <option value=""><?= sanitize(__('blog.common.all_tags')) ?></option>
                 <?php foreach ($tags as $tg): ?>
                     <option value="<?= (int)$tg->getId() ?>"<?= (int)$tagId === (int)$tg->getId() ? ' selected' : '' ?>>#<?= sanitize($tg->getName()) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
 
-        <div class="blog-filter-field">
-            <label for="filter-date-from" class="blog-filter-label"><?= sanitize(__('blog.common.filter_date_from')) ?></label>
-            <input type="date" name="date_from" id="filter-date-from" value="<?= sanitize($dateFrom) ?>" class="form-input form-input--sm" />
-        </div>
-
-        <div class="blog-filter-field">
-            <label for="filter-date-to" class="blog-filter-label"><?= sanitize(__('blog.common.filter_date_to')) ?></label>
-            <input type="date" name="date_to" id="filter-date-to" value="<?= sanitize($dateTo) ?>" class="form-input form-input--sm" />
+        <div class="blog-filter-field blog-filter-field--date-range">
+            <span class="blog-filter-label">
+                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                <span><?= sanitize(__('blog.common.date_range')) ?></span>
+            </span>
+            <div class="blog-filter-date-inputs">
+                <input type="date" name="date_from" id="filter-date-from" value="<?= sanitize($dateFrom) ?>" class="form-input form-input--sm blog-filter-date-input" aria-label="<?= sanitize(__('blog.common.filter_date_from')) ?>" />
+                <span class="blog-filter-date-separator" aria-hidden="true">&ndash;</span>
+                <input type="date" name="date_to" id="filter-date-to" value="<?= sanitize($dateTo) ?>" class="form-input form-input--sm blog-filter-date-input" aria-label="<?= sanitize(__('blog.common.filter_date_to')) ?>" />
+            </div>
         </div>
 
         <div class="blog-filter-actions">
-            <button type="submit" class="btn btn--primary btn--sm"><?= sanitize(__('blog.common.apply_filters')) ?></button>
+            <button type="submit" class="btn btn--primary btn--sm blog-filter-apply-btn">
+                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                <span><?= sanitize(__('blog.common.apply_filters')) ?></span>
+            </button>
             <?php if ($hasActiveFilters): ?>
-                <a href="<?= sanitize(route('blog.index')) ?>" class="btn btn--outline btn--sm"><?= sanitize(__('blog.common.clear_filters')) ?></a>
+                <a href="<?= sanitize(route('blog.index')) ?>" class="btn btn--outline btn--sm blog-filter-clear-btn" role="button">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                    <span><?= sanitize(__('blog.common.clear_filters')) ?></span>
+                </a>
             <?php endif; ?>
         </div>
     </div>
@@ -178,29 +290,42 @@ $renderedWidgets = ob_get_clean();
 ?>
 <div class="blog-page">
     <div class="blog-container">
-        <?php if ($activeCategory === null && $activeTag === null && $activeAuthor === null && $search === '' && $currentPage === 1 && empty($dateFrom) && empty($dateTo)): ?>
-            <?= \App\View\Components\ComponentRegistry::getInstance()->get('blog_slider')?->render() ?? '' ?>
-        <?php endif; ?>
+        <div class="blog-breadcrumb-wrap">
+            <?= $breadcrumbComponent->render(['show_home' => true], ['breadcrumbs' => $breadcrumbs]) ?>
+        </div>
 
-        <div class="blog-header-bar">
-            <div class="blog-header-bar__title-wrap">
-                <h1 class="blog-header-bar__title">
+        <div class="blog-header-card forum-card blog-header-bar">
+            <div class="blog-header-card__left">
+                <div class="blog-header-card__icon-box" aria-hidden="true">
+                    <?php if ($activeCategory !== null): ?>
+                        <i class="fa-solid fa-folder-open"></i>
+                    <?php elseif ($activeTag !== null): ?>
+                        <i class="fa-solid fa-hashtag"></i>
+                    <?php elseif ($activeAuthor !== null): ?>
+                        <i class="fa-solid fa-user-pen"></i>
+                    <?php elseif ($search !== ''): ?>
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    <?php else: ?>
+                        <i class="fa-solid fa-newspaper"></i>
+                    <?php endif; ?>
+                </div>
+                <h1 class="blog-header-card__title">
                     <?php if ($activeCategory !== null): ?>
                         <span class="blog-badge" style="background-color: <?= sanitize($activeCategory->getColor()) ?>20; color: <?= sanitize($activeCategory->getColor()) ?>;"><?= sanitize($activeCategory->getName()) ?></span>
                     <?php elseif ($activeTag !== null): ?>
                         <span class="blog-badge blog-badge--tag">#<?= sanitize($activeTag->getName()) ?></span>
                     <?php elseif ($activeAuthor !== null): ?>
-                        <span class="blog-badge blog-badge--author"><i class="fa-solid fa-user-pen"></i> <?= sanitize($activeAuthor['username'] ?? '') ?></span>
+                        <span class="blog-badge blog-badge--author"><i class="fa-solid fa-user-pen" aria-hidden="true"></i> <?= sanitize($activeAuthor['username'] ?? '') ?></span>
                     <?php elseif ($search !== ''): ?>
                         <span><?= sanitize(__('blog.common.filter')) ?>: "<?= sanitize($search) ?>"</span>
                     <?php else: ?>
                         <span><?= sanitize(__('blog.nav.blog')) ?></span>
                     <?php endif; ?>
                 </h1>
-                <p class="blog-header-bar__count"><?= sanitize(__('blog.common.pagination_summary', ['count' => $totalCount])) ?></p>
+                <span class="counter-badge blog-header-card__count"><?= sanitize(__('blog.common.posts_count', ['count' => $totalCount])) ?></span>
             </div>
 
-            <div class="blog-header-bar__actions">
+            <div class="blog-header-card__right">
                 <div class="blog-view-toggle" role="group" aria-label="<?= sanitize(__('blog.view_mode.label')) ?>">
                     <button type="button" class="blog-view-toggle__btn<?= $layoutMode === 'top' ? ' is-active' : '' ?>" data-blog-view-mode="top" aria-pressed="<?= $layoutMode === 'top' ? 'true' : 'false' ?>" title="<?= sanitize(__('blog.view_mode.top')) ?>">
                         <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i>
@@ -211,8 +336,19 @@ $renderedWidgets = ob_get_clean();
                         <span><?= sanitize(__('blog.view_mode.sidebar')) ?></span>
                     </button>
                 </div>
+
+                <?php if ($canCreateBlog): ?>
+                    <a href="<?= sanitize($createBlogUrl) ?>" class="btn btn--primary btn--md blog-header-card__btn" hx-boost="false">
+                        <i class="fa-solid fa-plus mr-1" aria-hidden="true"></i>
+                        <span><?= sanitize(__('blog.author.write_blog')) ?></span>
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
+
+        <?php if ($activeCategory === null && $activeTag === null && $activeAuthor === null && $search === '' && $currentPage === 1 && empty($dateFrom) && empty($dateTo)): ?>
+            <?= \App\View\Components\ComponentRegistry::getInstance()->get('blog_slider')?->render() ?? '' ?>
+        <?php endif; ?>
 
         <div id="blog-filters-top-slot" class="blog-filters-top-slot">
             <?php if ($layoutMode === 'top'): ?>
@@ -222,45 +358,57 @@ $renderedWidgets = ob_get_clean();
 
         <?php if ($hasActiveFilters): ?>
             <div class="blog-active-filters" role="region" aria-label="<?= sanitize(__('blog.common.active_filters')) ?>">
-                <span class="blog-active-filters__label"><?= sanitize(__('blog.common.active_filters')) ?>:</span>
+                <div class="blog-active-filters__header">
+                    <i class="fa-solid fa-filter blog-active-filters__icon" aria-hidden="true"></i>
+                    <span class="blog-active-filters__label"><?= sanitize(__('blog.common.active_filters')) ?>:</span>
+                </div>
                 <div class="blog-active-filters__list">
                     <?php if ($search !== ''): ?>
-                        <span class="badge badge-secondary blog-filter-badge">
-                            "<?= sanitize($search) ?>" (<?= sanitize($scope) ?>)
-                            <a href="<?= sanitize($buildUrl(['q' => null, 'page' => null])) ?>" class="blog-filter-badge__remove" aria-label="<?= sanitize(__('blog.common.clear_filters')) ?>"><i class="fa-solid fa-xmark"></i></a>
+                        <span class="blog-filter-badge">
+                            <i class="fa-solid fa-magnifying-glass blog-filter-badge__icon" aria-hidden="true"></i>
+                            <span class="blog-filter-badge__text">"<?= sanitize($search) ?>" (<?= sanitize($scope) ?>)</span>
+                            <a href="<?= sanitize($buildUrl(['q' => null, 'page' => null])) ?>" class="blog-filter-badge__remove" aria-label="<?= sanitize(__('blog.common.remove_filter')) ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></a>
                         </span>
                     <?php endif; ?>
                     <?php if ($activeCategory !== null): ?>
-                        <span class="badge badge-secondary blog-filter-badge">
-                            <?= sanitize($activeCategory->getName()) ?>
-                            <a href="<?= sanitize($buildUrl(['category' => null, 'page' => null])) ?>" class="blog-filter-badge__remove" aria-label="<?= sanitize(__('blog.common.clear_filters')) ?>"><i class="fa-solid fa-xmark"></i></a>
+                        <span class="blog-filter-badge">
+                            <i class="fa-solid fa-folder-open blog-filter-badge__icon" aria-hidden="true"></i>
+                            <span class="blog-filter-badge__text"><?= sanitize($activeCategory->getName()) ?></span>
+                            <a href="<?= sanitize($buildUrl(['category' => null, 'page' => null])) ?>" class="blog-filter-badge__remove" aria-label="<?= sanitize(__('blog.common.remove_filter')) ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></a>
                         </span>
                     <?php endif; ?>
                     <?php if ($activeTag !== null): ?>
-                        <span class="badge badge-secondary blog-filter-badge">
-                            #<?= sanitize($activeTag->getName()) ?>
-                            <a href="<?= sanitize($buildUrl(['tag' => null, 'page' => null])) ?>" class="blog-filter-badge__remove" aria-label="<?= sanitize(__('blog.common.clear_filters')) ?>"><i class="fa-solid fa-xmark"></i></a>
+                        <span class="blog-filter-badge">
+                            <i class="fa-solid fa-hashtag blog-filter-badge__icon" aria-hidden="true"></i>
+                            <span class="blog-filter-badge__text"><?= sanitize($activeTag->getName()) ?></span>
+                            <a href="<?= sanitize($buildUrl(['tag' => null, 'page' => null])) ?>" class="blog-filter-badge__remove" aria-label="<?= sanitize(__('blog.common.remove_filter')) ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></a>
                         </span>
                     <?php endif; ?>
                     <?php if ($activeAuthor !== null): ?>
-                        <span class="badge badge-secondary blog-filter-badge">
-                            <?= sanitize($activeAuthor['username'] ?? '') ?>
-                            <a href="<?= sanitize($buildUrl(['author' => null, 'page' => null])) ?>" class="blog-filter-badge__remove" aria-label="<?= sanitize(__('blog.common.clear_filters')) ?>"><i class="fa-solid fa-xmark"></i></a>
+                        <span class="blog-filter-badge">
+                            <i class="fa-solid fa-user blog-filter-badge__icon" aria-hidden="true"></i>
+                            <span class="blog-filter-badge__text"><?= sanitize($activeAuthor['username'] ?? '') ?></span>
+                            <a href="<?= sanitize($buildUrl(['author' => null, 'page' => null])) ?>" class="blog-filter-badge__remove" aria-label="<?= sanitize(__('blog.common.remove_filter')) ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></a>
                         </span>
                     <?php endif; ?>
                     <?php if ($dateFrom !== ''): ?>
-                        <span class="badge badge-secondary blog-filter-badge">
-                            &ge; <?= sanitize($dateFrom) ?>
-                            <a href="<?= sanitize($buildUrl(['date_from' => null, 'page' => null])) ?>" class="blog-filter-badge__remove" aria-label="<?= sanitize(__('blog.common.clear_filters')) ?>"><i class="fa-solid fa-xmark"></i></a>
+                        <span class="blog-filter-badge">
+                            <i class="fa-regular fa-calendar blog-filter-badge__icon" aria-hidden="true"></i>
+                            <span class="blog-filter-badge__text">&ge; <?= sanitize($dateFrom) ?></span>
+                            <a href="<?= sanitize($buildUrl(['date_from' => null, 'page' => null])) ?>" class="blog-filter-badge__remove" aria-label="<?= sanitize(__('blog.common.remove_filter')) ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></a>
                         </span>
                     <?php endif; ?>
                     <?php if ($dateTo !== ''): ?>
-                        <span class="badge badge-secondary blog-filter-badge">
-                            &le; <?= sanitize($dateTo) ?>
-                            <a href="<?= sanitize($buildUrl(['date_to' => null, 'page' => null])) ?>" class="blog-filter-badge__remove" aria-label="<?= sanitize(__('blog.common.clear_filters')) ?>"><i class="fa-solid fa-xmark"></i></a>
+                        <span class="blog-filter-badge">
+                            <i class="fa-regular fa-calendar blog-filter-badge__icon" aria-hidden="true"></i>
+                            <span class="blog-filter-badge__text">&le; <?= sanitize($dateTo) ?></span>
+                            <a href="<?= sanitize($buildUrl(['date_to' => null, 'page' => null])) ?>" class="blog-filter-badge__remove" aria-label="<?= sanitize(__('blog.common.remove_filter')) ?>"><i class="fa-solid fa-xmark" aria-hidden="true"></i></a>
                         </span>
                     <?php endif; ?>
-                    <a href="<?= sanitize(route('blog.index')) ?>" class="blog-filter-clear-all"><?= sanitize(__('blog.common.clear_filters')) ?></a>
+                    <a href="<?= sanitize(route('blog.index')) ?>" class="blog-filter-clear-all" role="button">
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                        <span><?= sanitize(__('blog.common.clear_filters')) ?></span>
+                    </a>
                 </div>
             </div>
         <?php endif; ?>

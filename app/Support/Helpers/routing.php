@@ -8,6 +8,10 @@ use App\I18n\Translator;
 if (!function_exists('site_url')) {
     function site_url(string $path = ''): string
     {
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://') || str_starts_with($path, '//') || str_starts_with($path, '#')) {
+            return $path;
+        }
+
         if (isset($_SERVER['HTTP_HOST']) && $_SERVER['HTTP_HOST'] !== '') {
             $scheme = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ? 'https://' : 'http://';
             $baseUrl = rtrim($scheme . $_SERVER['HTTP_HOST'], '/');

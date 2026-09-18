@@ -37,9 +37,33 @@ class ForumShell
         return $this->repository->getActiveReleaseVersion($tenantId, $theme);
     }
 
+    public function getPreviewTokenData(): ?array
+    {
+        $get = $_GET ?? ($GLOBALS['_GET'] ?? []);
+        if (isset($get['live_preview']) && $get['live_preview'] === '1' && !empty($get['token']) && is_string($get['token'])) {
+            $draftService = function_exists('app') && app()->has(\App\Modules\Experience\Application\Service\DesignDraftService::class)
+                ? app(\App\Modules\Experience\Application\Service\DesignDraftService::class)
+                : new \App\Modules\Experience\Application\Service\DesignDraftService();
+            return $draftService->validatePreviewToken((string)$get['token']);
+        }
+        return null;
+    }
+
     public function resolveShellDocument(string $tenantId = 'default', string $theme = 'default', ?int $userId = null, bool $previewDraft = false): LayoutDocumentV3
     {
-        
+        $previewData = $this->getPreviewTokenData();
+        if ($previewData !== null) {
+            $previewDraft = true;
+            $userId = $previewData['user_id'];
+            $draftService = function_exists('app') && app()->has(\App\Modules\Experience\Application\Service\DesignDraftService::class)
+                ? app(\App\Modules\Experience\Application\Service\DesignDraftService::class)
+                : new \App\Modules\Experience\Application\Service\DesignDraftService();
+            $draft = $draftService->getDraftById($previewData['draft_id'], $userId);
+            if ($draft !== null && !empty($draft['documents']['shell']) && is_array($draft['documents']['shell'])) {
+                return LayoutDocumentV3::fromArray($draft['documents']['shell']);
+            }
+        }
+
         if ($previewDraft && $userId !== null && $userId > 0) {
             $json = $this->repository->findDraftDocumentsJson($tenantId, $theme, $userId);
             if ($json !== null) {
@@ -75,16 +99,22 @@ class ForumShell
 
     public function canCustomize(?int $userId = null, ?int $roleId = null): bool
     {
-        if ($userId === null && isset($GLOBALS['_SESSION']['user_id'])) {
-            $userId = (int)$GLOBALS['_SESSION']['user_id'];
+        $session = $_SESSION ?? ($GLOBALS['_SESSION'] ?? []);
+        if ($userId === null) {
+            $userId = (int)($session['user_id'] ?? ($session['user']['id'] ?? ($session['auth_user_id'] ?? (function_exists('current_user_id') ? current_user_id() : 0))));
         }
-        if ($userId === null || $userId <= 0) {
+        if ($userId <= 0) {
             return false;
         }
-        if ($roleId === null && isset($GLOBALS['_SESSION']['role_id'])) {
-            $roleId = (int)$GLOBALS['_SESSION']['role_id'];
+        $isAdmin = !empty($session['is_admin'])
+            || !empty($session['user']['is_admin'])
+            || (($session['role'] ?? ($session['user']['role'] ?? '')) === 'admin');
+        if ($isAdmin) {
+            return true;
         }
-        $roleId = $roleId ?? 2; 
+        if ($roleId === null || $roleId <= 0) {
+            $roleId = (int)($session['role_id'] ?? ($session['user']['role_id'] ?? 2));
+        }
         return $this->rbac->roleHasPermission($roleId, 'theme.customize');
     }
 
@@ -93,25 +123,37 @@ class ForumShell
         if (!$this->canCustomize($userId, $roleId)) {
             return false;
         }
-        if ($roleId === null && isset($GLOBALS['_SESSION']['role_id'])) {
-            $roleId = (int)$GLOBALS['_SESSION']['role_id'];
+        $session = $_SESSION ?? ($GLOBALS['_SESSION'] ?? []);
+        $isAdmin = !empty($session['is_admin'])
+            || !empty($session['user']['is_admin'])
+            || (($session['role'] ?? ($session['user']['role'] ?? '')) === 'admin');
+        if ($isAdmin) {
+            return true;
         }
-        $roleId = $roleId ?? 2;
+        if ($roleId === null || $roleId <= 0) {
+            $roleId = (int)($session['role_id'] ?? ($session['user']['role_id'] ?? 2));
+        }
         return $this->rbac->roleHasPermission($roleId, 'theme.pagebuilder.publish');
     }
 
     public function canEditCategory(?int $userId = null, ?int $roleId = null): bool
     {
-        if ($userId === null && isset($GLOBALS['_SESSION']['user_id'])) {
-            $userId = (int)$GLOBALS['_SESSION']['user_id'];
+        $session = $_SESSION ?? ($GLOBALS['_SESSION'] ?? []);
+        if ($userId === null) {
+            $userId = (int)($session['user_id'] ?? ($session['user']['id'] ?? ($session['auth_user_id'] ?? (function_exists('current_user_id') ? current_user_id() : 0))));
         }
-        if ($userId === null || $userId <= 0) {
+        if ($userId <= 0) {
             return false;
         }
-        if ($roleId === null && isset($GLOBALS['_SESSION']['role_id'])) {
-            $roleId = (int)$GLOBALS['_SESSION']['role_id'];
+        $isAdmin = !empty($session['is_admin'])
+            || !empty($session['user']['is_admin'])
+            || (($session['role'] ?? ($session['user']['role'] ?? '')) === 'admin');
+        if ($isAdmin) {
+            return true;
         }
-        $roleId = $roleId ?? 2;
+        if ($roleId === null || $roleId <= 0) {
+            $roleId = (int)($session['role_id'] ?? ($session['user']['role_id'] ?? 2));
+        }
         return $this->rbac->roleHasPermission($roleId, 'category.edit');
     }
 

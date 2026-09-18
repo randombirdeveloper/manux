@@ -36,8 +36,12 @@ class PageBuilderRenderer
         $schemaVersion = (int)($layoutData['schema_version'] ?? 1);
         $isV3 = $schemaVersion >= 3 || isset($layoutData['nodes']);
 
-        if (!$isV3 && $themeResolver !== null && $themeResolver->resolveLayout($tenantId)->isSidebar()) {
-            $layoutData = SidebarLayoutAdapter::adapt($layoutData);
+        $communityPosition = self::resolveCommunityPosition($layoutData, $contextData);
+        if (!$isV3) {
+            $isSidebar = $themeResolver !== null && $themeResolver->resolveLayout($tenantId)->isSidebar();
+            if ($isSidebar || $communityPosition === 'bottom') {
+                $layoutData = SidebarLayoutAdapter::adapt($layoutData, $communityPosition);
+            }
         }
 
         
@@ -235,5 +239,26 @@ class PageBuilderRenderer
             }
         }
         return false;
+    }
+
+    public static function resolveCommunityPosition(array $layoutData, array $contextData = []): string
+    {
+        if (isset($_COOKIE['community_layout_position']) && in_array($_COOKIE['community_layout_position'], ['side', 'bottom'], true)) {
+            return (string)$_COOKIE['community_layout_position'];
+        }
+
+        if (isset($contextData['community_position']) && in_array($contextData['community_position'], ['side', 'bottom'], true)) {
+            return (string)$contextData['community_position'];
+        }
+
+        if (isset($layoutData['settings']['community_position']) && in_array($layoutData['settings']['community_position'], ['side', 'bottom'], true)) {
+            return (string)$layoutData['settings']['community_position'];
+        }
+
+        if (isset($layoutData['settings']['community_layout_position']) && in_array($layoutData['settings']['community_layout_position'], ['side', 'bottom'], true)) {
+            return (string)$layoutData['settings']['community_layout_position'];
+        }
+
+        return 'side';
     }
 }

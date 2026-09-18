@@ -1,4 +1,45 @@
+export function initBlogFilterToggle(scope = document) {
+    const toggleBtn = scope.querySelector('#blog-filter-toggle') || document.querySelector('#blog-filter-toggle');
+    const fieldsPanel = scope.querySelector('#blog-filter-fields-panel') || document.querySelector('#blog-filter-fields-panel');
+
+    if (!toggleBtn || !fieldsPanel) {
+        return;
+    }
+
+    if (toggleBtn.getAttribute('data-filter-toggle-bound') === '1') {
+        return;
+    }
+    toggleBtn.setAttribute('data-filter-toggle-bound', '1');
+
+    function togglePanel() {
+        const isExpanded = fieldsPanel.classList.contains('is-expanded');
+        if (isExpanded) {
+            fieldsPanel.classList.remove('is-expanded');
+            toggleBtn.classList.remove('is-active');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+        } else {
+            fieldsPanel.classList.add('is-expanded');
+            toggleBtn.classList.add('is-active');
+            toggleBtn.setAttribute('aria-expanded', 'true');
+        }
+    }
+
+    toggleBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        togglePanel();
+    });
+
+    toggleBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            togglePanel();
+        }
+    });
+}
+
 export function initBlogViewMode(scope = document) {
+    initBlogFilterToggle(scope);
+
     const layout = scope.querySelector('.blog-layout');
     const toggleContainer = scope.querySelector('.blog-view-toggle');
     if (!layout || !toggleContainer) {
@@ -101,19 +142,26 @@ export function initBlogViewMode(scope = document) {
 
 if (typeof window !== 'undefined') {
     window.initBlogViewMode = initBlogViewMode;
+    window.initBlogFilterToggle = initBlogFilterToggle;
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => initBlogViewMode(document));
+        document.addEventListener('DOMContentLoaded', () => {
+            initBlogViewMode(document);
+            initBlogFilterToggle(document);
+        });
     } else {
         initBlogViewMode(document);
+        initBlogFilterToggle(document);
     }
 
     document.addEventListener('htmx:afterSwap', (e) => {
         const target = e.detail && e.detail.target ? e.detail.target : document;
         initBlogViewMode(target);
+        initBlogFilterToggle(target);
     });
 
     document.addEventListener('htmx:historyRestore', () => {
         initBlogViewMode(document);
+        initBlogFilterToggle(document);
     });
 }

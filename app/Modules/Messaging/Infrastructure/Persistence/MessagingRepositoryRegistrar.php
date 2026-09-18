@@ -48,5 +48,19 @@ final class MessagingRepositoryRegistrar
         $context->singleton(NewsletterRepositoryInterface::class, function () use ($context) {
             return new DatabaseNewsletterRepository($context->get(EntityStoreInterface::class));
         });
+
+        $context->singleton(\App\Modules\Messaging\Application\Port\NotificationQueryPortInterface::class, function () use ($context) {
+            return new DatabaseNotificationQueryPort(
+                $context->get(Connection::class),
+                $context->get(EntityStoreInterface::class)
+            );
+        });
+
+        $context->singleton(\App\Modules\Messaging\Application\Port\NotificationCommandPortInterface::class, function () use ($context) {
+            return new DatabaseNotificationCommandPort(
+                $context->get(Connection::class),
+                $context->get(EntityStoreInterface::class)
+            );
+        });
     }
 }

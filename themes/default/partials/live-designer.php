@@ -6,8 +6,10 @@ $forumShell = function_exists('app') && app()->has(\App\View\Shell\ForumShell::c
     ? app(\App\View\Shell\ForumShell::class)
     : new \App\View\Shell\ForumShell();
 
-$userId = isset($GLOBALS['_SESSION']['user_id']) ? (int)$GLOBALS['_SESSION']['user_id'] : 0;
-$roleId = isset($GLOBALS['_SESSION']['role_id']) ? (int)$GLOBALS['_SESSION']['role_id'] : 0;
+$session = $_SESSION ?? ($GLOBALS['_SESSION'] ?? []);
+$currentLocale = (string)($_GET['lang'] ?? ($session['locale'] ?? 'tr'));
+$userId = (int)($session['user_id'] ?? ($session['user']['id'] ?? ($session['auth_user_id'] ?? (function_exists('current_user_id') ? current_user_id() : 0))));
+$roleId = (int)($session['role_id'] ?? ($session['user']['role_id'] ?? 0));
 
 if (!$forumShell->canCustomize($userId, $roleId)) {
     return;
@@ -15,47 +17,44 @@ if (!$forumShell->canCustomize($userId, $roleId)) {
 
 $canPublish = $forumShell->canPublish($userId, $roleId);
 $canEditCategory = $forumShell->canEditCategory($userId, $roleId);
-$tenantId = (string)($contextData['tenant_id'] ?? ($GLOBALS['_SESSION']['tenant_id'] ?? 'default'));
+$tenantId = (string)($contextData['tenant_id'] ?? ($session['tenant_id'] ?? 'default'));
 $themeName = function_exists('theme_name') ? theme_name() : 'default';
 $activeVersion = $forumShell->getActiveVersion($tenantId, $themeName);
 $designerI18nJson = json_encode(function_exists('__') ? [
-    'status_loading' => __('builder.status_loading', [], 'Yükleniyor...'),
-    'status_saved' => __('builder.status_saved', [], 'Kaydedildi'),
-    'status_saving' => __('builder.status_saving', [], 'Kaydediliyor...'),
-    'status_conflict' => __('builder.status_conflict', [], 'Çakışma (409)!'),
-    'status_save_error' => __('builder.status_save_error', [], 'Kayıt Hatası'),
-    'status_publishing' => __('builder.status_publishing', [], 'Yayınlanıyor...'),
-    'status_publish_error' => __('builder.status_publish_error', [], 'Yayın Hatası'),
-    'conflict_title' => __('builder.conflict_title', [], 'Sürüm Çakışması'),
-    'conflict_text' => __('builder.conflict_text', [], 'Başka bir yönetici taslak üzerinde değişiklik yaptı. Lütfen sayfayı yenileyip güncel taslağı inceleyin.'),
-    'publish_confirm_title' => __('builder.publish_confirm_title', [], 'Tasarımı Yayınla'),
-    'publish_confirm_text' => __('builder.publish_confirm_text', [], 'Bu tasarımdaki tüm değişiklikler kaydedilecek ve tüm topluluğa anında uygulanacaktır. Emin misiniz?'),
-    'publish_confirm_btn' => __('builder.publish_confirm_btn', [], 'Evet, Yayınla'),
-    'cancel_btn' => __('builder.cancel_btn', [], 'İptal'),
-    'publish_note' => __('builder.publish_note', [], 'Canlı düzenleyiciden yayınlandı'),
-    'publish_success_title' => __('builder.publish_success_title', [], 'Yayınlandı!'),
-    'publish_success_text' => __('builder.publish_success_text', [], 'Tasarım başarıyla yayınlandı. Sayfa güncelleniyor...'),
-    'publish_error_title' => __('builder.publish_error_title', [], 'Yayınlama Hatası'),
-    'publish_failed' => __('builder.publish_failed', [], 'Yayınlama başarısız'),
-    'empty_nodes' => __('builder.empty_nodes', [], 'Henüz bileşen eklenmemiş.'),
-    'empty_catalog' => __('builder.empty_catalog', [], 'Katalog boş.'),
-    'categories_load_error' => __('builder.categories_load_error', [], 'Kategoriler yüklenemedi.'),
+    'status_loading' => __('builder.status_loading', [], $currentLocale),
+    'status_saved' => __('builder.status_saved', [], $currentLocale),
+    'status_saving' => __('builder.status_saving', [], $currentLocale),
+    'status_conflict' => __('builder.status_conflict', [], $currentLocale),
+    'status_save_error' => __('builder.status_save_error', [], $currentLocale),
+    'status_publishing' => __('builder.status_publishing', [], $currentLocale),
+    'status_publish_error' => __('builder.status_publish_error', [], $currentLocale),
+    'conflict_title' => __('builder.conflict_title', [], $currentLocale),
+    'conflict_text' => __('builder.conflict_text', [], $currentLocale),
+    'publish_confirm_title' => __('builder.publish_confirm_title', [], $currentLocale),
+    'publish_confirm_text' => __('builder.publish_confirm_text', [], $currentLocale),
+    'publish_confirm_btn' => __('builder.publish_confirm_btn', [], $currentLocale),
+    'cancel_btn' => __('builder.cancel_btn', [], $currentLocale),
+    'publish_note' => __('builder.publish_note', [], $currentLocale),
+    'publish_success_title' => __('builder.publish_success_title', [], $currentLocale),
+    'publish_success_text' => __('builder.publish_success_text', [], $currentLocale),
+    'publish_error_title' => __('builder.publish_error_title', [], $currentLocale),
+    'publish_failed' => __('builder.publish_failed', [], $currentLocale),
+    'empty_nodes' => __('builder.empty_nodes', [], $currentLocale),
+    'empty_catalog' => __('builder.empty_catalog', [], $currentLocale),
+    'categories_load_error' => __('builder.categories_load_error', [], $currentLocale),
 ] : [], JSON_UNESCAPED_UNICODE);
-?>
-
-<?php
-\App\View\Theme\StyleLoader::getInstance()->enqueue('live_designer_css');
 ?>
 
 <button type="button"
         id="live-designer-toggle"
         data-live-designer-toggle
-        aria-label="<?= sanitize((string)__('builder.live_designer_title', [], 'Tasarım Düzenleyicisi')) ?>"
+        aria-label="<?= sanitize((string)__('builder.open_live_designer', [], $currentLocale)) ?>"
         aria-expanded="false"
         aria-controls="live-designer-panel"
-        title="<?= sanitize((string)__('builder.live_designer_title', [], 'Tasarım Düzenleyicisi')) ?>"
+        title="<?= sanitize((string)__('builder.open_live_designer', [], $currentLocale)) ?>"
         class="live-designer-toggle">
     <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+    <span class="live-designer-toggle__tooltip"><?= sanitize((string)__('builder.open_live_designer', [], $currentLocale)) ?></span>
 </button>
 
 <div id="live-designer-panel"
@@ -75,15 +74,17 @@ $designerI18nJson = json_encode(function_exists('__') ? [
      class="live-designer-panel hidden">
     
     <div class="live-designer-panel__header">
-        <div class="flex items-center gap-2">
-            <i class="fa-solid fa-wand-magic-sparkles text-brand-500"></i>
-            <h3 id="live-designer-title" class="live-designer-panel__title">
-                <?= sanitize((string)__('builder.live_designer_title', [], 'Tasarım Düzenleyicisi')) ?>
-            </h3>
+        <div class="live-designer-panel__header-left">
+            <div class="live-designer-panel__brand">
+                <i class="fa-solid fa-wand-magic-sparkles live-designer-panel__brand-icon"></i>
+                <h3 id="live-designer-title" class="live-designer-panel__title">
+                    <?= sanitize((string)__('builder.live_designer_title', [], 'Tasarım Düzenleyicisi')) ?>
+                </h3>
+            </div>
         </div>
-        <div class="flex items-center gap-2">
-            <span id="designer-save-status" class="designer-status-badge text-xs" data-status="saved">
-                <i class="fa-solid fa-circle-check text-emerald-500"></i>
+        <div class="live-designer-panel__header-right">
+            <span id="designer-save-status" class="designer-status-badge" data-status="saved">
+                <i class="fa-solid fa-circle-check"></i>
                 <span><?= sanitize((string)__('admin.common.saved', [], 'Kaydedildi')) ?></span>
             </span>
             <button type="button" data-live-designer-close aria-label="<?= sanitize((string)__('admin.common.close')) ?>" class="live-designer-panel__close">
@@ -152,9 +153,13 @@ $designerI18nJson = json_encode(function_exists('__') ? [
 
         <?php if ($canEditCategory): ?>
         <div id="tab-pane-categories" class="designer-pane hidden">
-            <div class="pane-help text-xs text-muted mb-2">
-                <i class="fa-solid fa-circle-info"></i>
-                <span><?= sanitize((string)__('builder.categories_drag_help', [], 'Kategorileri sürükleyerek üst-alt ilişkisini ve sırasını değiştirebilirsiniz.')) ?></span>
+            <div class="mb-2">
+                <?= function_exists('render_status_card') ? render_status_card([
+                    'variant' => 'info',
+                    'icon' => 'fa-solid fa-circle-info',
+                    'message' => (string)__('builder.categories_drag_help', [], 'Kategorileri sürükleyerek üst-alt ilişkisini ve sırasını değiştirebilirsiniz.'),
+                    'compact' => true,
+                ]) : '' ?>
             </div>
             <div id="designer-category-tree" class="designer-category-root">
             </div>
@@ -163,7 +168,12 @@ $designerI18nJson = json_encode(function_exists('__') ? [
 
         <div id="tab-pane-properties" class="designer-pane hidden">
             <div id="designer-properties-container">
-                <p class="text-xs text-muted text-center p-4"><?= sanitize((string)__('builder.select_component', [], 'Düzenlemek için sayfadan veya ağaçtan bir bileşen seçin.')) ?></p>
+                <?= function_exists('render_status_card') ? render_status_card([
+                    'variant' => 'neutral',
+                    'icon' => 'fa-solid fa-arrow-pointer',
+                    'message' => (string)__('builder.select_component', [], 'Düzenlemek için sayfadan veya ağaçtan bir bileşen seçin.'),
+                    'compact' => true,
+                ]) : '' ?>
             </div>
         </div>
     </div>

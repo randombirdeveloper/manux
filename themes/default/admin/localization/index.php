@@ -206,7 +206,7 @@ $rev = (int)($policy->revision ?? 1);
 
                 <div class="border-t border-dark-border pt-4">
                     <label class="flex items-center gap-3 cursor-pointer">
-                        <input type="checkbox" name="admin_inherit_date" value="1" <?= !empty($policy->admin_inherit_date) ? 'checked' : '' ?> class="rounded border-dark-border text-brand-600 focus:ring-brand-500">
+                        <input type="checkbox" name="admin_inherit_date" value="1" <?= !empty($policy->admin_inherit_date) ? 'checked' : '' ?> class="form-checkbox">
                         <div>
                             <span class="text-xs font-bold text-white block"><?= sanitize((string)__('admin.localization.admin_inherit')) ?></span>
                             <span class="text-[11px] text-dark-muted block"><?= sanitize((string)__('admin.localization.admin_override_desc')) ?></span>

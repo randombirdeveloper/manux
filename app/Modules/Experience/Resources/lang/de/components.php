@@ -41,6 +41,8 @@ return [
         'count_multiple' => ':count Kategorien',
         'topics_count_single' => ':count Thema',
         'topics_count_multiple' => ':count Themen',
+        'posts_count_single' => ':count Beitrag',
+        'posts_count_multiple' => ':count Beiträge',
     ],
     'code_block' => [
         'copy' => 'Kopieren',

@@ -26,6 +26,8 @@ class Category
     public bool $is_active = true;
     public bool $is_qa_mode = false;
     public bool $is_popular = false;
+    public ?int $threads_count = null;
+    public ?int $posts_count = null;
     public string $created_at = '';
     public string $updated_at = '';
     public ?string $deleted_at = null;

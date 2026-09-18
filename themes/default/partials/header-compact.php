@@ -33,7 +33,7 @@ $toggleAriaLabel = $currentSidebarState === 'full'
 <a href="#main-content" class="skip-to-content sr-only">
     <?= sanitize($skipText) ?>
 </a>
-<header class="header-compact site-header site-header--compact site-header--sticky" id="site-header">
+<header class="header-compact site-header site-header--compact site-header--sticky" id="site-header" data-shell-section="shell-header">
     <div class="header-compact__inner site-header__inner">
         <div class="header-compact__left">
             <button type="button" id="sidebar-toggle" class="header-compact__toggle btn btn--ghost btn--icon"

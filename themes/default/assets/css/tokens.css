@@ -147,6 +147,7 @@
     --z-modal: 500;
     --z-popover: 600;
     --z-toast: 1000;
+    --z-fixed: 10000;
 
     --site-max-width: 1280px;
     --container-max: 1280px;
@@ -164,7 +165,7 @@
     --radius-pill: 9999px;
     --card-padding-desktop: 24px;
     --card-padding-mobile: 16px;
-    --sidebar-width: 256px;
+    --sidebar-width: 300px;
     --sidebar-width-icons: 72px;
     --header-height: 64px;
 

@@ -60,29 +60,25 @@ $hasTwoFactor = !empty($user->two_factor_secret);
             <form id="email-change-form" class="space-y-4" data-ajax-profile-form method="POST" action="<?= sanitize(route('api.v1.post.user.email_change.request')) ?>">
                 <input type="hidden" name="csrf_token" value="<?= sanitize($csrfToken) ?>" />
 
-                <div class="form-group space-y-1.5">
-                    <label for="new_email" class="block text-sm font-semibold text-color">
-                        <?= sanitize(__('members.email')) ?>
-                    </label>
-                    <input type="email"
-                           id="new_email"
-                           name="email"
-                           class="form-control w-full"
-                           required />
-                </div>
+                <?= render_form_input([
+                    'id' => 'new_email',
+                    'name' => 'email',
+                    'type' => 'email',
+                    'label' => (string)__('members.email'),
+                    'icon' => 'fa-solid fa-envelope',
+                    'required' => true,
+                ]) ?>
 
-                <div class="form-group space-y-1.5">
-                    <label for="email_change_password" class="block text-sm font-semibold text-color">
-                        <?= sanitize(__('members.current_password')) ?>
-                    </label>
-                    <input type="password"
-                           id="email_change_password"
-                           name="current_password"
-                           class="form-control w-full"
-                           required
-                           autocomplete="current-password"
-                           placeholder="••••••••" />
-                </div>
+                <?= render_form_input([
+                    'id' => 'email_change_password',
+                    'name' => 'current_password',
+                    'type' => 'password',
+                    'label' => (string)__('members.current_password'),
+                    'icon' => 'fa-solid fa-lock',
+                    'required' => true,
+                    'autocomplete' => 'current-password',
+                    'placeholder' => '••••••••',
+                ]) ?>
 
                 <div class="flex items-center justify-end pt-2">
                     <button type="submit" class="btn btn--primary">
@@ -103,46 +99,40 @@ $hasTwoFactor = !empty($user->two_factor_secret);
             <input type="hidden" name="_method" value="PUT" />
             <input type="hidden" name="csrf_token" value="<?= sanitize($csrfToken) ?>" />
 
-            <div class="form-group space-y-1.5">
-                <label for="current_password" class="block text-sm font-semibold text-color">
-                    <?= sanitize(__('members.current_password')) ?>
-                </label>
-                <input type="password"
-                       id="current_password"
-                       name="current_password"
-                       class="form-control w-full"
-                       required
-                       autocomplete="current-password"
-                       placeholder="••••••••" />
-            </div>
+            <?= render_form_input([
+                'id' => 'current_password',
+                'name' => 'current_password',
+                'type' => 'password',
+                'label' => (string)__('members.current_password'),
+                'icon' => 'fa-solid fa-lock',
+                'required' => true,
+                'autocomplete' => 'current-password',
+                'placeholder' => '••••••••',
+            ]) ?>
 
-            <div class="form-group space-y-1.5">
-                <label for="new_password" class="block text-sm font-semibold text-color">
-                    <?= sanitize(__('members.new_password')) ?>
-                </label>
-                <input type="password"
-                       id="new_password"
-                       name="new_password"
-                       class="form-control w-full"
-                       required
-                       minlength="8"
-                       autocomplete="new-password"
-                       placeholder="••••••••" />
-            </div>
+            <?= render_form_input([
+                'id' => 'new_password',
+                'name' => 'new_password',
+                'type' => 'password',
+                'label' => (string)__('members.new_password'),
+                'icon' => 'fa-solid fa-key',
+                'required' => true,
+                'minlength' => 8,
+                'autocomplete' => 'new-password',
+                'placeholder' => '••••••••',
+            ]) ?>
 
-            <div class="form-group space-y-1.5">
-                <label for="new_password_confirmation" class="block text-sm font-semibold text-color">
-                    <?= sanitize(__('members.confirm_new_password')) ?>
-                </label>
-                <input type="password"
-                       id="new_password_confirmation"
-                       name="new_password_confirmation"
-                       class="form-control w-full"
-                       required
-                       minlength="8"
-                       autocomplete="new-password"
-                       placeholder="••••••••" />
-            </div>
+            <?= render_form_input([
+                'id' => 'new_password_confirmation',
+                'name' => 'new_password_confirmation',
+                'type' => 'password',
+                'label' => (string)__('members.confirm_new_password'),
+                'icon' => 'fa-solid fa-shield-halved',
+                'required' => true,
+                'minlength' => 8,
+                'autocomplete' => 'new-password',
+                'placeholder' => '••••••••',
+            ]) ?>
 
             <div class="flex items-center justify-end pt-2">
                 <button type="submit" class="btn btn--primary">

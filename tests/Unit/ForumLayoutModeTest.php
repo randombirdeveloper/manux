@@ -22,7 +22,12 @@ final class ForumLayoutModeTest extends TestCase
 
         $this->assertSame(ForumLayoutMode::Classic, ForumLayoutMode::fromOrDefault('classic'));
         $this->assertSame(ForumLayoutMode::Sidebar, ForumLayoutMode::fromOrDefault('sidebar'));
+        $this->assertSame(ForumLayoutMode::Classic, ForumLayoutMode::fromOrDefault('  CLASSIC  '));
+        $this->assertSame(ForumLayoutMode::Sidebar, ForumLayoutMode::fromOrDefault('  SIDEBAR  '));
         $this->assertSame(ForumLayoutMode::Classic, ForumLayoutMode::fromOrDefault('invalid'));
+        $this->assertSame(ForumLayoutMode::Sidebar, ForumLayoutMode::fromOrDefault('header', ForumLayoutMode::Sidebar));
+        $this->assertSame(ForumLayoutMode::Classic, ForumLayoutMode::fromOrDefault('<script>alert(1)</script>'));
+        $this->assertSame(ForumLayoutMode::Classic, ForumLayoutMode::fromOrDefault('../../../etc/passwd'));
         $this->assertSame(ForumLayoutMode::Sidebar, ForumLayoutMode::fromOrDefault(null, ForumLayoutMode::Sidebar));
     }
 

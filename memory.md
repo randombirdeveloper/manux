@@ -1,5 +1,99 @@
 # memory.md — Proje Hafızası
 
+## 2026-09-18 — Canlı Sayfa Düzenleyici (Live Designer): Kayıt Rozeti Efektleri, Canlı Önizleme (Live Preview), Primary Buton ve Tuval Üzerinde Doğrudan Sürükle-Bırak (Sortable Canvas)
+
+Kullanıcının talimatları doğrultusunda Live Designer modülü baştan sona modernize edilmiş, kayıt durumu göstergesi başlıkta bağımsız ve animasyonlu bir cam hap rozete dönüştürülmüş, canlı önizleme (Live Preview) işlevi HMAC token ve çerez güvencesiyle ayağa kaldırılmış, açma butonu primary renge kavuşturulmuş ve sağ taraftaki canlı sayfa tuvali (canvas) üzerinde doğrudan sürükle-bırak (Sortable.js) desteği iki yönlü senkronizasyonla kazandırılmıştır (sıfır yorum satırı, sıfır hardcoded metin, temiz mimari, TR/EN/DE dil paritesi):
+- **Kayıt Durumu Rozeti ve Efektleri (`live-designer.php`, `live-designer.css`, `live-designer.js`)**:
+  - `#designer-save-status`, kapatma `✕` düğmesinin üstüne yığılmak yerine panel başlığının sol tarafına BEM uyumlu (`.live-designer-panel__header-left`) olarak taşındı.
+  - Durum rozetine cam hap tasarımı (`.designer-status-badge`) ve pulse/glow ışık aurası animasyonu (`@keyframes designerStatusPulse`) entegre edildi.
+  - Durum geçişleri (`kaydediliyor...` / `kaydedildi` / `hata`) pürüzsüz mikro geçişlerle görselleştirildi.
+- **Canlı Önizleme (Live Preview) ve Token Güvenliği (`DesignDraftService.php`, `ForumShell.php`, `ThemeResolutionService.php`, `main.php`)**:
+  - `DesignDraftService::validatePreviewToken(string $token)` metodu eklendi: HMAC-SHA256 ve 4 saatlik zaman aşımı kontrolüyle taslak dökümanı güvenli şekilde doğrulanıyor.
+  - `ForumShell::resolveShellDocument()` ve `ThemeResolutionService::isPreviewMode()` canlı önizleme parametresini (`live_preview=1&token=...`) ve çerezini tanıyarak doğrudan taslak ağacını render ediyor.
+  - Sayfanın üst kısmına sabitlenen `.live-preview-banner` bilgilendirme çubuğu ile önizleme modundan tek tıkla çıkış sağlandı.
+- **Primary Renkli Açma Düğmesi (`live-designer.css`)**:
+  - `.live-designer-toggle` butonu mor degrade yerine projenin birincil vurgu rengi olan `var(--color-primary, #6366f1)` ile güncellendi; hover ve odak auraları primary tonuna uyarlandı.
+- **Tuval Üzerinde Doğrudan Sürükle-Bırak (Canvas Sortable) (`live-designer.js`, `sortable-adapter.js`, `live-designer.css`)**:
+  - Kullanıcının doğrudan sağdaki canlı sayfa elemanlarını (Header, Ana İçerik, İstatistikler, Footer vb.) tutup taşıyabilmesi için gövde üzerinde `[data-shell-section]` seçicileriyle Sortable entegre edildi.
+  - Footer bileşeninin kendi alt sütunları (`[data-shell-col]`) için de iç içe Sortable yeteneği sağlandı.
+  - Tuval üzerinde yapılan yer değişiklikleri sol paneldeki bileşen ağacına anında yansıtılarak iki yönlü senkronizasyon, geri alma (undo) geçmişi ve otomatik kaydetme güvenceye alındı.
+  - `render_status_card(...)` doğrudan çağrılarak durum ve boş ekran kartları standartlaştırıldı.
+- **Mimari Uyum, Birim ve Uçtan Uca Testler**:
+  - `app/Http/Router.php` dosyasındaki satır sayısı 300 limitinin altına (289 satır) indirildi.
+  - `tests/Integration/Plugins/BlogPlugin/BlogViewModeIntegrationTest.php` içerisindeki doğrudan require kullanımı `FileLoader::load` ile değiştirilerek mimari testler (`FileSizeLimitTest`, `NoRequireStatementTest`, `NoFirstPartyCommentsTest`) %100 yeşil hale getirildi.
+  - `tests/Unit/LiveDesignerPreviewTokenAndShellResolutionTest.php` 7/7 PHPUnit birim testi ve `tests/Frontend/live-designer-canvas-sortable.test.js` 6/6 Vitest testi eklendi.
+  - Toplam 2,283 PHPUnit testi ve 207 Vitest testi %100 yeşil tamamlandı.
+
+## 2026-09-18 — Sol Alt Canlı Sayfa Düzenleyici (Live Designer / Sortable) Düğmesinin Görünür Kılınması, Yetkilendirme (RBAC/Admin) Güvencesi ve Çoklu Dil Desteği
+
+Kullanıcının talimatı doğrultusunda, Sortable.js destekli sayfa düzenleyicisini (`LiveDesignerApp`) açan düğmenin sol altta (`bottom-left`) eksiksiz stilleriyle görünür hale getirilmesi, yetkili kullanıcılarda (`theme.customize` veya Admin) renderlanması, yetkisiz kullanıcı ve ziyaretçilerde ise hiçbir şekilde renderlanmaması sağlanmıştır (sıfır yorum satırı, sıfır hardcoded metin, temiz mimari, TR/EN/DE dil paritesi):
+- **Stil Paketi ve Z-Index Entegrasyonu (`style.css`, `live-designer.css`)**:
+  - `themes/default/assets/css/live-designer.css`, ana `style.css` dosyasına `@import url('./live-designer.css') layer(components);` olarak dahil edildi.
+  - `.live-designer-toggle` butonu `position: fixed; bottom: 24px; left: 24px; z-index: var(--z-fixed, 10000);` olarak sabitlendi; masaüstünde hover ve klavye odağında şık bir şekilde açılan `.live-designer-toggle__tooltip` etiketi eklendi.
+  - Mobil cihazlar (`@media (max-width: 640px)`) için mobil alt çubuğun (`mobile-bottom-bar`) üzerinde konumlanması (`bottom: calc(72px + env(safe-area-inset-bottom, 0px)); left: 16px;`) sağlandı.
+  - `.live-designer-panel` için `z-index: calc(var(--z-fixed, 10000) + 1); isolation: isolate;` güvenceye alındı.
+- **Yetkilendirme ve Oturum Çözümlemesi (`ForumShell.php`, `live-designer.php`)**:
+  - `ForumShell::canCustomize()`, `canPublish()` ve `canEditCategory()` metotları güçlendirildi: `$_SESSION` ve `$GLOBALS['_SESSION']` üzerinden `user_id`, `role_id`, `is_admin` ve `role` anahtarları eksiksiz çözümleniyor.
+  - Kullanıcı yönetici (`isAdmin` veya `roleId === 1`) ise doğrudan izin veriliyor; değilse RBAC üzerinden `theme.customize` yetkisi denetleniyor.
+  - Misafirler (oturum açmamış kullanıcılar) ve yetkisiz üyeler için `live-designer.php` hiçbir HTML çıktısı üretmiyor (`return;`).
+- **Çoklu Dil (i18n) ve Testler**:
+  - `builder.open_live_designer` anahtarı eklendi: TR (`Sayfa Düzenleyicisini Aç`), EN (`Open Page Designer`), DE (`Seitendesigner öffnen`).
+  - Çeviri snapshot'ı (`FeatureSnapshotParityTest`) eşitlendi.
+  - `tests/Unit/LiveDesignerAuthorizationAndRenderingTest.php` 7/7 birim testi eklendi (misafir engeli, admin erişimi, TR/EN dil etiketleri).
+  - 1028/1028 PHPUnit birim testi ve 201/201 Vitest ön yüz testi %100 yeşil tamamlandı.
+
+## 2026-09-18 — Kenar Çubuğu Genişletmesi (300px), Gezinme Alt Rozetlerinin Yerelleştirilmesi (Topluluk & Popüler) ve Tema Geliştirmeleri
+
+Kullanıcının talimatı doğrultusunda kenar çubuğu genişletilmiş (`300px`), tema özelleştirici sekmeli yapıya kavuşturulmuş, panel etiketleri sadeleştirilmiş, gezinme altındaki rozetlerin yerelleştirmeleri (`theme.sidebar_nav.popular` & `theme.sidebar_nav.community`) tamamlanmış ve popüler konular bağlantısı `sort=popular` parametresiyle güncellenmiştir (sıfır yorum satırı, sıfır hardcoded metin, temiz mimari, TR/EN/DE dil paritesi):
+- **Kenar Çubuğu Genişletmesi (`tokens.css`, `layout-sidebar.css`, `profile-sidebar.css`)**:
+  - `--sidebar-width` token'ı `280px`'den `300px`'e genişletildi.
+  - `layout-sidebar.css` ve `profile-sidebar.css` fallback tanımları `300px` ile eşitlenerek gezinme menüsü, alt rozet kartları ve profil kenar sütunu daha ferah bir görünüme kavuşturuldu.
+- **Gezinme Alt Rozetleri ve Yerelleştirme (`navigation-sidebar.php`, `theme.php` TR/EN/DE)**:
+  - `themes/default/partials/navigation-sidebar.php` içerisinde ham anahtar olarak kalan `theme.navigation.popular` yerine `theme.sidebar_nav.popular` bağlandı.
+  - `theme.sidebar_nav.community` anahtarı (`Topluluk` / `Community`) eklendi ve alt kart başlığına entegre edildi.
+  - Geriye dönük uyumluluk ve dayanıklılık amacıyla kök `navigation.popular` ve `navigation.community` tanımları tüm dillere (`tr`, `en`, `de`) eklendi.
+  - Popüler rozet bağlantısı doğrudan sıralı popüler konular listesine yönlendirecek şekilde (`route('threads.index') . '?sort=popular'`) düzenlendi.
+- **Sekmeli Tema Özelleştirici ve Sadeleştirilmiş Metinler (`customizer.css`, `theme-customizer.php`, `theme-customizer.js`)**:
+  - Özelleştirici panel genişliği `320px`'den `340px`'e optimize edildi; WAI-ARIA erişilebilir `role="tablist"` segmented bar eklendi.
+  - Sekme isimleri ve yerleşim etiketleri sadeleştirildi:
+    - Sekme 1: **"Renk Şeması"** (Açık/Koyu mod ve 5'li vurgu renk paleti)
+    - Sekme 2: **"Düzen"** (Gezinme yerleşimi & Topluluk Alanı)
+    - Topluluk Yerleşimi Başlığı: **"Topluluk Alanı"**; Seçenekler: **"Yan Sütun"** (`side`) ve **"Alt Bölüm"** (`bottom`).
+  - `data-tab-target` ile akıcı sekme geçişleri sağlandı; sıfırlama butonu tüm tercihleri ve çerezleri varsayılanlarına döndürüyor.
+- **Z-Index Yığınlama ve Footer Çakışması Giderimi (`tokens.css`, `customizer.css`)**:
+  - `tokens.css` içerisine eksik olan `--z-fixed: 10000;` token'ı tanımlandı.
+  - `.theme-customizer-toggle` düğmesine `z-index: var(--z-fixed, 10000);` atanarak footer veya diğer elemanların altında kalması önlendi.
+  - `.theme-customizer-panel` paneline `z-index: calc(var(--z-fixed, 10000) + 1);` ve `isolation: isolate;` uygulanarak modal ve sayfa katmanlarının üzerinde kusursuz görüntülenmesi sağlandı.
+- **Çerez ve Dinamik PageBuilder Topluluk Yerleşimi (`SidebarLayoutAdapter.php`, `PageBuilderRenderer.php`, `PageLayoutHomeDefinitions.php`)**:
+  - `SidebarLayoutAdapter::adapt($layoutData, $position = 'bottom')` çift yönlü çalışır hale getirildi: `'bottom'` durumunda yan panel bileşenleri alt tam genişlik bölümüne (`sec-sidebar-adapted-widgets`, span 12) taşınırken, `'side'` durumunda alttaki bileşenler sorunsuz şekilde sağ sütuna (`col-sidebar`, span 4) geri entegre edilmektedir.
+  - `PageBuilderRenderer::resolveCommunityPosition` hiyerarşisi: Çerez (`community_layout_position`) > Context > PageBuilder (`settings.community_position`) > Varsayılan (`side`).
+- **Çoklu Dil (i18n) ve Testler**:
+  - `theme.customizer.*`, `theme.sidebar_nav.*` ve `theme.navigation.*` anahtarları Türkçe, İngilizce ve Almanca sözlüklerine sadeleştirilmiş halleriyle eklendi ve snapshot güncellendi.
+  - `tests/Unit/SidebarLayoutAdapterTest.php` 6/6 test, `tests/Unit/PageBuilderRendererCommunityPositionTest.php` 6/6 test, `tests/Frontend/theme-customizer-tabs.test.js` 3/3 test eklendi.
+  - Toplam 1021 PHPUnit birim testi ve 201 Vitest ön yüz testi %100 yeşil tamamlandı.
+
+## 2026-09-18 — Kategori Listesi ve Konu Listesi Arayüz/Tasarım Şıklığı Modernizasyonu
+
+Kullanıcının talimatı doğrultusunda forum kategori kartları, alt kategoriler, tartışma satırları ve konu listesi bileşenleri modern, koyu camgöbeği/cam (Dark Glassmorphism) ve ambient auralı lüks bir görsel kimliğe kavuşturulmuştur (sıfır yorum satırı, sıfır hardcoded metin, temiz mimari, TR/EN/DE dil paritesi):
+- **Kategori Kartları ve İkon Glow Aurası (`themes/default/assets/css/forum/category-cards.css`, `CategoryListComponent.php`)**:
+  - Düz ve mat zeminler yerine `linear-gradient(135deg, rgba(28, 35, 48, 0.72) 0%, rgba(17, 22, 31, 0.94) 100%)` degrade cam zemin, `backdrop-filter: blur(16px)` ve mikro üst ışık çizgisi (`inset 0 1px 0 rgba(255,255,255,0.05)`) uygulandı.
+  - İkon kutuları squircle forma (`border-radius: 14px`) getirildi; kategori rengine özel ambient ışık aurası (`box-shadow: 0 4px 16px var(--category-accent)`) ve hover esnasında `scale(1.08)` büyüme sağlandı.
+  - Sol kenara yumuşak dikey neon vurgu çizgisi (`border-radius: 0 4px 4px 0`) ve kategori renk parlaması bağlandı.
+  - İstatistik hapları zenginleştirildi; konu ve ileti sayıları (`components.category_list.posts_count_single/multiple` anahtarlarıyla TR/EN/DE) tabular rakamlarla şık cam pill rozetlerine kavuşturuldu.
+  - Alt kategori etiketleri (`.subcategory-pill`) modern yarı saydam chip'lere dönüştürüldü; sağdaki sönük ok butonu dairesel cam aksiyon düğmesi (`.category-card__action`) ile hover'da parlayan interaktif bir deneyime dönüştürüldü.
+- **Tartışma ve Konu Satırları Modernizasyonu (`themes/default/assets/css/forum/topics.css`, `themes/default/assets/css/forum/categories.css`)**:
+  - `.discussion-panel` ve `.discussion-row` satırları cam yüzey, pürüzsüz hover mikro geçişi ve sabitlenen konularda parlayan yakut/altın neon çizgiyle (`.discussion-row--pinned::before`) donatıldı.
+  - Yazar avatarlarına mikro parlak halka (`ring-1 ring-white/10`) ve dinamik renkli fallback avatarları entegre edildi.
+  - Arama ve filtre çubuğu (`.threads-toolbar`) koyu cam segmented formuna dönüştürüldü; arama girişinde odaklanma halkası (`ring-2 ring-primary/30`) ve buton geçişleri pürüzsüzleştirildi.
+  - Kategori detay sayfasındaki `.category-block`, `.forum-row` ve `.thread-row` bileşenleri yeni tasarım sistemine entegre edildi.
+- **Birim ve Çoklu Dil Desteği (`Category.php`, `CategoryListComponentTest.php`, `lang/tr|en|de/components.php`)**:
+  - `Category` varlığına `public ?int $threads_count = null;` ve `public ?int $posts_count = null;` tip tanımları eklenerek PHP dinamik özellik uyarısı önlendi.
+  - `CategoryListComponentTest::testRenderCategoryWithPostCount` testi eklendi; `tests/Unit/CategoryListComponentTest.php` 6/6 (%100) yeşil geçti.
+- **Derleme ve Doğrulama**:
+  - `npm run build` ile Tailwind CSS, Vite tema modülleri ve manifest dosyaları başarıyla derlendi.
+  - Vitest: 33 dosya, 198 test %100 yeşil.
+  - PHPUnit: `CategoryListComponentTest` (6/6 test), `CategorySystemAndRbacInheritanceTest` (4/4 test), `ViewComponentsDeepRenderingTest` (11/11 test), `ExhaustiveCategoryAndTopicFeaturesTest` (14/14 test) %100 yeşil.
+
 ## 2026-09-15 — Profil Avatar Katmanı, URL Üretimi, HTMX 403/404 Gezinme ve Ekran İdempotensi Düzeltmesi
 
 Kullanıcının talimatı doğrultusunda profil katmanlama, URL oluşturma, HTMX hata yönetimi ve idempotent ekran başlatma geliştirmeleri katı kurallarla (sıfır yorum satırı, sıfır hardcoded metin, temiz mimari, TR/EN/DE dil paritesi) tamamlanmıştır:

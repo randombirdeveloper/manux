@@ -37,8 +37,10 @@ $isAdmin = !empty($_SESSION['is_admin'])
             $navUrl = (string)($navItem['url'] ?? '/');
             $navLabel = !empty($navItem['label_key']) ? __((string)$navItem['label_key']) : (string)($navItem['label'] ?? '');
             $navIcon = (string)($navItem['icon'] ?? '');
-            $isActive = ($navUrl === '/' && ($currentUri === '/' || $currentUri === ''))
-                || ($navUrl !== '/' && str_starts_with($currentUri, $navUrl));
+            $navPath = (string)parse_url($navUrl, PHP_URL_PATH);
+            $currentPath = (string)parse_url($currentUri, PHP_URL_PATH);
+            $isActive = ($navPath === '/' && ($currentPath === '/' || $currentPath === ''))
+                || ($navPath !== '/' && $navPath !== '' && str_starts_with($currentPath, $navPath));
             $hasChildren = !empty($navItem['children']) && is_array($navItem['children']);
             ?>
             <?php if ($hasChildren): ?>

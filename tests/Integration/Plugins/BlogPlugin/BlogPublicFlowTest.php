@@ -100,4 +100,31 @@ final class BlogPublicFlowTest extends TestCase
         $tree = $commentService->getTreeForPost((int)$found->getId(), 'default', true);
         self::assertNotEmpty($tree);
     }
+
+    public function testPublicBlogListingRendersFilterFormWithActiveBadges(): void
+    {
+        $controller = app(\App\Plugins\BlogPlugin\HTTP\Controllers\BlogPublicController::class);
+        $request = new \App\Http\Psr7Request(
+            'GET',
+            '/blog?q=Architecture&scope=title&date_from=2026-01-01',
+            ['Accept' => 'text/html'],
+            '',
+            '1.1',
+            [],
+            [],
+            ['q' => 'Architecture', 'scope' => 'title', 'date_from' => '2026-01-01'],
+            ['tenant_id' => 'default']
+        );
+
+        $response = $controller->index($request);
+        self::assertSame(200, $response->getStatusCode());
+        $body = (string)$response->getBody();
+
+        self::assertStringContainsString('id="blog-filter-toggle"', $body);
+        self::assertStringContainsString('id="blog-filter-fields-panel"', $body);
+        self::assertStringContainsString('blog-active-filters', $body);
+        self::assertStringContainsString('blog-filter-badge', $body);
+        self::assertStringContainsString('Architecture', $body);
+    }
 }
+

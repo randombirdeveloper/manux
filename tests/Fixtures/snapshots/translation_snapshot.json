@@ -1677,6 +1677,8 @@
                 "anonymous_author": "Anonymous",
                 "pagination": "Pagination",
                 "pagination_summary": ":count articles found",
+                "posts_count": ":count posts",
+                "search_results": "Search Results",
                 "breadcrumbs": "Breadcrumbs",
                 "login": "Login",
                 "not_found_title": "Article Not Found",
@@ -1712,6 +1714,13 @@
                 "toc": "Table of Contents",
                 "related_posts": "You Might Also Like",
                 "sort": "Sort",
+                "filters": "Filters",
+                "toggle_filters": "Toggle filters",
+                "remove_filter": "Remove filter",
+                "date_range": "Date Range",
+                "search_button": "Search",
+                "all_categories": "All Categories",
+                "all_tags": "All Tags",
                 "ai_generated": "AI Generated",
                 "ai_generated_desc": "This content was created with AI assistance."
             },
@@ -1772,7 +1781,8 @@
                 "submit_for_review": "Submit for Review",
                 "preview": "Preview",
                 "no_posts_yet": "You have not created any blog posts yet.",
-                "write_first": "Write Your First Post"
+                "write_first": "Write Your First Post",
+                "write_blog": "Write Blog"
             },
             "editor": {
                 "new_article": "New Blog Article",
@@ -1978,10 +1988,15 @@
             "layout_saved": "Layout saved successfully",
             "layout_schema_json": "Layout Schema (JSON)",
             "live_designer_title": "Live Designer",
+            "open_live_designer": "Open Page Designer",
             "loading": "Loading page builder",
             "no_documents_to_publish": "No valid design documents found to publish.",
             "page_slug": "Page Slug",
             "page_slug_hint": "Page Slug (e.g. home, about, landing)",
+            "live_preview_active": "Live Design Preview (Draft #:id)",
+            "live_preview_exit": "Exit Preview",
+            "canvas_drag_section": "Move Section",
+            "canvas_drag_column": "Move Column",
             "preview": "Live Preview",
             "properties": "Properties",
             "publish": "Publish",
@@ -2226,7 +2241,9 @@
                 "count_single": ":count category",
                 "count_multiple": ":count categories",
                 "topics_count_single": ":count topic",
-                "topics_count_multiple": ":count topics"
+                "topics_count_multiple": ":count topics",
+                "posts_count_single": ":count post",
+                "posts_count_multiple": ":count posts"
             },
             "code_block": {
                 "copy": "Copy",
@@ -4528,6 +4545,14 @@
                 "stats": "Statistics"
             },
             "compiled_success": "Theme CSS stylesheet compiled successfully",
+            "customizer": {
+                "tab_colors": "Color Scheme",
+                "tab_layout": "Layout",
+                "tabs_label": "Customization",
+                "community_position_title": "Community Area",
+                "community_position_side": "Sidebar",
+                "community_position_bottom": "Bottom"
+            },
             "discussions": {
                 "title": "Discussions",
                 "search_placeholder": "Search forum...",
@@ -4632,6 +4657,10 @@
             "marketplace_disabled": "Theme marketplace integration is disabled.",
             "marketplace_error": "Unable to connect to theme marketplace repository",
             "mobile_menu": "Main Menu",
+            "navigation": {
+                "popular": "Popular",
+                "community": "Community"
+            },
             "orientation_horizontal": "Horizontal",
             "orientation_vertical": "Vertical",
             "pagination": {
@@ -4810,6 +4839,7 @@
                 "forums": "Forums",
                 "categories": "Categories",
                 "all_categories": "All Categories",
+                "community": "Community",
                 "popular": "Popular",
                 "recent": "Recent",
                 "bookmarks": "Bookmarks",
@@ -6733,6 +6763,8 @@
                 "anonymous_author": "Anonim",
                 "pagination": "Sayfalama",
                 "pagination_summary": ":count yazı bulundu",
+                "posts_count": ":count yazı",
+                "search_results": "Arama Sonuçları",
                 "breadcrumbs": "Sayfa Yolu",
                 "login": "Giriş Yap",
                 "not_found_title": "Yazı Bulunamadı",
@@ -6768,6 +6800,13 @@
                 "toc": "İçindekiler",
                 "related_posts": "İlginizi Çekebilecek Diğer Yazılar",
                 "sort": "Sıralama",
+                "filters": "Filtreler",
+                "toggle_filters": "Filtreleri aç/kapat",
+                "remove_filter": "Filtreyi kaldır",
+                "date_range": "Tarih Aralığı",
+                "search_button": "Ara",
+                "all_categories": "Tüm Kategoriler",
+                "all_tags": "Tüm Etiketler",
                 "ai_generated": "AI ile yazıldı",
                 "ai_generated_desc": "Bu içerik yapay zeka desteği ile hazırlanmıştır."
             },
@@ -6828,7 +6867,8 @@
                 "submit_for_review": "Onaya Gönder",
                 "preview": "Önizleme",
                 "no_posts_yet": "Henüz oluşturduğunuz bir blog yazısı yok.",
-                "write_first": "İlk Yazınızı Yazın"
+                "write_first": "İlk Yazınızı Yazın",
+                "write_blog": "Blog Yaz"
             },
             "editor": {
                 "new_article": "Yeni Blog Yazısı",
@@ -7034,10 +7074,15 @@
             "layout_saved": "Sayfa düzeni başarıyla kaydedildi",
             "layout_schema_json": "Yerleşim Şeması (JSON)",
             "live_designer_title": "Tasarım Düzenleyicisi",
+            "open_live_designer": "Sayfa Düzenleyicisini Aç",
             "loading": "Sayfa oluşturucu yükleniyor",
             "no_documents_to_publish": "Yayınlanacak geçerli bir tasarım belgesi bulunamadı.",
             "page_slug": "Sayfa Kısa Adı (Slug)",
             "page_slug_hint": "Sayfa Kısa Adı (Örn: home, about, landing)",
+            "live_preview_active": "Canlı Tasarım Önizlemesi (Taslak #:id)",
+            "live_preview_exit": "Önizlemeyi Kapat",
+            "canvas_drag_section": "Bölümü Taşı",
+            "canvas_drag_column": "Sütunu Taşı",
             "preview": "Canlı Önizleme",
             "properties": "Özellikler",
             "publish": "Yayınla",
@@ -7282,7 +7327,9 @@
                 "count_single": ":count kategori",
                 "count_multiple": ":count kategori",
                 "topics_count_single": ":count konu",
-                "topics_count_multiple": ":count konu"
+                "topics_count_multiple": ":count konu",
+                "posts_count_single": ":count ileti",
+                "posts_count_multiple": ":count ileti"
             },
             "code_block": {
                 "copy": "Kopyala",
@@ -9584,6 +9631,14 @@
                 "stats": "İstatistikler"
             },
             "compiled_success": "Tema CSS stil dosyası başarıyla derlendi",
+            "customizer": {
+                "tab_colors": "Renk Şeması",
+                "tab_layout": "Düzen",
+                "tabs_label": "Özelleştirme",
+                "community_position_title": "Topluluk Alanı",
+                "community_position_side": "Yan Sütun",
+                "community_position_bottom": "Alt Bölüm"
+            },
             "discussions": {
                 "title": "Tartışmalar",
                 "search_placeholder": "Forumda ara...",
@@ -9688,6 +9743,10 @@
             "marketplace_disabled": "Tema pazarı entegrasyonu devre dışı.",
             "marketplace_error": "Tema pazarı sunucusuna bağlanılamadı",
             "mobile_menu": "Ana Menü",
+            "navigation": {
+                "popular": "Popüler",
+                "community": "Topluluk"
+            },
             "orientation_horizontal": "Yatay",
             "orientation_vertical": "Dikey",
             "pagination": {
@@ -9866,6 +9925,7 @@
                 "forums": "Forumlar",
                 "categories": "Kategoriler",
                 "all_categories": "Tüm Kategoriler",
+                "community": "Topluluk",
                 "popular": "Popüler",
                 "recent": "Son Başlıklar",
                 "bookmarks": "Yer İmleri",
@@ -11789,6 +11849,8 @@
                 "anonymous_author": "Anonym",
                 "pagination": "Seitennummerierung",
                 "pagination_summary": ":count Artikel gefunden",
+                "posts_count": ":count Beiträge",
+                "search_results": "Suchergebnisse",
                 "breadcrumbs": "Brotkrumennavigation",
                 "login": "Anmelden",
                 "not_found_title": "Artikel nicht gefunden",
@@ -11824,6 +11886,13 @@
                 "toc": "Inhaltsverzeichnis",
                 "related_posts": "Das könnte Sie auch interessieren",
                 "sort": "Sortierung",
+                "filters": "Filter",
+                "toggle_filters": "Filter ein-/ausblenden",
+                "remove_filter": "Filter entfernen",
+                "date_range": "Datumsbereich",
+                "search_button": "Suchen",
+                "all_categories": "Alle Kategorien",
+                "all_tags": "Alle Schlagwörter",
                 "ai_generated": "Mit KI generiert",
                 "ai_generated_desc": "Dieser Inhalt wurde mit Unterstützung von künstlicher Intelligenz erstellt."
             },
@@ -11884,7 +11953,8 @@
                 "submit_for_review": "Zur Überprüfung einreichen",
                 "preview": "Vorschau",
                 "no_posts_yet": "Sie haben noch keine Blogbeiträge erstellt.",
-                "write_first": "Ersten Beitrag schreiben"
+                "write_first": "Ersten Beitrag schreiben",
+                "write_blog": "Blog schreiben"
             },
             "editor": {
                 "new_article": "Neuer Blog-Artikel",
@@ -12090,10 +12160,15 @@
             "layout_saved": "Layout erfolgreich gespeichert",
             "layout_schema_json": "Layout-Schema (JSON)",
             "live_designer_title": "Live-Designer",
+            "open_live_designer": "Seitendesigner öffnen",
             "loading": "Seiten-Builder wird geladen",
             "no_documents_to_publish": "Keine gültigen Designdokumente zum Veröffentlichen gefunden.",
             "page_slug": "Seiten-Slug",
             "page_slug_hint": "Seiten-Slug (z.B. home, about, landing)",
+            "live_preview_active": "Live-Design-Vorschau (Entwurf #:id)",
+            "live_preview_exit": "Vorschau beenden",
+            "canvas_drag_section": "Abschnitt verschieben",
+            "canvas_drag_column": "Spalte verschieben",
             "preview": "Live-Vorschau",
             "properties": "Eigenschaften",
             "publish": "Veröffentlichen",
@@ -12338,7 +12413,9 @@
                 "count_single": ":count Kategorie",
                 "count_multiple": ":count Kategorien",
                 "topics_count_single": ":count Thema",
-                "topics_count_multiple": ":count Themen"
+                "topics_count_multiple": ":count Themen",
+                "posts_count_single": ":count Beitrag",
+                "posts_count_multiple": ":count Beiträge"
             },
             "code_block": {
                 "copy": "Kopieren",
@@ -14640,6 +14717,14 @@
                 "stats": "Statistiken"
             },
             "compiled_success": "Theme-CSS-Stylesheet erfolgreich kompiliert",
+            "customizer": {
+                "tab_colors": "Farbschema",
+                "tab_layout": "Layout",
+                "tabs_label": "Anpassung",
+                "community_position_title": "Community-Bereich",
+                "community_position_side": "Seitenleiste",
+                "community_position_bottom": "Unten"
+            },
             "discussions": {
                 "title": "Diskussionen",
                 "search_placeholder": "Forum durchsuchen...",
@@ -14744,6 +14829,10 @@
             "marketplace_disabled": "Die Theme-Marktplatzintegration ist deaktiviert.",
             "marketplace_error": "Keine Verbindung zum Theme-Marketplace-Repository möglich",
             "mobile_menu": "Hauptmenü",
+            "navigation": {
+                "popular": "Beliebt",
+                "community": "Community"
+            },
             "orientation_horizontal": "Horizontal",
             "orientation_vertical": "Vertikal",
             "pagination": {
@@ -14922,6 +15011,7 @@
                 "forums": "Foren",
                 "categories": "Kategorien",
                 "all_categories": "Alle Kategorien",
+                "community": "Community",
                 "popular": "Beliebt",
                 "recent": "Neueste",
                 "bookmarks": "Lesezeichen",

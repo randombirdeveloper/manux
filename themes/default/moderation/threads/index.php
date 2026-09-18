@@ -43,7 +43,7 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
                 <table class="w-full text-left border-collapse text-sm">
                     <thead>
                         <tr class="border-b border-dark-border text-xs text-slate-400 uppercase bg-dark-card">
-                            <th class="p-4 w-8"><input type="checkbox" id="select-all" class="rounded bg-dark-surface border-dark-border text-indigo-600"></th>
+                            <th class="p-4 w-8"><input type="checkbox" id="select-all" class="form-checkbox table-checkbox"></th>
                             <th class="p-4"><?= sanitize(__('moderation.title')) ?></th>
                             <th class="p-4"><?= sanitize(__('moderation.category')) ?></th>
                             <th class="p-4"><?= sanitize(__('moderation.date')) ?></th>
@@ -56,7 +56,7 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
                         <?php else: ?>
                             <?php foreach ($threads as $t): ?>
                                 <tr class="hover:bg-dark-hover transition">
-                                    <td class="p-4"><input type="checkbox" name="thread_ids[]" value="<?= (int)$t->id ?>" class="thread-checkbox rounded bg-dark-surface border-dark-border text-indigo-600"></td>
+                                    <td class="p-4"><input type="checkbox" name="thread_ids[]" value="<?= (int)$t->id ?>" class="thread-checkbox form-checkbox table-checkbox"></td>
                                     <td class="p-4">
                                         <div class="font-medium text-white"><?= sanitize($t->title) ?></div>
                                         <?php if (!empty($t->deleted_at)): ?>

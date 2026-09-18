@@ -21,15 +21,15 @@ $hasFooterBg = $footerBgUrl !== null && $footerBgUrl !== '';
 $showSocial = !isset($show_social) || (bool)$show_social;
 $showQuickLinks = !isset($show_quick_links) || (bool)$show_quick_links;
 ?>
-<footer class="site-footer<?= $hasFooterBg ? ' site-footer--has-bg' : '' ?>" id="site-footer" role="contentinfo"<?= $hasFooterBg ? ' data-footer-bg="' . sanitize($footerBgUrl) . '"' : '' ?>>
+<footer class="site-footer<?= $hasFooterBg ? ' site-footer--has-bg' : '' ?>" id="site-footer" data-shell-section="shell-footer" role="contentinfo"<?= $hasFooterBg ? ' data-footer-bg="' . sanitize($footerBgUrl) . '"' : '' ?>>
     <?php if ($hasFooterBg): ?>
         <div class="site-footer__bg-layer" aria-hidden="true">
             <img src="<?= sanitize($footerBgUrl) ?>" alt="" class="site-footer__bg-img" />
         </div>
     <?php endif; ?>
     <div class="site-container">
-        <div class="site-footer__grid">
-            <div class="site-footer__col">
+        <div class="site-footer__grid" data-shell-container="footer-columns">
+            <div class="site-footer__col" data-shell-col="brand">
                 <div class="footer-brand">
                     <span class="footer-brand__icon">
                         <i class="<?= sanitize(normalize_fa_icon((string)$footerLogoIcon, 'fa-comments')) ?>"></i>
@@ -42,7 +42,7 @@ $showQuickLinks = !isset($show_quick_links) || (bool)$show_quick_links;
             </div>
 
             <?php if ($showQuickLinks || $showSocial): ?>
-            <div class="site-footer__col">
+            <div class="site-footer__col" data-shell-col="links">
                 <?php if ($showQuickLinks): ?>
                 <div>
                     <h3 class="site-footer__title">
@@ -84,7 +84,7 @@ $showQuickLinks = !isset($show_quick_links) || (bool)$show_quick_links;
             </div>
             <?php endif; ?>
 
-            <div class="site-footer__col">
+            <div class="site-footer__col" data-shell-col="newsletter">
                 <?php $isAuthPage = in_array($currentRouteName ?? '', ['login', 'login.post', 'register', 'register.post'], true) || (function_exists('route') && (str_contains((string)($_SERVER['REQUEST_URI'] ?? ''), route('login')) || str_contains((string)($_SERVER['REQUEST_URI'] ?? ''), route('register')))); ?>
                 <?php if (!$isAuthPage): ?>
                 <div>

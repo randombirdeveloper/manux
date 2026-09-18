@@ -37,29 +37,25 @@ $revision = (int)($pref->revision ?? 1);
                 </label>
 
                 <div class="space-y-3">
-                    <label class="flex items-start gap-3 p-3.5 rounded-xl border border-base-300 hover:border-primary/50 cursor-pointer transition">
-                        <input type="radio"
-                               name="default_feed_tab"
-                               value="community"
-                               class="form-radio mt-0.5 text-primary focus:ring-primary"
-                               <?= $feedTab === 'community' ? 'checked' : '' ?> />
-                        <div class="space-y-0.5">
-                            <span class="block font-semibold text-sm text-color"><?= sanitize(__('feeds.tabs.community') ?? __('theme.profile.threads')) ?></span>
-                            <span class="block text-xs text-muted"><?= sanitize(__('feeds.tabs.community_desc') ?? '') ?></span>
-                        </div>
-                    </label>
+                    <?= render_form_radio([
+                        'id' => 'feed_tab_community',
+                        'name' => 'default_feed_tab',
+                        'value' => 'community',
+                        'label' => (string)(__('feeds.tabs.community') ?? __('theme.profile.threads')),
+                        'description' => (string)(__('feeds.tabs.community_desc') ?? ''),
+                        'checked' => $feedTab === 'community',
+                        'card' => true,
+                    ]) ?>
 
-                    <label class="flex items-start gap-3 p-3.5 rounded-xl border border-base-300 hover:border-primary/50 cursor-pointer transition">
-                        <input type="radio"
-                               name="default_feed_tab"
-                               value="personal"
-                               class="form-radio mt-0.5 text-primary focus:ring-primary"
-                               <?= $feedTab === 'personal' ? 'checked' : '' ?> />
-                        <div class="space-y-0.5">
-                            <span class="block font-semibold text-sm text-color"><?= sanitize(__('feeds.tabs.personal') ?? __('theme.profile_nav.subscriptions')) ?></span>
-                            <span class="block text-xs text-muted"><?= sanitize(__('feeds.tabs.personal_desc') ?? '') ?></span>
-                        </div>
-                    </label>
+                    <?= render_form_radio([
+                        'id' => 'feed_tab_personal',
+                        'name' => 'default_feed_tab',
+                        'value' => 'personal',
+                        'label' => (string)(__('feeds.tabs.personal') ?? __('theme.profile_nav.subscriptions')),
+                        'description' => (string)(__('feeds.tabs.personal_desc') ?? ''),
+                        'checked' => $feedTab === 'personal',
+                        'card' => true,
+                    ]) ?>
                 </div>
             </div>
 

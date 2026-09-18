@@ -20,3 +20,4 @@
 @import url('./community.css') layer(pages);
 @import url('./search.css') layer(pages);
 @import url('./thread-composer.css') layer(components);
+@import url('./live-designer.css') layer(components);

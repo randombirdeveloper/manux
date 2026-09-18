@@ -171,8 +171,10 @@ class CategoryListComponent extends AbstractComponent
             $desc = $this->sanitize($cat->description ?? '');
             $rawIcon = (string)($cat->icon ?? 'fa-folder');
             $layoutType = $cat->layout_type ?? 'large';
-            $catColor = !empty($cat->color) ? $this->sanitize((string)$cat->color) : '';
-            $colorStyle = $catColor !== '' ? " style='color: {$catColor};'" : '';
+            $catColor = !empty($cat->color)
+                ? $this->sanitize((string)$cat->color)
+                : 'var(--color-primary)';
+            $colorStyle = $catColor !== 'var(--color-primary)' ? " style='color: {$catColor};'" : '';
 
             $iconMarkup = is_fa_icon($rawIcon)
                 ? "<i class='" . sanitize(normalize_fa_icon($rawIcon, 'fa-folder')) . "'></i>"
@@ -180,13 +182,14 @@ class CategoryListComponent extends AbstractComponent
 
             $catUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId]);
             $compactModifier = $layoutType === 'compact' ? ' category-card--compact' : '';
+            $cardStyle = $catColor !== 'var(--color-primary)' ? " style='--category-accent: {$catColor};'" : '';
 
             $threadCount = (int)($cat->threads_count ?? ($cat->thread_count ?? ($threadRepo !== null ? $threadRepo->count(['category_id' => $catId]) : 0)));
             $topicsWord = $threadCount === 1
                 ? (string)__('components.category_list.topics_count_single', ['count' => (string)$threadCount])
                 : (string)__('components.category_list.topics_count_multiple', ['count' => (string)$threadCount]);
 
-            $html .= "<div class='category-card card{$compactModifier}' data-href='{$catUrl}' role='link' tabindex='0'>
+            $html .= "<div class='category-card card{$compactModifier}' data-href='{$catUrl}' role='link' tabindex='0'{$cardStyle}>
                 <div class='category-card__inner'>";
 
             if ($showIcons) {
@@ -204,11 +207,23 @@ class CategoryListComponent extends AbstractComponent
                 $html .= "<p class='category-card__desc'>{$desc}</p>";
             }
 
+            $postCount = (int)($cat->posts_count ?? ($cat->post_count ?? 0));
+
             $html .= "<div class='category-card__meta'>
-                <span class='category-card__meta-item'>
+                <span class='category-card__meta-item category-card__meta-item--topics'>
                     <i class='fa-regular fa-comments text-[11px] mr-1'></i>{$topicsWord}
-                </span>
-            </div>";
+                </span>";
+
+            if ($postCount > 0) {
+                $postsWord = $postCount === 1
+                    ? (string)__('components.category_list.posts_count_single', ['count' => (string)$postCount])
+                    : (string)__('components.category_list.posts_count_multiple', ['count' => (string)$postCount]);
+                $html .= "<span class='category-card__meta-item category-card__meta-item--posts'>
+                    <i class='fa-regular fa-message text-[11px] mr-1'></i>{$postsWord}
+                </span>";
+            }
+
+            $html .= "</div>";
 
             if ($showSub && !empty($subCategoriesMap[$catId])) {
                 $allSubs = $subCategoriesMap[$catId];
@@ -244,7 +259,7 @@ class CategoryListComponent extends AbstractComponent
                 $html .= "</div>";
             }
 
-            $html .= "</div></div></div>";
+            $html .= "</div><div class='category-card__action' aria-hidden='true'><i class='fa-solid fa-chevron-right category-card__arrow'></i></div></div></div>";
         }
 
         $html .= "</div>";

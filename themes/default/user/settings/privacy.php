@@ -78,14 +78,14 @@ $showVisitors = (bool)($privacy->show_profile_visitors ?? true);
                 </div>
 
                 <div class="md:col-span-2 pt-2">
-                    <label class="inline-flex items-center gap-2 cursor-pointer select-none">
-                        <input type="checkbox"
-                               name="show_profile_visitors"
-                               value="1"
-                               class="form-checkbox rounded border-base-300 text-primary focus:ring-primary"
-                               <?= $showVisitors ? 'checked' : '' ?> />
-                        <span class="text-sm font-medium text-color"><?= sanitize(__('theme.profile.show_visitors')) ?></span>
-                    </label>
+                    <?= render_form_checkbox([
+                        'id' => 'show_profile_visitors',
+                        'name' => 'show_profile_visitors',
+                        'value' => '1',
+                        'label' => (string)__('theme.profile.show_visitors'),
+                        'checked' => $showVisitors,
+                        'switch' => true,
+                    ]) ?>
                 </div>
             </div>
 

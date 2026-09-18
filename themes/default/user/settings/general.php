@@ -22,68 +22,58 @@ $version = (int)($user->version ?? 1);
             <input type="hidden" name="csrf_token" value="<?= sanitize($csrfToken) ?>" />
             <input type="hidden" name="version" value="<?= $version ?>" />
 
-            <div class="form-group space-y-1.5">
-                <label for="username" class="block text-sm font-semibold text-color">
-                    <?= sanitize(__('members.username')) ?>
-                </label>
-                <input type="text"
-                       id="username"
-                       name="username"
-                       class="form-control w-full"
-                       value="<?= sanitize($username) ?>"
-                       required
-                       minlength="3"
-                       maxlength="100" />
-            </div>
+            <?= render_form_input([
+                'id' => 'username',
+                'name' => 'username',
+                'label' => __('members.username'),
+                'value' => $username,
+                'icon' => 'fa-solid fa-user',
+                'required' => true,
+                'minlength' => 3,
+                'maxlength' => 100,
+            ]) ?>
 
-            <div class="form-group space-y-1.5">
-                <label for="custom_title" class="block text-sm font-semibold text-color">
-                    <?= sanitize(__('members.custom_title')) ?>
-                </label>
-                <input type="text"
-                       id="custom_title"
-                       name="custom_title"
-                       class="form-control w-full"
-                       value="<?= sanitize($customTitle) ?>"
-                       maxlength="100"
-                       placeholder="<?= sanitize(__('members.custom_title')) ?>" />
-            </div>
+            <?= render_form_input([
+                'id' => 'custom_title',
+                'name' => 'custom_title',
+                'label' => __('members.custom_title'),
+                'value' => $customTitle,
+                'placeholder' => __('members.custom_title'),
+                'icon' => 'fa-solid fa-id-badge',
+                'maxlength' => 100,
+            ]) ?>
 
-            <div class="form-group space-y-1.5">
-                <label for="birthday" class="block text-sm font-semibold text-color">
-                    <?= sanitize(__('theme.profile.birthday_date')) ?>
-                </label>
-                <input type="date"
-                       id="birthday"
-                       name="birthday"
-                       class="form-control w-full"
-                       value="<?= sanitize($birthday) ?>" />
-            </div>
+            <?= render_form_input([
+                'id' => 'birthday',
+                'name' => 'birthday',
+                'type' => 'date',
+                'label' => __('theme.profile.birthday_date'),
+                'value' => $birthday,
+                'icon' => 'fa-solid fa-cake-candles',
+            ]) ?>
 
-            <div class="form-group space-y-1.5">
-                <label for="signature" class="block text-sm font-semibold text-color">
-                    <?= sanitize(__('members.signature')) ?>
-                </label>
-                <textarea id="signature"
-                          name="signature"
-                          rows="4"
-                          class="form-control w-full"
-                          maxlength="2000"
-                          placeholder="<?= sanitize(__('members.signature')) ?>"><?= sanitize($signature) ?></textarea>
-            </div>
+            <?= render_form_textarea([
+                'id' => 'signature',
+                'name' => 'signature',
+                'label' => __('members.signature'),
+                'value' => $signature,
+                'placeholder' => __('members.signature'),
+                'icon' => 'fa-solid fa-signature',
+                'rows' => 4,
+                'maxlength' => 2000,
+            ]) ?>
 
-            <div class="form-group space-y-1.5 border-t pt-4">
-                <label for="current_password" class="block text-sm font-semibold text-color">
-                    <?= sanitize(__('members.current_password')) ?>
-                </label>
-                <input type="password"
-                       id="current_password"
-                       name="current_password"
-                       class="form-control w-full"
-                       autocomplete="current-password"
-                       placeholder="••••••••" />
-                <p class="text-xs text-muted mt-1"><?= sanitize(__('theme.profile.security_password_hint') ?? __('members.invalid_current_password')) ?></p>
-            </div>
+            <?= render_form_input([
+                'id' => 'current_password',
+                'name' => 'current_password',
+                'type' => 'password',
+                'label' => __('members.current_password'),
+                'placeholder' => '••••••••',
+                'icon' => 'fa-solid fa-lock',
+                'autocomplete' => 'current-password',
+                'help' => __('theme.profile.security_password_hint') ?? __('members.invalid_current_password'),
+                'group_class' => 'form-group space-y-1.5 border-t pt-4',
+            ]) ?>
 
             <div class="flex items-center justify-end pt-2">
                 <button type="submit" class="btn btn--primary">

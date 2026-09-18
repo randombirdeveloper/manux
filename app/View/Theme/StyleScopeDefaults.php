@@ -61,7 +61,6 @@ final class StyleScopeDefaults
                 $enqueuedScripts['csp_style_registry_js'],
                 $enqueuedScripts['admin_sidebar_js'],
                 $enqueuedScripts['admin_header_popovers_js'],
-                $enqueuedScripts['admin_custom_select_js'],
                 $enqueuedScripts['admin_table_export_js'],
                 $enqueuedScripts['admin_upload_fields_js'],
                 $enqueuedScripts['admin_theme_customizer_js'],
@@ -104,7 +103,7 @@ final class StyleScopeDefaults
 
         $isDebug = $this->resolveDebug();
         $defaultStyles = ['theme_core', 'fontawesome', 'sweetalert2', 'outfit'];
-        $defaultScripts = ['sweetalert2_js', 'htmx', 'theme_app_js', 'theme_header_js', 'theme_mobile_bar_js'];
+        $defaultScripts = ['sweetalert2_js', 'htmx', 'theme_app_js', 'theme_header_js', 'theme_mobile_bar_js', 'admin_custom_select_js'];
 
         if ($scope === 'admin') {
             if ($isDebug) {
@@ -119,7 +118,6 @@ final class StyleScopeDefaults
             $defaultScripts[] = 'csp_style_registry_js';
             $defaultScripts[] = 'admin_sidebar_js';
             $defaultScripts[] = 'admin_header_popovers_js';
-            $defaultScripts[] = 'admin_custom_select_js';
             $defaultScripts[] = 'admin_table_export_js';
             $defaultScripts[] = 'admin_upload_fields_js';
             $defaultScripts[] = 'admin_theme_customizer_js';

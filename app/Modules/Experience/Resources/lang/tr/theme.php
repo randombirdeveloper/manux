@@ -40,6 +40,14 @@ return [
         'stats' => 'İstatistikler',
     ],
     'compiled_success' => 'Tema CSS stil dosyası başarıyla derlendi',
+    'customizer' => [
+        'tab_colors' => 'Renk Şeması',
+        'tab_layout' => 'Düzen',
+        'tabs_label' => 'Özelleştirme',
+        'community_position_title' => 'Topluluk Alanı',
+        'community_position_side' => 'Yan Sütun',
+        'community_position_bottom' => 'Alt Bölüm',
+    ],
     'discussions' => [
         'title' => 'Tartışmalar',
         'search_placeholder' => 'Forumda ara...',
@@ -144,6 +152,10 @@ return [
     'marketplace_disabled' => 'Tema pazarı entegrasyonu devre dışı.',
     'marketplace_error' => 'Tema pazarı sunucusuna bağlanılamadı',
     'mobile_menu' => 'Ana Menü',
+    'navigation' => [
+        'popular' => 'Popüler',
+        'community' => 'Topluluk',
+    ],
     'orientation_horizontal' => 'Yatay',
     'orientation_vertical' => 'Dikey',
     'pagination' => [
@@ -322,6 +334,7 @@ return [
         'forums' => 'Forumlar',
         'categories' => 'Kategoriler',
         'all_categories' => 'Tüm Kategoriler',
+        'community' => 'Topluluk',
         'popular' => 'Popüler',
         'recent' => 'Son Başlıklar',
         'bookmarks' => 'Yer İmleri',

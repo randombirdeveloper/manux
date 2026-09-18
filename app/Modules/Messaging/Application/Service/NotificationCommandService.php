@@ -12,7 +12,11 @@ class NotificationCommandService
 
     public function __construct(?NotificationCommandPortInterface $port = null)
     {
-        $this->port = $port ?? (function_exists('app') && app()->has(NotificationCommandPortInterface::class) ? app(NotificationCommandPortInterface::class) : null);
+        $resolved = $port ?? (function_exists('app') && app()->has(NotificationCommandPortInterface::class) ? app(NotificationCommandPortInterface::class) : null);
+        if ($resolved === null) {
+            $resolved = new \App\Modules\Messaging\Infrastructure\Persistence\DatabaseNotificationCommandPort();
+        }
+        $this->port = $resolved;
     }
 
     public function markAllRead(int $userId): int

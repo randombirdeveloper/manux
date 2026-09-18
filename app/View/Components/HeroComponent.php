@@ -86,10 +86,9 @@ class HeroComponent extends AbstractComponent
                         <p class='hero-card__subtitle hero-card__subtitle--compact'>{$memberSubtitle}</p>
                     </div>
                     <div class='hero-card__actions hero-card__actions--compact'>
-                        <a href='{$newTopicUrl}' class='btn btn--primary btn--sm'>
-                            <i class='fa-solid fa-plus' aria-hidden='true'></i><span>{$newTopicText}</span>
+                        <a href='{$exploreUrl}' class='btn btn--secondary btn--sm'>
+                            <i class='fa-solid fa-compass mr-1.5' aria-hidden='true'></i><span>{$exploreText}</span>
                         </a>
-                        <a href='{$exploreUrl}' class='hero-card__link'>{$exploreText}</a>
                     </div>
                 </div>
             </section>";

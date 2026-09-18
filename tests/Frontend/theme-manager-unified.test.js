@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { JSDOM } from 'jsdom';
+import { JSDOM, VirtualConsole } from 'jsdom';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { routePath } from './routes.js';
@@ -37,7 +37,8 @@ describe('Unified ThemeManager & Transition Optimization', () => {
                     <button type="button" data-theme-mode="auto" aria-pressed="false">Auto</button>
                     <button type="button" data-theme-accent="crimson" aria-pressed="true"><span class="check-icon"></span></button>
                     <button type="button" data-theme-accent="indigo" aria-pressed="false"><span class="check-icon opacity-0"></span></button>
-                    <button type="button" data-theme-accent="emerald" aria-pressed="false"><span class="check-icon opacity-0"></span></button>
+                    <button type="button" data-theme-layout="classic" aria-pressed="true">Header</button>
+                    <button type="button" data-theme-layout="sidebar" aria-pressed="false">Sidebar</button>
                     <button type="button" data-theme-reset>Reset</button>
                 </div>
 
@@ -52,9 +53,13 @@ describe('Unified ThemeManager & Transition Optimization', () => {
             </html>
         `;
 
+        const virtualConsole = new VirtualConsole();
+        virtualConsole.sendTo(console, { omitJSDOMErrors: true });
+
         dom = new JSDOM(html, {
             url: 'https://forum.example.test',
             runScripts: 'outside-only',
+            virtualConsole,
         });
 
         window = dom.window;
@@ -349,4 +354,57 @@ describe('Unified ThemeManager & Transition Optimization', () => {
         expect(newIndigoBtn.getAttribute('aria-pressed')).toBe('true');
         expect(newCheck.classList.contains('opacity-0')).toBe(false);
     });
+
+    it('switches navigation layout, persists in cookies and localStorage, and updates UI controls', () => {
+        createEnvironment();
+        window.eval(scriptSource);
+
+        expect(window.ThemeManager.getState().layout).toBe('classic');
+        expect(document.querySelector('button[data-theme-layout="classic"]').getAttribute('aria-pressed')).toBe('true');
+        expect(document.querySelector('button[data-theme-layout="sidebar"]').getAttribute('aria-pressed')).toBe('false');
+
+        window.ThemeManager.applyLayout('sidebar', { skipReload: true });
+
+        expect(window.ThemeManager.getState().layout).toBe('sidebar');
+        expect(window.localStorage.getItem('forum_layout_mode')).toBe('sidebar');
+        expect(window.localStorage.getItem('layout_mode')).toBe('sidebar');
+        expect(document.cookie).toContain('forum_layout_mode=sidebar');
+        expect(document.cookie).toContain('layout_mode=sidebar');
+        expect(document.querySelector('button[data-theme-layout="sidebar"]').getAttribute('aria-pressed')).toBe('true');
+        expect(document.querySelector('button[data-theme-layout="classic"]').getAttribute('aria-pressed')).toBe('false');
+
+        window.ThemeManager.applyLayout('classic', { skipReload: true });
+        expect(window.ThemeManager.getState().layout).toBe('classic');
+        expect(document.cookie).toContain('forum_layout_mode=classic');
+
+        expect(window.ThemeManager.applyLayout('header', { skipReload: true })).toBe(false);
+
+        const maliciousResult = window.ThemeManager.applyLayout('<script>alert("xss")</script>', { skipReload: true });
+        expect(maliciousResult).toBe(false);
+        expect(window.ThemeManager.getState().layout).toBe('classic');
+    });
+
+    it('persists theme mode and accent into cookies alongside localStorage', () => {
+        createEnvironment();
+        window.eval(scriptSource);
+
+        window.ThemeManager.apply({ mode: 'light', accent: 'indigo' });
+
+        expect(document.cookie).toContain('theme_mode=light');
+        expect(document.cookie).toContain('theme_accent=indigo');
+        expect(window.localStorage.getItem('theme_mode')).toBe('light');
+        expect(window.localStorage.getItem('theme_accent')).toBe('indigo');
+    });
+
+    it('delegates click on layout buttons to applyLayout', () => {
+        createEnvironment();
+        window.eval(scriptSource);
+
+        const sidebarBtn = document.querySelector('button[data-theme-layout="sidebar"]');
+        sidebarBtn.click();
+
+        expect(window.ThemeManager.getState().layout).toBe('sidebar');
+        expect(document.cookie).toContain('forum_layout_mode=sidebar');
+    });
 });
+

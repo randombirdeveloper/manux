@@ -283,17 +283,17 @@ if ($isEdit) {
 
             <div class="thread-composer__options">
                 <label class="thread-composer__checkbox-label">
-                    <input type="checkbox" id="togglePinned" name="is_pinned" value="1" <?= $valPinned ? 'checked' : '' ?> />
+                    <input type="checkbox" id="togglePinned" name="is_pinned" value="1" class="form-checkbox" <?= $valPinned ? 'checked' : '' ?> />
                     <span><i class="fa-solid fa-thumbtack mr-1 text-primary"></i><?= sanitize((string)__('messages.pinned')) ?></span>
                 </label>
 
                 <label class="thread-composer__checkbox-label">
-                    <input type="checkbox" id="toggleLocked" name="is_locked" value="1" <?= $valLocked ? 'checked' : '' ?> />
+                    <input type="checkbox" id="toggleLocked" name="is_locked" value="1" class="form-checkbox" <?= $valLocked ? 'checked' : '' ?> />
                     <span><i class="fa-solid fa-lock mr-1 text-warning"></i><?= sanitize((string)__('theme.thread.locked')) ?></span>
                 </label>
 
                 <label class="thread-composer__checkbox-label">
-                    <input type="checkbox" id="toggleAdult" name="is_adult" value="1" <?= $valAdult ? 'checked' : '' ?> />
+                    <input type="checkbox" id="toggleAdult" name="is_adult" value="1" class="form-checkbox" <?= $valAdult ? 'checked' : '' ?> />
                     <span><i class="fa-solid fa-shield-halved mr-1 text-rose-500"></i><?= sanitize((string)__('adult_content.is_adult_field')) ?></span>
                 </label>
             </div>

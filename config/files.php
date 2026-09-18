@@ -77,6 +77,7 @@ return [
     'helpers.routing' => 'app/Support/Helpers/routing.php',
     'helpers.view' => 'app/Support/Helpers/view.php',
     'helpers.view_components' => 'app/Support/Helpers/view_components.php',
+    'helpers.form_components' => 'app/Support/Helpers/form_components.php',
     'helpers.security' => 'app/Support/Helpers/security.php',
 
     'routes.operations.web' => 'app/Modules/Operations/Infrastructure/Http/Routes/web.php',

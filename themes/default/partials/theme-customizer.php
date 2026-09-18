@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+$isSidebarLayoutActive = isset($isSidebarLayout) ? (bool)$isSidebarLayout : false;
+$activeCommunityPos = isset($_COOKIE['community_layout_position']) && in_array($_COOKIE['community_layout_position'], ['side', 'bottom'], true)
+    ? $_COOKIE['community_layout_position']
+    : 'side';
 ?>
 <button type="button" id="theme-customizer-toggle" data-theme-customizer-toggle aria-label="<?= sanitize(__('admin.theme_widget.title')) ?>" aria-expanded="false" aria-controls="theme-customizer-panel" title="<?= sanitize(__('admin.theme_widget.title')) ?>" class="theme-customizer-toggle">
     <i class="fa-solid fa-palette"></i>
@@ -18,38 +22,81 @@ declare(strict_types=1);
         </button>
     </div>
 
-    <div class="theme-customizer-section">
-        <label class="theme-customizer-label"><?= sanitize(__('admin.theme_widget.appearance_mode')) ?></label>
-        <div class="theme-customizer-grid-2">
-            <button type="button" data-theme-mode="dark" aria-pressed="false" class="theme-mode-btn">
-                <i class="fa-solid fa-moon text-primary"></i>
-                <span><?= sanitize(__('admin.theme_widget.dark_mode')) ?></span>
-            </button>
-            <button type="button" data-theme-mode="light" aria-pressed="false" class="theme-mode-btn">
-                <i class="fa-solid fa-sun text-warning"></i>
-                <span><?= sanitize(__('admin.theme_widget.light_mode')) ?></span>
-            </button>
+    <div class="theme-customizer-tabs" role="tablist" aria-label="<?= sanitize(__('theme.customizer.tabs_label')) ?>">
+        <button type="button" role="tab" id="tab-btn-colors" aria-selected="true" aria-controls="tab-pane-colors" class="theme-customizer-tab active" data-tab-target="colors">
+            <i class="fa-solid fa-palette"></i>
+            <span><?= sanitize(__('theme.customizer.tab_colors')) ?></span>
+        </button>
+        <button type="button" role="tab" id="tab-btn-layout" aria-selected="false" aria-controls="tab-pane-layout" class="theme-customizer-tab" data-tab-target="layout">
+            <i class="fa-solid fa-table-columns"></i>
+            <span><?= sanitize(__('theme.customizer.tab_layout')) ?></span>
+        </button>
+    </div>
+
+    <div id="tab-pane-colors" role="tabpanel" aria-labelledby="tab-btn-colors" class="theme-customizer-tab-pane active" data-tab-pane="colors">
+        <div class="theme-customizer-section">
+            <label class="theme-customizer-label"><?= sanitize(__('admin.theme_widget.appearance_mode')) ?></label>
+            <div class="theme-customizer-grid-2">
+                <button type="button" data-theme-mode="dark" aria-pressed="false" class="theme-mode-btn">
+                    <i class="fa-solid fa-moon text-primary"></i>
+                    <span><?= sanitize(__('admin.theme_widget.dark_mode')) ?></span>
+                </button>
+                <button type="button" data-theme-mode="light" aria-pressed="false" class="theme-mode-btn">
+                    <i class="fa-solid fa-sun text-warning"></i>
+                    <span><?= sanitize(__('admin.theme_widget.light_mode')) ?></span>
+                </button>
+            </div>
+        </div>
+
+        <div class="theme-customizer-section">
+            <label class="theme-customizer-label"><?= sanitize(__('admin.theme_widget.accent_palette')) ?></label>
+            <div class="theme-customizer-grid-5">
+                <button type="button" data-theme-accent="crimson" aria-pressed="false" title="<?= sanitize(__('admin.theme_widget.crimson_red')) ?>" class="theme-accent-btn">
+                    <i class="fa-solid fa-check opacity-0 check-icon"></i>
+                </button>
+                <button type="button" data-theme-accent="emerald" aria-pressed="false" title="<?= sanitize(__('admin.theme_widget.emerald_green')) ?>" class="theme-accent-btn">
+                    <i class="fa-solid fa-check opacity-0 check-icon"></i>
+                </button>
+                <button type="button" data-theme-accent="indigo" aria-pressed="false" title="<?= sanitize(__('admin.theme_widget.indigo_blue')) ?>" class="theme-accent-btn">
+                    <i class="fa-solid fa-check opacity-0 check-icon"></i>
+                </button>
+                <button type="button" data-theme-accent="amber" aria-pressed="false" title="<?= sanitize(__('admin.theme_widget.amber_gold')) ?>" class="theme-accent-btn">
+                    <i class="fa-solid fa-check opacity-0 check-icon"></i>
+                </button>
+                <button type="button" data-theme-accent="cyan" aria-pressed="false" title="<?= sanitize(__('admin.theme_widget.cyber_blue')) ?>" class="theme-accent-btn">
+                    <i class="fa-solid fa-check opacity-0 check-icon"></i>
+                </button>
+            </div>
         </div>
     </div>
 
-    <div class="theme-customizer-section">
-        <label class="theme-customizer-label"><?= sanitize(__('admin.theme_widget.accent_palette')) ?></label>
-        <div class="theme-customizer-grid-5">
-            <button type="button" data-theme-accent="crimson" aria-pressed="false" title="<?= sanitize(__('admin.theme_widget.crimson_red')) ?>" class="theme-accent-btn">
-                <i class="fa-solid fa-check opacity-0 check-icon"></i>
-            </button>
-            <button type="button" data-theme-accent="emerald" aria-pressed="false" title="<?= sanitize(__('admin.theme_widget.emerald_green')) ?>" class="theme-accent-btn">
-                <i class="fa-solid fa-check opacity-0 check-icon"></i>
-            </button>
-            <button type="button" data-theme-accent="indigo" aria-pressed="false" title="<?= sanitize(__('admin.theme_widget.indigo_blue')) ?>" class="theme-accent-btn">
-                <i class="fa-solid fa-check opacity-0 check-icon"></i>
-            </button>
-            <button type="button" data-theme-accent="amber" aria-pressed="false" title="<?= sanitize(__('admin.theme_widget.amber_gold')) ?>" class="theme-accent-btn">
-                <i class="fa-solid fa-check opacity-0 check-icon"></i>
-            </button>
-            <button type="button" data-theme-accent="cyan" aria-pressed="false" title="<?= sanitize(__('admin.theme_widget.cyber_blue')) ?>" class="theme-accent-btn">
-                <i class="fa-solid fa-check opacity-0 check-icon"></i>
-            </button>
+    <div id="tab-pane-layout" role="tabpanel" aria-labelledby="tab-btn-layout" class="theme-customizer-tab-pane hidden" data-tab-pane="layout">
+        <div class="theme-customizer-section">
+            <label class="theme-customizer-label"><?= sanitize(__('theme.layout_selector.title')) ?></label>
+            <div class="theme-customizer-grid-2">
+                <button type="button" data-theme-layout="classic" aria-pressed="<?= $isSidebarLayoutActive ? 'false' : 'true' ?>" class="theme-mode-btn">
+                    <i class="fa-solid fa-window-maximize text-primary"></i>
+                    <span><?= sanitize(__('theme.layout_selector.classic_title')) ?></span>
+                </button>
+                <button type="button" data-theme-layout="sidebar" aria-pressed="<?= $isSidebarLayoutActive ? 'true' : 'false' ?>" class="theme-mode-btn">
+                    <i class="fa-solid fa-table-columns text-primary"></i>
+                    <span><?= sanitize(__('theme.layout_selector.sidebar_title')) ?></span>
+                </button>
+            </div>
+        </div>
+
+        <div class="theme-customizer-section">
+            <label class="theme-customizer-label"><?= sanitize(__('theme.customizer.community_position_title')) ?></label>
+            <div class="theme-customizer-grid-2">
+                <button type="button" data-community-position="side" aria-pressed="<?= $activeCommunityPos === 'side' ? 'true' : 'false' ?>" class="theme-mode-btn">
+                    <i class="fa-solid fa-table-columns text-primary"></i>
+                    <span><?= sanitize(__('theme.customizer.community_position_side')) ?></span>
+                </button>
+                <button type="button" data-community-position="bottom" aria-pressed="<?= $activeCommunityPos === 'bottom' ? 'true' : 'false' ?>" class="theme-mode-btn">
+                    <i class="fa-solid fa-grip-lines text-primary"></i>
+                    <span><?= sanitize(__('theme.customizer.community_position_bottom')) ?></span>
+                </button>
+            </div>
         </div>
     </div>
 

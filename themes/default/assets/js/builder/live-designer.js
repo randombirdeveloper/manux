@@ -24,6 +24,7 @@ export class LiveDesignerApp {
     this.hasChanges = false;
     this.isSaving = false;
     this.saveTimeout = null;
+    this.canvasSortables = [];
 
     this.sortableAdapter = new SortableAdapter({
       onMove: (moveData) => this.handleNodeMove(moveData),
@@ -127,10 +128,12 @@ export class LiveDesignerApp {
     if (!this.draft) {
       await this.loadInitialData();
     }
+    await this.initCanvasSortables();
   }
 
   close() {
     this.isOpen = false;
+    this.destroyCanvasSortables();
     this.panel.classList.add('hidden');
     this.toggleBtn.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('live-designer-open');
@@ -287,10 +290,165 @@ export class LiveDesignerApp {
     }
   }
 
+  async initCanvasSortables() {
+    this.destroyCanvasSortables();
+    const sectionsContainer = document.querySelector('.layout-sidebar__content') || document.body;
+    if (sectionsContainer) {
+      const sectionSortable = await this.sortableAdapter.makeSortable(sectionsContainer, 'canvas-sections', {
+        draggable: '[data-shell-section]',
+        handle: null,
+        ghostClass: 'designer-canvas-ghost',
+        chosenClass: 'designer-canvas-chosen',
+        filter: 'a, button, input, select, textarea, [contenteditable], .live-designer-panel, .theme-customizer-panel, .spotlight-backdrop, .notification-drawer, script, style, link, meta',
+        preventOnFilter: false,
+        onEnd: (evt) => this.handleCanvasSectionMove(evt),
+      });
+      if (sectionSortable) {
+        this.canvasSortables.push(sectionSortable);
+      }
+    }
+
+    const footerGrid = document.querySelector('.site-footer__grid');
+    if (footerGrid) {
+      const footerSortable = await this.sortableAdapter.makeSortable(footerGrid, 'canvas-footer-cols', {
+        draggable: '.site-footer__col',
+        handle: null,
+        ghostClass: 'designer-canvas-ghost',
+        chosenClass: 'designer-canvas-chosen',
+        filter: 'a, button, input, select, textarea, [contenteditable]',
+        preventOnFilter: false,
+        onEnd: (evt) => this.handleCanvasFooterColMove(evt),
+      });
+      if (footerSortable) {
+        this.canvasSortables.push(footerSortable);
+      }
+    }
+  }
+
+  destroyCanvasSortables() {
+    if (Array.isArray(this.canvasSortables)) {
+      for (const inst of this.canvasSortables) {
+        try {
+          if (inst && typeof inst.destroy === 'function') {
+            inst.destroy();
+          }
+        } catch (_) {}
+      }
+    }
+    this.canvasSortables = [];
+  }
+
+  handleCanvasSectionMove(evt) {
+    const sectionsContainer = document.querySelector('.layout-sidebar__content') || document.body;
+    const sectionEls = Array.from(sectionsContainer.querySelectorAll('[data-shell-section]'));
+    const sectionKeys = sectionEls.map((el) => el.dataset.shellSection);
+    this.reorderNodesBySectionKeys(sectionKeys);
+    this.recordHistory();
+    this.renderTree();
+    this.hasChanges = true;
+    this.triggerAutoSave();
+  }
+
+  reorderNodesBySectionKeys(keys) {
+    if (!this.draft?.documents?.shell?.nodes) return;
+    const nodes = this.draft.documents.shell.nodes;
+    const keyMap = {
+      'shell-header': ['shell-header', 'header'],
+      'shell-main': ['shell-body-wrapper', 'shell-main-container', 'main', 'body_wrapper'],
+      'shell-stats': ['shell-stats', 'stats'],
+      'shell-footer': ['shell-footer', 'footer'],
+    };
+    const sorted = [];
+    for (const key of keys) {
+      const candidates = keyMap[key] || [key];
+      const idx = nodes.findIndex((n) => candidates.includes(n.id) || candidates.includes(n.role));
+      if (idx !== -1) {
+        sorted.push(nodes.splice(idx, 1)[0]);
+      }
+    }
+    this.draft.documents.shell.nodes = [...sorted, ...nodes];
+  }
+
+  handleCanvasFooterColMove(evt) {
+    const footerGrid = document.querySelector('.site-footer__grid');
+    if (!footerGrid || !this.draft?.documents?.shell?.nodes) return;
+    const cols = Array.from(footerGrid.querySelectorAll('.site-footer__col')).map((el) => el.dataset.shellCol || '');
+    const footerNode = this.draft.documents.shell.nodes.find((n) => n.role === 'footer' || n.id === 'shell-footer');
+    if (footerNode) {
+      footerNode.props = footerNode.props || {};
+      footerNode.props.columns_order = cols;
+    }
+    this.recordHistory();
+    this.renderTree();
+    this.hasChanges = true;
+    this.triggerAutoSave();
+  }
+
   handleNodeMove(moveData) {
+    const { nodeId, targetParentId, newIndex } = moveData;
+    if (!this.draft?.documents?.shell?.nodes) return;
+    const nodes = this.draft.documents.shell.nodes;
+
+    const removeNode = (list, id) => {
+      for (let i = 0; i < list.length; i++) {
+        if (list[i].id === id) {
+          return list.splice(i, 1)[0];
+        }
+        if (Array.isArray(list[i].children)) {
+          const found = removeNode(list[i].children, id);
+          if (found) return found;
+        }
+      }
+      return null;
+    };
+
+    const movedNode = removeNode(nodes, nodeId);
+    if (!movedNode) return;
+
+    if (!targetParentId || targetParentId === 'root') {
+      nodes.splice(newIndex, 0, movedNode);
+    } else {
+      const insertNode = (list, parentId) => {
+        for (const item of list) {
+          if (item.id === parentId) {
+            item.children = item.children || [];
+            item.children.splice(newIndex, 0, movedNode);
+            return true;
+          }
+          if (Array.isArray(item.children) && insertNode(item.children, parentId)) {
+            return true;
+          }
+        }
+        return false;
+      };
+      if (!insertNode(nodes, targetParentId)) {
+        nodes.splice(newIndex, 0, movedNode);
+      }
+    }
+
+    this.syncCanvasFromDraft();
     this.recordHistory();
     this.hasChanges = true;
     this.triggerAutoSave();
+  }
+
+  syncCanvasFromDraft() {
+    if (!this.draft?.documents?.shell?.nodes) return;
+    const container = document.querySelector('.layout-sidebar__content') || document.body;
+    const sectionKeyMap = {
+      'shell-header': 'shell-header',
+      'shell-body-wrapper': 'shell-main',
+      'shell-main-container': 'shell-main',
+      'shell-stats': 'shell-stats',
+      'shell-footer': 'shell-footer',
+    };
+    for (const node of this.draft.documents.shell.nodes) {
+      const sectionKey = sectionKeyMap[node.id] || sectionKeyMap[node.role] || node.id;
+      const el = container.querySelector(`[data-shell-section="${sectionKey}"]`);
+      if (el && el.parentNode === container) {
+        container.appendChild(el);
+      }
+    }
   }
 
   validateDrop(componentName, targetRole) {
@@ -430,6 +588,9 @@ export class LiveDesignerApp {
   async preview() {
     if (!this.draft) return;
     try {
+      if (this.hasChanges) {
+        await this.saveDraft();
+      }
       const url = this.draftUrl('preview');
       if (!url) return;
       const res = await fetch(url, {
@@ -438,9 +599,13 @@ export class LiveDesignerApp {
       }).then((r) => r.json());
 
       if (res.preview_url) {
-        window.open(res.preview_url, '_blank');
+        const win = window.open(res.preview_url, '_blank');
+        if (!win || win.closed || typeof win.closed === 'undefined') {
+          window.location.href = res.preview_url;
+        }
       }
     } catch (e) {
+      this.setSaveStatus('error', window.ForumDesignerI18n?.status_save_error || '');
     }
   }
 
@@ -448,9 +613,15 @@ export class LiveDesignerApp {
     const badge = this.panel.querySelector('#designer-save-status');
     if (!badge) return;
     badge.dataset.status = status;
-    const icon = status === 'saved' ? 'fa-circle-check text-emerald-500' :
-                 status === 'saving' ? 'fa-spinner fa-spin text-brand-500' :
-                 status === 'error' ? 'fa-triangle-exclamation text-rose-500' : 'fa-info-circle text-amber-500';
+    const iconMap = {
+      saved: 'fa-circle-check',
+      saving: 'fa-spinner fa-spin',
+      publishing: 'fa-cloud-arrow-up',
+      error: 'fa-triangle-exclamation',
+      conflict: 'fa-triangle-exclamation',
+      loading: 'fa-circle-notch fa-spin',
+    };
+    const icon = iconMap[status] || 'fa-circle-info';
     badge.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${text}</span>`;
   }
 

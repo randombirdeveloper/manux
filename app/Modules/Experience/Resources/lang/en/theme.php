@@ -40,6 +40,14 @@ return [
         'stats' => 'Statistics',
     ],
     'compiled_success' => 'Theme CSS stylesheet compiled successfully',
+    'customizer' => [
+        'tab_colors' => 'Color Scheme',
+        'tab_layout' => 'Layout',
+        'tabs_label' => 'Customization',
+        'community_position_title' => 'Community Area',
+        'community_position_side' => 'Sidebar',
+        'community_position_bottom' => 'Bottom',
+    ],
     'discussions' => [
         'title' => 'Discussions',
         'search_placeholder' => 'Search forum...',
@@ -144,6 +152,10 @@ return [
     'marketplace_disabled' => 'Theme marketplace integration is disabled.',
     'marketplace_error' => 'Unable to connect to theme marketplace repository',
     'mobile_menu' => 'Main Menu',
+    'navigation' => [
+        'popular' => 'Popular',
+        'community' => 'Community',
+    ],
     'orientation_horizontal' => 'Horizontal',
     'orientation_vertical' => 'Vertical',
     'pagination' => [
@@ -322,6 +334,7 @@ return [
         'forums' => 'Forums',
         'categories' => 'Categories',
         'all_categories' => 'All Categories',
+        'community' => 'Community',
         'popular' => 'Popular',
         'recent' => 'Recent',
         'bookmarks' => 'Bookmarks',

@@ -227,9 +227,7 @@ class Router implements RequestHandlerInterface, RouterInterface
             ]);
 
             $allowed = implode(', ', array_unique($matchedMethods));
-            return $this->problemResponse(405, __('errors.method_not_allowed'), __('errors.method_not_allowed'), $uri, [
-                'Allow' => $allowed,
-            ]);
+            return $this->problemResponse(405, __('errors.method_not_allowed'), __('errors.method_not_allowed'), $uri, ['Allow' => $allowed]);
         }
 
         return $this->notFoundHandler->handleNotFound($request, $uri);
@@ -240,33 +238,28 @@ class Router implements RequestHandlerInterface, RouterInterface
         try {
             $routeName = $route['name'] ?? null;
             $metadata = (array)($route['metadata'] ?? []);
-            $defaultNav = [
-                'home' => false,
-                'search' => false,
-                'create' => false,
-                'notifications' => false,
-                'profile' => false,
-                'thread' => false,
-            ];
+            $defaultNav = ['home' => false, 'search' => false, 'create' => false, 'notifications' => false, 'profile' => false, 'thread' => false];
             $navigation = array_merge($defaultNav, (array)($route['navigation'] ?? ($metadata['navigation'] ?? [])));
             foreach ($navigation as $k => $v) {
                 $navigation[$k] = (bool)$v;
             }
 
-            $request = $request->withAttribute('route_name', $routeName)
-                ->withAttribute('route_metadata', $metadata)
-                ->withAttribute('navigation', $navigation);
-
-            \App\View\TemplateEngine::share([
-                'currentRouteName' => $routeName,
-                'routeMetadata' => $metadata,
-                'navigation' => $navigation,
-            ]);
+            $request = $request->withAttribute('route_name', $routeName)->withAttribute('route_metadata', $metadata)->withAttribute('navigation', $navigation);
+            \App\View\TemplateEngine::share(['currentRouteName' => $routeName, 'routeMetadata' => $metadata, 'navigation' => $navigation]);
 
             if (!empty($route['middlewares'])) {
                 $pipeline = new Pipeline();
                 foreach ($route['middlewares'] as $mw) {
-                    $instance = is_string($mw) ? $this->container->get($mw) : $mw;
+                    if (is_string($mw)) {
+                        if (str_contains($mw, ':')) {
+                            [$className, $param] = explode(':', $mw, 2);
+                            $instance = class_exists($className) ? new $className($param) : $this->container->get($mw);
+                        } else {
+                            $instance = $this->container->get($mw);
+                        }
+                    } else {
+                        $instance = $mw;
+                    }
                     $pipeline->pipe($instance);
                 }
                 $pipeline->setFallbackHandler(new class($this, $route['handler']) implements RequestHandlerInterface {

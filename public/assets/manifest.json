@@ -128,10 +128,10 @@
             "bytes": 2083
         },
         "js/admin-custom-select.js": {
-            "file": "dist/js/admin-custom-select.59eb68ec8b1c.js",
-            "integrity": "sha384-jBWKIrbDDKWbfsljmHHAZQM949fud3orf2HIZpppoP63WMt4xM40W/SuVyHPvrKo",
-            "sha256": "59eb68ec8b1cf1568d40905d06d807720ccf5d1975df66a342af9254282b0533",
-            "bytes": 27522
+            "file": "dist/js/admin-custom-select.afbd2436ba17.js",
+            "integrity": "sha384-l0xrI//x2pPJtWg3gGb+gKdPyhLKqYwNr8BhoiUDJ0nn4QPxfHiypdO4xqBZFm6x",
+            "sha256": "afbd2436ba1720135f2b329d9c4d9009163b744909e8ef072b80d8e12a525c90",
+            "bytes": 31456
         },
         "js/admin-header-popovers.js": {
             "file": "dist/js/admin-header-popovers.4400705843a2.js",
@@ -283,6 +283,12 @@
             "sha256": "4adc2de6505524a6068e7a1aa22755434961c28398dcfd844caf627021bb1380",
             "bytes": 1824
         },
+        "js/swagger-init.js": {
+            "file": "dist/js/swagger-init.538436a2b9d7.js",
+            "integrity": "sha384-aWtPvd/4gRegS2yjgRGs+bwWvaTXu1oZ12qsfl6D9Mng0ukWfXP1LqMRexFQ8aso",
+            "sha256": "538436a2b9d7a6c84e0c7b1355dcc215a51d9f7eae627d44d1c8e19360363cdf",
+            "bytes": 682
+        },
         "js/table-bulk.js": {
             "file": "dist/js/table-bulk.619aa3287458.js",
             "integrity": "sha384-B7bYNeRgk/mRyKQozqi3CPHR+uizUm59tZq+g2TOe6wIuBtV86Evnn/y0dvpZu2c",
@@ -296,10 +302,10 @@
             "bytes": 1043
         },
         "js/theme-customizer.js": {
-            "file": "dist/js/theme-customizer.390c08db79f5.js",
-            "integrity": "sha384-5hs9woZjIf3pBHJjVSv+5PsytpPlrHDmk0X1U7l8T5W+7z80uGehhH8UAI44zIw9",
-            "sha256": "390c08db79f5d24a342347a4c52ad926438c2bc96f1a772a0334ef334ac34e8b",
-            "bytes": 16852
+            "file": "dist/js/theme-customizer.2ef3ad1629e7.js",
+            "integrity": "sha384-3tHOqV5WzxRRPRkj7YTG+Ur37eBrR6Sp9Vj43Jty3Jzy7M64VBRoyzjGjPIL8cDS",
+            "sha256": "2ef3ad1629e747d3c7f9972b5b90e142089b1f1c749d4ae072d03174fd2c5574",
+            "bytes": 26175
         },
         "js/threads-form.js": {
             "file": "dist/js/threads-form.947fc1ad3f5b.js",

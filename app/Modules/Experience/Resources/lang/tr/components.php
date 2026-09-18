@@ -41,6 +41,8 @@ return [
         'count_multiple' => ':count kategori',
         'topics_count_single' => ':count konu',
         'topics_count_multiple' => ':count konu',
+        'posts_count_single' => ':count ileti',
+        'posts_count_multiple' => ':count ileti',
     ],
     'code_block' => [
         'copy' => 'Kopyala',

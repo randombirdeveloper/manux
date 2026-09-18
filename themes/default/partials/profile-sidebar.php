@@ -4,9 +4,34 @@ declare(strict_types=1);
 
 $user = $user ?? null;
 $currentUserId = (int)(current_user_id() ?? ($_SESSION['user_id'] ?? 0));
-$username = (string)($user->username ?? ($user['username'] ?? ($_SESSION['username'] ?? ($_SESSION['user']['username'] ?? __('components.forum.author')))));
-$avatar = (string)($user->avatar ?? ($user['avatar'] ?? ($_SESSION['avatar'] ?? ($_SESSION['user']['avatar'] ?? ''))));
-$role = (string)($user->role ?? ($user->role_name ?? ($user['role'] ?? ($user['role_name'] ?? ($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? __('components.navbar.members')))))));
+
+$username = '';
+$avatar = '';
+$role = '';
+$userRoleId = 0;
+
+if (is_object($user)) {
+    $username = (string)($user->username ?? '');
+    $avatar = (string)($user->avatar ?? '');
+    $role = (string)($user->role ?? ($user->role_name ?? ''));
+    $userRoleId = (int)($user->role_id ?? 0);
+} elseif (is_array($user)) {
+    $username = (string)($user['username'] ?? '');
+    $avatar = (string)($user['avatar'] ?? '');
+    $role = (string)($user['role'] ?? ($user['role_name'] ?? ''));
+    $userRoleId = (int)($user['role_id'] ?? 0);
+}
+
+if ($username === '') {
+    $username = (string)($_SESSION['username'] ?? ($_SESSION['user']['username'] ?? __('components.forum.author')));
+}
+if ($avatar === '') {
+    $avatar = (string)($_SESSION['avatar'] ?? ($_SESSION['user']['avatar'] ?? ''));
+}
+if ($role === '') {
+    $role = (string)($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? __('components.navbar.members')));
+}
+
 $initials = mb_strtoupper(mb_substr($username !== '' ? $username : 'M', 0, 2, 'UTF-8'), 'UTF-8');
 $activeTab = (string)($activeTab ?? ($activeProfileNav ?? 'general'));
 
@@ -30,12 +55,12 @@ $sessionsUrl = route('user.sessions.index');
 $isAdmin = !empty($_SESSION['is_admin'])
     || !empty($_SESSION['user']['is_admin'])
     || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'admin')
-    || (($user->role_id ?? 0) === 1);
+    || ($userRoleId === 1);
 
 $badgeClass = 'badge--primary';
 if ($isAdmin) {
     $badgeClass = 'badge--danger';
-} elseif ($role === 'moderator' || ($user->role_id ?? 0) === 2) {
+} elseif ($role === 'moderator' || $userRoleId === 2) {
     $badgeClass = 'badge--warning';
 }
 ?>

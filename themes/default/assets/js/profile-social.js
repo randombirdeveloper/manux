@@ -1,3 +1,4 @@
+(() => {
 const initProfileSocial = (scope = document) => {
   if (typeof window !== 'undefined' && window.location.hash === '#tab-settings') {
     const manageLink = (scope.querySelector ? scope : document).querySelector('a[data-action="manage-profile"]');
@@ -588,3 +589,4 @@ if (typeof document !== 'undefined') {
     initProfileSocial();
   });
 }
+})();

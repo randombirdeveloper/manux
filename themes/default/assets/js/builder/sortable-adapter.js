@@ -21,7 +21,8 @@ export class SortableAdapter {
 
     const Sortable = await this.loadSortable();
     const isReducedMotion = typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      typeof window.matchMedia === 'function' &&
+      Boolean(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     const defaultOpts = {
       group: {
@@ -36,7 +37,6 @@ export class SortableAdapter {
           return true;
         },
       },
-      handle: customOpts.handle || '.designer-drag-handle, .builder-drag-handle',
       animation: isReducedMotion ? 0 : 150,
       fallbackOnBody: true,
       swapThreshold: 0.65,
@@ -44,13 +44,16 @@ export class SortableAdapter {
       delay: 180,
       delayOnTouchOnly: true,
       touchStartThreshold: 5,
-      ghostClass: 'designer-sortable-ghost',
-      chosenClass: 'designer-sortable-chosen',
-      dragClass: 'designer-sortable-drag',
+      ghostClass: customOpts.ghostClass || 'designer-sortable-ghost',
+      chosenClass: customOpts.chosenClass || 'designer-sortable-chosen',
+      dragClass: customOpts.dragClass || 'designer-sortable-drag',
       onEnd: (evt) => {
         const { item, to, newIndex, oldIndex } = evt;
+        if (typeof customOpts.onEnd === 'function') {
+          customOpts.onEnd(evt);
+        }
         if (typeof this.onMoveCallback === 'function') {
-          const nodeId = item.dataset.nodeId || item.dataset.id || '';
+          const nodeId = item.dataset.nodeId || item.dataset.id || item.dataset.shellSection || '';
           const targetParentId = to.dataset.nodeId || to.dataset.id || null;
           this.onMoveCallback({
             nodeId,
@@ -59,11 +62,20 @@ export class SortableAdapter {
             oldIndex,
             item,
             to,
+            evt,
           });
         }
         this.announceToScreenReader(`Öğe yeni konuma taşındı: sıra ${newIndex + 1}`);
       },
     };
+
+    if (customOpts.handle !== undefined) {
+      if (customOpts.handle) {
+        defaultOpts.handle = customOpts.handle;
+      }
+    } else {
+      defaultOpts.handle = '.designer-drag-handle, .builder-drag-handle';
+    }
 
     const merged = { ...defaultOpts, ...customOpts };
     const sortableInstance = new Sortable(containerEl, merged);

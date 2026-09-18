@@ -166,3 +166,5 @@ if (!function_exists('is_fa_icon')) {
         return str_starts_with($icon, 'fa-') || preg_match('/^[a-z0-9-]+$/i', $icon) === 1;
     }
 }
+
+

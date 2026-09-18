@@ -25,6 +25,6 @@ enum ForumLayoutMode: string
             return $default;
         }
 
-        return self::tryFrom(trim($value)) ?? $default;
+        return self::tryFrom(strtolower(trim($value))) ?? $default;
     }
 }

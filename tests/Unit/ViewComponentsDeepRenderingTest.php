@@ -194,7 +194,7 @@ class ViewComponentsDeepRenderingTest extends TestCase
         $input = new InputComponent();
         $html = $input->render(['name' => 'email', 'label' => 'Email Address']);
 
-        $this->assertStringContainsString("name='email'", $html);
+        $this->assertStringContainsString('name="email"', $html);
         $this->assertStringContainsString('Email Address', $html);
     }
 

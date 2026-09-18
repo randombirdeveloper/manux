@@ -79,6 +79,9 @@ final class LegacyRepositoryAliasRegistrar
             \App\Domain\Repositories\PendingEmailChangeRepositoryInterface::class => \App\Infrastructure\Persistence\EntityManagerPendingEmailChangeRepository::class,
             \App\Domain\Repositories\CategoryModeratorRepositoryInterface::class => \App\Infrastructure\Persistence\EntityManagerCategoryModeratorRepository::class,
             \App\Domain\Repositories\ForumLayoutRevisionRepositoryInterface::class => \App\Infrastructure\Persistence\PdoForumLayoutRevisionRepository::class,
+            \App\Domain\Repositories\ProfileVisitorRepositoryInterface::class => \App\Infrastructure\Persistence\EntityManagerProfileVisitorRepository::class,
+            \App\Domain\Repositories\BookmarkRepositoryInterface::class => \App\Infrastructure\Persistence\EntityManagerBookmarkRepository::class,
+            \App\Domain\Repositories\SubscriptionRepositoryInterface::class => \App\Infrastructure\Persistence\EntityManagerSubscriptionRepository::class,
         ];
 
         foreach ($emDirect as $interface => $repoClass) {

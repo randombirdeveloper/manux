@@ -43,7 +43,7 @@ class FormAndSeoComponentsTest extends TestCase
         ]);
 
         $this->assertTrue(str_contains($inputHtml, 'Email Address'));
-        $this->assertTrue(str_contains($inputHtml, 'type=\'email\''));
+        $this->assertTrue(str_contains($inputHtml, 'type="email"') || str_contains($inputHtml, "type='email'"));
 
         $btnHtml = $btn->render([
             'label' => 'Send Message',

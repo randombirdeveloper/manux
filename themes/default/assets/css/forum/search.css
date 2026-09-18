@@ -1,16 +1,17 @@
 .category-header-card {
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-card, 12px);
-    padding: 24px;
+    border-radius: var(--radius-lg, 14px);
+    padding: 24px 28px;
     margin-bottom: 24px;
     width: 100%;
     box-sizing: border-box;
+    box-shadow: var(--shadow-sm);
 }
 
 @media (max-width: 768px) {
     .category-header-card {
-        padding: 16px;
+        padding: 16px 20px;
         margin-bottom: 16px;
     }
 }
@@ -33,18 +34,18 @@
 }
 
 .category-header__icon-box {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    border-radius: 10px;
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
+    border-radius: 12px;
     background-color: var(--color-primary-subtle);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--brand-border);
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--color-primary);
-    font-size: 18px;
+    font-size: 20px;
     flex-shrink: 0;
 }
 
@@ -65,8 +66,8 @@
 .category-header__desc {
     margin: 4px 0 0 0;
     font-size: 13.5px;
-    color: var(--color-text-muted);
-    line-height: 1.45;
+    color: var(--color-text-secondary);
+    line-height: 1.5;
 }
 
 .category-header__right {
@@ -100,10 +101,11 @@
     background-color: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card, 12px);
-    padding: 24px;
+    padding: 20px 24px;
     margin-bottom: 24px;
     width: 100%;
     box-sizing: border-box;
+    box-shadow: var(--shadow-sm);
 }
 
 @media (max-width: 768px) {
@@ -262,6 +264,22 @@
     align-items: center;
     gap: 12px;
     flex-wrap: wrap;
+}
+
+.discussion-header__icon-box {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: var(--radius-md, 10px);
+    background-color: var(--color-primary-subtle);
+    border: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+    font-size: 18px;
+    flex-shrink: 0;
 }
 
 .discussion-header__title {

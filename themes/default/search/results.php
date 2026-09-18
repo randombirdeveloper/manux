@@ -99,7 +99,25 @@ $highlightMatch = static function (string $text, string $searchQuery): string {
     return (string)preg_replace('/(' . $escapedQuery . ')/iu', '<mark>$1</mark>', $escapedText);
 };
 ?>
-<div class="site-container">
+<div class="site-container py-4">
+    <div class="search-page__breadcrumb mb-4">
+        <?php
+        load_partial('breadcrumbs', [
+            'breadcrumbs' => [
+                [
+                    'label' => (string)__('theme.breadcrumbs.home'),
+                    'url' => route('forum.index'),
+                    'active' => false,
+                ],
+                [
+                    'label' => (string)__('search_engine.title'),
+                    'url' => '',
+                    'active' => true,
+                ],
+            ],
+        ]);
+        ?>
+    </div>
     <div class="search-page">
         <div class="search-page__header">
             <h1 class="search-page__title">
@@ -207,15 +225,15 @@ $highlightMatch = static function (string $text, string $searchQuery): string {
                     </div>
                     <div class="search-advanced-filters__checkboxes">
                         <label class="search-checkbox-label">
-                            <input type="checkbox" name="has_solution" value="1" <?= $hasSolution ? 'checked' : '' ?> />
+                            <input type="checkbox" name="has_solution" value="1" class="form-checkbox" <?= $hasSolution ? 'checked' : '' ?> />
                             <span><?= sanitize((string)__('search_engine.filter_has_solution')) ?></span>
                         </label>
                         <label class="search-checkbox-label">
-                            <input type="checkbox" name="unanswered" value="1" <?= $unanswered ? 'checked' : '' ?> />
+                            <input type="checkbox" name="unanswered" value="1" class="form-checkbox" <?= $unanswered ? 'checked' : '' ?> />
                             <span><?= sanitize((string)__('search_engine.filter_unanswered')) ?></span>
                         </label>
                         <label class="search-checkbox-label">
-                            <input type="checkbox" name="has_attachments" value="1" <?= $hasAttachments ? 'checked' : '' ?> />
+                            <input type="checkbox" name="has_attachments" value="1" class="form-checkbox" <?= $hasAttachments ? 'checked' : '' ?> />
                             <span><?= sanitize((string)__('search_engine.filter_has_attachments')) ?></span>
                         </label>
                     </div>

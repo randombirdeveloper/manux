@@ -31,6 +31,7 @@ class InputComponent extends AbstractComponent
             'type' => 'text',
             'placeholder' => '',
             'required' => 'false',
+            'icon' => '',
         ];
     }
 
@@ -42,6 +43,7 @@ class InputComponent extends AbstractComponent
             'type' => 'select:text,email,password,number,date',
             'placeholder' => 'text',
             'required' => 'select:true,false',
+            'icon' => 'text',
         ];
     }
 
@@ -49,16 +51,14 @@ class InputComponent extends AbstractComponent
     {
         $p = $this->mergeProps($props);
 
-        $name = $this->sanitize($p['name']);
-        $label = $this->sanitize($p['label']);
-        $type = $this->sanitize($p['type']);
-        $placeholder = $this->sanitize($p['placeholder']);
-        $reqAttr = $p['required'] === 'true' ? 'required' : '';
-
-        return "<div class='form-group mb-4'>
-            <label class='form-label'>{$label}</label>
-            <input type='{$type}' name='{$name}' class='input' placeholder='{$placeholder}' {$reqAttr} />
-        </div>";
+        return render_form_input([
+            'name' => (string)($p['name'] ?? 'input_field'),
+            'label' => (string)($p['label'] ?? ''),
+            'type' => (string)($p['type'] ?? 'text'),
+            'placeholder' => (string)($p['placeholder'] ?? ''),
+            'required' => ($p['required'] === 'true' || $p['required'] === true),
+            'icon' => !empty($p['icon']) ? (string)$p['icon'] : null,
+        ]);
     }
 }
 

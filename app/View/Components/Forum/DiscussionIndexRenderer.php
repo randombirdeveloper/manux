@@ -112,6 +112,9 @@ class DiscussionIndexRenderer
 
         $html .= "<div class='discussion-header'>
             <div class='discussion-header__left'>
+                <div class='discussion-header__icon-box' aria-hidden='true'>
+                    <i class='fa-solid fa-comments'></i>
+                </div>
                 <h1 class='discussion-header__title'>{$pageTitle}</h1>
                 <span class='badge badge--secondary discussion-header__count'>{$topicsCountText}</span>
             </div>

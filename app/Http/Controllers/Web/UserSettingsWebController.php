@@ -185,7 +185,7 @@ final class UserSettingsWebController
         }
 
         $themePrefRepo = $this->themePrefRepo ?? (function_exists('app') && app()->has(UserThemePreferenceRepositoryInterface::class) ? app(UserThemePreferenceRepositoryInterface::class) : null);
-        $themePref = $themePrefRepo !== null ? $themePrefRepo->findByUserId($userId) : null;
+        $themePref = $themePrefRepo !== null ? $themePrefRepo->getPreferences($userId) : [];
 
         $title = $this->translator->trans('theme.profile_nav.appearance_preferences');
 

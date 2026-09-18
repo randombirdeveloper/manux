@@ -30,7 +30,7 @@ if ($customHeaderHtml !== null && $customHeaderHtml !== '') {
 <a href="#main-content" class="skip-to-content sr-only">
     <?= sanitize($skipText) ?>
 </a>
-<header class="site-header <?= $stickyClass ?>" id="site-header">
+<header class="site-header <?= $stickyClass ?>" id="site-header" data-shell-section="shell-header">
     <?php load_partial('header-nav', get_defined_vars()); ?>
     <div id="mobile-search-bar" class="site-header__mobile-search-bar hidden" role="region" aria-label="<?= sanitize((string)__('theme.header.search_placeholder')) ?>">
         <form action="<?= sanitize(route('search.results')) ?>" method="get" class="site-header__mobile-search-form" role="search">

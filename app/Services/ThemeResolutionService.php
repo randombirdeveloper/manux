@@ -29,6 +29,14 @@ class ThemeResolutionService
 
     public function resolveMode(string $tenantId = 'default', ?int $userId = null): string
     {
+        $cookieMode = $_COOKIE['theme_mode'] ?? null;
+        if (is_string($cookieMode)) {
+            $cleanCookieMode = strtolower(trim($cookieMode));
+            if (in_array($cleanCookieMode, ['dark', 'light'], true)) {
+                return $cleanCookieMode;
+            }
+        }
+
         $themeName = $this->resolveTheme($tenantId, $userId);
 
         if ($userId !== null && $userId > 0) {
@@ -84,11 +92,37 @@ class ThemeResolutionService
             return ForumLayoutMode::Classic;
         }
 
-        $previewMode = $_GET['preview_layout'] ?? ($_SESSION['forum_layout_preview'] ?? null);
+        $get = $_GET ?? ($GLOBALS['_GET'] ?? []);
+        if (isset($get['live_preview']) && $get['live_preview'] === '1' && !empty($get['token']) && is_string($get['token'])) {
+            $draftService = function_exists('app') && app()->has(\App\Modules\Experience\Application\Service\DesignDraftService::class)
+                ? app(\App\Modules\Experience\Application\Service\DesignDraftService::class)
+                : new \App\Modules\Experience\Application\Service\DesignDraftService();
+            $tokenData = $draftService->validatePreviewToken((string)$get['token']);
+            if ($tokenData !== null) {
+                $draft = $draftService->getDraftById($tokenData['draft_id'], $tokenData['user_id']);
+                $layoutMode = $draft['documents']['shell']['props']['layout_mode'] ?? null;
+                if ($layoutMode === 'sidebar') {
+                    return ForumLayoutMode::Sidebar;
+                }
+                if ($layoutMode === 'classic') {
+                    return ForumLayoutMode::Classic;
+                }
+            }
+        }
+
+        $previewMode = $get['preview_layout'] ?? ($_SESSION['forum_layout_preview'] ?? null);
         if (is_string($previewMode) && ($previewMode === 'classic' || $previewMode === 'sidebar')) {
             $previewEnum = ForumLayoutMode::tryFrom($previewMode);
             if ($previewEnum !== null) {
                 return $previewEnum;
+            }
+        }
+
+        $rawCookie = $_COOKIE['forum_layout_mode'] ?? ($_COOKIE['layout_mode'] ?? null);
+        if (is_string($rawCookie)) {
+            $filteredMode = strtolower(trim($rawCookie));
+            if ($filteredMode === 'classic' || $filteredMode === 'sidebar') {
+                return ForumLayoutMode::from($filteredMode);
             }
         }
 
@@ -102,7 +136,12 @@ class ThemeResolutionService
 
     public function isPreviewMode(): bool
     {
-        $previewMode = $_GET['preview_layout'] ?? ($_SESSION['forum_layout_preview'] ?? null);
+        $get = $_GET ?? ($GLOBALS['_GET'] ?? []);
+        if (isset($get['live_preview']) && $get['live_preview'] === '1' && !empty($get['token'])) {
+            return true;
+        }
+
+        $previewMode = $get['preview_layout'] ?? ($_SESSION['forum_layout_preview'] ?? null);
         return is_string($previewMode) && ($previewMode === 'classic' || $previewMode === 'sidebar');
     }
 

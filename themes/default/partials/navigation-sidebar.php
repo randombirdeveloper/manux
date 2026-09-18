@@ -186,4 +186,27 @@ $sidebarNavState = in_array((string)($_COOKIE['sidebar_state'] ?? ($initialSideb
             </ul>
         </div>
     <?php endif; ?>
+
+    <div class="sidebar-nav__footer">
+        <div class="sidebar-nav__badge-card">
+            <div class="sidebar-nav__badge-header">
+                <i class="fa-solid fa-sparkles text-primary mr-1.5 text-xs"></i>
+                <span class="text-xs font-semibold text-text-secondary"><?= sanitize((string)__('theme.sidebar_nav.community', [], $currentLocale)) ?></span>
+            </div>
+            <div class="sidebar-nav__badge-links">
+                <?php
+                $popularThreadsUrl = route('threads.index', [], $currentLocale);
+                $popularThreadsUrl .= (str_contains($popularThreadsUrl, '?') ? '&' : '?') . 'sort=popular';
+                ?>
+                <a href="<?= sanitize($popularThreadsUrl) ?>" class="sidebar-nav__badge-pill" hx-boost="false">
+                    <i class="fa-solid fa-fire text-amber-500 text-[10px]"></i>
+                    <span><?= sanitize((string)__('theme.sidebar_nav.popular', [], $currentLocale)) ?></span>
+                </a>
+                <a href="<?= sanitize(route('categories.index', [], $currentLocale)) ?>" class="sidebar-nav__badge-pill" hx-boost="false">
+                    <i class="fa-solid fa-folder-tree text-primary text-[10px]"></i>
+                    <span><?= sanitize((string)__('theme.sidebar_nav.all_categories', [], $currentLocale)) ?></span>
+                </a>
+            </div>
+        </div>
+    </div>
 </nav>

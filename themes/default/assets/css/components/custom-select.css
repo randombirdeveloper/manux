@@ -1,0 +1,255 @@
+.custom-select-container {
+    position: relative;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.custom-select-container.custom-select-open {
+    z-index: 1000;
+}
+
+.custom-select-trigger {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    box-sizing: border-box;
+    background-color: var(--color-surface-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 9px 38px 9px 13px;
+    font-size: var(--font-size-xs);
+    font-family: inherit;
+    color: var(--color-text);
+    text-align: left;
+    cursor: pointer;
+    outline: none;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    position: relative;
+    min-height: 42px;
+}
+
+.custom-select-trigger:focus,
+.custom-select-container.custom-select-open .custom-select-trigger {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--brand-ring);
+    background-color: var(--color-surface);
+}
+
+.custom-select-trigger .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.custom-select-chevron {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-dim);
+    font-size: 11px;
+    pointer-events: none;
+    transition: transform var(--transition-fast), color var(--transition-fast);
+}
+
+.custom-select-container.custom-select-open .custom-select-chevron {
+    transform: translateY(-50%) rotate(180deg);
+    color: var(--color-primary);
+}
+
+.custom-select-dropdown {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 10000;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl, 0 10px 25px -5px rgba(0, 0, 0, 0.5));
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.custom-select-search-wrap {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--color-border);
+    position: relative;
+    box-sizing: border-box;
+}
+
+.custom-select-search-input {
+    width: 100%;
+    box-sizing: border-box;
+    background-color: var(--color-surface-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 8px 10px 8px 32px;
+    font-size: var(--font-size-xs);
+    font-family: inherit;
+    color: var(--color-text);
+    outline: none;
+    transition: border-color var(--transition-fast);
+}
+
+.custom-select-search-input:focus {
+    border-color: var(--color-primary);
+}
+
+.custom-select-search-icon {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-dim);
+    font-size: 12px;
+    pointer-events: none;
+}
+
+.custom-select-options {
+    list-style: none;
+    margin: 0;
+    padding: 4px 0;
+    max-height: 220px;
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.custom-select-options::-webkit-scrollbar {
+    width: 5px;
+}
+
+.custom-select-options::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-select-options::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 10px;
+}
+
+.custom-select-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 8px 13px;
+    font-size: var(--font-size-xs);
+    color: var(--color-text);
+    cursor: pointer;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+    box-sizing: border-box;
+}
+
+.custom-select-option:hover,
+.custom-select-option.custom-select-keyboard-active {
+    background-color: var(--color-surface-hover);
+    color: var(--color-text);
+}
+
+.custom-select-option-active {
+    background-color: rgba(235, 21, 54, 0.08);
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+}
+
+.custom-select-option-active:hover {
+    background-color: rgba(235, 21, 54, 0.12);
+}
+
+.custom-select-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-primary);
+    font-size: 11px;
+    flex-shrink: 0;
+}
+
+.custom-select-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--radius-sm);
+    background-color: rgba(235, 21, 54, 0.12);
+    border: 1px solid rgba(235, 21, 54, 0.35);
+    color: var(--color-primary);
+    font-size: 11px;
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.2;
+}
+
+.custom-select-tag-remove {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    opacity: 0.7;
+    transition: opacity var(--transition-fast), color var(--transition-fast);
+}
+
+.custom-select-tag-remove:hover {
+    opacity: 1;
+    color: #ffffff;
+}
+
+.custom-select-no-results {
+    padding: 12px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--color-text-dim);
+}
+
+.custom-select-option-hidden {
+    display: none !important;
+}
+
+.custom-select-native-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+html.light .custom-select-trigger {
+    background-color: #ffffff;
+    border-color: #e2e8f0;
+    color: #1e293b;
+}
+
+html.light .custom-select-dropdown {
+    background-color: #ffffff;
+    border-color: #e2e8f0;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+html.light .custom-select-search-input {
+    background-color: #f8fafc;
+    border-color: #e2e8f0;
+    color: #1e293b;
+}
+
+html.light .custom-select-option {
+    color: #334155;
+}
+
+html.light .custom-select-option:hover,
+html.light .custom-select-option.custom-select-keyboard-active {
+    background-color: #f1f5f9;
+    color: #0f172a;
+}
+
+html.light .custom-select-option-active {
+    background-color: rgba(235, 21, 54, 0.08);
+    color: var(--color-primary);
+}

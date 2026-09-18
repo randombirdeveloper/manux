@@ -225,4 +225,83 @@ final class ForumLayoutSettingsTest extends TestCase
             }
         }
     }
+
+    public function testThemeResolutionServiceRespectsCookieLayoutPreferenceAndFiltersSafely(): void
+    {
+        $origLayoutCookie = $_COOKIE['forum_layout_mode'] ?? null;
+        $origAltCookie = $_COOKIE['layout_mode'] ?? null;
+        $origThemeModeCookie = $_COOKIE['theme_mode'] ?? null;
+        $origSessionPreview = $_SESSION['forum_layout_preview'] ?? null;
+
+        try {
+            $themeManager = new ThemeManager('default');
+            $resolutionService = new ThemeResolutionService(themeManager: $themeManager);
+
+            $_COOKIE['forum_layout_mode'] = 'sidebar';
+            $this->assertSame(ForumLayoutMode::Sidebar, $resolutionService->resolveLayout());
+
+            $_COOKIE['forum_layout_mode'] = 'classic';
+            $this->assertSame(ForumLayoutMode::Classic, $resolutionService->resolveLayout());
+
+            $_COOKIE['forum_layout_mode'] = 'unknown';
+            $this->assertSame(ForumLayoutMode::Classic, $resolutionService->resolveLayout());
+
+            unset($_COOKIE['forum_layout_mode']);
+            $_COOKIE['layout_mode'] = 'sidebar';
+            $this->assertSame(ForumLayoutMode::Sidebar, $resolutionService->resolveLayout());
+
+            $_COOKIE['layout_mode'] = '<script>alert("xss")</script>';
+            $this->assertSame(ForumLayoutMode::Classic, $resolutionService->resolveLayout());
+
+            $_COOKIE['layout_mode'] = '../../etc/passwd';
+            $this->assertSame(ForumLayoutMode::Classic, $resolutionService->resolveLayout());
+
+            $_COOKIE['forum_layout_mode'] = 'sidebar';
+            $_SESSION['forum_layout_preview'] = 'classic';
+            $this->assertSame(ForumLayoutMode::Classic, $resolutionService->resolveLayout());
+            unset($_SESSION['forum_layout_preview']);
+
+            $_COOKIE['theme_mode'] = 'light';
+            $this->assertSame('light', $resolutionService->resolveMode());
+
+            $_COOKIE['theme_mode'] = 'dark';
+            $this->assertSame('dark', $resolutionService->resolveMode());
+
+            $_COOKIE['theme_mode'] = '"><img src=x onerror=alert(1)>';
+            $this->assertSame('dark', $resolutionService->resolveMode());
+        } finally {
+            if ($origLayoutCookie !== null) {
+                $_COOKIE['forum_layout_mode'] = $origLayoutCookie;
+            } else {
+                unset($_COOKIE['forum_layout_mode']);
+            }
+
+            if ($origAltCookie !== null) {
+                $_COOKIE['layout_mode'] = $origAltCookie;
+            } else {
+                unset($_COOKIE['layout_mode']);
+            }
+
+            if ($origThemeModeCookie !== null) {
+                $_COOKIE['theme_mode'] = $origThemeModeCookie;
+            } else {
+                unset($_COOKIE['theme_mode']);
+            }
+
+            if ($origSessionPreview !== null) {
+                $_SESSION['forum_layout_preview'] = $origSessionPreview;
+            } else {
+                unset($_SESSION['forum_layout_preview']);
+            }
+        }
+    }
+
+    public function testSiteUrlAndUrlHelpersDoNotDuplicateAbsoluteUrls(): void
+    {
+        $this->assertSame('http://localhost:8080/threads', site_url('http://localhost:8080/threads'));
+        $this->assertSame('https://example.com/categories', site_url('https://example.com/categories'));
+        $this->assertSame('//cdn.example.com/logo.png', site_url('//cdn.example.com/logo.png'));
+        $this->assertSame('#', site_url('#'));
+        $this->assertSame('http://localhost:8080/threads', url('http://localhost:8080/threads'));
+    }
 }

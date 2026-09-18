@@ -144,6 +144,11 @@ final class PageLayoutHomeDefinitions
             ],
         ];
 
-        return ['sections' => $sections];
+        return [
+            'settings' => [
+                'community_position' => 'side',
+            ],
+            'sections' => $sections,
+        ];
     }
 }

@@ -5,6 +5,7 @@
     const root = document.documentElement;
     const AVAILABLE_ACCENTS = ['crimson', 'emerald', 'indigo', 'amber', 'cyan'];
     const VALID_MODES = ['dark', 'light', 'auto', 'system'];
+    const VALID_LAYOUTS = ['classic', 'sidebar'];
 
     const scheduleFrame = typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function'
         ? window.requestAnimationFrame.bind(window)
@@ -42,6 +43,32 @@
 
     const storage = safeStorage();
 
+    function getSafeCookie(name) {
+        try {
+            if (typeof document === 'undefined' || !document.cookie) return null;
+            const match = document.cookie.match(new RegExp('(?:^|;\\s*)' + name.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&') + '=([^;]*)'));
+            return match ? decodeURIComponent(match[1]) : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function setSafeCookie(name, value, days = 365) {
+        try {
+            if (typeof document === 'undefined') return;
+            const secure = typeof window !== 'undefined' && window.location && window.location.protocol === 'https:' ? '; Secure' : '';
+            const expires = new Date(Date.now() + days * 864e5).toUTCString();
+            document.cookie = name + '=' + encodeURIComponent(value) + '; path=/; expires=' + expires + '; SameSite=Lax' + secure;
+        } catch {}
+    }
+
+    function removeSafeCookie(name) {
+        try {
+            if (typeof document === 'undefined') return;
+            document.cookie = name + '=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax';
+        } catch {}
+    }
+
     function getSystemPreference() {
         if (typeof window !== 'undefined' && window.matchMedia) {
             return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -67,7 +94,9 @@
     function createThemeManager(options = {}) {
         const keys = {
             mode: options.keys?.mode || 'theme_mode',
-            accent: options.keys?.accent || 'theme_accent'
+            accent: options.keys?.accent || 'theme_accent',
+            layout: options.keys?.layout || 'forum_layout_mode',
+            communityPosition: options.keys?.communityPosition || 'community_layout_position'
         };
         const isGuest = options.isGuest !== undefined ? options.isGuest : isGuestUser;
         const saveUrl = options.saveUrl || window.__appConfig?.api?.themePreferences || '';
@@ -78,11 +107,12 @@
         let pendingSave = null;
         let hasShownSaveError = false;
 
-        let initialRawMode = storage.getItem(keys.mode);
+        let initialRawMode = getSafeCookie(keys.mode) || storage.getItem(keys.mode);
         const legacyTheme = storage.getItem('theme');
         if (!initialRawMode && legacyTheme) {
             initialRawMode = legacyTheme;
             storage.setItem(keys.mode, legacyTheme);
+            setSafeCookie(keys.mode, legacyTheme);
             storage.removeItem('theme');
         }
         if (!initialRawMode) {
@@ -92,7 +122,7 @@
             initialRawMode = 'dark';
         }
 
-        let initialAccent = storage.getItem(keys.accent);
+        let initialAccent = getSafeCookie(keys.accent) || storage.getItem(keys.accent);
         if (!initialAccent) {
             initialAccent = AVAILABLE_ACCENTS.find(v => root.classList.contains(`accent-${v}`)) || 'crimson';
         }
@@ -100,10 +130,22 @@
             initialAccent = 'crimson';
         }
 
+        let initialLayout = getSafeCookie(keys.layout) || getSafeCookie('layout_mode') || storage.getItem(keys.layout);
+        if (!VALID_LAYOUTS.includes(initialLayout)) {
+            initialLayout = (typeof document !== 'undefined' && document.querySelector('[data-layout="sidebar"]')) ? 'sidebar' : 'classic';
+        }
+
+        let initialCommunityPosition = getSafeCookie(keys.communityPosition) || storage.getItem(keys.communityPosition);
+        if (!['side', 'bottom'].includes(initialCommunityPosition)) {
+            initialCommunityPosition = (typeof document !== 'undefined' && document.querySelector('[data-community-position="bottom"][aria-pressed="true"]')) ? 'bottom' : 'side';
+        }
+
         const state = {
             rawMode: initialRawMode,
             mode: resolveEffectiveMode(initialRawMode),
-            accent: initialAccent
+            accent: initialAccent,
+            layout: initialLayout,
+            communityPosition: initialCommunityPosition
         };
 
         function releaseThemeTransition() {
@@ -136,9 +178,9 @@
             }
         }
 
-        async function executeSave(rawMode, accent) {
+        async function executeSave(rawMode, accent, layoutMode) {
             if (inFlight) {
-                pendingSave = { rawMode, accent };
+                pendingSave = { rawMode, accent, layoutMode };
                 return;
             }
             inFlight = true;
@@ -153,14 +195,17 @@
                 headers['X-CSRF-Token'] = csrfToken;
             }
 
+            const activeLayout = layoutMode || state.layout;
             const payload = {
                 theme: 'default',
                 preferences: {
                     mode: rawMode,
-                    accent: accent
+                    accent: accent,
+                    layout_mode: activeLayout
                 },
                 mode: rawMode,
-                accent: accent
+                accent: accent,
+                layout_mode: activeLayout
             };
 
             try {
@@ -179,12 +224,12 @@
                 if (pendingSave) {
                     const next = pendingSave;
                     pendingSave = null;
-                    executeSave(next.rawMode, next.accent);
+                    executeSave(next.rawMode, next.accent, next.layoutMode);
                 }
             }
         }
 
-        function queueSave(rawMode, accent) {
+        function queueSave(rawMode, accent, layoutMode) {
             const guestCheck = typeof isGuest === 'function' ? isGuest() : isGuest;
             if (guestCheck) return;
 
@@ -193,7 +238,7 @@
             }
             debounceTimer = setTimeout(() => {
                 debounceTimer = null;
-                executeSave(rawMode, accent);
+                executeSave(rawMode, accent, layoutMode || state.layout);
             }, 300);
         }
 
@@ -201,11 +246,13 @@
             return {
                 mode: state.mode,
                 rawMode: state.rawMode,
-                accent: state.accent
+                accent: state.accent,
+                layout: state.layout,
+                communityPosition: state.communityPosition
             };
         }
 
-        function syncControls(scope = document, syncMode = true, syncAccent = true) {
+        function syncControls(scope = document, syncMode = true, syncAccent = true, syncLayout = true, syncCommunity = true) {
             if (!scope || typeof scope.querySelectorAll !== 'function') return;
 
             if (syncMode) {
@@ -245,11 +292,112 @@
                     }
                 }
             }
+
+            if (syncLayout) {
+                const layoutButtons = scope.querySelectorAll('button[data-theme-layout]');
+                for (let i = 0; i < layoutButtons.length; i++) {
+                    const btn = layoutButtons[i];
+                    const isActive = btn.dataset.themeLayout === state.layout;
+                    const strVal = isActive ? 'true' : 'false';
+                    if (btn.getAttribute('aria-pressed') !== strVal) {
+                        btn.setAttribute('aria-pressed', strVal);
+                    }
+                }
+            }
+
+            if (syncCommunity) {
+                const commButtons = scope.querySelectorAll('button[data-community-position]');
+                for (let i = 0; i < commButtons.length; i++) {
+                    const btn = commButtons[i];
+                    const isActive = btn.dataset.communityPosition === state.communityPosition;
+                    const strVal = isActive ? 'true' : 'false';
+                    if (btn.getAttribute('aria-pressed') !== strVal) {
+                        btn.setAttribute('aria-pressed', strVal);
+                    }
+                }
+            }
+        }
+
+        function applyLayout(targetLayout, options = {}) {
+            if (!VALID_LAYOUTS.includes(targetLayout)) {
+                return false;
+            }
+
+            const layoutChanged = targetLayout !== state.layout;
+            if (!layoutChanged && !options.force) {
+                return false;
+            }
+
+            state.layout = targetLayout;
+            storage.setItem(keys.layout, targetLayout);
+            storage.setItem('layout_mode', targetLayout);
+            setSafeCookie(keys.layout, targetLayout);
+            setSafeCookie('layout_mode', targetLayout);
+
+            syncControls(document, false, false, true);
+
+            if (!options.skipSave) {
+                queueSave(state.rawMode, state.accent, state.layout);
+            }
+
+            if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('theme-layout-changed', {
+                    detail: { layout: targetLayout }
+                }));
+            }
+
+            if (!options.skipReload && layoutChanged) {
+                try {
+                    if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
+                        window.location.reload();
+                    }
+                } catch {}
+            }
+
+            return true;
+        }
+
+        function applyCommunityPosition(targetPosition, options = {}) {
+            if (!['side', 'bottom'].includes(targetPosition)) {
+                return false;
+            }
+
+            const positionChanged = targetPosition !== state.communityPosition;
+            if (!positionChanged && !options.force) {
+                return false;
+            }
+
+            state.communityPosition = targetPosition;
+            storage.setItem(keys.communityPosition, targetPosition);
+            setSafeCookie(keys.communityPosition, targetPosition);
+
+            syncControls(document, false, false, false, true);
+
+            if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('community-position-changed', {
+                    detail: { position: targetPosition }
+                }));
+            }
+
+            if (!options.skipReload && positionChanged) {
+                try {
+                    if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
+                        window.location.reload();
+                    }
+                } catch {}
+            }
+
+            return true;
         }
 
         function apply(params = {}, options = {}) {
             const hasMode = params.mode !== undefined && params.mode !== null;
             const hasAccent = params.accent !== undefined && params.accent !== null;
+            const hasLayout = params.layout !== undefined && params.layout !== null;
+
+            if (hasLayout) {
+                applyLayout(params.layout, options);
+            }
 
             let nextRawMode = state.rawMode;
             let nextEffectiveMode = state.mode;
@@ -284,6 +432,7 @@
                 state.mode = nextEffectiveMode;
 
                 storage.setItem(keys.mode, nextRawMode);
+                setSafeCookie(keys.mode, nextRawMode);
                 storage.removeItem('theme');
             }
 
@@ -300,9 +449,10 @@
                 state.accent = nextAccent;
 
                 storage.setItem(keys.accent, nextAccent);
+                setSafeCookie(keys.accent, nextAccent);
             }
 
-            syncControls(document, modeChanged || options.force, accentChanged || options.force);
+            syncControls(document, modeChanged || options.force, accentChanged || options.force, hasLayout || options.force);
 
             if (modeChanged) {
                 window.dispatchEvent(new CustomEvent('theme-mode-changed', {
@@ -314,7 +464,7 @@
             }
 
             if (!options.skipSave && (modeChanged || accentChanged)) {
-                queueSave(state.rawMode, state.accent);
+                queueSave(state.rawMode, state.accent, state.layout);
             }
 
             return true;
@@ -323,8 +473,11 @@
         return {
             getState,
             apply,
+            applyLayout,
+            applyCommunityPosition,
             syncControls,
-            releaseThemeTransition
+            releaseThemeTransition,
+            keys
         };
     }
 
@@ -381,6 +534,31 @@
             return;
         }
 
+        const tabBtn = e.target.closest('[data-tab-target]');
+        if (tabBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const target = tabBtn.dataset.tabTarget;
+            const panel = tabBtn.closest('[data-theme-customizer-panel]');
+            if (panel) {
+                const tabs = panel.querySelectorAll('[data-tab-target]');
+                for (let i = 0; i < tabs.length; i++) {
+                    const b = tabs[i];
+                    const isActive = b === tabBtn;
+                    b.classList.toggle('active', isActive);
+                    b.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                }
+                const panes = panel.querySelectorAll('[data-tab-pane]');
+                for (let i = 0; i < panes.length; i++) {
+                    const p = panes[i];
+                    const isTarget = p.dataset.tabPane === target;
+                    p.classList.toggle('hidden', !isTarget);
+                    p.classList.toggle('active', isTarget);
+                }
+            }
+            return;
+        }
+
         const modeBtn = e.target.closest('button[data-theme-mode]');
         if (modeBtn) {
             e.preventDefault();
@@ -397,11 +575,43 @@
             return;
         }
 
+        const layoutBtn = e.target.closest('button[data-theme-layout]');
+        if (layoutBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            manager.applyLayout(layoutBtn.dataset.themeLayout);
+            return;
+        }
+
+        const commBtn = e.target.closest('button[data-community-position]');
+        if (commBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            manager.applyCommunityPosition(commBtn.dataset.communityPosition);
+            return;
+        }
+
         const resetBtn = e.target.closest('[data-theme-reset]');
         if (resetBtn) {
             e.preventDefault();
             e.stopPropagation();
+            removeSafeCookie(manager.keys.mode);
+            removeSafeCookie(manager.keys.accent);
+            removeSafeCookie(manager.keys.layout);
+            removeSafeCookie(manager.keys.communityPosition);
+            removeSafeCookie('layout_mode');
+            removeSafeCookie('community_layout_position');
+            storage.removeItem(manager.keys.mode);
+            storage.removeItem(manager.keys.accent);
+            storage.removeItem(manager.keys.layout);
+            storage.removeItem(manager.keys.communityPosition);
+            storage.removeItem('layout_mode');
+            storage.removeItem('community_layout_position');
+            const wasSidebar = manager.getState().layout === 'sidebar';
+            const wasNotSide = manager.getState().communityPosition !== 'side';
             manager.apply({ mode: 'dark', accent: 'crimson' });
+            manager.applyCommunityPosition('side', { skipReload: true });
+            manager.applyLayout('classic', { skipReload: !wasSidebar && !wasNotSide });
             return;
         }
 
