@@ -154,12 +154,12 @@ $designerI18nJson = json_encode(function_exists('__') ? [
         <?php if ($canEditCategory): ?>
         <div id="tab-pane-categories" class="designer-pane hidden">
             <div class="mb-2">
-                <?= function_exists('render_status_card') ? render_status_card([
+                <?= render_status_card([
                     'variant' => 'info',
                     'icon' => 'fa-solid fa-circle-info',
                     'message' => (string)__('builder.categories_drag_help', [], 'Kategorileri sürükleyerek üst-alt ilişkisini ve sırasını değiştirebilirsiniz.'),
                     'compact' => true,
-                ]) : '' ?>
+                ]) ?>
             </div>
             <div id="designer-category-tree" class="designer-category-root">
             </div>
@@ -168,12 +168,12 @@ $designerI18nJson = json_encode(function_exists('__') ? [
 
         <div id="tab-pane-properties" class="designer-pane hidden">
             <div id="designer-properties-container">
-                <?= function_exists('render_status_card') ? render_status_card([
+                <?= render_status_card([
                     'variant' => 'neutral',
                     'icon' => 'fa-solid fa-arrow-pointer',
                     'message' => (string)__('builder.select_component', [], 'Düzenlemek için sayfadan veya ağaçtan bir bileşen seçin.'),
                     'compact' => true,
-                ]) : '' ?>
+                ]) ?>
             </div>
         </div>
     </div>

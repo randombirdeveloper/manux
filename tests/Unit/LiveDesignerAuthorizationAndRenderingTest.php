@@ -127,4 +127,26 @@ final class LiveDesignerAuthorizationAndRenderingTest extends TestCase
         self::assertStringContainsString('id="live-designer-toggle"', $output);
         self::assertStringContainsString('Open Page Designer', $output);
     }
+
+    public function testPartialRendersStatusCardsDirectlyInPanes(): void
+    {
+        $_SESSION = [
+            'user_id' => 1,
+            'is_admin' => true,
+            'role_id' => 1,
+            'locale' => 'tr',
+        ];
+        $_GET['lang'] = 'tr';
+        $contextData = ['tenant_id' => 'default'];
+
+        ob_start();
+        \App\Core\FileLoader::include('theme.default.live_designer', get_defined_vars());
+        $output = (string)ob_get_clean();
+
+        self::assertStringContainsString('id="designer-save-status"', $output);
+        self::assertStringContainsString('designer-status-badge', $output);
+        self::assertStringContainsString('status-card', $output);
+        self::assertStringContainsString('status-card--info', $output);
+        self::assertStringContainsString('status-card--neutral', $output);
+    }
 }
