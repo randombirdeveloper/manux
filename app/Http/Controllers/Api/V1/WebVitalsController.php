@@ -10,7 +10,7 @@ use Psr\Http\Message\ServerRequestInterface;
 
 final class WebVitalsController extends ApiController
 {
-    private const VALID_METRICS = ['LCP', 'CLS', 'FID', 'TTFB', 'INP'];
+    private const VALID_METRICS = ['LCP', 'CLS', 'FID', 'TTFB', 'INP', 'FCP'];
     private ?Logger $logger;
 
     public function __construct(?Logger $logger = null)

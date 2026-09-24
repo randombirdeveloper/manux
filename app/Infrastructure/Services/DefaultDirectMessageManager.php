@@ -11,6 +11,7 @@ use App\Database\Connection;
 use App\Database\EntityManager;
 use App\Domain\Entities\DmConversation;
 use App\Domain\Entities\DmMessage;
+use App\Domain\Entities\DmParticipant;
 use App\Security\XssFilter;
 use Throwable;
 
@@ -20,13 +21,17 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
     private ?RealtimeStreamProviderInterface $streamProvider;
     private DmAccessValidator $accessValidator;
     private DmConversationQueryHelper $conversationHelper;
+    private DmStatusManager $statusManager;
+    private DmRoleLimitValidator $roleLimitValidator;
 
     public function __construct(
         ?Connection $connection = null,
         ?RealtimeStreamProviderInterface $streamProvider = null,
         ?EntityStoreInterface $em = null,
         ?DmAccessValidator $accessValidator = null,
-        ?DmConversationQueryHelper $conversationHelper = null
+        ?DmConversationQueryHelper $conversationHelper = null,
+        ?DmStatusManager $statusManager = null,
+        ?DmRoleLimitValidator $roleLimitValidator = null
     ) {
         if ($em !== null) {
             $this->em = $em;
@@ -40,6 +45,8 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
         $this->streamProvider = $streamProvider ?? (function_exists('app') && app()->has(RealtimeStreamProviderInterface::class) ? app(RealtimeStreamProviderInterface::class) : null);
         $this->accessValidator = $accessValidator ?? new DmAccessValidator();
         $this->conversationHelper = $conversationHelper ?? new DmConversationQueryHelper();
+        $this->statusManager = $statusManager ?? new DmStatusManager();
+        $this->roleLimitValidator = $roleLimitValidator ?? new DmRoleLimitValidator();
     }
 
     public function getConversations(int $userId, int $limit = 20, int $tenantId = 0): array
@@ -66,16 +73,36 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
                 $safeLimit
             );
 
+            $otherParts = $this->em->findBy(
+                DmParticipant::class,
+                ['conversation_id' => $conversationId, 'user_id' => ['!=', $userId]],
+                [],
+                1
+            );
+            $otherSeenId = !empty($otherParts) ? (int)($otherParts[0]->last_seen_message_id ?? 0) : 0;
+
             $messages = [];
             foreach ($rows as $row) {
+                $msgId = (int)$row->id;
                 $senderId = (int)$row->sender_id;
+                $isMine = $senderId === $userId;
+                $isDeleted = (int)($row->deleted ?? 0) === 1;
+
+                if ($isMine) {
+                    $status = ($otherSeenId >= $msgId || (int)$row->is_read === 1) ? 'read' : 'delivered';
+                } else {
+                    $status = (int)$row->is_read === 1 ? 'read' : 'delivered';
+                }
+
                 $messages[] = [
-                    'id' => (int)$row->id,
+                    'id' => $msgId,
                     'sender_id' => $senderId,
-                    'body' => (string)$row->body,
+                    'body' => $isDeleted ? (string)__('messages.dm_deleted') : (string)$row->body,
                     'created_at' => (string)$row->created_at,
-                    'is_read' => (bool)$row->is_read,
-                    'is_mine' => $senderId === $userId,
+                    'is_read' => (bool)$row->is_read || $status === 'read',
+                    'is_mine' => $isMine,
+                    'is_deleted' => $isDeleted,
+                    'status' => $status,
                 ];
             }
 
@@ -133,6 +160,26 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
         } catch (Throwable) {
             return false;
         }
+    }
+
+    public function deleteMessage(int $messageId, int $userId): bool
+    {
+        return $this->statusManager->deleteMessage($this->em, $this->streamProvider, $messageId, $userId);
+    }
+
+    public function setTyping(int $conversationId, int $userId, bool $isTyping = true): bool
+    {
+        return $this->statusManager->setTyping($this->em, $this->streamProvider, $conversationId, $userId, $isTyping);
+    }
+
+    public function markSeen(int $conversationId, int $userId, int $lastSeenMessageId): bool
+    {
+        return $this->statusManager->markSeen($this->em, $this->streamProvider, $conversationId, $userId, $lastSeenMessageId);
+    }
+
+    public function getConversationStatus(int $conversationId, int $userId): array
+    {
+        return $this->statusManager->getConversationStatus($this->em, $conversationId, $userId);
     }
 
     public function isParticipant(int $conversationId, int $userId): bool
@@ -193,7 +240,7 @@ class DefaultDirectMessageManager implements DirectMessageManagerInterface
             return 'messages.dm_privacy_blocked';
         }
 
-        return null;
+        return $this->roleLimitValidator->validateLimits($this->em, $senderId, $conversationId);
     }
 
     private function persistAndBroadcastMessage(int $senderId, int $conversationId, string $content): array

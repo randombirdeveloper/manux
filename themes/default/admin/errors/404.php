@@ -2,29 +2,28 @@
 
 declare(strict_types=1);
 
+$settingsManager = new \App\Settings\SettingsSchemaManager();
+$defaultMode = (string)($settingsManager->getSetting('theme_mode', 'dark'));
+$defaultAccent = (string)($settingsManager->getSetting('theme_accent', 'crimson'));
+$safeAccentClass = in_array($defaultAccent, ['crimson', 'emerald', 'indigo', 'amber', 'cyan'], true) ? 'accent-' . $defaultAccent : '';
 ?>
 <!DOCTYPE html>
-<html lang="<?= sanitize($_SESSION['locale'] ?? 'tr') ?>" class="dark">
+<html lang="<?= sanitize($_SESSION['locale'] ?? 'tr') ?>" class="<?= $defaultMode === 'light' ? 'light' : 'dark' ?> <?= $safeAccentClass ?>" data-theme="<?= sanitize($defaultMode) ?>" data-theme-accent="<?= sanitize($defaultAccent) ?>" data-default-mode="<?= sanitize($defaultMode) ?>" data-default-accent="<?= sanitize($defaultAccent) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= sanitize($pageTitle ?? __('admin.login.not_found_title')) ?></title>
-    <?php \App\View\Theme\StyleLoader::getInstance()->setScope('admin'); ?>
+    <?php \App\View\Theme\StyleLoader::getInstance()->loadDefaults('admin'); ?>
     <?= \App\View\Theme\StyleLoader::getInstance()->renderStyles() ?>
     <?= \App\View\Theme\StyleLoader::getInstance()->renderScripts(false) ?>
 </head>
 <body class="bg-dark-bg text-white font-outfit min-h-screen flex items-center justify-center p-4 selection:bg-brand-600 selection:text-white">
-
-    
     <div class="fixed inset-0 pointer-events-none overflow-hidden">
         <div class="absolute -top-40 -left-40 w-96 h-96 bg-brand-600/10 rounded-full blur-3xl"></div>
         <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl"></div>
     </div>
 
-    
     <div class="w-full max-w-lg bg-dark-surface/90 border border-dark-border rounded-2xl shadow-2xl p-8 text-center backdrop-blur-xl relative z-10 space-y-6">
-        
-        
         <div class="flex items-center justify-center gap-2.5">
             <div class="w-10 h-10 rounded-xl bg-brand-600 flex items-center justify-center text-white text-xl shadow-lg shadow-brand-600/30">
                 <i class="fa-solid fa-fire"></i>
@@ -35,7 +34,6 @@ declare(strict_types=1);
             </div>
         </div>
 
-        
         <div class="relative w-24 h-24 mx-auto flex items-center justify-center">
             <div class="absolute inset-0 bg-brand-600/15 rounded-full animate-ping opacity-75"></div>
             <div class="w-24 h-24 rounded-full bg-brand-600/10 border border-brand-600/30 flex items-center justify-center shadow-inner relative z-10">
@@ -45,7 +43,6 @@ declare(strict_types=1);
             </div>
         </div>
 
-        
         <div class="space-y-2">
             <span class="text-5xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-brand-500 via-rose-500 to-amber-500 block">404</span>
             <h1 class="text-xl font-bold text-white tracking-tight">
@@ -56,7 +53,6 @@ declare(strict_types=1);
             </p>
         </div>
 
-        
         <div class="pt-2 border-t border-dark-border/80 space-y-3">
             <span class="text-[11px] font-semibold text-dark-muted uppercase tracking-wider block">
                 <?= sanitize(__('admin.login.quick_links')) ?>
@@ -77,7 +73,6 @@ declare(strict_types=1);
             </div>
         </div>
 
-        
         <div class="pt-2">
             <a href="<?= sanitize(route('admin.dashboard')) ?>" class="group w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition-all shadow-lg shadow-brand-600/25 flex items-center justify-center gap-2.5 no-underline cursor-pointer">
                 <span><?= sanitize(__('admin.login.back_to_dashboard')) ?></span>

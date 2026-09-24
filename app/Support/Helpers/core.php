@@ -108,4 +108,11 @@ if (!function_exists('is_logged_in')) {
     }
 }
 
+if (!function_exists('current_user_avatar')) {
+    function current_user_avatar(?int $userId = null): string
+    {
+        return \App\Http\Helpers\WebAuthHelper::getUserAvatar($userId);
+    }
+}
+
 

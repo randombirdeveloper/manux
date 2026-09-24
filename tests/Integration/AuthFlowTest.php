@@ -107,7 +107,14 @@ class AuthFlowTest extends TestCase
     public function testForgotPasswordDoesNotRevealWhetherAccountExists(): void
     {
         $mailer = new MailerFake();
-        $controller = new AuthApiController(new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em), $this->translator, null, null, null, $mailer);
+        $controller = new AuthApiController(
+            new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em),
+            $this->translator,
+            null,
+            null,
+            new PasswordResetManager(new \App\Modules\IdentityAccess\Infrastructure\Persistence\DatabasePasswordResetRepository($this->em), new \App\Infrastructure\Persistence\EntityManagerUserRepository($this->em)),
+            $mailer
+        );
         $request = new Psr7Request('POST', route_path('api.v1.post.auth.forgot.password'), [], json_encode([
             'email' => 'missing-account@example.test',
         ]));

@@ -57,23 +57,35 @@ class ImageProcessor
 
     public function convertToWebp(string $sourcePath, string $targetPath, int $quality = 85): bool
     {
-        $image = $this->load($sourcePath);
-        if ($image === null) {
-            return false;
-        }
-
         $dir = dirname($targetPath);
         if (!is_dir($dir)) {
             @mkdir($dir, 0755, true);
         }
 
-        if (function_exists('imagewebp')) {
+        $image = $this->load($sourcePath);
+        if ($image !== null && function_exists('imagewebp')) {
             $saved = imagewebp($image, $targetPath, max(1, min($quality, 100)));
             imagedestroy($image);
             return $saved;
         }
 
-        imagedestroy($image);
+        if ($image !== null) {
+            imagedestroy($image);
+        }
+
+        if (function_exists('exec')) {
+            $escSrc = escapeshellarg($sourcePath);
+            $escDst = escapeshellarg($targetPath);
+            @exec("magick {$escSrc} -quality {$quality} {$escDst} 2>&1", $out, $ret);
+            if ($ret === 0 && file_exists($targetPath)) {
+                return true;
+            }
+            @exec("convert {$escSrc} -quality {$quality} {$escDst} 2>&1", $out2, $ret2);
+            if ($ret2 === 0 && file_exists($targetPath)) {
+                return true;
+            }
+        }
+
         return false;
     }
 

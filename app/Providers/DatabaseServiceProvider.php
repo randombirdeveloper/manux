@@ -23,11 +23,18 @@ class DatabaseServiceProvider extends ServiceProvider
             return new SystemClock();
         });
 
+        $this->container->singleton(\App\Database\DatabaseManager::class, function () {
+            return new \App\Database\DatabaseManager();
+        });
+
+        $this->container->singleton(\App\Database\DatabaseManagerInterface::class, function () {
+            return $this->container->get(\App\Database\DatabaseManager::class);
+        });
+
         $this->container->singleton(Connection::class, function () {
-            $config = (array) Config::get('database', []);
-            $default = $config['default'] ?? 'mariadb';
-            $connConfig = $config['connections'][$default] ?? ($config['connections']['mariadb'] ?? []);
-            return new Connection($connConfig);
+            $conn = $this->container->get(\App\Database\DatabaseManager::class)->connection();
+            Connection::setSharedInstance($conn);
+            return $conn;
         });
 
         $this->container->singleton(EntityManager::class, function () {

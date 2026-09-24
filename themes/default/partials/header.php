@@ -6,7 +6,9 @@ load_partial('head', get_defined_vars());
 
 $currentUserId = current_user_id() ?? 0;
 $currentUsername = (string)($_SESSION['username'] ?? ($_SESSION['user']['username'] ?? ''));
-$currentUserAvatar = (string)($_SESSION['avatar'] ?? ($_SESSION['user']['avatar'] ?? ''));
+$currentUserAvatar = !empty($currentUserAvatar)
+    ? (string)$currentUserAvatar
+    : (function_exists('current_user_avatar') ? current_user_avatar($currentUserId) : \App\Http\Helpers\WebAuthHelper::getUserAvatar($currentUserId));
 $userInitials = mb_strtoupper(mb_substr($currentUsername !== '' ? $currentUsername : 'M', 0, 2, 'UTF-8'), 'UTF-8');
 $currentLocale = (string)($_GET['lang'] ?? ($_SESSION['locale'] ?? 'tr'));
 $currentUri = (string)($_SERVER['REQUEST_URI'] ?? '/');

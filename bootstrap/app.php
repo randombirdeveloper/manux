@@ -47,10 +47,13 @@ Config::load(\App\Core\Path::config());
 $container = Container::getInstance();
 
 $providers = \App\Core\ConfigLoader::loadFile(\App\Core\Path::providersConfig());
+$instantiatedProviders = [];
 foreach ($providers as $providerClass) {
-    $provider = new $providerClass($container);
-    $provider->register();
-    $provider->boot();
+    if (class_exists($providerClass)) {
+        $provider = new $providerClass($container);
+        $provider->register();
+        $instantiatedProviders[] = $provider;
+    }
 }
 
 $router = new Router($container);
@@ -67,6 +70,10 @@ if ($container->has(\App\Core\Features\FeatureAvailabilityInterface::class)) {
 
 $bootCoordinator = new \App\Adapters\AppBootCoordinator();
 $bootCoordinator->boot($container, $router);
+
+foreach ($instantiatedProviders as $provider) {
+    $provider->boot();
+}
 
 $pipelineFactory = new PipelineFactory($container);
 $pipeline = $pipelineFactory->create();

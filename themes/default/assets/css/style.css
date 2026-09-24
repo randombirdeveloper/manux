@@ -10,7 +10,6 @@
 @import url('./layout-sidebar.css') layer(layout);
 @import url('./postbit.css') layer(components);
 @import url('./user-hover-card.css') layer(components);
-@import url('./pages.css') layer(pages);
 @import url('./animations.css') layer(components);
 @import url('./skeleton.css') layer(components);
 @import url('./mobile-bottom-bar.css') layer(components);
@@ -20,4 +19,3 @@
 @import url('./community.css') layer(pages);
 @import url('./search.css') layer(pages);
 @import url('./thread-composer.css') layer(components);
-@import url('./live-designer.css') layer(components);

@@ -47,6 +47,7 @@ class AdminBackupController extends AbstractAdminController
         $latestBackup = !empty($files) ? ($files[0]['created_at'] ?? $this->trans('admin.common.active')) : $this->trans('admin.modules.backups.none');
 
         $tableBuilder = TableBuilder::create()
+            ->enablePagination(25, (int)($request->getQueryParams()['page'] ?? 1), $totalBackups)
             ->addStatCard($this->trans('admin.modules.backups.total_backups'), $totalBackups, 'fa-database', 'brand')
             ->addStatCard($this->trans('admin.modules.backups.total_size'), $formattedTotalSize, 'fa-hard-drive', 'emerald')
             ->addStatCard($this->trans('admin.modules.backups.last_backup'), $latestBackup, 'fa-clock', 'purple')
@@ -67,10 +68,10 @@ class AdminBackupController extends AbstractAdminController
                 $delLabel = sanitize($this->trans('admin.common.delete'));
                 $downLabel = sanitize($this->trans('admin.common.download'));
 
-                return "<div class='flex items-center justify-end gap-2'>
-                    <a href='{$downRoute}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all no-underline'>{$downLabel}</a>
+                return "<div class='admin-table-actions flex items-center justify-end gap-2'>
+                    <a href='{$downRoute}' class='admin-btn admin-btn--secondary'>{$downLabel}</a>
                     <form action='{$delRoute}' method='POST' class='inline' data-confirm='{$confirmDel}' " . confirmation_dataset($delRoute, 'DELETE') . ">" . csrf_field() . "
-                        <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$delLabel}</button>
+                        <button type='submit' class='admin-btn admin-btn--danger'>{$delLabel}</button>
                     </form>
                 </div>";
             }, 'right');

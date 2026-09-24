@@ -29,9 +29,7 @@ final class RouteInstaller implements ContributionInstallerInterface
                 $metadata = $route->getLocalizedMetadata();
                 foreach ($route->getMethods() as $m) {
                     $method = strtoupper((string)$m);
-                    if (method_exists($this->router, 'addRoute')) {
-                        $this->router->addRoute($method, $path, $handler, $middlewares, $name, $metadata);
-                    }
+                    $this->router->addRoute($method, $path, $handler, $middlewares, $name, $metadata);
                     $this->installedRoutes[$extensionId][] = [
                         'method' => $method,
                         'path' => $path,
@@ -132,9 +130,7 @@ final class RouteInstaller implements ContributionInstallerInterface
                 foreach ($route->getMethods() as $m) {
                     $method = strtoupper((string)$m);
                     foreach (array_keys($paths) as $path) {
-                        if (method_exists($this->router, 'addRoute')) {
-                            $this->router->addRoute($method, $path, $handler, $middlewares, $name, $metadata);
-                        }
+                        $this->router->addRoute($method, $path, $handler, $middlewares, $name, $metadata);
                         $this->installedRoutes[$extensionId][] = [
                             'method' => $method,
                             'path' => $path,

@@ -33,9 +33,24 @@ describe('profile social interactions', () => {
 
                 <div class="profile-cover-picker-panel hidden" id="profile-cover-picker-panel">
                     <button type="button" id="btn-close-cover-picker">Close</button>
-                    <div class="gradient-picker-grid">
-                        <button type="button" class="gradient-picker-item is-active" data-gradient-key="sunset_blaze"></button>
-                        <button type="button" class="gradient-picker-item" data-gradient-key="cyber_neon"></button>
+                    <div class="profile-cover-tabs">
+                        <button type="button" class="profile-cover-tab-btn btn--primary is-active" data-cover-tab="anime-manga">Anime & Manga</button>
+                        <button type="button" class="profile-cover-tab-btn btn--outline" data-cover-tab="gradients">Gradients</button>
+                    </div>
+                    <div id="profile-cover-tab-anime-manga" class="profile-cover-tab-pane">
+                        <button type="button" class="profile-banner-filter-btn btn--primary" data-category="all">All</button>
+                        <button type="button" class="profile-banner-filter-btn btn--outline" data-category="anime">Anime</button>
+                        <button type="button" class="profile-banner-filter-btn btn--outline" data-category="manga">Manga</button>
+                        <div id="profile-banner-presets-container">
+                            <button type="button" class="profile-banner-preset-btn" data-category="anime" data-preset-slug="naruto_valley" data-title="Naruto Valley"></button>
+                            <button type="button" class="profile-banner-preset-btn" data-category="manga" data-preset-slug="berserk_eclipse" data-title="Berserk Eclipse"></button>
+                        </div>
+                    </div>
+                    <div id="profile-cover-tab-gradients" class="profile-cover-tab-pane hidden">
+                        <div class="gradient-picker-grid">
+                            <button type="button" class="gradient-picker-item is-active" data-gradient-key="sunset_blaze"></button>
+                            <button type="button" class="gradient-picker-item" data-gradient-key="cyber_neon"></button>
+                        </div>
                     </div>
                     <input type="file" id="profile-cover-input" name="cover" class="sr-only" />
                     <button type="button" id="btn-remove-custom-cover" class="hidden">Remove</button>
@@ -297,5 +312,68 @@ describe('profile social interactions', () => {
         expect(fetchSpy).toHaveBeenCalledTimes(1);
         expect(btn.dataset.following).toBe('1');
         expect(countEl.textContent).toBe('6');
+    });
+
+    it('switches cover tabs between anime-manga and gradients in profile modal', async () => {
+        const animeTabBtn = document.querySelector('.profile-cover-tab-btn[data-cover-tab="anime-manga"]');
+        const gradientsTabBtn = document.querySelector('.profile-cover-tab-btn[data-cover-tab="gradients"]');
+        const animePane = document.getElementById('profile-cover-tab-anime-manga');
+        const gradientsPane = document.getElementById('profile-cover-tab-gradients');
+
+        gradientsTabBtn.click();
+        expect(gradientsTabBtn.classList.contains('is-active')).toBe(true);
+        expect(animeTabBtn.classList.contains('is-active')).toBe(false);
+        expect(gradientsPane.classList.contains('hidden')).toBe(false);
+        expect(animePane.classList.contains('hidden')).toBe(true);
+
+        animeTabBtn.click();
+        expect(animeTabBtn.classList.contains('is-active')).toBe(true);
+        expect(gradientsTabBtn.classList.contains('is-active')).toBe(false);
+        expect(animePane.classList.contains('hidden')).toBe(false);
+        expect(gradientsPane.classList.contains('hidden')).toBe(true);
+    });
+
+    it('filters profile banner presets by category in profile modal', async () => {
+        const animeFilterBtn = document.querySelector('.profile-banner-filter-btn[data-category="anime"]');
+        const allFilterBtn = document.querySelector('.profile-banner-filter-btn[data-category="all"]');
+        const animeItem = document.querySelector('.profile-banner-preset-btn[data-preset-slug="naruto_valley"]');
+        const mangaItem = document.querySelector('.profile-banner-preset-btn[data-preset-slug="berserk_eclipse"]');
+
+        animeFilterBtn.click();
+        expect(animeItem.classList.contains('hidden')).toBe(false);
+        expect(mangaItem.classList.contains('hidden')).toBe(true);
+
+        allFilterBtn.click();
+        expect(animeItem.classList.contains('hidden')).toBe(false);
+        expect(mangaItem.classList.contains('hidden')).toBe(false);
+    });
+
+    it('selects a profile banner preset and updates cover banner and image', async () => {
+        const bannerBtn = document.querySelector('.profile-banner-preset-btn[data-preset-slug="naruto_valley"]');
+        const banner = document.getElementById('profile-cover-banner');
+        const img = document.getElementById('profile-cover-img');
+        const removeBtn = document.getElementById('btn-remove-custom-cover');
+
+        globalThis.fetch = vi.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ({
+                success: true,
+                cover_url: '/assets/media/presets/covers/naruto_valley.svg',
+                message: 'Cover updated',
+            }),
+        });
+
+        bannerBtn.click();
+        await new Promise((r) => setTimeout(r, 10));
+
+        expect(globalThis.fetch).toHaveBeenCalledWith('/api/v1/social/cover/preset', expect.objectContaining({
+            method: 'POST',
+            body: JSON.stringify({ preset: 'naruto_valley', csrf_token: 'mock-token' }),
+        }));
+        expect(banner.dataset.coverType).toBe('image');
+        expect(img.src).toContain('/assets/media/presets/covers/naruto_valley.svg');
+        expect(bannerBtn.classList.contains('is-active')).toBe(true);
+        expect(bannerBtn.querySelector('.profile-banner-check-badge')).not.toBeNull();
+        expect(removeBtn.classList.contains('hidden')).toBe(false);
     });
 });

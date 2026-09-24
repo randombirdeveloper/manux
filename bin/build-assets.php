@@ -117,3 +117,45 @@ if (is_dir($distRoot)) {
         }
     }
 }
+
+$buildAssetsDir = $root . '/public/build/assets';
+$quarantineDir = $root . '/storage/quarantine/assets';
+if (is_file($viteManifestPath) && is_dir($buildAssetsDir)) {
+    $viteManifestData = json_decode((string)file_get_contents($viteManifestPath), true, 512, JSON_THROW_ON_ERROR);
+    $activeViteFiles = [];
+    if (is_array($viteManifestData)) {
+        foreach ($viteManifestData as $entry) {
+            if (isset($entry['file'])) {
+                $activeViteFiles[] = basename((string)$entry['file']);
+            }
+            if (isset($entry['css']) && is_array($entry['css'])) {
+                foreach ($entry['css'] as $cssFile) {
+                    $activeViteFiles[] = basename((string)$cssFile);
+                }
+            }
+            if (isset($entry['assets']) && is_array($entry['assets'])) {
+                foreach ($entry['assets'] as $aFile) {
+                    $activeViteFiles[] = basename((string)$aFile);
+                }
+            }
+        }
+    }
+
+    $buildIterator = new DirectoryIterator($buildAssetsDir);
+    foreach ($buildIterator as $f) {
+        if ($f->isFile()) {
+            $fname = $f->getFilename();
+            if (!in_array($fname, $activeViteFiles, true)) {
+                if ($isDryRun) {
+                    echo '[DRY-RUN] Would quarantine obsolete build asset: ' . $fname . PHP_EOL;
+                } else {
+                    if (!is_dir($quarantineDir)) {
+                        mkdir($quarantineDir, 0775, true);
+                    }
+                    rename($f->getPathname(), $quarantineDir . '/' . $fname);
+                    echo '[QUARANTINED] Obsolete build asset: ' . $fname . PHP_EOL;
+                }
+            }
+        }
+    }
+}

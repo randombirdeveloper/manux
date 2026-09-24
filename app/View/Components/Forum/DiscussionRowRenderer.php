@@ -17,11 +17,11 @@ class DiscussionRowRenderer
         $replyCount = (int)($thread->reply_count ?? ($thread->posts_count ?? 0));
         $views = (int)($thread->views ?? 0);
         $authorName = TextPresenter::safeText((string)($thread->author_name ?? ($thread->username ?? __('admin.common.admin_user'))));
-        $authorAvatar = (string)($thread->author_avatar ?? ($thread->avatar ?? ''));
+        $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($thread->author_avatar ?? ($thread->avatar ?? '')));
         $initials = mb_strtoupper(mb_substr($authorName !== '' ? $authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
         $paletteIndex = (abs(crc32((string)$tId . $initials)) % 6) + 1;
         $avatarMarkup = $authorAvatar !== ''
-            ? "<img src='" . sanitize($authorAvatar) . "' alt='{$authorName}' class='discussion-row__avatar' />"
+            ? "<img src='" . sanitize($authorAvatar) . "' alt='{$authorName}' class='discussion-row__avatar avatar' data-media-type='avatar' />"
             : "<span class='avatar-fallback avatar-fallback--md overview-avatar--palette-{$paletteIndex}'>{$initials}</span>";
 
         $isPinned = !empty($thread->is_pinned);

@@ -26,10 +26,13 @@ final class FakeAdminLoginController
     ) {
         if ($repository instanceof HoneypotRepositoryInterface) {
             $this->repository = $repository;
+        } elseif ($repository !== null) {
+            $created = \App\Infrastructure\Persistence\RepositoryFactory::create('App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseHoneypotRepository', $repository);
+            $this->repository = $created instanceof HoneypotRepositoryInterface ? $created : null;
         } elseif (function_exists('app') && app()->has(HoneypotRepositoryInterface::class)) {
             $this->repository = app(HoneypotRepositoryInterface::class);
         } else {
-            $created = \App\Infrastructure\Persistence\RepositoryFactory::create('App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseHoneypotRepository', $repository);
+            $created = \App\Infrastructure\Persistence\RepositoryFactory::create('App\Modules\IdentityAccess\Infrastructure\Persistence\DatabaseHoneypotRepository', null);
             $this->repository = $created instanceof HoneypotRepositoryInterface ? $created : null;
         }
 
@@ -69,7 +72,7 @@ final class FakeAdminLoginController
         $actionUrl = $request->getUri()->getPath();
         $form = FormBuilder::create($actionUrl, 'POST')
             ->setSubmitLabel(__('admin.login.submit'))
-            ->setSubmitClass('w-full bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 transition-all')
+            ->setSubmitClass('admin-btn admin-btn-primary admin-login__submit')
             ->text('username', [
                 'label' => __('admin.login.username_or_email'),
                 'placeholder' => __('admin.login.username_placeholder'),

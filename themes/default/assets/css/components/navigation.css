@@ -107,7 +107,7 @@
 .tab-link--active {
     color: var(--color-primary);
     border-bottom-color: var(--color-primary);
-    background-color: rgba(235, 21, 54, 0.04);
+    background-color: var(--color-primary-subtle);
 }
 
 .tab-pane {

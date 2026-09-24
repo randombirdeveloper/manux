@@ -1,8 +1,9 @@
 (function () {
     'use strict';
 
-    function initCodeBlocks() {
-        var preElements = document.querySelectorAll('pre');
+    function initCodeBlocks(root) {
+        var container = root instanceof Element || root instanceof Document ? root : document;
+        var preElements = container.querySelectorAll('pre');
         preElements.forEach(function (pre) {
             var code = pre.querySelector('code');
             if (!code || pre.querySelector('.code-copy-btn')) {
@@ -55,9 +56,19 @@
         });
     }
 
+    if (typeof window !== 'undefined') {
+        window.initCodeBlocks = initCodeBlocks;
+    }
+
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initCodeBlocks);
+        document.addEventListener('DOMContentLoaded', function () {
+            initCodeBlocks();
+        });
     } else {
         initCodeBlocks();
     }
+
+    document.addEventListener('htmx:afterSwap', function (e) {
+        initCodeBlocks(e.target instanceof Element ? e.target : document);
+    });
 })();

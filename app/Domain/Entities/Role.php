@@ -24,6 +24,8 @@ class Role
     public bool $is_system = false;
     public bool $is_default = false;
     public ?string $badge = null;
+    public int $max_dm_messages = 100;
+    public int $max_dm_conversations = 20;
     public string $created_at = '';
     public string $updated_at = '';
 

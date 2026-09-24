@@ -49,33 +49,40 @@ $version = $revision ? $revision->getVersion() : 1;
 
                 <div class="blog-editor-grid">
                     <div class="blog-editor-main">
-                        <div class="blog-editor-title-wrap">
-                            <input type="text" name="title" id="article-title" required value="<?= sanitize($revision ? $revision->getTitle() : '') ?>" placeholder="<?= sanitize(__('blog.editor.title_placeholder')) ?>" class="blog-editor-title-input" autocomplete="off" />
-                        </div>
-
-                        <div class="blog-editor-toolbar" role="toolbar" aria-label="<?= sanitize(__('blog.editor.markdown_help')) ?>">
-                            <button type="button" class="blog-tb-btn" data-format="bold" title="<?= sanitize(__('blog.editor.bold')) ?>"><i class="fa-solid fa-bold"></i></button>
-                            <button type="button" class="blog-tb-btn" data-format="italic" title="<?= sanitize(__('blog.editor.italic')) ?>"><i class="fa-solid fa-italic"></i></button>
-                            <button type="button" class="blog-tb-btn" data-format="heading" title="<?= sanitize(__('blog.editor.heading')) ?>"><i class="fa-solid fa-heading"></i></button>
-                            <span class="blog-tb-sep"></span>
-                            <button type="button" class="blog-tb-btn" data-format="quote" title="<?= sanitize(__('blog.editor.quote')) ?>"><i class="fa-solid fa-quote-left"></i></button>
-                            <button type="button" class="blog-tb-btn" data-format="code" title="<?= sanitize(__('blog.editor.code')) ?>"><i class="fa-solid fa-code"></i></button>
-                            <button type="button" class="blog-tb-btn" data-format="link" title="<?= sanitize(__('blog.editor.link')) ?>"><i class="fa-solid fa-link"></i></button>
-                            <button type="button" class="blog-tb-btn" data-format="image" title="<?= sanitize(__('blog.editor.image')) ?>"><i class="fa-solid fa-image"></i></button>
-                            <input type="file" id="inline-image-file-input" style="display:none;" accept="image/*" />
-                        </div>
-
-                        <div class="blog-editor-body-split" id="editor-body-container">
-                            <div class="blog-editor-pane blog-editor-pane--write">
-                                <textarea name="content" id="article-content" rows="18" placeholder="<?= sanitize(__('blog.editor.content_placeholder')) ?>" class="blog-editor-textarea"><?= sanitize($revision ? $revision->getContent() : '') ?></textarea>
+                        <?php
+                        $blogMultiLangTabs = \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('blog_editor_content_tabs', ['revision' => $revision ?? null]);
+                        ?>
+                        <?php if ($blogMultiLangTabs !== ''): ?>
+                            <?= $blogMultiLangTabs ?>
+                        <?php else: ?>
+                            <div class="blog-editor-title-wrap">
+                                <input type="text" name="title" id="article-title" required value="<?= sanitize($revision ? localized_value($revision->getTitle()) : '') ?>" placeholder="<?= sanitize(__('blog.editor.title_placeholder')) ?>" class="blog-editor-title-input" autocomplete="off" />
                             </div>
-                            <div class="blog-editor-pane blog-editor-pane--preview user-content-typography" id="editor-live-preview" style="display: none;"></div>
-                        </div>
 
-                        <div class="blog-editor-excerpt-wrap">
-                            <label for="article-excerpt" class="blog-form-label"><?= sanitize(__('blog.editor.excerpt')) ?></label>
-                            <textarea name="excerpt" id="article-excerpt" rows="2" placeholder="<?= sanitize(__('blog.editor.excerpt_placeholder')) ?>" class="blog-form-textarea"><?= sanitize($revision ? ($revision->getExcerpt() ?? '') : '') ?></textarea>
-                        </div>
+                            <div class="blog-editor-toolbar" role="toolbar" aria-label="<?= sanitize(__('blog.editor.markdown_help')) ?>">
+                                <button type="button" class="blog-tb-btn" data-format="bold" title="<?= sanitize(__('blog.editor.bold')) ?>"><i class="fa-solid fa-bold"></i></button>
+                                <button type="button" class="blog-tb-btn" data-format="italic" title="<?= sanitize(__('blog.editor.italic')) ?>"><i class="fa-solid fa-italic"></i></button>
+                                <button type="button" class="blog-tb-btn" data-format="heading" title="<?= sanitize(__('blog.editor.heading')) ?>"><i class="fa-solid fa-heading"></i></button>
+                                <span class="blog-tb-sep"></span>
+                                <button type="button" class="blog-tb-btn" data-format="quote" title="<?= sanitize(__('blog.editor.quote')) ?>"><i class="fa-solid fa-quote-left"></i></button>
+                                <button type="button" class="blog-tb-btn" data-format="code" title="<?= sanitize(__('blog.editor.code')) ?>"><i class="fa-solid fa-code"></i></button>
+                                <button type="button" class="blog-tb-btn" data-format="link" title="<?= sanitize(__('blog.editor.link')) ?>"><i class="fa-solid fa-link"></i></button>
+                                <button type="button" class="blog-tb-btn" data-format="image" title="<?= sanitize(__('blog.editor.image')) ?>"><i class="fa-solid fa-image"></i></button>
+                                <input type="file" id="inline-image-file-input" style="display:none;" accept="image/*" />
+                            </div>
+
+                            <div class="blog-editor-body-split" id="editor-body-container">
+                                <div class="blog-editor-pane blog-editor-pane--write">
+                                    <textarea name="content" id="article-content" rows="18" placeholder="<?= sanitize(__('blog.editor.content_placeholder')) ?>" class="blog-editor-textarea"><?= sanitize($revision ? localized_value($revision->getContent()) : '') ?></textarea>
+                                </div>
+                                <div class="blog-editor-pane blog-editor-pane--preview user-content-typography" id="editor-live-preview" style="display: none;"></div>
+                            </div>
+
+                            <div class="blog-editor-excerpt-wrap">
+                                <label for="article-excerpt" class="blog-form-label"><?= sanitize(__('blog.editor.excerpt')) ?></label>
+                                <textarea name="excerpt" id="article-excerpt" rows="2" placeholder="<?= sanitize(__('blog.editor.excerpt_placeholder')) ?>" class="blog-form-textarea"><?= sanitize($revision ? localized_value($revision->getExcerpt() ?? '') : '') ?></textarea>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <aside class="blog-editor-sidebar">

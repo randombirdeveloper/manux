@@ -76,31 +76,6 @@ class ForumNavigationProvider
         return '';
     }
 
-    private function userHasPermission(?int $userId, string $permission): bool
-    {
-        if ($userId === null || $userId <= 0) {
-            return false;
-        }
-
-        $isAdmin = !empty($_SESSION['is_admin'])
-            || !empty($_SESSION['user']['is_admin'])
-            || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'admin')
-            || (($_SESSION['role_id'] ?? ($_SESSION['user']['role_id'] ?? 0)) === 1);
-
-        if ($isAdmin) {
-            return true;
-        }
-
-        if (function_exists('app') && app()->has(\App\Auth\RbacEngine::class)) {
-            $rbac = app(\App\Auth\RbacEngine::class);
-            $roleId = (int)($_SESSION['role_id'] ?? ($_SESSION['user']['role_id'] ?? 0));
-            if ($roleId > 0) {
-                return $rbac->roleHasPermission($roleId, $permission);
-            }
-        }
-
-        return false;
-    }
 
     public function getMenuData(?int $userId = null, string $tenantId = 'default', string $locale = 'tr'): array
     {
@@ -177,6 +152,7 @@ class ForumNavigationProvider
             $profileUrl = $this->safeRoute('user.profile', ['username' => $username, 'id' => (string)$userId], $locale);
             $bookmarksUrl = $this->safeRoute('bookmarks.index', [], $locale);
             $subscriptionsUrl = $this->safeRoute('subscriptions.index', [], $locale);
+            $messagesUrl = $this->safeRoute('messages.index', [], $locale);
             $settingsUrl = $this->safeRoute('user.settings.index', [], $locale);
 
             $personalLinks[] = [
@@ -190,6 +166,12 @@ class ForumNavigationProvider
                 'label' => (string)__('theme.sidebar_nav.subscriptions', [], $locale),
                 'url' => $subscriptionsUrl,
                 'icon' => 'fa-bell',
+            ];
+            $personalLinks[] = [
+                'key' => 'messages',
+                'label' => (string)__('theme.sidebar_nav.messages', [], $locale),
+                'url' => $messagesUrl,
+                'icon' => 'fa-envelope',
             ];
             $personalLinks[] = [
                 'key' => 'profile',
@@ -230,7 +212,7 @@ class ForumNavigationProvider
                     $url = $this->safeRoute('categories.show', ['slug' => $slug], $locale);
                     $categories[] = [
                         'id' => $cat->id,
-                        'name' => $cat->name,
+                        'name' => localized_value($cat->name, $locale),
                         'slug' => $slug,
                         'url' => $url,
                         'icon' => $cat->icon ?? 'fa-folder',

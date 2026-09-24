@@ -45,15 +45,17 @@ final class RoleCommandService
         });
     }
 
-    public function createRoleWithBadge(string $name, string $description, ?string $badgeJson): Role
+    public function createRoleWithBadge(string $name, string $description, ?string $badgeJson, int $maxDmMessages = 100, int $maxDmConversations = 20): Role
     {
-        return $this->transactional(function () use ($name, $description, $badgeJson): Role {
+        return $this->transactional(function () use ($name, $description, $badgeJson, $maxDmMessages, $maxDmConversations): Role {
             $role = new Role();
             $role->name = $name;
             $role->slug = Slug::fromTitle($name)->getValue();
             $role->description = $description;
             $role->is_system = false;
             $role->badge = $badgeJson;
+            $role->max_dm_messages = $maxDmMessages;
+            $role->max_dm_conversations = $maxDmConversations;
             $role->created_at = date('Y-m-d H:i:s');
             $role->updated_at = date('Y-m-d H:i:s');
 
@@ -62,9 +64,9 @@ final class RoleCommandService
         });
     }
 
-    public function updateRole(int $roleId, string $name, string $description, ?string $badgeJson): ?Role
+    public function updateRole(int $roleId, string $name, string $description, ?string $badgeJson, ?int $maxDmMessages = null, ?int $maxDmConversations = null): ?Role
     {
-        return $this->transactional(function () use ($roleId, $name, $description, $badgeJson): ?Role {
+        return $this->transactional(function () use ($roleId, $name, $description, $badgeJson, $maxDmMessages, $maxDmConversations): ?Role {
             $role = $this->roles->find($roleId);
             if (!$role instanceof Role) {
                 return null;
@@ -73,6 +75,12 @@ final class RoleCommandService
             $role->name = $name;
             $role->description = $description;
             $role->badge = $badgeJson;
+            if ($maxDmMessages !== null) {
+                $role->max_dm_messages = $maxDmMessages;
+            }
+            if ($maxDmConversations !== null) {
+                $role->max_dm_conversations = $maxDmConversations;
+            }
             $role->updated_at = date('Y-m-d H:i:s');
 
             $this->roles->save($role);

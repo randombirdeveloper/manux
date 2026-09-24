@@ -104,7 +104,7 @@ $sidebarNavState = in_array((string)($_COOKIE['sidebar_state'] ?? ($initialSideb
 
     <?php if (!empty($exploreLinks)): ?>
         <div class="sidebar-nav__section">
-            <span class="sidebar-nav__section-title"><?= sanitize((string)__('theme.sidebar_nav.explore', [], $currentLocale)) ?></span>
+            <span class="sidebar-nav__section-title" data-i18n-key="theme.sidebar_nav.explore"><?= sanitize((string)__('theme.sidebar_nav.explore', [], $currentLocale)) ?></span>
             <ul class="sidebar-nav__list">
                 <?php foreach ($exploreLinks as $link): ?>
                     <?php
@@ -116,7 +116,6 @@ $sidebarNavState = in_array((string)($_COOKIE['sidebar_state'] ?? ($initialSideb
                            class="sidebar-nav__link <?= $isActive ? 'sidebar-nav__link--active' : '' ?>"
                            data-nav-key="<?= sanitize((string)($link['key'] ?? '')) ?>"
                            data-tooltip="<?= sanitize((string)$link['label']) ?>"
-                           <?= (!empty($link['key']) && $link['key'] === 'categories') ? 'hx-boost="false"' : '' ?>
                            <?= !empty($link['is_default']) ? 'data-default-sort="true"' : '' ?>
                            <?= $isActive ? 'aria-current="page"' : '' ?>>
                             <i class="fa-solid <?= sanitize((string)$link['icon']) ?> sidebar-nav__icon"></i>
@@ -130,7 +129,7 @@ $sidebarNavState = in_array((string)($_COOKIE['sidebar_state'] ?? ($initialSideb
 
     <?php if (!empty($contentLinks)): ?>
         <div class="sidebar-nav__section">
-            <span class="sidebar-nav__section-title"><?= sanitize((string)__('theme.sidebar_nav.contents', [], $currentLocale)) ?></span>
+            <span class="sidebar-nav__section-title" data-i18n-key="theme.sidebar_nav.contents"><?= sanitize((string)__('theme.sidebar_nav.contents', [], $currentLocale)) ?></span>
             <ul class="sidebar-nav__list">
                 <?php foreach ($contentLinks as $link): ?>
                     <?php
@@ -154,7 +153,7 @@ $sidebarNavState = in_array((string)($_COOKIE['sidebar_state'] ?? ($initialSideb
 
     <?php if (!empty($personalLinks) || $isAdmin): ?>
         <div class="sidebar-nav__section">
-            <span class="sidebar-nav__section-title"><?= sanitize((string)__('theme.sidebar_nav.personal', [], $currentLocale)) ?></span>
+            <span class="sidebar-nav__section-title" data-i18n-key="theme.sidebar_nav.personal"><?= sanitize((string)__('theme.sidebar_nav.personal', [], $currentLocale)) ?></span>
             <ul class="sidebar-nav__list">
                 <?php foreach ($personalLinks as $link): ?>
                     <?php
@@ -176,8 +175,7 @@ $sidebarNavState = in_array((string)($_COOKIE['sidebar_state'] ?? ($initialSideb
                     <li class="sidebar-nav__item">
                         <a href="<?= sanitize(function_exists('route') && \App\Core\Routing\RouteCatalog::getDefaultInstance()->has('admin.dashboard') ? route('admin.dashboard', [], $currentLocale) : (function_exists('admin_url') ? admin_url('') : route('admin.dashboard'))) ?>"
                             class="sidebar-nav__link"
-                            data-tooltip="<?= sanitize((string)__('theme.sidebar_nav.admin_cp', [], $currentLocale)) ?>"
-                            hx-boost="false">
+                            data-tooltip="<?= sanitize((string)__('theme.sidebar_nav.admin_cp', [], $currentLocale)) ?>">
                             <i class="fa-solid fa-shield-halved sidebar-nav__icon text-primary"></i>
                             <span class="sidebar-nav__text"><?= sanitize((string)__('theme.sidebar_nav.admin_cp', [], $currentLocale)) ?></span>
                         </a>
@@ -198,11 +196,11 @@ $sidebarNavState = in_array((string)($_COOKIE['sidebar_state'] ?? ($initialSideb
                 $popularThreadsUrl = route('threads.index', [], $currentLocale);
                 $popularThreadsUrl .= (str_contains($popularThreadsUrl, '?') ? '&' : '?') . 'sort=popular';
                 ?>
-                <a href="<?= sanitize($popularThreadsUrl) ?>" class="sidebar-nav__badge-pill" hx-boost="false">
+                <a href="<?= sanitize($popularThreadsUrl) ?>" class="sidebar-nav__badge-pill">
                     <i class="fa-solid fa-fire text-amber-500 text-[10px]"></i>
                     <span><?= sanitize((string)__('theme.sidebar_nav.popular', [], $currentLocale)) ?></span>
                 </a>
-                <a href="<?= sanitize(route('categories.index', [], $currentLocale)) ?>" class="sidebar-nav__badge-pill" hx-boost="false">
+                <a href="<?= sanitize(route('categories.index', [], $currentLocale)) ?>" class="sidebar-nav__badge-pill">
                     <i class="fa-solid fa-folder-tree text-primary text-[10px]"></i>
                     <span><?= sanitize((string)__('theme.sidebar_nav.all_categories', [], $currentLocale)) ?></span>
                 </a>

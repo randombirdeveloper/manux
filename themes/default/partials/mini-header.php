@@ -16,7 +16,8 @@ $popularCategories = header_config()->getPopularCategories(10);
                 <?php foreach ($popularCategories as $cat): ?>
                     <?php
                     $cSlug = is_array($cat) ? (string)($cat['slug'] ?? ($cat['id'] ?? '')) : (string)($cat->slug ?? $cat->id);
-                    $cName = is_array($cat) ? (string)($cat['name'] ?? '') : (string)($cat->name ?? '');
+                    $rawName = is_array($cat) ? ($cat['name'] ?? '') : ($cat->name ?? '');
+                    $cName = localized_value($rawName);
                     $cIcon = is_array($cat) ? (string)($cat['icon'] ?? 'fa-folder') : (string)($cat->icon ?? 'fa-folder');
                     $catUrl = function_exists('route')
                         ? route('categories.show', ['slug' => $cSlug])

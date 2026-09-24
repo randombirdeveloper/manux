@@ -210,4 +210,73 @@ return array (
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
+  'admin.maintenance.poster.upload' => 
+  array (
+    'name' => 'admin.maintenance.poster.upload',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\Admin\\AdminMaintenanceController',
+      1 => 'uploadPoster',
+    ),
+    'methods' => 
+    array (
+      0 => 'POST',
+    ),
+    'href' => 'routes.maintenance_poster_upload',
+    'prefix_href' => 'routes.admin_prefix',
+    'slug' => '/maintenance/poster/upload',
+    'prefix_slug' => '/admin',
+    'middlewares' => 
+    array (
+      0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
+    ),
+    'permission' => 'system.settings',
+    'plugin' => NULL,
+  ),
+  'admin.maintenance.poster.delete' => 
+  array (
+    'name' => 'admin.maintenance.poster.delete',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\Admin\\AdminMaintenanceController',
+      1 => 'deletePoster',
+    ),
+    'methods' => 
+    array (
+      0 => 'DELETE',
+    ),
+    'href' => 'routes.maintenance_poster_delete',
+    'prefix_href' => 'routes.admin_prefix',
+    'slug' => '/maintenance/poster/delete',
+    'prefix_slug' => '/admin',
+    'middlewares' => 
+    array (
+      0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
+    ),
+    'permission' => 'system.settings',
+    'plugin' => NULL,
+  ),
+  'admin.maintenance.poster.reset' => 
+  array (
+    'name' => 'admin.maintenance.poster.reset',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\Admin\\AdminMaintenanceController',
+      1 => 'resetPosters',
+    ),
+    'methods' => 
+    array (
+      0 => 'POST',
+    ),
+    'href' => 'routes.maintenance_poster_reset',
+    'prefix_href' => 'routes.admin_prefix',
+    'slug' => '/maintenance/poster/reset',
+    'prefix_slug' => '/admin',
+    'middlewares' => 
+    array (
+      0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
+    ),
+    'permission' => 'system.settings',
+    'plugin' => NULL,
+  ),
 );

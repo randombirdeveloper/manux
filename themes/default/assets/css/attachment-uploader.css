@@ -8,8 +8,8 @@
 }
 
 .attachment-uploader:focus-within {
-    border-color: rgba(99, 102, 241, 0.5);
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    border-color: rgba(var(--color-primary-rgb, 225, 29, 72), 0.5);
+    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb, 225, 29, 72), 0.15);
 }
 
 .attachment-dropzone {
@@ -28,8 +28,8 @@
 
 .attachment-dropzone:hover,
 .attachment-dropzone.is-dragover {
-    border-color: var(--color-primary, #6366f1);
-    background: rgba(99, 102, 241, 0.06);
+    border-color: var(--color-primary, #e11d48);
+    background: rgba(var(--color-primary-rgb, 225, 29, 72), 0.08);
     transform: scale(1.005);
 }
 
@@ -37,8 +37,8 @@
     width: 2.75rem;
     height: 2.75rem;
     border-radius: 50%;
-    background: rgba(99, 102, 241, 0.12);
-    color: var(--color-primary, #818cf8);
+    background: rgba(var(--color-primary-rgb, 225, 29, 72), 0.12);
+    color: var(--color-primary, #e11d48);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -49,7 +49,7 @@
 
 .attachment-dropzone:hover .attachment-dropzone-icon {
     transform: translateY(-2px);
-    background: rgba(99, 102, 241, 0.2);
+    background: rgba(var(--color-primary-rgb, 225, 29, 72), 0.22);
 }
 
 .attachment-dropzone-text {
@@ -60,7 +60,7 @@
 }
 
 .attachment-dropzone-browse {
-    color: var(--color-primary, #818cf8);
+    color: var(--color-primary, #e11d48);
     text-decoration: underline;
     text-underline-offset: 2px;
     cursor: pointer;
@@ -78,6 +78,17 @@
     margin-top: 1rem;
 }
 
+@keyframes attachmentItemEnter {
+    from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
 .attachment-item {
     position: relative;
     display: flex;
@@ -88,13 +99,18 @@
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.08);
     overflow: hidden;
-    transition: transform 0.15s ease, border-color 0.15s ease;
+    animation: attachmentItemEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
 
 .attachment-item:hover {
     transform: translateY(-1px);
     border-color: rgba(255, 255, 255, 0.15);
     background: rgba(255, 255, 255, 0.06);
+}
+
+.attachment-item.is-uploading {
+    border-color: rgba(var(--color-primary-rgb, 225, 29, 72), 0.35);
 }
 
 .attachment-thumb {
@@ -110,8 +126,8 @@
     width: 2.5rem;
     height: 2.5rem;
     border-radius: 6px;
-    background: rgba(99, 102, 241, 0.1);
-    color: var(--color-primary, #818cf8);
+    background: rgba(var(--color-primary-rgb, 225, 29, 72), 0.12);
+    color: var(--color-primary, #e11d48);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -147,8 +163,9 @@
     position: absolute;
     bottom: 0;
     left: 0;
-    height: 2px;
-    background: var(--color-primary, #6366f1);
+    height: 3px;
+    background: var(--color-primary, #e11d48);
+    box-shadow: 0 0 6px rgba(var(--color-primary-rgb, 225, 29, 72), 0.6);
     transition: width 0.2s ease;
     width: 0%;
 }

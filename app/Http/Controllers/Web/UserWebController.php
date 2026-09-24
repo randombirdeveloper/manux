@@ -237,7 +237,9 @@ class UserWebController
 
         $pendingRequests = $isSelf ? $this->friendships->getPendingRequests($profileUserId) : [];
 
-        $html = $this->view->render('user/profile', [
+        $activeTab = \App\Services\ProfileTabService::normalizeTab((string)($request->getQueryParams()['tab'] ?? 'threads'));
+
+        $viewData = [
             'user' => $user,
             'threads' => $threads,
             'posts' => $posts,
@@ -260,14 +262,29 @@ class UserWebController
             'showVisitorsTab' => $showVisitorsTab,
             'pendingRequests' => $pendingRequests,
             'coverPresets' => \App\Services\ProfileGradientPresets::all(),
-            'coverType' => $user->cover_type !== '' ? $user->cover_type : 'gradient',
+            'bannerPresets' => \App\Domain\Enums\BannerSplashPreset::allPresets(),
+            'canUploadCover' => ($user->role_id !== null && function_exists('app') && app()->has(\App\Auth\RbacEngine::class) && (function () use ($user): bool {
+                try {
+                    return (bool)app(\App\Auth\RbacEngine::class)->roleHasPermission((int)$user->role_id, 'profile.upload_cover');
+                } catch (\Throwable) {
+                    return false;
+                }
+            })()),
             'coverGradient' => $user->cover_gradient !== '' ? $user->cover_gradient : 'sunset_blaze',
             'coverImage' => (string)($user->cover_image ?? ''),
             'coverUrl' => \App\Core\UploadPathConfig::getCoverUrl($user->cover_image),
             'avatarUrl' => \App\Core\UploadPathConfig::getAvatarUrl($user->avatar),
             'title' => $user->username,
-        ], 'layouts/main');
+            'activeTab' => $activeTab,
+        ];
 
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);
+        if (\App\Services\ProfileTabService::isPartialRequest($request)) {
+            $html = \App\Services\ProfileTabService::renderTabPane($this->view, $activeTab, $viewData);
+            return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8', 'X-View-Kind' => 'fragment'], $html);
+        }
+
+        $html = $this->view->render('user/profile', $viewData, 'layouts/main');
+
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8', 'X-View-Kind' => 'page'], $html);
     }
 }

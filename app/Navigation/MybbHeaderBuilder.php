@@ -49,13 +49,23 @@ class MybbHeaderBuilder
         $viewSiteText = sanitize($this->translator->trans('admin.header.view_site'));
         $systemSettingsText = sanitize($this->translator->trans('admin.nav.settings'));
         $rolesPermissionsText = sanitize($this->translator->trans('admin.nav.roles'));
+        $themeSettingsText = sanitize($this->translator->trans('admin.nav.themes'));
         $logoutText = sanitize($this->translator->trans('admin.header.sign_out'));
         $adminPanelTitle = sanitize($this->translator->trans('admin.common.admin_panel'));
 
         $siteName = sanitize((string)(new \App\Settings\SettingsSchemaManager())->getSetting('site_name', 'MANUX'));
-        $sessionUser = sanitize($_SESSION['user']['username'] ?? $_SESSION['admin_username'] ?? $this->translator->trans('admin.common.admin_user'));
+        $rawSessionUser = (string)($_SESSION['user']['username'] ?? $_SESSION['user']['user_name'] ?? $_SESSION['username'] ?? $_SESSION['user_name'] ?? $_SESSION['admin_username'] ?? $this->translator->trans('admin.common.admin_user'));
+        $sessionUser = sanitize($rawSessionUser);
         $sessionEmail = sanitize($_SESSION['user']['email'] ?? '');
-        $userInitials = sanitize(mb_strtoupper(mb_substr($sessionUser, 0, 2, 'UTF-8'), 'UTF-8'));
+        $userInitials = sanitize(mb_strtoupper(mb_substr($rawSessionUser, 0, 2, 'UTF-8'), 'UTF-8'));
+        $rawAvatar = function_exists('current_user_avatar') ? current_user_avatar() : \App\Http\Helpers\WebAuthHelper::getUserAvatar();
+        $userAvatar = sanitize((string)$rawAvatar);
+        $userAvatarBtnHtml = $userAvatar !== ''
+            ? "<img src=\"{$userAvatar}\" alt=\"{$sessionUser}\" class=\"w-full h-full object-cover rounded-lg admin-avatar\" data-no-data-saver=\"true\" />"
+            : $userInitials;
+        $userAvatarDropHtml = $userAvatar !== ''
+            ? "<img src=\"{$userAvatar}\" alt=\"{$sessionUser}\" class=\"w-full h-full object-cover rounded-xl admin-avatar\" data-no-data-saver=\"true\" />"
+            : $userInitials;
 
         $tabsHtml = $this->renderTabs($this->config->getTabs());
 
@@ -99,14 +109,14 @@ ITEM;
             </a>
         </div>
 
-        <div class="flex-1 max-w-md relative" id="global-search-container" data-search-url="{$searchLiveUrl}">
+        <div class="flex-1 max-w-md relative" id="mybb-global-search-container" data-search-url="{$searchLiveUrl}">
             <div class="relative w-full h-9 flex items-center">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none z-10">
                     <i class="fa-solid fa-magnifying-glass"></i>
                 </span>
-                <input type="text" name="q" id="global-search-input" placeholder="{$searchPlaceholder}" autocomplete="off" class="w-full h-9 bg-dark-bg border border-dark-border rounded-xl pl-9 pr-4 text-xs text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all">
+                <input type="text" name="q" id="mybb-global-search-input" placeholder="{$searchPlaceholder}" autocomplete="off" class="w-full h-9 bg-dark-bg border border-dark-border rounded-xl pl-9 pr-4 text-xs text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all">
             </div>
-            <div id="global-search-results" class="hidden absolute top-11 left-0 right-0 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl overflow-hidden max-h-96 backdrop-blur-md"></div>
+            <div id="mybb-global-search-results" class="hidden absolute top-11 left-0 right-0 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl overflow-hidden max-h-96 backdrop-blur-md"></div>
         </div>
 
         <div class="flex items-center gap-2.5 md:gap-3 flex-shrink-0 h-10">
@@ -119,22 +129,22 @@ ITEM;
                 </div>
             </div>
 
-            <div class="relative" id="header-messages-container" data-conversations-url="{$convUrl}" data-view-message-url="{$viewMsgUrl}">
-                <button type="button" id="header-messages-toggle" class="w-9 h-9 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0 cursor-pointer" title="{$messagesTitle}">
+            <div class="relative" id="mybb-messages-container" data-conversations-url="{$convUrl}" data-view-message-url="{$viewMsgUrl}">
+                <button type="button" id="mybb-messages-toggle" class="w-9 h-9 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0 cursor-pointer" title="{$messagesTitle}">
                     <i class="fa-solid fa-envelope text-xs"></i>
-                    <span id="header-messages-badge" class="w-4 h-4 bg-brand-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1 shadow-md shadow-brand-600/40 hidden">0</span>
+                    <span id="mybb-messages-badge" class="w-4 h-4 bg-brand-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1 shadow-md shadow-brand-600/40 hidden">0</span>
                 </button>
 
-                <div id="header-messages-dropdown" class="hidden absolute right-0 top-11 w-80 sm:w-96 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md transition-all">
+                <div id="mybb-messages-dropdown" class="hidden absolute right-0 top-11 w-80 sm:w-96 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md transition-all">
                     <div class="flex items-center justify-between px-4 py-3 border-b border-dark-border bg-black/20">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-envelope text-brand-600 text-xs"></i>
                             <h4 class="text-xs font-bold text-white uppercase tracking-wider m-0">{$messagesTitle}</h4>
-                            <span id="header-messages-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30">0</span>
+                            <span id="mybb-messages-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30">0</span>
                         </div>
-                        <button type="button" id="header-messages-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors">{$markAllReadText}</button>
+                        <button type="button" id="mybb-messages-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors">{$markAllReadText}</button>
                     </div>
-                    <div id="header-messages-list" class="divide-y border-dark-border max-h-80 overflow-y-auto"></div>
+                    <div id="mybb-messages-list" class="divide-y border-dark-border max-h-80 overflow-y-auto"></div>
                     <div class="p-2.5 bg-black/30 border-t border-dark-border text-center">
                         <a href="{$messagesRoute}" class="block w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-dark-bg hover:bg-dark-hover border border-dark-border text-center transition-all no-underline">
                             {$viewAllMessagesText} <i class="fa-solid fa-arrow-right text-[10px] ml-1 text-dark-muted"></i>
@@ -143,22 +153,22 @@ ITEM;
                 </div>
             </div>
 
-            <div class="relative" id="header-notifications-container" data-notifications-url="{$notifUrl}">
-                <button type="button" id="header-notifications-toggle" class="w-9 h-9 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0 cursor-pointer" title="{$notificationsTitle}">
+            <div class="relative" id="mybb-notifications-container" data-notifications-url="{$notifUrl}">
+                <button type="button" id="mybb-notifications-toggle" class="w-9 h-9 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white flex items-center justify-center transition-all relative flex-shrink-0 cursor-pointer" title="{$notificationsTitle}">
                     <i class="fa-solid fa-bell text-xs"></i>
-                    <span id="header-notifications-badge" class="w-4 h-4 bg-brand-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1 shadow-md shadow-brand-600/40 hidden">0</span>
+                    <span id="mybb-notifications-badge" class="w-4 h-4 bg-brand-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center absolute -top-1 -right-1 shadow-md shadow-brand-600/40 hidden">0</span>
                 </button>
 
-                <div id="header-notifications-dropdown" class="hidden absolute right-0 top-11 w-80 sm:w-96 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md transition-all">
+                <div id="mybb-notifications-dropdown" class="hidden absolute right-0 top-11 w-80 sm:w-96 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md transition-all">
                     <div class="flex items-center justify-between px-4 py-3 border-b border-dark-border bg-black/20">
                         <div class="flex items-center gap-2">
                             <i class="fa-solid fa-bell text-brand-600 text-xs"></i>
                             <h4 class="text-xs font-bold text-white uppercase tracking-wider m-0">{$notificationsTitle}</h4>
-                            <span id="header-notifications-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30">0</span>
+                            <span id="mybb-notifications-unread-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-400 border border-brand-600/30">0</span>
                         </div>
-                        <button type="button" id="header-notifications-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors">{$markAllReadText}</button>
+                        <button type="button" id="mybb-notifications-mark-all" class="text-[11px] font-semibold text-dark-muted hover:text-brand-600 transition-colors">{$markAllReadText}</button>
                     </div>
-                    <div id="header-notifications-list" class="divide-y border-dark-border max-h-80 overflow-y-auto"></div>
+                    <div id="mybb-notifications-list" class="divide-y border-dark-border max-h-80 overflow-y-auto"></div>
                     <div class="p-2.5 bg-black/30 border-t border-dark-border text-center">
                         <a href="{$messagesRoute}" class="block w-full py-2 px-3 rounded-lg text-xs font-semibold text-white bg-dark-bg hover:bg-dark-hover border border-dark-border text-center transition-all no-underline">
                             {$viewAllNotificationsText} <i class="fa-solid fa-arrow-right text-[10px] ml-1 text-dark-muted"></i>
@@ -167,21 +177,25 @@ ITEM;
                 </div>
             </div>
 
-            <div class="relative pl-2 border-l border-dark-border h-9 flex items-center" id="header-user-container">
-                <button type="button" id="header-user-toggle" class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover transition-all outline-none cursor-pointer h-9 flex-shrink-0">
-                    <div class="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center text-[11px] font-bold text-white shadow-md flex-shrink-0">
-                        {$userInitials}
+            <button type="button" id="mybb-btn-open-theme-customizer" data-theme-customizer-toggle aria-expanded="false" aria-controls="theme-customizer-panel" class="admin-icon-button" title="{$themeSettingsText}" aria-label="{$themeSettingsText}">
+                <i class="fa-solid fa-palette"></i>
+            </button>
+
+            <div class="relative pl-2 border-l border-dark-border h-9 flex items-center" id="mybb-user-container">
+                <button type="button" id="mybb-user-toggle" class="flex items-center gap-2.5 px-2.5 py-1 rounded-xl border border-dark-border bg-dark-bg hover:bg-dark-hover transition-all outline-none cursor-pointer h-9 flex-shrink-0">
+                    <div class="w-7 h-7 rounded-lg bg-brand-600 flex items-center justify-center text-[11px] font-bold text-white shadow-md flex-shrink-0 overflow-hidden">
+                        {$userAvatarBtnHtml}
                     </div>
                     <div class="hidden sm:flex items-center gap-2 text-left">
                         <span class="text-xs font-semibold text-white truncate max-w-[120px]">{$sessionUser}</span>
-                        <i class="fa-solid fa-chevron-down text-[10px] text-dark-muted transition-transform duration-200" id="header-user-chevron"></i>
+                        <i class="fa-solid fa-chevron-down text-[10px] text-dark-muted transition-transform duration-200" id="mybb-user-chevron"></i>
                     </div>
                 </button>
 
-                <div id="header-user-dropdown" class="hidden absolute right-0 top-11 w-64 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md transition-all">
+                <div id="mybb-user-dropdown" class="hidden absolute right-0 top-11 w-64 z-50 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/80 overflow-hidden backdrop-blur-md transition-all">
                     <div class="p-3.5 border-b border-dark-border bg-black/20 flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-xs font-bold text-white shadow-md flex-shrink-0">
-                            {$userInitials}
+                        <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-xs font-bold text-white shadow-md flex-shrink-0 overflow-hidden">
+                            {$userAvatarDropHtml}
                         </div>
                         <div class="overflow-hidden">
                             <h4 class="text-xs font-bold text-white m-0 truncate">{$sessionUser}</h4>
@@ -199,6 +213,10 @@ ITEM;
                             <i class="fa-solid fa-sliders text-indigo-400 w-4 text-center"></i>
                             <span>{$systemSettingsText}</span>
                         </a>
+                        <button type="button" data-theme-customizer-toggle class="admin-user-menu__button">
+                            <i class="fa-solid fa-palette"></i>
+                            <span>{$themeSettingsText}</span>
+                        </button>
                         <a href="{$rolesRoute}" class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-dark-muted hover:text-white hover:bg-dark-hover transition-colors no-underline">
                             <i class="fa-solid fa-user-shield text-emerald-400 w-4 text-center"></i>
                             <span>{$rolesPermissionsText}</span>

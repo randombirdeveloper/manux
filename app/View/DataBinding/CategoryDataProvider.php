@@ -50,6 +50,10 @@ class CategoryDataProvider implements DataProviderInterface
         $canManage = $auth !== null && $currentUserId > 0 && $auth->allows($currentUserId, 'category.manage');
 
         $criteria = [];
+        $tenantId = $params['tenant_id'] ?? ($_SESSION['tenant_id'] ?? null);
+        if ($tenantId !== null && $tenantId !== '' && $tenantId !== 'all') {
+            $criteria['tenant_id'] = is_numeric($tenantId) ? (int)$tenantId : $tenantId;
+        }
         if (isset($params['is_active'])) {
             $criteria['is_active'] = (int)$params['is_active'];
         } elseif (!$canManage) {
@@ -80,6 +84,10 @@ class CategoryDataProvider implements DataProviderInterface
                 return [];
             }
             $all = $repo->findBy($criteria, ['name' => 'ASC']);
+            if (empty($all) && isset($criteria['tenant_id'])) {
+                unset($criteria['tenant_id']);
+                $all = $repo->findBy($criteria, ['name' => 'ASC']);
+            }
             $result = $all;
             if (($params['scope'] ?? '') === 'subcategories' && !empty($params['current_category_id'])) {
                 $curId = (int)$params['current_category_id'];

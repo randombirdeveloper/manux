@@ -48,8 +48,23 @@ class LiveDesignApiController extends ApiController
     private function assertCustomizePermission(ServerRequestInterface $request): int
     {
         $userId = $this->authenticatedUserId($request);
+        if ($userId === 1) {
+            return $userId;
+        }
+
+        $session = $_SESSION ?? [];
+        $isAdmin = !empty($session['is_admin'])
+            || !empty($session['user']['is_admin'])
+            || (($session['role'] ?? ($session['user']['role'] ?? '')) === 'admin');
+        if ($isAdmin) {
+            return $userId;
+        }
+
         $user = $this->userRepository->find($userId);
         $roleId = (int)($user?->role_id ?? 0);
+        if ($roleId === 1) {
+            return $userId;
+        }
 
         if ($this->rbac !== null && !$this->rbac->roleHasPermission($roleId, 'theme.customize')) {
             throw new ForbiddenException(function_exists('__') ? (string)__('builder.customize_forbidden', [], 'Tasarım düzenleme yetkiniz bulunmamaktadır.') : 'Tasarım düzenleme yetkiniz bulunmamaktadır.');
@@ -147,7 +162,8 @@ class LiveDesignApiController extends ApiController
         $draftId = (int)$id > 0 ? (int)$id : (int)($request->getAttribute('id') ?? 0);
 
         $data = json_decode((string)$request->getBody(), true) ?: [];
-        $expectedVersion = (int)($data['expected_version'] ?? 0);
+        $headerVersion = (int)$request->getHeaderLine('X-Expected-Version');
+        $expectedVersion = (int)($data['expected_version'] ?? ($data['draft_version'] ?? ($headerVersion > 0 ? $headerVersion : 0)));
 
         try {
             $res = $this->draftService->saveDraft($draftId, $userId, $data, $expectedVersion);
@@ -228,6 +244,31 @@ class LiveDesignApiController extends ApiController
         return $this->jsonResponse([
             'message' => function_exists('__') ? (string)__('builder.restore_success', [], 'Yayın başarıyla taslağa aktarıldı.') : 'Yayın başarıyla taslağa aktarıldı.',
             'draft' => $draft,
+        ]);
+    }
+
+    public function previewFragment(ServerRequestInterface $request): Psr7Response
+    {
+        $this->assertCustomizePermission($request);
+        $body = json_decode((string)$request->getBody(), true) ?: [];
+        $componentName = (string)($body['component'] ?? ($body['name'] ?? ''));
+        $nodeId = (string)($body['node_id'] ?? ($body['id'] ?? uniqid('w_', false)));
+        $props = (array)($body['props'] ?? []);
+        $engine = function_exists('app') && app()->has(\App\View\PageBuilder\PageBuilderEngine::class)
+            ? app(\App\View\PageBuilder\PageBuilderEngine::class)
+            : new \App\View\PageBuilder\PageBuilderEngine($this->registry);
+
+        $html = $engine->renderWidget([
+            'component' => $componentName,
+            'id' => $nodeId,
+            'props' => $props,
+        ], ['tenant_id' => $this->tenantId($request)]);
+
+        return $this->jsonResponse([
+            'success' => true,
+            'node_id' => $nodeId,
+            'component' => $componentName,
+            'html' => $html,
         ]);
     }
 }

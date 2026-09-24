@@ -36,14 +36,22 @@ $activeCommunityPos = isset($_COOKIE['community_layout_position']) && in_array($
     <div id="tab-pane-colors" role="tabpanel" aria-labelledby="tab-btn-colors" class="theme-customizer-tab-pane active" data-tab-pane="colors">
         <div class="theme-customizer-section">
             <label class="theme-customizer-label"><?= sanitize(__('admin.theme_widget.appearance_mode')) ?></label>
-            <div class="theme-customizer-grid-2">
-                <button type="button" data-theme-mode="dark" aria-pressed="false" class="theme-mode-btn">
+            <div class="theme-customizer-grid-4">
+                <button type="button" data-theme-mode="midnight" aria-pressed="false" class="theme-mode-btn">
                     <i class="fa-solid fa-moon text-primary"></i>
-                    <span><?= sanitize(__('admin.theme_widget.dark_mode')) ?></span>
+                    <span><?= sanitize(__('admin.theme_widget.midnight_mode')) ?></span>
+                </button>
+                <button type="button" data-theme-mode="dark" aria-pressed="false" class="theme-mode-btn">
+                    <i class="fa-solid fa-cloud text-secondary"></i>
+                    <span><?= sanitize(__('admin.theme_widget.gray_mode')) ?></span>
                 </button>
                 <button type="button" data-theme-mode="light" aria-pressed="false" class="theme-mode-btn">
                     <i class="fa-solid fa-sun text-warning"></i>
                     <span><?= sanitize(__('admin.theme_widget.light_mode')) ?></span>
+                </button>
+                <button type="button" data-theme-mode="ocean" aria-pressed="false" class="theme-mode-btn">
+                    <i class="fa-solid fa-cloud-rain text-info"></i>
+                    <span><?= sanitize(__('admin.theme_widget.ocean_mode')) ?></span>
                 </button>
             </div>
         </div>
@@ -98,6 +106,12 @@ $activeCommunityPos = isset($_COOKIE['community_layout_position']) && in_array($
                 </button>
             </div>
         </div>
+
+        <?php if (class_exists(\App\Plugins\DataSaverPlugin\DataSaverPlugin::class) && \App\Plugins\DataSaverPlugin\DataSaverPlugin::isAttached()): ?>
+        <div class="theme-customizer-section">
+            <?php \App\Core\FileLoader::include(\App\Core\Path::themePartial('default', 'data-saver-control.php'), ['controlId' => 'customizer-ds']); ?>
+        </div>
+        <?php endif; ?>
     </div>
 
     <div class="theme-customizer-panel__footer">

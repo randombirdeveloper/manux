@@ -27,8 +27,7 @@ class Worker
         ?JobSerializerInterface $serializer = null,
         ?Logger $logger = null,
         private readonly ?QueueWorkerHeartbeatInterface $heartbeat = null
-    )
-    {
+    ) {
         $container = \App\Core\Container::getInstance();
         $this->queueDriver = $queueDriver;
         $this->failedJobs = $failedJobs ?? ($container->has(FailedJobRepositoryInterface::class) ? $container->get(FailedJobRepositoryInterface::class) : new \App\Infrastructure\Persistence\EntityFailedJobRepository(new \App\Database\EntityManager()));
@@ -36,10 +35,10 @@ class Worker
         $this->logger = $logger ?? ($container->has(Logger::class) ? $container->get(Logger::class) : new Logger());
 
         if (extension_loaded('pcntl')) {
-            pcntl_signal(SIGTERM, function () {
+            pcntl_signal(SIGTERM, function (): void {
                 $this->shouldQuit = true;
             });
-            pcntl_signal(SIGINT, function () {
+            pcntl_signal(SIGINT, function (): void {
                 $this->shouldQuit = true;
             });
         }
@@ -84,13 +83,7 @@ class Worker
         return $this->deadLetterQueue;
     }
 
-    public function work(
-        string|array $queue = 'default',
-        int $sleep = 1,
-        int $maxJobs = 0,
-        int $maxSeconds = 0,
-        int $maxMemoryMegabytes = 0
-    ): void
+    public function work(string|array $queue = 'default', int $sleep = 1, int $maxJobs = 0, int $maxSeconds = 0, int $maxMemoryMegabytes = 0): void
     {
         $jobsProcessed = 0;
         $startedAt = microtime(true);
@@ -103,7 +96,6 @@ class Worker
             }
 
             $processed = $this->processNextJob($queue);
-
             if ($processed) {
                 $jobsProcessed++;
             } else {
@@ -145,12 +137,7 @@ class Worker
 
     public function processNextJob(string|array $queue = 'default'): bool
     {
-        if (is_array($queue)) {
-            $queues = $queue;
-        } else {
-            $queues = array_filter(array_map('trim', explode(',', $queue)));
-        }
-
+        $queues = is_array($queue) ? $queue : array_filter(array_map('trim', explode(',', $queue)));
         if (empty($queues)) {
             $queues = ['default'];
         }
@@ -170,9 +157,7 @@ class Worker
         }
 
         $job->attempts++;
-
         $jobTimeout = $job->timeout > 0 ? $job->timeout : $this->defaultTimeoutSeconds;
-
         $hasPcntl = extension_loaded('pcntl') && function_exists('pcntl_alarm') && function_exists('pcntl_signal');
         $timeoutTriggered = false;
 
@@ -193,44 +178,57 @@ class Worker
                 }
             }
 
+            if ($this->queueDriver instanceof AckableQueueInterface) {
+                $this->queueDriver->ack($job, $targetQueue);
+            }
             if (class_exists(\App\Metrics\MetricsCollector::class)) {
                 \App\Metrics\MetricsCollector::incrementCounter('queue_jobs_processed_total');
             }
             $this->logger->info(__('queue.job_processed'));
             return true;
         } catch (\Throwable $e) {
-            if (class_exists(\App\Metrics\MetricsCollector::class)) {
-                \App\Metrics\MetricsCollector::incrementCounter('queue_jobs_failed_total');
-            }
-            $this->logger->error(__('errors.job_failed'), [
-                'job' => get_class($job),
-                'attempts' => $job->attempts,
-                'max_tries' => $job->maxTries,
-                'error' => $e->getMessage(),
-            ]);
-
-            if ($job->attempts < $job->maxTries) {
-                $exponential = (int)pow(2, min(20, max(0, $job->attempts - 1)));
-                $rawBackoff = max(0, $job->backoffSeconds * $exponential);
-                $backoffSeconds = min($this->maxBackoffSeconds, $rawBackoff);
-                $job->releaseAfter($backoffSeconds);
-                $this->queueDriver->push($job, $targetQueue);
-            } else {
-                $job->failed($e);
-                $this->recordFailedJob($targetQueue, $job, $e);
-                if ($this->deadLetterQueueEnabled && $targetQueue !== $this->deadLetterQueue) {
-                    $this->queueDriver->push($job, $this->deadLetterQueue);
-                    $this->logger->warning((string)__('queue.job_sent_to_dlq'), [
-                        'job' => get_class($job),
-                        'dlq' => $this->deadLetterQueue,
-                    ]);
-                }
-            }
-
+            $this->handleJobFailure($job, $targetQueue, $e);
             return false;
         } finally {
             if ($hasPcntl) {
                 pcntl_alarm(0);
+            }
+        }
+    }
+
+    private function handleJobFailure(Job $job, string $targetQueue, \Throwable $e): void
+    {
+        if (class_exists(\App\Metrics\MetricsCollector::class)) {
+            \App\Metrics\MetricsCollector::incrementCounter('queue_jobs_failed_total');
+        }
+        $this->logger->error(__('errors.job_failed'), [
+            'job' => get_class($job),
+            'attempts' => $job->attempts,
+            'max_tries' => $job->maxTries,
+            'error' => $e->getMessage(),
+        ]);
+
+        if ($job->attempts < $job->maxTries) {
+            $exponential = (int)pow(2, min(20, max(0, $job->attempts - 1)));
+            $backoffSeconds = min($this->maxBackoffSeconds, max(0, $job->backoffSeconds * $exponential));
+            if ($this->queueDriver instanceof AckableQueueInterface) {
+                $requeued = $this->queueDriver->nack($job, $targetQueue, $backoffSeconds);
+            } else {
+                $job->releaseAfter($backoffSeconds);
+                $requeued = $this->queueDriver->push($job, $targetQueue);
+            }
+            if (!$requeued) {
+                $this->logger->critical(__('errors.job_failed'), ['job' => get_class($job), 'attempts' => $job->attempts]);
+            }
+        } else {
+            if ($this->queueDriver instanceof AckableQueueInterface) {
+                $this->queueDriver->ack($job, $targetQueue);
+            }
+            $job->failed($e);
+            $this->recordFailedJob($targetQueue, $job, $e);
+            if ($this->deadLetterQueueEnabled && $targetQueue !== $this->deadLetterQueue) {
+                $this->queueDriver->push($job, $this->deadLetterQueue);
+                $this->logger->warning((string)__('queue.job_sent_to_dlq'), ['job' => get_class($job), 'dlq' => $this->deadLetterQueue]);
             }
         }
     }
@@ -253,7 +251,6 @@ class Worker
         } catch (\Throwable $e) {
             $this->logger->error(__('queue.retry_failed'), ['error' => $e->getMessage()]);
         }
-
         return false;
     }
 
@@ -293,3 +290,4 @@ class Worker
         }
     }
 }
+

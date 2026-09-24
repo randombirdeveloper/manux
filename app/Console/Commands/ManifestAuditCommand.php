@@ -16,7 +16,7 @@ use Throwable;
 final class ManifestAuditCommand implements CommandInterface
 {
     private Translator $translator;
-    private ?string $rootDir;
+    private string $rootDir;
 
     public function __construct(Translator $translator, ?string $rootDir = null)
     {

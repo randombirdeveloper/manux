@@ -158,9 +158,10 @@ class BlogPostService
             $post->setUpdatedAt($now);
             $this->postRepo->update($post);
 
-            $categoryIds = $data['category_ids'] ?? $this->revisionRepo->getCategoryIds($currentRev->getId());
-            $tagIds = $data['tag_ids'] ?? $this->revisionRepo->getTagIds($currentRev->getId());
-            $mediaIds = $data['media_ids'] ?? $this->revisionRepo->getMediaIds($currentRev->getId());
+            $currentRevId = (int)$currentRev->getId();
+            $categoryIds = $data['category_ids'] ?? ($currentRevId > 0 ? $this->revisionRepo->getCategoryIds($currentRevId) : []);
+            $tagIds = $data['tag_ids'] ?? ($currentRevId > 0 ? $this->revisionRepo->getTagIds($currentRevId) : []);
+            $mediaIds = $data['media_ids'] ?? ($currentRevId > 0 ? $this->revisionRepo->getMediaIds($currentRevId) : []);
 
             $this->revisionRepo->syncCategories($newRevId, (array)$categoryIds);
             $this->revisionRepo->syncTags($newRevId, (array)$tagIds);
@@ -183,14 +184,17 @@ class BlogPostService
             $currentRev->setUpdatedAt($now);
             $this->revisionRepo->update($currentRev);
 
-            if (isset($data['category_ids']) && is_array($data['category_ids'])) {
-                $this->revisionRepo->syncCategories($currentRev->getId(), $data['category_ids']);
-            }
-            if (isset($data['tag_ids']) && is_array($data['tag_ids'])) {
-                $this->revisionRepo->syncTags($currentRev->getId(), $data['tag_ids']);
-            }
-            if (isset($data['media_ids']) && is_array($data['media_ids'])) {
-                $this->revisionRepo->syncMedia($currentRev->getId(), $data['media_ids']);
+            $cId = (int)$currentRev->getId();
+            if ($cId > 0) {
+                if (isset($data['category_ids']) && is_array($data['category_ids'])) {
+                    $this->revisionRepo->syncCategories($cId, $data['category_ids']);
+                }
+                if (isset($data['tag_ids']) && is_array($data['tag_ids'])) {
+                    $this->revisionRepo->syncTags($cId, $data['tag_ids']);
+                }
+                if (isset($data['media_ids']) && is_array($data['media_ids'])) {
+                    $this->revisionRepo->syncMedia($cId, $data['media_ids']);
+                }
             }
 
             $post->setReadingTime($readingTime);

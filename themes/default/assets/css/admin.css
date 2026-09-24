@@ -1,0 +1,18 @@
+@import url('./admin/reset.css');
+@import url('./admin/tokens.css');
+@import url('./admin/layout.css');
+@import url('./admin/navigation.css');
+@import url('./admin/core.css');
+@import url('./admin/controls.css');
+@import url('./admin/forms.css');
+@import url('./admin/selects.css');
+@import url('./admin/tables.css');
+@import url('./admin/dialogs.css');
+@import url('./admin/modules.css');
+@import url('./admin/customizer.css');
+@import url('./admin/uploads.css');
+@import url('./admin/search.css');
+@import url('./admin/roles.css');
+@import url('./admin/bulk.css');
+@import url('./admin/utilities.css');
+

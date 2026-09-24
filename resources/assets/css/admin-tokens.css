@@ -6,6 +6,12 @@
     --brand-border: rgba(235, 21, 54, 0.4);
     --brand-shadow: rgba(235, 21, 54, 0.3);
     --brand-ring: rgba(235, 21, 54, 0.2);
+    --bg-dark-bg: #040507;
+    --bg-dark-surface: #0a0b0e;
+    --bg-dark-elevated: #0f1116;
+    --bg-dark-hover: #13151c;
+    --text-white: #f8fafc;
+    --text-dark-muted: #94a3b8;
     --admin-border-subtle: rgba(255, 255, 255, 0.06);
     --admin-border: rgba(255, 255, 255, 0.08);
     --admin-border-strong: rgba(255, 255, 255, 0.12);
@@ -107,12 +113,10 @@ html.light {
     color-scheme: light;
     --bg-dark-bg: #f8fafc;
     --bg-dark-surface: #ffffff;
-    --bg-dark-border: rgba(15, 23, 42, 0.1);
+    --bg-dark-elevated: #ffffff;
     --bg-dark-hover: #f1f5f9;
     --text-white: #0f172a;
     --text-dark-muted: #64748b;
-    --brand-primary: #eb1536;
-    --brand-hover: #be123c;
     --brand-muted-bg: rgba(235, 21, 54, 0.1);
     --brand-border: rgba(235, 21, 54, 0.25);
     --brand-shadow: rgba(235, 21, 54, 0.25);
@@ -120,6 +124,14 @@ html.light {
     --admin-border-subtle: rgba(15, 23, 42, 0.06);
     --admin-border: rgba(15, 23, 42, 0.1);
     --admin-border-strong: rgba(15, 23, 42, 0.15);
+    --admin-success-surface: rgba(5, 150, 105, 0.08);
+    --admin-success-border: rgba(5, 150, 105, 0.14);
+    --admin-danger-surface: rgba(225, 29, 72, 0.08);
+    --admin-danger-border: rgba(225, 29, 72, 0.14);
+    --admin-warning-surface: rgba(217, 119, 6, 0.08);
+    --admin-warning-border: rgba(217, 119, 6, 0.14);
+    --admin-info-surface: rgba(37, 99, 235, 0.08);
+    --admin-info-border: rgba(37, 99, 235, 0.14);
 }
 
 html.light.accent-crimson,
@@ -165,4 +177,22 @@ html.light[data-theme-accent="cyan"] {
     --brand-muted-bg: rgba(8, 145, 178, 0.12);
     --brand-border: rgba(8, 145, 178, 0.35);
     --brand-shadow: rgba(8, 145, 178, 0.25);
+}
+
+html.light ::-webkit-scrollbar-track {
+    background: #f8fafc;
+}
+html.light ::-webkit-scrollbar-thumb {
+    background: rgba(15, 23, 42, 0.15);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+}
+html.light ::-webkit-scrollbar-thumb:hover {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+}
+html.light ::-webkit-scrollbar-corner {
+    background: #f8fafc;
+}
+html.light * {
+    scrollbar-color: rgba(15, 23, 42, 0.2) #f8fafc;
 }

@@ -33,6 +33,7 @@ class CategoryListComponent extends AbstractComponent
             'layout' => 'grid',
             'columns' => 2,
             'limit' => 6,
+            'manual_order' => [],
         ];
     }
 
@@ -46,6 +47,7 @@ class CategoryListComponent extends AbstractComponent
             'layout' => 'select:grid,list',
             'columns' => 'select:1,2,3',
             'limit' => 'number',
+            'manual_order' => 'sortable-list',
         ];
     }
 
@@ -91,6 +93,16 @@ class CategoryListComponent extends AbstractComponent
 
         if (empty($parentCategories)) {
             $parentCategories = $categories;
+        }
+
+        $manualOrder = (array)($p['manual_order'] ?? []);
+        if (!empty($manualOrder)) {
+            $orderMap = array_flip(array_map('intval', $manualOrder));
+            usort($parentCategories, static function ($a, $b) use ($orderMap): int {
+                $posA = $orderMap[(int)($a->id ?? 0)] ?? 999999;
+                $posB = $orderMap[(int)($b->id ?? 0)] ?? 999999;
+                return $posA <=> $posB;
+            });
         }
 
         $catsCount = count($parentCategories);
@@ -163,12 +175,12 @@ class CategoryListComponent extends AbstractComponent
 
         foreach ($displayedCategories as $cat) {
             $catId = (int)($cat->id ?? 0);
-            $name = $this->sanitize($cat->name ?? '');
+            $name = $this->sanitize(localized_value($cat->name ?? ''));
             $catSlug = $this->sanitize((string)($cat->slug ?? $catId));
             if ($catSlug === '') {
                 $catSlug = (string)$catId;
             }
-            $desc = $this->sanitize($cat->description ?? '');
+            $desc = $this->sanitize(localized_value($cat->description ?? ''));
             $rawIcon = (string)($cat->icon ?? 'fa-folder');
             $layoutType = $cat->layout_type ?? 'large';
             $catColor = !empty($cat->color)
@@ -189,7 +201,7 @@ class CategoryListComponent extends AbstractComponent
                 ? (string)__('components.category_list.topics_count_single', ['count' => (string)$threadCount])
                 : (string)__('components.category_list.topics_count_multiple', ['count' => (string)$threadCount]);
 
-            $html .= "<div class='category-card card{$compactModifier}' data-href='{$catUrl}' role='link' tabindex='0'{$cardStyle}>
+            $html .= "<div class='category-card card{$compactModifier}' data-item-id='{$catId}' data-category-id='{$catId}' data-href='{$catUrl}' role='link' tabindex='0'{$cardStyle}>
                 <div class='category-card__inner'>";
 
             if ($showIcons) {
@@ -199,7 +211,7 @@ class CategoryListComponent extends AbstractComponent
             $html .= "<div class='category-card__content'>
                     <div class='category-card__top'>
                         <h3 class='category-card__title'>
-                            <a href='{$catUrl}' class='category-card__title-link' hx-boost='false'>{$name}</a>
+                            <a href='{$catUrl}' class='category-card__title-link'>{$name}</a>
                         </h3>
                     </div>";
 
@@ -232,7 +244,7 @@ class CategoryListComponent extends AbstractComponent
 
                 $html .= "<div class='category-card__subcategories'>";
                 foreach ($visibleSubs as $subCat) {
-                    $subName = $this->sanitize($subCat->name ?? '');
+                    $subName = $this->sanitize(localized_value($subCat->name ?? ''));
                     $subId = (int)($subCat->id ?? 0);
                     $subSlug = (string)($subCat->slug ?? $subId);
                     if ($subSlug === '') {
@@ -244,7 +256,7 @@ class CategoryListComponent extends AbstractComponent
                         : "<span class='subcategory-pill__icon'>" . sanitize($rawSubIcon) . "</span>";
                     $subUrl = route('categories.show', ['slug' => $subSlug, 'id' => (string)$subId]);
 
-                    $html .= "<a href='{$subUrl}' class='subcategory-pill' hx-boost='false'>
+                    $html .= "<a href='{$subUrl}' class='subcategory-pill'>
                         {$subIconMarkup}
                         <span>{$subName}</span>
                     </a>";
@@ -252,7 +264,7 @@ class CategoryListComponent extends AbstractComponent
 
                 if ($remainingSubs > 0) {
                     $moreLabel = (string)__('theme.sidebar_nav.subcategories_more', ['count' => (string)$remainingSubs]);
-                    $html .= "<a href='{$catUrl}' class='subcategory-pill subcategory-pill--more' hx-boost='false'>
+                    $html .= "<a href='{$catUrl}' class='subcategory-pill subcategory-pill--more'>
                         <span>{$moreLabel}</span>
                     </a>";
                 }
@@ -266,7 +278,7 @@ class CategoryListComponent extends AbstractComponent
 
         if ($hasMoreCategories) {
             $html .= "<div class='category-section__footer text-center pt-3'>
-                <a href='{$allCategoriesUrl}' class='btn btn--ghost btn--sm' hx-boost='false'>
+                <a href='{$allCategoriesUrl}' class='btn btn--ghost btn--sm'>
                     <span>{$viewAllLabel}</span>
                     <i class='fa-solid fa-arrow-right ml-1 text-xs'></i>
                 </a>

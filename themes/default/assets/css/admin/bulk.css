@@ -1,0 +1,87 @@
+.table-bulk-bar {
+    display: none;
+    background-color: var(--bg-dark-bg);
+    border-bottom: 1px solid var(--admin-border);
+    color: var(--text-white);
+    transition: opacity 0.15s linear;
+}
+
+.table-bulk-bar.active {
+    display: flex;
+}
+
+.table-bulk-bar select {
+    background-color: var(--bg-dark-surface);
+    border: 1px solid var(--admin-border);
+    color: var(--text-white);
+}
+
+.table-bulk-bar select option {
+    background-color: var(--bg-dark-surface);
+    color: var(--text-white);
+}
+
+html.light .table-bulk-bar {
+    background-color: #f1f5f9;
+    border-bottom: 1px solid var(--admin-border);
+    color: #0f172a;
+}
+
+html.light .table-bulk-bar select {
+    background-color: #ffffff;
+    border-color: var(--admin-border);
+    color: #0f172a;
+}
+
+html.light .table-bulk-bar select option {
+    background-color: #ffffff;
+    color: #0f172a;
+}
+
+.table-checkbox {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 0.375rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background-color: var(--bg-dark-bg);
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.1s linear, border-color 0.1s linear;
+    display: inline-block;
+    vertical-align: middle;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 0.75rem;
+}
+
+html.light .table-checkbox {
+    border-color: var(--admin-border);
+    background-color: #ffffff;
+}
+
+.table-checkbox:checked,
+html.light .table-checkbox:checked {
+    background-color: var(--brand-primary);
+    border-color: var(--brand-primary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='white'%3E%3Cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3E%3C/svg%3E");
+}
+
+.table-checkbox:indeterminate,
+html.light .table-checkbox:indeterminate {
+    background-color: var(--brand-primary);
+    border-color: var(--brand-primary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='white'%3E%3Cpath d='M4 8a1 1 0 011-1h6a1 1 0 110 2H5a1 1 0 01-1-1z'/%3E%3C/svg%3E");
+}
+
+.table-pagination-btn {
+    transition: background-color 0.1s linear, color 0.1s linear;
+}
+
+.table-pagination-btn.active {
+    background-color: var(--brand-primary);
+    color: #ffffff;
+    border-color: var(--brand-primary);
+}

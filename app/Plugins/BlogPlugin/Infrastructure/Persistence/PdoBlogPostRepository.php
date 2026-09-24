@@ -178,7 +178,8 @@ class PdoBlogPostRepository implements BlogPostRepositoryInterface
         $limit = max(1, min(50, $limit));
 
         if ($days > 0) {
-            $sinceDate = date('Y-m-d', strtotime("-{$days} days"));
+            $ts = strtotime("-{$days} days");
+            $sinceDate = date('Y-m-d', $ts !== false ? $ts : time() - ($days * 86400));
             $sql = "SELECT p.*, COALESCE(SUM(s.views_count), 0) as period_views
                     FROM blog_posts p
                     LEFT JOIN blog_post_daily_stats s ON s.post_id = p.id AND s.stat_date >= :since_date

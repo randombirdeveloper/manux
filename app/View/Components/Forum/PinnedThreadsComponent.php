@@ -30,6 +30,7 @@ final class PinnedThreadsComponent extends AbstractComponent
             'title' => (string)__('messages.pinned'),
             'collapsible' => true,
             'show_on_all_pages' => false,
+            'manual_order' => [],
         ];
     }
 
@@ -39,6 +40,7 @@ final class PinnedThreadsComponent extends AbstractComponent
             'title' => 'text',
             'collapsible' => 'boolean',
             'show_on_all_pages' => 'boolean',
+            'manual_order' => 'sortable-list',
         ];
     }
 
@@ -69,6 +71,16 @@ final class PinnedThreadsComponent extends AbstractComponent
 
         if (empty($pinnedThreads)) {
             return '';
+        }
+
+        $manualOrder = (array)($p['manual_order'] ?? []);
+        if (!empty($manualOrder)) {
+            $orderMap = array_flip(array_map('intval', $manualOrder));
+            usort($pinnedThreads, static function ($a, $b) use ($orderMap): int {
+                $posA = $orderMap[(int)($a->id ?? 0)] ?? 999999;
+                $posB = $orderMap[(int)($b->id ?? 0)] ?? 999999;
+                return $posA <=> $posB;
+            });
         }
 
         $widgetId = (string)($slots['widget_id'] ?? ($props['widget_id'] ?? uniqid('pt_', false)));
@@ -102,7 +114,7 @@ final class PinnedThreadsComponent extends AbstractComponent
             $tId = (int)($thread->id ?? 0);
             $tTitle = $this->sanitize((string)($thread->title ?? ''));
             $authorName = $this->sanitize((string)($thread->author_name ?? ($thread->username ?? __('admin.common.admin_user'))));
-            $authorAvatar = (string)($thread->author_avatar ?? ($thread->avatar ?? ''));
+            $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($thread->author_avatar ?? ($thread->avatar ?? '')));
             $initials = mb_strtoupper(mb_substr($authorName !== '' ? $authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
             $threadUrl = thread_url($thread);
             $replyCount = (int)($thread->reply_count ?? ($thread->posts_count ?? 0));
@@ -116,7 +128,7 @@ final class PinnedThreadsComponent extends AbstractComponent
                 ? "<img src='" . sanitize($authorAvatar) . "' alt='{$authorName}' class='thread-card__avatar' />"
                 : "<span class='avatar-fallback avatar-fallback--md'>{$initials}</span>";
 
-            $html .= "<div class='thread-card thread-card--pinned'>
+            $html .= "<div class='thread-card thread-card--pinned' data-item-id='{$tId}'>
                 <div class='thread-card__body'>
                     {$avatarHtml}
                     <div class='thread-card__content'>

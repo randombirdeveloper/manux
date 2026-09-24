@@ -156,4 +156,93 @@ return array (
       ),
     ),
   ),
+  'api.v1.post.social.avatar.preset' => 
+  array (
+    'name' => 'api.v1.post.social.avatar.preset',
+    'scope' => 'api',
+    'methods' => 
+    array (
+      0 => 'POST',
+    ),
+    'path' => '/api/v1/social/avatar/preset',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\Api\\V1\\SocialApiController',
+      1 => 'selectPresetAvatar',
+    ),
+    'authenticated' => true,
+    'permission' => NULL,
+    'responses' => 
+    array (
+      'success' => 
+      array (
+        0 => 200,
+      ),
+      'errors' => 
+      array (
+        0 => 400,
+        1 => 401,
+        2 => 422,
+      ),
+    ),
+  ),
+  'api.v1.post.social.cover.preset' => 
+  array (
+    'name' => 'api.v1.post.social.cover.preset',
+    'scope' => 'api',
+    'methods' => 
+    array (
+      0 => 'POST',
+    ),
+    'path' => '/api/v1/social/cover/preset',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\Api\\V1\\SocialApiController',
+      1 => 'selectPresetCover',
+    ),
+    'authenticated' => true,
+    'permission' => NULL,
+    'responses' => 
+    array (
+      'success' => 
+      array (
+        0 => 200,
+      ),
+      'errors' => 
+      array (
+        0 => 400,
+        1 => 401,
+        2 => 422,
+      ),
+    ),
+  ),
+  'api.v1.get.social.media.presets' => 
+  array (
+    'name' => 'api.v1.get.social.media.presets',
+    'scope' => 'api',
+    'methods' => 
+    array (
+      0 => 'GET',
+    ),
+    'path' => '/api/v1/social/media/presets',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\Api\\V1\\SocialApiController',
+      1 => 'presets',
+    ),
+    'authenticated' => false,
+    'permission' => NULL,
+    'responses' => 
+    array (
+      'success' => 
+      array (
+        0 => 200,
+      ),
+      'errors' => 
+      array (
+        0 => 400,
+        1 => 401,
+      ),
+    ),
+  ),
 );

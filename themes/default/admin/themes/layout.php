@@ -10,20 +10,24 @@ $hasCustomHeader = !empty($hasCustomHeader);
 $csrfToken = function_exists('csrf_token') ? csrf_token() : '';
 ?>
 
-<div class="space-y-6 max-w-5xl mx-auto">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
-                <i class="fa-solid fa-table-columns text-brand-600"></i>
-                <span><?= sanitize((string)__('theme.layout_selector.title')) ?></span>
-            </h1>
-            <p class="text-xs text-dark-muted mt-1 mb-0">
-                <?= sanitize((string)__('theme.layout_selector.description')) ?>
-                <span class="ml-2 font-mono text-xs px-2 py-0.5 rounded bg-dark-surface border border-dark-border text-dark-text"><?= sanitize($activeTheme) ?> (<?= sanitize($tenantId) ?>)</span>
-            </p>
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-table-columns"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span><?= sanitize((string)__('theme.layout_selector.title')) ?></span>
+                </h1>
+                <p class="admin-page-hero__subtitle">
+                    <?= sanitize((string)__('theme.layout_selector.description')) ?>
+                    <span class="ml-2 font-mono text-xs px-2 py-0.5 rounded bg-dark-surface border border-dark-border text-dark-text"><?= sanitize($activeTheme) ?> (<?= sanitize($tenantId) ?>)</span>
+                </p>
+            </div>
         </div>
-        <div class="flex items-center gap-3">
-            <a href="<?= route('admin.themes') ?>" class="bg-dark-surface hover:bg-dark-elevated text-dark-muted hover:text-white text-xs font-semibold px-4 py-2 rounded-lg border border-dark-border transition-all flex items-center gap-2 no-underline">
+        <div class="admin-page-hero__actions">
+            <a href="<?= route('admin.themes') ?>" class="admin-btn admin-btn--secondary">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span><?= sanitize((string)__('admin.common.back')) ?></span>
             </a>
@@ -147,10 +151,10 @@ $csrfToken = function_exists('csrf_token') ? csrf_token() : '';
         </div>
 
         <div class="flex items-center justify-end gap-3 pt-4 border-t border-dark-border">
-            <a href="<?= route('admin.themes.layout') ?>" class="bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-white text-xs font-semibold px-4 py-2.5 rounded-lg border border-dark-border transition-all no-underline">
+            <a href="<?= route('admin.themes.layout') ?>" class="admin-btn admin-btn--secondary">
                 <?= sanitize((string)__('theme.layout_selector.reset_btn')) ?>
             </a>
-            <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-6 py-2.5 rounded-lg shadow-lg shadow-brand-600/20 transition-all cursor-pointer flex items-center gap-2">
+            <button type="submit" class="admin-btn admin-btn--primary">
                 <i class="fa-solid fa-check"></i>
                 <span><?= sanitize((string)__('theme.layout_selector.save_btn')) ?></span>
             </button>
@@ -158,35 +162,35 @@ $csrfToken = function_exists('csrf_token') ? csrf_token() : '';
     </form>
 
     <?php if (!empty($revisions) && is_array($revisions)): ?>
-        <div class="bg-dark-surface rounded-xl border border-dark-border p-5 space-y-4">
-            <div>
-                <h2 class="text-sm font-bold text-white flex items-center gap-2 m-0">
-                    <i class="fa-solid fa-clock-rotate-left text-brand-500"></i>
-                    <span><?= sanitize((string)__('theme.layout_selector.revisions_title')) ?></span>
-                </h2>
-                <p class="text-xs text-dark-muted mt-1 mb-0">
-                    <?= sanitize((string)__('theme.layout_selector.revisions_desc')) ?>
-                </p>
+        <div class="admin-panel">
+            <div class="admin-panel__header">
+                <div class="admin-panel__icon">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div>
+                    <h2 class="admin-panel__title"><?= sanitize((string)__('theme.layout_selector.revisions_title')) ?></h2>
+                    <p class="admin-panel__subtitle"><?= sanitize((string)__('theme.layout_selector.revisions_desc')) ?></p>
+                </div>
             </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs text-dark-text">
+            <div class="admin-table-scroll">
+                <table class="admin-table">
                     <thead>
-                        <tr class="border-b border-dark-border text-dark-muted font-semibold">
-                            <th class="pb-2"><?= sanitize((string)__('theme.layout_selector.version_col')) ?></th>
-                            <th class="pb-2"><?= sanitize((string)__('theme.layout_selector.mode_col')) ?></th>
-                            <th class="pb-2"><?= sanitize((string)__('theme.layout_selector.date_col')) ?></th>
+                        <tr>
+                            <th><?= sanitize((string)__('theme.layout_selector.version_col')) ?></th>
+                            <th><?= sanitize((string)__('theme.layout_selector.mode_col')) ?></th>
+                            <th><?= sanitize((string)__('theme.layout_selector.date_col')) ?></th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-dark-border/40">
+                    <tbody>
                         <?php foreach ($revisions as $rev): ?>
                             <tr>
-                                <td class="py-2.5 font-mono font-bold text-white"><?= 'v' . (int)$rev->version ?></td>
-                                <td class="py-2.5">
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase <?= $rev->mode === 'sidebar' ? 'bg-indigo-500/15 text-indigo-400' : 'bg-brand-500/15 text-brand-400' ?>">
+                                <td class="font-mono font-bold text-white"><?= 'v' . (int)$rev->version ?></td>
+                                <td>
+                                    <span class="badge <?= $rev->mode === 'sidebar' ? 'badge-primary' : 'badge-emerald' ?>">
                                         <?= sanitize($rev->mode === 'sidebar' ? (string)__('theme.layout_selector.sidebar_title') : (string)__('theme.layout_selector.classic_title')) ?>
                                     </span>
                                 </td>
-                                <td class="py-2.5 text-dark-muted"><?= sanitize($rev->created_at) ?></td>
+                                <td class="text-dark-muted"><?= sanitize($rev->created_at) ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

@@ -46,7 +46,7 @@ class AdminPanelComponentsTest extends TestCase
         $html = $form->render();
 
         $this->assertTrue(str_contains($html, 'fa-magnifying-glass'), 'Form text input with icon option must render FontAwesome icon class');
-        $this->assertTrue(str_contains($html, 'pl-10'), 'Input element must have pl-10 padding for icon spacing');
+        $this->assertTrue(str_contains($html, 'admin-field--with-icon'), 'Input element must have admin-field--with-icon class for icon spacing');
     }
 
     public function testFormBuilderCustomSelectRendering(): void
@@ -174,21 +174,27 @@ class AdminPanelComponentsTest extends TestCase
 
     public function testThemeAccentCssVariablesIntegration(): void
     {
-        $cssPath = __DIR__ . '/../../public/assets/css/admin.css';
-        $this->assertTrue(file_exists($cssPath), 'admin.css file must exist');
+        $cssPath = __DIR__ . '/../../themes/default/assets/css/admin/tokens.css';
+        $this->assertTrue(file_exists($cssPath), 'admin/tokens.css file must exist');
 
         $css = file_get_contents($cssPath);
-        $this->assertTrue(str_contains($css, '--brand-primary'), 'admin.css must define --brand-primary CSS variable');
-        $this->assertTrue(str_contains($css, '--brand-muted-bg'), 'admin.css must define --brand-muted-bg CSS variable');
-        $this->assertTrue(str_contains($css, '--brand-border'), 'admin.css must define --brand-border CSS variable');
-        $this->assertTrue(str_contains($css, '--brand-shadow'), 'admin.css must define --brand-shadow CSS variable');
-        $this->assertTrue(str_contains($css, 'var(--brand-primary)'), 'admin.css must override brand color utility classes with var(--brand-primary)');
-        $this->assertTrue(str_contains($css, 'html.light'), 'admin.css must contain html.light theme adaptations');
-        $this->assertTrue(str_contains($css, '#2563eb'), 'admin.css must define blue #2563eb as default primary color in light mode');
-        $this->assertTrue(str_contains($css, 'html.light .data-table-container'), 'admin.css must contain data table light mode styles');
-        $this->assertTrue(str_contains($css, 'data-sidebar-state="compact"'), 'admin.css must contain compact sidebar CSS rules');
-        $this->assertTrue(str_contains($css, 'data-sidebar-state="hidden"'), 'admin.css must contain hidden sidebar CSS rules');
-        $this->assertTrue(str_contains($css, 'data-sidebar-state="expanded"'), 'admin.css must contain expanded sidebar CSS rules');
+        $this->assertTrue(str_contains($css, '--brand-primary'), 'tokens.css must define --brand-primary CSS variable');
+        $this->assertTrue(str_contains($css, '--brand-muted-bg'), 'tokens.css must define --brand-muted-bg CSS variable');
+        $this->assertTrue(str_contains($css, '--brand-border'), 'tokens.css must define --brand-border CSS variable');
+        $this->assertTrue(str_contains($css, '--brand-shadow'), 'tokens.css must define --brand-shadow CSS variable');
+        $this->assertTrue(str_contains($css, 'html.light'), 'tokens.css must contain html.light theme adaptations');
+        $this->assertTrue(str_contains($css, 'html.accent-crimson'), 'tokens.css must contain crimson accent preset');
+        $this->assertTrue(str_contains($css, 'html.accent-emerald'), 'tokens.css must contain emerald accent preset');
+        $this->assertTrue(str_contains($css, 'html.accent-indigo'), 'tokens.css must contain indigo accent preset');
+        $this->assertTrue(str_contains($css, 'html.accent-amber'), 'tokens.css must contain amber accent preset');
+        $this->assertTrue(str_contains($css, 'html.accent-cyan'), 'tokens.css must contain cyan accent preset');
+
+        $navCssPath = __DIR__ . '/../../themes/default/assets/css/admin/navigation.css';
+        $this->assertTrue(file_exists($navCssPath), 'admin/navigation.css file must exist');
+        $navCss = file_get_contents($navCssPath);
+        $this->assertTrue(str_contains($navCss, 'data-sidebar-state="compact"'), 'navigation.css must contain compact sidebar CSS rules');
+        $this->assertTrue(str_contains($navCss, 'data-sidebar-state="hidden"'), 'navigation.css must contain hidden sidebar CSS rules');
+        $this->assertTrue(str_contains($navCss, 'data-sidebar-state="expanded"'), 'navigation.css must contain expanded sidebar CSS rules');
     }
 
     public function testThemeAccentJsFullVariableSync(): void
@@ -223,7 +229,7 @@ class AdminPanelComponentsTest extends TestCase
 
         $html = $form->render();
 
-        $this->assertTrue(str_contains($html, 'border-white/10'), 'Input fields rendered by FormBuilder must use translucent border-white/10 for smooth rounded corners');
+        $this->assertTrue(str_contains($html, 'admin-field'), 'Input fields rendered by FormBuilder must use admin-field class');
     }
 
     public function testAdminRoleControllerIndexAndEditResponses(): void
@@ -257,11 +263,14 @@ class AdminPanelComponentsTest extends TestCase
         $this->assertTrue(str_contains($html, 'z-[99999]'), 'Dropdown must have z-[99999] class');
         $this->assertFalse(str_contains($html, "style="), 'Dropdown must not use inline styles violating style-src-attr none');
 
-        $cssPath = __DIR__ . '/../../public/assets/css/admin.css';
+        $cssPath = __DIR__ . '/../../themes/default/assets/css/admin/selects.css';
         $css = (string)file_get_contents($cssPath);
-        $this->assertTrue(str_contains($css, '.custom-select-container.custom-select-open'), 'admin.css must define open state for custom select container');
-        $this->assertTrue(str_contains($css, 'z-index: 99999'), 'admin.css must define elevated z-index for open custom select container');
-        $this->assertTrue(str_contains($css, '.custom-select-dropdown'), 'admin.css must style custom-select-dropdown');
-        $this->assertTrue(str_contains($css, 'z-index: 999999'), 'admin.css must define high z-index for custom-select-dropdown');
+        $this->assertTrue(str_contains($css, '.custom-select-container.custom-select-open'), 'selects.css must define open state for custom select container');
+        $this->assertTrue(str_contains($css, '.custom-select-dropdown'), 'selects.css must style custom-select-dropdown');
+        $this->assertTrue(str_contains($css, 'z-index: 999999'), 'selects.css must define high z-index for custom-select-dropdown');
+
+        $tokensPath = __DIR__ . '/../../themes/default/assets/css/admin/tokens.css';
+        $tokensCss = (string)file_get_contents($tokensPath);
+        $this->assertTrue(str_contains($tokensCss, 'z-index: 99999'), 'tokens.css must define elevated z-index utility');
     }
 }

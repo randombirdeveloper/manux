@@ -25,7 +25,6 @@ return [
         ]
     ],
     'failed' => [
-        'database' => 'mariadb',
         'table' => 'failed_jobs',
     ]
 ];

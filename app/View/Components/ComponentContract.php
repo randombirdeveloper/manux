@@ -22,7 +22,13 @@ class ComponentContract implements JsonSerializable
         public readonly array $responsiveCapabilities = ['visibility', 'order', 'span'],
         public readonly array $defaultProps = [],
         public readonly array $editableProps = [],
-        public readonly ?string $ownerPlugin = null
+        public readonly ?string $ownerPlugin = null,
+        public readonly bool $canSelect = true,
+        public readonly bool $canMove = true,
+        public readonly bool $canHide = true,
+        public readonly bool $canRemove = true,
+        public readonly bool $acceptsChildren = false,
+        public readonly array $subItems = []
     ) {
     }
 
@@ -36,7 +42,7 @@ class ComponentContract implements JsonSerializable
 
     public function canAcceptChild(string $childNameOrType): bool
     {
-        if ($this->type !== 'container') {
+        if ($this->type !== 'container' && !$this->acceptsChildren) {
             return false;
         }
         if (in_array('*', $this->allowedChildren, true)) {
@@ -62,6 +68,12 @@ class ComponentContract implements JsonSerializable
             'default_props' => $this->defaultProps,
             'editable_props' => $this->editableProps,
             'owner_plugin' => $this->ownerPlugin,
+            'can_select' => $this->canSelect,
+            'can_move' => $this->canMove,
+            'can_hide' => $this->canHide,
+            'can_remove' => $this->canRemove && !$this->isRequired,
+            'accepts_children' => $this->acceptsChildren || $this->type === 'container',
+            'sub_items' => $this->subItems,
         ];
     }
 

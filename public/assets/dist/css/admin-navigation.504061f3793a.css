@@ -1,0 +1,232 @@
+#sidebar {
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                min-width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background-color: var(--bg-dark-surface);
+    border-right: 1px solid var(--admin-border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    max-height: 100vh;
+    min-height: 100vh;
+    align-self: flex-start;
+    overflow-y: auto;
+    overflow-x: hidden;
+    z-index: 40;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+
+#sidebar-overlay {
+    transition: opacity 0.3s ease;
+}
+
+#sidebar[data-sidebar-state="expanded"] {
+    width: 16rem !important;
+    min-width: 16rem !important;
+    transform: translateX(0) !important;
+}
+
+#sidebar[data-sidebar-state="compact"] {
+    width: 5rem !important;
+    min-width: 5rem !important;
+    transform: translateX(0) !important;
+}
+
+#sidebar[data-sidebar-state="compact"] .sidebar-brand-header {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    justify-content: center !important;
+}
+
+#sidebar[data-sidebar-state="compact"] .sidebar-brand-header a {
+    justify-content: center !important;
+    gap: 0 !important;
+}
+
+#sidebar[data-sidebar-state="compact"] .brand-text {
+    display: none !important;
+}
+
+#sidebar[data-sidebar-state="compact"] .user-profile-container {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    justify-content: center !important;
+    gap: 0 !important;
+}
+
+#sidebar[data-sidebar-state="compact"] .user-profile-info {
+    display: none !important;
+}
+
+#sidebar[data-sidebar-state="compact"] .sidebar-section-title {
+    display: none !important;
+}
+
+#sidebar[data-sidebar-state="compact"] [data-sidebar-chevron] {
+    display: none !important;
+}
+
+#sidebar[data-sidebar-state="compact"] ul[id^="dropdown-"] {
+    display: none !important;
+}
+
+#sidebar[data-sidebar-state="compact"] nav a > span.truncate,
+#sidebar[data-sidebar-state="compact"] nav a > div > span.truncate,
+#sidebar[data-sidebar-state="compact"] nav button > div > span.truncate {
+    display: none !important;
+}
+
+#sidebar[data-sidebar-state="compact"] nav a,
+#sidebar[data-sidebar-state="compact"] nav button[data-sidebar-dropdown] {
+    justify-content: center !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    gap: 0 !important;
+    border-radius: 9999px !important;
+}
+
+#sidebar[data-sidebar-state="compact"] nav a > div,
+#sidebar[data-sidebar-state="compact"] nav button[data-sidebar-dropdown] > div {
+    justify-content: center !important;
+    gap: 0 !important;
+    flex: unset !important;
+}
+
+#sidebar[data-sidebar-state="compact"] nav {
+    padding-left: 0.625rem !important;
+    padding-right: 0.625rem !important;
+    align-items: center !important;
+}
+
+#sidebar[data-sidebar-state="compact"] nav a,
+#sidebar[data-sidebar-state="compact"] nav button[data-sidebar-dropdown] {
+    position: relative;
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+#sidebar[data-sidebar-state="compact"] nav a::after,
+#sidebar[data-sidebar-state="compact"] nav button[data-sidebar-dropdown]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + 0.75rem);
+    top: 50%;
+    transform: translateY(-50%) scale(0.95);
+    background-color: #0f1116;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.35rem 0.65rem;
+    border-radius: 0.5rem;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    z-index: 9999;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#sidebar[data-sidebar-state="compact"] nav a:hover::after,
+#sidebar[data-sidebar-state="compact"] nav button[data-sidebar-dropdown]:hover::after {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+}
+
+#sidebar[data-sidebar-state="hidden"] {
+    width: 0 !important;
+    min-width: 0 !important;
+    transform: translateX(-100%) !important;
+}
+
+@media (max-width: 767px) {
+    #sidebar {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        z-index: 50 !important;
+        transform: translateX(-100%) !important;
+        width: 16rem !important;
+        min-width: 16rem !important;
+    }
+    #sidebar[data-mobile-open="true"] {
+        transform: translateX(0) !important;
+    }
+    #sidebar-overlay[data-mobile-overlay="true"] {
+        display: block !important;
+        position: fixed !important;
+        inset: 0 !important;
+        background-color: rgba(0, 0, 0, 0.6) !important;
+        backdrop-filter: blur(4px) !important;
+        z-index: 40 !important;
+    }
+}
+
+html.light #sidebar {
+    background-color: #ffffff !important;
+    border-color: var(--admin-border) !important;
+}
+
+html.light #sidebar .sidebar-brand-header {
+    background-color: #f8fafc !important;
+    border-color: var(--admin-border-subtle) !important;
+}
+
+html.light #sidebar .sidebar-brand-header span {
+    color: #0f172a !important;
+    font-weight: 800 !important;
+}
+
+html.light #sidebar .sidebar-section-title {
+    color: #475569 !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.05em !important;
+}
+
+html.light #sidebar nav a,
+html.light #sidebar nav button {
+    color: #1e293b !important;
+    font-weight: 600 !important;
+}
+
+html.light #sidebar nav a:hover,
+html.light #sidebar nav button:hover {
+    color: #0f172a !important;
+    background-color: #f1f5f9 !important;
+}
+
+html.light #sidebar nav a.bg-brand-600\/15,
+html.light #sidebar nav button.bg-brand-600\/15,
+html.light #sidebar nav a.bg-brand-600,
+html.light #sidebar nav button.bg-brand-600 {
+    color: var(--brand-primary) !important;
+    font-weight: 700 !important;
+    background-color: var(--brand-muted-bg) !important;
+    border: none !important;
+}
+
+html.light #sidebar button[data-sidebar-dropdown].bg-dark-hover\/60,
+html.light #sidebar button[data-sidebar-dropdown].bg-brand-600 {
+    background-color: var(--brand-muted-bg) !important;
+    color: var(--brand-primary) !important;
+    border: none !important;
+    font-weight: 700 !important;
+}
+
+#mybb-nav-wrapper {
+    width: 100%;
+    background-color: var(--bg-dark-surface);
+    border-bottom: 1px solid var(--admin-border);
+}
+
+html.light #mybb-nav-wrapper {
+    background-color: #ffffff !important;
+    border-color: var(--admin-border) !important;
+}

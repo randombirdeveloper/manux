@@ -83,7 +83,7 @@ class AdminSocialController extends AbstractAdminController
             })
             ->addColumn('url', $this->trans('admin.modules.social.url'), function($val) {
                 $safeUrl = sanitize((string)$val);
-                return "<a href='{$safeUrl}' target='_blank' rel='noopener noreferrer' class='font-mono text-xs text-brand-400 hover:text-brand-300 hover:underline inline-flex items-center gap-1.5 max-w-[180px] sm:max-w-xs truncate min-w-0'>
+                return "<a href='{$safeUrl}' target='_blank' rel='noopener noreferrer' class='font-mono text-xs text-brand-400 hover:text-brand-300 no-underline inline-flex items-center gap-1.5 max-w-[180px] sm:max-w-xs truncate min-w-0'>
                     <span class='truncate min-w-0'>{$safeUrl}</span>
                     <i class='fa-solid fa-arrow-up-right-from-square text-[10px] opacity-70 shrink-0'></i>
                 </a>";

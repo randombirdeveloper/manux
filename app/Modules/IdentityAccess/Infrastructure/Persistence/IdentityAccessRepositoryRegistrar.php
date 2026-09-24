@@ -94,5 +94,9 @@ final class IdentityAccessRepositoryRegistrar
         $context->singleton(RememberLoginTokenRepositoryInterface::class, function () use ($context) {
             return new DatabaseRememberLoginTokenRepository($context->get(Connection::class));
         });
+
+        $context->singleton(\App\Domain\Repositories\TokenRepositoryInterface::class, function () use ($context) {
+            return new \App\Infrastructure\Persistence\EntityManagerTokenRepository($context->get(EntityStoreInterface::class));
+        });
     }
 }

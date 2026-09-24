@@ -7,7 +7,7 @@ declare(strict_types=1);
     <?php
     $threadId = (int)$thread->id;
     $authorName = (string)($thread->author_name ?? ($thread->username ?? __('admin.common.admin_user')));
-    $authorAvatar = (string)($thread->author_avatar ?? ($thread->avatar ?? ''));
+    $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($thread->author_avatar ?? ($thread->avatar ?? '')));
     $initials = mb_strtoupper(mb_substr($authorName !== '' ? $authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
     $createdAt = function_exists('format_localized_date') ? format_localized_date((string)$thread->created_at) : substr((string)$thread->created_at, 0, 10);
     $views = (int)$thread->views;

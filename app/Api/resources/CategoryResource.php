@@ -16,10 +16,14 @@ class CategoryResource
             'name' => $category->name,
             'slug' => $category->slug,
             'description' => $category->description,
+            'parent_id' => $category->parent_id !== null ? (int)$category->parent_id : null,
+            'order_position' => (int)$category->order_position,
             'attributes' => [
                 'name' => $category->name,
                 'slug' => $category->slug,
                 'description' => $category->description,
+                'parent_id' => $category->parent_id !== null ? (int)$category->parent_id : null,
+                'order_position' => (int)$category->order_position,
                 'created_at' => $category->created_at,
             ],
         ];

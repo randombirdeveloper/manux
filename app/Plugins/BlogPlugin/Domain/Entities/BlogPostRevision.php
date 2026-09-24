@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Plugins\BlogPlugin\Domain\Entities;
 
+use App\Domain\TranslatableTrait;
 use App\Plugins\BlogPlugin\Domain\Enums\BlogReviewStatus;
 
 class BlogPostRevision
 {
+    use TranslatableTrait;
+
     private array $categories = [];
     private array $tags = [];
     private array $media = [];
@@ -76,7 +79,12 @@ class BlogPostRevision
         $this->reviewerId = $reviewerId;
     }
 
-    public function getTitle(): string
+    public function getTitle(?string $locale = null): string
+    {
+        return $this->getTranslation('title', $locale);
+    }
+
+    public function getRawTitle(): string
     {
         return $this->title;
     }
@@ -86,7 +94,16 @@ class BlogPostRevision
         $this->title = $title;
     }
 
-    public function getExcerpt(): ?string
+    public function getExcerpt(?string $locale = null): ?string
+    {
+        if ($this->excerpt === null) {
+            return null;
+        }
+        $trans = $this->getTranslation('excerpt', $locale);
+        return $trans !== '' ? $trans : $this->excerpt;
+    }
+
+    public function getRawExcerpt(): ?string
     {
         return $this->excerpt;
     }
@@ -96,7 +113,12 @@ class BlogPostRevision
         $this->excerpt = $excerpt;
     }
 
-    public function getContent(): string
+    public function getContent(?string $locale = null): string
+    {
+        return $this->getTranslation('content', $locale);
+    }
+
+    public function getRawContent(): string
     {
         return $this->content;
     }

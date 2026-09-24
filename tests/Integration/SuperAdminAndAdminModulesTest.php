@@ -123,8 +123,14 @@ class SuperAdminAndAdminModulesTest extends TestCase
         $langController = app(AdminLanguageController::class);
         $this->assertEquals(200, $langController->index($request)->getStatusCode());
 
-        $catController = AdminCategoryControllerFactory::create($entityManager);
+        $catController = app(\App\Http\Controllers\Admin\AdminCategoryController::class);
         $this->assertEquals(200, $catController->index($request)->getStatusCode());
+
+        $tokenController = app(\App\Http\Controllers\Admin\AdminTokenController::class);
+        $this->assertEquals(200, $tokenController->index($request)->getStatusCode());
+
+        $backupController = app(\App\Http\Controllers\Admin\AdminBackupController::class);
+        $this->assertEquals(200, $backupController->index($request)->getStatusCode());
 
         $topicController = app(AdminTopicController::class);
         $this->assertEquals(200, $topicController->index($request)->getStatusCode());

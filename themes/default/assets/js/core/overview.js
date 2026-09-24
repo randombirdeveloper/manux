@@ -172,7 +172,8 @@ const scrollNavStep = (track, direction) => {
 
 const syncAutoRefresh = (root, activeTabKey, activePaneId) => {
   if (!root || !activeTabKey || !activePaneId) return;
-  const currentUrl = root.getAttribute('hx-get') || root.dataset.hxGet;
+  const targetEl = root.querySelector('.overview-poller') || root;
+  const currentUrl = targetEl.getAttribute('hx-get') || targetEl.dataset.hxGet;
   if (!currentUrl) return;
 
   try {
@@ -180,14 +181,14 @@ const syncAutoRefresh = (root, activeTabKey, activePaneId) => {
     url.searchParams.set('tab', activeTabKey);
     const targetUrl = url.pathname + url.search;
 
-    if (root.hasAttribute('hx-get')) {
-      root.setAttribute('hx-get', targetUrl);
-      root.setAttribute('hx-target', '#' + activePaneId);
+    if (targetEl.hasAttribute('hx-get')) {
+      targetEl.setAttribute('hx-get', targetUrl);
+      targetEl.setAttribute('hx-target', '#' + activePaneId);
       if (window.htmx) {
-        window.htmx.process(root);
+        window.htmx.process(targetEl);
       }
-    } else if (root.dataset.hxGet) {
-      root.dataset.hxGet = targetUrl;
+    } else if (targetEl.dataset.hxGet) {
+      targetEl.dataset.hxGet = targetUrl;
     }
   } catch (error) {
     console.warn(error);
@@ -204,17 +205,18 @@ const setCollapsed = (root, collapsed) => {
   button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
   root.classList.toggle('overview-shell--collapsed', collapsed);
 
+  const poller = root.querySelector('.overview-poller') || root;
   if (collapsed) {
-    if (root.hasAttribute('hx-get')) {
-      root.dataset.hxGet = root.getAttribute('hx-get') || '';
-      root.removeAttribute('hx-get');
+    if (poller.hasAttribute('hx-get')) {
+      poller.dataset.hxGet = poller.getAttribute('hx-get') || '';
+      poller.removeAttribute('hx-get');
     }
   } else {
-    if (root.dataset.hxGet) {
-      root.setAttribute('hx-get', root.dataset.hxGet);
-      delete root.dataset.hxGet;
+    if (poller.dataset.hxGet) {
+      poller.setAttribute('hx-get', poller.dataset.hxGet);
+      delete poller.dataset.hxGet;
       if (window.htmx) {
-        window.htmx.process(root);
+        window.htmx.process(poller);
       }
     }
     const track = root.querySelector('[data-overview-track]');

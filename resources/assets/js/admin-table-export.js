@@ -152,5 +152,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    document.addEventListener('change', (e) => {
+        const target = e.target;
+        if (!target) return;
+        const isExportField = target.name === 'table_export' || target.classList?.contains('data-table-export-select-field');
+        if (!isExportField) return;
+
+        const format = target.value;
+        if (!format) return;
+
+        const container = target.closest('.data-table-container, .admin-table-panel') || document.querySelector('.data-table-container, .admin-table-panel');
+        if (container) {
+            exportTableData(container, format);
+        }
+
+        const customSelectContainer = target.closest('[data-custom-select]');
+        if (customSelectContainer) {
+            customSelectContainer.dataset.selectValue = '[]';
+            if (typeof window.syncCustomSelect === 'function') {
+                window.syncCustomSelect(customSelectContainer, true);
+            }
+        } else if (target.tagName === 'SELECT') {
+            target.value = '';
+        }
+    });
+
     window.exportTableData = exportTableData;
 });

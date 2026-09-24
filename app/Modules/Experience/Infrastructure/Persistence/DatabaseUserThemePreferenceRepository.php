@@ -71,10 +71,42 @@ class DatabaseUserThemePreferenceRepository implements UserThemePreferenceReposi
             $current = [];
         }
 
-        $merged = array_merge($current, $preferences);
-        $existing->preferences = (string)json_encode($merged);
+        foreach ($preferences as $k => $v) {
+            if ($v === null) {
+                unset($current[$k]);
+            } else {
+                $current[$k] = $v;
+            }
+        }
+        $existing->preferences = (string)json_encode($current);
         $existing->updated_at = date('Y-m-d H:i:s');
-        $this->entityStore->save($existing);
+
+        try {
+            $this->entityStore->save($existing);
+        } catch (\Throwable $e) {
+            error_log($e->getMessage());
+            $reloaded = $this->entityStore->findOneBy(UserThemePreference::class, [
+                'user_id' => $userId,
+                'tenant_id' => $tenantId,
+                'theme_name' => $themeName,
+            ]);
+            if ($reloaded instanceof UserThemePreference) {
+                $reloadedCurrent = !empty($reloaded->preferences) ? json_decode((string)$reloaded->preferences, true) : [];
+                if (!is_array($reloadedCurrent)) {
+                    $reloadedCurrent = [];
+                }
+                foreach ($preferences as $k => $v) {
+                    if ($v === null) {
+                        unset($reloadedCurrent[$k]);
+                    } else {
+                        $reloadedCurrent[$k] = $v;
+                    }
+                }
+                $reloaded->preferences = (string)json_encode($reloadedCurrent);
+                $reloaded->updated_at = date('Y-m-d H:i:s');
+                $this->entityStore->save($reloaded);
+            }
+        }
 
         return true;
     }

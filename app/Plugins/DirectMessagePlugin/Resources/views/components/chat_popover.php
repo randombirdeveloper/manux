@@ -13,11 +13,15 @@ declare(strict_types=1);
                 <i class='fa-solid fa-xmark'></i>
             </button>
         </div>
-        <div id='dm-messages-container' class='h-72 p-4 overflow-y-auto space-y-2.5 text-xs bg-slate-50 dark:bg-slate-950/50'>
+        <div id='dm-popover-messages-container' class='h-72 p-4 overflow-y-auto space-y-2.5 text-xs bg-slate-50 dark:bg-slate-950/50'>
         </div>
-        <form id='dm-send-form' class='p-3 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 bg-white dark:bg-slate-900'>
-            <input type='hidden' id='dm-active-cid' value='0'>
-            <input type='text' id='dm-input-text' placeholder='<?= htmlspecialchars($typePlaceholder, ENT_QUOTES, 'UTF-8') ?>' class='form-control flex-1 text-xs rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none'>
+        <div id='dm-popover-typing-indicator' class='hidden px-4 py-1.5 text-[11px] text-slate-500 dark:text-slate-400 italic bg-slate-100 dark:bg-slate-900/80 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2'>
+            <span class='inline-block w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse'></span>
+            <span id='dm-popover-typing-text'><?= htmlspecialchars(__('messages.dm_typing', ['username' => '...']), ENT_QUOTES, 'UTF-8') ?></span>
+        </div>
+        <form id='dm-popover-send-form' class='p-3 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 bg-white dark:bg-slate-900'>
+            <input type='hidden' id='dm-popover-active-cid' value='0'>
+            <input type='text' id='dm-popover-input-text' placeholder='<?= htmlspecialchars($typePlaceholder, ENT_QUOTES, 'UTF-8') ?>' class='form-control flex-1 text-xs rounded-xl px-3 py-2 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none'>
             <button type='submit' class='btn btn-xs btn-primary rounded-xl px-3 py-2 font-bold'>
                 <i class='fa-solid fa-paper-plane'></i>
             </button>

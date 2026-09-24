@@ -21,16 +21,43 @@ final class CurlHttpClient implements HttpClientInterface
             throw new RuntimeException(__('errors.http_client_initialization_failed'));
         }
 
-        curl_setopt_array($handle, [
+        $formattedHeaders = [];
+        foreach ($headers as $key => $value) {
+            if (is_int($key)) {
+                $formattedHeaders[] = (string)$value;
+            } else {
+                $formattedHeaders[] = $key . ': ' . $value;
+            }
+        }
+
+        $responseHeaders = [];
+
+        $options = [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CUSTOMREQUEST => $normalizedMethod,
-            CURLOPT_HTTPHEADER => array_values(array_map(static fn(mixed $header): string => (string)$header, $headers)),
-            CURLOPT_POSTFIELDS => $body,
+            CURLOPT_HTTPHEADER => $formattedHeaders,
             CURLOPT_CONNECTTIMEOUT => min(5, $timeoutSeconds),
             CURLOPT_TIMEOUT => $timeoutSeconds,
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
-        ]);
+            CURLOPT_HEADERFUNCTION => function ($ch, string $headerLine) use (&$responseHeaders): int {
+                $len = strlen($headerLine);
+                $parts = explode(':', $headerLine, 2);
+                if (count($parts) === 2) {
+                    $headerName = strtolower(trim($parts[0]));
+                    $headerValue = trim($parts[1]);
+                    $responseHeaders[$headerName] = $headerValue;
+                }
+                return $len;
+            },
+        ];
+
+        if ($body !== '') {
+            $options[CURLOPT_POSTFIELDS] = $body;
+        }
+
+        curl_setopt_array($handle, $options);
+
         $responseBody = curl_exec($handle);
         $errorCode = curl_errno($handle);
         $statusCode = (int)curl_getinfo($handle, CURLINFO_HTTP_CODE);
@@ -42,6 +69,6 @@ final class CurlHttpClient implements HttpClientInterface
             throw new RuntimeException(__('errors.http_request_failed', ['code' => $errorCode]));
         }
 
-        return new HttpResponse($statusCode, (string)$responseBody);
+        return new HttpResponse($statusCode, (string)$responseBody, $responseHeaders);
     }
 }

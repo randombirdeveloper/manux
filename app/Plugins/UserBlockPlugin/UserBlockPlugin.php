@@ -9,6 +9,7 @@ use App\Http\Router;
 use App\Plugins\PluginInterface;
 use App\Plugins\UserBlockPlugin\Controllers\AdminBlockSettingsController;
 use App\Plugins\UserBlockPlugin\Controllers\UserBlockApiController;
+use App\Plugins\UserBlockPlugin\Services\UserBlockManager;
 
 class UserBlockPlugin implements PluginInterface
 {
@@ -41,6 +42,9 @@ class UserBlockPlugin implements PluginInterface
 
     public function register(Container $container): void
     {
+        $container->singleton(UserBlockManager::class, function () {
+            return new UserBlockManager();
+        });
         $container->singleton(AdminBlockSettingsController::class, function () {
             return new AdminBlockSettingsController();
         });
@@ -67,6 +71,10 @@ class UserBlockPlugin implements PluginInterface
 
         $router->get('/admin/blocks/settings', [AdminBlockSettingsController::class, 'index']);
         $router->post('/admin/blocks/settings', [AdminBlockSettingsController::class, 'update']);
+
+        $router->get('/api/v1/user-blocks', [UserBlockApiController::class, 'list']);
+        $router->post('/api/v1/user-blocks', [UserBlockApiController::class, 'block']);
+        $router->delete('/api/v1/user-blocks/{id}', [UserBlockApiController::class, 'unblock']);
 
         $router->get('/api/v1/blocks', [UserBlockApiController::class, 'list']);
         $router->post('/api/v1/blocks/block', [UserBlockApiController::class, 'block']);

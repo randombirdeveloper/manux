@@ -52,11 +52,14 @@ final class HeaderComponent extends AbstractComponent
         $showSearch = !empty($p['search']);
 
         $currentUri = (string)($slots['currentUri'] ?? ($_SERVER['REQUEST_URI'] ?? '/'));
+        $currentUserId = current_user_id() ?? 0;
+        $currentUserAvatar = \App\Http\Helpers\WebAuthHelper::getUserAvatar($currentUserId);
+
         $renderSlots = array_merge([
             'currentUri' => $currentUri,
-            'currentUserId' => current_user_id() ?? 0,
+            'currentUserId' => $currentUserId,
             'currentUsername' => (string)($_SESSION['username'] ?? ''),
-            'currentUserAvatar' => (string)($_SESSION['avatar'] ?? ''),
+            'currentUserAvatar' => $currentUserAvatar,
             'userInitials' => mb_strtoupper(mb_substr((string)($_SESSION['username'] ?? 'M'), 0, 2, 'UTF-8'), 'UTF-8'),
         ], $slots, [
             'header_type' => $headerType,

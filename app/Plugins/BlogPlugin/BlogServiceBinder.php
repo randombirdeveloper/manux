@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Plugins\BlogPlugin;
 
+use App\Cache\HybridCacheManager;
 use Framework\Contracts\Extension\RegistrationContext;
 use App\Database\Connection;
 use App\Events\EventDispatcher;
@@ -162,7 +163,8 @@ final class BlogServiceBinder
                 $container->get(BlogPostRepositoryInterface::class),
                 $container->get(BlogPostRevisionRepositoryInterface::class),
                 $container->get(BlogCategoryRepositoryInterface::class),
-                $container->get(BlogTagRepositoryInterface::class)
+                $container->get(BlogTagRepositoryInterface::class),
+                $container->has(HybridCacheManager::class) ? $container->get(HybridCacheManager::class) : null
             );
         });
 

@@ -41,6 +41,7 @@ final class ForumOverviewIntegrationTest extends TestCase
 
     protected function setUp(): void
     {
+        (new ForumOverviewPlugin())->detach();
         $this->pdo = new PDO('sqlite::memory:');
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 

@@ -36,9 +36,6 @@ final class StyleHtmlRenderer
         }
 
         foreach ($enqueuedStyles as $handle => $asset) {
-            if ($scope !== 'admin' && ($handle === 'admin_tailwind' || $handle === 'tailwind_cdn')) {
-                continue;
-            }
             $url = $this->resolveSrc((string)$asset['src']);
             if (isset($renderedUrls[$url])) {
                 continue;
@@ -56,9 +53,6 @@ final class StyleHtmlRenderer
     {
         $html = '';
         foreach ($enqueuedScripts as $handle => $asset) {
-            if ($scope !== 'admin' && ($handle === 'admin_tailwind' || $handle === 'tailwind_cdn')) {
-                continue;
-            }
             $inFooter = (bool)($asset['in_footer'] ?? true);
             if ($inFooter === $footer) {
                 $url = $this->resolveSrc((string)$asset['src']);

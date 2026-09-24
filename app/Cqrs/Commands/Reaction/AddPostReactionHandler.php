@@ -47,26 +47,34 @@ final class AddPostReactionHandler implements CommandHandlerInterface
         );
 
         if ($added && $this->streamProvider !== null) {
-            $channel = "thread_{$post->thread_id}";
-            $this->streamProvider->broadcastEvent($channel, 'reaction.updated', [
-                'post_id' => $command->postId,
-                'reaction_type' => $command->reactionType,
-                'action' => 'added',
-                'user_id' => $command->userId,
-            ]);
+            try {
+                $channel = "thread_{$post->thread_id}";
+                $this->streamProvider->broadcastEvent($channel, 'reaction.updated', [
+                    'post_id' => $command->postId,
+                    'reaction_type' => $command->reactionType,
+                    'action' => 'added',
+                    'user_id' => $command->userId,
+                ]);
+            } catch (\Throwable $e) {
+                error_log($e->getMessage());
+            }
         }
 
         if ($added && $post->user_id !== $command->userId && $this->notifications !== null) {
-            $notification = new NotificationEntity();
-            $notification->user_id = $post->user_id;
-            $notification->type = 'post_reaction';
-            $notification->data = (string)json_encode([
-                'post_id' => $command->postId,
-                'reactor_id' => $command->userId,
-                'reaction_type' => $command->reactionType,
-                'thread_id' => $post->thread_id,
-            ], JSON_UNESCAPED_UNICODE);
-            $this->notifications->save($notification);
+            try {
+                $notification = new NotificationEntity();
+                $notification->user_id = $post->user_id;
+                $notification->type = 'post_reaction';
+                $notification->data = (string)json_encode([
+                    'post_id' => $command->postId,
+                    'reactor_id' => $command->userId,
+                    'reaction_type' => $command->reactionType,
+                    'thread_id' => $post->thread_id,
+                ], JSON_UNESCAPED_UNICODE);
+                $this->notifications->save($notification);
+            } catch (\Throwable $e) {
+                error_log($e->getMessage());
+            }
         }
 
         return $added;

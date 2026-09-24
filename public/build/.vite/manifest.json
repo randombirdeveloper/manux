@@ -17,6 +17,33 @@
       "_a11y-RAKS7vvZ.js"
     ]
   },
+  "../../app/Plugins/DataSaverPlugin/Resources/assets/js/data-saver.js": {
+    "file": "assets/data_saver-data-saver-9KASUkcI.js",
+    "name": "data_saver-data-saver",
+    "src": "../../app/Plugins/DataSaverPlugin/Resources/assets/js/data-saver.js",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-Czjbc987.js"
+    ]
+  },
+  "../../app/Plugins/SpoilerPlugin/Resources/assets/css/spoiler.css": {
+    "file": "assets/spoiler-spoiler-style-9WPRIQDi.css",
+    "name": "spoiler-spoiler-style",
+    "names": [
+      "spoiler-spoiler-style.css"
+    ],
+    "src": "../../app/Plugins/SpoilerPlugin/Resources/assets/css/spoiler.css",
+    "isEntry": true
+  },
+  "../../app/Plugins/SpoilerPlugin/Resources/assets/js/spoiler.js": {
+    "file": "assets/spoiler-spoiler-C5DE1sp3.js",
+    "name": "spoiler-spoiler",
+    "src": "../../app/Plugins/SpoilerPlugin/Resources/assets/js/spoiler.js",
+    "isEntry": true,
+    "imports": [
+      "_rolldown-runtime-Czjbc987.js"
+    ]
+  },
   "../../node_modules/sortablejs/modular/sortable.esm.js": {
     "file": "assets/sortable.esm-DQRkKLgQ.js",
     "name": "sortable.esm",
@@ -34,13 +61,31 @@
       "assets/a11y-DEJN84_J.css"
     ]
   },
-  "_preload-helper-BZ1Pz5am.js": {
-    "file": "assets/preload-helper-BZ1Pz5am.js",
+  "_preload-helper-CwIXHf_L.js": {
+    "file": "assets/preload-helper-CwIXHf_L.js",
     "name": "preload-helper"
   },
   "_rolldown-runtime-Czjbc987.js": {
     "file": "assets/rolldown-runtime-Czjbc987.js",
     "name": "rolldown-runtime"
+  },
+  "assets/css/admin.css": {
+    "file": "assets/admin-style-ChgkGtBn.css",
+    "name": "admin-style",
+    "names": [
+      "admin-style.css"
+    ],
+    "src": "assets/css/admin.css",
+    "isEntry": true
+  },
+  "assets/css/admin/login.css": {
+    "file": "assets/admin-login-style-DoA13eNc.css",
+    "name": "admin-login-style",
+    "names": [
+      "admin-login-style.css"
+    ],
+    "src": "assets/css/admin/login.css",
+    "isEntry": true
   },
   "assets/css/auth.css": {
     "file": "assets/auth-style-B2_2c_HI.css",
@@ -60,8 +105,62 @@
     "src": "assets/css/debug-toolbar.css",
     "isEntry": true
   },
+  "assets/css/live-designer.css": {
+    "file": "assets/live-designer-style-CynEaSrx.css",
+    "name": "live-designer-style",
+    "names": [
+      "live-designer-style.css"
+    ],
+    "src": "assets/css/live-designer.css",
+    "isEntry": true
+  },
+  "assets/css/pages/errors.css": {
+    "file": "assets/errors-style-CD_ETluT.css",
+    "name": "errors-style",
+    "names": [
+      "errors-style.css"
+    ],
+    "src": "assets/css/pages/errors.css",
+    "isEntry": true
+  },
+  "assets/css/pages/leaderboard.css": {
+    "file": "assets/leaderboard-style-b5gr1o0O.css",
+    "name": "leaderboard-style",
+    "names": [
+      "leaderboard-style.css"
+    ],
+    "src": "assets/css/pages/leaderboard.css",
+    "isEntry": true
+  },
+  "assets/css/pages/messages.css": {
+    "file": "assets/messages-style-DTgC2-ml.css",
+    "name": "messages-style",
+    "names": [
+      "messages-style.css"
+    ],
+    "src": "assets/css/pages/messages.css",
+    "isEntry": true
+  },
+  "assets/css/pages/shop.css": {
+    "file": "assets/shop-style-B8aNCfEa.css",
+    "name": "shop-style",
+    "names": [
+      "shop-style.css"
+    ],
+    "src": "assets/css/pages/shop.css",
+    "isEntry": true
+  },
+  "assets/css/profile.css": {
+    "file": "assets/profile-style-Cg-s-bbR.css",
+    "name": "profile-style",
+    "names": [
+      "profile-style.css"
+    ],
+    "src": "assets/css/profile.css",
+    "isEntry": true
+  },
   "assets/css/style.css": {
-    "file": "assets/style-i6VQwvsc.css",
+    "file": "assets/style-FiM3VOhp.css",
     "name": "style",
     "names": [
       "style.css"
@@ -70,7 +169,7 @@
     "isEntry": true
   },
   "assets/js/auth.js": {
-    "file": "assets/auth-DpbbFguf.js",
+    "file": "assets/auth-CpCzJkDT.js",
     "name": "auth",
     "src": "assets/js/auth.js",
     "isEntry": true,
@@ -98,31 +197,31 @@
     ]
   },
   "assets/js/builder/live-designer.js": {
-    "file": "assets/live-designer-BoRNzwKL.js",
+    "file": "assets/live-designer-D_oFwmZL.js",
     "name": "live-designer",
     "src": "assets/js/builder/live-designer.js",
     "isEntry": true,
     "imports": [
-      "_preload-helper-BZ1Pz5am.js"
+      "_preload-helper-CwIXHf_L.js"
     ],
     "dynamicImports": [
       "../../node_modules/sortablejs/modular/sortable.esm.js"
     ]
   },
   "assets/js/builder/page-builder.js": {
-    "file": "assets/page-builder-6pUO4ENZ.js",
+    "file": "assets/page-builder-C2XYh5ex.js",
     "name": "page-builder",
     "src": "assets/js/builder/page-builder.js",
     "isEntry": true
   },
   "assets/js/core/app.js": {
-    "file": "assets/main-DuNJoN26.js",
+    "file": "assets/main-CZvPVIPu.js",
     "name": "main",
     "src": "assets/js/core/app.js",
     "isEntry": true,
     "imports": [
       "_rolldown-runtime-Czjbc987.js",
-      "_preload-helper-BZ1Pz5am.js"
+      "_preload-helper-CwIXHf_L.js"
     ],
     "dynamicImports": [
       "assets/js/builder/page-builder.js",
@@ -136,16 +235,13 @@
     "isEntry": true
   },
   "assets/js/discovery/discovery-feed.js": {
-    "file": "assets/discovery-feed-Cx0jbJu1.js",
+    "file": "assets/discovery-feed-KigKmRhT.js",
     "name": "discovery-feed",
     "src": "assets/js/discovery/discovery-feed.js",
-    "isEntry": true,
-    "imports": [
-      "_rolldown-runtime-Czjbc987.js"
-    ]
+    "isEntry": true
   },
   "assets/js/header.js": {
-    "file": "assets/header-_BciMPPU.js",
+    "file": "assets/header-DkBmEZ3q.js",
     "name": "header",
     "src": "assets/js/header.js",
     "isEntry": true
@@ -156,8 +252,14 @@
     "src": "assets/js/leaderboard.js",
     "isEntry": true
   },
+  "assets/js/pages/messages.js": {
+    "file": "assets/messages-CtL9b25G.js",
+    "name": "messages",
+    "src": "assets/js/pages/messages.js",
+    "isEntry": true
+  },
   "assets/js/postbit.js": {
-    "file": "assets/postbit-cr1aGnxg.js",
+    "file": "assets/postbit-C--LqBEE.js",
     "name": "postbit",
     "src": "assets/js/postbit.js",
     "isEntry": true,

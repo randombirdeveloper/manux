@@ -8,6 +8,7 @@ use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Plugins\MediaLibraryPlugin\Application\Services\MediaPolicyService;
 use App\Plugins\MediaLibraryPlugin\Application\Services\TierListService;
+use App\Plugins\MediaLibraryPlugin\Domain\Entities\MediaTierList;
 use App\Plugins\MediaLibraryPlugin\Domain\Enums\MediaVisibility;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaTierListRepositoryInterface;
 use Throwable;
@@ -149,7 +150,7 @@ class TierListApiController
             return $this->json(['error' => __('media.errors.unauthorized')], 403);
         }
 
-        $body = $request->getParsedBody();
+        $body = (array)($request->getParsedBody() ?? []);
 
         try {
             $updated = $this->tierListService->update((int)$user['id'], $id, $body);
@@ -211,7 +212,7 @@ class TierListApiController
         }
     }
 
-    private function formatTierList(object $tierList): array
+    private function formatTierList(MediaTierList $tierList): array
     {
         return [
             'id' => $tierList->getId(),

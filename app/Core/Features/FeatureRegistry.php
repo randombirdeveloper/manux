@@ -105,7 +105,8 @@ final class FeatureRegistry
         $this->ensureDiscovered();
         foreach ($this->getManifests() as $manifest) {
             $provider = $this->getProvider($manifest->getId(), $container);
-            $basePath = dirname((new \ReflectionClass($provider))->getFileName());
+            $fileName = (new \ReflectionClass($provider))->getFileName();
+            $basePath = $fileName !== false ? dirname($fileName) : '';
             $regContext = new \Framework\Engine\ExtensionRegistrationContext($container, $manifest->getId(), $basePath);
             $refMethod = new \ReflectionMethod($provider, 'register');
             $firstParam = $refMethod->getParameters()[0] ?? null;

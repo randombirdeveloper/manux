@@ -11,7 +11,7 @@ final class AdminRoutePermissionCoverageTest extends TestCase
     public function testEveryProtectedAdminRouteHasResourcePermissionMetadata(): void
     {
         $routes = \App\Core\FileLoader::load('routes.registry');
-        $public = ['admin.login', 'admin.login.post', 'admin.logout'];
+        $public = ['admin.login', 'admin.login.post', 'admin.logout', 'admin.password.request', 'admin.password.email'];
         $violations = [];
 
         foreach ($routes as $route) {

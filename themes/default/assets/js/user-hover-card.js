@@ -131,6 +131,13 @@ import '../../../../resources/assets/js/csp-style-registry.js';
             avatarImg.src = avatar;
             avatarImg.alt = username;
             avatarImg.hidden = false;
+            avatarImg.onerror = () => {
+                avatarImg.hidden = true;
+                if (avatarFallback) {
+                    avatarFallback.textContent = (username ? username.substring(0, 2).toUpperCase() : 'U');
+                    avatarFallback.hidden = false;
+                }
+            };
             if (avatarFallback) avatarFallback.hidden = true;
         } else if (avatarFallback) {
             avatarFallback.textContent = (username ? username.substring(0, 2).toUpperCase() : 'U');
@@ -534,4 +541,8 @@ import '../../../../resources/assets/js/csp-style-registry.js';
     } else {
         window.initUserHoverCard();
     }
+
+    document.addEventListener('htmx:afterSwap', () => {
+        window.initUserHoverCard();
+    });
 })();

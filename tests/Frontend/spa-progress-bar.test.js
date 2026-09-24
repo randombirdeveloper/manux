@@ -14,6 +14,7 @@ describe('SPA Top Progress Bar (spa-progress-bar)', () => {
       <div id="notification-drawer"></div>
     `;
     bar = document.getElementById('spa-progress-bar');
+    window.scrollTo = vi.fn();
     setupProgressBar();
   });
 

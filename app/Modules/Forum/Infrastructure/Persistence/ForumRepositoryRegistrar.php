@@ -14,6 +14,7 @@ use App\Infrastructure\Persistence\EntityManagerThreadPrefixRepository;
 use App\Infrastructure\Persistence\EntityManagerThreadRepository;
 use App\Modules\Forum\Domain\Repository\CategoryAccessRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface;
+use App\Modules\Forum\Domain\Repository\CategorySlugAliasRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PollOptionRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PollRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
@@ -23,12 +24,23 @@ use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadTagRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\TopicDraftRepositoryInterface;
+use App\Application\Admin\Categories\CategoryImageUploaderInterface;
+use App\Application\Admin\Categories\CategorySeoWriterInterface;
+use App\Infrastructure\Services\LocalCategoryImageUploader;
+use App\Infrastructure\Services\NullCategorySeoWriter;
 use Framework\Contracts\Extension\RegistrationContext;
 
 final class ForumRepositoryRegistrar
 {
     public static function register(RegistrationContext $context): void
     {
+        $context->singleton(CategoryImageUploaderInterface::class, function () {
+            return new LocalCategoryImageUploader();
+        });
+
+        $context->singleton(CategorySeoWriterInterface::class, function () {
+            return new NullCategorySeoWriter();
+        });
         $context->singleton(ThreadRepositoryInterface::class, function () use ($context) {
             return new EntityManagerThreadRepository($context->get(EntityStoreInterface::class));
         });
@@ -71,6 +83,10 @@ final class ForumRepositoryRegistrar
 
         $context->singleton(TopicDraftRepositoryInterface::class, function () use ($context) {
             return new DatabaseTopicDraftRepository($context->get(EntityStoreInterface::class));
+        });
+
+        $context->singleton(CategorySlugAliasRepositoryInterface::class, function () use ($context) {
+            return new DatabaseCategorySlugAliasRepository($context->get(EntityStoreInterface::class));
         });
     }
 }

@@ -59,26 +59,62 @@ final class AppExtensionStateStore implements ExtensionStateStoreInterface
 
     public function activate(string $extensionId): int
     {
-        if (!in_array($extensionId, $this->activeIds, true)) {
-            $this->activeIds[] = $extensionId;
-            $this->revision++;
-            $this->persistState();
+        $dir = dirname($this->stateFilePath);
+        if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
+            throw new \RuntimeException("Failed to create directory for extension state: {$dir}");
         }
 
-        return $this->revision;
+        $lockPath = $this->stateFilePath . '.lock';
+        $lockFp = fopen($lockPath, 'c+');
+        if ($lockFp !== false) {
+            flock($lockFp, LOCK_EX);
+        }
+
+        try {
+            $this->loadState();
+            if (!in_array($extensionId, $this->activeIds, true)) {
+                $this->activeIds[] = $extensionId;
+                $this->revision++;
+                $this->persistState();
+            }
+            return $this->revision;
+        } finally {
+            if ($lockFp !== false) {
+                flock($lockFp, LOCK_UN);
+                fclose($lockFp);
+            }
+        }
     }
 
     public function deactivate(string $extensionId): int
     {
-        $key = array_search($extensionId, $this->activeIds, true);
-        if ($key !== false) {
-            unset($this->activeIds[$key]);
-            $this->activeIds = array_values($this->activeIds);
-            $this->revision++;
-            $this->persistState();
+        $dir = dirname($this->stateFilePath);
+        if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
+            throw new \RuntimeException("Failed to create directory for extension state: {$dir}");
         }
 
-        return $this->revision;
+        $lockPath = $this->stateFilePath . '.lock';
+        $lockFp = fopen($lockPath, 'c+');
+        if ($lockFp !== false) {
+            flock($lockFp, LOCK_EX);
+        }
+
+        try {
+            $this->loadState();
+            $key = array_search($extensionId, $this->activeIds, true);
+            if ($key !== false) {
+                unset($this->activeIds[$key]);
+                $this->activeIds = array_values($this->activeIds);
+                $this->revision++;
+                $this->persistState();
+            }
+            return $this->revision;
+        } finally {
+            if ($lockFp !== false) {
+                flock($lockFp, LOCK_UN);
+                fclose($lockFp);
+            }
+        }
     }
 
     public function isExtensionActive(string $extensionId): bool
@@ -88,18 +124,37 @@ final class AppExtensionStateStore implements ExtensionStateStoreInterface
 
     public function commit(string $scope, int $expectedRevision, array $activeExtensionIds): bool
     {
-        $this->loadState();
-        if ($this->revision !== $expectedRevision) {
-            throw new \Framework\Contracts\Extension\StateConflictException(
-                "State conflict: expected revision {$expectedRevision}, found {$this->revision}"
-            );
+        $dir = dirname($this->stateFilePath);
+        if (!is_dir($dir) && !mkdir($dir, 0777, true) && !is_dir($dir)) {
+            throw new \RuntimeException("Failed to create directory for extension state: {$dir}");
         }
 
-        $this->activeIds = array_values(array_unique(array_filter($activeExtensionIds, 'is_string')));
-        $this->revision++;
-        $this->persistState();
+        $lockPath = $this->stateFilePath . '.lock';
+        $lockFp = fopen($lockPath, 'c+');
+        if ($lockFp === false || !flock($lockFp, LOCK_EX)) {
+            if ($lockFp !== false) {
+                fclose($lockFp);
+            }
+            throw new \RuntimeException('Failed to acquire extension state lock.');
+        }
 
-        return true;
+        try {
+            $this->loadState();
+            if ($this->revision !== $expectedRevision) {
+                throw new \Framework\Contracts\Extension\StateConflictException(
+                    "State conflict: expected revision {$expectedRevision}, found {$this->revision}"
+                );
+            }
+
+            $this->activeIds = array_values(array_unique(array_filter($activeExtensionIds, 'is_string')));
+            $this->revision++;
+            $this->persistState();
+
+            return true;
+        } finally {
+            flock($lockFp, LOCK_UN);
+            fclose($lockFp);
+        }
     }
 
     private function loadState(): void

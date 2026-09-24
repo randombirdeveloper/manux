@@ -49,6 +49,12 @@ class HeaderConfig
             try {
                 $tenantId = (string)($_SESSION['tenant_id'] ?? 'default');
                 $custom = $this->themeRepo->getCustomizations('default', $tenantId, 'header');
+                if (empty($custom['nav_order'])) {
+                    $shellCustom = $this->themeRepo->getCustomizations('default', $tenantId, 'shell');
+                    if (!empty($shellCustom['nav_order'])) {
+                        $custom['nav_order'] = $shellCustom['nav_order'];
+                    }
+                }
             } catch (\Throwable) {
                 $custom = [];
             }
@@ -73,21 +79,25 @@ class HeaderConfig
             ],
             'primary_nav' => [
                 [
+                    'route' => 'forum.index',
                     'label_key' => 'components.navbar.home',
                     'url' => route('forum.index'),
                     'icon' => 'fa-house',
                 ],
                 [
+                    'route' => 'categories.index',
                     'label_key' => 'components.navbar.categories',
                     'url' => route('categories.index'),
                     'icon' => 'fa-comments',
                 ],
                 [
+                    'route' => 'threads.index',
                     'label_key' => 'components.navbar.threads',
                     'url' => route('threads.index'),
                     'icon' => 'fa-bolt',
                 ],
                 [
+                    'route' => 'leaderboard.index',
                     'label_key' => 'gamification.leaderboard.title',
                     'url' => route('leaderboard.index'),
                     'icon' => 'fa-trophy',
@@ -120,7 +130,28 @@ class HeaderConfig
     public function getPrimaryNav(): array
     {
         $nav = $this->get('primary_nav', []);
-        return is_array($nav) ? $nav : [];
+        if (!is_array($nav)) {
+            return [];
+        }
+
+        $order = $this->get('nav_order') ?? $this->get('primary_nav_order');
+        if (is_array($order) && !empty($order)) {
+            $orderMap = array_flip(array_values(array_map('strval', $order)));
+            usort($nav, static function (array $a, array $b) use ($orderMap): int {
+                $keyA = (string)($a['route'] ?? ($a['url'] ?? ''));
+                $keyB = (string)($b['route'] ?? ($b['url'] ?? ''));
+                $cleanA = (string)preg_replace('#^/(?:tr|en|de|fr|es|it)(?=/|$)#', '', (string)parse_url($keyA, PHP_URL_PATH));
+                $cleanA = rtrim($cleanA, '/') ?: '/';
+                $cleanB = (string)preg_replace('#^/(?:tr|en|de|fr|es|it)(?=/|$)#', '', (string)parse_url($keyB, PHP_URL_PATH));
+                $cleanB = rtrim($cleanB, '/') ?: '/';
+
+                $posA = $orderMap[$keyA] ?? ($orderMap[$cleanA] ?? 999999);
+                $posB = $orderMap[$keyB] ?? ($orderMap[$cleanB] ?? 999999);
+                return $posA <=> $posB;
+            });
+        }
+
+        return $nav;
     }
 
     public function isSticky(): bool

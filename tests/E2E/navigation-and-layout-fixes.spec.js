@@ -2,24 +2,24 @@ import { test, expect } from '@playwright/test';
 import { routePath } from './helpers/routes.js';
 
 test.describe('Navigation and Layout Fixes Verification', () => {
-    test('overview links have hx-boost="false"', async ({ page }) => {
+    test('overview links enable turbo boost without hx-boost false', async ({ page }) => {
         await page.goto(routePath('forum.index'), { waitUntil: 'domcontentloaded' });
 
         const overviewSection = page.locator('.overview-shell');
         await expect(overviewSection.first()).toBeVisible();
 
-        const overviewLinks = overviewSection.locator('a[hx-boost="false"]');
-        const linkCount = await overviewLinks.count();
-        expect(linkCount).toBeGreaterThanOrEqual(1);
+        const overviewFalseLinks = overviewSection.locator('a[hx-boost="false"]');
+        const linkCount = await overviewFalseLinks.count();
+        expect(linkCount).toBe(0);
 
         const newTopicBtn = overviewSection.locator('.overview-new-topic-btn');
         if (await newTopicBtn.count() > 0) {
-            await expect(newTopicBtn).toHaveAttribute('hx-boost', 'false');
+            await expect(newTopicBtn).not.toHaveAttribute('hx-boost', 'false');
         }
 
         const topicLinks = overviewSection.locator('.overview-item__title a');
         if (await topicLinks.count() > 0) {
-            await expect(topicLinks.first()).toHaveAttribute('hx-boost', 'false');
+            await expect(topicLinks.first()).not.toHaveAttribute('hx-boost', 'false');
         }
     });
 
@@ -42,17 +42,14 @@ test.describe('Navigation and Layout Fixes Verification', () => {
         }
     });
 
-    test('user dropdown in header has hx-boost="false"', async ({ page }) => {
+    test('user dropdown in header enables turbo boost without hx-boost false', async ({ page }) => {
         await page.goto(routePath('login'), { waitUntil: 'domcontentloaded' });
 
         const userDropdown = page.locator('.dropdown-menu[aria-labelledby="user-menu-button"]');
         if (await userDropdown.count() > 0) {
-            await expect(userDropdown.first()).toHaveAttribute('hx-boost', 'false');
-            const dropdownItems = userDropdown.locator('a.dropdown-item');
-            const count = await dropdownItems.count();
-            for (let i = 0; i < count; i++) {
-                await expect(dropdownItems.nth(i)).toHaveAttribute('hx-boost', 'false');
-            }
+            await expect(userDropdown.first()).not.toHaveAttribute('hx-boost', 'false');
+            const dropdownItems = userDropdown.locator('a.dropdown-item[hx-boost="false"]');
+            expect(await dropdownItems.count()).toBe(0);
         }
     });
 

@@ -1,5 +1,25 @@
 # Changelog
 
+## [2026-09-21] Yönetim Paneli UX/UI Yenileme, BEM Mimarisine Geçiş, Maintenance Görsel Sistemi ve Login Sıfır Taşma Optimizasyonu
+
+- **Yönetim Girişi Görsel Tasarım Sistemi & Sıfır Taşma Optimizasyonu**:
+  - Tek kanonik giriş stil kaynağı `themes/default/assets/css/admin/login.css` olarak belirlendi; kopya CSS dosyaları temizlendi.
+  - Özel `admin_login` asset scope'u tanımlanarak yalnızca gerekli renk tokenları, form stilleri, login CSS/JS, SweetAlert2 ve Font Awesome yüklenecek şekilde hafifletildi.
+  - Arka plan görsel katmanları (`.admin-login-wall-viewport`, `.admin-login-wall`, canvas'lar) `contain: strict;` ile izole edildi; sayfa içeriği `.site-wrapper.admin-login-site-wrapper` altında hiyerarşik `header -> main -> footer` yapısına geçirildi.
+  - 4 kanallı kesintisiz poster duvarı, `data-src` lazy loader (ilk döngü anında, ikinci döngü idle zamanında; solid/stars modlarında pasif) ve maksimum 96 DOM elemanı sınırı uygulandı.
+  - Parçacık motoru (twinkling stars + sakura canvas) tek bir RAF döngüsünde birleştirildi; `prefers-reduced-motion` ve `visibilitychange` durumlarında duraklatma sağlandı.
+  - `.glow-card` için fare takibi `window.matchMedia('(pointer: fine)').matches` ve RAF-throttling ile optimize edildi.
+  - Playwright E2E testleri ile 6 farklı ekran boyutunda (320×568, 390×844, 844×390, 768×1024, 1024×768, 1440×900) sıfır yatay taşma (`scrollWidth === innerWidth`) doğrulandı.
+- **Yönetim Paneli BEM Mimarisi ve Tailwind Ayrışması**:
+  - 45 ana yönetim ekranı ve 14 alt düzenleme ekranı saf CSS / BEM mimarisiyle yeniden modellendi.
+  - P0 çalışma zamanı sorunları çözüldü (mobil menü kapanması, custom-select / tablo senkronizasyon sonsuz döngüsü, rol düzenleyici JS syntax hatası, medya preset 500 fallback'i).
+- **Test ve Mimarî Uyumluluk**:
+  - PHPUnit: 2,523 test, 24,934 assertion %100 yeşil (0 hata, 0 regresyon).
+  - tests/Architecture: 138 test, 7,296 assertion %100 yeşil.
+  - Vitest: 72 test dosyası, 397 test %100 yeşil.
+  - Playwright: `admin-login-layout.spec.js` 6/6 test %100 yeşil.
+  - agents.md kuralları (0 yorum satırı, 0 hardcoded metin, TR/EN/DE dil paritesi, max 300 satır) eksiksiz uygulandı.
+
 ## [2026-09-17] Genel Tasarım ve UX Geliştirme Yol Haritası, Overview Sekme Gezinmesi, Header Mimarisi ve Avatar Kararı
 
 - **Genel Tasarım ve UX Yol Haritası (`docs/roadmap/genel-tasarim-ve-ux-gelistirme-plani.md`)**:

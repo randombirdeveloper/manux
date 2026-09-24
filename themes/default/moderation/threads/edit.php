@@ -54,7 +54,7 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
                 <select name="target_category_id" class="w-full bg-dark-card border border-dark-border rounded-lg px-4 py-2.5 text-white text-sm focus:border-indigo-500 focus:outline-none" required>
                     <?php foreach ($categories ?? [] as $cat): ?>
                         <option value="<?= (int)$cat->id ?>" <?= (int)$thread->category_id === (int)$cat->id ? 'selected' : '' ?>>
-                            <?= sanitize($cat->name) ?>
+                            <?= sanitize(localized_value($cat->name)) ?>
                         </option>
                     <?php endforeach; ?>
                 </select>

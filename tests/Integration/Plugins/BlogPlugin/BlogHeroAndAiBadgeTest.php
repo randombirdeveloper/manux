@@ -53,6 +53,7 @@ final class BlogHeroAndAiBadgeTest extends TestCase
         $this->revisionRepo = app(BlogPostRevisionRepositoryInterface::class);
         $this->postService = app(BlogPostService::class);
         $this->statsService = app(BlogStatsService::class);
+        $this->statsService->invalidateCache();
         $this->settingsService = app(BlogSettingsService::class);
     }
 

@@ -37,6 +37,26 @@ final class WebVitalsControllerTest extends TestCase
         $this->assertSame('LCP', $data['data']['metric']);
     }
 
+    public function testCollectValidFcpMetric(): void
+    {
+        $payload = (string)json_encode([
+            'metric' => 'FCP',
+            'value' => 1100.2,
+            'rating' => 'good',
+            'route' => 'home',
+            'device_class' => 'desktop',
+        ]);
+
+        $request = new Psr7Request('POST', '/api/v1/telemetry/web-vitals', ['Content-Type' => 'application/json'], $payload);
+        $response = $this->controller->collect($request);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $data = json_decode((string)$response->getBody(), true);
+        $this->assertTrue($data['success']);
+        $this->assertTrue($data['data']['recorded']);
+        $this->assertSame('FCP', $data['data']['metric']);
+    }
+
     public function testCollectInvalidMetricReturns422(): void
     {
         $payload = (string)json_encode([

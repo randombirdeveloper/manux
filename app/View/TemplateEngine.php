@@ -90,7 +90,8 @@ class TemplateEngine
             }
         }
 
-        return self::filterInactivePlugins((string)$content);
+        $finalHtml = self::filterInactivePlugins((string)$content);
+        return (string)\App\Events\Hook::applyFilters('template.rendered.html', $finalHtml);
     }
 
     public static function filterInactivePlugins(string $html): string

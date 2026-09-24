@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-\App\View\Theme\StyleLoader::getInstance()->enqueue('user_settings_js');
+\App\View\Theme\StyleLoader::getInstance()->enqueueProfile()->enqueue('user_settings_js');
 
 $currentUserId = (int)(current_user_id() ?? ($_SESSION['user_id'] ?? 0));
 $currentUsername = (string)($_SESSION['username'] ?? ($_SESSION['user']['username'] ?? ''));

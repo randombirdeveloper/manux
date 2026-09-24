@@ -7,12 +7,39 @@ export const setupProgressBar = () => {
   let loadingTimer = null;
   let finishTimer = null;
   let errorTimer = null;
+  let timeoutTimer = null;
+  let centerLoaderTimer = null;
+  const NAVIGATION_TIMEOUT_MS = 15000;
 
   const getBar = () => document.getElementById('spa-progress-bar');
 
+  const getCenterLoader = () => {
+    let el = document.getElementById('spa-center-loader');
+    if (!el && typeof document !== 'undefined' && document.body) {
+      el = document.createElement('div');
+      el.id = 'spa-center-loader';
+      el.className = 'spa-center-loader';
+      el.setAttribute('aria-live', 'polite');
+      el.setAttribute('aria-hidden', 'true');
+      const lang = document.documentElement?.lang || 'tr';
+      const text = lang === 'de' ? 'Laden...' : (lang === 'en' ? 'Loading...' : 'Yükleniyor...');
+      el.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i><span>' + text + '</span>';
+      document.body.appendChild(el);
+    }
+    return el;
+  };
+
   const resetBar = (bar) => {
-    if (!bar) return;
-    bar.classList.remove('is-active', 'is-loading', 'is-swapping', 'is-finished', 'is-error');
+    if (bar) {
+      bar.classList.remove('is-active', 'is-loading', 'is-swapping', 'is-finished', 'is-error');
+    }
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.remove('is-page-transitioning');
+    }
+    const centerLoader = document.getElementById('spa-center-loader');
+    if (centerLoader) {
+      centerLoader.classList.remove('is-visible');
+    }
   };
 
   const isPageNavigation = (detail) => {
@@ -44,6 +71,14 @@ export const setupProgressBar = () => {
       clearTimeout(errorTimer);
       errorTimer = null;
     }
+    if (timeoutTimer) {
+      clearTimeout(timeoutTimer);
+      timeoutTimer = null;
+    }
+    if (centerLoaderTimer) {
+      clearTimeout(centerLoaderTimer);
+      centerLoaderTimer = null;
+    }
   };
 
   document.addEventListener('htmx:beforeRequest', (event) => {
@@ -61,13 +96,39 @@ export const setupProgressBar = () => {
       event.detail.__progressNavId = navId;
     }
 
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.add('is-page-transitioning');
+    }
     bar.classList.add('is-active');
+
+    centerLoaderTimer = setTimeout(() => {
+      if (activeNavId === navId && !bar.classList.contains('is-finished')) {
+        const centerLoader = getCenterLoader();
+        if (centerLoader) {
+          centerLoader.classList.add('is-visible');
+        }
+      }
+    }, 150);
 
     loadingTimer = setTimeout(() => {
       if (activeNavId === navId && bar.classList.contains('is-active') && !bar.classList.contains('is-finished')) {
         bar.classList.add('is-loading');
       }
     }, 200);
+
+    timeoutTimer = setTimeout(() => {
+      if (activeNavId === navId) {
+        handleError({
+          detail: {
+            __progressNavId: navId,
+            xhr: { status: 408 },
+            target: event.detail?.target,
+            boosted: event.detail?.boosted
+          },
+          type: 'htmx:timeout'
+        });
+      }
+    }, NAVIGATION_TIMEOUT_MS);
   });
 
   document.addEventListener('htmx:beforeSwap', (event) => {
@@ -108,6 +169,29 @@ export const setupProgressBar = () => {
     const remaining = Math.max(0, 200 - elapsed);
 
     clearTimeout(loadingTimer);
+    if (centerLoaderTimer) {
+      clearTimeout(centerLoaderTimer);
+      centerLoaderTimer = null;
+    }
+    if (timeoutTimer) {
+      clearTimeout(timeoutTimer);
+      timeoutTimer = null;
+    }
+
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.classList.remove('is-page-transitioning');
+    }
+    const centerLoader = document.getElementById('spa-center-loader');
+    if (centerLoader) {
+      centerLoader.classList.remove('is-visible');
+    }
+
+    const mainEl = typeof document !== 'undefined' ? document.getElementById('main-content') : null;
+    if (mainEl) {
+      mainEl.classList.remove('page-content-swapping');
+      void mainEl.offsetWidth;
+      mainEl.classList.add('page-content-swapping');
+    }
 
     finishTimer = setTimeout(() => {
       if (activeNavId !== thisNavId) return;

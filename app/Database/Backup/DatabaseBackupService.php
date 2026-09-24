@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Database\Backup;
 
 use App\Database\Connection;
-use App\Database\MemoryPdo;
+use InvalidArgumentException;
 use PDO;
+use RuntimeException;
 use Throwable;
 
 final class DatabaseBackupService
@@ -24,16 +25,15 @@ final class DatabaseBackupService
         $driver = $this->connection->getDriver();
         $isSqlite = $driver === 'sqlite' || $this->connection->isSqlite();
 
-        $output = "-- Database Backup generated at " . date('Y-m-d H:i:s') . "\n";
-        $output .= "-- Driver: {$driver}\n\n";
+        $output = '';
 
         if ($isSqlite) {
             $tablesStmt = $pdo->query("SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
             $tables = $tablesStmt ? $tablesStmt->fetchAll(PDO::FETCH_ASSOC) : [];
 
             foreach ($tables as $t) {
-                $tableName = $t['name'];
-                $tableSql = $t['sql'];
+                $tableName = (string)$t['name'];
+                $tableSql = (string)$t['sql'];
 
                 $output .= "DROP TABLE IF EXISTS `{$tableName}`;\n";
                 $output .= "{$tableSql};\n\n";
@@ -64,7 +64,7 @@ final class DatabaseBackupService
             $tables = $tablesStmt ? $tablesStmt->fetchAll(PDO::FETCH_NUM) : [];
 
             foreach ($tables as $t) {
-                $tableName = $t[0];
+                $tableName = (string)$t[0];
                 $output .= "DROP TABLE IF EXISTS `{$tableName}`;\n";
 
                 $createStmt = $pdo->query("SHOW CREATE TABLE `{$tableName}`");
@@ -110,36 +110,166 @@ final class DatabaseBackupService
     public function restoreSql(string $sourcePath): void
     {
         if (!file_exists($sourcePath)) {
-            throw new \InvalidArgumentException("Backup file does not exist: {$sourcePath}");
+            throw new InvalidArgumentException("Backup file does not exist: {$sourcePath}");
         }
 
         $content = (string)file_get_contents($sourcePath);
         $pdo = $this->connection->getPdo();
         $isSqlite = $this->connection->isSqlite();
 
-        if ($pdo instanceof PDO) {
-            $queries = array_filter(
-                array_map('trim', explode(";\n", $content)),
-                fn($q) => $q !== '' && !str_starts_with($q, '--')
-            );
+        if (!($pdo instanceof PDO)) {
+            return;
+        }
 
+        $queries = $this->splitSqlStatements($content);
+
+        if (!$isSqlite) {
+            $pdo->exec("SET FOREIGN_KEY_CHECKS=0");
+        }
+
+        try {
+            foreach ($queries as $q) {
+                $trimmed = trim($q);
+                if ($trimmed !== '') {
+                    $pdo->exec($trimmed);
+                }
+            }
+        } catch (Throwable $e) {
             if (!$isSqlite) {
-                $pdo->exec("SET FOREIGN_KEY_CHECKS=0");
+                try {
+                    $pdo->exec("SET FOREIGN_KEY_CHECKS=1");
+                } catch (Throwable $fkError) {
+                    error_log('[backup.restore] reset fk warning: ' . $fkError->getMessage());
+                }
+            }
+            throw new RuntimeException("Database restore failed: " . $e->getMessage(), 0, $e);
+        }
+
+        if (!$isSqlite) {
+            $pdo->exec("SET FOREIGN_KEY_CHECKS=1");
+        }
+    }
+
+    public function splitSqlStatements(string $sql): array
+    {
+        $statements = [];
+        $current = '';
+        $length = strlen($sql);
+        $inSingleQuote = false;
+        $inDoubleQuote = false;
+        $inBacktick = false;
+        $inLineComment = false;
+        $inBlockComment = false;
+
+        for ($i = 0; $i < $length; $i++) {
+            $char = $sql[$i];
+            $next = $i + 1 < $length ? $sql[$i + 1] : '';
+
+            if ($inLineComment) {
+                if ($char === "\n" || $char === "\r") {
+                    $inLineComment = false;
+                }
+                continue;
             }
 
-            foreach ($queries as $q) {
-                if (trim($q) !== '') {
-                    try {
-                        $pdo->exec($q);
-                    } catch (Throwable $e) {
-                        error_log('[backup.service] drop statement warning: ' . $e->getMessage());
-                    }
+            if ($inBlockComment) {
+                if ($char === '*' && $next === '/') {
+                    $inBlockComment = false;
+                    $i++;
+                }
+                continue;
+            }
+
+            if (!$inSingleQuote && !$inDoubleQuote && !$inBacktick) {
+                if ($char === '-' && $next === '-') {
+                    $inLineComment = true;
+                    $i++;
+                    continue;
+                }
+                if ($char === '#') {
+                    $inLineComment = true;
+                    continue;
+                }
+                if ($char === '/' && $next === '*') {
+                    $inBlockComment = true;
+                    $i++;
+                    continue;
                 }
             }
 
-            if (!$isSqlite) {
-                $pdo->exec("SET FOREIGN_KEY_CHECKS=1");
+            if ($char === "'" && !$inDoubleQuote && !$inBacktick) {
+                if ($inSingleQuote) {
+                    if ($next === "'") {
+                        $current .= "''";
+                        $i++;
+                        continue;
+                    }
+                    $escapeCount = 0;
+                    $backTrack = $i - 1;
+                    while ($backTrack >= 0 && $sql[$backTrack] === '\\') {
+                        $escapeCount++;
+                        $backTrack--;
+                    }
+                    if ($escapeCount % 2 === 0) {
+                        $inSingleQuote = false;
+                    }
+                } else {
+                    $inSingleQuote = true;
+                }
+                $current .= $char;
+                continue;
             }
+
+            if ($char === '"' && !$inSingleQuote && !$inBacktick) {
+                if ($inDoubleQuote) {
+                    $escapeCount = 0;
+                    $backTrack = $i - 1;
+                    while ($backTrack >= 0 && $sql[$backTrack] === '\\') {
+                        $escapeCount++;
+                        $backTrack--;
+                    }
+                    if ($escapeCount % 2 === 0) {
+                        $inDoubleQuote = false;
+                    }
+                } else {
+                    $inDoubleQuote = true;
+                }
+                $current .= $char;
+                continue;
+            }
+
+            if ($char === '`' && !$inSingleQuote && !$inDoubleQuote) {
+                if ($inBacktick) {
+                    if ($next === '`') {
+                        $current .= '``';
+                        $i++;
+                        continue;
+                    }
+                    $inBacktick = false;
+                } else {
+                    $inBacktick = true;
+                }
+                $current .= $char;
+                continue;
+            }
+
+            if ($char === ';' && !$inSingleQuote && !$inDoubleQuote && !$inBacktick) {
+                $trimmed = trim($current);
+                if ($trimmed !== '') {
+                    $statements[] = $trimmed;
+                }
+                $current = '';
+                continue;
+            }
+
+            $current .= $char;
         }
+
+        $finalTrim = trim($current);
+        if ($finalTrim !== '') {
+            $statements[] = $finalTrim;
+        }
+
+        return $statements;
     }
 }

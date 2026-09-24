@@ -138,6 +138,8 @@ return array (
         'golden_champion' => 'Golden Champion',
         'sunset_orange' => 'Sunset Orange',
       ),
+      'max_dm_conversations' => 'Maksimum Direkt Sohbet',
+      'max_dm_messages' => 'Maksimum Direkt Mesaj',
       'role_description' => 'Açıklama',
       'role_name' => 'Rol Adı',
       'save_permissions' => 'İzinleri Kaydet',

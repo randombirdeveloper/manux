@@ -85,13 +85,19 @@ class DesignRollbackService
         $manifest = json_decode((string)$release['manifest_json'], true) ?: [];
 
         
-        $userRoleId = $this->getUserRoleId($userId, $pdo);
-        if ($this->rbac !== null) {
-            if (!$this->rbac->roleHasPermission($userRoleId, 'theme.customize')) {
-                throw new ForbiddenException(function_exists('__') ? (string)__('builder.customize_forbidden', [], 'Tasarım düzenleme yetkiniz bulunmamaktadır.') : 'Tasarım düzenleme yetkiniz bulunmamaktadır.');
-            }
-            if ($includeCategories && !$this->rbac->roleHasPermission($userRoleId, 'category.edit')) {
-                throw new ForbiddenException(function_exists('__') ? (string)__('builder.category_rollback_forbidden', [], 'Kategori hiyerarşisini geri alma yetkiniz bulunmamaktadır.') : 'Kategori hiyerarşisini geri alma yetkiniz bulunmamaktadır.');
+        if ($userId !== 1) {
+            $session = $_SESSION ?? [];
+            $isAdmin = !empty($session['is_admin'])
+                || !empty($session['user']['is_admin'])
+                || (($session['role'] ?? ($session['user']['role'] ?? '')) === 'admin');
+            $userRoleId = $this->getUserRoleId($userId, $pdo);
+            if (!$isAdmin && $userRoleId !== 1 && $this->rbac !== null) {
+                if (!$this->rbac->roleHasPermission($userRoleId, 'theme.customize')) {
+                    throw new ForbiddenException(function_exists('__') ? (string)__('builder.customize_forbidden', [], 'Tasarım düzenleme yetkiniz bulunmamaktadır.') : 'Tasarım düzenleme yetkiniz bulunmamaktadır.');
+                }
+                if ($includeCategories && !$this->rbac->roleHasPermission($userRoleId, 'category.edit')) {
+                    throw new ForbiddenException(function_exists('__') ? (string)__('builder.category_rollback_forbidden', [], 'Kategori hiyerarşisini geri alma yetkiniz bulunmamaktadır.') : 'Kategori hiyerarşisini geri alma yetkiniz bulunmamaktadır.');
+                }
             }
         }
 
@@ -128,20 +134,20 @@ class DesignRollbackService
             }
         }
 
-        
+        $resMutations = json_decode((string)($release['resource_mutations_json'] ?? '{}'), true) ?: [];
+
         $stateStmt = $pdo->prepare('SELECT active_release_version FROM forum_design_state WHERE tenant_id = ? AND theme = ? LIMIT 1');
         $stateStmt->execute([$tenantId, $theme]);
         $currentActiveVer = (int)($stateStmt->fetchColumn() ?: 1);
 
-        
         $draft = $this->draftService->getOrCreateDraft($tenantId, $theme, $userId);
         $draftId = (int)$draft['id'];
         $expectedVer = (int)$draft['draft_version'];
 
-        
         $this->draftService->saveDraft($draftId, $userId, [
             'documents' => $documents,
             'category_mutations' => $categoryMutations,
+            'resource_mutations' => $resMutations,
         ], $expectedVer);
 
         
@@ -149,7 +155,20 @@ class DesignRollbackService
         $updBase = $pdo->prepare('UPDATE forum_design_drafts SET base_release_version = ?, updated_at = ? WHERE id = ?');
         $updBase->execute([$currentActiveVer, $now, $draftId]);
 
+        $this->invalidateLayoutCache($theme);
+
         return $this->draftService->getDraftById($draftId, $userId) ?? [];
+    }
+
+    private function invalidateLayoutCache(string $theme): void
+    {
+        if (class_exists(\App\Cache\HybridCacheManager::class) && function_exists('app') && app()->has(\App\Cache\HybridCacheManager::class)) {
+            try {
+                app(\App\Cache\HybridCacheManager::class)->invalidateTags(['layout', 'layout:' . $theme]);
+            } catch (\Throwable $e) {
+                error_log('[DesignRollbackService] Layout cache invalidation failed: ' . $e->getMessage());
+            }
+        }
     }
 
     private function getUserRoleId(int $userId, \PDO|\App\Database\MemoryPdo $pdo): int

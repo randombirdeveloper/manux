@@ -31,6 +31,17 @@ final class UiShowcaseService
                 'help' => $this->translator->trans('admin.modules.ui_showcase.email_help'),
                 'icon' => 'fa-envelope',
             ])
+            ->password('password_demo', [
+                'label' => $this->translator->trans('admin.modules.ui_showcase.password_label'),
+                'placeholder' => $this->translator->trans('admin.modules.ui_showcase.password_placeholder'),
+                'help' => $this->translator->trans('admin.modules.ui_showcase.password_help'),
+            ])
+            ->number('max_items', [
+                'label' => $this->translator->trans('admin.modules.ui_showcase.items_per_page'),
+                'value' => 25,
+                'attributes' => ['min' => 1, 'max' => 100, 'step' => 1],
+                'help' => $this->translator->trans('admin.modules.ui_showcase.number_help'),
+            ])
             ->select('role', [
                 '1' => $this->translator->trans('admin.modules.roles.super_admin'),
                 '2' => $this->translator->trans('admin.modules.roles.moderator'),
@@ -57,6 +68,42 @@ final class UiShowcaseService
                 'multiple' => true,
                 'searchable' => true,
                 'help' => $this->translator->trans('admin.modules.ui_showcase.permissions_help'),
+            ])
+            ->range('volume_level', [
+                'label' => $this->translator->trans('admin.modules.ui_showcase.volume_level'),
+                'value' => 70,
+                'attributes' => ['min' => 0, 'max' => 100, 'step' => 5],
+                'help' => $this->translator->trans('admin.modules.ui_showcase.range_help'),
+            ])
+            ->file('avatar_upload', [
+                'label' => $this->translator->trans('admin.modules.ui_showcase.avatar_upload'),
+                'help' => $this->translator->trans('admin.modules.ui_showcase.file_help'),
+            ])
+            ->text('readonly_api_key', [
+                'label' => $this->translator->trans('admin.modules.ui_showcase.readonly_field'),
+                'value' => 'API-KEY-PROD-88219-SECURE',
+                'readonly' => true,
+                'icon' => 'fa-key',
+                'help' => $this->translator->trans('admin.modules.ui_showcase.readonly_help'),
+            ])
+            ->text('disabled_control', [
+                'label' => $this->translator->trans('admin.modules.ui_showcase.disabled_field'),
+                'value' => $this->translator->trans('admin.modules.ui_showcase.disabled_value'),
+                'disabled' => true,
+                'icon' => 'fa-ban',
+                'help' => $this->translator->trans('admin.modules.ui_showcase.disabled_help'),
+            ])
+            ->text('error_sample_field', [
+                'label' => $this->translator->trans('admin.modules.ui_showcase.field_with_error'),
+                'value' => 'invalid-token-format',
+                'error' => $this->translator->trans('admin.modules.ui_showcase.error_sample'),
+                'icon' => 'fa-triangle-exclamation',
+            ])
+            ->text('clean_no_icon', [
+                'label' => $this->translator->trans('admin.modules.ui_showcase.no_icon_field'),
+                'placeholder' => $this->translator->trans('admin.modules.ui_showcase.enter_text'),
+                'icon' => false,
+                'help' => $this->translator->trans('admin.modules.ui_showcase.no_icon_help'),
             ])
             ->textarea('bio', [
                 'label' => $this->translator->trans('admin.modules.ui_showcase.biography'),

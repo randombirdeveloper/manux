@@ -7,6 +7,8 @@ namespace App\Plugins\BadgePlugin;
 use App\Core\Container;
 use App\Http\Controllers\Admin\AdminBadgeController;
 use App\Http\Router;
+use App\Plugins\BadgePlugin\Services\BadgeRecalculationService;
+use App\Plugins\BadgePlugin\Services\BadgeRuleEvaluator;
 use App\Plugins\PluginInterface;
 use App\View\Theme\ThemeHookEngine;
 
@@ -42,6 +44,8 @@ class BadgePlugin implements PluginInterface
     public function register(Container $container): void
     {
         $container->singleton(AdminBadgeController::class);
+        $container->singleton(BadgeRuleEvaluator::class);
+        $container->singleton(BadgeRecalculationService::class);
     }
 
     public function boot(Container $container): void

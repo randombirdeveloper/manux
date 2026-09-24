@@ -28,12 +28,19 @@ if (isset($router) && $router instanceof Router) {
         ['get', '/api/v1/user/preferences', [\App\Http\Controllers\Api\V1\PersonalFeedApiController::class, 'getPreferences'], []],
         ['put', '/api/v1/user/preferences/feed-tab', [\App\Http\Controllers\Api\V1\PersonalFeedApiController::class, 'updateFeedTabPreference'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
         ['get', '/api/v1/collections', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'index'], []],
+        ['get', '/api/v1/bookmark-collections', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'index'], []],
         ['post', '/api/v1/collections', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'store'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
+        ['post', '/api/v1/bookmark-collections', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'store'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
         ['get', '/api/v1/collections/{id}', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'show'], []],
+        ['get', '/api/v1/bookmark-collections/{id}', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'show'], []],
         ['put', '/api/v1/collections/{id}', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'update'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
+        ['put', '/api/v1/bookmark-collections/{id}', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'update'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
         ['delete', '/api/v1/collections/{id}', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'destroy'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
+        ['delete', '/api/v1/bookmark-collections/{id}', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'destroy'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
         ['post', '/api/v1/collections/{id}/items', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'addItem'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
+        ['post', '/api/v1/bookmark-collections/{id}/items', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'addItem'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
         ['delete', '/api/v1/collections/{id}/items/{threadId}', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'removeItem'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
+        ['delete', '/api/v1/bookmark-collections/{id}/items/{threadId}', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'removeItem'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
         ['get', '/api/v1/threads/{threadId}/notes', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'getNote'], []],
         ['post', '/api/v1/threads/{threadId}/notes', [\App\Http\Controllers\Api\V1\BookmarkCollectionApiController::class, 'saveNote'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
         ['get', '/api/v1/saved-searches', [\App\Http\Controllers\Api\V1\SavedSearchApiController::class, 'index'], []],
@@ -54,6 +61,8 @@ if (isset($router) && $router instanceof Router) {
         ['post', '/api/v1/user/email-change/cancel', [\App\Http\Controllers\Api\V1\UserProfileApiController::class, 'cancelEmailChange'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
         ['delete', '/api/v1/user/avatar', [\App\Http\Controllers\Api\V1\UserProfileApiController::class, 'removeAvatar'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
         ['delete', '/api/v1/user/cover', [\App\Http\Controllers\Api\V1\UserProfileApiController::class, 'removeCover'], [\App\Http\Middlewares\ApiAuthMiddleware::class]],
+        ['get', '/api/v1/maintenance/status', [\App\Http\Controllers\Api\V1\MaintenanceApiController::class, 'status'], []],
+        ['post', '/api/v1/maintenance/bypass', [\App\Http\Controllers\Api\V1\MaintenanceApiController::class, 'bypass'], []],
     ];
 
     foreach ($apiRoutes as [$method, $uri, $action, $middlewares]) {

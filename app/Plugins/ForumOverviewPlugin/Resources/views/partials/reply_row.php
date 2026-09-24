@@ -25,7 +25,7 @@ $catUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId])
 
             <div class="overview-item__content">
             <h4 class="overview-item__title">
-                <a href="<?= sanitize($postUrl) ?>" hx-boost="false">
+                <a href="<?= sanitize($postUrl) ?>">
                     <?= htmlspecialchars(html_entity_decode((string)($row['thread_title'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES, 'UTF-8') ?>
                 </a>
             </h4>
@@ -48,7 +48,7 @@ $catUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId])
                     <span class="overview-item__meta-separator">·</span>
                     <span class="overview-item__meta-entry">
                         <span class="overview-item__meta-label sr-only"><?= htmlspecialchars(__('plugins.forum_overview.ui.in')) ?></span>
-                        <a href="<?= sanitize($catUrl) ?>" class="overview-item__category" hx-boost="false">
+                        <a href="<?= sanitize($catUrl) ?>" class="overview-item__category">
                             <span><?= htmlspecialchars((string)$row['category_name']) ?></span>
                         </a>
                     </span>

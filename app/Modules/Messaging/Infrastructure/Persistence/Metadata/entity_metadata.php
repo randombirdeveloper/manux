@@ -143,6 +143,21 @@ return [
                 'type' => 'int',
                 'nullable' => false,
             ],
+            'deleted' => [
+                'name' => 'deleted',
+                'type' => 'int',
+                'nullable' => false,
+            ],
+            'deleted_at' => [
+                'name' => 'deleted_at',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'deleted_by' => [
+                'name' => 'deleted_by',
+                'type' => 'int',
+                'nullable' => true,
+            ],
             'created_at' => [
                 'name' => 'created_at',
                 'type' => 'string',
@@ -165,6 +180,21 @@ return [
                 'name' => 'user_id',
                 'type' => 'int',
                 'nullable' => false,
+            ],
+            'is_typing' => [
+                'name' => 'is_typing',
+                'type' => 'int',
+                'nullable' => false,
+            ],
+            'last_typing_at' => [
+                'name' => 'last_typing_at',
+                'type' => 'string',
+                'nullable' => true,
+            ],
+            'last_seen_message_id' => [
+                'name' => 'last_seen_message_id',
+                'type' => 'int',
+                'nullable' => true,
             ],
         ],
     ],

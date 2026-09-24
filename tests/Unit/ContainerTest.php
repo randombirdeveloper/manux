@@ -150,5 +150,20 @@ class ContainerTest extends TestCase
         $this->assertTrue(DummyDeferredProvider::$registered);
         $this->assertInstanceOf(DummyDependency::class, $instance);
     }
+
+    public function testHasReturnsTrueForInstantiableClass(): void
+    {
+        $this->assertTrue($this->container->has(\stdClass::class));
+        $this->assertTrue($this->container->has(DummyService::class));
+        $instance = $this->container->get(\stdClass::class);
+        $this->assertInstanceOf(\stdClass::class, $instance);
+    }
+
+    public function testHasReturnsFalseForUnresolvableIdentifierAndGetThrowsNotFoundException(): void
+    {
+        $this->assertFalse($this->container->has('NonExistentCustomServiceIdentifier'));
+        $this->expectException(\Psr\Container\NotFoundExceptionInterface::class);
+        $this->container->get('NonExistentCustomServiceIdentifier');
+    }
 }
 

@@ -28,6 +28,8 @@ final class SocialMediaPluginTest extends TestCase
         SettingsSchemaManager::$dbCache = null;
         $this->container = Container::getInstance();
         $this->plugin = new SocialMediaPlugin();
+        $this->plugin->detach();
+        ThemeHookEngine::getInstance()->clear();
         $this->pluginManager = new PluginManager($this->container);
 
         $connection = new Connection(['driver' => 'memory']);

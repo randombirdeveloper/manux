@@ -39,38 +39,12 @@ class PluginManager implements FeatureAvailabilityInterface
         self::$staticInstance = $this;
     }
 
-    public function loadDisabledPlugins(): array
-    {
-        return $this->stateRegistry->loadDisabledPlugins();
-    }
-
-    public function saveDisabledPlugins(array $disabled): void
-    {
-        $this->stateRegistry->saveDisabledPlugins($disabled);
-    }
-
-    public function getDisabledPlugins(): array
-    {
-        return $this->stateRegistry->getDisabledPlugins();
-    }
-
-    public function isPluginDisabled(string $nameOrSlug): bool
-    {
-        $plugin = $this->getPlugin($nameOrSlug);
-        return $this->stateRegistry->isPluginDisabled($nameOrSlug, $plugin);
-    }
-
-    public function disablePlugin(string $nameOrSlug): bool
-    {
-        $plugin = $this->getPlugin($nameOrSlug);
-        return $this->stateRegistry->disablePlugin($nameOrSlug, $plugin);
-    }
-
-    public function enablePlugin(string $nameOrSlug): bool
-    {
-        $plugin = $this->getPlugin($nameOrSlug);
-        return $this->stateRegistry->enablePlugin($nameOrSlug, $plugin);
-    }
+    public function loadDisabledPlugins(): array { return $this->stateRegistry->loadDisabledPlugins(); }
+    public function saveDisabledPlugins(array $disabled): void { $this->stateRegistry->saveDisabledPlugins($disabled); }
+    public function getDisabledPlugins(): array { return $this->stateRegistry->getDisabledPlugins(); }
+    public function isPluginDisabled(string $nameOrSlug): bool { return $this->stateRegistry->isPluginDisabled($nameOrSlug, $this->getPlugin($nameOrSlug)); }
+    public function disablePlugin(string $nameOrSlug): bool { return $this->stateRegistry->disablePlugin($nameOrSlug, $this->getPlugin($nameOrSlug)); }
+    public function enablePlugin(string $nameOrSlug): bool { return $this->stateRegistry->enablePlugin($nameOrSlug, $this->getPlugin($nameOrSlug)); }
 
     public function registerPlugin(PluginInterface $plugin): void
     {
@@ -84,7 +58,6 @@ class PluginManager implements FeatureAvailabilityInterface
         $this->stateRegistry->loadDisabledPlugins();
         foreach ($this->loadedPlugins as $plugin) {
             if ($plugin instanceof PluginInterface) {
-                $this->runPluginMigrations($plugin);
                 $slug = is_callable([$plugin, 'getSlug']) ? (string)$plugin->getSlug() : '';
                 $name = $plugin->getName();
                 if ($this->isPluginDisabled($slug) || $this->isPluginDisabled($name)) {
@@ -95,6 +68,7 @@ class PluginManager implements FeatureAvailabilityInterface
                         \App\Core\View\ViewRegistry::getDefaultInstance()->unregisterPlugin($slug);
                     }
                 } else {
+                    $this->runPluginMigrations($plugin);
                     $plugin->boot($this->container);
                 }
             }
@@ -149,6 +123,25 @@ class PluginManager implements FeatureAvailabilityInterface
     public function detachPlugin(string $nameOrSlug): bool
     {
         return $this->detach($nameOrSlug);
+    }
+
+    public function uninstall(string $nameOrSlug, bool $purgeData = false): bool
+    {
+        $this->detach($nameOrSlug);
+        $plugin = $this->getPlugin($nameOrSlug);
+        if ($plugin instanceof PluginInterface) {
+            if ($purgeData && method_exists($plugin, 'purge')) {
+                $plugin->purge($this->container);
+            } elseif (method_exists($plugin, 'uninstall')) {
+                $plugin->uninstall($this->container);
+            }
+        }
+        return true;
+    }
+
+    public function uninstallPlugin(string $nameOrSlug, bool $purgeData = false): bool
+    {
+        return $this->uninstall($nameOrSlug, $purgeData);
     }
 
     public function registerPluginRoutes(Router $router): void

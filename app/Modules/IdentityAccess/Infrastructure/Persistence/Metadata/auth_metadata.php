@@ -234,6 +234,16 @@ return [
                 'type' => 'string',
                 'nullable' => true,
             ],
+            'max_dm_messages' => [
+                'name' => 'max_dm_messages',
+                'type' => 'int',
+                'nullable' => false,
+            ],
+            'max_dm_conversations' => [
+                'name' => 'max_dm_conversations',
+                'type' => 'int',
+                'nullable' => false,
+            ],
             'created_at' => [
                 'name' => 'created_at',
                 'type' => 'string',

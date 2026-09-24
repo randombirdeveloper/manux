@@ -58,5 +58,9 @@ final class OperationsRepositoryRegistrar
         $context->singleton(LocalizationPolicyRepositoryInterface::class, function () use ($context) {
             return new DatabaseLocalizationPolicyRepository($context->get(EntityStoreInterface::class));
         });
+
+        $context->singleton(\App\Application\Contracts\BackupManagerInterface::class, function () {
+            return new \App\Infrastructure\Services\BackupManager();
+        });
     }
 }

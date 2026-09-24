@@ -1,12 +1,12 @@
-#!/usr/bin/env php
 <?php
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
-use App\Core\Container;
 use App\Database\Connection;
+use App\Database\MigrationRunner;
+use App\Database\Query\QueryBuilder;
 
 $tempBackupFile = sys_get_temp_dir() . '/verify_backup_' . uniqid('', true) . '.json';
 $backupCmd = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__DIR__ . '/backup.php') . ' ' . escapeshellarg($tempBackupFile);
@@ -25,14 +25,12 @@ if (!is_array($data) || !isset($data['tables']) || !is_array($data['tables'])) {
     exit(1);
 }
 
-use App\Database\MigrationRunner;
-use App\Database\Query\QueryBuilder;
-
 $tempDb = sys_get_temp_dir() . '/verify_restore_' . uniqid('', true) . '.sqlite';
-$tempPdo = new PDO('sqlite:' . $tempDb);
-$tempPdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$connection = new Connection([
+    'driver' => 'sqlite',
+    'database' => $tempDb,
+]);
 
-$connection = new Connection($tempPdo);
 (new MigrationRunner($connection))->runUp();
 $queryBuilder = new QueryBuilder($connection);
 
@@ -54,21 +52,46 @@ try {
 }
 
 foreach ($data['tables'] as $table => $rows) {
+    if (!is_array($rows)) {
+        continue;
+    }
     try {
         $count = $queryBuilder->table($table)->count();
         if ($count !== count($rows)) {
             @unlink($tempBackupFile);
             @unlink($tempDb);
-            fwrite(STDERR, "Checksum mismatch for table {$table}: expected " . count($rows) . ", got {$count}" . PHP_EOL);
+            fwrite(STDERR, "Row count mismatch for table {$table}: expected " . count($rows) . ", got {$count}" . PHP_EOL);
             exit(1);
         }
-    } catch (Throwable) {
+
+        $sourceHash = hash('sha256', (string)json_encode($rows));
+        $restoredRows = $queryBuilder->table($table)->get();
+        $restoredHash = hash('sha256', (string)json_encode($restoredRows));
+
+        if ($rows !== [] && $sourceHash !== $restoredHash) {
+            $sortedSource = $rows;
+            $sortedRestored = $restoredRows;
+            sort($sortedSource);
+            sort($sortedRestored);
+            if (hash('sha256', (string)json_encode($sortedSource)) !== hash('sha256', (string)json_encode($sortedRestored))) {
+                @unlink($tempBackupFile);
+                @unlink($tempDb);
+                fwrite(STDERR, "Content hash mismatch for table {$table}" . PHP_EOL);
+                exit(1);
+            }
+        }
+    } catch (Throwable $ex) {
+        @unlink($tempBackupFile);
+        @unlink($tempDb);
+        fwrite(STDERR, "Verification error for table {$table}: " . $ex->getMessage() . PHP_EOL);
+        exit(1);
     }
 }
 
 @unlink($tempBackupFile);
-unset($connection, $queryBuilder, $tempPdo);
+unset($connection, $queryBuilder);
 @unlink($tempDb);
 
-echo "Backup verification PASSED: all tables and row checksums verified." . PHP_EOL;
+echo "Backup verification PASSED: all tables and content checksums verified." . PHP_EOL;
 exit(0);
+

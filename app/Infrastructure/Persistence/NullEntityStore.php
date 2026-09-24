@@ -150,8 +150,11 @@ final class NullEntityStore implements EntityStoreInterface
     {
         return new class implements QueryBuilderInterface {
             public function select(string ...$columns): QueryBuilderInterface { return $this; }
+            public function distinct(): QueryBuilderInterface { return $this; }
             public function where(string|Closure $column, mixed $operator = null, mixed $value = null): QueryBuilderInterface { return $this; }
             public function whereIn(string $column, array $values, string $boolean = 'AND', bool $not = false): QueryBuilderInterface { return $this; }
+            public function whereNull(string $column, string $boolean = 'AND', bool $not = false): QueryBuilderInterface { return $this; }
+            public function pluck(string $column, ?string $key = null): array { return []; }
             public function get(): array { return []; }
             public function first(): ?array { return null; }
             public function count(string $columns = '*'): int { return 0; }

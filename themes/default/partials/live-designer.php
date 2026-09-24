@@ -20,89 +20,53 @@ $canEditCategory = $forumShell->canEditCategory($userId, $roleId);
 $tenantId = (string)($contextData['tenant_id'] ?? ($session['tenant_id'] ?? 'default'));
 $themeName = function_exists('theme_name') ? theme_name() : 'default';
 $activeVersion = $forumShell->getActiveVersion($tenantId, $themeName);
-$designerI18nJson = json_encode(function_exists('__') ? [
-    'status_loading' => __('builder.status_loading', [], $currentLocale),
-    'status_saved' => __('builder.status_saved', [], $currentLocale),
-    'status_saving' => __('builder.status_saving', [], $currentLocale),
-    'status_conflict' => __('builder.status_conflict', [], $currentLocale),
-    'status_save_error' => __('builder.status_save_error', [], $currentLocale),
-    'status_publishing' => __('builder.status_publishing', [], $currentLocale),
-    'status_publish_error' => __('builder.status_publish_error', [], $currentLocale),
-    'conflict_title' => __('builder.conflict_title', [], $currentLocale),
-    'conflict_text' => __('builder.conflict_text', [], $currentLocale),
-    'publish_confirm_title' => __('builder.publish_confirm_title', [], $currentLocale),
-    'publish_confirm_text' => __('builder.publish_confirm_text', [], $currentLocale),
-    'publish_confirm_btn' => __('builder.publish_confirm_btn', [], $currentLocale),
-    'cancel_btn' => __('builder.cancel_btn', [], $currentLocale),
-    'publish_note' => __('builder.publish_note', [], $currentLocale),
-    'publish_success_title' => __('builder.publish_success_title', [], $currentLocale),
-    'publish_success_text' => __('builder.publish_success_text', [], $currentLocale),
-    'publish_error_title' => __('builder.publish_error_title', [], $currentLocale),
-    'publish_failed' => __('builder.publish_failed', [], $currentLocale),
-    'empty_nodes' => __('builder.empty_nodes', [], $currentLocale),
-    'empty_catalog' => __('builder.empty_catalog', [], $currentLocale),
-    'categories_load_error' => __('builder.categories_load_error', [], $currentLocale),
-    'widget_hero' => __('builder.widget_hero', [], $currentLocale),
-    'widget_blog_slider' => __('builder.widget_blog_slider', [], $currentLocale),
-    'widget_forum_overview' => __('builder.widget_forum_overview', [], $currentLocale),
-    'widget_category_list' => __('builder.widget_category_list', [], $currentLocale),
-    'widget_announcement' => __('builder.widget_announcement', [], $currentLocale),
-    'widget_active_members' => __('builder.widget_active_members', [], $currentLocale),
-    'widget_leaderboard' => __('builder.widget_leaderboard', [], $currentLocale),
-    'widget_forum_stats' => __('builder.widget_forum_stats', [], $currentLocale),
-    'column_content' => __('builder.column_content', [], $currentLocale),
-    'column_sidebar' => __('builder.column_sidebar', [], $currentLocale),
-    'section_main_content' => __('builder.section_main_content', [], $currentLocale),
-    'canvas_drag_widget' => __('builder.canvas_drag_widget', [], $currentLocale),
-    'widget_custom_card' => __('builder.widget_custom_card', [], $currentLocale),
-    'widget_custom_accordion' => __('builder.widget_custom_accordion', [], $currentLocale),
-    'widget_custom_text' => __('builder.widget_custom_text', [], $currentLocale),
-    'widget_custom_image' => __('builder.widget_custom_image', [], $currentLocale),
-    'widget_custom_button' => __('builder.widget_custom_button', [], $currentLocale),
-    'widget_custom_link' => __('builder.widget_custom_link', [], $currentLocale),
-    'widget_custom_alert' => __('builder.widget_custom_alert', [], $currentLocale),
-    'widget_custom_spacer' => __('builder.widget_custom_spacer', [], $currentLocale),
-    'widget_custom_divider' => __('builder.widget_custom_divider', [], $currentLocale),
-    'widget_custom_video' => __('builder.widget_custom_video', [], $currentLocale),
-    'prop_title' => __('builder.prop_title', [], $currentLocale),
-    'prop_content' => __('builder.prop_content', [], $currentLocale),
-    'prop_image_url' => __('builder.prop_image_url', [], $currentLocale),
-    'prop_alt' => __('builder.prop_alt', [], $currentLocale),
-    'prop_caption' => __('builder.prop_caption', [], $currentLocale),
-    'prop_badge' => __('builder.prop_badge', [], $currentLocale),
-    'prop_variant' => __('builder.prop_variant', [], $currentLocale),
-    'prop_url' => __('builder.prop_url', [], $currentLocale),
-    'prop_label' => __('builder.prop_label', [], $currentLocale),
-    'prop_icon' => __('builder.prop_icon', [], $currentLocale),
-    'prop_description' => __('builder.prop_description', [], $currentLocale),
-    'prop_message' => __('builder.prop_message', [], $currentLocale),
-    'prop_height' => __('builder.prop_height', [], $currentLocale),
-    'prop_style' => __('builder.prop_style', [], $currentLocale),
-    'prop_color' => __('builder.prop_color', [], $currentLocale),
-    'prop_src' => __('builder.prop_src', [], $currentLocale),
-    'prop_poster' => __('builder.prop_poster', [], $currentLocale),
-    'prop_autoplay' => __('builder.prop_autoplay', [], $currentLocale),
-    'prop_expanded' => __('builder.prop_expanded', [], $currentLocale),
-    'prop_target' => __('builder.prop_target', [], $currentLocale),
-    'prop_width' => __('builder.prop_width', [], $currentLocale),
-    'prop_align' => __('builder.prop_align', [], $currentLocale),
-    'prop_link_url' => __('builder.prop_link_url', [], $currentLocale),
-    'no_component_selected' => __('builder.no_component_selected', [], $currentLocale),
-    'editing_props_for' => __('builder.editing_props_for', [], $currentLocale),
-    'apply_props' => __('builder.apply_props', [], $currentLocale),
-    'delete_confirm' => __('builder.delete_confirm', [], $currentLocale),
-    'dock_left_tooltip' => __('builder.dock_left_tooltip', [], $currentLocale),
-    'dock_right_tooltip' => __('builder.dock_right_tooltip', [], $currentLocale),
-    'section_header' => __('builder.section_header', [], $currentLocale),
-    'section_main' => __('builder.section_main', [], $currentLocale),
-    'section_stats' => __('builder.section_stats', [], $currentLocale),
-    'section_footer' => __('builder.section_footer', [], $currentLocale),
-    'drag_section' => __('builder.drag_section', [], $currentLocale),
-    'drag_sidebar_item' => __('builder.drag_sidebar_item', [], $currentLocale),
-    'drag_footer_col' => __('builder.drag_footer_col', [], $currentLocale),
-    'drag_sidebar_section' => __('builder.drag_sidebar_section', [], $currentLocale),
-    'drag_link' => __('builder.drag_link', [], $currentLocale),
-] : [], JSON_UNESCAPED_UNICODE);
+$designerKeys = [
+    'status_loading', 'status_saved', 'status_saving', 'status_conflict', 'status_save_error',
+    'status_publishing', 'status_publish_error', 'conflict_title', 'conflict_text', 'conflict_resolve_btn',
+    'publish_confirm_title', 'publish_confirm_text', 'publish_confirm_btn', 'cancel_btn', 'publish_note',
+    'publish_success_title', 'publish_success_text', 'publish_error_title', 'publish_failed',
+    'empty_nodes', 'empty_catalog', 'categories_load_error',
+    'widget_hero', 'widget_blog_slider', 'widget_forum_overview', 'widget_category_list',
+    'widget_announcement', 'widget_active_members', 'widget_leaderboard', 'widget_forum_stats',
+    'widget_reply_editor', 'widget_thread_list', 'widget_post_list', 'widget_search_box', 'widget_category_header',
+    'column_content', 'column_sidebar', 'section_main_content', 'canvas_drag_widget',
+    'widget_custom_card', 'widget_custom_accordion', 'widget_custom_text', 'widget_custom_image',
+    'widget_custom_button', 'widget_custom_link', 'widget_custom_alert', 'widget_custom_spacer',
+    'widget_custom_divider', 'widget_custom_video', 'widget_custom_countdown', 'widget_custom_progress',
+    'widget_custom_tabs', 'widget_custom_quote', 'widget_custom_embed', 'widget_custom_stats_grid',
+    'widget_custom_cta', 'widget_custom_testimonial',
+    'prop_title', 'prop_content', 'prop_image_url', 'prop_alt', 'prop_caption', 'prop_badge',
+    'prop_variant', 'prop_url', 'prop_label', 'prop_icon', 'prop_description', 'prop_message',
+    'prop_height', 'prop_style', 'prop_color', 'prop_src', 'prop_poster', 'prop_autoplay',
+    'prop_expanded', 'prop_target', 'prop_width', 'prop_align', 'prop_link_url',
+    'prop_target_date', 'prop_percent', 'prop_author', 'prop_role', 'prop_quote', 'prop_embed_url',
+    'prop_button_text', 'prop_subtitle',
+    'no_component_selected', 'editing_props_for', 'apply_props', 'delete_confirm',
+    'dock_left_tooltip', 'dock_right_tooltip', 'section_header', 'section_main',
+    'section_stats', 'section_footer', 'drag_section', 'drag_sidebar_item', 'drag_footer_col',
+    'drag_sidebar_section', 'drag_link', 'drag_stat_card', 'drag_category', 'category_rename',
+    'category_rename_success', 'category_move_success', 'category_move_confirm',
+    'edit_translation', 'edit_translation_title', 'edit_translation_success',
+    'edit_translation_placeholder', 'edit_translation_label', 'reset_translation',
+    'subcategories', 'make_root_category', 'add_component_zone', 'quick_picker_title',
+    'quick_picker_desc', 'component_added', 'category_reordered', 'add_to_canvas', 'catalog_hint',
+    'delete_element_title', 'delete_element_text', 'delete_with_children_text',
+    'element_hidden_hint', 'no_editable_props_hint', 'scope_shell', 'scope_page',
+    'nav_reordered', 'list_reordered', 'toggle_visibility', 'delete_btn',
+    'node_topbar', 'node_body_wrapper', 'node_header_nav', 'node_sidebar_menu',
+    'node_footer_columns', 'node_shell_header', 'node_shell_footer', 'node_main_content',
+    'node_header_brand', 'node_quick_search', 'node_header_user_menu',
+    'tree_search_placeholder', 'tree_expand', 'tree_collapse', 'tree_child_count',
+    'tree_hidden_item', 'tree_show_item', 'tree_hide_item', 'nav_link_item', 'social_link_item'
+];
+$designerI18n = [];
+if (function_exists('__')) {
+    $builderPrefix = 'builder.';
+    foreach ($designerKeys as $k) {
+        $designerI18n[$k] = (string)__($builderPrefix . $k, [], $currentLocale);
+    }
+}
+$designerI18nJson = json_encode($designerI18n, JSON_UNESCAPED_UNICODE);
 ?>
 
 <button type="button"
@@ -126,7 +90,11 @@ $designerI18nJson = json_encode(function_exists('__') ? [
      data-can-category="<?= $canEditCategory ? 'true' : 'false' ?>"
      data-catalog-url="<?= sanitize(route('api.v1.get.forum-design.catalog'), 'url') ?>"
      data-drafts-url="<?= sanitize(route('api.v1.get.forum-design.drafts'), 'url') ?>"
-     data-categories-url="<?= sanitize(route('api.v1.get.categories'), 'url') ?>"
+     data-preview-fragment-url="<?= function_exists('route') ? sanitize(route('api.v1.post.forum-design.preview-fragment'), 'url') : '/api/v1/forum-design/preview-fragment' ?>"
+     data-categories-url="<?= sanitize(route('api.v1.get.categories'), 'url') ?><?= !empty($tenantId) ? '?tenant_id=' . urlencode((string)$tenantId) : '' ?>"
+     data-translations-url="<?= function_exists('route') ? sanitize(route('api.v1.post.translations.overrides'), 'url') : '/api/v1/translations/overrides' ?>"
+     data-csrf-token="<?= sanitize(\App\Http\Middlewares\CsrfMiddleware::getToken()) ?>"
+     data-style-url="<?= sanitize(function_exists('theme_asset') ? theme_asset('css/live-designer.css', 'default') : '/themes/default/assets/css/live-designer.css', 'url') ?>"
      data-i18n="<?= sanitize((string)$designerI18nJson) ?>"
      role="dialog"
      aria-modal="false"
@@ -198,6 +166,10 @@ $designerI18nJson = json_encode(function_exists('__') ? [
 
     <div class="live-designer-tab-content">
         <div id="tab-pane-tree" class="designer-pane active">
+            <button type="button" id="btn-tree-add-component" class="btn btn--sm btn--primary w-full mb-2 flex items-center justify-center gap-2">
+                <i class="fa-solid fa-circle-plus"></i>
+                <span><?= sanitize((string)__('builder.add_component_zone', [], '+ Yeni Bileşen Ekle')) ?></span>
+            </button>
             <div class="pane-search mb-2">
                 <input type="text" id="designer-tree-search" placeholder="<?= sanitize((string)__('builder.search_tree', [], 'Ağaçta ara...')) ?>" class="designer-input text-xs w-full">
             </div>
@@ -207,6 +179,14 @@ $designerI18nJson = json_encode(function_exists('__') ? [
         </div>
 
         <div id="tab-pane-catalog" class="designer-pane hidden">
+            <div class="mb-2">
+                <?= render_status_card([
+                    'variant' => 'info',
+                    'icon' => 'fa-solid fa-cubes',
+                    'message' => (string)__('builder.catalog_hint', [], 'Bileşenleri sayfaya eklemek için tıklayın veya sayfaya sürükleyin.'),
+                    'compact' => true,
+                ]) ?>
+            </div>
             <div class="pane-search mb-2">
                 <input type="text" id="designer-catalog-search" placeholder="<?= sanitize((string)__('builder.search_components', [], 'Bileşen ara...')) ?>" class="designer-input text-xs w-full">
             </div>

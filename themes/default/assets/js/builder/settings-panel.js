@@ -27,8 +27,9 @@ export class SettingsPanel {
     form.className = 'flex flex--col gap--md';
 
     Object.keys(propsSchema).forEach(key => {
-      const typeDef = propsSchema[key];
-      const val = currentProps[key] !== undefined ? String(currentProps[key]) : '';
+      const rawDef = propsSchema[key];
+      const typeDef = typeof rawDef === 'object' && rawDef !== null ? (rawDef.type || 'text') : String(rawDef || 'text');
+      const val = currentProps[key] !== undefined ? currentProps[key] : '';
 
       const formGroup = document.createElement('div');
       formGroup.className = 'form-group';
@@ -40,33 +41,122 @@ export class SettingsPanel {
         checkbox.type = 'checkbox';
         checkbox.name = key;
         checkbox.className = 'checkbox';
-        checkbox.checked = Boolean(currentProps[key] === true || currentProps[key] === 'true' || currentProps[key] === 1 || currentProps[key] === '1');
+        checkbox.checked = Boolean(val === true || val === 'true' || val === 1 || val === '1');
         boolWrapper.appendChild(checkbox);
         const boolText = document.createElement('span');
         boolText.className = 'text-sm text-dim';
         boolText.textContent = key;
         boolWrapper.appendChild(boolText);
         formGroup.appendChild(boolWrapper);
+      } else if (typeDef === 'sortable-list') {
+        const label = document.createElement('label');
+        label.className = 'form-label';
+        label.textContent = key;
+        formGroup.appendChild(label);
+
+        const listContainer = document.createElement('div');
+        listContainer.className = 'sortable-list-group flex flex--col gap--xs';
+        listContainer.dataset.listKey = key;
+
+        const items = Array.isArray(val) ? val : [];
+        items.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'flex items--center gap--xs';
+          const itemInput = document.createElement('input');
+          itemInput.type = 'text';
+          itemInput.className = 'input input--sm flex-1';
+          itemInput.value = typeof item === 'object' && item !== null ? (item.title || item.name || item.id || JSON.stringify(item)) : String(item);
+          itemInput.dataset.listIndex = String(idx);
+          itemInput.dataset.listProp = key;
+
+          const btnUp = document.createElement('button');
+          btnUp.type = 'button';
+          btnUp.className = 'btn btn--xs btn--ghost list-btn-up';
+          btnUp.innerHTML = '<i class="fa-solid fa-arrow-up"></i>';
+          btnUp.onclick = (e) => {
+            e.preventDefault();
+            if (idx > 0) {
+              const tmp = items[idx];
+              items[idx] = items[idx - 1];
+              items[idx - 1] = tmp;
+              this.selectedWidget.props[key] = [...items];
+              this.inspect(this.selectedWidget, catalogItem);
+              if (this.onUpdate) this.onUpdate(this.selectedWidget);
+            }
+          };
+
+          const btnDown = document.createElement('button');
+          btnDown.type = 'button';
+          btnDown.className = 'btn btn--xs btn--ghost list-btn-down';
+          btnDown.innerHTML = '<i class="fa-solid fa-arrow-down"></i>';
+          btnDown.onclick = (e) => {
+            e.preventDefault();
+            if (idx < items.length - 1) {
+              const tmp = items[idx];
+              items[idx] = items[idx + 1];
+              items[idx + 1] = tmp;
+              this.selectedWidget.props[key] = [...items];
+              this.inspect(this.selectedWidget, catalogItem);
+              if (this.onUpdate) this.onUpdate(this.selectedWidget);
+            }
+          };
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn btn--xs btn--ghost text-danger list-btn-del';
+          btnDel.innerHTML = '<i class="fa-solid fa-times"></i>';
+          btnDel.onclick = (e) => {
+            e.preventDefault();
+            items.splice(idx, 1);
+            this.selectedWidget.props[key] = [...items];
+            this.inspect(this.selectedWidget, catalogItem);
+            if (this.onUpdate) this.onUpdate(this.selectedWidget);
+          };
+
+          row.appendChild(btnUp);
+          row.appendChild(btnDown);
+          row.appendChild(itemInput);
+          row.appendChild(btnDel);
+          listContainer.appendChild(row);
+        });
+
+        const btnAdd = document.createElement('button');
+        btnAdd.type = 'button';
+        btnAdd.className = 'btn btn--xs btn--outline mt-2 w-full';
+        btnAdd.innerHTML = `<i class="fa-solid fa-plus mr-1"></i><span>${this.labels.add || 'Ekle'}</span>`;
+        btnAdd.onclick = (e) => {
+          e.preventDefault();
+          items.push('');
+          this.selectedWidget.props[key] = [...items];
+          this.inspect(this.selectedWidget, catalogItem);
+          if (this.onUpdate) this.onUpdate(this.selectedWidget);
+        };
+        listContainer.appendChild(btnAdd);
+        formGroup.appendChild(listContainer);
       } else {
         const label = document.createElement('label');
         label.className = 'form-label';
         label.textContent = key;
         formGroup.appendChild(label);
 
-        if (typeDef === 'wysiwyg') {
+        if (typeDef === 'wysiwyg' || typeDef === 'richtext') {
           const editorDiv = document.createElement('div');
           editorDiv.id = `editor-field-${key}`;
           formGroup.appendChild(editorDiv);
-        } else if (typeof typeDef === 'string' && typeDef.startsWith('select:')) {
-          const options = typeDef.replace('select:', '').split(',');
+        } else if (typeDef.startsWith('select:') || typeDef === 'select') {
+          const options = typeDef.startsWith('select:')
+            ? typeDef.replace('select:', '').split(',')
+            : (Array.isArray(rawDef?.options) ? rawDef.options : []);
           const select = document.createElement('select');
           select.name = key;
           select.className = 'select';
           options.forEach(opt => {
+            const optVal = typeof opt === 'object' && opt !== null ? opt.value : opt;
+            const optLabel = typeof opt === 'object' && opt !== null ? opt.label : opt;
             const option = document.createElement('option');
-            option.value = opt;
-            option.textContent = opt;
-            if (opt === val) {
+            option.value = optVal;
+            option.textContent = optLabel;
+            if (String(optVal) === String(val)) {
               option.selected = true;
             }
             select.appendChild(option);
@@ -76,14 +166,26 @@ export class SettingsPanel {
           const textarea = document.createElement('textarea');
           textarea.name = key;
           textarea.className = 'textarea';
-          textarea.value = val;
+          textarea.value = String(val);
           formGroup.appendChild(textarea);
+        } else if (typeDef === 'url') {
+          const input = document.createElement('input');
+          input.type = 'url';
+          input.name = key;
+          input.value = String(val);
+          input.placeholder = 'https://';
+          input.className = 'input';
+          formGroup.appendChild(input);
         } else {
           const input = document.createElement('input');
           input.type = typeDef === 'number' ? 'number' : 'text';
           input.name = key;
-          input.value = val;
+          input.value = String(val);
           input.className = 'input';
+          if (typeDef === 'number' && typeof rawDef === 'object') {
+            if (rawDef.min !== undefined) input.min = String(rawDef.min);
+            if (rawDef.max !== undefined) input.max = String(rawDef.max);
+          }
           formGroup.appendChild(input);
         }
       }
@@ -94,7 +196,9 @@ export class SettingsPanel {
     this.container.replaceChildren(headerDiv, form);
 
     Object.keys(propsSchema).forEach(key => {
-      if (propsSchema[key] === 'wysiwyg') {
+      const rawDef = propsSchema[key];
+      const typeDef = typeof rawDef === 'object' && rawDef !== null ? (rawDef.type || 'text') : String(rawDef || 'text');
+      if (typeDef === 'wysiwyg' || typeDef === 'richtext') {
         const fieldEl = this.container.querySelector(`#editor-field-${key}`);
         if (fieldEl) {
           new CustomWysiwygEditor(fieldEl, {
@@ -110,10 +214,22 @@ export class SettingsPanel {
     });
 
     const handleUpdate = (e) => {
+      if (e.target.dataset.listProp) {
+        const prop = e.target.dataset.listProp;
+        const idx = parseInt(e.target.dataset.listIndex, 10);
+        if (Array.isArray(this.selectedWidget.props[prop])) {
+          this.selectedWidget.props[prop][idx] = e.target.value;
+          if (this.onUpdate) this.onUpdate(this.selectedWidget);
+        }
+        return;
+      }
+
       const fieldName = e.target.name;
       if (!fieldName) return;
 
-      const typeDef = propsSchema[fieldName];
+      const rawDef = propsSchema[fieldName];
+      const typeDef = typeof rawDef === 'object' && rawDef !== null ? (rawDef.type || 'text') : String(rawDef || 'text');
+
       if (typeDef === 'boolean' || e.target.type === 'checkbox') {
         this.selectedWidget.props[fieldName] = Boolean(e.target.checked);
       } else if (typeDef === 'number' || e.target.type === 'number') {

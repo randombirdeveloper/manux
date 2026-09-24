@@ -49,4 +49,10 @@ declare(strict_types=1);
     </div>
     <div id="notification-drawer-items" class="notification-drawer__body" role="region" aria-live="polite">
     </div>
+    <div class="notification-drawer__footer">
+        <a href="<?= sanitize(route('notifications.index')) ?>" class="btn btn--secondary btn--sm w-full flex items-center justify-center gap-2">
+            <span><?= sanitize((string)__('notifications.center.view_all')) ?></span>
+            <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
+        </a>
+    </div>
 </aside>

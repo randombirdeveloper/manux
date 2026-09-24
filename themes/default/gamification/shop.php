@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+\App\View\Theme\StyleLoader::getInstance()->enqueueShop();
+
 $items = $items ?? [];
 ?>
 <div class="site-container py-6">

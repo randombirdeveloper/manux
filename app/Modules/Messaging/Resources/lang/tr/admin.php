@@ -9,6 +9,9 @@ return array (
     array (
       'body_template' => 'Gövde Şablonu',
       'channel' => 'Kanal (E-posta/Veritabanı)',
+      'channel_mail' => 'E-posta (SMTP)',
+      'channel_database' => 'Veritabanı Bildirimi',
+      'channel_broadcast' => 'Canlı Yayın',
       'confirm_delete' => 'Bu bildirim şablonunu silmek istediğinize emin misiniz?',
       'create_template' => 'Yeni Şablon Ekle',
       'edit_template' => 'Şablonu Düzenle',

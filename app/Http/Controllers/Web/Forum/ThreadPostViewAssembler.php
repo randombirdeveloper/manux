@@ -40,7 +40,8 @@ final class ThreadPostViewAssembler
             $uid = (int)($post->user_id ?? 0);
             $u = $authorsMap[$uid] ?? null;
             $authorName = $u !== null ? (string)$u->username : (string)($post->author_name ?? $post->username ?? $anonFallback);
-            $authorAvatar = $u !== null ? (string)($u->avatar ?? '') : (string)($post->author_avatar ?? $post->avatar ?? '');
+            $rawAuthorAvatar = $u !== null ? (string)($u->avatar ?? '') : (string)($post->author_avatar ?? $post->avatar ?? '');
+            $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl($rawAuthorAvatar);
             $roleName = $u !== null ? (string)($u->role ?? '') : (string)($post->role_name ?? '');
             $customTitle = $u !== null ? (string)($u->custom_title ?? '') : (string)($post->custom_title ?? '');
             $authorPostsCount = $u !== null ? (int)($u->post_count ?? 1) : (int)($post->author_posts_count ?? 1);

@@ -1,0 +1,46 @@
+html.admin-ui {
+    color: var(--admin-text);
+    background: var(--admin-bg);
+}
+
+html.admin-ui *,
+html.admin-ui *::before,
+html.admin-ui *::after {
+    box-sizing: border-box;
+}
+
+html.admin-ui a {
+    color: inherit;
+    text-decoration: none !important;
+    cursor: pointer;
+}
+
+html.admin-ui a:hover,
+html.admin-ui a:focus,
+html.admin-ui a:active,
+html.admin-ui a:visited {
+    text-decoration: none !important;
+}
+
+:where(html.admin-ui button,
+html.admin-ui input[type="button"],
+html.admin-ui input[type="submit"],
+html.admin-ui input[type="reset"]) {
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    line-height: inherit;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+html.admin-ui,
+body.admin-app,
+body.admin-login {
+    min-width: 0;
+}

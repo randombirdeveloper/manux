@@ -23,34 +23,34 @@ final class AppRouterAdapter implements RouterInterface
         return $this->router;
     }
 
-    public function addRoute(string $method, string $path, mixed $handler): void
+    public function addRoute(string $method, string $path, mixed $handler, array $middlewares = [], ?string $name = null, array $metadata = []): void
     {
-        $this->router->addRoute($method, $path, $handler);
+        $this->router->addRoute($method, $path, $handler, $middlewares, $name, $metadata);
     }
 
-    public function get(string $path, mixed $handler): void
+    public function get(string $path, mixed $handler, array $middlewares = [], ?string $name = null, array $metadata = []): void
     {
-        $this->router->get($path, $handler);
+        $this->router->get($path, $handler, $middlewares, $name, $metadata);
     }
 
-    public function post(string $path, mixed $handler): void
+    public function post(string $path, mixed $handler, array $middlewares = [], ?string $name = null, array $metadata = []): void
     {
-        $this->router->post($path, $handler);
+        $this->router->post($path, $handler, $middlewares, $name, $metadata);
     }
 
-    public function put(string $path, mixed $handler): void
+    public function put(string $path, mixed $handler, array $middlewares = [], ?string $name = null, array $metadata = []): void
     {
-        $this->router->put($path, $handler);
+        $this->router->put($path, $handler, $middlewares, $name, $metadata);
     }
 
-    public function patch(string $path, mixed $handler): void
+    public function patch(string $path, mixed $handler, array $middlewares = [], ?string $name = null, array $metadata = []): void
     {
-        $this->router->patch($path, $handler);
+        $this->router->patch($path, $handler, $middlewares, $name, $metadata);
     }
 
-    public function delete(string $path, mixed $handler): void
+    public function delete(string $path, mixed $handler, array $middlewares = [], ?string $name = null, array $metadata = []): void
     {
-        $this->router->delete($path, $handler);
+        $this->router->delete($path, $handler, $middlewares, $name, $metadata);
     }
 
     public function removeRoute(string $method, string $path): void

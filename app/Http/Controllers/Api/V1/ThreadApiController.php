@@ -29,10 +29,10 @@ class ThreadApiController extends ApiController
         ?Translator $translator = null,
         ?PrincipalAuthorizationInterface $authorization = null
     ) {
-        $this->threads = $threads ?? (function_exists('app') && app()->has(ThreadRepositoryInterface::class) ? app(ThreadRepositoryInterface::class) : new \App\Modules\Forum\Infrastructure\Persistence\DatabaseThreadRepository());
-        $this->commandBus = $commandBus ?? (function_exists('app') && app()->has(CommandBusInterface::class) ? app(CommandBusInterface::class) : (function_exists('command_bus') ? command_bus() : new \App\Shared\Infrastructure\Bus\DirectCommandBus()));
+        $this->threads = $threads ?? app(ThreadRepositoryInterface::class);
+        $this->commandBus = $commandBus ?? (function_exists('app') && app()->has(CommandBusInterface::class) ? app(CommandBusInterface::class) : (function_exists('command_bus') ? command_bus() : new \App\Cqrs\CommandBus()));
         $this->translator = $translator ?? (function_exists('app') && app()->has(Translator::class) ? app(Translator::class) : (function_exists('translator') ? translator() : new Translator()));
-        $this->authorization = $authorization ?? (function_exists('app') && app()->has(PrincipalAuthorizationInterface::class) ? app(PrincipalAuthorizationInterface::class) : (class_exists('App\Application\Services\AuthorizationService') ? new \App\Application\Services\AuthorizationService() : null));
+        $this->authorization = $authorization ?? (function_exists('app') && app()->has(PrincipalAuthorizationInterface::class) ? app(PrincipalAuthorizationInterface::class) : null);
     }
 
     public function index(Psr7Request $request): Psr7Response

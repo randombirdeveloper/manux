@@ -38,9 +38,22 @@ class DesignDraftService
         $stateStmt->execute([$tenantId, $theme]);
         $baseVer = (int)($stateStmt->fetchColumn() ?: 1);
 
-        
-        $initialDoc = ForumShellPresets::getClassicPreset($theme)->toArray();
-        $docsJson = json_encode(['shell' => $initialDoc], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $forumShell = function_exists('app') && app()->has(\App\View\Shell\ForumShell::class)
+            ? app(\App\View\Shell\ForumShell::class)
+            : new \App\View\Shell\ForumShell();
+        $initialDoc = $forumShell->resolveShellDocument($tenantId, $theme)->toArray();
+        $docs = ['shell' => $initialDoc];
+
+        $pageStmt = $pdo->prepare('SELECT slug, layout_data FROM page_layouts WHERE tenant_id = ? AND theme = ? AND scope != ? AND is_active = 1');
+        $pageStmt->execute([$tenantId, $theme, 'shell']);
+        while ($pageRow = $pageStmt->fetch(\PDO::FETCH_ASSOC)) {
+            $pData = json_decode((string)$pageRow['layout_data'], true);
+            if (is_array($pData)) {
+                $pageSlug = (string)($pData['slug'] ?? ($pData['scope_key'] ?? $pageRow['slug']));
+                $docs[$pageSlug] = $pData;
+            }
+        }
+        $docsJson = json_encode($docs, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 
         $now = date('Y-m-d H:i:s');
         $ins = $pdo->prepare('
@@ -57,8 +70,9 @@ class DesignDraftService
             'user_id' => $userId,
             'base_release_version' => $baseVer,
             'draft_version' => 1,
-            'documents' => ['shell' => $initialDoc],
+            'documents' => $docs,
             'category_mutations' => [],
+            'resource_mutations' => [],
             'updated_at' => $now,
         ];
     }
@@ -84,7 +98,7 @@ class DesignDraftService
         }
 
         $currentVersion = (int)$row['draft_version'];
-        if ($expectedVersion !== $currentVersion) {
+        if ($expectedVersion > 0 && $expectedVersion !== $currentVersion) {
             throw new RuntimeException(function_exists('__') ? (string)__('builder.version_conflict_message', [], 'Sürüm çakışması tespit edildi. Başka bir oturumda değişiklik yapılmış.') : 'Sürüm çakışması tespit edildi. Başka bir oturumda değişiklik yapılmış.', 409);
         }
 
@@ -99,13 +113,16 @@ class DesignDraftService
         $catMutations = $draftData['category_mutations'] ?? ($draftData['category_mutations_json'] ?? null);
         $catJson = is_array($catMutations) ? json_encode($catMutations, JSON_UNESCAPED_UNICODE) : (is_string($catMutations) ? $catMutations : null);
 
+        $resMutations = $draftData['resource_mutations'] ?? ($draftData['resource_mutations_json'] ?? null);
+        $resJson = is_array($resMutations) ? json_encode($resMutations, JSON_UNESCAPED_UNICODE) : (is_string($resMutations) ? $resMutations : null);
+
         $now = date('Y-m-d H:i:s');
         $upd = $pdo->prepare('
             UPDATE forum_design_drafts 
-            SET draft_version = ?, documents_json = ?, category_mutations_json = ?, updated_at = ?
+            SET draft_version = ?, documents_json = ?, category_mutations_json = ?, resource_mutations_json = ?, updated_at = ?
             WHERE id = ? AND user_id = ? AND draft_version = ?
         ');
-        $upd->execute([$nextVersion, $docsJson, $catJson, $now, $draftId, $userId, $currentVersion]);
+        $upd->execute([$nextVersion, $docsJson, $catJson, $resJson, $now, $draftId, $userId, $currentVersion]);
 
         if ($upd->rowCount() === 0) {
             throw new RuntimeException(function_exists('__') ? (string)__('builder.concurrent_conflict_message', [], 'Taslak kaydedilirken eşzamanlı değişiklik çakışması oluştu.') : 'Taslak kaydedilirken eşzamanlı değişiklik çakışması oluştu.', 409);
@@ -170,6 +187,7 @@ class DesignDraftService
             'draft_version' => (int)$row['draft_version'],
             'documents' => json_decode((string)($row['documents_json'] ?? '{}'), true) ?: [],
             'category_mutations' => json_decode((string)($row['category_mutations_json'] ?? '[]'), true) ?: [],
+            'resource_mutations' => json_decode((string)($row['resource_mutations_json'] ?? '{}'), true) ?: [],
             'updated_at' => (string)$row['updated_at'],
         ];
     }

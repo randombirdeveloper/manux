@@ -10,7 +10,7 @@ $excerpt = sanitize((string)($card['safe_excerpt'] ?? ''));
 $authorId = (int)($card['author']['id'] ?? 0);
 $authorRawName = (string)($card['author']['name'] ?? (function_exists('__') ? __('feeds.guest', [], 'Misafir') : 'Misafir'));
 $authorName = sanitize($authorRawName);
-$authorAvatar = !empty($card['author']['avatar']) ? sanitize((string)$card['author']['avatar']) : '/assets/images/default-avatar.png';
+$authorAvatar = !empty($card['author']['avatar']) ? sanitize(\App\Core\UploadPathConfig::getAvatarUrl((string)$card['author']['avatar'])) : '/assets/images/default-avatar.png';
 $authorUrl = sanitize((string)($card['author']['url'] ?? (function_exists('route') && $authorId > 0 ? route('user.profile', ['username' => $authorRawName, 'id' => (string)$authorId]) : '#')));
 
 $categoryId = (int)($card['category']['id'] ?? 0);
@@ -47,7 +47,7 @@ $reasonTooltip = function_exists('__')
       <div class="feed-card__meta">
         <a href="<?= $authorUrl ?>" class="feed-card__author-name"><?= $authorName ?></a>
         <div class="feed-card__submeta">
-          <a href="<?= $categoryUrl ?>" class="feed-card__category-badge" hx-boost="false"><?= $categoryName ?></a>
+          <a href="<?= $categoryUrl ?>" class="feed-card__category-badge"><?= $categoryName ?></a>
           <span class="feed-card__dot">•</span>
           <time class="feed-card__time" datetime="<?= sanitize((string)($card['created_at'] ?? '')) ?>"><?= $timeAgo ?></time>
         </div>

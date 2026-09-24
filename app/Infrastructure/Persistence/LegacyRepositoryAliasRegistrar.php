@@ -21,10 +21,10 @@ final class LegacyRepositoryAliasRegistrar
         \App\Domain\Repositories\VoteRepositoryInterface::class => \App\Modules\Engagement\Domain\Repository\VoteRepositoryInterface::class,
         \App\Domain\Repositories\AttachmentRepositoryInterface::class => \App\Modules\Experience\Domain\Repository\AttachmentRepositoryInterface::class,
         \App\Domain\Repositories\ForumLayoutSettingsRepositoryInterface::class => \App\Modules\Experience\Domain\Repository\ForumLayoutSettingsRepositoryInterface::class,
-        \App\Domain\Repositories\PageLayoutRepositoryInterface::class => \App\Modules\Experience\Domain\Repository\PageLayoutRepositoryInterface::class,
+        \App\Application\Contracts\PageLayoutRepositoryInterface::class => \App\Modules\Experience\Domain\Repository\PageLayoutRepositoryInterface::class,
         \App\Domain\Repositories\LayoutRevisionRepositoryInterface::class => \App\Modules\Experience\Domain\Repository\LayoutRevisionRepositoryInterface::class,
         \App\Domain\Repositories\SeoMetadataRepositoryInterface::class => \App\Modules\Experience\Domain\Repository\SeoMetadataRepositoryInterface::class,
-        \App\Domain\Repositories\ThemeCustomizationRepositoryInterface::class => \App\Modules\Experience\Domain\Repository\ThemeCustomizationRepositoryInterface::class,
+        \App\Application\Contracts\ThemeCustomizationRepositoryInterface::class => \App\Modules\Experience\Domain\Repository\ThemeCustomizationRepositoryInterface::class,
         \App\Domain\Repositories\CategoryAccessRepositoryInterface::class => \App\Modules\Forum\Domain\Repository\CategoryAccessRepositoryInterface::class,
         \App\Domain\Repositories\CategoryRepositoryInterface::class => \App\Modules\Forum\Domain\Repository\CategoryRepositoryInterface::class,
         \App\Domain\Repositories\PollOptionRepositoryInterface::class => \App\Modules\Forum\Domain\Repository\PollOptionRepositoryInterface::class,
@@ -58,7 +58,7 @@ final class LegacyRepositoryAliasRegistrar
         \App\Domain\Repositories\SettingsRepositoryInterface::class => \App\Modules\Operations\Domain\Repository\SettingsRepositoryInterface::class,
         \App\Domain\Repositories\WebhookDeliveryRepositoryInterface::class => \App\Modules\Operations\Domain\Repository\WebhookDeliveryRepositoryInterface::class,
         \App\Domain\Repositories\WebhookRepositoryInterface::class => \App\Modules\Operations\Domain\Repository\WebhookRepositoryInterface::class,
-        \App\Domain\Repositories\FailedJobRepositoryInterface::class => \App\Modules\Operations\Domain\Repository\FailedJobRepositoryInterface::class,
+        \App\Application\Contracts\FailedJobRepositoryInterface::class => \App\Modules\Operations\Domain\Repository\FailedJobRepositoryInterface::class,
     ];
 
     public static function register(RegistrationContext $context): void

@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.__spaEngineInitialized = true;
 
     document.addEventListener('click', (event) => {
+        if (typeof window !== 'undefined' && (window.htmx || document.querySelector('[hx-boost]'))) return;
         const link = event.target.closest('a[href]:not([target="_blank"]):not([download]):not([data-no-spa])');
         if (!link) return;
 

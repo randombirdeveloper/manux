@@ -35,21 +35,27 @@ $memberForm = FormBuilder::create(route('admin.members.store'), 'POST')
     ]);
 ?>
 
-<div class="space-y-6 max-w-4xl mx-auto">
-    <div class="flex items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
-                <i class="fa-solid fa-user-plus text-brand-600"></i>
-                <span><?= sanitize(__('admin.modules.members.create_member')) ?></span>
-            </h1>
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-user-plus"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span><?= sanitize(__('admin.modules.members.create_member')) ?></span>
+                </h1>
+            </div>
         </div>
-        <a href="<?= route('admin.members') ?>" class="bg-dark-surface hover:bg-dark-elevated text-dark-muted hover:text-white text-xs font-semibold px-4 py-2 rounded-lg border border-dark-border transition-all flex items-center gap-2">
-            <i class="fa-solid fa-arrow-left"></i>
-            <span><?= sanitize(__('admin.common.cancel')) ?></span>
-        </a>
+        <div class="admin-page-hero__actions">
+            <a href="<?= route('admin.members') ?>" class="admin-btn admin-btn--secondary">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span><?= sanitize(__('admin.common.cancel')) ?></span>
+            </a>
+        </div>
     </div>
 
-    <div class="bg-dark-surface border border-dark-border rounded-xl p-6">
+    <div class="admin-panel">
         <?= $memberForm->render() ?>
     </div>
 </div>

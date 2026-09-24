@@ -60,7 +60,13 @@ class AdminAuthMiddleware implements MiddlewareInterface
             return $handler->handle($request);
         }
 
-        $loginRouteNames = ['admin.login', 'admin.login.post', 'admin.logout'];
+        $loginRouteNames = [
+            'admin.login',
+            'admin.login.post',
+            'admin.logout',
+            'admin.password.request',
+            'admin.password.email',
+        ];
         $isLoginRoute = ($routeName !== '' && in_array($routeName, $loginRouteNames, true));
 
         if (!$isLoginRoute) {
@@ -81,10 +87,10 @@ class AdminAuthMiddleware implements MiddlewareInterface
                 ? \App\Core\Routing\RouteCatalog::getDefaultInstance()
                 : null;
             $supportedLocales = supported_locales();
-            $authKeywords = ['login', 'logout'];
+            $authKeywords = ['login', 'logout', 'forgot-password', 'sifremi-unuttum', 'passwort-vergessen'];
             if (function_exists('route_path')) {
                 foreach ($supportedLocales as $loc) {
-                    foreach (['login', 'logout', 'admin.login', 'admin.logout'] as $rn) {
+                    foreach (['login', 'logout', 'admin.login', 'admin.logout', 'admin.password.request'] as $rn) {
                         if ($catalog !== null && !$catalog->has($rn)) {
                             continue;
                         }
@@ -113,6 +119,12 @@ class AdminAuthMiddleware implements MiddlewareInterface
         }
 
         if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+            $cookieParams = $request->getCookieParams();
+            $sessName = session_name() ?: 'PHPSESSID';
+            $sid = $cookieParams[$sessName] ?? $cookieParams['session'] ?? $_COOKIE[$sessName] ?? $_COOKIE['session'] ?? null;
+            if ($sid !== null && $sid !== '' && is_string($sid)) {
+                session_id($sid);
+            }
             session_start();
         }
 
@@ -129,7 +141,7 @@ class AdminAuthMiddleware implements MiddlewareInterface
             }
         }
         $roleId = $this->authorization->roleId($userId);
-        $isAuthenticated = $roleId !== null || $userId === 1;
+        $isAuthenticated = $userId > 0;
 
         if (!$isAuthenticated) {
             $accept = $request->getHeaderLine('Accept');

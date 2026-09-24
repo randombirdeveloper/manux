@@ -8,6 +8,7 @@ use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Plugins\MediaLibraryPlugin\Application\Services\MediaPolicyService;
 use App\Plugins\MediaLibraryPlugin\Application\Services\TierTemplateService;
+use App\Plugins\MediaLibraryPlugin\Domain\Entities\MediaTierTemplate;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaTierTemplateRepositoryInterface;
 use Throwable;
 
@@ -112,7 +113,7 @@ class TierTemplateApiController
             return $this->json(['error' => __('media.errors.unauthorized')], 403);
         }
 
-        $body = $request->getParsedBody();
+        $body = (array)($request->getParsedBody() ?? []);
 
         try {
             $updated = $this->templateService->update((int)$user['id'], $id, $body);
@@ -143,10 +144,10 @@ class TierTemplateApiController
         }
 
         try {
-            $updated = $this->templateService->submitForApproval((int)$user['id'], $id);
+            $submitted = $this->templateService->submitForApproval((int)$user['id'], $id);
             return $this->json([
                 'success' => true,
-                'template' => $this->formatTemplate($updated),
+                'template' => $this->formatTemplate($submitted),
             ]);
         } catch (Throwable $e) {
             return $this->json(['error' => $e->getMessage()], 400);
@@ -165,12 +166,16 @@ class TierTemplateApiController
         }
 
         $id = (int)($request->getAttribute('id') ?? ($request->getQueryParams()['id'] ?? 0));
+        $template = $this->templateRepo->findById($id);
+        if ($template === null) {
+            return $this->json(['error' => __('media.errors.template_not_found')], 404);
+        }
 
         try {
-            $updated = $this->templateService->approve((int)$user['id'], $id);
+            $approved = $this->templateService->approve((int)$user['id'], $id);
             return $this->json([
                 'success' => true,
-                'template' => $this->formatTemplate($updated),
+                'template' => $this->formatTemplate($approved),
             ]);
         } catch (Throwable $e) {
             return $this->json(['error' => $e->getMessage()], 400);
@@ -189,14 +194,19 @@ class TierTemplateApiController
         }
 
         $id = (int)($request->getAttribute('id') ?? ($request->getQueryParams()['id'] ?? 0));
-        $body = $request->getParsedBody();
-        $reason = trim((string)($body['rejection_reason'] ?? ''));
+        $template = $this->templateRepo->findById($id);
+        if ($template === null) {
+            return $this->json(['error' => __('media.errors.template_not_found')], 404);
+        }
+
+        $body = (array)($request->getParsedBody() ?? []);
+        $reason = (string)($body['reason'] ?? ($body['rejection_reason'] ?? ''));
 
         try {
-            $updated = $this->templateService->reject((int)$user['id'], $id, $reason);
+            $rejected = $this->templateService->reject((int)$user['id'], $id, $reason);
             return $this->json([
                 'success' => true,
-                'template' => $this->formatTemplate($updated),
+                'template' => $this->formatTemplate($rejected),
             ]);
         } catch (Throwable $e) {
             return $this->json(['error' => $e->getMessage()], 400);
@@ -228,7 +238,7 @@ class TierTemplateApiController
         }
     }
 
-    private function formatTemplate(object $t): array
+    private function formatTemplate(MediaTierTemplate $t): array
     {
         return [
             'id' => $t->getId(),

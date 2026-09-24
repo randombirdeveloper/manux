@@ -40,7 +40,7 @@ $languagesList = function_exists('supported_languages')
           data-swal-warning="<?= sanitize((string)__('admin.common.warning')) ?>"
           data-swal-info="<?= sanitize((string)__('admin.common.info')) ?>">
 </head>
-<body class="auth-layout" hx-boost="false">
+<body class="auth-layout" hx-boost="true">
     <div class="auth-bg" aria-hidden="true">
         <div class="auth-bg__mesh"></div>
         <div class="auth-bg__grid"></div>

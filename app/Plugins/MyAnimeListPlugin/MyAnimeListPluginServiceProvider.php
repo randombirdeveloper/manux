@@ -23,6 +23,18 @@ final class MyAnimeListPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(\App\Modules\Experience\Domain\Repository\MalProfileRepositoryInterface::class, function (\App\Core\Container $c): \App\Modules\Experience\Domain\Repository\MalProfileRepositoryInterface {
+            $em = $c->has(\App\Database\EntityManager::class) ? $c->get(\App\Database\EntityManager::class) : new \App\Database\EntityManager();
+            return new \App\Modules\Experience\Infrastructure\Persistence\DatabaseMalProfileRepository($em);
+        });
+
+        $context->singleton(\App\Plugins\MyAnimeListPlugin\Services\MalApiClient::class, function (\App\Core\Container $c): \App\Plugins\MyAnimeListPlugin\Services\MalApiClient {
+            $profiles = $c->has(\App\Modules\Experience\Domain\Repository\MalProfileRepositoryInterface::class) ? $c->get(\App\Modules\Experience\Domain\Repository\MalProfileRepositoryInterface::class) : null;
+            $http = $c->has(\App\Application\Contracts\HttpClientInterface::class) ? $c->get(\App\Application\Contracts\HttpClientInterface::class) : null;
+            $settings = $c->has(\App\Settings\SettingsSchemaManager::class) ? $c->get(\App\Settings\SettingsSchemaManager::class) : null;
+            $logger = $c->has(\Psr\Log\LoggerInterface::class) ? $c->get(\Psr\Log\LoggerInterface::class) : null;
+            return new \App\Plugins\MyAnimeListPlugin\Services\MalApiClient($profiles, $http, $settings, $logger);
+        });
     }
 
     public function boot(RuntimeContext $context): void

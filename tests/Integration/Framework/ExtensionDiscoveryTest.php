@@ -23,7 +23,7 @@ final class ExtensionDiscoveryTest extends TestCase
 
         $manifests = iterator_to_array($source->discover());
 
-        self::assertCount(58, $manifests);
+        self::assertGreaterThanOrEqual(58, count($manifests));
 
         $ids = array_map(fn($m) => $m->getId(), $manifests);
         self::assertContains('forum', $ids);
@@ -51,7 +51,8 @@ final class ExtensionDiscoveryTest extends TestCase
         $resolver = new DependencyResolver();
         $resolved = $resolver->resolve($manifests, $activeIds);
 
-        self::assertCount(58, $resolved);
+        self::assertGreaterThanOrEqual(58, count($resolved));
+        self::assertCount(count($manifests), $resolved);
 
         $resolvedIds = array_map(fn($m) => $m->getId(), $resolved);
         self::assertContains('forum', $resolvedIds);

@@ -27,50 +27,10 @@ class TableHtmlRenderer
 
         $cards = $table->getStatCards();
         if (empty($cards)) {
-            $totalCount = $table->getTotalItems() ?? count($table->getRows());
-            $activeCount = 0;
-            foreach ($table->getRows() as $r) {
-                if (!empty($r['is_active']) || !empty($r['status']) || !empty($r['active']) || !empty($r['is_default'])) {
-                    $activeCount++;
-                }
-            }
-            if ($activeCount === 0 && $totalCount > 0) {
-                $activeCount = $totalCount;
-            }
-
-            $cards = [
-                [
-                    'title' => __('admin.common.total_records'),
-                    'value' => $totalCount,
-                    'icon' => 'fa-database',
-                    'color' => 'brand',
-                    'subtitle' => __('admin.common.database_records'),
-                ],
-                [
-                    'title' => __('admin.common.active_records'),
-                    'value' => $activeCount,
-                    'icon' => 'fa-circle-check',
-                    'color' => 'emerald',
-                    'subtitle' => __('admin.common.processable_records'),
-                ],
-                [
-                    'title' => __('admin.common.visible_records'),
-                    'value' => count($table->getRows()),
-                    'icon' => 'fa-list-check',
-                    'color' => 'amber',
-                    'subtitle' => __('admin.common.active_page'),
-                ],
-                [
-                    'title' => __('admin.common.export_formats'),
-                    'value' => __('admin.common.four_formats'),
-                    'icon' => 'fa-file-export',
-                    'color' => 'purple',
-                    'subtitle' => __('admin.common.export_formats_help'),
-                ],
-            ];
+            return '';
         }
 
-        $html = "<div class='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6 select-none' data-table-stats-container>";
+        $html = "<div class='admin-stat-grid' data-table-stats-container>";
         foreach ($cards as $c) {
             $title = sanitize((string)$c['title']);
             $val = sanitize((string)$c['value']);
@@ -78,42 +38,16 @@ class TableHtmlRenderer
             $subtitle = !empty($c['subtitle']) ? sanitize((string)$c['subtitle']) : null;
 
             $color = $c['color'] ?? 'brand';
-            $iconBgClass = match($color) {
-                'emerald' => 'bg-emerald-500/15 text-emerald-400',
-                'amber' => 'bg-amber-500/15 text-amber-400',
-                'rose', 'red' => 'bg-rose-500/15 text-rose-400',
-                'purple' => 'bg-purple-500/15 text-purple-400',
-                'blue' => 'bg-blue-500/15 text-blue-400',
-                default => 'bg-brand-600/15 text-brand-400',
-            };
-
-            $hoverBorderClass = match($color) {
-                'emerald' => 'hover:border-emerald-500/40',
-                'amber' => 'hover:border-amber-500/40',
-                'rose', 'red' => 'hover:border-rose-500/40',
-                'purple' => 'hover:border-purple-500/40',
-                'blue' => 'hover:border-blue-500/40',
-                default => 'hover:border-brand-600/40',
-            };
-
-            $hoverTextClass = match($color) {
-                'emerald' => 'group-hover:text-emerald-400',
-                'amber' => 'group-hover:text-amber-400',
-                'rose', 'red' => 'group-hover:text-rose-400',
-                'purple' => 'group-hover:text-purple-400',
-                'blue' => 'group-hover:text-blue-400',
-                default => 'group-hover:text-brand-400',
-            };
-
-            $html .= "<div class='bg-dark-surface border border-dark-border/60 rounded-2xl p-4 shadow-sm flex items-center justify-between {$hoverBorderClass} transition-all group'>";
-            $html .= "<div>";
-            $html .= "<span class='text-[11px] font-bold text-dark-muted block uppercase tracking-wider'>{$title}</span>";
-            $html .= "<div class='text-2xl font-extrabold text-white mt-1 {$hoverTextClass} transition-colors'>{$val}</div>";
+            $colorClass = sanitize((string)$color);
+            $html .= "<div class='admin-stat-card admin-stat-card--{$colorClass}'>";
+            $html .= "<div class='admin-stat-card__body'>";
+            $html .= "<span class='admin-stat-card__title'>{$title}</span>";
+            $html .= "<div class='admin-stat-card__value'>{$val}</div>";
             if ($subtitle !== null) {
-                $html .= "<span class='text-[11px] text-dark-muted block mt-0.5'>{$subtitle}</span>";
+                $html .= "<span class='admin-stat-card__subtitle'>{$subtitle}</span>";
             }
             $html .= "</div>";
-            $html .= "<div class='w-11 h-11 rounded-xl {$iconBgClass} flex items-center justify-center text-lg flex-shrink-0 transition-transform group-hover:scale-110'>";
+            $html .= "<div class='admin-stat-card__icon'>";
             $html .= "<i class='fa-solid {$icon}'></i>";
             $html .= "</div>";
             $html .= "</div>";
@@ -146,9 +80,17 @@ class TableHtmlRenderer
 
         if (empty($rows)) {
             $msg = $table->getEmptyMessage() !== '' ? $table->getEmptyMessage() : (string)__('admin.common.no_records');
-            return $assetLinks . "<div class='bg-dark-surface border border-dark-border rounded-xl p-8 text-center text-dark-muted text-base shadow-md'>"
-                . sanitize($msg) .
-                "</div>";
+            $icon = $table->getEmptyIcon() !== '' ? $table->getEmptyIcon() : 'fa-folder-open';
+            $desc = $table->getEmptyDescription();
+
+            $html = $assetLinks . "<div class='admin-empty-state'>";
+            $html .= "<div class='admin-empty-state__icon'><i class='fa-solid " . sanitize($icon) . "'></i></div>";
+            $html .= "<div class='admin-empty-state__text'>" . sanitize($msg) . "</div>";
+            if ($desc !== '') {
+                $html .= "<div class='admin-empty-state__subtext text-xs text-dark-muted mt-1 max-w-sm'>" . sanitize($desc) . "</div>";
+            }
+            $html .= "</div>";
+            return $html;
         }
 
         $allRows = $rows;
@@ -166,31 +108,31 @@ class TableHtmlRenderer
 
         $html = $assetLinks;
         $html .= $this->renderStatCards($table);
-        $html .= "<div class='bg-dark-surface border border-dark-border rounded-xl shadow-md data-table-container' data-table-container data-table-view-mode='table' data-bulk-url='{$bulkUrlAttr}' data-msg-bulk-title='{$bulkTitleAttr}' data-msg-bulk-text='{$bulkTextAttr}'>";
+        $html .= "<div class='admin-table-panel data-table-container' data-table-container data-table-view-mode='table' data-bulk-url='{$bulkUrlAttr}' data-msg-bulk-title='{$bulkTitleAttr}' data-msg-bulk-text='{$bulkTextAttr}'>";
 
         $html .= $this->renderToolbarWidgets($table);
         $html .= $this->renderBulkBar($table);
 
-        $html .= "<div class='overflow-x-auto transition-all' data-table-view='table'>";
-        $html .= "<table class='w-full text-left text-sm'>";
-        $html .= "<thead class='bg-dark-bg/80 text-dark-muted uppercase tracking-wider font-bold text-xs border-b border-dark-border'><tr>";
+        $html .= "<div class='admin-table__scroll' data-table-view='table'>";
+        $html .= "<table class='admin-table'>";
+        $html .= "<thead><tr>";
 
         if ($table->isBulkEnabled()) {
-            $html .= "<th class='px-4 py-4 text-center select-none w-10'>";
+            $html .= "<th class='admin-table__select-cell'>";
             $selectAllLabel = sanitize(__('admin.common.select_all'));
             $html .= "<input type='checkbox' class='table-checkbox' data-bulk-master aria-label='{$selectAllLabel}'>";
             $html .= "</th>";
         }
 
         foreach ($columns as $col) {
-            $alignClass = $col->align === 'right' ? 'text-right' : ($col->align === 'center' ? 'text-center' : 'text-left');
+            $alignClass = $col->align === 'right' ? 'admin-table__cell--right text-right' : ($col->align === 'center' ? 'admin-table__cell--center text-center' : '');
             $columnKey = sanitize($col->key);
-            $sortAttr = $col->sortable ? " data-column-key='{$columnKey}' data-sort-key='{$columnKey}' data-sort-dir='none' aria-sort='none' tabindex='0' class='px-6 py-4 {$alignClass} select-none cursor-pointer hover:text-white transition-colors'" : " data-column-key='{$columnKey}' class='px-6 py-4 {$alignClass}'";
-            $sortIcon = $col->sortable ? " <i class='sort-icon fa-solid fa-sort text-dark-muted/40 ml-1 text-xs'></i>" : "";
+            $sortAttr = $col->sortable ? " data-column-key='{$columnKey}' data-sort-key='{$columnKey}' data-sort-dir='none' aria-sort='none' tabindex='0' class='admin-table__head {$alignClass} admin-table__head--sortable'" : " data-column-key='{$columnKey}' class='admin-table__head {$alignClass}'";
+            $sortIcon = $col->sortable ? " <i class='sort-icon fa-solid fa-sort'></i>" : "";
             $html .= "<th{$sortAttr}>" . sanitize($col->label) . "{$sortIcon}</th>";
         }
         $html .= "</tr></thead>";
-        $html .= "<tbody class='divide-y divide-dark-border' data-table-body='table'>";
+        $html .= "<tbody data-table-body='table'>";
 
         foreach ($displayRows as $row) {
             $strValues = array_map(function($v) {
@@ -205,27 +147,27 @@ class TableHtmlRenderer
 
             $parentId = sanitize((string)($row['parent_id'] ?? 0));
             $depth = sanitize((string)($row['depth'] ?? 0));
-            $html .= "<tr class='hover:bg-dark-hover/50 transition-colors' data-table-row data-cat-id='{$rowId}' data-parent-id='{$parentId}' data-depth='{$depth}' data-search-text='{$searchData}'>";
+            $html .= "<tr class='admin-table__row' data-table-row data-cat-id='{$rowId}' data-parent-id='{$parentId}' data-depth='{$depth}' data-search-text='{$searchData}'>";
 
             if ($table->isBulkEnabled()) {
-                $html .= "<td class='px-4 py-4 text-center select-none w-10'>";
+                $html .= "<td class='admin-table__select-cell'>";
                 $selectLabel = sanitize(__('admin.common.select'));
                 $html .= "<input type='checkbox' class='table-checkbox' data-bulk-row value='{$rowId}' aria-label='{$selectLabel}'>";
                 $html .= "</td>";
             }
 
             foreach ($columns as $key => $col) {
-                $alignClass = $col->align === 'right' ? 'text-right' : ($col->align === 'center' ? 'text-center' : 'text-left');
+                $alignClass = $col->align === 'right' ? 'admin-table__cell--right text-right' : ($col->align === 'center' ? 'admin-table__cell--center text-center' : '');
                 $val = $row[$key] ?? '';
                 $formattedVal = $col->formatValue($val, $row);
                 $columnKey = sanitize((string)$key);
-                $html .= "<td data-column-key='{$columnKey}' class='px-6 py-4 {$alignClass} text-sm'>{$formattedVal}</td>";
+                $html .= "<td data-column-key='{$columnKey}' class='admin-table__cell {$alignClass}'>{$formattedVal}</td>";
             }
             $html .= "</tr>";
         }
         $html .= "</tbody></table></div>";
 
-        $html .= "<div class='hidden p-3 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5' data-table-view='cards' data-table-body='cards'>";
+        $html .= "<div class='admin-table__cards hidden' data-table-view='cards' data-table-body='cards'>";
         foreach ($displayRows as $row) {
             $strValues = array_map(function($v) {
                 if (is_array($v) || is_object($v)) {
@@ -239,12 +181,12 @@ class TableHtmlRenderer
             $parentId = sanitize((string)($row['parent_id'] ?? 0));
             $depth = sanitize((string)($row['depth'] ?? 0));
 
-            $html .= "<div class='bg-dark-bg border border-dark-border rounded-xl p-4 sm:p-5 space-y-3.5 hover:border-brand-600/50 transition-all flex flex-col justify-between shadow-sm' data-table-card data-cat-id='{$rowId}' data-sort-id='{$rowId}' data-parent-id='{$parentId}' data-depth='{$depth}' data-search-text='{$searchData}'>";
-            $html .= "<div class='space-y-3'>";
+            $html .= "<div class='admin-table-card' data-table-card data-cat-id='{$rowId}' data-sort-id='{$rowId}' data-parent-id='{$parentId}' data-depth='{$depth}' data-search-text='{$searchData}'>";
+            $html .= "<div class='admin-table-card__content'>";
 
             if ($table->isBulkEnabled()) {
-                $html .= "<div class='flex items-center justify-between pb-2 border-b border-dark-border/60'>";
-                $html .= "<span class='text-xs font-bold text-dark-muted'>" . sanitize(__('admin.common.select')) . "</span>";
+                $html .= "<div class='admin-table-card__selection'>";
+                $html .= "<span>" . sanitize(__('admin.common.select')) . "</span>";
                 $selectLabel = sanitize(__('admin.common.select'));
                 $html .= "<input type='checkbox' class='table-checkbox' data-bulk-row value='{$rowId}' aria-label='{$selectLabel}'>";
                 $html .= "</div>";
@@ -255,9 +197,9 @@ class TableHtmlRenderer
                 $label = sanitize($col->label);
                 $val = $row[$key] ?? '';
                 $formattedVal = $col->formatValue($val, $row);
-                $html .= "<div class='flex items-center justify-between text-sm gap-2 min-w-0 overflow-hidden'>
-                    <span class='text-xs font-bold uppercase tracking-wider text-dark-muted shrink-0'>{$label}</span>
-                    <div class='font-medium text-white text-right truncate min-w-0 flex-1 ml-auto overflow-hidden'>{$formattedVal}</div>
+                $html .= "<div class='admin-table-card__field'>
+                    <span class='admin-table-card__label'>{$label}</span>
+                    <div class='admin-table-card__value'>{$formattedVal}</div>
                 </div>";
             }
             $html .= "</div>";
@@ -266,7 +208,7 @@ class TableHtmlRenderer
                 $val = $row['actions'] ?? '';
                 $col = $columns['actions'];
                 $formattedVal = $col->formatValue($val, $row);
-                $html .= "<div class='pt-3.5 border-t border-dark-border/60 flex items-center justify-end'>{$formattedVal}</div>";
+                $html .= "<div class='admin-table-card__actions'>{$formattedVal}</div>";
             }
             $html .= "</div>";
         }

@@ -4,18 +4,7 @@ declare(strict_types=1);
 
 $user = $user ?? null;
 $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
-$userId = (int)($user->id ?? (current_user_id() ?? 0));
-$tenantId = 'default';
-
-$pref = null;
-if (function_exists('app') && app()->has(\App\Domain\Repositories\UserPreferenceRepositoryInterface::class)) {
-    try {
-        $pref = app(\App\Domain\Repositories\UserPreferenceRepositoryInterface::class)->findByUser($userId, $tenantId);
-    } catch (\Throwable) {
-        $pref = null;
-    }
-}
-
+$pref = $preferences ?? null;
 $feedTab = (string)($pref->default_feed_tab ?? 'community');
 $revision = (int)($pref->revision ?? 1);
 ?>

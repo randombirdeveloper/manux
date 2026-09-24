@@ -143,6 +143,11 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
         return $this->singletons;
     }
 
+    public function make(string $concrete, array $parameters = []): object
+    {
+        return $this->autowirer->build($concrete, $this);
+    }
+
     public function get(string $id): mixed
     {
         if (isset($this->instances[$id])) {
@@ -155,6 +160,10 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
 
         $this->resolveDeferred($id);
 
+        if (!$this->has($id)) {
+            throw new \Framework\Container\Exception\EntryNotFoundException("No entry found for identifier: {$id}");
+        }
+
         if (isset($this->resolving[$id])) {
             throw new Exception("Circular dependency detected: {$id}");
         }
@@ -162,11 +171,7 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
         $this->resolving[$id] = true;
 
         try {
-            if (!isset($this->bindings[$id])) {
-                $this->bind($id);
-            }
-
-            $concrete = $this->bindings[$id];
+            $concrete = $this->bindings[$id] ?? $id;
 
             if ($concrete instanceof \Closure) {
                 $object = $concrete($this);
@@ -186,12 +191,25 @@ class Container implements ContainerInterface, ServiceBinderInterface, ScopedCon
         }
     }
 
-    public function has(string $id): bool
+    public function hasBindingOrInstance(string $id): bool
     {
         return isset($this->bindings[$id])
             || isset($this->instances[$id])
             || isset($this->scopedInstances[$id])
             || isset($this->deferredProviders[$id]);
+    }
+
+    public function has(string $id): bool
+    {
+        if ($this->hasBindingOrInstance($id)) {
+            return true;
+        }
+
+        if (class_exists($id)) {
+            return $this->autowirer->canBuild($id, $this);
+        }
+
+        return false;
     }
 
     public static function getCachePath(): string

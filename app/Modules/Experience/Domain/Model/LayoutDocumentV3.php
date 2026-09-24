@@ -58,10 +58,7 @@ final class LayoutDocumentV3 implements JsonSerializable
             }
         }
 
-        return [
-            'valid' => empty($errors),
-            'errors' => $errors,
-        ];
+        return ['valid' => empty($errors), 'errors' => $errors];
     }
 
     public static function convertLegacySectionsToNodes(array $sections): array
@@ -69,55 +66,31 @@ final class LayoutDocumentV3 implements JsonSerializable
         $nodes = [];
         foreach ($sections as $sectionIndex => $section) {
             $sectionId = (string)($section['id'] ?? "section-{$sectionIndex}");
-            $sectionNode = [
-                'id' => $sectionId,
-                'type' => 'container',
-                'role' => 'section',
-                'props' => (array)($section['settings'] ?? []),
-                'children' => [],
-            ];
+            $sectionNode = ['id' => $sectionId, 'type' => 'container', 'role' => 'section', 'props' => (array)($section['settings'] ?? []), 'children' => []];
 
             foreach ((array)($section['rows'] ?? []) as $rowIndex => $row) {
                 $rowId = (string)($row['id'] ?? "{$sectionId}-row-{$rowIndex}");
-                $rowNode = [
-                    'id' => $rowId,
-                    'type' => 'container',
-                    'role' => 'row',
-                    'props' => (array)($row['settings'] ?? []),
-                    'children' => [],
-                ];
+                $rowNode = ['id' => $rowId, 'type' => 'container', 'role' => 'row', 'props' => (array)($row['settings'] ?? []), 'children' => []];
 
                 foreach ((array)($row['columns'] ?? []) as $colIndex => $column) {
                     $colId = (string)($column['id'] ?? "{$rowId}-col-{$colIndex}");
-                    $colNode = [
-                        'id' => $colId,
-                        'type' => 'container',
-                        'role' => 'column',
-                        'props' => (array)($column['settings'] ?? []),
-                        'children' => [],
-                    ];
+                    $colNode = ['id' => $colId, 'type' => 'container', 'role' => 'column', 'props' => (array)($column['settings'] ?? []), 'children' => []];
 
                     $widgets = $column['widgets'] ?? ($column['components'] ?? []);
                     foreach ((array)$widgets as $wIndex => $widget) {
-                        $widgetId = (string)($widget['id'] ?? "{$colId}-widget-{$wIndex}");
-                        $componentName = (string)($widget['component'] ?? ($widget['name'] ?? 'custom-html'));
                         $colNode['children'][] = [
-                            'id' => $widgetId,
+                            'id' => (string)($widget['id'] ?? "{$colId}-widget-{$wIndex}"),
                             'type' => 'component',
-                            'name' => $componentName,
+                            'name' => (string)($widget['component'] ?? ($widget['name'] ?? 'custom-html')),
                             'props' => (array)($widget['props'] ?? []),
                         ];
                     }
-
                     $rowNode['children'][] = $colNode;
                 }
-
                 $sectionNode['children'][] = $rowNode;
             }
-
             $nodes[] = $sectionNode;
         }
-
         return $nodes;
     }
 
@@ -131,18 +104,14 @@ final class LayoutDocumentV3 implements JsonSerializable
             $sectionSettings = (array)($sectionNode['props'] ?? []);
             $rows = [];
 
-            $childRows = (array)($sectionNode['children'] ?? []);
-            foreach ($childRows as $rIndex => $childRow) {
+            foreach ((array)($sectionNode['children'] ?? []) as $rIndex => $childRow) {
                 if (($childRow['role'] ?? '') === 'row' || ($childRow['type'] ?? '') === 'container') {
                     $rowId = (string)($childRow['id'] ?? "{$sectionId}-row-{$rIndex}");
-                    $rowSettings = (array)($childRow['props'] ?? []);
                     $columns = [];
 
-                    $childCols = (array)($childRow['children'] ?? []);
-                    foreach ($childCols as $cIndex => $childCol) {
+                    foreach ((array)($childRow['children'] ?? []) as $cIndex => $childCol) {
                         if (($childCol['role'] ?? '') === 'column' || ($childCol['type'] ?? '') === 'container') {
                             $colId = (string)($childCol['id'] ?? "{$rowId}-col-{$cIndex}");
-                            $colSettings = (array)($childCol['props'] ?? []);
                             $widgets = [];
 
                             foreach ((array)($childCol['children'] ?? []) as $w) {
@@ -154,16 +123,14 @@ final class LayoutDocumentV3 implements JsonSerializable
                                     ];
                                 }
                             }
-                            $columns[] = ['id' => $colId, 'settings' => $colSettings, 'widgets' => $widgets];
+                            $columns[] = ['id' => $colId, 'settings' => (array)($childCol['props'] ?? []), 'widgets' => $widgets];
                         }
                     }
-                    $rows[] = ['id' => $rowId, 'settings' => $rowSettings, 'columns' => $columns];
+                    $rows[] = ['id' => $rowId, 'settings' => (array)($childRow['props'] ?? []), 'columns' => $columns];
                 }
             }
-
             $sections[] = ['id' => $sectionId, 'settings' => $sectionSettings, 'rows' => $rows];
         }
-
         return $sections;
     }
 
@@ -176,9 +143,8 @@ final class LayoutDocumentV3 implements JsonSerializable
             if ($role === 'section' || str_starts_with($id, 'sec-') || str_starts_with($id, 'section-')) {
                 $sections[] = $node;
             } elseif (!empty($node['children']) && is_array($node['children'])) {
-                $nested = self::extractSectionNodes($node['children']);
-                foreach ($nested as $n) {
-                    $sections[] = $n;
+                foreach (self::extractSectionNodes($node['children']) as $nested) {
+                    $sections[] = $nested;
                 }
             }
         }
@@ -204,6 +170,18 @@ final class LayoutDocumentV3 implements JsonSerializable
             }
         }
         return null;
+    }
+
+    public function isDescendantOf(string $childId, string $ancestorId): bool
+    {
+        if ($childId === $ancestorId) {
+            return true;
+        }
+        $ancestor = $this->findNode($ancestorId);
+        if ($ancestor === null || empty($ancestor['children'])) {
+            return false;
+        }
+        return self::searchNodeInList($ancestor['children'], $childId) !== null;
     }
 
     public function removeNode(string $nodeId): bool
@@ -232,12 +210,18 @@ final class LayoutDocumentV3 implements JsonSerializable
     public function moveNode(string $nodeId, ?string $targetParentId, int $targetIndex): bool
     {
         $node = $this->findNode($nodeId);
-        if ($node === null) {
+        if ($node === null || $targetParentId === $nodeId) {
             return false;
         }
 
-        if ($targetParentId === $nodeId) {
-            return false;
+        if ($targetParentId !== null && $targetParentId !== '') {
+            if ($this->isDescendantOf($targetParentId, $nodeId)) {
+                return false;
+            }
+            $targetParent = $this->findNode($targetParentId);
+            if ($targetParent === null) {
+                return false;
+            }
         }
 
         $this->removeNode($nodeId);
@@ -273,6 +257,30 @@ final class LayoutDocumentV3 implements JsonSerializable
             }
         }
         return $nodes;
+    }
+
+    public function getNodePropsForBreakpoint(string $nodeId, string $breakpoint): array
+    {
+        $node = $this->findNode($nodeId);
+        $props = (array)($node['props'] ?? []);
+        $overrides = (array)($this->responsiveOverrides[$breakpoint][$nodeId] ?? []);
+        return array_merge($props, $overrides);
+    }
+
+    public function setResponsiveOverride(string $breakpoint, string $nodeId, array $overrides): void
+    {
+        if (!isset($this->responsiveOverrides[$breakpoint])) {
+            $this->responsiveOverrides[$breakpoint] = [];
+        }
+        $this->responsiveOverrides[$breakpoint][$nodeId] = $overrides;
+    }
+
+    public function removeResponsiveOverride(string $breakpoint, string $nodeId): void
+    {
+        unset($this->responsiveOverrides[$breakpoint][$nodeId]);
+        if (empty($this->responsiveOverrides[$breakpoint])) {
+            unset($this->responsiveOverrides[$breakpoint]);
+        }
     }
 
     public function toArray(): array

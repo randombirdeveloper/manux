@@ -220,4 +220,80 @@ class AdminRoutingAndAuthRedirectionIntegrationTest extends TestCase
             }
         }
     }
+
+    public function testAlreadyLoggedInAdminVisitingLoginReturnsAlreadyLoggedInView(): void
+    {
+        $app = \App\Core\FileLoader::load('bootstrap.app');
+        $level = ob_get_level();
+        try {
+            $_SESSION['user_id'] = 1;
+            $_SESSION['role_id'] = 1;
+            $_SESSION['user_name'] = 'Admin';
+            $request = new Psr7Request('GET', route_path('admin.login', [], 'tr'));
+            $response = $app->handle($request);
+            $this->assertSame(200, $response->getStatusCode());
+            $body = (string)$response->getBody();
+            $this->assertStringContainsString('admin-login-status-title', $body);
+            $this->assertStringContainsString(route_path('admin.dashboard'), $body);
+        } finally {
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+        }
+    }
+
+    public function testAdminLoginSuccessEmitsCookieAndAllowsDashboardAccess(): void
+    {
+        $app = \App\Core\FileLoader::load('bootstrap.app');
+        $level = ob_get_level();
+        try {
+            $_SESSION = [];
+            $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
+            $loginRequest = (new Psr7Request(
+                'POST',
+                route_path('admin.login.post', [], 'tr'),
+                ['Origin' => 'http://localhost', 'Host' => 'localhost']
+            ))->withParsedBody([
+                'username' => 'admin',
+                'password' => 'adminpass',
+                '_token' => $csrfToken,
+            ]);
+            $loginResponse = $app->handle($loginRequest);
+            $this->assertSame(302, $loginResponse->getStatusCode());
+            $this->assertTrue($loginResponse->hasHeader('Set-Cookie'));
+            $cookieHeader = $loginResponse->getHeaderLine('Set-Cookie');
+            $this->assertNotEmpty($cookieHeader);
+
+            $dashRequest = new Psr7Request('GET', route_path('admin.dashboard'));
+            $dashResponse = $app->handle($dashRequest);
+            $this->assertSame(200, $dashResponse->getStatusCode());
+        } finally {
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+        }
+    }
+
+    public function testAdminLogoutClearsSessionAndRedirects(): void
+    {
+        $app = \App\Core\FileLoader::load('bootstrap.app');
+        $level = ob_get_level();
+        try {
+            $_SESSION['user_id'] = 1;
+            $_SESSION['role_id'] = 1;
+            $logoutRequest = new Psr7Request('GET', route_path('admin.logout', [], 'tr'));
+            $logoutResponse = $app->handle($logoutRequest);
+            $this->assertSame(302, $logoutResponse->getStatusCode());
+            $this->assertArrayNotHasKey('user_id', $_SESSION);
+
+            $dashRequest = new Psr7Request('GET', route_path('admin.dashboard'));
+            $dashResponse = $app->handle($dashRequest);
+            $this->assertSame(302, $dashResponse->getStatusCode());
+            $this->assertStringContainsString(route_path('admin.login.post', [], 'tr'), $dashResponse->getHeaderLine('Location'));
+        } finally {
+            while (ob_get_level() > $level) {
+                ob_end_clean();
+            }
+        }
+    }
 }

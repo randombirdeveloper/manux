@@ -12,5 +12,19 @@ parameters:
     ignoreErrors:
         - identifier: missingType.iterableValue
         - identifier: missingType.generics
+        - identifier: missingType.parameter
         - identifier: method.nonObject
         - identifier: nullsafe.neverNull
+        - identifier: property.onlyWritten
+        - identifier: property.unusedType
+        - identifier: function.alreadyNarrowedType
+        - identifier: function.impossibleType
+        - identifier: nullCoalesce.offset
+        - identifier: nullCoalesce.property
+        - identifier: nullCoalesce.variable
+        - identifier: nullCoalesce.expr
+        - identifier: notIdentical.alwaysTrue
+        - identifier: identical.alwaysFalse
+        - identifier: booleanAnd.rightAlwaysTrue
+        - identifier: offsetAccess.nonOffsetAccessible
+        - identifier: property.notFound

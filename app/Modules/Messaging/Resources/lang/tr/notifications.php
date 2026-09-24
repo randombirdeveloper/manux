@@ -30,6 +30,7 @@ return [
         'filter_unread' => 'Okunmamış',
         'mark_all_read' => 'Tümünü okundu olarak işaretle',
         'title' => 'Bildirim Merkezi',
+        'view_all' => 'Tümünü Görüntüle',
     ],
     'digest' => [
         'subject_daily' => 'Günlük Forum Özeti',

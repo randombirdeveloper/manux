@@ -29,6 +29,7 @@ return array (
     'system' => 'System Settings & Security',
     'themes' => 'Theme & Extension Management',
     'threads' => 'Thread & Discussion Management',
+    'profile' => 'Profile & Media Permissions',
   ),
   'language' => 
   array (
@@ -64,6 +65,13 @@ return array (
     'edit_any' => 'Edit Any Post',
     'react' => 'React to Post',
     'view' => 'View Posts',
+  ),
+  'profile' => 
+  array (
+    'avatar_upload_denied' => 'You do not have permission to upload a custom avatar. Please choose an avatar from the gallery.',
+    'cover_upload_denied' => 'You do not have permission to upload a custom cover. Please choose an image from the gallery.',
+    'upload_avatar' => 'Upload Custom Avatar',
+    'upload_cover' => 'Upload Custom Cover',
   ),
   'role' => 
   array (

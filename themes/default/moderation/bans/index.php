@@ -24,7 +24,7 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
                 <label class="block text-xs font-medium text-slate-300 mb-1"><?= sanitize(__('moderation.category')) ?></label>
                 <select name="category_id" class="w-full bg-dark-card border border-dark-border rounded-lg px-3 py-2 text-white text-sm focus:border-indigo-500 focus:outline-none">
                     <?php foreach ($categories ?? [] as $cat): ?>
-                        <option value="<?= (int)$cat->id ?>"><?= sanitize($cat->name) ?></option>
+                        <option value="<?= (int)$cat->id ?>"><?= sanitize(localized_value($cat->name)) ?></option>
                     <?php endforeach; ?>
                 </select>
             </div>

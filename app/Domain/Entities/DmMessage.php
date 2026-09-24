@@ -11,6 +11,9 @@ class DmMessage
     public int $sender_id = 0;
     public string $body = '';
     public int $is_read = 0;
+    public int $deleted = 0;
+    public ?string $deleted_at = null;
+    public ?int $deleted_by = null;
     public string $created_at = '';
 
     public function __construct()

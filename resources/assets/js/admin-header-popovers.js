@@ -20,63 +20,65 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function createHeaderEmptyState(iconName, text) {
         const emptyState = document.createElement('div');
-        emptyState.className = 'p-6 text-center text-xs text-dark-muted';
+        emptyState.className = 'admin-popover-empty';
         const icon = createHeaderIcon(iconName);
         if (icon) {
-            icon.classList.add('text-brand-600', 'block', 'text-lg', 'mb-2', 'opacity-80');
+            icon.classList.add('admin-popover-empty__icon');
             emptyState.appendChild(icon);
         }
-        emptyState.appendChild(document.createTextNode(text));
+        const textNode = document.createElement('span');
+        textNode.textContent = text;
+        emptyState.appendChild(textNode);
         return emptyState;
     }
 
-    function createHeaderPopoverContent(title, time, body) {
+    function createHeaderPopoverContent(title, time, body, isUnread) {
         const content = document.createElement('div');
-        content.className = 'flex-1 min-w-0';
+        content.className = 'admin-popover-item__content';
         const header = document.createElement('div');
-        header.className = 'flex items-center justify-between gap-2';
+        header.className = 'admin-popover-item__header';
         const heading = document.createElement('h5');
-        heading.className = 'text-xs font-semibold text-white m-0 truncate item-title';
+        heading.className = 'admin-popover-item__title item-title';
         heading.textContent = title;
+        const timeWrap = document.createElement('div');
+        timeWrap.className = 'admin-popover-item__time-wrap';
         const timestamp = document.createElement('span');
-        timestamp.className = 'text-[10px] text-dark-muted flex-shrink-0';
+        timestamp.className = 'admin-popover-item__time';
         timestamp.textContent = time;
-        header.append(heading, timestamp);
+        timeWrap.appendChild(timestamp);
+        if (isUnread) {
+            const dot = document.createElement('span');
+            dot.className = 'admin-popover-item__unread-dot';
+            timeWrap.appendChild(dot);
+        }
+        header.append(heading, timeWrap);
         const message = document.createElement('p');
-        message.className = 'text-xs text-dark-muted m-0 mt-1 line-clamp-1 item-text';
+        message.className = 'admin-popover-item__text item-text';
         message.textContent = body;
         content.append(header, message);
         return content;
     }
 
-    function createHeaderUnreadIndicator() {
-        const indicator = document.createElement('span');
-        indicator.className = 'w-2 h-2 rounded-full bg-brand-600 flex-shrink-0 mt-1.5';
-        return indicator;
-    }
-
     function createMessagePopoverItem(message) {
         const item = document.createElement('div');
-        item.className = `p-3.5 flex items-start gap-3 transition-colors cursor-pointer header-popover-item${message.unread ? ' unread-item bg-brand-600/5' : ''}`;
+        item.className = `admin-popover-item header-popover-item${message.unread ? ' admin-popover-item--unread unread-item' : ''}`;
         item.dataset.msgId = String(message.id || '');
-        const initials = document.createElement('div');
-        initials.className = 'w-9 h-9 rounded-full bg-brand-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0 shadow-sm';
-        initials.textContent = message.initials || uiText.privateMessageInitials || 'OM';
-        item.append(initials, createHeaderPopoverContent(message.sender || uiText.systemSender || 'System', message.time || '', message.excerpt || message.title || ''));
-        if (message.unread) item.appendChild(createHeaderUnreadIndicator());
+        const avatar = document.createElement('div');
+        avatar.className = 'admin-popover-item__avatar';
+        avatar.textContent = message.initials || uiText.privateMessageInitials || 'OM';
+        item.append(avatar, createHeaderPopoverContent(message.sender || uiText.systemSender || 'System', message.time || '', message.excerpt || message.title || '', message.unread));
         return item;
     }
 
     function createNotificationPopoverItem(notification) {
         const item = document.createElement('div');
-        item.className = `p-3.5 flex items-start gap-3 transition-colors cursor-pointer header-popover-item${notification.unread ? ' unread-item bg-brand-600/5' : ''}`;
+        item.className = `admin-popover-item header-popover-item${notification.unread ? ' admin-popover-item--unread unread-item' : ''}`;
         item.dataset.notifId = String(notification.id || '');
         const iconBox = document.createElement('div');
-        iconBox.className = 'w-9 h-9 rounded-xl bg-brand-500/15 text-brand-400 text-sm flex items-center justify-center flex-shrink-0';
+        iconBox.className = 'admin-popover-item__icon';
         const bellIcon = createHeaderIcon('fa-bell');
         if (bellIcon) iconBox.appendChild(bellIcon);
-        item.append(iconBox, createHeaderPopoverContent(notification.title || '', notification.time || '', notification.text || ''));
-        if (notification.unread) item.appendChild(createHeaderUnreadIndicator());
+        item.append(iconBox, createHeaderPopoverContent(notification.title || '', notification.time || '', notification.text || '', notification.unread));
         return item;
     }
 
@@ -183,38 +185,41 @@ document.addEventListener('DOMContentLoaded', () => {
     loadPrivateMessagesFromDb();
     loadNotificationsFromDb();
 
+    function closeAllHeaderPopovers() {
+        document.querySelectorAll('#header-messages-dropdown, #header-notifications-dropdown, #header-user-dropdown, #header-language-dropdown').forEach(d => d.classList.add('hidden'));
+        document.querySelectorAll('#header-user-chevron').forEach(c => c.classList.remove('rotate-180'));
+        const langBtnEl = document.querySelector('#header-language-toggle');
+        if (langBtnEl) langBtnEl.setAttribute('aria-expanded', 'false');
+    }
+
+    function toggleHeaderDropdown(btn, containerId, dropdownId) {
+        const container = btn.closest(containerId) || btn.parentElement;
+        const dropdown = container?.querySelector(dropdownId);
+        if (!dropdown) return;
+        const willOpen = dropdown.classList.contains('hidden');
+        closeAllHeaderPopovers();
+        if (willOpen) {
+            dropdown.classList.remove('hidden');
+            btn.setAttribute('aria-expanded', 'true');
+            const chevron = container.querySelector('#header-user-chevron');
+            if (chevron) chevron.classList.add('rotate-180');
+        }
+    }
+
     document.addEventListener('click', (e) => {
         const langBtn = e.target.closest('#header-language-toggle');
         if (langBtn) {
             e.preventDefault();
             e.stopPropagation();
-            const container = langBtn.closest('#header-language-container') || langBtn.parentElement;
-            const langDropdown = container?.querySelector('#header-language-dropdown');
-            document.querySelectorAll('#header-messages-dropdown, #header-notifications-dropdown, #header-user-dropdown').forEach(d => d.classList.add('hidden'));
-            document.querySelectorAll('#header-user-chevron').forEach(c => c.classList.remove('rotate-180'));
-            if (langDropdown) {
-                const willOpen = langDropdown.classList.contains('hidden');
-                langDropdown.classList.toggle('hidden');
-                langBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-            }
+            toggleHeaderDropdown(langBtn, '#header-language-container', '#header-language-dropdown');
             return;
-        }
-
-        if (!e.target.closest('#header-language-container')) {
-            document.querySelectorAll('#header-language-dropdown').forEach(d => d.classList.add('hidden'));
-            const langBtnEl = document.querySelector('#header-language-toggle');
-            if (langBtnEl) langBtnEl.setAttribute('aria-expanded', 'false');
         }
 
         const msgBtn = e.target.closest('#header-messages-toggle');
         if (msgBtn) {
             e.preventDefault();
             e.stopPropagation();
-            const container = msgBtn.closest('#header-messages-container') || msgBtn.parentElement;
-            const dropdown = container?.querySelector('#header-messages-dropdown');
-            document.querySelectorAll('#header-notifications-dropdown, #header-user-dropdown, #header-language-dropdown').forEach(d => d.classList.add('hidden'));
-            document.querySelectorAll('#header-user-chevron').forEach(c => c.classList.remove('rotate-180'));
-            if (dropdown) dropdown.classList.toggle('hidden');
+            toggleHeaderDropdown(msgBtn, '#header-messages-container', '#header-messages-dropdown');
             return;
         }
 
@@ -222,11 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (notifBtn) {
             e.preventDefault();
             e.stopPropagation();
-            const container = notifBtn.closest('#header-notifications-container') || notifBtn.parentElement;
-            const dropdown = container?.querySelector('#header-notifications-dropdown');
-            document.querySelectorAll('#header-messages-dropdown, #header-user-dropdown, #header-language-dropdown').forEach(d => d.classList.add('hidden'));
-            document.querySelectorAll('#header-user-chevron').forEach(c => c.classList.remove('rotate-180'));
-            if (dropdown) dropdown.classList.toggle('hidden');
+            toggleHeaderDropdown(notifBtn, '#header-notifications-container', '#header-notifications-dropdown');
             return;
         }
 
@@ -234,14 +235,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (userBtn) {
             e.preventDefault();
             e.stopPropagation();
-            const container = userBtn.closest('#header-user-container') || userBtn.parentElement;
-            const dropdown = container?.querySelector('#header-user-dropdown');
-            const chevron = container?.querySelector('#header-user-chevron');
-            document.querySelectorAll('#header-messages-dropdown, #header-notifications-dropdown, #header-language-dropdown').forEach(d => d.classList.add('hidden'));
-            if (dropdown) {
-                const isHidden = dropdown.classList.toggle('hidden');
-                if (chevron) chevron.classList.toggle('rotate-180', !isHidden);
-            }
+            toggleHeaderDropdown(userBtn, '#header-user-container', '#header-user-dropdown');
             return;
         }
 
@@ -252,16 +246,8 @@ document.addEventListener('DOMContentLoaded', () => {
             privateMessages.forEach(m => m.unread = false);
             renderMessages();
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-            const conversationsMarkAllUrl = document.getElementById('header-messages-container')?.dataset.conversationsMarkAllUrl || window.__appConfig?.api?.conversationsMarkAllRead;
-            if (!conversationsMarkAllUrl) return;
-            fetch(conversationsMarkAllUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken
-                }
-            }).catch(() => {});
+            const url = document.getElementById('header-messages-container')?.dataset.conversationsMarkAllUrl || window.__appConfig?.api?.conversationsMarkAllRead;
+            if (url) fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken } }).catch(() => {});
             return;
         }
 
@@ -272,37 +258,17 @@ document.addEventListener('DOMContentLoaded', () => {
             notifications.forEach(n => n.unread = false);
             renderNotifications();
             const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-            const notificationsMarkAllUrl = document.getElementById('header-notifications-container')?.dataset.notificationsMarkAllUrl || window.__appConfig?.api?.notificationsMarkAllRead;
-            if (!notificationsMarkAllUrl) return;
-            fetch(notificationsMarkAllUrl, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken
-                }
-            }).catch(() => {});
+            const url = document.getElementById('header-notifications-container')?.dataset.notificationsMarkAllUrl || window.__appConfig?.api?.notificationsMarkAllRead;
+            if (url) fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken } }).catch(() => {});
             return;
         }
 
-        if (!e.target.closest('#header-messages-container')) {
-            document.querySelectorAll('#header-messages-dropdown').forEach(d => d.classList.add('hidden'));
-        }
-        if (!e.target.closest('#header-notifications-container')) {
-            document.querySelectorAll('#header-notifications-dropdown').forEach(d => d.classList.add('hidden'));
-        }
-        if (!e.target.closest('#header-user-container')) {
-            document.querySelectorAll('#header-user-dropdown').forEach(d => d.classList.add('hidden'));
-            document.querySelectorAll('#header-user-chevron').forEach(c => c.classList.remove('rotate-180'));
+        if (!e.target.closest('#header-messages-container, #header-notifications-container, #header-user-container, #header-language-container')) {
+            closeAllHeaderPopovers();
         }
     });
 
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-            document.querySelectorAll('#header-messages-dropdown, #header-notifications-dropdown, #header-user-dropdown, #header-language-dropdown').forEach(d => d.classList.add('hidden'));
-            document.querySelectorAll('#header-user-chevron').forEach(c => c.classList.remove('rotate-180'));
-            const langBtnEl = document.querySelector('#header-language-toggle');
-            if (langBtnEl) langBtnEl.setAttribute('aria-expanded', 'false');
-        }
+        if (e.key === 'Escape') closeAllHeaderPopovers();
     });
 });

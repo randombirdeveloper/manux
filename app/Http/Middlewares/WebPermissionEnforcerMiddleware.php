@@ -54,7 +54,7 @@ final class WebPermissionEnforcerMiddleware implements MiddlewareInterface
 
     private function resolveUserId(ServerRequestInterface $request): int
     {
-        $attrUserId = (int)$request->getAttribute('auth_user_id', 0);
+        $attrUserId = (int)($request->getAttribute('auth_user_id', 0) ?: $request->getAttribute('user_id', 0));
         if ($attrUserId > 0) {
             return $attrUserId;
         }
@@ -63,7 +63,7 @@ final class WebPermissionEnforcerMiddleware implements MiddlewareInterface
             session_start();
         }
 
-        $sessionUserId = $_SESSION['user_id'] ?? null;
+        $sessionUserId = $_SESSION['user_id'] ?? $_SESSION['user']['id'] ?? $_SESSION['admin_user_id'] ?? null;
         if (is_int($sessionUserId) || (is_string($sessionUserId) && ctype_digit($sessionUserId))) {
             return max(0, (int)$sessionUserId);
         }

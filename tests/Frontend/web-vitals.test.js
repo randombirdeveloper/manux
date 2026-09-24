@@ -34,13 +34,19 @@ describe('Core Web Vitals', () => {
   });
 
   it('calculates ratings correctly for INP and FID thresholds', () => {
-    expect(getRating('fid', 50)).toBe('good');
-    expect(getRating('fid', 250)).toBe('needs-improvement');
-    expect(getRating('fid', 400)).toBe('poor');
-
-    expect(getRating('inp', 120)).toBe('good');
-    expect(getRating('inp', 350)).toBe('needs-improvement');
+    expect(getRating('inp', 150)).toBe('good');
+    expect(getRating('inp', 300)).toBe('needs-improvement');
     expect(getRating('inp', 600)).toBe('poor');
+    expect(getRating('fid', 80)).toBe('good');
+    expect(getRating('fid', 200)).toBe('needs-improvement');
+    expect(getRating('fid', 400)).toBe('poor');
+  });
+
+  it('calculates ratings correctly for FCP thresholds', () => {
+    expect(getRating('fcp', 1200)).toBe('good');
+    expect(getRating('fcp', 1800)).toBe('good');
+    expect(getRating('fcp', 2400)).toBe('needs-improvement');
+    expect(getRating('fcp', 3500)).toBe('poor');
   });
 
   it('initializes window.__vitals and reports navigation TTFB', () => {

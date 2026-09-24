@@ -20,6 +20,7 @@ class Breadcrumb
         'social' => ['parent' => 'system', 'label_key' => 'social', 'icon' => 'fa-share-nodes'],
         'private_messages' => ['parent' => 'system', 'label_key' => 'private_messages', 'icon' => 'fa-paper-plane'],
         'settings' => ['parent' => 'system', 'label_key' => 'settings', 'icon' => 'fa-sliders'],
+        'announcements' => ['parent' => 'content_tools', 'label_key' => 'announcements', 'icon' => 'fa-bullhorn'],
     ];
 
     public static function render(string $activeRoute = ''): string
@@ -35,13 +36,27 @@ class Breadcrumb
             'icon' => 'fa-layer-group',
         ];
 
-        $parentLabel = function_exists('__') ? __("admin.nav.{$meta['parent']}") : ucfirst($meta['parent']);
-        $itemLabel = function_exists('__') ? __("admin.nav.{$meta['label_key']}") : ucfirst($meta['label_key']);
+        $parentKey = "admin.nav.{$meta['parent']}";
+        $rawParent = function_exists('__') ? __($parentKey) : null;
+        $parentLabel = ($rawParent && $rawParent !== $parentKey) ? $rawParent : ucfirst(str_replace('_', ' ', $meta['parent']));
+
+        $itemKey = "admin.nav.{$meta['label_key']}";
+        $rawItem = function_exists('__') ? __($itemKey) : null;
+        if (!$rawItem || $rawItem === $itemKey) {
+            $moduleKey = "admin.modules.{$meta['label_key']}.title";
+            $rawModule = function_exists('__') ? __($moduleKey) : null;
+            if ($rawModule && $rawModule !== $moduleKey) {
+                $rawItem = $rawModule;
+            } else {
+                $rawItem = ucfirst(str_replace('_', ' ', $meta['label_key']));
+            }
+        }
+        $itemLabel = $rawItem;
         $dashboardUrl = route('admin.dashboard');
         $adminTitle = function_exists('__') ? __('admin.title') : 'Admin';
         $breadcrumbAria = function_exists('__') ? __('admin.common.breadcrumb') : 'Breadcrumb';
 
-        $html = "<nav class='breadcrumb-container flex items-center gap-2 text-xs py-2 px-1 text-dark-muted mb-4 select-none' aria-label='" . sanitize($breadcrumbAria) . "'>";
+        $html = "<nav class='admin-breadcrumb breadcrumb-container flex items-center gap-2 text-xs py-2 px-1 text-dark-muted mb-4 select-none' aria-label='" . sanitize($breadcrumbAria) . "'>";
         $html .= "<a href='{$dashboardUrl}' class='flex items-center gap-1.5 text-dark-muted hover:text-brand-600 font-medium transition-colors no-underline'>";
         $html .= "<i class='fa-solid fa-house text-[11px]'></i>";
         $html .= "<span>" . sanitize($adminTitle) . "</span>";

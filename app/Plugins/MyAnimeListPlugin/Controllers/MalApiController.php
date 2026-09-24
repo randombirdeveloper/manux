@@ -51,6 +51,10 @@ class MalApiController extends ApiController
 
         $profile = $this->client->linkAccount($currentUserId, $username);
 
+        if (!$profile instanceof MalProfile) {
+            return $this->jsonError('plugins.mal.link_required', 400);
+        }
+
         return $this->jsonResponse([
             'message' => __('plugins.mal.linked_success'),
             'mal_username' => $profile->mal_username,

@@ -99,6 +99,7 @@ return [
     'routes.experience.web' => 'app/Modules/Experience/Infrastructure/Http/Routes/web.php',
     'routes.experience.api' => 'app/Modules/Experience/Infrastructure/Http/Routes/api.php',
     'routes.experience.web_themes' => 'app/Modules/Experience/Infrastructure/Http/Routes/web_themes.php',
+    'routes.experience.web_login_appearance' => 'app/Modules/Experience/Infrastructure/Http/Routes/web_login_appearance.php',
     'routes.experience.web_layout_media' => 'app/Modules/Experience/Infrastructure/Http/Routes/web_layout_media.php',
     'routes.experience.design_api' => 'app/Modules/Experience/Infrastructure/Http/Routes/design_api.php',
     'routes.experience.layout_api' => 'app/Modules/Experience/Infrastructure/Http/Routes/layout_api.php',
@@ -190,4 +191,7 @@ return [
     'plugin.social_media.views.links' => 'app/Plugins/SocialMediaPlugin/Resources/views/components/links.php',
     'plugin.pwa.views.fragments.head' => 'app/Plugins/PwaPlugin/Resources/views/fragments/head.php',
     'plugin.pwa.views.fragments.scripts' => 'app/Plugins/PwaPlugin/Resources/views/fragments/scripts.php',
+    'plugin.spoiler.views.toolbar_button' => 'app/Plugins/SpoilerPlugin/Resources/views/toolbar_button.php',
+    'plugin.multi_lang.views.category_tabs' => 'app/Plugins/MultiLanguageContentPlugin/Resources/views/admin/category_tabs.php',
+    'plugin.multi_lang.views.blog_tabs' => 'app/Plugins/MultiLanguageContentPlugin/Resources/views/admin/blog_tabs.php',
 ];

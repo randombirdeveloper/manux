@@ -60,13 +60,15 @@ final class BreadcrumbComponent extends AbstractComponent
                 if ($parentId > 0 && function_exists('app') && app()->has(\App\Domain\Repositories\CategoryRepositoryInterface::class)) {
                     $parentCat = app(\App\Domain\Repositories\CategoryRepositoryInterface::class)->find($parentId);
                     if ($parentCat !== null) {
-                        $pName = is_object($parentCat) ? (string)($parentCat->name ?? '') : (string)($parentCat['name'] ?? '');
+                        $pRaw = is_object($parentCat) ? ($parentCat->name ?? '') : ($parentCat['name'] ?? '');
+                        $pName = localized_value($pRaw);
                         $pSlug = is_object($parentCat) ? (string)($parentCat->slug ?? (string)$parentId) : (string)($parentCat['slug'] ?? (string)$parentId);
                         $pUrl = route('categories.show', ['slug' => $pSlug, 'id' => (string)$parentId]);
                         $breadcrumbs[] = ['label' => $pName, 'url' => $pUrl, 'active' => false];
                     }
                 }
-                $catName = is_object($cat) ? (string)($cat->name ?? '') : (string)($cat['name'] ?? '');
+                $catRaw = is_object($cat) ? ($cat->name ?? '') : ($cat['name'] ?? '');
+                $catName = localized_value($catRaw);
                 $catSlug = is_object($cat) ? (string)($cat->slug ?? (string)$catId) : (string)($cat['slug'] ?? (string)$catId);
                 $catUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId]);
                 $isCatActive = !isset($slots['thread']);
@@ -124,7 +126,7 @@ final class BreadcrumbComponent extends AbstractComponent
                 }
                 $html .= "<span itemprop='name'>{$label}</span>";
             } else {
-                $html .= "<a itemprop='item' href='{$url}' hx-boost='false'>";
+                $html .= "<a itemprop='item' href='{$url}'>";
                 if ($i === 0 && $showHome) {
                     $html .= "<i class='fa-solid fa-house breadcrumb-item__icon mr-1' aria-hidden='true'></i>";
                 }

@@ -438,3 +438,16 @@
     color: var(--color-text-dim);
     margin-top: 2px;
 }
+
+.category-search__input::-webkit-search-cancel-button,
+.category-search__input::-webkit-search-decoration,
+.category-search__input::-webkit-search-results-button,
+.category-search__input::-webkit-search-results-decoration {
+    display: none;
+    -webkit-appearance: none;
+}
+
+.category-search__clear-btn[hidden] {
+    display: none !important;
+}
+

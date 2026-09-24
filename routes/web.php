@@ -16,6 +16,7 @@ if (isset($router) && $router instanceof Router) {
         ['post', '/reset-password', ['App\Http\Controllers\Web\AuthWebController', 'resetPassword']],
         ['get', '/sitemap.xml', ['App\Http\Controllers\Web\SitemapWebController', 'index']],
         ['get', '/robots.txt', ['App\Http\Controllers\Web\SitemapWebController', 'robots']],
+        ['get', '/test/maintenance', ['App\Http\Controllers\Web\MaintenancePreviewWebController', 'show']],
     ];
 
     foreach ($webFallbackRoutes as [$method, $path, $handler]) {

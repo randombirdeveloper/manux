@@ -15,7 +15,7 @@ class ThreadCardRenderer
         $replyCount = (int)($thread->reply_count ?? ($thread->posts_count ?? 0));
         $createdAt = TextPresenter::safeText(substr((string)($thread->created_at ?? ''), 0, 10));
         $authorName = TextPresenter::safeText((string)($thread->author_name ?? ($thread->username ?? __('admin.common.admin_user'))));
-        $authorAvatar = (string)($thread->author_avatar ?? ($thread->avatar ?? ''));
+        $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($thread->author_avatar ?? ($thread->avatar ?? '')));
         $initials = mb_strtoupper(mb_substr($authorName !== '' ? $authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
         $prefixName = !empty($thread->prefix_name) ? TextPresenter::safeText((string)$thread->prefix_name) : null;
         $isPinned = !empty($thread->is_pinned);
@@ -25,7 +25,7 @@ class ThreadCardRenderer
         $threadUrl = thread_url($thread);
 
         $avatarMarkup = $authorAvatar !== ''
-            ? "<img src='" . sanitize($authorAvatar) . "' alt='{$authorName}' class='thread-card__avatar' />"
+            ? "<img src='" . sanitize($authorAvatar) . "' alt='{$authorName}' class='thread-card__avatar avatar' data-media-type='avatar' />"
             : "<span class='avatar-fallback avatar-fallback--md'>{$initials}</span>";
 
         $pinnedBadge = $isPinned ? "<span class='badge badge--primary text-[10px]'><i class='fa-solid fa-thumbtack mr-1'></i>" . sanitize((string)__('messages.pinned')) . "</span>" : "";

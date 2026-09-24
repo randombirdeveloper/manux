@@ -1,4 +1,6 @@
 import { initSidebarNav } from './sidebar-nav.js';
+import { resolveActiveLink } from './navigation/active-link-resolver.js';
+import { initThemeModeToggle } from './theme/theme-mode-toggle.js';
 
 let globalListenersBound = false;
 
@@ -22,6 +24,11 @@ export function initHeader(root = document) {
   if (typeof document === 'undefined') return;
 
   initSidebarNav(root);
+  initThemeModeToggle(root);
+  var navLinks = (root || document).querySelectorAll('.site-header__nav-link, .mobile-nav-link');
+  if (navLinks.length > 0) {
+    resolveActiveLink(navLinks);
+  }
 
   var btn = root.querySelector ? root.querySelector('#mobile-menu-toggle') : document.getElementById('mobile-menu-toggle');
   var menu = root.querySelector ? root.querySelector('#mobile-nav-menu') : document.getElementById('mobile-nav-menu');
@@ -178,7 +185,7 @@ export function initHeader(root = document) {
         }
       }
 
-      if (!e.target.closest('.dropdown')) {
+      if (!e.target.closest('.dropdown') || e.target.closest('.dropdown a, .dropdown-item')) {
         closeAllDropdowns();
       }
 

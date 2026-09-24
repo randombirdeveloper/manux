@@ -17,6 +17,63 @@ final class DmChatApiController extends ApiController
         $this->manager = $manager ?? app(DirectMessageManagerInterface::class);
     }
 
+    public function recipients(ServerRequestInterface $request): Psr7Response
+    {
+        $userId = $this->resolveUserId($request);
+        if ($userId <= 0) {
+            return $this->jsonError('errors.unauthorized', 401);
+        }
+
+        $params = $request->getQueryParams();
+        $query = trim((string)($params['q'] ?? $params['query'] ?? ''));
+
+        if (mb_strlen($query, 'UTF-8') < 2) {
+            return $this->jsonResponse([
+                'count' => 0,
+                'users' => [],
+            ]);
+        }
+
+        $tenantId = (int)$request->getAttribute('tenant_id', 0);
+        $userRepo = function_exists('app') && app()->has(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)
+            ? app(\App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface::class)
+            : null;
+
+        $results = [];
+        if ($userRepo !== null) {
+            $criteria = [
+                'username' => ['operator' => 'LIKE', 'value' => '%' . $query . '%'],
+                'is_active' => true,
+            ];
+            if ($tenantId > 0) {
+                $criteria['tenant_id'] = $tenantId;
+            }
+
+            $users = $userRepo->findBy($criteria, ['username' => 'ASC'], 20);
+            foreach ($users as $u) {
+                $uId = (int)($u->id ?? 0);
+                if ($uId <= 0 || $uId === $userId) {
+                    continue;
+                }
+                $rawAvatar = (string)($u->avatar ?? '');
+                $avatarUrl = $rawAvatar !== '' && class_exists(\App\Core\UploadPathConfig::class)
+                    ? (\App\Core\UploadPathConfig::getAvatarUrl($rawAvatar) ?: $rawAvatar)
+                    : ($rawAvatar !== '' ? $rawAvatar : null);
+
+                $results[] = [
+                    'id' => $uId,
+                    'username' => (string)$u->username,
+                    'avatar_url' => $avatarUrl,
+                ];
+            }
+        }
+
+        return $this->jsonResponse([
+            'count' => count($results),
+            'users' => $results,
+        ]);
+    }
+
     public function conversations(ServerRequestInterface $request): Psr7Response
     {
         $userId = $this->resolveUserId($request);
@@ -114,6 +171,68 @@ final class DmChatApiController extends ApiController
         $success = $this->manager->markAsRead($cId, $userId, $tenantId);
 
         return $this->jsonResponse(['success' => $success]);
+    }
+
+    public function delete(ServerRequestInterface $request, int|string $id = 0): Psr7Response
+    {
+        $userId = $this->resolveUserId($request);
+        if ($userId <= 0) {
+            return $this->jsonError('errors.unauthorized', 401);
+        }
+
+        $messageId = (int)$id;
+        if ($messageId <= 0) {
+            return $this->jsonError('messages.dm_message_not_found', 404);
+        }
+
+        $success = $this->manager->deleteMessage($messageId, $userId);
+        if (!$success) {
+            return $this->jsonError('messages.dm_delete_unauthorized', 403);
+        }
+
+        return $this->jsonResponse(['success' => true]);
+    }
+
+    public function typing(ServerRequestInterface $request, int|string $id = 0): Psr7Response
+    {
+        $userId = $this->resolveUserId($request);
+        if ($userId <= 0) {
+            return $this->jsonError('errors.unauthorized', 401);
+        }
+
+        $cId = (int)$id;
+        $body = (array)$request->getParsedBody();
+        $isTyping = isset($body['is_typing']) ? (bool)$body['is_typing'] : true;
+
+        $success = $this->manager->setTyping($cId, $userId, $isTyping);
+        return $this->jsonResponse(['success' => $success]);
+    }
+
+    public function seen(ServerRequestInterface $request, int|string $id = 0): Psr7Response
+    {
+        $userId = $this->resolveUserId($request);
+        if ($userId <= 0) {
+            return $this->jsonError('errors.unauthorized', 401);
+        }
+
+        $cId = (int)$id;
+        $body = (array)$request->getParsedBody();
+        $lastSeenId = (int)($body['last_seen_message_id'] ?? $body['message_id'] ?? 0);
+
+        $success = $this->manager->markSeen($cId, $userId, $lastSeenId);
+        return $this->jsonResponse(['success' => $success]);
+    }
+
+    public function status(ServerRequestInterface $request, int|string $id = 0): Psr7Response
+    {
+        $userId = $this->resolveUserId($request);
+        if ($userId <= 0) {
+            return $this->jsonError('errors.unauthorized', 401);
+        }
+
+        $cId = (int)$id;
+        $status = $this->manager->getConversationStatus($cId, $userId);
+        return $this->jsonResponse($status);
     }
 
     private function resolveUserId(ServerRequestInterface $request): int

@@ -43,13 +43,17 @@ final class RemovePostReactionHandler implements CommandHandlerInterface
         );
 
         if ($removed && $this->streamProvider !== null) {
-            $channel = "thread_{$post->thread_id}";
-            $this->streamProvider->broadcastEvent($channel, 'reaction.updated', [
-                'post_id' => $command->postId,
-                'reaction_type' => $command->reactionType,
-                'action' => 'removed',
-                'user_id' => $command->userId,
-            ]);
+            try {
+                $channel = "thread_{$post->thread_id}";
+                $this->streamProvider->broadcastEvent($channel, 'reaction.updated', [
+                    'post_id' => $command->postId,
+                    'reaction_type' => $command->reactionType,
+                    'action' => 'removed',
+                    'user_id' => $command->userId,
+                ]);
+            } catch (\Throwable $e) {
+                error_log($e->getMessage());
+            }
         }
 
         return $removed;

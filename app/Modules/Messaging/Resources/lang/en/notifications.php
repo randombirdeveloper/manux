@@ -30,6 +30,7 @@ return [
         'filter_unread' => 'Unread',
         'mark_all_read' => 'Mark all as read',
         'title' => 'Notification Center',
+        'view_all' => 'View All',
     ],
     'digest' => [
         'subject_daily' => 'Daily Forum Digest',

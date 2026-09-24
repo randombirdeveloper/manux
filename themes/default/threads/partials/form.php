@@ -165,7 +165,8 @@ if ($isEdit) {
                         <?php foreach ($categories as $cat): ?>
                             <?php
                             $cId = (int)($cat->id ?? ($cat['id'] ?? 0));
-                            $cName = (string)($cat->name ?? ($cat['name'] ?? ''));
+                            $rawName = $cat->name ?? ($cat['name'] ?? '');
+                            $cName = localized_value($rawName);
                             ?>
                             <option value="<?= $cId ?>" <?= $valCategoryId === $cId ? 'selected' : '' ?>>
                                 <?= sanitize($cName) ?>
@@ -212,6 +213,7 @@ if ($isEdit) {
                         <button type="button" id="btnInsertLink" class="wysiwyg-btn" title="<?= sanitize((string)__('threads.link')) ?>" aria-label="<?= sanitize((string)__('threads.link')) ?>"><i class="fa-solid fa-link"></i></button>
                         <button type="button" id="btnInsertImage" class="wysiwyg-btn" title="<?= sanitize((string)__('threads.image')) ?>" aria-label="<?= sanitize((string)__('threads.image')) ?>"><i class="fa-solid fa-image"></i></button>
                         <button type="button" id="btnInsertEmoji" class="wysiwyg-btn" title="<?= sanitize((string)__('threads.emoji')) ?>" aria-label="<?= sanitize((string)__('threads.emoji')) ?>"><i class="fa-solid fa-face-smile"></i></button>
+                        <?= ThemeHookEngine::getInstance()->renderHook('threads_editor_toolbar') ?>
                         <button type="button" class="wysiwyg-btn wysiwyg-btn--danger" data-cmd="removeFormat" title="<?= sanitize((string)__('threads.clear_format')) ?>" aria-label="<?= sanitize((string)__('threads.clear_format')) ?>"><i class="fa-solid fa-eraser"></i></button>
                     </div>
 

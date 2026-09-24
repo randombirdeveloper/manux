@@ -1,7 +1,7 @@
 (() => {
     const entries = new WeakMap();
     const allowedProperties = new Set([
-        'background', 'background-color', 'border', 'border-radius', 'box-shadow', 'color', 'display', 'font-size', 'height', 'left', 'letter-spacing', 'min-height', 'opacity', 'outline', 'outline-offset', 'overflow', 'padding', 'pointer-events', 'position', 'text-align', 'top', 'transform', 'transition', 'vertical-align', 'will-change', 'width', 'z-index'
+        'background', 'background-color', 'border', 'border-color', 'border-radius', 'box-shadow', 'color', 'display', 'font-size', 'height', 'left', 'letter-spacing', 'min-height', 'opacity', 'outline', 'outline-offset', 'overflow', 'padding', 'pointer-events', 'position', 'text-align', 'top', 'transform', 'transition', 'vertical-align', 'will-change', 'width', 'z-index'
     ]);
     const valuePattern = /^[a-zA-Z0-9#(),.%\s+'"\-\/]+$/;
     let classCounter = 0;

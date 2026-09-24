@@ -73,4 +73,50 @@ return array (
     'permission' => NULL,
     'plugin' => NULL,
   ),
+  'admin.password.request' => 
+  array (
+    'name' => 'admin.password.request',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\Admin\\AdminAuthController',
+      1 => 'showForgotPassword',
+    ),
+    'methods' => 
+    array (
+      0 => 'GET',
+    ),
+    'href' => 'routes.admin_forgot_password',
+    'prefix_href' => 'routes.admin_prefix',
+    'slug' => '/forgot-password',
+    'prefix_slug' => '/admin',
+    'middlewares' => 
+    array (
+      0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
+    ),
+    'permission' => NULL,
+    'plugin' => NULL,
+  ),
+  'admin.password.email' => 
+  array (
+    'name' => 'admin.password.email',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\Admin\\AdminAuthController',
+      1 => 'forgotPassword',
+    ),
+    'methods' => 
+    array (
+      0 => 'POST',
+    ),
+    'href' => 'routes.admin_forgot_password_post',
+    'prefix_href' => 'routes.admin_prefix',
+    'slug' => '/forgot-password',
+    'prefix_slug' => '/admin',
+    'middlewares' => 
+    array (
+      0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
+    ),
+    'permission' => NULL,
+    'plugin' => NULL,
+  ),
 );

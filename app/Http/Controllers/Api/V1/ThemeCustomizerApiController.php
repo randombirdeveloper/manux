@@ -30,6 +30,20 @@ class ThemeCustomizerApiController extends ApiController
         $theme = $request->getAttribute('theme') ?? $this->manager->getActiveTheme();
         $tenant = $this->tenantId($request);
         $scope = isset($request->getQueryParams()['scope']) ? (string)$request->getQueryParams()['scope'] : null;
+
+        if ($scope === 'experience_defaults') {
+            $defaultsService = function_exists('app') && app()->has(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class)
+                ? app(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class)
+                : new \App\Modules\Experience\Application\Service\ThemeDefaultsService();
+            $defaults = $defaultsService->getDefaults($theme, $tenant);
+            return $this->jsonResponse([
+                'theme' => $theme,
+                'scope' => $scope,
+                'defaults' => $defaults,
+                'version' => $defaults['version'] ?? 1,
+            ]);
+        }
+
         $data = $this->customizer->getCustomizations($theme, $tenant, $scope);
         $css = $this->customizer->generateCustomCss($theme, $tenant);
 
@@ -45,10 +59,25 @@ class ThemeCustomizerApiController extends ApiController
     {
         $data = json_decode((string)$request->getBody(), true) ?? [];
         $theme = $data['theme'] ?? $this->manager->getActiveTheme();
-        $custom = $data['customizations'] ?? [];
         $scope = (string)($data['scope'] ?? ($request->getQueryParams()['scope'] ?? 'tokens'));
-
         $tenant = $this->tenantId($request);
+
+        if ($scope === 'experience_defaults') {
+            $defaultsService = function_exists('app') && app()->has(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class)
+                ? app(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class)
+                : new \App\Modules\Experience\Application\Service\ThemeDefaultsService();
+            $expectedVersion = max(1, (int)($data['expected_version'] ?? $data['version'] ?? 1));
+            $payload = (array)($data['defaults'] ?? $data['customizations'] ?? $data);
+            $newVersion = $defaultsService->saveDefaults($theme, $payload, $tenant, $expectedVersion);
+            return $this->jsonResponse([
+                'theme' => $theme,
+                'scope' => $scope,
+                'version' => $newVersion,
+                'message' => __('messages.success'),
+            ]);
+        }
+
+        $custom = $data['customizations'] ?? [];
         $this->customizer->saveBatch($theme, $custom, $tenant, $scope);
         $css = $this->customizer->generateCustomCss($theme, $tenant);
 

@@ -30,6 +30,7 @@ return [
         'filter_unread' => 'Ungelesen',
         'mark_all_read' => 'Alle als gelesen markieren',
         'title' => 'Benachrichtigungszentrum',
+        'view_all' => 'Alle anzeigen',
     ],
     'digest' => [
         'subject_daily' => 'Tägliche Forum-Zusammenfassung',

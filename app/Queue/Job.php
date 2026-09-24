@@ -12,6 +12,7 @@ abstract class Job
     public ?string $queue = 'default';
     public int $availableAt = 0;
     public int $timeout = 60;
+    public ?string $reservationPayload = null;
 
     abstract public function handle(): void;
 

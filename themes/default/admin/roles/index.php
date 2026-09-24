@@ -4,7 +4,7 @@ declare(strict_types=1);
 use App\Form\FormBuilder;
 ?>
 
-<div class="space-y-6">
+<div class="admin-page-container">
     <?php if (!empty($success)): ?>
         <div data-swal-type="success" data-swal-toast="true" data-swal-title="<?= sanitize(__('admin.common.success')) ?>" data-swal-text="<?= sanitize($success) ?>" class="hidden"></div>
     <?php endif; ?>
@@ -12,53 +12,57 @@ use App\Form\FormBuilder;
         <div data-swal-type="error" data-swal-title="<?= sanitize(__('messages.error.title')) ?>" data-swal-text="<?= sanitize($error) ?>" class="hidden"></div>
     <?php endif; ?>
 
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
-                <i class="fa-solid fa-user-shield text-brand-600"></i>
-                <span><?= sanitize(__('admin.modules.roles.title')) ?></span>
-            </h1>
-            <p class="text-xs text-dark-muted m-0 mt-1"><?= sanitize(__('admin.modules.roles.subtitle')) ?></p>
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span><?= sanitize(__('admin.modules.roles.title')) ?></span>
+                </h1>
+                <p class="admin-page-hero__subtitle"><?= sanitize(__('admin.modules.roles.subtitle')) ?></p>
+            </div>
         </div>
-        <div>
-            <a href="<?= route('admin.roles.create') ?>" class="bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-brand-600/30 transition-all flex items-center gap-2 no-underline">
-                <i class="fa-solid fa-plus text-sm"></i>
+        <div class="admin-page-hero__actions">
+            <a href="<?= route('admin.roles.create') ?>" class="admin-btn admin-btn--primary">
+                <i class="fa-solid fa-plus"></i>
                 <span><?= sanitize(__('admin.modules.roles.create_role')) ?></span>
             </a>
         </div>
     </div>
 
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="p-4 rounded-xl bg-dark-surface border border-dark-border flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-brand-600/15 border border-brand-600/30 flex items-center justify-center text-brand-500 text-xl font-bold">
+        <div class="stat-card">
+            <div class="stat-card__body">
+                <p class="stat-card__title"><?= sanitize(__('admin.modules.roles.title')) ?></p>
+                <p class="stat-card__value"><?= (int)($rolesCount ?? 0) ?></p>
+            </div>
+            <div class="stat-card__icon-box">
                 <i class="fa-solid fa-user-shield"></i>
             </div>
-            <div>
-                <span class="block text-2xl font-extrabold text-white leading-tight"><?= (int)($rolesCount ?? 0) ?></span>
-                <span class="text-xs text-dark-muted font-medium"><?= sanitize(__('admin.modules.roles.title')) ?></span>
-            </div>
         </div>
-        <div class="p-4 rounded-xl bg-dark-surface border border-dark-border flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-xl font-bold">
+        <div class="stat-card">
+            <div class="stat-card__body">
+                <p class="stat-card__title"><?= sanitize(__('admin.modules.roles.custom_role')) ?></p>
+                <p class="stat-card__value"><?= (int)($customRolesCount ?? 0) ?></p>
+            </div>
+            <div class="stat-card__icon-box">
                 <i class="fa-solid fa-layer-group"></i>
             </div>
-            <div>
-                <span class="block text-2xl font-extrabold text-white leading-tight"><?= (int)($customRolesCount ?? 0) ?></span>
-                <span class="text-xs text-dark-muted font-medium"><?= sanitize(__('admin.modules.roles.custom_role')) ?></span>
-            </div>
         </div>
-        <div class="p-4 rounded-xl bg-dark-surface border border-dark-border flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 text-xl font-bold">
-                <i class="fa-solid fa-lock"></i>
+        <div class="stat-card">
+            <div class="stat-card__body">
+                <p class="stat-card__title"><?= sanitize(__('admin.common.default')) ?></p>
+                <p class="stat-card__value"><?= (int)($rolesCount ?? 0) - (int)($customRolesCount ?? 0) ?></p>
             </div>
-            <div>
-                <span class="block text-2xl font-extrabold text-white leading-tight"><?= (int)($rolesCount ?? 0) - (int)($customRolesCount ?? 0) ?></span>
-                <span class="text-xs text-dark-muted font-medium"><?= sanitize(__('admin.common.default')) ?></span>
+            <div class="stat-card__icon-box">
+                <i class="fa-solid fa-lock"></i>
             </div>
         </div>
     </div>
 
-    <div class="space-y-4">
+    <div>
         <?php if (isset($rolesTable) && $rolesTable instanceof \App\Table\TableBuilder): ?>
             <?= $rolesTable->render() ?>
         <?php endif; ?>

@@ -85,17 +85,17 @@ declare(strict_types=1);
             <i class="fa-solid fa-wand-magic text-purple-400"></i>
             <span><?= sanitize(__('admin.modules.roles.designer_effect')) ?></span>
         </label>
-        <div class="relative">
-            <select id="select-effect" class="w-full px-4 py-2.5 rounded-xl bg-dark-surface border border-dark-border text-white text-xs font-semibold appearance-none cursor-pointer focus:outline-none focus:border-brand-500">
+        <div class="admin-select-wrap">
+            <select id="select-effect" class="admin-select">
                 <option value="none" <?= $badgeDesign->effect === 'none' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.roles.designer_effect_none')) ?></option>
                 <option value="shimmer" <?= $badgeDesign->effect === 'shimmer' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.roles.designer_effect_shimmer')) ?></option>
                 <option value="glow" <?= $badgeDesign->effect === 'glow' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.roles.designer_effect_glow')) ?></option>
                 <option value="neon" <?= $badgeDesign->effect === 'neon' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.roles.designer_effect_neon')) ?></option>
                 <option value="sparkle" <?= $badgeDesign->effect === 'sparkle' ? 'selected' : '' ?>><?= sanitize(__('admin.modules.roles.designer_effect_sparkle')) ?></option>
             </select>
-            <div class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-dark-muted">
-                <i class="fa-solid fa-chevron-down text-xs"></i>
-            </div>
+            <span class="admin-select-chevron" aria-hidden="true">
+                <i class="fa-solid fa-chevron-down"></i>
+            </span>
         </div>
     </div>
 </div>

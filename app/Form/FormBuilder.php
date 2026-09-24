@@ -14,7 +14,7 @@ class FormBuilder
     private array $fields = [];
     private array $attributes = [];
     private ?string $submitLabel = null;
-    private string $submitClass = 'bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-5 py-2.5 rounded-full transition-all';
+    private string $submitClass = 'admin-btn admin-btn-primary bg-brand-600';
     private bool $wrapForm = true;
 
     public function __construct(string $action = '', string $method = 'POST', array $attributes = [])
@@ -77,10 +77,11 @@ class FormBuilder
             'checked' => $options['checked'] ?? false,
             'rows' => $options['rows'] ?? 3,
             'class' => $options['class'] ?? '',
-            'icon' => $options['icon'] ?? null,
+            'icon' => array_key_exists('icon', $options) ? $options['icon'] : null,
             'id' => $options['id'] ?? null,
             'multiple' => $options['multiple'] ?? false,
             'searchable' => $options['searchable'] ?? true,
+            'attributes' => $options['attributes'] ?? [],
         ], $options);
 
         return $this;
@@ -89,6 +90,11 @@ class FormBuilder
     public function text(string $name, array $options = []): self
     {
         return $this->add('text', $name, $options);
+    }
+
+    public function search(string $name, array $options = []): self
+    {
+        return $this->add('search', $name, $options);
     }
 
     public function email(string $name, array $options = []): self
@@ -104,6 +110,21 @@ class FormBuilder
     public function number(string $name, array $options = []): self
     {
         return $this->add('number', $name, $options);
+    }
+
+    public function tel(string $name, array $options = []): self
+    {
+        return $this->add('tel', $name, $options);
+    }
+
+    public function url(string $name, array $options = []): self
+    {
+        return $this->add('url', $name, $options);
+    }
+
+    public function date(string $name, array $options = []): self
+    {
+        return $this->add('date', $name, $options);
     }
 
     public function textarea(string $name, array $options = []): self
@@ -163,7 +184,7 @@ class FormBuilder
 
     public function renderFieldsOnly(): string
     {
-        $html = "";
+        $html = '';
         foreach ($this->fields as $field) {
             $html .= $this->renderField($field);
         }
@@ -193,13 +214,13 @@ class FormBuilder
             $attrHtml .= ' ' . sanitize((string)$attrKey) . "='" . sanitize((string)$attrVal) . "'";
         }
 
-        $html = "<form action='{$action}' method='{$method}'{$enctypeAttr} class='space-y-4'{$attrHtml}>";
+        $html = "<form action='{$action}' method='{$method}'{$enctypeAttr} class='admin-form'{$attrHtml}>";
         if (strtoupper($this->method) !== 'GET' && class_exists(\App\Http\Middlewares\CsrfMiddleware::class)) {
             $html .= \App\Http\Middlewares\CsrfMiddleware::getField();
         }
         $html .= $this->renderFieldsOnly();
         $submitBtnLabel = $this->submitLabel ?? (string)__('admin.common.submit');
-        $html .= "<div class='flex justify-end gap-3 pt-2'>";
+        $html .= "<div class='admin-form__actions'>";
         $html .= "<button type='submit' class='{$this->submitClass}'>" . sanitize($submitBtnLabel) . "</button>";
         $html .= "</div>";
         $html .= "</form>";

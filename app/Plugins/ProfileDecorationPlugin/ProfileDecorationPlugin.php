@@ -79,7 +79,7 @@ class ProfileDecorationPlugin implements PluginInterface
         $router->post('/admin/avatar-frames', [AdminAvatarFrameController::class, 'store']);
         $router->get('/admin/avatar-frames/edit/{id}', [AdminAvatarFrameController::class, 'edit']);
         $router->post('/admin/avatar-frames/update/{id}', [AdminAvatarFrameController::class, 'update']);
-        $router->post('/admin/avatar-frames/delete/{id}', [AdminAvatarFrameController::class, 'destroy']);
+        $router->delete('/admin/avatar-frames/delete/{id}', [AdminAvatarFrameController::class, 'destroy']);
 
         $router->get('/api/v1/decorations/frames', [ProfileDecorationApiController::class, 'availableFrames']);
         $router->post('/api/v1/decorations/equip-frame', [ProfileDecorationApiController::class, 'equipFrame']);

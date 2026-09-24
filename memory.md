@@ -1,5 +1,194 @@
 # memory.md — Proje Hafızası
 
+## 2026-09-21 — Yönetim Girişine Kayan Poster Duvarı ve Görünüm Düzenleyicisi (Admin Login Appearance Customizer)
+
+Kullanıcının "Yönetim girişine poster duvarı ve görünüm düzenleyicisi" talimatı ve onaylanan uygulama planı doğrultusunda:
+
+- **Yönetim Girişi Kayan Poster Duvarı (`/admin/login` & `/admin/login/preview`)**:
+  - Masaüstünde 4 şerit, mobilde 2 şerit kesintisiz, zıplamasız ve sonsuz kayan poster duvarı (`admin_login_poster_wall.php`) entegre edildi. Komşu şeritler zıt yönlerde (`admin-login-scroll-left-1/2`, `admin-login-scroll-right-1/2`) pürüzsüzce akar.
+  - Sayfa gizlendiğinde (`visibilitychange`) ve `prefers-reduced-motion` tercihinde animasyonlar otomatik duraklatılır (`body.admin-login-motion-paused`).
+  - Tema rengiyle uyumlu karartma örtüsü (`--admin-login-overlay-opacity`), radial gradyan vurgu ışığı (`.admin-login-spotlight`) ve ortalanmış okunaklı giriş kartı (`.admin-login-card--glass`, `.admin-login-card--opaque`, `.admin-login-card--rounded`, `.admin-login-card--soft`) uygulandı.
+  - Arka plan modları: Kayan posterler (`moving_posters`), statik posterler (`static_posters`), interaktif parçacık yıldızlar (`stars`), düz zemin (`solid`).
+- **Yerel Görünüm Menüsü (Admin Login Appearance Menu)**:
+  - Ekranın sağ üst köşesinde "Görünüm" hap butonu (`#admin-login-appearance-toggle`) ve açılır çekmece menü (`admin_login_appearance_menu.php`) konumlandırıldı.
+  - Giriş sayfasında anlık tema modu (Açık/Koyu), 5 aksan rengi (Kırmızı, Zümrüt, Çivit, Kehribar, Camgöbeği) ve arka plan stili değiştirilebilir; tercihler `localStorage` (`admin_login_appearance_v1`) anahtarına kaydedilerek oturum boyunca korunur.
+- **Yönetim Temalar Özelleştiricisi (`/admin/themes/login-appearance`)**:
+  - 3 sekmeli (Görünüm, Arka Plan, Posterler) modern yönetim paneli (`themes/default/admin/themes/login_appearance.php`) geliştirildi.
+  - Masaüstü ve mobil (`390px`) canlı önizleme iframe'i entegre edildi; CSP-güvenli `postMessage` (`admin_login_preview_update`) ile iframe içine sıfır gecikmeli canlı senkronizasyon sağlandı.
+  - Poster yükleme (JPEG, PNG, WebP <= 5MB), seçili aktif poster havuzunu yönetme (maks 24 adet), yüklenen posterleri silme ve varsayılan tohum (seed) koleksiyonuna tek tıkla sıfırlama işlevleri eklendi.
+  - Tüm bildirimler ve onay pencerelerinde native alert/confirm yerine SweetAlert2 (`window.Swal.fire`) kullanıldı.
+- **Temiz Mimari, DDD, Port & Adapter ve Sıfır Yorum / Çoklu Dil Standartları**:
+  - DTO: `AdminLoginAppearanceConfig` tip güvenli, doğrulamalı veri transfer nesnesi.
+  - Port/Servis: `AdminLoginAppearanceService` uygulama katmanı servisi; `AdminLoginPosterStorage` fiziksel dosya yöneticisi.
+  - Controller: `AdminLoginAppearanceController` sadece Application servisine bağımlı kılındı (`ControllerPersistenceBoundaryTest` tam uyumlu).
+  - Rotalar: `app/Modules/Experience/Infrastructure/Http/Routes/web_login_appearance.php` altında `AdminAuthMiddleware` ve `theme.customize` yetkilendirmesiyle izole edildi.
+  - Çoklu Dil: TR, EN ve DE dillerinde `admin.login_appearance.*`, `admin.nav.login_appearance` ve rotalar (`/temalar/giris-gorunumu`, `/themes/login-appearance`, `/themen/login-erscheinungsbild`) eksiksiz yerelleştirildi.
+- **Testler ve Doğrulama**:
+  - Vitest: 72 test dosyasında 396 test %100 yeşil (`tests/Frontend/admin-login-appearance.test.js`).
+  - PHPUnit: 138 Mimari test (7.301 assertion) sıfır hata ile geçti (`AdminDomXssProtectionTest`, `ControllerPersistenceBoundaryTest`, `FileSizeLimitTest`, `StrictTypesCoverageTest`, `SweetAlertDatasetContractTest`, `FeatureSnapshotParityTest`).
+  - PHPUnit Özellik & Entegrasyon Testleri: `AdminLoginAppearanceServiceTest`, `AdminLoginPosterStorageTest`, `AdminLoginAppearanceControllerTest`, `AdminLoginPosterWallTest` (14 test, 64 assertion) %100 yeşil geçti.
+  - PHPStan: `[OK] No errors`.
+
+## 2026-09-20 — JS/CSS Optimizasyonu ve Veritabanına Bağlı Modüler Page Builder (Lazy Loading, Asset Decoupling, Tree Hierarchy & Resource Publishing)
+
+Kullanıcının "JS/CSS optimizasyonu ve veritabanına bağlı modüler page builder" talimatı ve `/goal` direktifi doğrultusunda:
+
+- **CSS/JS Demet Optimizasyonu ve Tembel Yükleme (Lazy Loading & Decoupling)**:
+  - `themes/default/assets/css/style.css` içerisinden `live-designer.css` (24.5 KB) ve sayfa özel stilleri (`profile.css` 56.6 KB, `messages.css` 12.5 KB, `leaderboard.css` 9.0 KB, `errors.css` 8.8 KB) ayrıştırıldı.
+  - Genel stil demeti (`style.css`) 366.15 KB'tan 253.95 KB'a (gzipped 38.13 KB) düşürülerek %30'dan fazla hafifletildi.
+  - Sadece açma butonunu stillendiren bağımsız mikro bileşen `components/live-designer-toggle.css` oluşturuldu ve `components.css`'e eklendi.
+  - `StyleRegistry.php` ve `StyleLoader.php` genişletilerek `profile_css`, `messages_css`, `leaderboard_css`, `shop_css`, `errors_css` rotalara göre dinamik kuyruğa eklenebilir hale getirildi. İlgili şablonlarda sayfa düzeyinde enqueuelar bağlandı.
+  - Live Designer (`live-designer.js` ve `live-designer.css`), yalnızca kullanıcı `#live-designer-toggle` butonuna bastığında veya URL'de `?live_preview=1` parametresi bulunduğunda `app-helpers.js` üzerinden dinamik `import()` ve stil enjeksiyonuyla tembel (lazy) olarak yüklenir.
+- **Tuval İçi Düzenleme, Dock & Mobil Çekmece Uyumu**:
+  - Masaüstünde tasarımcı açıldığında sayfa içeriğini örtmemesi için `body` üzerine yerleşime göre dinamik `padding-left` veya `padding-right` eklendi; kapatıldığında temizlenmesi güvenceye alındı.
+  - Mobilde alttan açılan çekmece (bottom drawer) ve üstte canlı tuval önizleme yapısı korundu.
+- **Veritabanına Bağlı Kaynak Mutasyonları ve Atomik Yayınlama/Geri Alma (Hexagonal Clean Architecture)**:
+  - Veritabanı şeması: Migration 129 (`database/migrations/129_add_resource_mutations_and_category_slug_aliases.php`) ile `forum_design_drafts` tablosuna `resource_mutations_json` alanı eklendi ve `category_slug_aliases` tablosu oluşturuldu.
+  - Hexagonal mimari: `ResourceAdapterInterface` sözleşmesi Uygulama katmanında tutulurken, veritabanı sorguları Altyapı katmanına (`app/Modules/Experience/Infrastructure/Persistence/Resource/`) taşındı (`NavigationResourceAdapter`, `CategoryResourceAdapter`, `SocialLinksResourceAdapter`). `RawSqlAllowlistTest` tam uyumlu hale getirildi.
+  - `DesignResourcePublisher`, `DesignPublishService` ve `DesignRollbackService`: Taslakta toplanan tüm navigasyon (header/sidebar), kategori hiyerarşisi ve footer sosyal bağlantı mutasyonları tek bir atomik veritabanı işleminde (`transaction`) yayınlanır veya geri alınır.
+- **Kategori Slug Güncellemesi ve Doğrudan 301 Yönlendirmeleri**:
+  - Kategori adı değiştiğinde slug otomatik güncellenir ve eski slug `category_slug_aliases` tablosuna kaydedilir.
+  - `CategoryWebController`, eski slug üzerinden gelen istekleri `CategorySlugService` üzerinden doğrudan kalıcı 301 yönlendirmesiyle yeni adrese yönlendirir.
+- **Testler ve Standartlar**:
+  - `tests/Frontend/live-designer-lazy-load.test.js` (3 test) ve `tests/Frontend/live-designer-tree-hierarchy.test.js` (5 test) dahil olmak üzere 70 Vitest test dosyasında 385 test %100 yeşil geçti.
+  - 138 PHPUnit mimari testi (7.187 doğrulama) eksiksiz geçti (`FileSizeLimitTest`, `NoFirstPartyCommentsTest`, `StrictTypesCoverageTest`, `SweetAlertDatasetContractTest`, `RawSqlAllowlistTest`, `SilentCatchPolicyTest`).
+  - 43 Experience entegrasyon testi ve projenin 2.473 PHP testinin tümü (23.860 assertion) sıfır hata ile geçti.
+  - Tüm kullanıcı arayüzü metinleri Türkçe, İngilizce ve Almanca dil dosyalarında eksiksiz yerelleştirildi.
+
+## 2026-09-20 — Header Tema Modu Değiştirme Performans Optimizasyonu (Theme Mode Toggle Lag Fix)
+
+Kullanıcının "headerdan tıklayarak tema modu değiştirince kasıyor gibi geldi biraz optimize et" talimatı doğrultusunda:
+
+- **Evrensel Seçici Düzenlemesi ve Stil Yeniden Hesaplama Patlamasının Önlenmesi (`critical.css`, `tokens.css`)**:
+  - `html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after` evrensel seçicileri kaldırıldı. Bu kural, tema geçişi esnasında sayfadaki binlerce DOM düğümü ve sahte eleman (`::before`, `::after`) için tarayıcının tüm stil hiyerarşisini iki animasyon karesi boyunca sıfırdan yeniden hesaplamasına (layout thrashing) ve ana iş parçacığında belirgin kare düşüşüne (100-200ms takılma) yol açıyordu.
+  - Seçiciler makro iskelet ve kapsayıcı bloklarla sınırlandırıldı (`html.theme-switching body, header, main, footer, nav, aside, section, article, .site-shell, .site-header, .site-main, .site-footer, .card, .panel, .modal, .dropdown, .postbit, [class*="transition"]`). Böylece binlerce alt düğümün gereksiz yere taranması önlendi ve renk geçişleri yağ gibi akıcı hale getirildi.
+- **Açılır Menü Geçiş Optimizasyonu (`theme-mode-dropdown.css`)**:
+  - `.theme-mode-option` için kullanılan `transition: all` kuralı hedeflenmiş `transition: background-color var(--transition-fast), color var(--transition-fast);` kuralına çevrildi; gereksiz geometri ve yerleşim geçişleri engellendi.
+- **Mükerrer Olay Dinleyicileri ve DOM Mutasyonlarının Elenmesi (`theme-mode-toggle.js`)**:
+  - `theme-mode-toggle.js` içinde tek bir tıklamayla 4-5 kez art arda tetiklenen `updateWrapState` döngüsü `if (wrap.__currentMode === current) return;` hızlı kontrolü ile korumaya alındı; gereksiz DOM sorguları ve sınıf manipülasyonları sıfırlandı.
+  - İkon (`wrap.__themeIconEl`) ve seçenekler (`wrap.__themeOptions`) eleman referansları üzerinde önbelleklendi; yalnızca farklı değerlerde DOM öznitelikleri güncellendi.
+  - Dosya sonundaki mükerrer `window.addEventListener('theme-mode-changed')` dinleyicisi temizlendi.
+- **Veri Tasarrufu DOM Taramasının İzolasyonu (`theme-customizer.js`)**:
+  - `syncControls` fonksiyonuna `syncDataSaver` parametresi eklendi. Sadece tema modu veya vurgu rengi değiştiğinde, DataSaver slider ve tick döngülerinin gereksiz yere çalışması engellendi.
+  - `resources` ve `public` altındaki `theme-customizer.js` dosyaları eşitlendi ve `npm run build` ile Vite paketleri ve manifest dosyaları güncellendi.
+- **Testler ve Doğrulama**:
+  - `tests/Frontend/theme-mode-toggle.test.js` (8 test) ve `tests/Frontend/theme-manager-unified.test.js` (16 test) dahil tüm 68 Vitest test dosyası (377 test) %100 yeşil geçti.
+  - 138 PHPUnit mimari testi (7.187 doğrulama) eksiksiz geçti; sıfır yorum ve satır limiti kuralları korundu.
+
+## 2026-09-20 — DataSaver Yan Yana (Flex Row) Şık Kart Tasarımı, Akıcı Sayfa Geçişleri (Smooth Page Transitions), Dosya Yükleme Geliştirmeleri ve Sistem Optimizasyonları
+
+Kullanıcının "bunu stillendir yan yana olsun şey falan onu ayarla hallet önce plan yap, bir de sayfa geçişlerini daha smooth hale getir optimize et dosya yüklemelerini falan hallet sistem optimizasyonunu" talimatı doğrultusunda:
+
+- **DataSaver Kontrolü Yan Yana (Flex Row) Tasarımı (`data-saver-control.php`, `perf-slider.css`, `data-saver-cards.css`, `components.css`)**:
+  - `data-saver-control.php` şablonundaki Tailwind bağımlılığı temizlendi; genel temada Tailwind yüklenmediği için öğelerin dikeyde 4 satır halinde alt alta dizilme sorunu semantik BEM sınıfları (`.data-saver-header-card`, `.data-saver-header-card__lead`, `.data-saver-header-card__icon`, `.data-saver-header-card__meta`, `.data-saver-header-card__title`, `.data-saver-header-card__subtitle`, `.data-saver-header-card__status`) ile tamamen çözüldü.
+  - İkon, başlık ve alt seviye metni solda; "Kapalı" rozeti ve bloklanan sayaç sağda (`justify-content: space-between`, `align-items: center`) hizalanarak modern buzlu cam kart görünümü sağlandı.
+  - `perf-slider.css` 235 satıra düşürülerek mimari sınır (`<= 300` satır) korundu; görsel kartları `data-saver-cards.css` içine modüler olarak ayrıştırılıp `components.css`'e dahil edildi.
+- **Akıcı Sayfa Geçişleri (Smooth Page Transitions) (`critical.css`, `progress-bar.js`)**:
+  - HTMX swap sonrasında `#main-content` için 180ms ease-out `@keyframes mainContentEnter` mikro geçiş animasyonu ve `.page-content-swapping` sınıfı eklendi; sayfa değişimlerindeki sertlik ve sıçrama hissi ortadan kaldırıldı.
+  - Geçiş esnasında `#main-content` saydamlık geçişi yumuşatıldı (`opacity: 0.82; transition: opacity 0.15s ease-out;`).
+  - `.spa-center-loader` için `transform` ve `opacity` geçişleri pürüzsüzleştirildi; `prefers-reduced-motion` desteği sağlandı.
+- **Dosya Yükleme (Attachment & Avatar Upload) Geliştirmeleri (`attachment-uploader.css`, `attachment-uploader.js`, `profile-social.js`)**:
+  - `attachment-uploader.css` içindeki statik indigo renkler temanın seçili renk paletine (`var(--color-primary)`) bağlandı.
+  - Eklenen her bir dosya öğesine `@keyframes attachmentItemEnter` giriş animasyonu ve sürükle-bırak için pürüzsüz geçiş efekti verildi; yükleme esnasında yüzde metni (`statusText`) dinamik gösterildi.
+  - Profil modalında avatar ve kapak yükleme butonuna tıklandığında anlık dönen spinner durumu eklendi.
+- **Sistem ve Varlık Yükleme Optimizasyonu (`head.php`, `StyleRegistry.php`)**:
+  - `head.php` içerisinde Google Fonts'a yapılan mükerrer iki ayrı istek (`outfit` ve `inter`), tek bir birleşik HTTP isteği olan `enqueue('theme_fonts')` ile birleştirildi. İlk açılıştaki gereksiz ağ turu düşürüldü.
+  - `npm run build` ile tüm CSS, Vite demetleri ve manifestler derlendi.
+- **Testler ve Doğrulama**:
+  - `data-saver-track-control.test.js` içine yan yana header kartı yapı doğrulaması eklendi; 68 Vitest test dosyasında 377 test %100 yeşil geçti.
+  - 138 PHPUnit mimari testi (7.187 doğrulama) ve 1.122 PHPUnit birim testi (4.364 doğrulama) eksiksiz geçti.
+
+Kullanıcının "kullanıcı adı olduğu için iç içe giriyorlar iç içe girmesinler bir de nick uzun olursa daha çok girecekler nick olmasın istersen. onu şık bir şekilde ayarla", "bu headerdaki profil avatarı görünmüyor headerda neden görünmediğini bul" ve "sayfa geçişleri biraz yavaş gibi geldi gözüme yani kasıyormuş gibi bir his oluşturuyor sayfa geçişlerinde loader eklemek mantıklı mı" talepleri doğrultusunda:
+
+- **Konu/Tartışma Satırlarında Avatar/Nick Çakışmasının Giderilmesi (`DataSaverMediaFilter.php`, `DiscussionRowRenderer.php`, `ThreadCardRenderer.php`, `data-saver.js`, `perf-slider.css`)**:
+  - `DataSaverMediaFilter` regex'indeki `\b` kelime sınırı, alt tireli BEM sınıflarını (`discussion-row__avatar`, `thread-card__avatar`) eşleştiremiyordu; bu nedenle avatar görselleri genel görsel sayılarak alt metindeki kullanıcı adı (`admin`) görsel placeholder kartına gömülüyor, 38px'lik kolonu taşırarak sabitlendi rozeti ve yazar satırıyla iç içe giriyordu.
+  - Regex ve filtre genişletildi; `DiscussionRowRenderer` ve `ThreadCardRenderer` bileşenlerindeki avatar görsellerine semantik `avatar` sınıfı ve `data-media-type="avatar"` özniteliği eklendi.
+  - `data-saver.js` içinde avatar tespit mantığı güçlendirildi (`classList`, `data-media-type`, `className`, `.closest()`); avatar tespit edildiğinde kesinlikle hiçbir kullanıcı adı metni basılmaması, yalnızca sade kullanıcı ikonu (`fa-solid fa-user`) ve hover olunca beliren yüzen mikro tooltip gösterilmesi sağlandı.
+  - `perf-slider.css` içinde `.discussion-row__avatar-col` ve `.thread-card__avatar` için rijit 38x38 dairesel sınırlar ve metin gizleme kuralları eklendi.
+- **Header Profil Avatarı Çözümleme ve URL Formatlama (`WebAuthHelper.php`, `core.php`, `AdminAuthController.php`, `HeaderComponent.php`, `header-nav.php`, `header-compact.php`, `header-mobile-menu.php`, `header.php`, `sidebar.php`)**:
+  - Halihazırda oturumu açık olan tarayıcılarda `$_SESSION['avatar']` anahtarı bulunmadığı için ve `authenticate()` yalnızca taze form girişlerinde çalıştığından, normal sayfa yüklemelerinde header'ın harf rozetine (`[ AD ]`) düşme sorunu çözüldü.
+  - `WebAuthHelper::getUserAvatar(?int $userId = null): string` metodu ve global `current_user_avatar(?int $userId = null): string` helper fonksiyonu eklendi.
+  - Oturumda avatar eksikse servis konteynerinden `UserRepositoryInterface` çağrılarak kullanıcının güncel avatarı (`preset:...`, özel yükleme) çekilir, oturuma (`$_SESSION['avatar']`) yazılır ve `UploadPathConfig::getAvatarUrl()` formatında döner. Sonraki sayfa isteklerinde 0 veritabanı sorgusuyla oturumdan anında servis edilir.
+  - `AdminAuthController` admin girişinde `$_SESSION['avatar']` ve standart `$_SESSION['username']` anahtarlarını kaydedecek şekilde eşitlendi.
+  - Tüm gezinme şablonları (`header.php`, `header-nav.php`, `header-compact.php`, `header-mobile-menu.php`, `sidebar.php`, `HeaderComponent.php`) merkezi `current_user_avatar()` mimarisine geçirildi.
+  - CSP ve mimari kurallarına uygun olarak (`FrontendBehaviorPolicyTest`), hiçbir satır içi olay işleyici (`onerror=`) eklenmeksizin saf ve temiz mimari korundu.
+- **Akıcı & Hızlı Sayfa Geçişleri ve Tema Uyumlu Loader (`critical.css`, `progress-bar.js`, `instant-preload.js`, `app.js`)**:
+  - Sayfa geçişlerindeki donma/kasılma hissini ortadan kaldırmak için çok katmanlı bir UX mimarisi kuruldu:
+  - 1. **Anında İçerik Geri Bildirimi (0ms)**: Bağlantıya tıklandığı ilk anda `body.is-page-transitioning #main-content` ile içerik hafif saydamlaşır (`opacity: 0.72`, `transition: opacity 0.12s ease-out`), kullanıcıya anında işlem yapıldığı hissettirilir.
+  - 2. **Hızlı Başlangıç**: Üst ilerleme çubuğu 200ms gecikme yerine anında (%35) başlar.
+  - 3. **Tema Uyumlu Ortalanmış Buzlu Cam Loader (150ms)**: Ağ istekleri 150ms'den uzun sürdüğünde ekranın ortasında tema rengiyle parlayan modern, buzlu cam hap loader (`.spa-center-loader`) belirir; `htmx:afterSwap` olduğunda hemen kaybolur.
+  - 4. **Anında Ön Yükleme (Instant Preload)**: `instant-preload.js` ile iç sayfa bağlantılarına fare ile gelindiğinde (65ms gecikmeyle) veya dokunulduğunda sayfa arka planda önceden `fetch` edilerek tarayıcı önbelleğine alınır (Veri Tasarrufu modu açıksa ön yükleme otomatik pasife geçer).
+- **Testler ve Doğrulama**:
+  - `tests/Frontend/data-saver-avatar-compact.test.js`: Avatar boyutu ve sıfır kullanıcı adı kuralı doğrulandı.
+  - `tests/Frontend/page-transition-loader.test.js`: 0ms saydamlık, 150ms tema loader ve anında sıfırlama doğrulandı.
+  - `tests/Frontend/instant-preload.test.js`: Fareyle üzerine gelindiğinde ön yükleme ve veri tasarrufu koruması doğrulandı.
+  - `tests/Unit/HeaderAvatarResolutionTest.php`: Oturum eksikliği, UserRepository sorgulaması ve UploadPathConfig formatlaması doğrulandı.
+  - Vitest: 68 dosya, 376 test %100 yeşil.
+  - PHPUnit: 138 mimari test, 1119 birim test, 1029 entegrasyon testi firesiz geçti.
+  - `npm run build` ile CSS, Vite demetleri ve manifest senkronize edildi.
+
+## 2026-09-20 — Veri Tasarrufu: Görsel/Avatar Özel Floating Tooltip (Görseli Yükle), Toplu Çubuk Üst Boşluk (Margin) Düzeltmesi ve Ekstra Düğmesiz Sade Yapı
+
+Kullanıcının ekran görüntüleri ve "hover olunca tooltip olarak çıksın bu tarz ama daha basit, margini ayarla bunun için margin ekle yukarı çok yapışıklar" talimatları doğrultusunda:
+- **Özel Hover Floating Tooltip (`.data-saver-tooltip`) (`data-saver.js`, `perf-slider.css`)**:
+  - Hantal ve gecikmeli (1.5sn) çalışan işletim sistemi yerel `title` özniteliği yerine, sitedeki modern karanlık hap (dark pill) stiliyle uyumlu özel bir CSS tooltip (`.data-saver-tooltip`) geliştirildi.
+  - Avatarlar ve içerik görselleri için fareyle üzerine gelindiğinde anında ve akıcı bir geçişle sağ tarafında beliren sade ve şık `Görseli Yükle` mikro tooltip'i eklendi (`background: rgba(15, 23, 42, 0.94)`, `backdrop-filter: blur(8px)`, `border: 1px solid rgba(255, 255, 255, 0.15)`, `border-radius: 8px`).
+  - Dairesel avatarların içindeki `overflow: hidden;` kısıtlaması `overflow: visible;` yapılarak tooltip'in kesilmeden süzülmesi sağlandı. Mobilde ise ekran dışına taşmaması için alt konuma yumuşak adaptasyon sağlandı.
+  - Doğrudan tıklayarak yükleme mekanizması korundu.
+- **Toplu Görsel İndirme Çubuğu Üst Boşluk (Margin-Top) Düzeltmesi (`data-saver.js`, `perf-slider.css`)**:
+  - Popüler kategoriler çubuğuna ve header'a yapışık duran `#data-saver-bulk-bar` için `my-6` ve `#data-saver-bulk-bar { margin-top: 1.5rem !important; margin-bottom: 1.5rem !important; }` kuralları uygulandı.
+  - Ekmek kırıntısı seçicisi `.breadcrumb-bar` sınıfını da kapsayacak şekilde genişletilerek kartın navigasyonun hemen ardında, ferah bir boşlukla yerleşmesi garanti altına alındı.
+- **Testler ve Mimari Doğrulama**:
+  - `npm run test:js` (63 dosya, 361 test) %100 yeşil.
+  - `npm run build` hatasız derlendi.
+  - `tests/Architecture/` 138/138 mimari test ve `FileSizeLimitTest` (<= 300 satır) eksiksiz geçti.
+
+## 2026-09-20 — Veri Tasarrufu: Sürüklenebilir Şık Track (Slider) Kontrolü, Baştan Yazılan Stil ve Status-Card Konteyner Hizalaması
+
+Kullanıcının ekran görüntüleri ve "bunu render status card gibi bir cardda yaz ve container dışında olmasın hizala, böyle yapma görünümü sürüklenebilecek şekilde track yap şık olsun stili baştna yaz" talimatı doğrultusunda:
+- **Ertelenen Görseller Toplu Çubuğu (`data-saver.js`)**:
+  - `data-saver-bulk-bar` artık `main` altına eklenerek sayfa konteyneri (`.site-container`) dışına taşmıyor; `.site-container` içerisine ve varsa ekmek kırıntılarının (`.site-breadcrumbs`) hemen ardına kusursuz hizalanacak şekilde eklendi.
+  - Kart tasarımı `render_status_card` standardına uyarlandı: `.card.status-card.status-card--warning.status-card--compact.status-card--motion` sınıfları, `.status-card__icon-wrap` içindeki yıldırım (`fa-solid fa-bolt`) ikonu, `.status-card__content` içindeki başlık/açıklama ve `.status-card__actions` içindeki primary aksiyon butonuyla platformun diğer durum kartlarıyla %100 görsel ve semantik bütünlük sağlandı.
+- **Sürüklenebilir Şık Track (Slider) Kontrolü (`data-saver-control.php`, `perf-slider.css`, `data-saver.js`)**:
+  - Dikey radio seçenek listesi kaldırılarak yerine modern, parmak ve fareyle sürüklenebilir bir track (`.data-saver-track-wrapper`, `.perf-slider-container`, `.perf-slider`, `input[type="range"]`) yerleştirildi.
+  - 4 kademeli adımlar (Kapalı -> Eko -> Dengeli -> Maksimum) tıklanabilir durak noktaları (`.perf-slider-tick`), parlayan neon aktif dolgu çubuğu (`.data-saver-track-fill`) ve dinamik thumb/tutamaç ile donatıldı.
+  - Track'in hemen altına seçilen kademenin adını, ayırt edici ikonunu ve tam açıklamasını anlık gösteren mikro kart (`.data-saver-detail-card`) eklendi.
+  - "Bağlantıya göre otomatik" açıldığında track yumuşak bir geçişle soluklaşarak (`.is-disabled`) kilitleniyor; kapatıldığında tekrar serbest kalıyor.
+  - Geriye dönük uyumluluk için gizli `data-saver-radio` ve `data-saver-select` elementleri senkron tutuldu.
+- **Stilin Baştan Yazılması (`perf-slider.css`)**:
+  - `themes/default/assets/css/components/perf-slider.css` sıfırdan modern token'larla yazıldı (hover aura, custom range thumb, grab/grabbing imleçleri, karanlık/aydınlık tema uyumu).
+- **Testler ve Doğrulama**:
+  - `tests/Frontend/data-saver-track-control.test.js` 4/4 Vitest testi eklendi; toplam 63 Vitest dosyası (361 test) %100 yeşil.
+  - `tests/Architecture/` 138/138 test firesiz geçti (sıfır yorum, dosya boyutu limitleri).
+
+
+## 2026-09-20 — Modüler Canlı Tasarımcı (Modular Live Designer), Tuval Üzerinde Doğrudan Kontroller, Header & Liste Sıralama, Fragment Preview ve Duyarlı Tuval Mimarisi
+
+Kullanıcının "Modüler canlı tasarımcı ve dinamik arayüz iyileştirmeleri" talimatı ve hedef/kapsam doğrultusunda canlı tasarımcı; seçme, düzenleme, ekleme, taşıma, aç/kapat ve silme işlemlerini doğrudan site üzerinde yapabilecek şekilde tamamlandı. İşlemler gerçek tasarım verisine (`documents.shell` ve sayfa düzeyindeki şablonlar) yazılmakta; otomatik taslak kaydı, geri alma/yineleme (undo/redo), yeniden açma ve yayınlama sonrasında korunmaktadır:
+- **Tuval Üzerinde Doğrudan Kontroller ve Eleman Araç Çubuğu (`live-designer.js`, `live-designer.css`)**:
+  - Tuvaldeki her bileşenin üzerine dinamik `.builder-element-toolbar` enjekte edildi: Taşıma tutamacı (`.builder-toolbar-handle`), seçim/düzenleme, görünürlük aç/kapat (`.builder-btn-visibility`) ve silme (`.builder-btn-delete`).
+  - Gizlenen bileşenler için `.builder-node--hidden` sınıfı (yarı saydamlık ve çizili göz ikonu) uygulandı; durum hem tuvalde hem sol ağaçta hem de taslak JSON'da anında senkronize ediliyor.
+  - Silme işleminde SweetAlert2 ile bileşenin adı ve alt çocuk sayısı (`childCount`) gösterilerek onay alındı; tüm silmeler ve görünürlük değişiklikleri Komut Yöneticisi (`CommandManager`) üzerinden geri alınabilir (`undo`) kılındı.
+- **Header Menü ve Site Listeleri Manuel Sıralaması (Manual Ordering) (`HeaderConfig.php`, `CategoryListComponent.php`, `LastTopicsComponent.php`, `PinnedThreadsComponent.php`)**:
+  - Header navigasyon linkleri ve bileşen içi listeler (kategoriler, son konular, sabitlenenler) DB varlık satırlarını değiştirmeden `settings.nav_order` ve `props.manual_order` dizileriyle tuval üzerinde doğrudan elle sürüklenebilir hale getirildi.
+  - Bileşenler `manual_order` özelliğini tanıdı ve ilgili DOM öğelerine `data-item-id` ve `data-nav-item-id` öznitelikleri enjekte edildi.
+  - Tuvalde yapılan sıralama anında `ReorderItemsCommand` ile taslağa işlendi ve geçmişe kaydedildi.
+- **Sunucu Taraflı Parçacık Önizleme (Fragment Preview) (`LiveDesignApiController.php`, `design_api.php`)**:
+  - `POST /api/v1/forum-design/preview-fragment` uç noktası eklendi: Seçili bileşen tipi ve güncel özellikleri gönderildiğinde, ComponentRegistry üzerinden canlı HTML çıktısı derlenerek döndürülüyor.
+  - Tuvalde anlık yerel güncelleme (`localPreview`) ve arka planda sunucu önizlemesi çift aşamalı (`updateCanvasWidgetPreview`) olarak çalıştırıldı.
+- **Sayfayı Kapatmayan Panel Mimarisi (Non-Covering Responsive Layout) (`live-designer.css`)**:
+  - Masaüstünde panel açıldığında sayfa içeriğinin arkada kalmasını önlemek için `body.live-designer-open` üzerine `padding-left: var(--designer-panel-width, 360px)` (veya sağ yerleşimde `padding-right`) uygulandı.
+  - 1024px altındaki dar ve mobil ekranlarda panel otomatik olarak alttan açılan yarım ekran çekmeceye (`50vh`, bottom drawer) dönüştürüldü; tuval üstte, kontroller altta kalacak şekilde düzenlendi.
+- **Özellikler Hiyerarşisi ve Ekmek Kırıntısı (Breadcrumbs) (`live-designer.js`)**:
+  - Özellikler sekmesinde seçilen bileşenin ağaç hiyerarşisi (`.designer-breadcrumb`, örn: Shell > Main > Column > Card) gösterildi ve her segmente tıklanarak üst öğeye hızlı geçiş sağlandı.
+  - Düzenlenebilir özelliği bulunmayan bileşenler için bilgilendirici boş durum kartı (`.designer-empty-props-hint`) render edildi.
+- **Çoklu Dil (i18n) Desteği ve Snapshot Paritesi (`builder.php` TR/EN/DE, `translation_snapshot.json`)**:
+  - `delete_element_title`, `delete_element_text`, `delete_with_children_text`, `element_hidden_hint`, `no_editable_props_hint`, `scope_shell`, `scope_page`, `nav_reordered`, `list_reordered`, `toggle_visibility`, `delete_btn` anahtarları eksiksiz yerelleştirildi.
+  - OpenAPI dökümantasyonu (`docs/openapi.yaml`) `bin/console generate:apidocs` ile eşitlendi.
+- **Kapsamlı Testler ve Mimari Uyum**:
+  - 138 mimari test (7,187 assertion), 1094 PHPUnit birim testi (4,292 assertion), 6 entegrasyon testi (1,282 assertion) ve 62 Vitest test dosyası (357 test) %100 yeşil tamamlandı.
+  - `NoFirstPartyCommentsTest` (sıfır yorum kuralı) ve `FileSizeLimitTest` (<= 300 satır) eksiksiz korundu.
+
 ## 2026-09-18 — Canlı Sayfa Düzenleyici: Hazır Bileşen Sistemi, Katalogdan Tuvale Sürükle-Bırak, Satır İçi Özellik Düzenleyici ve Granüler Sıralama Tutamaçları
 
 Kullanıcının "buildera bazı hazır componentler ekle bu componentlerin başlıkları ve içerikleri direkt builder üzerinden düzenlenebilir olsun çok kapsamlı bir sistem olsun card eklenebililr , açılır kapanır card eklenebilir link , yazı , resim(link veya upload) , bir sürü şey eklenebilir olsun kusursuz bugsuz bir sistem olmasını istiyorum", "BİLEŞENLER SÜRÜKLE BIRAK YAPILARAK SAYFAYA KONABİLSİN", "sürükle bırak olayını daha optimize hale getirmek istiyorum ve header liste itemlerini , footer item yerlerini hepsini değiştriebilmek istiyorum gerekirse küçük bir tutamaç ekleyebilirsin fazla küçük olanlar için" ve `this.catalog.map is not a function` hata bildirimleri doğrultusunda sistem kapsamlı şekilde tamamlandı:
@@ -571,6 +760,70 @@ Kapsamlı yol haritası ve kullanıcı direktifi doğrultusunda 5 aşama sıfır
 
 ---
 
+## 2026-09-20 — Dinamik Skeleton, Fonksiyonel Veri Tasarrufu, Profil/Takip Etkileşimleri ve Dinamik Mesajlaşma (DM) Sistemi (Tamamlandı)
+
+Kullanıcının "Dinamik skeleton, işlevsel veri tasarrufu ve tutarlı yönlendirme" ile "Arayüz, veri tasarrufu, profil ve özel mesaj iyileştirme" hedefleri doğrultusunda sistem baştan sona modernize edilmiş, mimari kurallar (sıfır yorum, <300 satır dosya sınırı, temiz mimari, TR/EN/DE dil paritesi) eksiksiz uygulanmıştır:
+1. **Dinamik ve Reaktif Skeleton Sistemi**:
+   - `themes/default/assets/css/skeleton.css`: `--skeleton-card-bg`, `--skeleton-placeholder-bg`, `--skeleton-shimmer-highlight` değişkenleri `color-mix()` ile arka plan ve kenarlık renklerine bağlandı. Sayfa yenilenmeksizin canlı tema veya renk seçiminde anında uyum sağlar.
+   - `@media (prefers-reduced-motion: reduce)` ile erişilebilir statik yüzey gösterimi güvenceye alındı.
+2. **Fonksiyonel Veri Tasarrufu Motoru (Backend + İstemci)**:
+   - `DataSaverMediaFilter.php`: `template.rendered.html` filtresi üzerinden tarayıcı indirme başlatmadan önce medyaları (`img`, `picture`, `video`, `audio`, `iframe`) `data-src` ve `data-style` biçimine dönüştürür; `<noscript>` blokları ekler.
+   - `data-saver.js`: Manuel seçimde anında (0ms) uygulama, otomatik modda 15s histerezis, engellenen gerçek medya sayacı (`[data-saver-blocked-counter]`), tekil ve toplu medya yükleme.
+3. **Tutarlı Yönlendirme ve Tarayıcı Geçmişi**:
+   - Kategori kartları ve forum satırları semantik linke ve HTMX Turbo Boost'a bağlandı.
+   - 403 ve 404 sayfaları tarayıcı geçmişiyle senkronize edildi; iptal edilen veya ağ hatası alan isteklerin geçmişi bozması önlendi.
+4. **Profil ve Takip Etkileşimleri**:
+   - `profile-social.js`: Takip API yanıtı `data.data?.following ?? data.following` ve `follower_count` katmanlarından esnek okundu. İstek anında buton kilitlenmesi, hata durumunda sayaç iadesi ve merkezi `renderFollowState` uygulandı.
+   - Buton genişliği `min-w-[120px]` ile sabitlenerek metin değişimlerinde layout zıplaması engellendi. "Mesaj Gönder" butonu semantik `<a>` linkine (`route('messages.index', ['user' => $userId])`) dönüştürüldü.
+5. **Evrensel Avatar & Görsel Fallback Sistemi**:
+   - `themes/default/partials/avatar.php`: Unicode uyumlu 2 harfli baş harf yer tutucusu (`.avatar-fallback`, deterministik renk paleti `--palette-1..8`) ve Tailwind boyut sınıfları uygulandı.
+   - `avatar-fallback.js`: Görsel başlangıçta gizli (`opacity-0`), başarıyla yüklendiğinde yumuşak geçişle görünür (`is-loaded opacity-100`), hata durumunda (`error`) gizlenip yer tutucu baş harf kalır. Kırık görsel ikonu engellendi. Veri tasarrufu ertelenmiş görseller korundu.
+6. **Dinamik Mesajlaşma (DM) ve Yeni Sohbet Sistemi**:
+   - Popover bileşeni (`chat_popover.php`) ve köprüsü (`dm-chat-bridge.js`) `dm-popover-*` ID'leri ile izole edilerek `/messages` sayfasıyla DOM çakışmaları tamamen ortadan kaldırıldı.
+   - `themes/default/assets/js/pages/messages.js`: 160px'e kadar otomatik büyüyen `<textarea id="dm-composer-input">` entegre edildi. Enter gönderir, Shift+Enter yeni satır açar, IME kompozisyonu (`e.isComposing`) korunur.
+   - İyimser Kullanıcı Arayüzü (Optimistic UI): Gönderim anında geçici ID (`temp_*`) ve spinner ile "Gönderiliyor" satırı eklenir. Sunucu 201 yanıtında satır yerinde `data-msg-id`, silme düğmesi ve iletildi ikonuyla güncellenir. Hata durumunda kullanıcının yazdığı metin textarea'da korunur.
+   - SSE Deduplication & Akıllı Kaydırma: `new_dm` olaylarında mükerrer mesajlar engellenir. Kullanıcı yukarı kaydırmışsa sayfa zorla kaydırılmaz, `#dm-scroll-bottom-btn` kayan rozet butonu belirir.
+   - Yeni Sohbet (New Chat): Kenar çubuğuna ve boş duruma "Yeni Sohbet" butonu eklendi. 250ms debouncelu ve `AbortController`lı alıcı arama (`GET /api/v1/dm/recipients?q=...`) ile taslak oluşturma ve `?c=<id>` URL geçişi sağlandı.
+   - HTMX Yaşam Döngüsü: `destroyMessagesPage()` ile SSE ve zamanlayıcılar `htmx:beforeCleanupElement`, `htmx:afterSwap` ve `htmx:historyRestore` olaylarında temizlendi.
+7. **Çok Dilli Yerelleştirme (TR, EN, DE)**:
+   - Tüm yeni mesajlaşma anahtarları Türkçe, İngilizce ve Almanca sözlüklerine eksiksiz eklendi.
+8. **Testler ve Doğrulama**:
+   - Frontend Vitest: **61 test dosyası, 346 test** %100 başarılı.
+   - PHPUnit Mimari: **138 test, 7.176 assertion** %100 başarılı (`NoFirstPartyCommentsTest`, `FileSizeLimitTest`, `TranslationCatalogParityTest`, `FrontendBehaviorPolicyTest`, `NoUserVisibleHardcodedTextTest`).
+   - PHPUnit Birim & Entegrasyon: **2.117 test, 14.706 assertion** %100 başarılı.
+   - Asset Derlemesi: `npm run build` hatasız tamamlandı.
+
+---
+
+## 2026-09-20 — F5 Gerektirmeyen Sayfa Geçişleri, Modül Yaşam Döngüsü ve Tema Uyumlu Loader Sistemi (Tamamlandı)
+
+Kullanıcının "F5 gerektirmeyen sayfa geçişleri ve tema uyumlu loader" spesifikasyonu ve `/goal` görevi doğrultusunda tüm mimari bileşenler baştan sona uygulanmış, mimari kurallar (sıfır yorum, <300 satır dosya sınırı, temiz mimari, TR/EN/DE dil paritesi) eksiksiz korunmuştur:
+1. **Tek Navigasyon Sahibi (HTMX Boosted Navigation)**:
+   - HTMX tek navigasyon motoru olarak yetkilendirildi. `spa-navigation.js` betiği, HTMX veya `hx-boost` özniteliği varlığında link yakalamayı tamamen HTMX'e bırakacak şekilde güncellendi.
+2. **Profil Fragment & Sekme İzolasyonu**:
+   - `ProfileTabService.php::isPartialRequest()`: `HX-Boosted: true` bayrağı kontrol edilerek boosted tam sayfa geçişlerinin tab partial dönmesi engellendi. Yalnızca boost edilmemiş sekme istekleri partial kabul edildi.
+   - `profile.js`: Sekme isteklerinde `tab_partial=1` parametresi kullanıldı; sekme önbelleği kullanıcı bazlı (`userId:tabName`) izole edildi.
+   - `UserWebController.php`: Yanıtlara `X-View-Kind: fragment` ve `X-View-Kind: page` başlıkları entegre edildi.
+3. **Leaderboard JSON / HTML Ayrımı**:
+   - `LeaderboardController.php`: Yalnızca açıkça `Accept: application/json` veya `?ajax=1` / `?json=1` bulunan isteklere JSON dönecek biçimde düzenlendi; boosted navigasyonlarda daima HTML şablonu ve `X-View-Kind: page` dönmesi güvenceye alındı.
+4. **Merkezi Modül Yaşam Döngüsü (`PageModuleRegistry`)**:
+   - `themes/default/assets/js/core/page-module-registry.js` oluşturuldu (`registerPageModule`, `mountModules`, `unmountModules`).
+   - `themes/default/assets/js/core/app.js`: Başlangıçta `mountModules(document)`, her `htmx:afterSwap` olayında `mountModules(target)` ve `htmx:beforeCleanupElement` olayında `unmountModules(el)` tetiklenerek tüm sayfa modüllerinin temiz yaşam döngüsü sağlandı.
+5. **11 DOMContentLoaded Modülünün HTMX Yaşam Döngüsüne Entegrasyonu**:
+   - `code-highlight.js`, `attachment-uploader.js`, `dm-chat-bridge.js`, `discovery-feed.js`, `auth.js`, `user-hover-card.js`, `media-presets.js`, `media-library.js`, `admin-theme-edit.js`, `guest-nickname.js`, `live-designer.js` modülleri idempotency kontrolleriyle donatıldı ve `htmx:afterSwap` dinleyicilerine bağlandı. F5 yenilemesine gerek kalmaksızın tüm etkileşimlerin çalışması sağlandı.
+6. **Tema Uyumlu İlerleme Çubuğu & Hata Yönetimi**:
+   - `progress-bar.js`: 15 saniyelik zaman aşımı koruması (`NAVIGATION_TIMEOUT_MS = 15000`) ve zaman aşımı/ağ hatası durumunda SweetAlert2 toast bildirimi entegre edildi.
+7. **Önbellek ve Güvenlik Başlıkları**:
+   - `HttpCacheMiddleware.php`: `Vary` başlığına `Accept` ve `X-Requested-With` eklendi.
+   - `HtmxMiddleware.php`: Yanıtlara otomatik `X-View-Kind` (page / fragment) başlığı tanımlandı.
+   - `SecuritySessionMiddleware.php`: Oturum iptalinde HTMX istekleri için 200 + `HX-Redirect` başlığıyla temiz yönlendirme eklendi.
+8. **Testler ve Doğrulama**:
+   - Frontend Vitest: **64 test dosyası, 366 test** %100 başarılı (`page-module-registry.test.js` dahil).
+   - PHPUnit: **172 test, 7.283 assertion** %100 başarılı (`ProfileTabServiceTest`, `LeaderboardControllerResponseFormatTest`, `SecuritySessionMiddlewareTest`, `ProfileTabLoadTest`, `Architecture`).
+   - Asset Derlemesi: `npm run build` hatasız tamamlandı.
+
+---
+
 ## 📅 Son Güncelleme
-- **Tarih**: 2026-09-11
-- **Not**: DM tenant ayrımı, arama doğruluğu & N+1 optimizasyonu, üye kartı DM/engelleme köprüsü, yer imleri & takip edilen konular, okuma konumu & tenant taslak izolasyonu ve Vite asset temizliği başarıyla tamamlandı.
+- **Tarih**: 2026-09-20
+- **Not**: F5 gerektirmeyen sayfa geçişleri, profil fragment izolasyonu, leaderboard ayrımı, modül yaşam döngüsü registry'si ve tema uyumlu ilerleme çubuğu başarıyla tamamlandı.

@@ -527,7 +527,7 @@
 }
 
 .notification-item--unread {
-    background-color: rgba(235, 21, 54, 0.04);
+    background-color: var(--color-primary-subtle);
     border-left: 3px solid var(--color-primary);
 }
 

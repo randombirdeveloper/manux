@@ -20,6 +20,11 @@ declare(strict_types=1);
       data-swal-info="<?= sanitize(__('admin.common.info')) ?>"
       data-swal-unauthorized="<?= sanitize(__('auth.unauthorized')) ?>"
       data-swal-forbidden="<?= sanitize(__('auth.forbidden')) ?>"
+      data-swal-login-success="<?= sanitize(__('admin.login.login_success')) ?>"
+      data-swal-login-success-title="<?= sanitize(__('admin.login.login_success_title')) ?>"
+      data-swal-login-failed-title="<?= sanitize(__('admin.login.login_failed_title')) ?>"
+      data-swal-login-processing="<?= sanitize(__('admin.login.login_processing')) ?>"
+      data-swal-validation-required="<?= sanitize(__('admin.login.validation_required')) ?>"
       data-select-placeholder="<?= sanitize(__('admin.common.select')) ?>"
       data-select-search-placeholder="<?= sanitize(__('admin.common.search')) ?>"
       data-selected-template="<?= sanitize(__('admin.common.selected', ['count' => ':count'])) ?>"
@@ -76,18 +81,24 @@ declare(strict_types=1);
 <title><?= sanitize(($pageTitle ?? __('admin.title')) . ' | ' . ($siteName ?? __('admin.common.default_site_name'))) ?></title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22 fill=%22%236366f1%22><path d=%22M512 240c0 114.9-114.6 208-256 208c-37.1 0-72.3-6.4-104.1-17.9c-11.9 8.7-31.3 20.6-54.3 30.6C73.6 471.1 44.5 480 16 480c-6.5 0-12.3-3.9-14.8-9.9c-2.5-6-1.1-12.8 3.4-17.4l0 0 0 0 0 0 0 0c.3-.3 .8-.7 1.3-1.2c2.2-1.9 5.8-5 10.1-9.3c8.7-8.7 19.3-21.7 27.5-38.3c-28.7-38.4-43.5-84.3-43.5-133.2C0 125.1 114.6 32 256 32s256 93.1 256 208z%22/></svg>">
 <?php
-$styleLoader = \App\View\Theme\StyleLoader::getInstance()->loadDefaults('admin');
-if (($activeRoute ?? '') === 'roles') {
-    $styleLoader->enqueue('admin_roles_css')->enqueue('admin_roles_js');
-}
-if (in_array(($activeRoute ?? ''), ['categories', 'members', 'topics', 'roles', 'logs', 'audit', 'announcements', 'queue', 'plugins', 'themes', 'languages', 'tags', 'prefixes', 'badges', 'webhooks', 'social'], true)) {
-    $styleLoader->enqueue('admin_table_bulk_css')->enqueue('table_bulk_js');
-}
-if (($activeRoute ?? '') === 'analytics') {
-    $styleLoader->enqueue('analytics_dashboard_js');
-}
-if (($activeRoute ?? '') === 'localization') {
-    $styleLoader->enqueue('admin_localization_js');
+$effectiveScope = (string)($styleScope ?? 'admin');
+$styleLoader = \App\View\Theme\StyleLoader::getInstance()->loadDefaults($effectiveScope);
+if ($effectiveScope === 'admin') {
+    if (($activeRoute ?? '') === 'roles') {
+        $styleLoader->enqueue('admin_roles_js');
+    }
+    if (in_array(($activeRoute ?? ''), ['categories', 'members', 'topics', 'roles', 'logs', 'audit', 'announcements', 'queue', 'plugins', 'themes', 'languages', 'tags', 'prefixes', 'badges', 'webhooks', 'social'], true)) {
+        $styleLoader->enqueue('table_bulk_js');
+    }
+    if (($activeRoute ?? '') === 'analytics') {
+        $styleLoader->enqueue('analytics_dashboard_js');
+    }
+    if (($activeRoute ?? '') === 'localization') {
+        $styleLoader->enqueue('admin_localization_js');
+    }
+    if (($activeRoute ?? '') === 'themes') {
+        $styleLoader->enqueue('admin_theme_edit_js');
+    }
 }
 ?>
 <?= $styleLoader->renderStyles() ?>

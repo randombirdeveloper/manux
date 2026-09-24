@@ -1,11 +1,13 @@
 (function () {
     'use strict';
 
-    function initAttachmentUploader() {
-        const uploader = document.querySelector('[data-attachment-uploader]');
-        if (!uploader) {
+    function initAttachmentUploader(root) {
+        const container = root instanceof Element || root instanceof Document ? root : document;
+        const uploader = container.querySelector('[data-attachment-uploader]') || (container instanceof Element && container.matches('[data-attachment-uploader]') ? container : null);
+        if (!uploader || uploader.dataset.uploaderBound === 'true') {
             return;
         }
+        uploader.dataset.uploaderBound = 'true';
 
         const dropzone = uploader.querySelector('[data-dropzone]');
         const fileInput = uploader.querySelector('[data-file-input]');
@@ -160,6 +162,9 @@
                     if (progressBar) {
                         progressBar.style.width = percent + '%';
                     }
+                    if (statusText) {
+                        statusText.textContent = percent + '%';
+                    }
                 }
             };
 
@@ -295,9 +300,19 @@
         });
     }
 
+    if (typeof window !== 'undefined') {
+        window.initAttachmentUploader = initAttachmentUploader;
+    }
+
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initAttachmentUploader);
+        document.addEventListener('DOMContentLoaded', function () {
+            initAttachmentUploader();
+        });
     } else {
         initAttachmentUploader();
     }
+
+    document.addEventListener('htmx:afterSwap', function (e) {
+        initAttachmentUploader(e.target instanceof Element ? e.target : document);
+    });
 })();

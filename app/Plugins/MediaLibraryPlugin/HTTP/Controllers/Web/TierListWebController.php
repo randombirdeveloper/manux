@@ -76,7 +76,7 @@ class TierListWebController
 
         $author = null;
         if ($this->userRepo !== null) {
-            $author = $this->userRepo->findById($tierList->getUserId());
+            $author = $this->userRepo->find($tierList->getUserId());
         }
 
         $data = [

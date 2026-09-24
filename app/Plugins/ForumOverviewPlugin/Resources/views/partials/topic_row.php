@@ -24,7 +24,7 @@ $catUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId])
 
             <div class="overview-item__content">
                 <h4 class="overview-item__title">
-                    <a href="<?= sanitize($threadUrl) ?>" hx-boost="false">
+                    <a href="<?= sanitize($threadUrl) ?>">
                         <?= htmlspecialchars(html_entity_decode((string)($row['title'] ?? ''), ENT_QUOTES | ENT_HTML5, 'UTF-8'), ENT_QUOTES, 'UTF-8') ?>
                     </a>
                 </h4>
@@ -41,7 +41,7 @@ $catUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$catId])
                     <span class="overview-item__meta-separator">·</span>
                     <span class="overview-item__meta-entry">
                         <span class="overview-item__meta-label sr-only"><?= htmlspecialchars(__('plugins.forum_overview.ui.in')) ?></span>
-                        <a href="<?= sanitize($catUrl) ?>" class="overview-item__category" hx-boost="false">
+                        <a href="<?= sanitize($catUrl) ?>" class="overview-item__category">
                             <?php if (!empty($settings->showIcons) && !empty($row['category_icon'])): ?>
                                 <i class="<?= htmlspecialchars(normalize_fa_icon((string)$row['category_icon'], 'fa-folder')) ?>"></i>
                             <?php endif; ?>

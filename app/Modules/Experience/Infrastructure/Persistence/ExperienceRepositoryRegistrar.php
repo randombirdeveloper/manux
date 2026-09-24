@@ -79,5 +79,11 @@ final class ExperienceRepositoryRegistrar
                     : null
             );
         });
+
+        $context->singleton(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class, function () use ($context) {
+            return new \App\Modules\Experience\Application\Service\ThemeDefaultsService(
+                $context->has(EntityStoreInterface::class) ? $context->get(EntityStoreInterface::class) : null
+            );
+        });
     }
 }

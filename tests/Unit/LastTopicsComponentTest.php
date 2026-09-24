@@ -23,8 +23,8 @@ class LastTopicsComponentTest extends TestCase
         $this->assertSame('last-topics', $this->component->getName());
         $this->assertSame('forum', $this->component->getCategory());
         $this->assertSame('clock-rotate-left', $this->component->getIcon());
-        $this->assertSame(['title' => '', 'limit' => 8], $this->component->getDefaultProps());
-        $this->assertSame(['title' => 'text', 'limit' => 'number'], $this->component->getEditableProps());
+        $this->assertSame(['title' => '', 'limit' => 8, 'manual_order' => []], $this->component->getDefaultProps());
+        $this->assertSame(['title' => 'text', 'limit' => 'number', 'manual_order' => 'sortable-list'], $this->component->getEditableProps());
     }
 
     public function testRenderEmptyState(): void

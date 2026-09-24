@@ -193,15 +193,6 @@ self.addEventListener('notificationclick', function(event) {
 });";
         }
 
-        $threadPrefixes = ['threads'];
-        if (function_exists('route_path')) {
-            $threadPrefixes[] = trim(route_path('threads.index'), '/');
-            $threadPrefixes[] = trim(route_path('threads.index', [], 'en'), '/');
-            $threadPrefixes[] = trim(route_path('threads.index', [], 'tr'), '/');
-            $threadPrefixes[] = trim(route_path('threads.index', [], 'de'), '/');
-        }
-        $threadPrefixesJson = json_encode(array_values(array_unique(array_map(static fn($p) => '/' . trim($p, '/') . '/', $threadPrefixes))));
-
         return "var CACHE_PREFIX = 'forum-pwa-';
 var CACHE_NAME = CACHE_PREFIX + 'v2';
 var APP_SHELL = ['/', '/favicon.ico'];
@@ -242,15 +233,14 @@ self.addEventListener('fetch', function(event) {
         event.respondWith(fetch(event.request).catch(function() { return caches.match(event.request); }));
         return;
     }
-    var isThread = " . $threadPrefixesJson . ".some(function(p) { return url.pathname.indexOf(p) === 0; });
-    if (url.pathname === '/' || isThread) {
+    if (url.pathname === '/') {
         event.respondWith(fetch(event.request).then(function(response) {
             var cacheControl = response.headers.get('Cache-Control') || '';
             if (response.ok && cacheControl.indexOf('private') === -1 && cacheControl.indexOf('no-store') === -1) {
                 caches.open(CACHE_NAME).then(function(cache) { cache.put(event.request, response.clone()); });
             }
             return response;
-        }).catch(function() { return caches.match(event.request).then(function(cached) { return cached || caches.match('/'); }); }));
+        }).catch(function() { return caches.match('/'); }));
     }
 });
 

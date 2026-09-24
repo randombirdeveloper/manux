@@ -56,9 +56,13 @@ class DatabasePostReactionRepository implements PostReactionRepositoryInterface,
         $reaction->reaction_type = $reactionType;
         $reaction->created_at = $this->clock->now()->format('Y-m-d H:i:s');
 
-        $this->em->save($reaction);
-
-        return true;
+        try {
+            $this->em->save($reaction);
+            return true;
+        } catch (\Throwable $e) {
+            error_log($e->getMessage());
+            return false;
+        }
     }
 
     public function removeIfExists(int $tenantId, int $postId, int $userId, string $reactionType): bool

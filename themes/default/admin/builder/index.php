@@ -6,11 +6,23 @@ declare(strict_types=1);
 
 $escape = static fn(mixed $value): string => sanitize((string)$value);
 ?>
-<div class="container--fluid p-4">
-    <div class="flex justify--between items--center mb-4 card p-4 card--glass">
-        <h1 class="text-2xl m-0"><?= $escape(__('builder.title')) ?> (<?= $escape($slug) ?>)</h1>
-        <div class="flex gap--sm">
-            <a href="<?= $escape(route('forum.index')) ?>" class="btn btn--ghost btn--sm" target="_blank" rel="noopener noreferrer"><?= $escape(__('builder.preview')) ?></a>
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-shapes"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span><?= $escape(__('builder.title')) ?> (<?= $escape($slug) ?>)</span>
+                </h1>
+            </div>
+        </div>
+        <div class="admin-page-hero__actions">
+            <a href="<?= $escape(route('forum.index')) ?>" class="admin-btn admin-btn--secondary" target="_blank" rel="noopener noreferrer">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span><?= $escape(__('builder.preview')) ?></span>
+            </a>
         </div>
     </div>
     <div id="page-builder-root"

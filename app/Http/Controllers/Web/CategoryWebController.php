@@ -12,6 +12,7 @@ use App\Domain\Repositories\UserRepositoryInterface;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\I18n\Translator;
+use App\Modules\Forum\Domain\Repository\CategorySlugAliasRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\PostRepositoryInterface;
 use App\Modules\Forum\Domain\Repository\ThreadPrefixRepositoryInterface;
 use App\Settings\SettingsSchemaManager;
@@ -32,6 +33,7 @@ class CategoryWebController
     private ?PostRepositoryInterface $posts;
     private ?PrincipalAuthorizationInterface $authorization;
     private PageBuilderRenderer $renderer;
+    private ?CategorySlugAliasRepositoryInterface $slugAliases;
 
     public function __construct(
         ?CategoryRepositoryInterface $categories = null,
@@ -43,7 +45,8 @@ class CategoryWebController
         ?UserRepositoryInterface $users = null,
         ?PostRepositoryInterface $posts = null,
         ?PrincipalAuthorizationInterface $authorization = null,
-        ?PageBuilderRenderer $renderer = null
+        ?PageBuilderRenderer $renderer = null,
+        ?CategorySlugAliasRepositoryInterface $slugAliases = null
     ) {
         $this->categories = $categories ?? app(CategoryRepositoryInterface::class);
         $this->threads = $threads ?? app(ThreadRepositoryInterface::class);
@@ -55,6 +58,7 @@ class CategoryWebController
         $this->posts = $posts ?? (function_exists('app') && app()->has(PostRepositoryInterface::class) ? app(PostRepositoryInterface::class) : null);
         $this->authorization = $authorization ?? (function_exists('app') && app()->has(PrincipalAuthorizationInterface::class) ? app(PrincipalAuthorizationInterface::class) : null);
         $this->renderer = $renderer ?? (function_exists('app') && app()->has(PageBuilderRenderer::class) ? app(PageBuilderRenderer::class) : new PageBuilderRenderer());
+        $this->slugAliases = $slugAliases ?? (function_exists('app') && app()->has(CategorySlugAliasRepositoryInterface::class) ? app(CategorySlugAliasRepositoryInterface::class) : null);
     }
 
     public function show(Psr7Request $request, string|int $slug = '', ?int $id = null): Psr7Response
@@ -67,6 +71,25 @@ class CategoryWebController
         }
 
         if (!$category instanceof Category) {
+            if ($this->slugAliases !== null) {
+                $matchedCatId = $this->slugAliases->findCategoryByAlias((string)$target);
+                if ($matchedCatId !== null && $matchedCatId > 0) {
+                    $currentCat = $this->categories->find($matchedCatId);
+                    if ($currentCat instanceof Category) {
+                        $canonicalSlug = !empty($currentCat->slug) ? $currentCat->slug : (string)$currentCat->id;
+                        $targetUrl = '/categories/' . rawurlencode($canonicalSlug);
+                        $queryParams = $request->getQueryParams();
+                        if (!empty($queryParams)) {
+                            $targetUrl .= '?' . http_build_query($queryParams);
+                        }
+                        return new Psr7Response(301, [
+                            'Location' => $targetUrl,
+                            'Cache-Control' => 'no-cache, private',
+                        ], '');
+                    }
+                }
+            }
+
             $notFoundMsg = $this->translator->trans('messages.not_found_404');
             $html = $this->view->render('errors/404', ['message' => $notFoundMsg], 'layouts/main');
             return new Psr7Response(404, ['Content-Type' => 'text/html; charset=UTF-8'], $html);

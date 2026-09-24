@@ -81,7 +81,7 @@ final class AdminSearchService
 
     public function liveSearch(string $query, int $limit = 15): array
     {
-        if (mb_strlen($query) < 2) {
+        if ($query !== '' && mb_strlen($query) < 2) {
             return [];
         }
 

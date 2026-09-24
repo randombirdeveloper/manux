@@ -54,6 +54,7 @@ class CsrfMiddleware implements MiddlewareInterface
             'api.v1.auth.forgot_password',
             'api.v1.auth.reset_password',
             'api.v1.newsletter.subscribe',
+            'api.v1.maintenance.bypass',
         ];
         if ($routeName !== '' && in_array($routeName, $publicApiRouteNames, true)) {
             $isBearerApi = true;
@@ -76,6 +77,10 @@ class CsrfMiddleware implements MiddlewareInterface
             if (!empty($publicApiPaths) && in_array($normalizedPath, $publicApiPaths, true)) {
                 $isBearerApi = true;
             }
+        }
+
+        if (in_array($normalizedPath, ['/api/v1/telemetry/web-vitals', '/api/v1/maintenance/bypass'], true)) {
+            $isBearerApi = true;
         }
 
         if (!$isBearerApi && in_array($method, ['POST', 'PUT', 'DELETE', 'PATCH'], true)) {

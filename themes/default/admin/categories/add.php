@@ -8,26 +8,26 @@ $storeUrl = route('admin.categories.store');
 $cancelUrl = route('admin.categories');
 ?>
 
-<div class="space-y-7 max-w-5xl mx-auto pb-10">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-dark-surface border border-dark-border/60 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
-        <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white text-xl shadow-lg shadow-brand-600/30 shrink-0">
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
                 <i class="fa-solid fa-folder-plus"></i>
             </div>
             <div>
-                <h1 class="text-xl font-extrabold text-dark-text tracking-tight m-0 flex items-center gap-2">
+                <h1 class="admin-page-hero__title">
                     <span><?= sanitize(__('admin.modules.categories.new_category')) ?></span>
                 </h1>
-                <p class="text-xs text-dark-muted m-0 mt-1"><?= sanitize(__('admin.modules.categories.new_category_subtitle')) ?></p>
+                <p class="admin-page-hero__subtitle"><?= sanitize(__('admin.modules.categories.new_category_subtitle')) ?></p>
             </div>
         </div>
 
-        <div class="flex items-center gap-3">
-            <a href="<?= $cancelUrl ?>" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-dark-text border border-dark-border/60 transition-all flex items-center gap-2 no-underline">
+        <div class="admin-page-hero__actions">
+            <a href="<?= $cancelUrl ?>" class="admin-btn admin-btn--secondary">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span><?= sanitize(__('admin.common.cancel')) ?></span>
             </a>
-            <button type="submit" form="categoryAddForm" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white transition-all shadow-lg shadow-brand-600/30 flex items-center gap-2 cursor-pointer border-0">
+            <button type="submit" form="categoryAddForm" class="admin-btn admin-btn--primary">
                 <i class="fa-solid fa-check"></i>
                 <span><?= sanitize(__('admin.common.save')) ?></span>
             </button>

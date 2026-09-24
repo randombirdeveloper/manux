@@ -45,7 +45,7 @@ if (empty($friends) && function_exists('app') && app()->has(\App\Domain\Reposito
                     ?>
                     <div class="p-4 rounded-xl border flex items-center justify-between gap-4 profile-item-card" id="pending-req-<?= $reqId ?>">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 bg-base-300 flex items-center justify-center font-bold text-sm text-primary">
+                            <div class="profile-friend-avatar-wrap">
                                 <?php if ($reqAvatarUrl !== ''): ?>
                                     <img src="<?= sanitize($reqAvatarUrl) ?>" alt="<?= sanitize($reqName) ?>" class="w-full h-full object-cover" />
                                 <?php else: ?>
@@ -117,7 +117,7 @@ if (empty($friends) && function_exists('app') && app()->has(\App\Domain\Reposito
                     ?>
                     <div class="p-4 rounded-xl border flex items-center justify-between gap-4 profile-item-card" id="friend-item-<?= $fId ?>">
                         <div class="flex items-center gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-full overflow-hidden flex-shrink-0 bg-base-300 flex items-center justify-center font-bold text-sm text-primary">
+                            <div class="profile-friend-avatar-wrap">
                                 <?php if ($fAvatarUrl !== ''): ?>
                                     <img src="<?= sanitize($fAvatarUrl) ?>" alt="<?= sanitize($fName) ?>" class="w-full h-full object-cover" />
                                 <?php else: ?>

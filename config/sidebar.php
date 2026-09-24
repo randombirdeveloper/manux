@@ -90,6 +90,12 @@ return [
                         'icon' => 'fa-images',
                     ],
                     [
+                        'key' => 'media_presets',
+                        'route' => 'admin.media.presets',
+                        'label' => 'admin.modules.media.presets_title',
+                        'icon' => 'fa-wand-magic-sparkles',
+                    ],
+                    [
                         'key' => 'forum_overview',
                         'route' => 'admin.plugins.forum_overview',
                         'label' => 'plugins.forum_overview.admin_title',
@@ -179,6 +185,12 @@ return [
                         'route' => 'admin.themes.layout',
                         'label' => 'theme.layout_selector.title',
                         'icon' => 'fa-table-columns',
+                    ],
+                    [
+                        'key' => 'login_appearance',
+                        'route' => 'admin.login_appearance.index',
+                        'label' => 'admin.nav.login_appearance',
+                        'icon' => 'fa-image',
                     ],
                     [
                         'key' => 'plugins',

@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 \App\View\Theme\StyleLoader::getInstance()->enqueue('theme_postbit_js')->enqueue('theme_code_highlight_js');
+if (\App\Plugins\SpoilerPlugin\SpoilerPlugin::isAttached()) {
+    \App\View\Theme\StyleLoader::getInstance()->enqueue('spoiler_css')->enqueue('spoiler_js');
+}
 
 $postbitOrientation = (string)($postbitOrientation ?? 'horizontal');
 $displayPosts = $posts ?? [];

@@ -74,11 +74,17 @@ class AdminAnnouncementController extends AbstractAdminController
                     </button>
                 </form>";
             }, 'right')
-            ->setRows($banners);
+            ->setRows($banners)
+            ->setEmptyState(
+                $this->trans('admin.modules.announcements.empty_title'),
+                $this->trans('admin.modules.announcements.empty_description'),
+                'fa-bullhorn'
+            );
 
         return $this->render('admin/announcements/index', [
             'pageTitle' => $this->trans('admin.modules.announcements.title'),
             'activeRoute' => 'announcements',
+            'bannersCount' => count($banners),
             'tableHtml' => $tableBuilder->render(),
         ]);
     }

@@ -28,34 +28,39 @@ final class StandardRouter implements RouterInterface
         $this->container = $container;
     }
 
-    public function addRoute(string $method, string $path, mixed $handler): void
+    public function addRoute(string $method, string $path, mixed $handler, array $middlewares = [], ?string $name = null, array $metadata = []): void
     {
-        $this->routes[strtoupper($method)][$path] = $handler;
+        $this->routes[strtoupper($method)][$path] = [
+            'handler' => $handler,
+            'middlewares' => $middlewares,
+            'name' => $name,
+            'metadata' => $metadata,
+        ];
     }
 
-    public function get(string $path, mixed $handler): void
+    public function get(string $path, mixed $handler, array $middlewares = [], ?string $name = null, array $metadata = []): void
     {
-        $this->addRoute(self::METHOD_GET, $path, $handler);
+        $this->addRoute(self::METHOD_GET, $path, $handler, $middlewares, $name, $metadata);
     }
 
-    public function post(string $path, mixed $handler): void
+    public function post(string $path, mixed $handler, array $middlewares = [], ?string $name = null, array $metadata = []): void
     {
-        $this->addRoute(self::METHOD_POST, $path, $handler);
+        $this->addRoute(self::METHOD_POST, $path, $handler, $middlewares, $name, $metadata);
     }
 
-    public function put(string $path, mixed $handler): void
+    public function put(string $path, mixed $handler, array $middlewares = [], ?string $name = null, array $metadata = []): void
     {
-        $this->addRoute(self::METHOD_PUT, $path, $handler);
+        $this->addRoute(self::METHOD_PUT, $path, $handler, $middlewares, $name, $metadata);
     }
 
-    public function patch(string $path, mixed $handler): void
+    public function patch(string $path, mixed $handler, array $middlewares = [], ?string $name = null, array $metadata = []): void
     {
-        $this->addRoute(self::METHOD_PATCH, $path, $handler);
+        $this->addRoute(self::METHOD_PATCH, $path, $handler, $middlewares, $name, $metadata);
     }
 
-    public function delete(string $path, mixed $handler): void
+    public function delete(string $path, mixed $handler, array $middlewares = [], ?string $name = null, array $metadata = []): void
     {
-        $this->addRoute(self::METHOD_DELETE, $path, $handler);
+        $this->addRoute(self::METHOD_DELETE, $path, $handler, $middlewares, $name, $metadata);
     }
 
     public function removeRoute(string $method, string $path): void
@@ -80,7 +85,8 @@ final class StandardRouter implements RouterInterface
         }
 
         if (isset($this->routes[$method][$path])) {
-            $handler = $this->routes[$method][$path];
+            $entry = $this->routes[$method][$path];
+            $handler = is_array($entry) && array_key_exists('handler', $entry) ? $entry['handler'] : $entry;
             return $this->invokeHandler($handler, $request);
         }
 

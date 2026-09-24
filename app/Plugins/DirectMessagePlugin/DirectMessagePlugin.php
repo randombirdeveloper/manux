@@ -80,10 +80,15 @@ class DirectMessagePlugin implements PluginInterface
             return;
         }
 
+        $router->get('/api/v1/dm/recipients', [DmChatApiController::class, 'recipients'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
         $router->get('/api/v1/dm/conversations', [DmChatApiController::class, 'conversations']);
         $router->get('/api/v1/dm/messages/{id}', [DmChatApiController::class, 'messages']);
         $router->post('/api/v1/dm/send', [DmChatApiController::class, 'send'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
         $router->post('/api/v1/dm/read/{id}', [DmChatApiController::class, 'read'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
+        $router->post('/api/v1/dm/delete/{id}', [DmChatApiController::class, 'delete'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
+        $router->post('/api/v1/dm/typing/{id}', [DmChatApiController::class, 'typing'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
+        $router->post('/api/v1/dm/seen/{id}', [DmChatApiController::class, 'seen'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
+        $router->get('/api/v1/dm/status/{id}', [DmChatApiController::class, 'status'], [\App\Http\Middlewares\ApiAuthMiddleware::class]);
     }
 
     public function detach(): void

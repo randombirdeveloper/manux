@@ -222,7 +222,7 @@
 .spotlight-skeleton-item {
     height: 48px;
     border-radius: 0.5rem;
-    background: linear-gradient(90deg, var(--color-bg-subtle, rgba(255, 255, 255, 0.03)) 25%, var(--color-bg-hover, rgba(255, 255, 255, 0.08)) 50%, var(--color-bg-subtle, rgba(255, 255, 255, 0.03)) 75%);
+    background: var(--skeleton-gradient, linear-gradient(90deg, var(--color-bg-subtle, rgba(255, 255, 255, 0.03)) 25%, var(--color-bg-hover, rgba(255, 255, 255, 0.08)) 50%, var(--color-bg-subtle, rgba(255, 255, 255, 0.03)) 75%));
     background-size: 200% 100%;
     animation: spotlightShimmer 1.5s infinite;
 }
@@ -273,5 +273,6 @@
     }
     .spotlight-skeleton-item {
         animation: none !important;
+        background: var(--skeleton-placeholder-bg, var(--color-bg-subtle)) !important;
     }
 }

@@ -205,6 +205,7 @@ final class TestDatabaseLifecycle
             return $pm;
         });
 
+        (new \App\Providers\LoggingServiceProvider($container))->register();
         (new \App\Providers\DatabaseServiceProvider($container))->register();
         (new \App\Providers\CqrsServiceProvider($container))->register();
         $container->instance(Connection::class, $connection);

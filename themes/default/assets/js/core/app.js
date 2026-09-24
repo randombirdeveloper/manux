@@ -5,6 +5,7 @@ import '../guest-nickname.js';
 import { initNotificationDrawer } from '../notification-drawer.js';
 import { initWebVitals } from './vitals.js';
 import { initSearchPage } from '../search.js';
+import { initAvatarFallbacks } from '../common/avatar-fallback.js';
 import './shell-navigator.js';
 
 if (typeof window !== 'undefined') {
@@ -26,11 +27,15 @@ if (typeof window !== 'undefined' && window.htmx) {
 
 import { setupProgressBar } from './progress-bar.js';
 import { bindFormValidation, setupSearchCards, applyStoredStates } from './app-helpers.js';
+import { mountModules, unmountModules } from './page-module-registry.js';
+import { initInstantPreload } from '../navigation/instant-preload.js';
 
-export { setupProgressBar };
+export { setupProgressBar, mountModules, unmountModules, initInstantPreload };
 
 const initApp = () => {
   setupProgressBar();
+  initInstantPreload();
+  initAvatarFallbacks(document);
 
   const applyThemeAccent = (accent) => {
     if (window.ThemeManager) {
@@ -173,6 +178,7 @@ const initApp = () => {
   document.addEventListener('click', (e) => {
     const card = e.target.closest('.category-card[data-href], .forum-row[data-href]');
     if (!card) return;
+    if (document.body.classList.contains('live-designer-open')) return;
 
     const interactive = e.target.closest('a, button, input, select, textarea, [role="button"]');
     if (interactive && interactive !== card) {
@@ -187,7 +193,17 @@ const initApp = () => {
       return;
     }
 
-    window.location.href = href;
+    const innerLink = card.querySelector('a');
+    if (innerLink && innerLink !== e.target) {
+      innerLink.click();
+      return;
+    }
+
+    if (window.htmx && typeof window.htmx.ajax === 'function') {
+      window.htmx.ajax('GET', href, { target: 'body', swap: 'innerHTML', pushUrl: true });
+    } else {
+      window.location.href = href;
+    }
   });
 
   document.addEventListener('keydown', (e) => {
@@ -204,7 +220,18 @@ const initApp = () => {
       window.open(href, '_blank');
       return;
     }
-    window.location.href = href;
+
+    const innerLink = active.querySelector('a');
+    if (innerLink) {
+      innerLink.click();
+      return;
+    }
+
+    if (window.htmx && typeof window.htmx.ajax === 'function') {
+      window.htmx.ajax('GET', href, { target: 'body', swap: 'innerHTML', pushUrl: true });
+    } else {
+      window.location.href = href;
+    }
   });
 
   document.addEventListener('click', (e) => {
@@ -464,11 +491,15 @@ const initApp = () => {
   initWebVitals();
   applyStoredStates();
   bindFormValidation();
+  mountModules(document);
 
   document.addEventListener('htmx:beforeCleanupElement', (event) => {
     const el = event.target;
     if (el && typeof el.dispatchEvent === 'function') {
       el.dispatchEvent(new CustomEvent('app:cleanup', { bubbles: false }));
+    }
+    if (el instanceof Element || el instanceof Document) {
+      unmountModules(el);
     }
   });
 
@@ -476,8 +507,10 @@ const initApp = () => {
     const target = event.target instanceof Element ? event.target : document;
     initOverview(target);
     initSearchPage(target);
+    initAvatarFallbacks(target);
     applyStoredStates(target);
     bindFormValidation(target);
+    mountModules(target);
     window.ThemeManager?.syncControls(target);
 
     document.querySelectorAll('[data-dropdown].open, .dropdown.open, .modal:not(.hidden)').forEach(el => {

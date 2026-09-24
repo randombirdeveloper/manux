@@ -29,6 +29,7 @@ return array (
     'system' => 'Systemeinstellungen & Sicherheit',
     'themes' => 'Theme- & Erweiterungsverwaltung',
     'threads' => 'Themen- & Diskussionsverwaltung',
+    'profile' => 'Profil- & Medienberechtigungen',
   ),
   'language' => 
   array (
@@ -64,6 +65,13 @@ return array (
     'edit_any' => 'Alle Beiträge bearbeiten',
     'react' => 'Auf Beitrag reagieren',
     'view' => 'Beiträge anzeigen',
+  ),
+  'profile' => 
+  array (
+    'avatar_upload_denied' => 'Sie haben keine Berechtigung zum Hochladen eines benutzerdefinierten Avatars. Bitte wählen Sie einen Avatar aus der Galerie.',
+    'cover_upload_denied' => 'Sie haben keine Berechtigung zum Hochladen eines benutzerdefinierten Titelbilds. Bitte wählen Sie ein Bild aus der Galerie.',
+    'upload_avatar' => 'Benutzerdefinierten Avatar hochladen',
+    'upload_cover' => 'Benutzerdefiniertes Titelbild hochladen',
   ),
   'role' => 
   array (

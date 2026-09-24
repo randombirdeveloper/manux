@@ -67,6 +67,7 @@ class ApiMutationAuthenticationTest extends TestCase
             route_path('api.v1.post.auth.reset.password'),
             '/api/v1/auth/guest-nickname',
             '/api/v1/telemetry/web-vitals',
+            '/api/v1/maintenance/bypass',
             route_path('api.v1.post.feed.events'),
         ];
 

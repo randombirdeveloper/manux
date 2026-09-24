@@ -6,39 +6,39 @@ $reorderAjaxUrl = route('admin.categories.reorder_ajax');
 $rootOptionLabel = sanitize(__('admin.modules.categories.root_option'));
 ?>
 
-<div class="space-y-6 max-w-7xl mx-auto" data-sortable-container data-reorder-url="<?= sanitize($reorderAjaxUrl) ?>">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-dark-surface border border-dark-border/60 rounded-2xl p-6 shadow-sm">
-        <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white text-xl shadow-lg shadow-brand-600/30 shrink-0">
+<div class="admin-page-container" data-sortable-container data-reorder-url="<?= sanitize($reorderAjaxUrl) ?>">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
                 <i class="fa-solid fa-folder-tree"></i>
             </div>
             <div>
-                <h1 class="text-xl font-extrabold text-white tracking-tight m-0 flex items-center gap-2">
+                <h1 class="admin-page-hero__title">
                     <span><?= sanitize(__('admin.modules.categories.title')) ?></span>
                 </h1>
-                <p class="text-xs text-dark-muted m-0 mt-1"><?= sanitize(__('admin.modules.categories.subtitle')) ?></p>
+                <p class="admin-page-hero__subtitle"><?= sanitize(__('admin.modules.categories.subtitle')) ?></p>
             </div>
         </div>
 
-        <div class="flex items-center gap-3">
-            <a href="<?= route('admin.categories.add') ?>" class="bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all shadow-md shadow-brand-600/30 no-underline">
+        <div class="admin-page-hero__actions">
+            <a href="<?= route('admin.categories.add') ?>" class="admin-btn admin-btn--primary">
                 <i class="fa-solid fa-plus"></i>
                 <span><?= sanitize(__('admin.common.create')) ?></span>
             </a>
         </div>
     </div>
 
-    <div class="bg-dark-surface/60 border border-dark-border/60 rounded-2xl p-4 flex items-center gap-3 text-xs text-dark-muted shadow-inner">
-        <div class="w-8 h-8 rounded-xl bg-brand-500/10 text-brand-400 flex items-center justify-center text-sm shrink-0">
+    <div class="admin-tip-box">
+        <div class="admin-tip-box__icon">
             <i class="fa-solid fa-lightbulb"></i>
         </div>
-        <div class="space-y-0.5">
-            <span class="font-bold text-dark-text block"><?= sanitize(__('admin.modules.categories.usage_tip')) ?>:</span>
+        <div class="admin-tip-box__content">
+            <span class="admin-tip-box__title"><?= sanitize(__('admin.modules.categories.usage_tip')) ?>:</span>
             <span><?= sanitize(__('admin.modules.categories.usage_help')) ?></span>
         </div>
     </div>
 
-    <div>
+    <div class="category-table-wrapper">
         <?= $tableHtml ?? '' ?>
     </div>
 </div>

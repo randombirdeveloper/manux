@@ -63,6 +63,13 @@ class EntityManagerUserPrivacySettingRepository implements UserPrivacySettingRep
         $default = new UserPrivacySetting();
         $default->user_id = $userId;
 
+        if (function_exists('app') && app()->has(\App\Settings\SettingsSchemaManager::class)) {
+            $defaultPrivacy = (string)app(\App\Settings\SettingsSchemaManager::class)->getSetting('dm_default_privacy', UserPrivacySetting::PRIVACY_EVERYONE);
+            if (in_array($defaultPrivacy, [UserPrivacySetting::PRIVACY_EVERYONE, UserPrivacySetting::PRIVACY_FRIENDS, UserPrivacySetting::PRIVACY_NOBODY], true)) {
+                $default->dm_privacy = $defaultPrivacy;
+            }
+        }
+
         return $default;
     }
 

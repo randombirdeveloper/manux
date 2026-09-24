@@ -48,7 +48,7 @@ final class BlogPostDetailPresenter
             $redirectSlug = $slugService->findRedirect($tenantId, $slug, 'post');
             if ($redirectSlug !== null) {
                 $targetUrl = function_exists('route') ? route('blog.show', ['slug' => $redirectSlug]) : '/blog/yazi/' . $redirectSlug;
-                return new RedirectResponse($targetUrl, [], 301);
+                return new RedirectResponse($targetUrl, 301);
             }
             return new Psr7Response(404, ['Content-Type' => 'text/html; charset=utf-8'], $this->render404($view, $layout));
         }

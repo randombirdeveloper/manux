@@ -15,12 +15,10 @@ use Throwable;
 class BackfillThreadSlugsCommand implements CommandInterface
 {
     private Connection $connection;
-    private ?Translator $translator;
 
-    public function __construct(?Connection $connection = null, ?Translator $translator = null)
+    public function __construct(?Connection $connection = null)
     {
         $this->connection = $connection ?? new Connection();
-        $this->translator = $translator;
     }
 
     public function getName(): string
@@ -180,6 +178,11 @@ class BackfillThreadSlugsCommand implements CommandInterface
         }
 
         $content = file_get_contents($resolvedPath);
+        if ($content === false) {
+            echo "Failed to read rollback file: {$resolvedPath}\n";
+            return 1;
+        }
+
         $data = json_decode($content, true);
         if (!is_array($data) || !isset($data['entries']) || !is_array($data['entries'])) {
             echo "Invalid rollback file structure: {$resolvedPath}\n";

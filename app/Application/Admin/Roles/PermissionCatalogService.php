@@ -139,6 +139,13 @@ final class PermissionCatalogService
                     'system.backups' => $this->translator->trans('permissions.system.backups'),
                 ],
             ],
+            'profile' => [
+                'title' => $this->translator->trans('permissions.groups.profile'),
+                'permissions' => [
+                    'profile.upload_avatar' => $this->translator->trans('permissions.profile.upload_avatar'),
+                    'profile.upload_cover' => $this->translator->trans('permissions.profile.upload_cover'),
+                ],
+            ],
         ];
 
         foreach (self::$dynamicGroups as $key => $group) {

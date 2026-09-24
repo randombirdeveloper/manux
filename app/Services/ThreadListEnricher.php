@@ -110,7 +110,8 @@ final class ThreadListEnricher
             $u = $authorsMap[$uid] ?? null;
             $fallbackAuthor = !empty($t->author_name) ? (string)$t->author_name : (!empty($t->username) ? (string)$t->username : $translator->trans('admin.common.unknown_author'));
             $authorName = $u !== null ? (string)$u->username : $fallbackAuthor;
-            $authorAvatar = $u !== null ? (string)($u->avatar ?? '') : (string)($t->author_avatar ?? $t->avatar ?? '');
+            $rawAvatar = $u !== null ? (string)($u->avatar ?? '') : (string)($t->author_avatar ?? $t->avatar ?? '');
+            $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl($rawAvatar);
 
             $p = $prefixesMap[(int)($t->prefix_id ?? 0)] ?? null;
             $pName = $p !== null ? (string)($p->name ?? ($p['name'] ?? '')) : null;

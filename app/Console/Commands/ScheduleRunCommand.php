@@ -22,33 +22,16 @@ use App\Seo\SitemapGenerator;
 
 class ScheduleRunCommand implements CommandInterface
 {
-    private ?EntityStoreInterface $entityStore;
-    private ?BackupManagerInterface $backupManager;
-    private ?SitemapGenerator $sitemapGenerator;
-    private ?OutboxRepositoryInterface $outboxRepository;
-    private ?DigestDeliveryRepositoryInterface $digestRepo;
-    private ?DigestTracker $digestTracker;
-    private ?string $lockPath;
-    private ?bool $forceLockFailure;
-
     public function __construct(
-        ?EntityStoreInterface $entityStore = null,
-        ?BackupManagerInterface $backupManager = null,
-        ?SitemapGenerator $sitemapGenerator = null,
-        ?OutboxRepositoryInterface $outboxRepository = null,
-        ?DigestDeliveryRepositoryInterface $digestRepo = null,
-        ?DigestTracker $digestTracker = null,
-        ?string $lockPath = null,
-        ?bool $forceLockFailure = null
+        private ?EntityStoreInterface $entityStore = null,
+        private ?BackupManagerInterface $backupManager = null,
+        private ?SitemapGenerator $sitemapGenerator = null,
+        private ?OutboxRepositoryInterface $outboxRepository = null,
+        private ?DigestDeliveryRepositoryInterface $digestRepo = null,
+        private ?DigestTracker $digestTracker = null,
+        private ?string $lockPath = null,
+        private ?bool $forceLockFailure = null
     ) {
-        $this->entityStore = $entityStore;
-        $this->backupManager = $backupManager;
-        $this->sitemapGenerator = $sitemapGenerator;
-        $this->outboxRepository = $outboxRepository;
-        $this->digestRepo = $digestRepo;
-        $this->digestTracker = $digestTracker;
-        $this->lockPath = $lockPath;
-        $this->forceLockFailure = $forceLockFailure;
     }
 
     public function getName(): string
@@ -98,6 +81,7 @@ class ScheduleRunCommand implements CommandInterface
             $this->runSessionsCleanupTask();
             $this->runOutboxCleanupTask();
             $this->runDigestTask();
+            $this->runPluginScheduledTasks();
 
             echo __('cli.output_line', [
                 'prefix' => __('cli.prefix_schedule'),
@@ -274,5 +258,31 @@ class ScheduleRunCommand implements CommandInterface
                 'result' => "dispatched: {$dispatched}",
             ]),
         ]) . PHP_EOL;
+    }
+
+    private function runPluginScheduledTasks(): void
+    {
+        $registry = \App\Plugins\Registry\ScheduledTaskRegistry::getInstance();
+        $manager = function_exists('app') && app()->has(\App\Plugins\PluginManager::class)
+            ? app(\App\Plugins\PluginManager::class)
+            : \App\Plugins\PluginManager::getStaticInstance();
+
+        if ($manager !== null) {
+            $registry->collectFromPlugins($manager->getLoadedPlugins());
+        }
+
+        $container = function_exists('app') ? app() : null;
+        $results = $registry->runActiveTasks($container, $manager);
+
+        foreach ($results as $taskKey => $taskResult) {
+            $status = (string)($taskResult['status'] ?? 'ok');
+            echo __('cli.output_line', [
+                'prefix' => __('cli.prefix_schedule'),
+                'message' => __('cli.schedule_task_finished', [
+                    'task' => (string)$taskKey,
+                    'result' => $status,
+                ]),
+            ]) . PHP_EOL;
+        }
     }
 }

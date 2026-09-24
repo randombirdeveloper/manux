@@ -97,14 +97,33 @@
             }
         }
 
+        function transformSpoilersForPreview(html) {
+            if (!html || html.indexOf('[spoiler') === -1) return html;
+            return html.replace(/\[spoiler(?:\s+([^\]]+))?\]([\s\S]*?)\[\/spoiler\]/gi, function(match, attrs, inner) {
+                if (attrs && attrs.toLowerCase().indexOf('blur') !== -1) {
+                    return '<span class="spoiler-widget spoiler-widget--blur" data-spoiler="blur"><span class="spoiler-widget__blur-content">' + inner + '</span><span class="spoiler-widget__blur-badge"><i class="fa-solid fa-eye mr-1"></i>Spoiler</span></span>';
+                }
+                var title = 'Spoiler';
+                if (attrs) {
+                    var titleMatch = attrs.match(/title="([^"]+)"/i);
+                    if (titleMatch) title = titleMatch[1];
+                }
+                return '<details class="spoiler-widget spoiler-widget--collapse" data-spoiler="collapse"><summary class="spoiler-widget__summary"><span class="spoiler-widget__icon-wrap"><i class="fa-solid fa-eye-slash spoiler-widget__icon"></i></span><span class="spoiler-widget__title">' + title + '</span><i class="fa-solid fa-chevron-down spoiler-widget__arrow"></i></summary><div class="spoiler-widget__body">' + inner + '</div></details>';
+            });
+        }
+
         function renderEditorPreview(markup) {
             if (!previewContent) return;
             if (!markup || markup.trim() === '') {
                 previewContent.textContent = '...';
                 return;
             }
-            const previewDocument = new DOMParser().parseFromString(markup, 'text/html');
+            const processedMarkup = transformSpoilersForPreview(markup);
+            const previewDocument = new DOMParser().parseFromString(processedMarkup, 'text/html');
             previewContent.replaceChildren(...Array.from(previewDocument.body.childNodes).map(node => document.importNode(node, true)));
+            if (window.SpoilerPlugin && typeof window.SpoilerPlugin.initViewer === 'function') {
+                window.SpoilerPlugin.initViewer(previewContent);
+            }
         }
 
         function syncContentToTextarea() {

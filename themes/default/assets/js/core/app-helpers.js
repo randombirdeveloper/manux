@@ -251,10 +251,39 @@ export const applyStoredStates = (root = document) => {
     });
   }
 
-  if (document.querySelector('#live-designer-toggle')) {
-    import('../builder/live-designer.js').then(({ LiveDesignerApp }) => {
-      window.liveDesignerApp = new LiveDesignerApp();
-    });
+  const designerToggle = document.querySelector('#live-designer-toggle');
+  if (designerToggle) {
+    const loadDesignerStyles = () => {
+      if (!document.querySelector('link[data-live-designer-style]')) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.setAttribute('data-live-designer-style', 'true');
+        const panel = document.querySelector('#live-designer-panel');
+        link.href = panel?.dataset?.styleUrl || '/themes/default/assets/css/live-designer.css';
+        document.head.appendChild(link);
+      }
+    };
+
+    const startDesigner = async () => {
+      loadDesignerStyles();
+      if (!window.liveDesignerApp) {
+        const { LiveDesignerApp } = await import('../builder/live-designer.js');
+        window.liveDesignerApp = new LiveDesignerApp();
+      }
+      if (window.liveDesignerApp && !window.liveDesignerApp.isOpen) {
+        await window.liveDesignerApp.open();
+      }
+    };
+
+    const isPreview = new URLSearchParams(window.location.search).has('live_preview') ||
+      document.body.classList.contains('live-designer-open');
+    if (isPreview) {
+      startDesigner();
+    } else {
+      designerToggle.addEventListener('click', () => {
+        startDesigner();
+      }, { once: true });
+    }
   }
 
   if (document.querySelector('#leaderboard-app') && typeof window.initLeaderboard === 'function') {

@@ -17,7 +17,8 @@ class ThemeResolutionService
         private readonly ?ThemeManager $themeManager = null,
         private readonly ?ThemeCustomizer $themeCustomizer = null,
         private readonly ?UserThemePreferenceRepositoryInterface $userPrefs = null,
-        private readonly ?ForumLayoutSettingsService $layoutSettingsService = null
+        private readonly ?ForumLayoutSettingsService $layoutSettingsService = null,
+        private readonly ?\App\Modules\Experience\Application\Service\ThemeDefaultsService $themeDefaultsService = null
     ) {
     }
 
@@ -29,35 +30,76 @@ class ThemeResolutionService
 
     public function resolveMode(string $tenantId = 'default', ?int $userId = null): string
     {
-        $cookieMode = $_COOKIE['theme_mode'] ?? null;
-        if (is_string($cookieMode)) {
-            $cleanCookieMode = strtolower(trim($cookieMode));
-            if (in_array($cleanCookieMode, ['dark', 'light'], true)) {
-                return $cleanCookieMode;
-            }
-        }
-
         $themeName = $this->resolveTheme($tenantId, $userId);
 
         if ($userId !== null && $userId > 0) {
             $userPrefsRepo = $this->userPrefs ?? (function_exists('app') && app()->has(UserThemePreferenceRepositoryInterface::class) ? app(UserThemePreferenceRepositoryInterface::class) : null);
             if ($userPrefsRepo !== null) {
                 $prefs = $userPrefsRepo->getPreferences($userId, $tenantId, $themeName);
-                if (!empty($prefs['mode']) && in_array($prefs['mode'], ['dark', 'light'], true)) {
+                if (!empty($prefs['mode']) && in_array($prefs['mode'], ['dark', 'light', 'midnight', 'ocean'], true)) {
                     return (string)$prefs['mode'];
                 }
             }
         }
 
-        $customizer = $this->themeCustomizer ?? (function_exists('app') && app()->has(ThemeCustomizer::class) ? app(ThemeCustomizer::class) : null);
-        if ($customizer !== null) {
-            $customs = $customizer->getCustomizations($themeName, $tenantId, 'theme');
-            if (!empty($customs['theme']['mode'])) {
-                return (string)$customs['theme']['mode'];
+        $cookieMode = $_COOKIE['theme_mode'] ?? null;
+        if (is_string($cookieMode)) {
+            $cleanCookieMode = strtolower(trim($cookieMode));
+            if (in_array($cleanCookieMode, ['dark', 'light', 'midnight', 'ocean'], true)) {
+                return $cleanCookieMode;
             }
         }
 
+        $defaultsService = $this->themeDefaultsService ?? (function_exists('app') && app()->has(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class) ? app(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class) : new \App\Modules\Experience\Application\Service\ThemeDefaultsService());
+        $siteDefaults = $defaultsService->getDefaults($themeName, $tenantId);
+        if (!empty($siteDefaults['mode']) && in_array($siteDefaults['mode'], ['dark', 'light', 'midnight', 'ocean'], true)) {
+            return (string)$siteDefaults['mode'];
+        }
+
         return 'dark';
+    }
+
+    public function resolveAccent(string $tenantId = 'default', ?int $userId = null): string
+    {
+        $themeName = $this->resolveTheme($tenantId, $userId);
+
+        if ($userId !== null && $userId > 0) {
+            $userPrefsRepo = $this->userPrefs ?? (function_exists('app') && app()->has(UserThemePreferenceRepositoryInterface::class) ? app(UserThemePreferenceRepositoryInterface::class) : null);
+            if ($userPrefsRepo !== null) {
+                $prefs = $userPrefsRepo->getPreferences($userId, $tenantId, $themeName);
+                if (!empty($prefs['accent']) && (in_array($prefs['accent'], ['crimson', 'emerald', 'indigo', 'amber', 'cyan'], true) || preg_match('/^#[0-9a-fA-F]{6}$/', (string)$prefs['accent']))) {
+                    return (string)$prefs['accent'];
+                }
+            }
+        }
+
+        $cookieAccent = $_COOKIE['theme_accent'] ?? null;
+        if (is_string($cookieAccent)) {
+            $cleanCookieAccent = strtolower(trim($cookieAccent));
+            if (in_array($cleanCookieAccent, ['crimson', 'emerald', 'indigo', 'amber', 'cyan'], true) || preg_match('/^#[0-9a-fA-F]{6}$/', $cleanCookieAccent)) {
+                return $cleanCookieAccent;
+            }
+        }
+
+        $defaultsService = $this->themeDefaultsService ?? (function_exists('app') && app()->has(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class) ? app(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class) : new \App\Modules\Experience\Application\Service\ThemeDefaultsService());
+        $siteDefaults = $defaultsService->getDefaults($themeName, $tenantId);
+        if (!empty($siteDefaults['accent'])) {
+            return (string)$siteDefaults['accent'];
+        }
+
+        return 'crimson';
+    }
+
+    public function resolveThemeDefaults(string $tenantId = 'default', ?int $userId = null): array
+    {
+        $themeName = $this->resolveTheme($tenantId, $userId);
+        $defaultsService = $this->themeDefaultsService ?? (function_exists('app') && app()->has(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class) ? app(\App\Modules\Experience\Application\Service\ThemeDefaultsService::class) : new \App\Modules\Experience\Application\Service\ThemeDefaultsService());
+        $siteDefaults = $defaultsService->getDefaults($themeName, $tenantId);
+
+        $siteDefaults['mode'] = $this->resolveMode($tenantId, $userId);
+        $siteDefaults['accent'] = $this->resolveAccent($tenantId, $userId);
+
+        return $siteDefaults;
     }
 
     public function resolvePostbitOrientation(string $tenantId = 'default', ?int $userId = null): string

@@ -3,21 +3,27 @@
 declare(strict_types=1);
 ?>
 
-<div class="space-y-6 max-w-4xl mx-auto">
-    <div class="flex items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
-                <i class="fa-solid fa-triangle-exclamation text-brand-600"></i>
-                <span><?= sanitize($pageTitle) ?></span>
-            </h1>
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span><?= sanitize($pageTitle) ?></span>
+                </h1>
+            </div>
         </div>
-        <a href="<?= route('admin.moderation') ?>" class="bg-dark-surface hover:bg-dark-elevated text-dark-muted hover:text-white text-xs font-semibold px-4 py-2 rounded-lg border border-dark-border transition-all flex items-center gap-2">
-            <i class="fa-solid fa-arrow-left"></i>
-            <span><?= sanitize(__('admin.common.back')) ?></span>
-        </a>
+        <div class="admin-page-hero__actions">
+            <a href="<?= route('admin.moderation') ?>" class="admin-btn admin-btn--secondary">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span><?= sanitize(__('admin.common.back')) ?></span>
+            </a>
+        </div>
     </div>
 
-    <div class="bg-dark-surface border border-dark-border rounded-xl p-6 space-y-4">
+    <div class="admin-panel space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pb-4 border-b border-dark-border">
             <div>
                 <span class="text-xs text-dark-muted block uppercase font-semibold"><?= sanitize(__('admin.modules.moderation.reporter')) ?></span>
@@ -43,14 +49,16 @@ declare(strict_types=1);
         <div class="flex items-center gap-3 pt-4 border-t border-dark-border">
             <form action="<?= route('admin.moderation.resolve', ['id' => $report->id]) ?>" method="POST">
                 <?= csrf_field() ?>
-                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-all">
-                    <?= sanitize(__('admin.modules.moderation.resolve')) ?>
+                <button type="submit" class="admin-btn admin-btn--primary">
+                    <i class="fa-solid fa-check mr-1.5"></i>
+                    <span><?= sanitize(__('admin.modules.moderation.resolve')) ?></span>
                 </button>
             </form>
             <form action="<?= route('admin.moderation.dismiss', ['id' => $report->id]) ?>" method="POST">
                 <?= csrf_field() ?>
-                <button type="submit" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-4 py-2 rounded-lg transition-all">
-                    <?= sanitize(__('admin.modules.moderation.dismiss')) ?>
+                <button type="submit" class="admin-btn admin-btn--secondary">
+                    <i class="fa-solid fa-xmark mr-1.5"></i>
+                    <span><?= sanitize(__('admin.modules.moderation.dismiss')) ?></span>
                 </button>
             </form>
         </div>

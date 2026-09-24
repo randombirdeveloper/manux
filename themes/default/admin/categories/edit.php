@@ -8,27 +8,27 @@ $updateUrl = route('admin.categories.update', ['id' => $category['id']]);
 $cancelUrl = route('admin.categories');
 ?>
 
-<div class="space-y-7 max-w-5xl mx-auto pb-10">
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-dark-surface border border-dark-border/60 rounded-2xl p-6 shadow-sm hover:shadow-md transition-shadow">
-        <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-2xl bg-brand-600 flex items-center justify-center text-white text-xl shadow-lg shadow-brand-600/30 shrink-0">
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
                 <i class="fa-solid fa-folder-open"></i>
             </div>
             <div>
-                <h1 class="text-xl font-extrabold text-dark-text tracking-tight m-0 flex items-center gap-2">
+                <h1 class="admin-page-hero__title">
                     <span><?= sanitize(__('admin.modules.categories.edit_category')) ?></span>
-                    <span class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-dark-bg border border-dark-border text-brand-400">#<?= (int)$category['id'] ?></span>
+                    <span class="badge badge-primary">#<?= (int)$category['id'] ?></span>
                 </h1>
-                <p class="text-xs text-dark-muted m-0 mt-1"><?= sanitize((string)($category['name'] ?? '')) ?></p>
+                <p class="admin-page-hero__subtitle"><?= sanitize((string)($category['name'] ?? '')) ?></p>
             </div>
         </div>
 
-        <div class="flex items-center gap-3">
-            <a href="<?= $cancelUrl ?>" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-dark-bg hover:bg-dark-hover text-dark-muted hover:text-dark-text border border-dark-border/60 transition-all flex items-center gap-2 no-underline">
+        <div class="admin-page-hero__actions">
+            <a href="<?= $cancelUrl ?>" class="admin-btn admin-btn--secondary">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span><?= sanitize(__('admin.common.cancel')) ?></span>
             </a>
-            <button type="submit" form="categoryEditForm" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-brand-600 hover:bg-brand-700 text-white transition-all shadow-lg shadow-brand-600/30 flex items-center gap-2 cursor-pointer border-0">
+            <button type="submit" form="categoryEditForm" class="admin-btn admin-btn--primary">
                 <i class="fa-solid fa-check"></i>
                 <span><?= sanitize(__('admin.common.save')) ?></span>
             </button>

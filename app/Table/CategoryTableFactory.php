@@ -14,7 +14,6 @@ final class CategoryTableFactory
 
     public function createTable(array $categories, array $treeList, array $roleAccessMap): TableBuilder
     {
-        $subBadgeText = sanitize($this->translator->trans('admin.modules.categories.subcategory'));
         $confirmDeleteText = sanitize($this->translator->trans('admin.modules.categories.confirm_delete'));
         $bulkUrl = route('admin.categories.bulk');
         $dragLabel = sanitize($this->translator->trans('admin.modules.categories.drag_reorder'));
@@ -27,6 +26,10 @@ final class CategoryTableFactory
         $activeLabel = sanitize($this->translator->trans('admin.common.active'));
         $inactiveLabel = sanitize($this->translator->trans('admin.common.inactive'));
         $popularBadgeLabel = sanitize($this->translator->trans('admin.modules.categories.status_popular'));
+        $layoutWideLabel = sanitize($this->translator->trans('admin.modules.categories.layout_wide'));
+        $layoutCompactLabel = sanitize($this->translator->trans('admin.modules.categories.layout_compact'));
+        $layoutWideDesc = sanitize($this->translator->trans('admin.modules.categories.large_card'));
+        $layoutCompactDesc = sanitize($this->translator->trans('admin.modules.categories.compact_card'));
 
         $tableBuilder = TableBuilder::create()
             ->enableBulkActions($bulkUrl, [
@@ -45,19 +48,19 @@ final class CategoryTableFactory
                 $downUrl = route('admin.categories.move_down', ['id' => $id]);
                 $csrfToken = csrf_field();
 
-                return "<div class='flex items-center gap-1.5' data-sort-id='{$id}'>
-                    <button type='button' class='p-1 text-dark-muted hover:text-white cursor-grab active:cursor-grabbing transition-colors' data-drag-handle title='{$dragLabel}' aria-label='{$dragLabel}'>
-                        <i class='fa-solid fa-grip-vertical text-sm'></i>
+                return "<div class='category-table__order' data-sort-id='{$id}'>
+                    <button type='button' class='category-table__drag-handle' data-drag-handle title='{$dragLabel}' aria-label='{$dragLabel}'>
+                        <i class='fa-solid fa-grip-vertical'></i>
                     </button>
-                    <span class='font-mono text-[11px] font-bold text-dark-muted px-1.5 py-0.5 bg-dark-bg rounded border border-dark-border data-order-badge'>#{$val}</span>
-                    <div class='flex flex-col gap-0.5 ml-1 opacity-60 hover:opacity-100 transition-opacity'>
+                    <span class='category-table__order-badge data-order-badge'>#{$val}</span>
+                    <div class='category-table__order-stepper'>
                         <form action='{$upUrl}' method='POST' class='inline m-0 p-0'>{$csrfToken}
-                            <button type='submit' title='{$moveUpLabel}' aria-label='{$moveUpLabel}' class='px-1.5 py-0.5 text-[9px] bg-dark-bg hover:bg-brand-600/30 text-dark-muted hover:text-white rounded border border-dark-border cursor-pointer transition-all leading-none'>
+                            <button type='submit' title='{$moveUpLabel}' aria-label='{$moveUpLabel}' class='category-table__order-btn category-table__order-btn--up'>
                                 <i class='fa-solid fa-chevron-up'></i>
                             </button>
                         </form>
                         <form action='{$downUrl}' method='POST' class='inline m-0 p-0'>{$csrfToken}
-                            <button type='submit' title='{$moveDownLabel}' aria-label='{$moveDownLabel}' class='px-1.5 py-0.5 text-[9px] bg-dark-bg hover:bg-brand-600/30 text-dark-muted hover:text-white rounded border border-dark-border cursor-pointer transition-all leading-none'>
+                            <button type='submit' title='{$moveDownLabel}' aria-label='{$moveDownLabel}' class='category-table__order-btn category-table__order-btn--down'>
                                 <i class='fa-solid fa-chevron-down'></i>
                             </button>
                         </form>
@@ -68,26 +71,22 @@ final class CategoryTableFactory
                 $iconStr = (string)$val;
                 if (is_fa_icon($iconStr) || str_starts_with($iconStr, 'fa-') || str_contains($iconStr, 'fa-')) {
                     $normalized = normalize_fa_icon($iconStr, 'fa-folder');
-                    return "<span class='w-8 h-8 rounded-xl bg-brand-500/10 border border-brand-500/20 flex items-center justify-center text-brand-400 text-sm shadow-sm'><i class='" . sanitize($normalized) . "'></i></span>";
+                    return "<span class='category-table__icon-badge'><i class='" . sanitize($normalized) . "'></i></span>";
                 }
-                return "<span class='text-xl'>" . sanitize($iconStr) . "</span>";
+                return "<span class='category-table__emoji-badge text-xl'>" . sanitize($iconStr) . "</span>";
             }, 'center')
-            ->addColumn('name', $this->translator->trans('admin.modules.categories.name'), static function($val, $row) use ($subBadgeText, $mainCategoryLabel, $popularBadgeLabel) {
+            ->addColumn('name', $this->translator->trans('admin.modules.categories.name'), static function($val, $row) use ($popularBadgeLabel) {
                 $depth = (int)($row['depth'] ?? 0);
                 $depthClass = 'category-depth-' . min(8, max(0, $depth));
-                $connector = $depth > 0 ? "<span class='text-brand-500 font-mono mr-2 opacity-70'>└──</span>" : "";
-                $depthBadge = $depth > 0 
-                    ? "<span class='px-2 py-0.5 rounded-md text-[10px] font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30 ml-2 font-sans'>{$subBadgeText}</span>" 
-                    : "<span class='px-2 py-0.5 rounded-md text-[10px] font-semibold bg-brand-500/15 text-brand-400 border border-brand-500/30 ml-2 font-sans'>{$mainCategoryLabel}</span>";
+                $connector = $depth > 0 ? "<span class='category-table__name-connector font-mono' aria-hidden='true'>└──</span>" : "";
                 $popularBadge = !empty($row['is_popular']) 
-                    ? "<span class='px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 ml-2 font-sans inline-flex items-center gap-1'><i class='fa-solid fa-fire text-[9px]'></i>{$popularBadgeLabel}</span>" 
+                    ? "<span class='category-table__badge-popular'><i class='fa-solid fa-fire'></i><span>{$popularBadgeLabel}</span></span>" 
                     : "";
-                $nameClass = $depth === 0 ? "text-white font-extrabold text-sm" : "text-slate-200 font-semibold text-sm";
+                $nameClass = $depth === 0 ? "category-table__name-title category-table__name-title--root" : "category-table__name-title category-table__name-title--sub";
                 
-                return "<div class='flex items-center tree-node-cell py-0.5 {$depthClass}'>
+                return "<div class='category-table__name-cell tree-node-cell py-0.5 {$depthClass}'>
                     {$connector}
                     <span class='{$nameClass}'>" . sanitize((string)$val) . "</span>
-                    {$depthBadge}
                     {$popularBadge}
                 </div>";
             })
@@ -102,11 +101,11 @@ final class CategoryTableFactory
                         continue;
                     }
                     $selectedStr = ($currentParentId === $cId) ? " selected" : "";
-                    $optionsHtml .= "<option value='{$cId}'{$selectedStr} data-icon='fa-folder'>" . sanitize($c->name) . "</option>";
+                    $optionsHtml .= "<option value='{$cId}'{$selectedStr} data-icon='fa-folder'>" . sanitize(localized_value($c->name)) . "</option>";
                 }
 
-                return "<div class='w-44 max-w-[180px] min-w-0 table-inline-select'>
-                    <select name='inline_parent_id_{$catId}' data-searchable='true' class='w-full bg-dark-bg border border-dark-border/60 rounded-xl px-3 py-1 text-xs text-dark-text focus:outline-none focus:border-brand-500 transition-colors' data-inline-parent-select data-cat-id='{$catId}'>
+                return "<div class='category-table__parent-select-wrap table-inline-select'>
+                    <select name='inline_parent_id_{$catId}' data-searchable='true' class='admin-select category-table__parent-select' data-inline-parent-select data-cat-id='{$catId}'>
                         {$optionsHtml}
                     </select>
                 </div>";
@@ -116,40 +115,45 @@ final class CategoryTableFactory
                 $accType = (string)($row['access_type'] ?? 'whitelist');
 
                 if (empty($roles)) {
-                    return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1.5'><i class='fa-solid fa-earth-americas'></i>{$publicAccessLabel}</span>";
+                    return "<span class='category-table__access-badge category-table__access-badge--public'><i class='fa-solid fa-earth-americas'></i><span>{$publicAccessLabel}</span></span>";
                 }
 
                 $isWhitelist = $accType === 'whitelist';
                 $prefixBadge = $isWhitelist
-                    ? "<span class='px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1'><i class='fa-solid fa-circle-check'></i>{$allowedLabel}</span>"
-                    : "<span class='px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 inline-flex items-center gap-1'><i class='fa-solid fa-ban'></i>{$blockedLabel}</span>";
+                    ? "<span class='category-table__access-badge category-table__access-badge--allowed'><i class='fa-solid fa-circle-check'></i><span>{$allowedLabel}</span></span>"
+                    : "<span class='category-table__access-badge category-table__access-badge--blocked'><i class='fa-solid fa-ban'></i><span>{$blockedLabel}</span></span>";
 
-                $html = "<div class='flex items-center gap-1 flex-wrap'>{$prefixBadge}";
+                $html = "<div class='category-table__roles-wrap'>{$prefixBadge}";
                 foreach ($roles as $r) {
-                    $badgeColor = match(strtolower((string)$r)) {
-                        'admin', 'super_admin' => 'bg-rose-500/15 text-rose-300 border-rose-500/30',
-                        'moderator' => 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
-                        'member' => 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-                        default => 'bg-dark-bg text-slate-300 border-dark-border',
+                    $roleKey = strtolower((string)$r);
+                    $roleSlug = match($roleKey) {
+                        'admin', 'super_admin' => 'admin',
+                        'moderator' => 'moderator',
+                        'member' => 'member',
+                        default => 'default',
                     };
-                    $html .= "<span class='px-2 py-0.5 rounded-md text-[10px] font-bold border {$badgeColor}'>" . sanitize((string)$r) . "</span>";
+                    $html .= "<span class='category-table__role-tag category-table__role-tag--{$roleSlug}'>" . sanitize((string)$r) . "</span>";
                 }
                 $html .= "</div>";
                 return $html;
             })
-            ->addColumn('layout_type', $this->translator->trans('admin.modules.categories.layout_mode'), function($val) {
+            ->addColumn('layout_type', $this->translator->trans('admin.modules.categories.layout_mode'), static function($val) use ($layoutWideLabel, $layoutCompactLabel, $layoutWideDesc, $layoutCompactDesc) {
                 $isCompact = ($val === 'compact');
-                $badgeColor = $isCompact ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30' : 'bg-brand-600/15 text-brand-400 border-brand-500/30';
-                $label = $isCompact 
-                    ? $this->translator->trans('admin.modules.categories.compact_card')
-                    : $this->translator->trans('admin.modules.categories.large_card');
-                return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold uppercase border {$badgeColor}'>" . sanitize($label) . "</span>";
+                $shortLabel = $isCompact ? $layoutCompactLabel : $layoutWideLabel;
+                $longLabel = $isCompact ? $layoutCompactDesc : $layoutWideDesc;
+                $badgeModifier = $isCompact ? 'category-table__layout-badge--compact' : 'category-table__layout-badge--wide';
+                $iconClass = $isCompact ? 'fa-table-cells' : 'fa-table-cells-large';
+
+                return "<span class='category-table__layout-badge {$badgeModifier}' title='{$longLabel}' aria-label='{$longLabel}'>
+                    <i class='fa-solid {$iconClass}'></i>
+                    <span>{$shortLabel}</span>
+                </span>";
             })
             ->addColumn('is_active', $this->translator->trans('admin.common.status'), static function($val) use ($activeLabel, $inactiveLabel) {
                 if (!empty($val)) {
-                    return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5 w-fit'><span class='w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse'></span>{$activeLabel}</span>";
+                    return "<span class='category-table__status-badge category-table__status-badge--active'><span class='category-table__status-dot'></span><span>{$activeLabel}</span></span>";
                 }
-                return "<span class='px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center gap-1.5 w-fit'><span class='w-1.5 h-1.5 rounded-full bg-rose-400'></span>{$inactiveLabel}</span>";
+                return "<span class='category-table__status-badge category-table__status-badge--inactive'><span class='category-table__status-dot'></span><span>{$inactiveLabel}</span></span>";
             })
             ->addColumn('actions', $this->translator->trans('admin.common.actions'), static function($val, $row) use ($confirmDeleteText) {
                 $editRoute = route('admin.categories.edit', ['id' => $row['id']]);
@@ -160,23 +164,29 @@ final class CategoryTableFactory
                 $csrfToken = csrf_field();
 
                 if ($childCount > 0) {
-                    return "<div class='flex items-center justify-end gap-2'>
-                        <a href='{$editRoute}' class='bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all shadow-sm shadow-brand-600/30 inline-flex items-center gap-1.5 no-underline'>
-                            <i class='fa-solid fa-pen-to-square text-[11px]'></i>
+                    return "<div class='category-table__actions'>
+                        <a href='{$editRoute}' class='category-table__action-btn category-table__action-btn--edit' title='{$editLabel}' aria-label='{$editLabel}'>
+                            <i class='fa-solid fa-pen-to-square'></i>
                             <span>{$editLabel}</span>
                         </a>
-                        <button type='button' data-category-delete-modal data-cat-id='{$row['id']}' data-cat-name='" . sanitize((string)$row['name']) . "' data-child-count='{$childCount}' data-del-url='{$delRoute}' class='bg-rose-600/15 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-rose-600/30 transition-all cursor-pointer'>{$delLabel}</button>
+                        <button type='button' data-category-delete-modal data-cat-id='{$row['id']}' data-cat-name='" . sanitize((string)$row['name']) . "' data-child-count='{$childCount}' data-del-url='{$delRoute}' class='category-table__action-btn category-table__action-btn--delete' title='{$delLabel}' aria-label='{$delLabel}'>
+                            <i class='fa-solid fa-trash'></i>
+                            <span>{$delLabel}</span>
+                        </button>
                     </div>";
                 }
 
-                return "<div class='flex items-center justify-end gap-2'>
-                    <a href='{$editRoute}' class='bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition-all shadow-sm shadow-brand-600/30 inline-flex items-center gap-1.5 no-underline'>
-                        <i class='fa-solid fa-pen-to-square text-[11px]'></i>
+                return "<div class='category-table__actions'>
+                    <a href='{$editRoute}' class='category-table__action-btn category-table__action-btn--edit' title='{$editLabel}' aria-label='{$editLabel}'>
+                        <i class='fa-solid fa-pen-to-square'></i>
                         <span>{$editLabel}</span>
                     </a>
                     <form action='{$delRoute}' method='POST' class='inline' data-confirm='{$confirmDeleteText}' " . confirmation_dataset($delRoute, 'DELETE') . ">
                         {$csrfToken}
-                        <button type='submit' class='bg-rose-600/15 hover:bg-rose-600 text-rose-400 hover:text-white text-xs font-bold px-3 py-1.5 rounded-xl border border-rose-600/30 transition-all cursor-pointer'>{$delLabel}</button>
+                        <button type='submit' class='category-table__action-btn category-table__action-btn--delete' title='{$delLabel}' aria-label='{$delLabel}'>
+                            <i class='fa-solid fa-trash'></i>
+                            <span>{$delLabel}</span>
+                        </button>
                     </form>
                 </div>";
             }, 'right');
@@ -196,8 +206,8 @@ final class CategoryTableFactory
                     'id' => $catId,
                     'order' => $cat->order_position ?: ($idx + 1),
                     'icon' => $cat->icon ?? 'fa-folder',
-                    'name' => $cat->name,
-                    'description' => $cat->description ?? '',
+                    'name' => localized_value($cat->name),
+                    'description' => localized_value($cat->description ?? ''),
                     'layout_type' => $cat->layout_type ?? 'large',
                     'depth' => $cat->depth ?? 0,
                     'parent_id' => $cat->parent_id ?? 0,

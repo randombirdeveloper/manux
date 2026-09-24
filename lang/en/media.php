@@ -67,6 +67,7 @@ return [
         'light_novel' => 'Light Novel',
         'manhwa' => 'Manhwa',
         'manhua' => 'Manhua',
+        'webtoon' => 'Webtoon',
     ],
     'status' => [
         'finished' => 'Finished',

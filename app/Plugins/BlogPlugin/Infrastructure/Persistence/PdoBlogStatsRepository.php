@@ -71,7 +71,8 @@ class PdoBlogStatsRepository implements BlogStatsRepositoryInterface
 
     public function getPopularPostIds(string $tenantId, int $days = 30, int $limit = 5): array
     {
-        $sinceDate = date('Y-m-d', strtotime("-{$days} days"));
+        $ts = strtotime("-{$days} days");
+        $sinceDate = date('Y-m-d', $ts !== false ? $ts : time() - ($days * 86400));
 
         $sql = "SELECT p.id, COALESCE(SUM(s.views_count), p.view_count) as total_period_views
                 FROM blog_posts p
@@ -92,7 +93,8 @@ class PdoBlogStatsRepository implements BlogStatsRepositoryInterface
 
     public function getDailyStats(string $tenantId, int $postId, int $days = 30): array
     {
-        $sinceDate = date('Y-m-d', strtotime("-{$days} days"));
+        $ts = strtotime("-{$days} days");
+        $sinceDate = date('Y-m-d', $ts !== false ? $ts : time() - ($days * 86400));
 
         $stmt = $this->pdo->prepare('SELECT stat_date, views_count, unique_ips
             FROM blog_post_daily_stats

@@ -42,17 +42,21 @@ $tabs = [
 ];
 ?>
 
-<div class="space-y-6">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
-                <i class="fa-solid fa-sliders text-brand-600"></i>
-                <span><?= sanitize(__('admin.modules.settings.title')) ?></span>
-            </h1>
-            <p class="text-xs text-dark-muted m-0 mt-1"><?= sanitize(__('admin.modules.settings.subtitle')) ?></p>
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-sliders"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span><?= sanitize(__('admin.modules.settings.title')) ?></span>
+                </h1>
+                <p class="admin-page-hero__subtitle"><?= sanitize(__('admin.modules.settings.subtitle')) ?></p>
+            </div>
         </div>
-        <div>
-            <a href="<?= route('admin.localization.index') ?>" class="btn btn-secondary text-xs flex items-center gap-2 border border-brand-600/30 text-brand-400 bg-brand-600/10 hover:bg-brand-600/20">
+        <div class="admin-page-hero__actions">
+            <a href="<?= route('admin.localization.index') ?>" class="admin-btn admin-btn--secondary">
                 <i class="fa-solid fa-language"></i>
                 <span><?= sanitize((string)__('admin.modules.localization.title')) ?></span>
             </a>
@@ -67,43 +71,41 @@ $tabs = [
         <div data-swal-type="error" data-swal-title="<?= sanitize(__('messages.error.title')) ?>" data-swal-text="<?= sanitize($errorMessage) ?>" class="hidden"></div>
     <?php endif; ?>
 
-    
-    <form action="<?= route('admin.settings.store') ?>" method="POST" class="flex flex-col md:flex-row gap-6">
+    <form action="<?= route('admin.settings.store') ?>" method="POST" class="admin-settings-layout">
         <?= csrf_field() ?>
-        
-        <aside class="w-full md:w-64 flex-shrink-0">
-            <div class="bg-dark-surface border border-dark-border rounded-xl p-3 shadow-md space-y-1 sticky top-6">
-                <div class="px-3 py-2 text-xs font-semibold text-dark-muted uppercase tracking-wider">
-                    <?= sanitize(__('admin.modules.settings.title')) ?>
-                </div>
-                <nav class="space-y-1" aria-label="<?= sanitize(__('admin.modules.settings.tabs_label')) ?>">
+
+        <aside class="admin-settings-sidebar">
+            <div class="admin-panel">
+                <nav class="admin-settings-nav" aria-label="<?= sanitize(__('admin.modules.settings.tabs_label')) ?>">
                     <?php $isFirst = true; foreach ($tabs as $tabId => $tab): ?>
                         <button type="button"
                                 data-tab-target="<?= $tabId ?>"
-                                class="settings-tab-btn flex items-center gap-3 w-full px-3.5 py-3 text-sm font-medium rounded-lg transition-all duration-200 text-left cursor-pointer <?= $isFirst ? 'bg-brand-600 text-white font-semibold shadow-md shadow-brand-600/20 active-tab' : 'text-dark-muted hover:text-white hover:bg-dark-bg/60' ?>">
-                            <i class="<?= $tab['icon'] ?> text-base w-5 text-center transition-colors"></i>
-                            <span class="truncate"><?= $tab['title'] ?></span>
+                                role="tab"
+                                aria-selected="<?= $isFirst ? 'true' : 'false' ?>"
+                                aria-controls="tab-panel-<?= $tabId ?>"
+                                class="admin-settings-tab-btn <?= $isFirst ? 'active-tab' : '' ?>">
+                            <i class="<?= $tab['icon'] ?>"></i>
+                            <span><?= $tab['title'] ?></span>
                         </button>
                     <?php $isFirst = false; endforeach; ?>
                 </nav>
             </div>
         </aside>
 
-        
-        <main class="flex-1 bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md min-w-0">
+        <main class="admin-settings-content">
             <?php $isFirst = true; foreach ($tabs as $tabId => $tab): ?>
-                <div id="tab-panel-<?= $tabId ?>" class="tab-panel space-y-6 <?= $isFirst ? '' : 'hidden' ?>">
-                    <div class="border-b border-dark-border pb-4 flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-lg bg-brand-600/10 flex items-center justify-center text-brand-600">
-                            <i class="<?= $tab['icon'] ?> text-lg"></i>
+                <div id="tab-panel-<?= $tabId ?>" role="tabpanel" class="admin-panel admin-settings-panel <?= $isFirst ? '' : 'hidden' ?>">
+                    <div class="admin-panel__header">
+                        <div class="admin-panel__icon">
+                            <i class="<?= $tab['icon'] ?>"></i>
                         </div>
                         <div>
-                            <h2 class="text-lg font-bold text-white m-0"><?= $tab['title'] ?></h2>
-                            <p class="text-xs text-dark-muted m-0 mt-0.5"><?= sanitize(__('admin.modules.settings.subtitle')) ?></p>
+                            <h2 class="admin-panel__title"><?= $tab['title'] ?></h2>
+                            <p class="admin-panel__subtitle"><?= sanitize(__('admin.modules.settings.subtitle')) ?></p>
                         </div>
                     </div>
 
-                    <div class="space-y-5">
+                    <div class="admin-form-fields">
                         <?php
                         foreach ($tab['keys'] as $key) {
                             if (!isset($schema[$key])) {
@@ -123,37 +125,33 @@ $tabs = [
 
                             if ($key === 'footer_background_image') {
                                 ?>
-                                <div class="form-group space-y-2" data-footer-bg-manager>
-                                    <label for="setting_footer_background_image" class="block text-xs font-semibold text-gray-300 uppercase tracking-wider">
+                                <div class="admin-field-group" data-footer-bg-manager>
+                                    <label for="setting_footer_background_image" class="admin-field-label">
                                         <i class="fa-solid fa-image text-brand-500 mr-1.5"></i><?= sanitize($label) ?>
                                     </label>
-                                    <div class="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-                                        <div class="relative flex-1 w-full">
-                                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-dark-muted">
-                                                <i class="fa-solid fa-link text-xs"></i>
-                                            </span>
+                                    <div class="admin-footer-bg-row">
+                                        <div class="admin-field-with-icon flex-1">
+                                            <span class="admin-field-icon"><i class="fa-solid fa-link"></i></span>
                                             <input type="text"
                                                    id="setting_footer_background_image"
                                                    name="<?= sanitize($fieldName) ?>"
                                                    value="<?= sanitize((string)$val) ?>"
                                                    placeholder="<?= sanitize((string)__('admin.modules.settings.footer_background_image_placeholder')) ?>"
-                                                   class="input w-full pl-9 pr-3 py-2 text-sm bg-dark-bg border border-dark-border rounded-lg text-white placeholder-dark-muted focus:border-brand-500 focus:outline-none transition-colors" />
+                                                   class="admin-field admin-field--with-icon" />
                                         </div>
                                         <div class="flex items-center gap-2 flex-shrink-0">
                                             <input type="file" id="footer_bg_upload_input" accept="image/jpeg,image/png,image/webp,image/gif" class="hidden" />
-                                            <button type="button" id="footer_bg_upload_btn" class="btn btn-secondary px-3.5 py-2 text-xs flex items-center gap-2 border border-brand-600/30 text-brand-400 bg-brand-600/10 hover:bg-brand-600/20 rounded-lg cursor-pointer">
+                                            <button type="button" id="footer_bg_upload_btn" class="admin-btn admin-btn--secondary">
                                                 <i class="fa-solid fa-cloud-arrow-up"></i>
                                                 <span><?= sanitize((string)__('admin.modules.settings.footer_background_upload')) ?></span>
                                             </button>
-                                            <button type="button" id="footer_bg_clear_btn" class="btn btn-secondary px-3 py-2 text-xs flex items-center gap-1.5 border border-dark-border text-dark-muted hover:text-rose-400 rounded-lg cursor-pointer <?= empty($val) ? 'hidden' : '' ?>" title="<?= sanitize((string)__('admin.modules.settings.footer_background_remove')) ?>">
+                                            <button type="button" id="footer_bg_clear_btn" class="admin-btn admin-btn--secondary <?= empty($val) ? 'hidden' : '' ?>" title="<?= sanitize((string)__('admin.modules.settings.footer_background_remove')) ?>">
                                                 <i class="fa-solid fa-trash-can"></i>
                                             </button>
                                         </div>
                                     </div>
-                                    <div id="footer_bg_preview_wrap" class="mt-2 <?= empty($val) ? 'hidden' : '' ?>">
-                                        <div class="relative inline-block border border-dark-border rounded-lg overflow-hidden max-h-28 bg-dark-bg">
-                                            <img id="footer_bg_preview_img" src="<?= sanitize((string)$val) ?>" alt="<?= sanitize(__('admin.modules.settings.footer_background_preview')) ?>" class="max-h-24 max-w-xs object-cover block" />
-                                        </div>
+                                    <div id="footer_bg_preview_wrap" class="admin-footer-bg-preview <?= empty($val) ? 'hidden' : '' ?>">
+                                        <img id="footer_bg_preview_img" src="<?= sanitize((string)$val) ?>" alt="<?= sanitize(__('admin.modules.settings.footer_background_preview')) ?>" />
                                     </div>
                                 </div>
                                 <?php
@@ -222,9 +220,8 @@ $tabs = [
                 </div>
             <?php $isFirst = false; endforeach; ?>
 
-            
-            <div class="mt-8 pt-5 border-t border-dark-border flex items-center justify-end">
-                <button type="submit" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm rounded-lg shadow-md shadow-brand-600/20 transition-all flex items-center gap-2 cursor-pointer">
+            <div class="admin-settings-save-bar">
+                <button type="submit" class="admin-btn admin-btn--primary">
                     <i class="fa-solid fa-floppy-disk"></i>
                     <span><?= sanitize(__('admin.common.save')) ?></span>
                 </button>

@@ -85,8 +85,10 @@ $catBaseUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$cat
         <?php foreach ($categories as $cat): ?>
             <?php
             $isCatObj = is_object($cat);
-            $cName = $isCatObj ? (string)($cat->name ?? '') : (string)($cat['name'] ?? '');
-            $cDesc = $isCatObj ? (string)($cat->description ?? '') : (string)($cat['description'] ?? '');
+            $rawName = $isCatObj ? ($cat->name ?? '') : ($cat['name'] ?? '');
+            $rawDesc = $isCatObj ? ($cat->description ?? '') : ($cat['description'] ?? '');
+            $cName = localized_value($rawName);
+            $cDesc = localized_value($rawDesc);
             $catForums = $isCatObj ? ($cat->forums ?? []) : ($cat['forums'] ?? []);
             ?>
             <?php if (!empty($catForums)): ?>
@@ -118,7 +120,7 @@ $catBaseUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$cat
 
                             <div class="forum-row__main">
                                 <h3 class="forum-row__title">
-                                    <a href="<?= sanitize($fUrl) ?>" hx-boost="false"><?= sanitize($fName) ?></a>
+                                    <a href="<?= sanitize($fUrl) ?>"><?= sanitize($fName) ?></a>
                                 </h3>
                                 <?php if ($fDesc !== ''): ?>
                                     <p class="forum-row__description"><?= sanitize($fDesc) ?></p>
@@ -135,7 +137,7 @@ $catBaseUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$cat
                                              $subSlug = (string)($isSubObj ? ($sub->slug ?? $subId) : ($sub['slug'] ?? $subId));
                                              $subUrl = route('categories.show', ['slug' => $subSlug, 'id' => (string)$subId]);
                                             ?>
-                                            <a href="<?= sanitize($subUrl) ?>" class="forum-row__subforum-link" hx-boost="false">
+                                            <a href="<?= sanitize($subUrl) ?>" class="forum-row__subforum-link">
                                                 <i class="fa-regular fa-folder text-[10px]"></i><?= sanitize((string)$subName) ?>
                                             </a>
                                         <?php endforeach; ?>
@@ -201,9 +203,9 @@ $catBaseUrl = route('categories.show', ['slug' => $catSlug, 'id' => (string)$cat
                     $authorName = (string)($isTObj
                         ? ($thread->author_name ?? ($thread->username ?? __('admin.common.admin_user')))
                         : ($thread['author_name'] ?? ($thread['username'] ?? __('admin.common.admin_user'))));
-                    $authorAvatar = (string)($isTObj
+                    $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($isTObj
                         ? ($thread->author_avatar ?? ($thread->avatar ?? ''))
-                        : ($thread['author_avatar'] ?? ($thread['avatar'] ?? '')));
+                        : ($thread['author_avatar'] ?? ($thread['avatar'] ?? ''))));
                     $initials = mb_strtoupper(mb_substr($authorName !== '' ? $authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
                     $threadUrl = thread_url($thread);
                     $replyCount = (int)($isTObj ? ($thread->reply_count ?? ($thread->posts_count ?? 0)) : ($thread['reply_count'] ?? 0));

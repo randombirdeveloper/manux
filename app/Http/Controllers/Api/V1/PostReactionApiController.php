@@ -13,6 +13,7 @@ use App\Cqrs\Commands\Reaction\RemovePostReactionHandler;
 use App\Domain\Enums\ReactionType;
 use App\Domain\Repositories\PostReactionRepositoryInterface;
 use App\Exceptions\NotFoundException;
+use App\Exceptions\UnauthorizedException;
 use App\Exceptions\ValidationException;
 use App\Http\Psr7Request;
 use App\Http\Psr7Response;
@@ -46,8 +47,9 @@ class PostReactionApiController extends ApiController
         $this->notifications = $notifications;
     }
 
-    public function add(Psr7Request $request, int|string $postId, string $type): Psr7Response
+    public function add(Psr7Request $request, int|string $id, string $type): Psr7Response
     {
+        $postId = (int)$id;
         if (!Config::get('features.reactions.enabled', true)) {
             return $this->jsonError($this->translator->trans('reactions.errors.disabled'), 410);
         }
@@ -56,7 +58,12 @@ class PostReactionApiController extends ApiController
             return $this->jsonError($this->translator->trans('reactions.errors.invalid_type'), 422);
         }
 
-        $userId = $this->authenticatedUserId($request);
+        try {
+            $userId = $this->authenticatedUserId($request);
+        } catch (UnauthorizedException $e) {
+            return $this->jsonError($e->getMessage(), 401);
+        }
+
         $tenantId = (int)$request->getAttribute('tenant_id', 1);
         if ($tenantId <= 0) {
             $tenantId = 1;
@@ -64,10 +71,10 @@ class PostReactionApiController extends ApiController
 
         try {
             if ($this->commandBus !== null) {
-                $this->commandBus->dispatch(new AddPostReactionCommand($tenantId, (int)$postId, $userId, $type));
+                $this->commandBus->dispatch(new AddPostReactionCommand($tenantId, $postId, $userId, $type));
             } elseif ($this->posts !== null) {
                 $handler = new AddPostReactionHandler($this->repository, $this->posts, $this->streamProvider, $this->notifications);
-                $handler->handle(new AddPostReactionCommand($tenantId, (int)$postId, $userId, $type));
+                $handler->handle(new AddPostReactionCommand($tenantId, $postId, $userId, $type));
             }
         } catch (NotFoundException) {
             return $this->jsonError($this->translator->trans('messages.not_found'), 404);
@@ -75,9 +82,9 @@ class PostReactionApiController extends ApiController
             return $this->jsonError($e->getMessage(), 422);
         }
 
-        $summaries = $this->repository->summariesForPosts($tenantId, [(int)$postId], $userId);
-        $summary = $summaries[(int)$postId] ?? [
-            'post_id' => (int)$postId,
+        $summaries = $this->repository->summariesForPosts($tenantId, [$postId], $userId);
+        $summary = $summaries[$postId] ?? [
+            'post_id' => $postId,
             'total' => 0,
             'reactions' => [],
         ];
@@ -88,8 +95,9 @@ class PostReactionApiController extends ApiController
         ]);
     }
 
-    public function remove(Psr7Request $request, int|string $postId, string $type): Psr7Response
+    public function remove(Psr7Request $request, int|string $id, string $type): Psr7Response
     {
+        $postId = (int)$id;
         if (!Config::get('features.reactions.enabled', true)) {
             return $this->jsonError($this->translator->trans('reactions.errors.disabled'), 410);
         }
@@ -98,7 +106,12 @@ class PostReactionApiController extends ApiController
             return $this->jsonError($this->translator->trans('reactions.errors.invalid_type'), 422);
         }
 
-        $userId = $this->authenticatedUserId($request);
+        try {
+            $userId = $this->authenticatedUserId($request);
+        } catch (UnauthorizedException $e) {
+            return $this->jsonError($e->getMessage(), 401);
+        }
+
         $tenantId = (int)$request->getAttribute('tenant_id', 1);
         if ($tenantId <= 0) {
             $tenantId = 1;
@@ -106,10 +119,10 @@ class PostReactionApiController extends ApiController
 
         try {
             if ($this->commandBus !== null) {
-                $this->commandBus->dispatch(new RemovePostReactionCommand($tenantId, (int)$postId, $userId, $type));
+                $this->commandBus->dispatch(new RemovePostReactionCommand($tenantId, $postId, $userId, $type));
             } elseif ($this->posts !== null) {
                 $handler = new RemovePostReactionHandler($this->repository, $this->posts, $this->streamProvider);
-                $handler->handle(new RemovePostReactionCommand($tenantId, (int)$postId, $userId, $type));
+                $handler->handle(new RemovePostReactionCommand($tenantId, $postId, $userId, $type));
             }
         } catch (NotFoundException) {
             return $this->jsonError($this->translator->trans('messages.not_found'), 404);
@@ -120,8 +133,9 @@ class PostReactionApiController extends ApiController
         return new Psr7Response(204);
     }
 
-    public function summary(Psr7Request $request, int|string $postId): Psr7Response
+    public function summary(Psr7Request $request, int|string $id): Psr7Response
     {
+        $postId = (int)$id;
         if (!Config::get('features.reactions.enabled', true)) {
             return $this->jsonError($this->translator->trans('reactions.errors.disabled'), 410);
         }
@@ -132,9 +146,9 @@ class PostReactionApiController extends ApiController
             $tenantId = 1;
         }
 
-        $summaries = $this->repository->summariesForPosts($tenantId, [(int)$postId], $userId > 0 ? $userId : null);
-        $summary = $summaries[(int)$postId] ?? [
-            'post_id' => (int)$postId,
+        $summaries = $this->repository->summariesForPosts($tenantId, [$postId], $userId > 0 ? $userId : null);
+        $summary = $summaries[$postId] ?? [
+            'post_id' => $postId,
             'total' => 0,
             'reactions' => [],
         ];

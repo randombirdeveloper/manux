@@ -104,6 +104,16 @@ class AdminRoleController extends AbstractAdminController
                     'label' => $this->trans('admin.modules.roles.role_description'),
                     'placeholder' => $this->trans('admin.modules.roles.description_placeholder'),
                     'rows' => 3,
+                ])
+                ->number('max_dm_messages', [
+                    'label' => $this->trans('admin.modules.roles.max_dm_messages'),
+                    'value' => 100,
+                    'icon' => 'fa-envelope',
+                ])
+                ->number('max_dm_conversations', [
+                    'label' => $this->trans('admin.modules.roles.max_dm_conversations'),
+                    'value' => 20,
+                    'icon' => 'fa-comments',
                 ]);
 
             return $this->render('admin/roles/add', [
@@ -124,7 +134,9 @@ class AdminRoleController extends AbstractAdminController
         }
 
         try {
-            $this->commandService->createRoleWithBadge($name, $description, $badgeDesign->toJson());
+            $maxMsgs = (int)($body['max_dm_messages'] ?? 100);
+            $maxConvs = (int)($body['max_dm_conversations'] ?? 20);
+            $this->commandService->createRoleWithBadge($name, $description, $badgeDesign->toJson(), $maxMsgs, $maxConvs);
         } catch (\Throwable $e) {
             error_log($e->getMessage());
             $this->flashError($this->trans('errors.internal_error'));
@@ -155,7 +167,9 @@ class AdminRoleController extends AbstractAdminController
         }
 
         try {
-            $this->commandService->updateRole($roleId, $name, $description, $badgeDesign->toJson());
+            $maxMsgs = isset($body['max_dm_messages']) ? (int)$body['max_dm_messages'] : null;
+            $maxConvs = isset($body['max_dm_conversations']) ? (int)$body['max_dm_conversations'] : null;
+            $this->commandService->updateRole($roleId, $name, $description, $badgeDesign->toJson(), $maxMsgs, $maxConvs);
         } catch (\Throwable $e) {
             error_log($e->getMessage());
             $this->flashError($this->trans('errors.internal_error'));
@@ -232,6 +246,14 @@ class AdminRoleController extends AbstractAdminController
 
         try {
             $this->commandService->updateRolePermissions($roleId, $permissionSlugs);
+            if (isset($body['max_dm_messages']) || isset($body['max_dm_conversations'])) {
+                $name = trim((string)($body['name'] ?? $role->name));
+                $desc = trim((string)($body['description'] ?? $role->description));
+                $badgeJson = $this->badgeParser->parse($body, $name)->toJson();
+                $maxMsgs = isset($body['max_dm_messages']) ? (int)$body['max_dm_messages'] : null;
+                $maxConvs = isset($body['max_dm_conversations']) ? (int)$body['max_dm_conversations'] : null;
+                $this->commandService->updateRole($roleId, $name, $desc, $badgeJson, $maxMsgs, $maxConvs);
+            }
         } catch (\Throwable $e) {
             error_log($e->getMessage());
             $this->flashError($this->trans('errors.internal_error'));

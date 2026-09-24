@@ -29,51 +29,43 @@ $searchStatusLabel = $searchStatus ? (string)__('admin.common.active') : (string
 $checkedAt = (string)($healthData['checked_at'] ?? date('Y-m-d H:i:s'));
 ?>
 
-<div class="bg-dark-surface border border-dark-border rounded-xl p-6 flex flex-col justify-between shadow-md">
+<div class="admin-panel admin-health-panel">
     <div>
-        <div class="flex items-center justify-between mb-2">
+        <div class="admin-panel__header">
             <div>
-                <h3 class="text-base font-bold text-white m-0"><?= sanitize((string)__('admin.dashboard.system_health')) ?></h3>
-                <p class="text-xs text-dark-muted m-0 mt-1"><?= sanitize((string)__('admin.dashboard.balance_subtitle')) ?> &bull; <?= sanitize($checkedAt) ?></p>
+                <h3 class="admin-panel__title"><?= sanitize((string)__('admin.dashboard.system_health')) ?></h3>
+                <p class="admin-panel__subtitle"><?= sanitize((string)__('admin.dashboard.balance_subtitle')) ?> &bull; <?= sanitize($checkedAt) ?></p>
             </div>
-            <a href="<?= route('admin.system') ?>" class="text-xs font-semibold text-brand-600 hover:text-brand-500 transition-colors flex items-center gap-1.5 no-underline">
+            <a href="<?= route('admin.system') ?>" class="admin-panel__link">
                 <span><?= sanitize((string)__('admin.common.details')) ?></span>
-                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                <i class="fa-solid fa-arrow-right"></i>
             </a>
         </div>
 
-        <a href="<?= route('admin.system') ?>" class="py-6 flex flex-col items-center justify-center relative group no-underline">
-            <div class="w-40 h-40 rounded-full border-8 border-dark-border <?= $ringBorderClass ?> flex flex-col items-center justify-center shadow-lg shadow-brand-600/20 group-hover:scale-105 transition-all">
-                <span class="text-2xl font-bold text-white" data-health-percentage><?= $healthPct ?>%</span>
-                <span class="text-[10px] <?= $statusColorClass ?> group-hover:text-brand-400 transition-colors"><?= sanitize($statusLabel) ?></span>
+        <a href="<?= route('admin.system') ?>" class="admin-health-ring-wrap">
+            <div class="admin-health-ring <?= ($healthPct >= 100) ? 'admin-health-ring--operational' : 'admin-health-ring--review' ?>">
+                <span class="admin-health-ring__val" data-health-percentage><?= $healthPct ?>%</span>
+                <span class="admin-health-ring__lbl <?= ($healthPct >= 100) ? 'text-brand-400' : 'text-amber-400' ?>"><?= sanitize($statusLabel) ?></span>
             </div>
         </a>
     </div>
 
-    <div class="space-y-2 pt-4 border-t border-dark-border">
-        <a href="<?= route('admin.system') ?>" class="flex items-center justify-between p-2.5 bg-dark-bg/60 hover:bg-dark-bg rounded-lg border border-transparent hover:border-dark-border transition-all no-underline">
-            <div>
-                <p class="text-xs font-semibold text-white m-0"><?= sanitize((string)__('admin.dashboard.database_adapter')) ?></p>
-            </div>
-            <span class="text-xs font-bold <?= $dbStatus ? 'text-emerald-400' : 'text-rose-400' ?>"><?= sanitize($dbStatusLabel) ?></span>
+    <div class="admin-health-list">
+        <a href="<?= route('admin.system') ?>" class="admin-health-item">
+            <p class="admin-health-item__label"><?= sanitize((string)__('admin.dashboard.database_adapter')) ?></p>
+            <span class="admin-health-item__status <?= $dbStatus ? 'admin-health-item__status--active' : 'admin-health-item__status--inactive' ?>"><?= sanitize($dbStatusLabel) ?></span>
         </a>
-        <a href="<?= route('admin.system') ?>" class="flex items-center justify-between p-2.5 bg-dark-bg/60 hover:bg-dark-bg rounded-lg border border-transparent hover:border-dark-border transition-all no-underline">
-            <div>
-                <p class="text-xs font-semibold text-white m-0"><?= sanitize((string)__('admin.dashboard.queue_adapter')) ?></p>
-            </div>
-            <span class="text-xs font-bold <?= $cacheStatus ? 'text-emerald-400' : 'text-rose-400' ?>"><?= sanitize($cacheStatusLabel) ?></span>
+        <a href="<?= route('admin.system') ?>" class="admin-health-item">
+            <p class="admin-health-item__label"><?= sanitize((string)__('admin.dashboard.queue_adapter')) ?></p>
+            <span class="admin-health-item__status <?= $cacheStatus ? 'admin-health-item__status--active' : 'admin-health-item__status--inactive' ?>"><?= sanitize($cacheStatusLabel) ?></span>
         </a>
-        <a href="<?= route('admin.system') ?>" class="flex items-center justify-between p-2.5 bg-dark-bg/60 hover:bg-dark-bg rounded-lg border border-transparent hover:border-dark-border transition-all no-underline">
-            <div>
-                <p class="text-xs font-semibold text-white m-0"><?= sanitize((string)__('admin.dashboard.storage_adapter')) ?></p>
-            </div>
-            <span class="text-xs font-bold <?= $storageStatus ? 'text-emerald-400' : 'text-rose-400' ?>"><?= sanitize($storageStatusLabel) ?></span>
+        <a href="<?= route('admin.system') ?>" class="admin-health-item">
+            <p class="admin-health-item__label"><?= sanitize((string)__('admin.dashboard.storage_adapter')) ?></p>
+            <span class="admin-health-item__status <?= $storageStatus ? 'admin-health-item__status--active' : 'admin-health-item__status--inactive' ?>"><?= sanitize($storageStatusLabel) ?></span>
         </a>
-        <a href="<?= route('admin.system') ?>" class="flex items-center justify-between p-2.5 bg-dark-bg/60 hover:bg-dark-bg rounded-lg border border-transparent hover:border-dark-border transition-all no-underline">
-            <div>
-                <p class="text-xs font-semibold text-white m-0"><?= sanitize((string)__('admin.dashboard.search_adapter')) ?></p>
-            </div>
-            <span class="text-xs font-bold <?= $searchStatus ? 'text-emerald-400' : 'text-rose-400' ?>"><?= sanitize($searchStatusLabel) ?></span>
+        <a href="<?= route('admin.system') ?>" class="admin-health-item">
+            <p class="admin-health-item__label"><?= sanitize((string)__('admin.dashboard.search_adapter')) ?></p>
+            <span class="admin-health-item__status <?= $searchStatus ? 'admin-health-item__status--active' : 'admin-health-item__status--inactive' ?>"><?= sanitize($searchStatusLabel) ?></span>
         </a>
     </div>
 </div>

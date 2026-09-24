@@ -15,6 +15,7 @@ final class LoggingServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->container->singleton(Translator::class);
         $this->container->singleton(Logger::class);
         $this->container->singleton(LoggerInterface::class, fn () => $this->container->get(Logger::class));
         $this->container->singleton(ExceptionHandler::class, fn () => new ExceptionHandler(

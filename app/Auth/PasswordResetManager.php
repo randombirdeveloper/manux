@@ -10,15 +10,10 @@ use App\Modules\IdentityAccess\Domain\Repository\UserRepositoryInterface;
 
 class PasswordResetManager
 {
-    private PasswordResetRepositoryInterface $passwordResets;
-    private UserRepositoryInterface $users;
-
     public function __construct(
-        ?PasswordResetRepositoryInterface $passwordResets = null,
-        ?UserRepositoryInterface $users = null
+        private readonly PasswordResetRepositoryInterface $passwordResets,
+        private readonly UserRepositoryInterface $users
     ) {
-        $this->passwordResets = $passwordResets ?? app(PasswordResetRepositoryInterface::class);
-        $this->users = $users ?? app(UserRepositoryInterface::class);
     }
 
     public function createResetToken(string $email): ?string

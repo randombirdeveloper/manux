@@ -42,6 +42,10 @@
     const initCapsLockWarning = () => {
         const passwordInputs = document.querySelectorAll('input[type="password"]');
         passwordInputs.forEach(input => {
+            if (input.dataset.capsBound === 'true') {
+                return;
+            }
+            input.dataset.capsBound = 'true';
             const warningEl = input.closest('.auth-field')?.querySelector('[data-caps-warning]');
             if (!warningEl) {
                 return;
@@ -215,4 +219,8 @@
     } else {
         init();
     }
+
+    document.addEventListener('htmx:afterSwap', () => {
+        init();
+    });
 })();

@@ -18,6 +18,7 @@ enum MediaFormat: string
     case LIGHT_NOVEL = 'light_novel';
     case MANHWA = 'manhwa';
     case MANHUA = 'manhua';
+    case WEBTOON = 'webtoon';
 
     public function label(): string
     {
@@ -34,6 +35,7 @@ enum MediaFormat: string
             self::LIGHT_NOVEL => __('media.format.light_novel'),
             self::MANHWA => __('media.format.manhwa'),
             self::MANHUA => __('media.format.manhua'),
+            self::WEBTOON => __('media.format.webtoon'),
         };
     }
 

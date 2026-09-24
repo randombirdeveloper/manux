@@ -16,28 +16,31 @@ $footerPartial = $themeManager->resolveTemplate('admin/partials/footer');
 $customizerPartial = $themeManager->resolveTemplate('admin/partials/theme-customizer');
 $scriptsPartial = $themeManager->resolveTemplate('admin/partials/scripts');
 
-$swalSuccess = $flash?->get('success') ?? null;
-$swalError = $flash?->get('error') ?? null;
+$settingsManager = new \App\Settings\SettingsSchemaManager();
+$defaultMode = (string)($settingsManager->getSetting('theme_mode', 'dark'));
+$defaultAccent = (string)($settingsManager->getSetting('theme_accent', 'crimson'));
+$safeAccentClass = in_array($defaultAccent, ['crimson', 'emerald', 'indigo', 'amber', 'cyan'], true) ? 'accent-' . $defaultAccent : '';
 ?>
 <!DOCTYPE html>
-<html lang="<?= sanitize($_SESSION['locale'] ?? $locale ?? 'tr') ?>" class="dark">
+<html lang="<?= sanitize($_SESSION['locale'] ?? $locale ?? 'tr') ?>" class="<?= $defaultMode === 'light' ? 'light' : 'dark' ?> <?= $safeAccentClass ?> admin-ui" data-theme="<?= sanitize($defaultMode) ?>" data-theme-accent="<?= sanitize($defaultAccent) ?>" data-default-mode="<?= sanitize($defaultMode) ?>" data-default-accent="<?= sanitize($defaultAccent) ?>">
 <head>
     <?php \App\Core\FileLoader::include($headPartial, get_defined_vars()); ?>
 </head>
-<body class="bg-dark-bg text-dark-text font-outfit antialiased">
+<body class="admin-app">
+    <a href="#main-content" class="skip-link sr-only focus:not-sr-only"><?= sanitize(__('admin.header.skip_to_content')) ?></a>
     <div id="sidebar-overlay" class="hidden"></div>
     <div id="mybb-nav-wrapper" class="hidden">
         <?php \App\Core\FileLoader::include($mybbHeaderPartial, get_defined_vars()); ?>
     </div>
-    <div id="admin-layout-container" class="flex min-h-screen bg-dark-bg relative overflow-x-hidden">
+    <div id="admin-layout-container" class="admin-shell">
         <div id="sidebar-nav-wrapper" class="contents">
             <?php \App\Core\FileLoader::include($sidebarPartial, get_defined_vars()); ?>
         </div>
-        <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+        <div class="admin-main-column">
             <div id="sidebar-header-wrapper">
                 <?php \App\Core\FileLoader::include($headerPartial, get_defined_vars()); ?>
             </div>
-            <main class="flex-1 p-3.5 sm:p-6 bg-dark-bg min-w-0" id="main-content">
+            <main class="admin-main-content" id="main-content">
                 <?php if (!empty($swalSuccess)): ?>
                     <div data-swal-type="success" data-swal-toast="true" data-swal-title="<?= sanitize(__('admin.common.success')) ?>" data-swal-text="<?= sanitize($swalSuccess) ?>" class="hidden"></div>
                 <?php endif; ?>

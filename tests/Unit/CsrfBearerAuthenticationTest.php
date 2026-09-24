@@ -41,6 +41,17 @@ class CsrfBearerAuthenticationTest extends TestCase
         $this->assertSame(403, $response->getStatusCode());
     }
 
+    public function testTelemetryWebVitalsBypassesCsrf(): void
+    {
+        $middleware = new CsrfMiddleware(new JwtManager('csrf-test-secret-value-with-32-bytes'));
+        $handler = $this->successfulHandler();
+        $request = new Psr7Request('POST', '/api/v1/telemetry/web-vitals');
+
+        $response = $middleware->process($request, $handler);
+
+        $this->assertSame(200, $response->getStatusCode());
+    }
+
     private function successfulHandler(): RequestHandlerInterface
     {
         return new class implements RequestHandlerInterface {

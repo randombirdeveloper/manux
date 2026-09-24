@@ -183,7 +183,8 @@ class PdoBlogTagRepository implements BlogTagRepositoryInterface
                 continue;
             }
 
-            $slug = strtolower(trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $cleanName), '-'));
+            $replaced = preg_replace('/[^A-Za-z0-9-]+/', '-', $cleanName);
+            $slug = strtolower(trim((string)$replaced, '-'));
             if ($slug === '') {
                 $slug = 'tag-' . bin2hex(random_bytes(4));
             }

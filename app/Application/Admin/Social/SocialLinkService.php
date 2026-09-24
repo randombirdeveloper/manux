@@ -17,15 +17,17 @@ final class SocialLinkService
     {
         $raw = $this->settingsManager->getSetting('social_links_data', '');
         $links = [];
+        $isExplicitlySet = false;
 
         if (is_string($raw) && trim($raw) !== '') {
             $decoded = json_decode($raw, true);
             if (is_array($decoded)) {
                 $links = $decoded;
+                $isExplicitlySet = true;
             }
         }
 
-        if (empty($links)) {
+        if (!$isExplicitlySet && empty($links)) {
             $githubUrl = trim((string)$this->settingsManager->getSetting('social_github', ''));
             if ($githubUrl === '') {
                 $githubUrl = 'https://github.com/enterprise-forum';

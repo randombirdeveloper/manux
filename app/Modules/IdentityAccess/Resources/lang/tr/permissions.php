@@ -29,6 +29,7 @@ return array (
     'system' => 'Sistem Ayarları ve Güvenlik',
     'themes' => 'Tema ve Eklenti Yönetimi',
     'threads' => 'Konu ve Tartışma Yönetimi',
+    'profile' => 'Profil ve Medya İzinleri',
   ),
   'language' => 
   array (
@@ -64,6 +65,13 @@ return array (
     'edit_any' => 'Tüm Cevapları Düzenleme',
     'react' => 'Gönderiye Reaksiyon Verme',
     'view' => 'Gönderileri Görüntüleme',
+  ),
+  'profile' => 
+  array (
+    'avatar_upload_denied' => 'Özel avatar yükleme izniniz bulunmuyor. Lütfen galeriden hazır bir avatar seçin.',
+    'cover_upload_denied' => 'Özel kapak fotoğrafı yükleme izniniz bulunmuyor. Lütfen galeriden hazır bir görsel seçin.',
+    'upload_avatar' => 'Özel Avatar Yükleme',
+    'upload_cover' => 'Özel Kapak Fotoğrafı Yükleme',
   ),
   'role' => 
   array (

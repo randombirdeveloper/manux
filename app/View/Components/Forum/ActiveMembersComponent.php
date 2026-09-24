@@ -52,18 +52,22 @@ class ActiveMembersComponent extends AbstractComponent
 
         $members = [];
         $userRepo = null;
-        if (function_exists('app') && app()->has(UserRepositoryInterface::class)) {
-            $userRepo = app(UserRepositoryInterface::class);
-        }
+        if (array_key_exists('members', $slots)) {
+            $members = is_array($slots['members']) ? $slots['members'] : [];
+        } else {
+            if (function_exists('app') && app()->has(UserRepositoryInterface::class)) {
+                $userRepo = app(UserRepositoryInterface::class);
+            }
 
-        if ($userRepo instanceof UserRepositoryInterface) {
-            $users = $userRepo->findBy(['is_active' => 1], ['id' => 'DESC'], $limit);
-            foreach ($users as $u) {
-                $members[] = [
-                    'id' => (int)($u->id ?? 0),
-                    'username' => (string)($u->username ?? ''),
-                    'avatar' => (string)($u->avatar ?? ''),
-                ];
+            if ($userRepo instanceof UserRepositoryInterface) {
+                $users = $userRepo->findBy(['is_active' => 1], ['id' => 'DESC'], $limit);
+                foreach ($users as $u) {
+                    $members[] = [
+                        'id' => (int)($u->id ?? 0),
+                        'username' => (string)($u->username ?? ''),
+                        'avatar' => \App\Core\UploadPathConfig::getAvatarUrl((string)($u->avatar ?? '')),
+                    ];
+                }
             }
         }
 
@@ -119,7 +123,7 @@ class ActiveMembersComponent extends AbstractComponent
             $html .= "<div class='community-members' data-community-members>";
             foreach ($members as $mem) {
                 $mName = $this->sanitize($mem['username']);
-                $mAvatar = $mem['avatar'];
+                $mAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($mem['avatar'] ?? ''));
                 $mInitials = mb_strtoupper(mb_substr($mName !== '' ? $mName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
                 $mUrl = route('user.profile', ['username' => $mName, 'id' => (string)$mem['id']]);
 

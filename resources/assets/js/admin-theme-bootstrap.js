@@ -1,16 +1,21 @@
 (() => {
-    const mode = localStorage.getItem('admin_theme_mode') || localStorage.getItem('theme_mode') || 'dark';
-    const accent = localStorage.getItem('admin_theme_accent') || localStorage.getItem('theme_accent') || (mode === 'light' ? 'indigo' : 'crimson');
     const root = document.documentElement;
     const availableAccents = ['crimson', 'emerald', 'indigo', 'amber', 'cyan'];
+
+    const defaultMode = root.dataset.defaultMode || 'dark';
+    const defaultAccent = root.dataset.defaultAccent || 'crimson';
+
+    const mode = localStorage.getItem('admin_theme_mode') || defaultMode;
+    const accent = localStorage.getItem('admin_theme_accent') || defaultAccent;
     const safeAccent = availableAccents.includes(accent) ? accent : 'crimson';
 
     root.classList.toggle('light', mode === 'light');
     root.classList.toggle('dark', mode !== 'light');
     root.dataset.theme = mode === 'light' ? 'light' : 'dark';
-    root.dataset.themeAccent = safeAccent;
-    availableAccents.forEach(value => root.classList.remove(`accent-${value}`));
+
+    availableAccents.forEach(val => root.classList.remove(`accent-${val}`));
     root.classList.add(`accent-${safeAccent}`);
+    root.dataset.themeAccent = safeAccent;
 
     window.applyNavMode = function(navMode) {
         const mybbWrapper = document.getElementById('mybb-nav-wrapper');
@@ -34,7 +39,7 @@
         }
     };
 
-    const savedNavMode = localStorage.getItem('admin_nav_mode') || 'sidebar';
+    const savedNavMode = localStorage.getItem('admin_nav_mode') || root.dataset.defaultNav || 'sidebar';
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => {
             window.applyNavMode(savedNavMode);

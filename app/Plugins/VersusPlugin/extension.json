@@ -1,0 +1,30 @@
+{
+    "id": "versus",
+    "type": "plugin",
+    "version": "1.0.0",
+    "contractVersion": "1.0",
+    "provider": "App\\Plugins\\VersusPlugin\\VersusPluginServiceProvider",
+    "dependencies": {
+        "required": [],
+        "optional": [
+            "poll"
+        ]
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\Plugins\\VersusPlugin\\": ""
+        }
+    },
+    "resources": {
+        "translations": [
+            "Resources/lang"
+        ],
+        "views": [
+            "Resources/views"
+        ],
+        "assets": {
+            "js": [],
+            "css": []
+        }
+    }
+}

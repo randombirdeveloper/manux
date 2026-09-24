@@ -3,7 +3,8 @@
 class DiscoveryFeedController {
   constructor() {
     this.container = document.getElementById('discovery-feed-container');
-    if (!this.container) return;
+    if (!this.container || this.container.dataset.feedBound === 'true') return;
+    this.container.dataset.feedBound = 'true';
 
     this.sentinel = document.getElementById('feed-scroll-sentinel');
     this.loadingIndicator = document.getElementById('feed-loading-indicator');
@@ -17,7 +18,7 @@ class DiscoveryFeedController {
 
     this.isLoading = false;
     this.autoLoadCount = 0;
-    this.maxAutoLoads = 3; // After 3 auto-loads, switch to manual button to reach footer
+    this.maxAutoLoads = 3;
 
     this.pendingTelemetryEvents = [];
     this.visibleTimers = new Map();
@@ -548,7 +549,27 @@ class DiscoveryFeedController {
       .replace(/'/g, '&#039;');
   }
 }
+ 
+export { DiscoveryFeedController };
 
-document.addEventListener('DOMContentLoaded', () => {
-  new DiscoveryFeedController();
+function initDiscoveryFeed(root = document) {
+  const container = root instanceof Element || root instanceof Document ? root : document;
+  const feedEl = container.querySelector('#discovery-feed-container') || (container instanceof Element && container.matches('#discovery-feed-container') ? container : null);
+  if (feedEl && feedEl.dataset.feedBound !== 'true') {
+    window.discoveryFeedController = new DiscoveryFeedController();
+  }
+}
+
+if (typeof window !== 'undefined') {
+  window.initDiscoveryFeed = initDiscoveryFeed;
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', () => initDiscoveryFeed());
+} else {
+  initDiscoveryFeed();
+}
+
+document.addEventListener('htmx:afterSwap', (e) => {
+  initDiscoveryFeed(e.target instanceof Element ? e.target : document);
 });

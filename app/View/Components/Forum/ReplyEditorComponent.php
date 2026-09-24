@@ -201,15 +201,15 @@ final class ReplyEditorComponent extends AbstractComponent
                 {$csrfField}
                 <input type='hidden' name='thread_id' value='{$tId}' />
                 {$guestNicknameField}
-                <div class='reply-toolbar flex items-center gap-1 p-1.5 rounded-lg bg-surface-elevated border border-white/10 flex-wrap'>
-                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='bold' data-placeholder='{$boldPlaceholder}' title='{$boldText}' aria-label='{$boldText}'><i class='fa-solid fa-bold'></i></button>
-                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='italic' data-placeholder='{$italicPlaceholder}' title='{$italicText}' aria-label='{$italicText}'><i class='fa-solid fa-italic'></i></button>
-                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='code' data-placeholder='{$codePlaceholder}' title='{$codeText}' aria-label='{$codeText}'><i class='fa-solid fa-code'></i></button>
-                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='link' data-placeholder='{$linkPlaceholder}' data-link-prompt-title='{$linkPromptTitle}' data-link-prompt-placeholder='{$linkPromptPlaceholder}' title='{$linkText}' aria-label='{$linkText}'><i class='fa-solid fa-link'></i></button>
-                    <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-surface-hover text-muted hover:text-white' data-format='quote' data-placeholder='{$quotePlaceholder}' title='{$quoteText}' aria-label='{$quoteText}'><i class='fa-solid fa-quote-left'></i></button>
-                </div>
-                <div class='form-group w-full mb-0'>
-                    <textarea name='content' id='thread-reply-textarea' rows='5' class='form-textarea form-textarea--reply w-full rounded-xl p-4' placeholder='{$placeholder}' required></textarea>
+                <div class='reply-composer-container rounded-xl border border-white/10 bg-surface-elevated focus-within:border-primary transition-all overflow-hidden'>
+                    <div class='reply-toolbar flex items-center gap-1 p-2 border-b border-white/10 bg-white/[0.02] flex-wrap'>
+                        <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-white/10 text-muted hover:text-white transition-colors' data-format='bold' data-placeholder='{$boldPlaceholder}' title='{$boldText}' aria-label='{$boldText}'><i class='fa-solid fa-bold'></i></button>
+                        <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-white/10 text-muted hover:text-white transition-colors' data-format='italic' data-placeholder='{$italicPlaceholder}' title='{$italicText}' aria-label='{$italicText}'><i class='fa-solid fa-italic'></i></button>
+                        <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-white/10 text-muted hover:text-white transition-colors' data-format='code' data-placeholder='{$codePlaceholder}' title='{$codeText}' aria-label='{$codeText}'><i class='fa-solid fa-code'></i></button>
+                        <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-white/10 text-muted hover:text-white transition-colors' data-format='link' data-placeholder='{$linkPlaceholder}' data-link-prompt-title='{$linkPromptTitle}' data-link-prompt-placeholder='{$linkPromptPlaceholder}' title='{$linkText}' aria-label='{$linkText}'><i class='fa-solid fa-link'></i></button>
+                        <button type='button' class='reply-toolbar__btn p-1.5 rounded hover:bg-white/10 text-muted hover:text-white transition-colors' data-format='quote' data-placeholder='{$quotePlaceholder}' title='{$quoteText}' aria-label='{$quoteText}'><i class='fa-solid fa-quote-left'></i></button>
+                    </div>
+                    <textarea name='content' id='thread-reply-textarea' rows='5' class='form-textarea form-textarea--reply w-full p-4 border-0 bg-transparent focus:ring-0 focus:outline-none' placeholder='{$placeholder}' required></textarea>
                 </div>
                 <div id='reply-preview-box' class='reply-preview-box hidden p-4 rounded-xl bg-surface-elevated border border-white/10 text-sm leading-relaxed' role='region' aria-label='Preview' data-empty-text='{$previewEmptyText}' data-loading-text='{$previewLoadingText}'></div>
                 <div class='flex items-center justify-between flex-wrap gap-4 pt-2'>

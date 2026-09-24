@@ -30,7 +30,23 @@ class CategoryApiController extends ApiController
 
     public function index(Psr7Request $request): Psr7Response
     {
-        $categories = $this->categories->findAll();
+        $tenantId = $request->getQueryParams()['tenant_id'] ?? ($_SESSION['tenant_id'] ?? null);
+        if ($tenantId !== null && $tenantId !== '' && $tenantId !== 'all') {
+            $categories = $this->categories->findBy(['tenant_id' => $tenantId]);
+            if (empty($categories) && is_numeric($tenantId)) {
+                $categories = $this->categories->findBy(['tenant_id' => (int)$tenantId]);
+            }
+            if (empty($categories)) {
+                $all = $this->categories->findAll();
+                $filtered = array_filter($all, static function ($cat) use ($tenantId) {
+                    $cTenant = (string)($cat->tenant_id ?? '');
+                    return $cTenant === '' || $cTenant === (string)$tenantId || ($tenantId === 'default' && ($cTenant === '1' || $cTenant === 'default'));
+                });
+                $categories = !empty($filtered) ? array_values($filtered) : $all;
+            }
+        } else {
+            $categories = $this->categories->findAll();
+        }
         return $this->jsonResponse(CategoryResource::collection($categories));
     }
 
@@ -92,6 +108,13 @@ class CategoryApiController extends ApiController
         }
         if (isset($body['description'])) {
             $category->description = trim((string)$body['description']);
+        }
+        if (array_key_exists('parent_id', $body)) {
+            $parentId = $body['parent_id'];
+            $category->parent_id = ($parentId !== null && (int)$parentId > 0 && (int)$parentId !== $id) ? (int)$parentId : null;
+        }
+        if (isset($body['order_position'])) {
+            $category->order_position = (int)$body['order_position'];
         }
         $this->categories->save($category);
 

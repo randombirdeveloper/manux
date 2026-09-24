@@ -138,6 +138,8 @@ return array (
         'golden_champion' => 'Golden Champion',
         'sunset_orange' => 'Sunset Orange',
       ),
+      'max_dm_conversations' => 'Max. Direktunterhaltungen',
+      'max_dm_messages' => 'Max. Direktnachrichten',
       'role_description' => 'Beschreibung',
       'role_name' => 'Rollenname',
       'save_permissions' => 'Berechtigungen speichern',

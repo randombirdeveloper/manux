@@ -116,7 +116,7 @@ class ForumOverviewPlugin implements PluginInterface, ConfigurablePluginInterfac
 
     public function attach(?Container $container = null): void
     {
-        $this->boot($container ?? Container::getInstance());
+        $this->boot($container ?? (function_exists('app') ? app() : Container::getInstance()));
     }
 
     public function boot(Container $container): void
@@ -129,6 +129,12 @@ class ForumOverviewPlugin implements PluginInterface, ConfigurablePluginInterfac
         }
 
         self::$attached = true;
+
+        if (class_exists(\App\Core\View\ViewRegistry::class) && class_exists(\App\Core\View\ViewSource::class)) {
+            \App\Core\View\ViewRegistry::getDefaultInstance()->registerSource(
+                new \App\Core\View\ViewSource('forum_overview', 'plugin.forum_overview', __DIR__ . '/Resources/views', ['forum-overview', 'forum_overview'])
+            );
+        }
 
         $component = $container->has(ForumOverviewComponent::class)
             ? $container->get(ForumOverviewComponent::class)
@@ -190,6 +196,9 @@ class ForumOverviewPlugin implements PluginInterface, ConfigurablePluginInterfac
         self::$attached = false;
         SlotRegistry::unregisterOwner('forum_overview');
         ComponentRegistry::getInstance()->unregisterOwner('forum_overview');
+        if (class_exists(\App\Core\View\ViewRegistry::class)) {
+            \App\Core\View\ViewRegistry::getDefaultInstance()->unregisterPlugin('forum_overview');
+        }
     }
 
     public static function isAttached(): bool

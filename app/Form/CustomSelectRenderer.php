@@ -17,7 +17,7 @@ final class CustomSelectRenderer
         string $placeholder,
         string $required
     ): string {
-        $optionsJson = $this->encodeOptionsDataset($field['options']);
+        $optionsJson = $this->encodeOptionsDataset($field['options'] ?? []);
         $fieldValue = $field['value'] ?? '';
         $selectedValues = [];
 
@@ -33,7 +33,7 @@ final class CustomSelectRenderer
         $selectedJson = sanitize(is_string($encodedSelected) ? $encodedSelected : '[]');
 
         $displayParts = [];
-        foreach ($field['options'] as $val => $optLabel) {
+        foreach (($field['options'] ?? []) as $val => $optLabel) {
             if (in_array((string)$val, $selectedValues, true)) {
                 $displayParts[] = sanitize($this->getCustomSelectOptionLabel($optLabel));
             }
@@ -49,7 +49,12 @@ final class CustomSelectRenderer
         $listboxId = $selectId . '-listbox';
         $accessibleLabel = sanitize((string)(($field['label'] ?? '') !== '' ? $field['label'] : (($field['placeholder'] ?? '') !== '' ? $field['placeholder'] : __('admin.common.select'))));
 
-        $html = "<div id='{$selectId}' class='custom-select-container relative {$extraClass}' data-custom-select data-select-multiple='" . ($isMultiple ? 'true' : 'false') . "' data-select-searchable='" . ($isSearchable ? 'true' : 'false') . "' data-select-options='{$optionsJson}' data-select-value='{$selectedJson}' data-select-name='{$name}'>";
+        $isDisabled = !empty($field['disabled']);
+        $isReadonly = !empty($field['readonly']);
+        $hasError = !empty($field['error']);
+
+        $containerStateClass = ($isDisabled ? ' is-disabled' : '') . ($isReadonly ? ' is-readonly' : '') . ($hasError ? ' has-error' : '');
+        $html = "<div id='{$selectId}' class='custom-select-container{$containerStateClass} {$extraClass}' data-custom-select data-select-multiple='" . ($isMultiple ? 'true' : 'false') . "' data-select-searchable='" . ($isSearchable ? 'true' : 'false') . "' data-select-options='{$optionsJson}' data-select-value='{$selectedJson}' data-select-name='{$name}'>";
 
         if ($isMultiple) {
             foreach ($selectedValues as $sv) {
@@ -60,43 +65,46 @@ final class CustomSelectRenderer
             $html .= "<input type='hidden' name='{$inputName}' value='{$singleVal}' data-select-hidden-input>";
         }
 
-        $triggerPadding = $icon !== null ? 'pl-10 pr-10' : 'pl-4 pr-10';
-        $textColorClass = $hasSelection ? 'text-white' : 'text-dark-muted';
-        $html .= "<button type='button' id='{$triggerId}' role='combobox' aria-label='{$accessibleLabel}' aria-haspopup='listbox' aria-expanded='false' aria-controls='{$listboxId}' class='custom-select-trigger appearance-none w-full bg-dark-bg border border-dark-border rounded-xl {$triggerPadding} py-2.5 text-sm {$textColorClass} text-left cursor-pointer focus:border-brand-600 outline-none transition-all flex items-center gap-2 relative' data-select-trigger>";
+        $selectionStateClass = $hasSelection ? ' custom-select-trigger--selected' : '';
+        $iconStateClass = $icon !== null ? ' custom-select-trigger--icon' : '';
+        $disabledAttr = $isDisabled ? ' disabled' : '';
+        $readonlyAttr = $isReadonly ? " aria-readonly='true'" : '';
+        $errorAttr = $hasError ? " aria-invalid='true'" : '';
+        $triggerStateClass = ($isDisabled ? ' is-disabled' : '') . ($isReadonly ? ' is-readonly' : '') . ($hasError ? ' custom-select-trigger--error' : '');
+
+        $html .= "<button type='button' id='{$triggerId}' role='combobox' aria-label='{$accessibleLabel}' aria-haspopup='listbox' aria-expanded='false' aria-controls='{$listboxId}'{$disabledAttr}{$readonlyAttr}{$errorAttr} class='custom-select-trigger appearance-none{$selectionStateClass}{$iconStateClass}{$triggerStateClass}' data-select-trigger>";
 
         if ($icon !== null) {
-            $html .= "<span class='absolute left-3.5 text-dark-muted text-xs pointer-events-none'><i class='fa-solid {$icon}'></i></span>";
+            $html .= "<span class='custom-select-trigger__icon' aria-hidden='true'><i class='fa-solid {$icon}'></i></span>";
         }
 
         if ($isMultiple && $hasSelection) {
-            $html .= "<span class='flex flex-wrap gap-1.5 flex-1 min-w-0' data-select-display>";
+            $html .= "<span class='custom-select-display custom-select-display--multiple' data-select-display>";
             foreach ($displayParts as $idx => $dp) {
                 $sv = $selectedValues[$idx] ?? '';
-                $html .= "<span class='custom-select-tag inline-flex items-center gap-1 bg-brand-600/15 border border-brand-600/40 text-brand-400 text-[11px] font-semibold px-2 py-0.5 rounded-lg'>{$dp}<span class='custom-select-tag-remove cursor-pointer hover:text-white inline-flex items-center' data-tag-remove='" . sanitize($sv) . "'><i class='fa-solid fa-xmark text-[10px] ml-0.5'></i></span></span>";
+                $html .= "<span class='custom-select-tag'>{$dp}<span class='custom-select-tag-remove' data-tag-remove='" . sanitize($sv) . "'><i class='fa-solid fa-xmark'></i></span></span>";
             }
             $html .= "</span>";
         } else {
-            $html .= "<span class='flex-1 truncate' data-select-display>{$displayText}</span>";
+            $html .= "<span class='custom-select-display' data-select-display>{$displayText}</span>";
         }
 
-        $html .= "<span class='absolute right-3.5 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none transition-transform custom-select-chevron'><i class='fa-solid fa-chevron-down'></i></span>";
+        $html .= "<span class='custom-select-chevron' aria-hidden='true'><i class='fa-solid fa-chevron-down'></i></span>";
         $html .= "</button>";
 
-        $html .= "<div class='custom-select-dropdown hidden absolute z-[99999] w-full mt-1.5 bg-dark-surface border border-dark-border rounded-xl shadow-2xl shadow-black/60 overflow-hidden' data-select-dropdown>";
+        $html .= "<div class='custom-select-dropdown z-[99999] hidden' data-select-dropdown>";
 
         if ($isSearchable) {
             $searchPlaceholder = sanitize(__('admin.common.search'));
-            $html .= "<div class='p-2.5 border-b border-dark-border'>";
-            $html .= "<div class='relative'>";
-            $html .= "<span class='absolute left-3 top-1/2 -translate-y-1/2 text-dark-muted text-xs pointer-events-none'><i class='fa-solid fa-magnifying-glass'></i></span>";
-            $html .= "<input type='text' aria-label='{$searchPlaceholder}' aria-controls='{$listboxId}' class='w-full bg-dark-bg border border-dark-border rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder:text-dark-muted focus:border-brand-600 outline-none transition-all' placeholder='{$searchPlaceholder}' data-select-search autocomplete='off'>";
-            $html .= "</div>";
+            $html .= "<div class='custom-select-search-wrap'>";
+            $html .= "<span class='custom-select-search-wrap__icon' aria-hidden='true'><i class='fa-solid fa-magnifying-glass'></i></span>";
+            $html .= "<input type='text' aria-label='{$searchPlaceholder}' aria-controls='{$listboxId}' class='custom-select-search' placeholder='{$searchPlaceholder}' data-select-search autocomplete='off'>";
             $html .= "</div>";
         }
 
         $multipleAttribute = $isMultiple ? " aria-multiselectable='true'" : '';
-        $html .= "<ul id='{$listboxId}' role='listbox'{$multipleAttribute} aria-labelledby='{$triggerId}' class='custom-select-options max-h-52 overflow-y-auto py-1' data-select-options-list>";
-        foreach ($field['options'] as $optionIndex => $optData) {
+        $html .= "<ul id='{$listboxId}' role='listbox'{$multipleAttribute} aria-labelledby='{$triggerId}' class='custom-select-options' data-select-options-list>";
+        foreach (($field['options'] ?? []) as $optionIndex => $optData) {
             $val = $optionIndex;
             $valStr = sanitize((string)$val);
             $labelStr = sanitize($this->getCustomSelectOptionLabel($optData));
@@ -113,14 +121,14 @@ final class CustomSelectRenderer
                 $optionAttributeHtml .= " {$safeAttributeName}='{$safeAttributeValue}'";
             }
             $checkMark = $isMultiple
-                ? "<span class='custom-select-check " . ($isSelected ? 'opacity-100' : 'opacity-0') . "' data-select-check><i class='fa-solid fa-check text-[10px] text-brand-500'></i></span>"
-                : ($isSelected ? "<span class='custom-select-check' data-select-check><i class='fa-solid fa-check text-[10px] text-brand-500'></i></span>" : "<span class='custom-select-check opacity-0' data-select-check><i class='fa-solid fa-check text-[10px] text-brand-500'></i></span>");
+                ? "<span class='custom-select-check " . ($isSelected ? 'is-selected' : '') . "' data-select-check><i class='fa-solid fa-check'></i></span>"
+                : ($isSelected ? "<span class='custom-select-check is-selected' data-select-check><i class='fa-solid fa-check'></i></span>" : "<span class='custom-select-check' data-select-check><i class='fa-solid fa-check'></i></span>");
 
             $optionId = $listboxId . '-option-' . substr(hash('sha256', (string)$val), 0, 8);
             $ariaSelected = $isSelected ? 'true' : 'false';
-            $html .= "<li id='{$optionId}' role='option' aria-selected='{$ariaSelected}' class='custom-select-option {$selectedClass} flex items-center justify-between gap-2 px-3.5 py-2.5 text-xs text-white cursor-pointer hover:bg-dark-hover transition-colors' data-select-option data-option-value='{$valStr}' data-option-label='{$labelStr}'{$optionAttributeHtml}>";
-            $optionIcon = $iconName !== '' ? "<i class='fa-solid {$iconName} shrink-0' aria-hidden='true'></i>" : '';
-            $html .= "<span class='flex items-center gap-2 truncate'>{$optionIcon}<span>{$labelStr}</span></span>{$checkMark}";
+            $html .= "<li id='{$optionId}' role='option' aria-selected='{$ariaSelected}' class='custom-select-option {$selectedClass}' data-select-option data-option-value='{$valStr}' data-option-label='{$labelStr}'{$optionAttributeHtml}>";
+            $optionIcon = $iconName !== '' ? "<i class='fa-solid {$iconName}' aria-hidden='true'></i>" : '';
+            $html .= "<span class='custom-select-option__label'>{$optionIcon}<span>{$labelStr}</span></span>{$checkMark}";
             $html .= "</li>";
         }
         $html .= "</ul>";
@@ -129,9 +137,9 @@ final class CustomSelectRenderer
             $count = count($selectedValues);
             $selectedCountText = sanitize(__('admin.common.selected', ['count' => $count]));
             $clearAllText = sanitize(__('admin.common.deselect_all'));
-            $html .= "<div class='custom-select-footer px-3.5 py-2 border-t border-dark-border flex items-center justify-between' data-select-footer>";
-            $html .= "<span class='text-[11px] text-dark-muted' data-select-count>{$selectedCountText}</span>";
-            $html .= "<button type='button' class='text-[11px] text-brand-500 hover:text-brand-400 font-semibold transition-colors' data-select-clear>{$clearAllText}</button>";
+            $html .= "<div class='custom-select-footer' data-select-footer>";
+            $html .= "<span class='custom-select-footer__count' data-select-count>{$selectedCountText}</span>";
+            $html .= "<button type='button' class='custom-select-footer__clear' data-select-clear>{$clearAllText}</button>";
             $html .= "</div>";
         }
 

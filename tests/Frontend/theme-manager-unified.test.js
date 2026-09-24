@@ -406,5 +406,44 @@ describe('Unified ThemeManager & Transition Optimization', () => {
         expect(window.ThemeManager.getState().layout).toBe('sidebar');
         expect(document.cookie).toContain('forum_layout_mode=sidebar');
     });
+
+    it('does not send save request when saveUrl is empty or not configured', async () => {
+        vi.useFakeTimers();
+        createEnvironment({ userId: '42' });
+        document.getElementById('theme-preferences-form')?.remove();
+        delete window.__appConfig;
+        window.eval(scriptSource);
+
+        window.ThemeManager.apply({ mode: 'light' });
+        await vi.advanceTimersByTimeAsync(500);
+
+        expect(window.fetch).not.toHaveBeenCalled();
+    });
+
+    it('resolves saveUrl from meta app-config when window.__appConfig is not initialized', async () => {
+        vi.useFakeTimers();
+        createEnvironment({ userId: '42' });
+        document.getElementById('theme-preferences-form')?.remove();
+        delete window.__appConfig;
+        const meta = document.createElement('meta');
+        meta.name = 'app-config';
+        meta.content = JSON.stringify({
+            api: {
+                themePreferences: '/api/v1/user/theme-preferences'
+            }
+        });
+        document.head.appendChild(meta);
+
+        window.eval(scriptSource);
+
+        window.ThemeManager.apply({ mode: 'light' });
+        await vi.advanceTimersByTimeAsync(500);
+
+        expect(window.fetch).toHaveBeenCalledWith(
+            '/api/v1/user/theme-preferences',
+            expect.objectContaining({ method: 'PUT' })
+        );
+    });
 });
+
 

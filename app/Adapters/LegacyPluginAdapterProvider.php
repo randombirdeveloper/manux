@@ -26,13 +26,13 @@ final class LegacyPluginAdapterProvider implements ExtensionProviderInterface
 
     public function register(RegistrationContext $context): void
     {
-        $container = Container::getInstance() ?? new Container();
+        $container = Container::getInstance();
         $this->plugin->register($container);
     }
 
     public function boot(RuntimeContext $context): void
     {
-        $container = Container::getInstance() ?? new Container();
+        $container = Container::getInstance();
         $this->plugin->boot($container);
     }
 }

@@ -9,6 +9,9 @@ return array (
     array (
       'body_template' => 'Nachrichtentext',
       'channel' => 'Kanal (E-Mail/Datenbank)',
+      'channel_mail' => 'E-Mail (SMTP)',
+      'channel_database' => 'Datenbank-Benachrichtigung',
+      'channel_broadcast' => 'Echtzeit-Broadcast',
       'confirm_delete' => 'Möchten Sie diese Benachrichtigungsvorlage wirklich löschen?',
       'create_template' => 'Vorlage erstellen',
       'edit_template' => 'Vorlage bearbeiten',

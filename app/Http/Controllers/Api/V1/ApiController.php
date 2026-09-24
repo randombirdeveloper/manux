@@ -135,6 +135,21 @@ abstract class ApiController
         } elseif (isset($inner['message'])) {
             $body['message'] = $inner['message'];
         }
+        if (isset($data['bypassed'])) {
+            $body['bypassed'] = (bool)$data['bypassed'];
+        } elseif (isset($inner['bypassed'])) {
+            $body['bypassed'] = (bool)$inner['bypassed'];
+        }
+        if (isset($data['redirect'])) {
+            $body['redirect'] = (string)$data['redirect'];
+        } elseif (isset($inner['redirect'])) {
+            $body['redirect'] = (string)$inner['redirect'];
+        }
+        if (isset($data['status'])) {
+            $body['status'] = $data['status'];
+        } elseif (isset($inner['status'])) {
+            $body['status'] = $inner['status'];
+        }
 
         $headers['Content-Type'] = 'application/json; charset=utf-8';
         $headers['Content-Language'] = \App\Domain\LocaleContext::get();

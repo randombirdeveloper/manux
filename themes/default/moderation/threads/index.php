@@ -11,7 +11,7 @@ $csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
                 <option value=""><?= sanitize(__('moderation.all')) ?> <?= sanitize(__('moderation.category')) ?></option>
                 <?php foreach ($categories ?? [] as $cat): ?>
                     <option value="<?= (int)$cat->id ?>" <?= (isset($filters['category_id']) && (int)$filters['category_id'] === (int)$cat->id) ? 'selected' : '' ?>>
-                        <?= sanitize($cat->name) ?>
+                        <?= sanitize(localized_value($cat->name)) ?>
                     </option>
                 <?php endforeach; ?>
             </select>

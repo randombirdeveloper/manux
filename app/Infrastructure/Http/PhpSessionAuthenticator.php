@@ -16,13 +16,14 @@ final class PhpSessionAuthenticator implements SessionAuthenticatorInterface
         $_SESSION['user_id'] = $user->id;
         $_SESSION['username'] = $user->username;
         $_SESSION['role'] = 'member';
+        $_SESSION['avatar'] = (string)($user->avatar ?? '');
     }
 
     public function clear(): void
     {
         $this->startSession();
 
-        unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['role']);
+        unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['role'], $_SESSION['avatar']);
     }
 
     private function startSession(): void

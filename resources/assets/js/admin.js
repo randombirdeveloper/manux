@@ -192,9 +192,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 cols = valArr[0] || cols;
             }
             if (!cols) return;
-
-            applyMobileCardCols(cols);
-            localStorage.setItem('mobile_card_cols', cols);
+            const currentSaved = localStorage.getItem('mobile_card_cols');
+            if (currentSaved !== cols) {
+                localStorage.setItem('mobile_card_cols', cols);
+                applyMobileCardCols(cols);
+            }
             return;
         }
 
@@ -214,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (customSel) {
                 customSel.dataset.selectValue = '[]';
                 if (typeof window.syncCustomSelect === 'function') {
-                    window.syncCustomSelect(customSel);
+                    window.syncCustomSelect(customSel, true);
                 }
             }
             return;
@@ -235,27 +237,37 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    let isApplyingCardCols = false;
     function applyMobileCardCols(cols) {
-        const cardsBodies = document.querySelectorAll('[data-table-body="cards"], [data-table-view="cards"]');
-        cardsBodies.forEach(body => {
-            if (cols === '2') {
-                body.classList.remove('grid-cols-1');
-                body.classList.add('grid-cols-2');
-            } else {
-                body.classList.remove('grid-cols-2');
-                body.classList.add('grid-cols-1');
-            }
-            body.setAttribute('data-mobile-cols', cols);
-        });
-
-        document.querySelectorAll('.data-mobile-card-cols-field').forEach(container => {
-            if (container.hasAttribute('data-custom-select')) {
-                container.dataset.selectValue = JSON.stringify([cols]);
-                if (typeof window.syncCustomSelect === 'function') {
-                    window.syncCustomSelect(container);
+        if (isApplyingCardCols) return;
+        isApplyingCardCols = true;
+        try {
+            const cardsBodies = document.querySelectorAll('[data-table-body="cards"], [data-table-view="cards"]');
+            cardsBodies.forEach(body => {
+                if (cols === '2') {
+                    body.classList.remove('grid-cols-1');
+                    body.classList.add('grid-cols-2');
+                } else {
+                    body.classList.remove('grid-cols-2');
+                    body.classList.add('grid-cols-1');
                 }
-            }
-        });
+                body.setAttribute('data-mobile-cols', cols);
+            });
+
+            document.querySelectorAll('.data-mobile-card-cols-field').forEach(container => {
+                if (container.hasAttribute('data-custom-select')) {
+                    const currentVal = JSON.parse(container.dataset.selectValue || '[]');
+                    if (currentVal[0] !== cols) {
+                        container.dataset.selectValue = JSON.stringify([cols]);
+                        if (typeof window.syncCustomSelect === 'function') {
+                            window.syncCustomSelect(container, true);
+                        }
+                    }
+                }
+            });
+        } finally {
+            isApplyingCardCols = false;
+        }
     }
 
     const savedCardCols = localStorage.getItem('mobile_card_cols') || '1';
@@ -353,12 +365,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const applyThemeAccent = (accent) => {
+        if (window.applyThemeAccent) {
+            window.applyThemeAccent(accent);
+            return;
+        }
         const root = document.documentElement;
-        const availableAccents = ['crimson', 'emerald', 'indigo', 'amber'];
+        const availableAccents = ['crimson', 'emerald', 'indigo', 'amber', 'cyan'];
         const safeAccent = availableAccents.includes(accent) ? accent : 'crimson';
         availableAccents.forEach(value => root.classList.remove(`accent-${value}`));
         root.classList.add(`accent-${safeAccent}`);
-        localStorage.setItem('theme_accent', safeAccent);
+        root.dataset.themeAccent = safeAccent;
+        localStorage.setItem('admin_theme_accent', safeAccent);
     };
 
     window.AppNotify = {

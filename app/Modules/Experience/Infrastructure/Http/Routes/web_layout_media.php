@@ -142,4 +142,96 @@ return array (
     'permission' => 'system.settings',
     'plugin' => NULL,
   ),
+  'admin.media.presets' => 
+  array (
+    'name' => 'admin.media.presets',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\Admin\\AdminMediaPresetController',
+      1 => 'index',
+    ),
+    'methods' => 
+    array (
+      0 => 'GET',
+    ),
+    'href' => 'routes.media_presets',
+    'prefix_href' => 'routes.admin_prefix',
+    'slug' => '/media/presets',
+    'prefix_slug' => '/admin',
+    'middlewares' => 
+    array (
+      0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
+    ),
+    'permission' => 'system.settings',
+    'plugin' => NULL,
+  ),
+  'admin.media.presets.store' => 
+  array (
+    'name' => 'admin.media.presets.store',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\Admin\\AdminMediaPresetController',
+      1 => 'store',
+    ),
+    'methods' => 
+    array (
+      0 => 'POST',
+    ),
+    'href' => 'routes.media_presets_store',
+    'prefix_href' => 'routes.admin_prefix',
+    'slug' => '/media/presets/store',
+    'prefix_slug' => '/admin',
+    'middlewares' => 
+    array (
+      0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
+    ),
+    'permission' => 'system.settings',
+    'plugin' => NULL,
+  ),
+  'admin.media.presets.delete' => 
+  array (
+    'name' => 'admin.media.presets.delete',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\Admin\\AdminMediaPresetController',
+      1 => 'delete',
+    ),
+    'methods' => 
+    array (
+      0 => 'DELETE',
+    ),
+    'href' => 'routes.media_presets_delete',
+    'prefix_href' => 'routes.admin_prefix',
+    'slug' => '/media/presets/delete',
+    'prefix_slug' => '/admin',
+    'middlewares' => 
+    array (
+      0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
+    ),
+    'permission' => 'system.settings',
+    'plugin' => NULL,
+  ),
+  'admin.media.presets.toggle' => 
+  array (
+    'name' => 'admin.media.presets.toggle',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\Admin\\AdminMediaPresetController',
+      1 => 'toggle',
+    ),
+    'methods' => 
+    array (
+      0 => 'POST',
+    ),
+    'href' => 'routes.media_presets_toggle',
+    'prefix_href' => 'routes.admin_prefix',
+    'slug' => '/media/presets/toggle',
+    'prefix_slug' => '/admin',
+    'middlewares' => 
+    array (
+      0 => 'App\\Http\\Middlewares\\AdminAuthMiddleware',
+    ),
+    'permission' => 'system.settings',
+    'plugin' => NULL,
+  ),
 );

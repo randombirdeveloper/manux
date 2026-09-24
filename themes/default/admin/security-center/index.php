@@ -3,39 +3,53 @@
 declare(strict_types=1);
 
 ?>
-<div class="space-y-6">
-    <div class="flex items-center justify-between pb-4 border-b border-dark-border">
-        <div>
-            <h1 class="text-2xl font-bold text-white tracking-tight"><?= sanitize(__('admin.modules.security_center.title')) ?></h1>
-            <p class="text-xs text-dark-muted mt-1"><?= sanitize(__('admin.modules.security_center.firewall_rules')) ?></p>
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title"><?= sanitize(__('admin.modules.security_center.title')) ?></h1>
+                <p class="admin-page-hero__subtitle"><?= sanitize(__('admin.modules.security_center.firewall_rules')) ?></p>
+            </div>
         </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div class="lg:col-span-1 bg-dark-surface border border-dark-border rounded-2xl p-5 shadow-sm space-y-4">
-            <h3 class="font-bold text-white text-sm flex items-center gap-2 pb-3 border-b border-dark-border">
-                <i class="fa-solid fa-ban text-red-400"></i>
+        <div class="lg:col-span-1 admin-panel space-y-4">
+            <h3 class="admin-panel__title flex items-center gap-2 pb-3 border-b border-dark-border">
+                <i class="fa-solid fa-ban text-rose-400"></i>
                 <?= sanitize(__('admin.modules.security_center.ban_ip')) ?>
             </h3>
             <form method="POST" action="<?= sanitize(route('admin.security.ban')) ?>" class="space-y-4">
                 <input type="hidden" name="_token" value="<?= sanitize(\App\Http\Middlewares\CsrfMiddleware::getToken()) ?>">
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted mb-1.5"><?= sanitize(__('admin.modules.security_center.ip_address')) ?></label>
-                    <input type="text" name="ip_address" required placeholder="<?= sanitize(__('admin.modules.security_center.ip_address')) ?>" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-dark-muted focus:border-brand-500 outline-none transition-all">
+                <div class="admin-field-group">
+                    <label class="admin-field-label" for="ban_ip_address">
+                        <span><?= sanitize(__('admin.modules.security_center.ip_address')) ?></span>
+                        <span class="admin-field-required" aria-hidden="true">*</span>
+                    </label>
+                    <div class="admin-field-with-icon">
+                        <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-network-wired"></i></span>
+                        <input type="text" id="ban_ip_address" name="ip_address" required placeholder="<?= sanitize(__('admin.modules.security_center.ip_address')) ?>" class="admin-field admin-field--with-icon">
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-dark-muted mb-1.5"><?= sanitize(__('admin.modules.security_center.reason')) ?></label>
-                    <input type="text" name="reason" placeholder="<?= sanitize(__('admin.modules.security_center.reason')) ?>" class="w-full bg-dark-bg border border-dark-border rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-dark-muted focus:border-brand-500 outline-none transition-all">
+                <div class="admin-field-group">
+                    <label class="admin-field-label" for="ban_reason"><?= sanitize(__('admin.modules.security_center.reason')) ?></label>
+                    <div class="admin-field-with-icon">
+                        <span class="admin-field-icon" aria-hidden="true"><i class="fa-solid fa-align-left"></i></span>
+                        <input type="text" id="ban_reason" name="reason" placeholder="<?= sanitize(__('admin.modules.security_center.reason')) ?>" class="admin-field admin-field--with-icon">
+                    </div>
                 </div>
-                <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs py-3 rounded-xl transition-all shadow-md shadow-red-600/20 cursor-pointer border-0 flex items-center justify-center gap-2">
+                <button type="submit" class="admin-btn admin-btn--danger w-full py-3">
                     <i class="fa-solid fa-shield-halved"></i>
                     <?= sanitize(__('admin.modules.security_center.ban_ip')) ?>
                 </button>
             </form>
         </div>
 
-        <div class="lg:col-span-2 bg-dark-surface border border-dark-border rounded-2xl p-5 shadow-sm space-y-4">
-            <h3 class="font-bold text-white text-sm flex items-center gap-2 pb-3 border-b border-dark-border">
+        <div class="lg:col-span-2 admin-panel space-y-4">
+            <h3 class="admin-panel__title flex items-center gap-2 pb-3 border-b border-dark-border">
                 <i class="fa-solid fa-list-check text-brand-400"></i>
                 <?= sanitize(__('admin.modules.security_center.security_checklist')) ?>
             </h3>
@@ -47,12 +61,12 @@ declare(strict_types=1);
                             <div class="text-xs text-dark-muted"><?= sanitize((string)($item['desc'] ?? '')) ?></div>
                         </div>
                         <?php if (!empty($item['passed'])): ?>
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            <span class="badge badge-emerald">
                                 <i class="fa-solid fa-check text-[10px]"></i>
                                 <?= sanitize(__('admin.modules.security_center.status_passed')) ?>
                             </span>
                         <?php else: ?>
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                            <span class="badge badge-amber">
                                 <i class="fa-solid fa-triangle-exclamation text-[10px]"></i>
                                 <?= sanitize(__('admin.modules.security_center.status_warning')) ?>
                             </span>

@@ -4,7 +4,7 @@
 
     const root = document.documentElement;
     const AVAILABLE_ACCENTS = ['crimson', 'emerald', 'indigo', 'amber', 'cyan'];
-    const VALID_MODES = ['dark', 'light', 'auto', 'system'];
+    const VALID_MODES = ['dark', 'light', 'midnight', 'ocean', 'auto', 'system'];
     const VALID_LAYOUTS = ['classic', 'sidebar'];
 
     const scheduleFrame = typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function'
@@ -80,7 +80,10 @@
         if (rawMode === 'auto' || rawMode === 'system') {
             return getSystemPreference();
         }
-        return rawMode === 'light' ? 'light' : 'dark';
+        if (rawMode === 'midnight' || rawMode === 'ocean' || rawMode === 'light') {
+            return rawMode;
+        }
+        return 'dark';
     }
 
     function isGuestUser() {
@@ -99,13 +102,44 @@
             communityPosition: options.keys?.communityPosition || 'community_layout_position'
         };
         const isGuest = options.isGuest !== undefined ? options.isGuest : isGuestUser;
-        const saveUrl = options.saveUrl || window.__appConfig?.api?.themePreferences || '';
+        const getSaveUrl = () => {
+            if (options.saveUrl) return options.saveUrl;
+            if (window.__appConfig?.api?.themePreferences) return window.__appConfig.api.themePreferences;
+            try {
+                const meta = document.querySelector('meta[name="app-config"]');
+                if (meta?.content) {
+                    const parsed = JSON.parse(meta.content);
+                    window.__appConfig = parsed;
+                    if (parsed?.api?.themePreferences) return parsed.api.themePreferences;
+                }
+            } catch (_) {}
+            const formAction = document.querySelector('#theme-preferences-form')?.getAttribute('action');
+            if (formAction) return formAction;
+            return '';
+        };
 
         let transitionReleaseFrame = 0;
         let debounceTimer = null;
         let inFlight = false;
         let pendingSave = null;
         let hasShownSaveError = false;
+
+        const listeners = {};
+        function on(event, callback) {
+            if (typeof callback !== 'function') return;
+            if (!listeners[event]) listeners[event] = [];
+            listeners[event].push(callback);
+        }
+        function off(event, callback) {
+            if (!listeners[event]) return;
+            listeners[event] = listeners[event].filter(cb => cb !== callback);
+        }
+        function emit(event, data) {
+            if (!listeners[event]) return;
+            listeners[event].forEach(cb => {
+                try { cb(data); } catch (_) {}
+            });
+        }
 
         let initialRawMode = getSafeCookie(keys.mode) || storage.getItem(keys.mode);
         const legacyTheme = storage.getItem('theme');
@@ -116,7 +150,7 @@
             storage.removeItem('theme');
         }
         if (!initialRawMode) {
-            initialRawMode = root.dataset.themeMode || root.dataset.theme || (root.classList.contains('light') ? 'light' : 'dark');
+            initialRawMode = root.dataset.themeMode || root.dataset.theme || (root.classList.contains('light') ? 'light' : (root.classList.contains('midnight') ? 'midnight' : (root.classList.contains('ocean') ? 'ocean' : 'dark')));
         }
         if (!VALID_MODES.includes(initialRawMode)) {
             initialRawMode = 'dark';
@@ -124,10 +158,10 @@
 
         let initialAccent = getSafeCookie(keys.accent) || storage.getItem(keys.accent);
         if (!initialAccent) {
-            initialAccent = AVAILABLE_ACCENTS.find(v => root.classList.contains(`accent-${v}`)) || 'crimson';
+            initialAccent = root.dataset.themeAccent || AVAILABLE_ACCENTS.find(v => root.classList.contains(`accent-${v}`)) || window.__appConfig?.themeDefaults?.accent || 'crimson';
         }
-        if (!AVAILABLE_ACCENTS.includes(initialAccent)) {
-            initialAccent = 'crimson';
+        if (!AVAILABLE_ACCENTS.includes(initialAccent) && !/^#[0-9a-fA-F]{6}$/.test(initialAccent)) {
+            initialAccent = window.__appConfig?.themeDefaults?.accent || 'crimson';
         }
 
         let initialLayout = getSafeCookie(keys.layout) || getSafeCookie('layout_mode') || storage.getItem(keys.layout);
@@ -179,6 +213,11 @@
         }
 
         async function executeSave(rawMode, accent, layoutMode) {
+            const saveUrl = getSaveUrl();
+            if (!saveUrl) {
+                return;
+            }
+
             if (inFlight) {
                 pendingSave = { rawMode, accent, layoutMode };
                 return;
@@ -196,8 +235,9 @@
             }
 
             const activeLayout = layoutMode || state.layout;
+            const activeTheme = document.documentElement.dataset.themeName || state.theme || window.__appConfig?.activeTheme || 'default';
             const payload = {
-                theme: 'default',
+                theme: activeTheme,
                 preferences: {
                     mode: rawMode,
                     accent: accent,
@@ -215,9 +255,19 @@
                     body: JSON.stringify(payload)
                 });
                 if (!res.ok && res.status !== 401 && res.status !== 403) {
+                    console.error({
+                        endpoint: saveUrl,
+                        status: res.status,
+                        requestId: res.headers?.get('x-request-id') || res.headers?.get('x-trace-id') || ''
+                    });
                     showSaveError();
                 }
-            } catch {
+            } catch (err) {
+                console.error({
+                    endpoint: saveUrl,
+                    status: 0,
+                    requestId: ''
+                });
                 showSaveError();
             } finally {
                 inFlight = false;
@@ -227,6 +277,16 @@
                     executeSave(next.rawMode, next.accent, next.layoutMode);
                 }
             }
+        }
+
+        async function flushSave(rawMode, accent, layoutMode) {
+            const guestCheck = typeof isGuest === 'function' ? isGuest() : isGuest;
+            if (guestCheck) return;
+            if (debounceTimer) {
+                clearTimeout(debounceTimer);
+                debounceTimer = null;
+            }
+            await executeSave(rawMode, accent, layoutMode || state.layout);
         }
 
         function queueSave(rawMode, accent, layoutMode) {
@@ -252,7 +312,7 @@
             };
         }
 
-        function syncControls(scope = document, syncMode = true, syncAccent = true, syncLayout = true, syncCommunity = true) {
+        function syncControls(scope = document, syncMode = true, syncAccent = true, syncLayout = true, syncCommunity = true, syncDataSaver = null) {
             if (!scope || typeof scope.querySelectorAll !== 'function') return;
 
             if (syncMode) {
@@ -270,6 +330,12 @@
                 if (prefSelect && prefSelect.value !== state.rawMode && prefSelect.value !== state.mode) {
                     prefSelect.value = state.rawMode;
                 }
+
+                scope.querySelectorAll('.theme-mode-wrap').forEach((wrap) => {
+                    if (typeof wrap.__updateThemeModeWrap === 'function') {
+                        wrap.__updateThemeModeWrap(state.mode);
+                    }
+                });
             }
 
             if (syncAccent) {
@@ -316,6 +382,49 @@
                     }
                 }
             }
+
+            const shouldSyncDataSaver = syncDataSaver !== null ? syncDataSaver : (syncMode && syncAccent && syncLayout && syncCommunity);
+            if (shouldSyncDataSaver && window.DataSaver) {
+                const dataSaverSelects = scope.querySelectorAll('#data-saver-level-select, [data-saver-select], select[name="data_saver_level"]');
+                const dataSaverSliders = scope.querySelectorAll('[data-saver-slider], .perf-slider');
+                const dataSaverBadges = scope.querySelectorAll('#data-saver-effective-badge, [data-saver-badge]');
+                const getLvl = typeof window.DataSaver.getRawLevel === 'function'
+                    ? window.DataSaver.getRawLevel
+                    : (typeof window.DataSaver.getConfiguredLevel === 'function'
+                        ? window.DataSaver.getConfiguredLevel
+                        : window.DataSaver.getLevel);
+                if (typeof getLvl === 'function') {
+                    const currentLevel = getLvl();
+                    const order = ['off', 'low', 'medium', 'high'];
+                    const idx = Math.max(0, order.indexOf(currentLevel));
+                    const fillPercent = (idx / (order.length - 1)) * 100;
+
+                    dataSaverSelects.forEach(sel => {
+                        if (sel.value !== currentLevel) {
+                            sel.value = currentLevel;
+                        }
+                    });
+
+                    dataSaverSliders.forEach(slider => {
+                        if (slider.value !== String(idx)) {
+                            slider.value = String(idx);
+                        }
+                        slider['style'].setProperty('--slider-fill', fillPercent + '%');
+                    });
+
+                    const labels = { off: 'Kapalı', low: 'Eko', medium: 'Dengeli', high: 'Maksimum' };
+                    dataSaverBadges.forEach(badge => {
+                        badge.textContent = labels[currentLevel] || currentLevel;
+                    });
+
+                    scope.querySelectorAll('.perf-slider-tick').forEach(tick => {
+                        const tickIdx = parseInt(tick.dataset.levelIdx, 10);
+                        if (!isNaN(tickIdx)) {
+                            tick.classList.toggle('active', tickIdx <= idx);
+                        }
+                    });
+                }
+            }
         }
 
         function applyLayout(targetLayout, options = {}) {
@@ -334,16 +443,28 @@
             setSafeCookie(keys.layout, targetLayout);
             setSafeCookie('layout_mode', targetLayout);
 
-            syncControls(document, false, false, true);
-
-            if (!options.skipSave) {
-                queueSave(state.rawMode, state.accent, state.layout);
-            }
+            syncControls(document, false, false, true, false, false);
 
             if (typeof window !== 'undefined') {
                 window.dispatchEvent(new CustomEvent('theme-layout-changed', {
                     detail: { layout: targetLayout }
                 }));
+            }
+            emit('layoutChange', { layout: targetLayout });
+            emit('layout-changed', { layout: targetLayout });
+
+            if (!options.skipSave) {
+                if (!options.skipReload && layoutChanged) {
+                    flushSave(state.rawMode, state.accent, state.layout).then(() => {
+                        try {
+                            if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
+                                window.location.reload();
+                            }
+                        } catch {}
+                    });
+                    return true;
+                }
+                queueSave(state.rawMode, state.accent, state.layout);
             }
 
             if (!options.skipReload && layoutChanged) {
@@ -371,13 +492,15 @@
             storage.setItem(keys.communityPosition, targetPosition);
             setSafeCookie(keys.communityPosition, targetPosition);
 
-            syncControls(document, false, false, false, true);
+            syncControls(document, false, false, false, true, false);
 
             if (typeof window !== 'undefined') {
                 window.dispatchEvent(new CustomEvent('community-position-changed', {
                     detail: { position: targetPosition }
                 }));
             }
+            emit('communityPositionChange', { position: targetPosition });
+            emit('community-position-changed', { position: targetPosition });
 
             if (!options.skipReload && positionChanged) {
                 try {
@@ -408,7 +531,7 @@
 
             let nextAccent = state.accent;
             if (hasAccent) {
-                nextAccent = AVAILABLE_ACCENTS.includes(params.accent) ? params.accent : 'crimson';
+                nextAccent = (AVAILABLE_ACCENTS.includes(params.accent) || /^#[0-9a-fA-F]{6}$/.test(params.accent)) ? params.accent : (window.__appConfig?.themeDefaults?.accent || 'crimson');
             }
 
             const modeChanged = nextRawMode !== state.rawMode || nextEffectiveMode !== state.mode;
@@ -426,6 +549,8 @@
             if (modeChanged || options.force) {
                 root.classList.toggle('light', nextEffectiveMode === 'light');
                 root.classList.toggle('dark', nextEffectiveMode !== 'light');
+                root.classList.toggle('midnight', nextEffectiveMode === 'midnight');
+                root.classList.toggle('ocean', nextEffectiveMode === 'ocean');
                 root.dataset.theme = nextEffectiveMode;
                 root.dataset.themeMode = nextRawMode;
                 state.rawMode = nextRawMode;
@@ -437,13 +562,12 @@
             }
 
             if (accentChanged || options.force) {
-                const currentAccent = AVAILABLE_ACCENTS.find(v => root.classList.contains(`accent-${v}`));
-                if (currentAccent !== nextAccent) {
-                    if (currentAccent) {
-                        root.classList.replace(`accent-${currentAccent}`, `accent-${nextAccent}`);
-                    } else {
-                        root.classList.add(`accent-${nextAccent}`);
-                    }
+                AVAILABLE_ACCENTS.forEach(v => root.classList.remove(`accent-${v}`));
+                root.classList.remove('accent-custom');
+                if (AVAILABLE_ACCENTS.includes(nextAccent)) {
+                    root.classList.add(`accent-${nextAccent}`);
+                } else if (/^#[0-9a-fA-F]{6}$/.test(nextAccent)) {
+                    root.classList.add('accent-custom');
                 }
                 root.dataset.themeAccent = nextAccent;
                 state.accent = nextAccent;
@@ -452,7 +576,7 @@
                 setSafeCookie(keys.accent, nextAccent);
             }
 
-            syncControls(document, modeChanged || options.force, accentChanged || options.force, hasLayout || options.force);
+            syncControls(document, modeChanged || options.force, accentChanged || options.force, hasLayout || options.force, false, false);
 
             if (modeChanged) {
                 window.dispatchEvent(new CustomEvent('theme-mode-changed', {
@@ -461,6 +585,13 @@
                         rawMode: nextRawMode
                     }
                 }));
+                emit('modeChange', { mode: nextEffectiveMode, rawMode: nextRawMode });
+                emit('mode-changed', { mode: nextEffectiveMode, rawMode: nextRawMode });
+            }
+
+            if (accentChanged) {
+                emit('accentChange', { accent: nextAccent });
+                emit('accent-changed', { accent: nextAccent });
             }
 
             if (!options.skipSave && (modeChanged || accentChanged)) {
@@ -470,6 +601,14 @@
             return true;
         }
 
+        function cancelPendingSave() {
+            if (debounceTimer) {
+                clearTimeout(debounceTimer);
+                debounceTimer = null;
+            }
+            pendingSave = null;
+        }
+
         return {
             getState,
             apply,
@@ -477,6 +616,10 @@
             applyCommunityPosition,
             syncControls,
             releaseThemeTransition,
+            flushSave,
+            cancelPendingSave,
+            on,
+            off,
             keys
         };
     }
@@ -510,9 +653,14 @@
     document.addEventListener('click', (e) => {
         const headerToggle = e.target.closest('#theme-toggle, #mobile-theme-toggle, [data-theme-toggle]');
         if (headerToggle) {
+            if (headerToggle.closest('.theme-mode-wrap')) {
+                return;
+            }
             e.preventDefault();
             const current = manager.getState().mode;
-            const next = current === 'light' ? 'dark' : 'light';
+            const modes = ['midnight', 'dark', 'light', 'ocean'];
+            const idx = modes.indexOf(current);
+            const next = idx === -1 ? (current === 'light' ? 'dark' : 'light') : modes[(idx + 1) % modes.length];
             manager.apply({ mode: next });
             return;
         }
@@ -595,6 +743,9 @@
         if (resetBtn) {
             e.preventDefault();
             e.stopPropagation();
+            if (typeof manager.cancelPendingSave === 'function') {
+                manager.cancelPendingSave();
+            }
             removeSafeCookie(manager.keys.mode);
             removeSafeCookie(manager.keys.accent);
             removeSafeCookie(manager.keys.layout);
@@ -609,9 +760,24 @@
             storage.removeItem('community_layout_position');
             const wasSidebar = manager.getState().layout === 'sidebar';
             const wasNotSide = manager.getState().communityPosition !== 'side';
-            manager.apply({ mode: 'dark', accent: 'crimson' });
-            manager.applyCommunityPosition('side', { skipReload: true });
-            manager.applyLayout('classic', { skipReload: !wasSidebar && !wasNotSide });
+            const siteDefaults = (window.__appConfig && window.__appConfig.themeDefaults) ? window.__appConfig.themeDefaults : {};
+            const defMode = siteDefaults.mode || 'dark';
+            const defAccent = siteDefaults.accent || 'crimson';
+            manager.apply({ mode: defMode, accent: defAccent }, { skipSave: true });
+            manager.applyCommunityPosition('side', { skipReload: true, skipSave: true });
+            manager.applyLayout('classic', { skipReload: !wasSidebar && !wasNotSide, skipSave: true });
+            if (window.__appConfig?.api?.themePreferences) {
+                const activeTheme = document.documentElement.dataset.themeName || manager.getState().theme || window.__appConfig?.activeTheme || 'default';
+                fetch(window.__appConfig.api.themePreferences, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
+                    },
+                    body: JSON.stringify({ theme: activeTheme, mode: null, accent: null, layout_mode: null, sidebar_position: null })
+                }).catch(() => {});
+            }
             return;
         }
 
@@ -621,6 +787,13 @@
             if (!panel.contains(e.target) && !toggles.some(b => b.contains(e.target))) {
                 toggleCustomizerPanel(false);
             }
+        }
+    });
+
+    document.addEventListener('change', (e) => {
+        const select = e.target.closest('#data-saver-level-select, select[name="data_saver_level"]');
+        if (select && window.DataSaver && typeof window.DataSaver.setLevel === 'function') {
+            window.DataSaver.setLevel(select.value);
         }
     });
 

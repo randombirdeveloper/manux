@@ -79,6 +79,9 @@ class StyleLoader
             $this->setScope($scope);
         }
 
+        $this->renderedUrls = [];
+        $this->preconnectsRendered = false;
+
         $this->scopeDefaults->loadDefaults(
             $this->scope,
             $this->enqueuedStyles,
@@ -139,7 +142,23 @@ class StyleLoader
 
     public function enqueueLeaderboard(): self
     {
-        return $this->enqueue('theme_leaderboard_js');
+        return $this->enqueue('leaderboard_css')
+            ->enqueue('theme_leaderboard_js');
+    }
+
+    public function enqueueProfile(): self
+    {
+        return $this->enqueue('profile_css');
+    }
+
+    public function enqueueMessages(): self
+    {
+        return $this->enqueue('messages_css');
+    }
+
+    public function enqueueShop(): self
+    {
+        return $this->enqueue('shop_css');
     }
 
     public function enqueueHeader(): self
@@ -183,25 +202,6 @@ class StyleLoader
 
     public function enqueue(string $handle): self
     {
-        $isDebug = false;
-        if (isset($_ENV['APP_DEBUG'])) {
-            $isDebug = filter_var($_ENV['APP_DEBUG'], FILTER_VALIDATE_BOOLEAN);
-        } elseif (class_exists(\App\Core\Config::class)) {
-            $isDebug = (bool)\App\Core\Config::get('app.debug', false);
-        }
-
-        if (($this->scope === 'forum' || $this->scope === 'auth') && ($handle === 'admin_tailwind' || $handle === 'tailwind_cdn')) {
-            return $this;
-        }
-
-        if ($isDebug && $handle === 'admin_tailwind') {
-            return $this;
-        }
-
-        if (!$isDebug && $handle === 'tailwind_cdn') {
-            return $this;
-        }
-
         if (!isset($this->registry[$handle])) {
             return $this;
         }

@@ -47,7 +47,7 @@ class AttachmentPlugin implements PluginInterface
     public function register(Container $container): void
     {
         $container->singleton(AttachmentService::class, function () use ($container) {
-            return new AttachmentService(queue: $container->get(QueueInterface::class));
+            return new AttachmentService(queue: $container->has(QueueInterface::class) ? $container->get(QueueInterface::class) : null);
         });
         $container->singleton(AdminAttachmentSettingsController::class, function () {
             return new AdminAttachmentSettingsController();

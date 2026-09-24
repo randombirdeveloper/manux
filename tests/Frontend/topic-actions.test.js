@@ -15,6 +15,8 @@ describe('topic-actions optimistic ui', () => {
                 <i class="fa-regular fa-bookmark"></i>
             </button>
         `;
+        delete window.location;
+        window.location = { reload: vi.fn(), href: 'http://localhost' };
         initTopicActions();
     });
 

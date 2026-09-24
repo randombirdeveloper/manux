@@ -48,7 +48,8 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
     $autoRefreshAttrs = ' hx-get="' . htmlspecialchars($fragmentUrl . '?tab=' . rawurlencode($activeTab)) . '" hx-trigger="every ' . $interval . 's" hx-target="#' . htmlspecialchars($activePaneId) . '" hx-swap="innerHTML"';
 }
 ?>
-<section class="overview-shell" id="<?= htmlspecialchars($overviewId) ?>" data-overview-root data-overview-density="<?= htmlspecialchars($settings->density->value) ?>"<?= $autoRefreshAttrs ?>>
+<section class="overview-shell" id="<?= htmlspecialchars($overviewId) ?>" data-overview-root data-overview-density="<?= htmlspecialchars($settings->density->value) ?>">
+    <div class="overview-poller hidden" aria-hidden="true"<?= $autoRefreshAttrs ?>></div>
     <?php if ($settings->showTitle): ?>
         <div class="overview-header">
             <h2 class="overview-header__title">
@@ -64,7 +65,7 @@ if ($settings->autoRefreshEnabled && $settings->autoRefreshIntervalSeconds >= 30
                     ? $createTopicUrl
                     : route('login') . '?return=' . urlencode($createTopicUrl);
                 ?>
-                <a href="<?= htmlspecialchars($newTopicUrl) ?>" class="btn btn--primary btn--sm overview-new-topic-btn" hx-boost="false">
+                <a href="<?= htmlspecialchars($newTopicUrl) ?>" class="btn btn--primary btn--sm overview-new-topic-btn">
                     <i class="fa-solid fa-plus"></i>
                     <span><?= htmlspecialchars(ltrim((string)__('plugins.forum_overview.new_topic', [], $locale), '+ ')) ?></span>
                 </a>

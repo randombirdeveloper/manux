@@ -180,10 +180,34 @@ class BlogAuthorController
             }
         }
 
+        $rawTitle = $body['title'] ?? '';
+        if (is_array($rawTitle)) {
+            $service = new \App\Plugins\MultiLanguageContentPlugin\Services\MultiLanguageContentService();
+            $titleValue = $service->encodeTranslations($rawTitle);
+        } else {
+            $titleValue = (string)$rawTitle;
+        }
+
+        $rawContent = $body['content'] ?? '';
+        if (is_array($rawContent)) {
+            $service = new \App\Plugins\MultiLanguageContentPlugin\Services\MultiLanguageContentService();
+            $contentValue = $service->encodeTranslations($rawContent);
+        } else {
+            $contentValue = (string)$rawContent;
+        }
+
+        $rawExcerpt = $body['excerpt'] ?? '';
+        if (is_array($rawExcerpt)) {
+            $service = new \App\Plugins\MultiLanguageContentPlugin\Services\MultiLanguageContentService();
+            $excerptValue = $service->encodeTranslations($rawExcerpt);
+        } else {
+            $excerptValue = (string)$rawExcerpt;
+        }
+
         $data = [
-            'title' => (string)($body['title'] ?? ''),
-            'content' => (string)($body['content'] ?? ''),
-            'excerpt' => (string)($body['excerpt'] ?? ''),
+            'title' => $titleValue,
+            'content' => $contentValue,
+            'excerpt' => $excerptValue,
             'cover_image_path' => !empty($body['cover_image_path']) ? (string)$body['cover_image_path'] : null,
             'category_ids' => isset($body['category_ids']) && is_array($body['category_ids']) ? array_map('intval', $body['category_ids']) : [],
             'tag_ids' => $tagIds,

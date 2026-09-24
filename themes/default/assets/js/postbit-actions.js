@@ -53,13 +53,16 @@
 
   document.addEventListener('click', async (e) => {
     const btn = e.target.closest('.reaction-btn');
-    if (!btn) return;
+    if (!btn || btn.dataset.loading === 'true') return;
     e.preventDefault();
 
     const endpoint = btn.dataset.endpoint;
     const postId = btn.dataset.postId;
     const csrf = btn.dataset.csrf || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     if (!endpoint || !postId) return;
+
+    btn.dataset.loading = 'true';
+    btn.setAttribute('aria-busy', 'true');
 
     const requestKey = `${postId}-${btn.dataset.reactionType}`;
     if (activeControllers.has(requestKey)) {
@@ -155,6 +158,8 @@
       const lang = document.querySelector('[data-swal-config]')?.dataset || {};
       showToastNotification('error', lang.swalError || '');
     } finally {
+      btn.dataset.loading = 'false';
+      btn.removeAttribute('aria-busy');
       if (activeControllers.get(requestKey) === controller) {
         activeControllers.delete(requestKey);
       }

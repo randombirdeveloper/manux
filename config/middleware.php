@@ -15,6 +15,7 @@ return [
         App\Http\Middlewares\HtmxMiddleware::class,
         App\Http\Middlewares\SecurityHeadersMiddleware::class,
         App\Http\Middlewares\DemoModeMiddleware::class,
+        App\Http\Middlewares\MaintenanceMiddleware::class,
         App\Http\Middlewares\CsrfMiddleware::class,
         App\Http\Middlewares\RateLimiterMiddleware::class,
         App\Http\Middlewares\IdempotencyMiddleware::class,

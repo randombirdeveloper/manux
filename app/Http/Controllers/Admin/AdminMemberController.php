@@ -71,7 +71,7 @@ class AdminMemberController extends AbstractAdminController
                         $name = $trans;
                     }
                 }
-                return "<span class='px-2.5 py-0.5 rounded-full text-xs font-semibold bg-dark-bg border border-dark-border text-brand-400'>" . sanitize($name) . "</span>";
+                return "<span class='px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-500/10 border border-brand-500/20 text-brand-400'>" . sanitize($name) . "</span>";
             })
             ->addColumn('status', $this->trans('admin.common.status'), function($val, $row) {
                 $status = (string)($val ?? 'active');
@@ -93,14 +93,14 @@ class AdminMemberController extends AbstractAdminController
                 $isBanned = ((int)($row['role_id'] ?? 0) === 4);
 
                 $banButton = $isBanned
-                    ? "<form action='{$unbanUrl}' method='POST' class='inline'>" . csrf_field() . "<button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white transition-all'>{$unbanLabel}</button></form>"
-                    : "<form action='{$banUrl}' method='POST' class='inline'>" . csrf_field() . "<button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600/20 hover:bg-amber-600 text-amber-400 hover:text-white transition-all'>{$banLabel}</button></form>";
+                    ? "<form action='{$unbanUrl}' method='POST' class='inline'>" . csrf_field() . "<button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 hover:bg-emerald-600 text-emerald-400 hover:text-white transition-all border-0 cursor-pointer inline-flex items-center gap-1'>{$unbanLabel}</button></form>"
+                    : "<form action='{$banUrl}' method='POST' class='inline'>" . csrf_field() . "<button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600/20 hover:bg-amber-600 text-amber-400 hover:text-white transition-all border-0 cursor-pointer inline-flex items-center gap-1'>{$banLabel}</button></form>";
 
                 return "<div class='flex items-center justify-end gap-2'>
-                    <a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all no-underline'>{$editLabel}</a>
+                    <a href='{$editUrl}' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-600/20 hover:bg-brand-600 text-brand-400 hover:text-white transition-all no-underline border-0 cursor-pointer inline-flex items-center gap-1'>{$editLabel}</a>
                     {$banButton}
                     <form action='{$deleteUrl}' method='POST' class='inline' data-confirm='{$confirmDelete}' " . confirmation_dataset($deleteUrl, 'DELETE') . ">" . csrf_field() . "
-                        <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all'>{$deleteLabel}</button>
+                        <button type='submit' class='px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600 text-rose-400 hover:text-white transition-all border-0 cursor-pointer inline-flex items-center gap-1'>{$deleteLabel}</button>
                     </form>
                 </div>";
             }, 'right');

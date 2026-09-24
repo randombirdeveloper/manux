@@ -28,13 +28,18 @@ trait TranslatableTrait
             return (string)$val;
         }
 
-        $activeLocale = $locale ?? LocaleContext::get();
+        $activeLocale = $locale ?? (function_exists('current_locale') ? current_locale() : LocaleContext::get());
         if (isset($translations[$activeLocale]) && $translations[$activeLocale] !== '') {
             return (string)$translations[$activeLocale];
         }
 
-        if (isset($translations[$fallbackLocale]) && $translations[$fallbackLocale] !== '') {
-            return (string)$translations[$fallbackLocale];
+        $appFallback = (string)(\App\Core\Config::get('localization.fallback') ?? $fallbackLocale);
+        if (isset($translations[$appFallback]) && $translations[$appFallback] !== '') {
+            return (string)$translations[$appFallback];
+        }
+
+        if (isset($translations['tr']) && $translations['tr'] !== '') {
+            return (string)$translations['tr'];
         }
 
         return !empty($translations) ? (string)reset($translations) : '';
@@ -55,7 +60,8 @@ trait TranslatableTrait
             return json_decode($val, true) ?? [];
         }
 
-        return ['en' => (string)$val];
+        $defaultLocale = function_exists('current_locale') ? current_locale() : 'tr';
+        return [$defaultLocale => (string)$val];
     }
 }
 

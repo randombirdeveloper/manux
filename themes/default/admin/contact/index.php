@@ -27,16 +27,21 @@ $contactForm = FormBuilder::create(route('admin.contact'), 'POST')
     ]);
 ?>
 
-<div class="space-y-6">
-    <div class="flex items-center justify-between">
-        <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
-            <i class="fa-solid fa-headset text-brand-600"></i>
-            <span><?= sanitize(__('admin.modules.contact.title')) ?></span>
-        </h1>
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-headset"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span><?= sanitize(__('admin.modules.contact.title')) ?></span>
+                </h1>
+            </div>
+        </div>
     </div>
 
-    
-    <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md">
+    <div class="admin-panel">
         <?= $contactForm->render() ?>
     </div>
 </div>

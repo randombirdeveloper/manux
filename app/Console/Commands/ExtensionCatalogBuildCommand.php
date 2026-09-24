@@ -11,7 +11,7 @@ use Framework\Adapter\Source\LocalDirectoryExtensionSource;
 final class ExtensionCatalogBuildCommand implements CommandInterface
 {
     private Translator $translator;
-    private ?string $rootDir;
+    private string $rootDir;
 
     public function __construct(Translator $translator, ?string $rootDir = null)
     {

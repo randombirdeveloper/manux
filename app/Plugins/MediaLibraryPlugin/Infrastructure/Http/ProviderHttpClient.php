@@ -84,7 +84,7 @@ class ProviderHttpClient
         }
 
         $headers['Content-Type'] = 'application/json';
-        $body = json_encode($payload);
+        $body = json_encode($payload) ?: '{}';
 
         try {
             $response = $this->httpClient->request('POST', $url, $headers, $body, 10);

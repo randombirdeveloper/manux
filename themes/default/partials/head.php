@@ -6,22 +6,32 @@ $currentLocale = (string)($_GET['lang'] ?? ($_SESSION['locale'] ?? 'tr'));
 $siteTitle = (string)(function_exists('config') ? config('app.name', 'Manux Forum') : (defined('APP_NAME') ? APP_NAME : 'Manux Forum'));
 $rawPageTitle = (string)($title ?? ($page_title ?? ($pageTitle ?? '')));
 $pageTitle = ($rawPageTitle !== '' && $rawPageTitle !== $siteTitle) ? $rawPageTitle : '';
-$rawThemeMode = (string)($_COOKIE['theme_mode'] ?? ($_SESSION['theme_mode'] ?? 'dark'));
-$themeMode = in_array(strtolower(trim($rawThemeMode)), ['light', 'dark'], true) ? strtolower(trim($rawThemeMode)) : 'dark';
-$rawThemeAccent = (string)($_COOKIE['theme_accent'] ?? ($_SESSION['theme_accent'] ?? 'crimson'));
-$themeAccent = in_array(strtolower(trim($rawThemeAccent)), ['crimson', 'emerald', 'indigo', 'amber', 'cyan'], true) ? strtolower(trim($rawThemeAccent)) : 'crimson';
+$themeResService = function_exists('app') && app()->has(\App\Services\ThemeResolutionService::class)
+    ? app(\App\Services\ThemeResolutionService::class)
+    : new \App\Services\ThemeResolutionService();
+$tenantIdStr = (string)($_SESSION['tenant_id'] ?? 'default');
 $currentUserId = (int)($_SESSION['user_id'] ?? ($_SESSION['user']['id'] ?? ($_SESSION['auth_user_id'] ?? 0)));
+$resolvedThemeDefaults = $themeResService->resolveThemeDefaults($tenantIdStr, $currentUserId > 0 ? $currentUserId : null);
+$themeMode = (string)($resolvedThemeDefaults['mode'] ?? 'dark');
+$themeAccent = (string)($resolvedThemeDefaults['accent'] ?? 'crimson');
 $csrfToken = class_exists(\App\Http\Middlewares\CsrfMiddleware::class)
     ? \App\Http\Middlewares\CsrfMiddleware::getToken()
     : '';
+$isCustomAccentHex = (bool)preg_match('/^#[0-9a-fA-F]{6}$/', $themeAccent);
+$accentClass = $isCustomAccentHex ? 'accent-custom' : 'accent-' . sanitize($themeAccent);
 ?>
 <!DOCTYPE html>
-<html lang="<?= sanitize($currentLocale) ?>" data-theme="<?= sanitize($themeMode) ?>" data-theme-accent="<?= sanitize($themeAccent) ?>" class="<?= $themeMode === 'light' ? 'light' : 'dark' ?> accent-<?= sanitize($themeAccent) ?>">
+<html lang="<?= sanitize($currentLocale) ?>" data-theme="<?= sanitize($themeMode) ?>" data-theme-accent="<?= sanitize($themeAccent) ?>" class="<?= sanitize($themeMode) ?> <?= $themeMode === 'light' ? 'light' : 'dark' ?> <?= $accentClass ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="<?= sanitize($csrfToken, 'attr') ?>">
     <meta name="user-id" content="<?= sanitize((string)$currentUserId, 'attr') ?>">
+    <?php
+    $currentRouteName = (string)($currentRoute ?? ($current_route_name ?? ($routeName ?? '')));
+    if ($currentRouteName !== ''): ?>
+    <meta name="current-route" content="<?= sanitize($currentRouteName, 'attr') ?>">
+    <?php endif; ?>
     <?php
     $tenantId = (int)($_SESSION['tenant_id'] ?? 0);
     if ($tenantId > 0): ?>
@@ -67,6 +77,7 @@ $csrfToken = class_exists(\App\Http\Middlewares\CsrfMiddleware::class)
             'threadBookmarkTemplate' => sanitize(str_replace('/0', '/:id', route('api.v1.post.threads.thread_id.bookmark', ['threadId' => 0])), 'url'),
             'threadSubscribeTemplate' => sanitize(str_replace('/0', '/:id', route('api.v1.post.threads.thread_id.subscribe', ['threadId' => 0])), 'url'),
         ],
+        'themeDefaults' => $resolvedThemeDefaults,
     ];
     ?>
     <meta name="app-config" content="<?= sanitize(json_encode($appConfigData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)) ?>">
@@ -121,7 +132,7 @@ $csrfToken = class_exists(\App\Http\Middlewares\CsrfMiddleware::class)
             contentType: $contentType,
             entity: $entity,
             revision: null,
-            baseUrl: function_exists('site_url') ? rtrim(site_url(''), '/') : 'https://forum.test',
+            baseUrl: function_exists('site_url') ? rtrim(site_url(''), '/') : rtrim((string)(function_exists('config') ? config('app.url', '') : ''), '/'),
             requestPath: (string)($_SERVER['REQUEST_URI'] ?? '/')
         );
     }
@@ -153,8 +164,9 @@ $csrfToken = class_exists(\App\Http\Middlewares\CsrfMiddleware::class)
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('site_head_meta') ?>
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('thread_head_seo', isset($thread) ? [$thread] : []) ?>
     <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('category_head_seo', isset($category) ? [$category] : []) ?>
+    <?= \App\View\Theme\ThemeHookEngine::getInstance()->renderHook('data_saver_head') ?>
     
-    <?php \App\View\Theme\StyleLoader::getInstance()->loadDefaults('forum')->enqueue('outfit')->enqueue('inter'); ?>
+    <?php \App\View\Theme\StyleLoader::getInstance()->loadDefaults('forum')->enqueue('theme_fonts'); ?>
     <?= \App\View\Theme\StyleLoader::getInstance()->renderStyles() ?>
     
     <?= \App\View\Theme\StyleLoader::getInstance()->renderScripts(false) ?>

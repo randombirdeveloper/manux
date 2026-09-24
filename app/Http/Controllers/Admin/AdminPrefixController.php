@@ -115,7 +115,7 @@ class AdminPrefixController extends AbstractAdminController
         $catOptions = [];
         foreach ($categories as $cat) {
             if ($cat instanceof Category) {
-                $catOptions[(string)$cat->id] = $cat->name;
+                $catOptions[(string)$cat->id] = localized_value($cat->name);
             }
         }
 
@@ -170,7 +170,7 @@ class AdminPrefixController extends AbstractAdminController
         $catOptions = [];
         foreach ($categories as $cat) {
             if ($cat instanceof Category) {
-                $catOptions[(string)$cat->id] = $cat->name;
+                $catOptions[(string)$cat->id] = localized_value($cat->name);
             }
         }
 

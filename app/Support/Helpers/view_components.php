@@ -167,4 +167,18 @@ if (!function_exists('is_fa_icon')) {
     }
 }
 
+if (!function_exists('render_admin_field')) {
+    function render_admin_field(string $type, string $name, array $options = []): string
+    {
+        return \App\Form\FormFieldRenderer::renderStandalone($type, $name, $options);
+    }
+}
+
+if (!function_exists('admin_field')) {
+    function admin_field(string $type, string $name, array $options = []): string
+    {
+        return render_admin_field($type, $name, $options);
+    }
+}
+
 

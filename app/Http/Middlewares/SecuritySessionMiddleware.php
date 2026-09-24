@@ -25,6 +25,9 @@ final class SecuritySessionMiddleware implements MiddlewareInterface
             if (str_contains($request->getHeaderLine('Accept'), 'application/json')) {
                 return new Psr7Response(401, ['Content-Type' => 'application/json; charset=UTF-8'], json_encode(['error' => __('messages.unauthorized')], JSON_THROW_ON_ERROR));
             }
+            if (strtolower($request->getHeaderLine('HX-Request')) === 'true') {
+                return new Psr7Response(200, ['HX-Redirect' => route('login')], '');
+            }
             return new Psr7Response(302, ['Location' => route('login')]);
         }
         return $handler->handle($request);

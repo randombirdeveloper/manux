@@ -93,8 +93,8 @@ class Kernel
         $this->commands['extension:migrate'] = new \App\Console\Commands\ExtensionMigrateCommand($databaseConnection, $this->translator);
         $this->commands['extension:audit'] = new \App\Console\Commands\ManifestAuditCommand($this->translator);
         $this->commands['extension:build-catalog'] = new \App\Console\Commands\ExtensionCatalogBuildCommand($this->translator);
-        $this->commands['migrate:v2'] = new \App\Console\Commands\MigrateToV2Command($databaseConnection, $this->translator, $this->container->has(\App\View\ThemeManager::class) ? $this->container->get(\App\View\ThemeManager::class) : null);
-        $this->commands['threads:backfill-slugs'] = new BackfillThreadSlugsCommand($databaseConnection, $this->translator);
+        $this->commands['migrate:v2'] = new \App\Console\Commands\MigrateToV2Command($databaseConnection, $this->translator);
+        $this->commands['threads:backfill-slugs'] = new BackfillThreadSlugsCommand($databaseConnection);
         $this->commands['cache:clear'] = new CacheClearCommand(new Cache(), $this->translator);
         $this->commands['route:cache'] = new RouteCacheCommand($this->translator);
         $this->commands['route:clear'] = new RouteClearCommand($this->translator);

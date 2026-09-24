@@ -15,6 +15,7 @@ final class StyleLoaderTest extends TestCase
     {
         $this->loader = StyleLoader::getInstance();
         $this->loader->clear();
+        $this->loader->loadDefaults('forum');
     }
 
     public function testDefaultBundleLoading(): void
@@ -61,27 +62,29 @@ final class StyleLoaderTest extends TestCase
         $this->assertStringContainsString('defer="defer"', $scripts);
     }
 
-    public function testDebugModeLoadsTailwindCdnInsteadOfAdminCss(): void
+    public function testAdminScopeLoadsAdminCssAndDoesNotLoadTailwind(): void
     {
         $_ENV['APP_DEBUG'] = 'true';
         $this->loader->clear();
-        $this->loader->loadDefaults();
+        $this->loader->loadDefaults('admin');
 
         $styles = $this->loader->renderStyles();
         $headScripts = $this->loader->renderScripts(false);
 
-        $this->assertStringContainsString('id="script-tailwind_cdn"', $headScripts);
+        $this->assertStringContainsString('id="style-admin_css"', $styles);
+        $this->assertStringNotContainsString('id="script-tailwind_cdn"', $headScripts);
         $this->assertStringNotContainsString('id="style-admin_tailwind"', $styles);
 
         $_ENV['APP_DEBUG'] = 'false';
         $this->loader->clear();
-        $this->loader->loadDefaults();
+        $this->loader->loadDefaults('admin');
 
         $prodStyles = $this->loader->renderStyles();
         $prodHeadScripts = $this->loader->renderScripts(false);
 
+        $this->assertStringContainsString('id="style-admin_css"', $prodStyles);
         $this->assertStringNotContainsString('id="script-tailwind_cdn"', $prodHeadScripts);
-        $this->assertStringContainsString('id="style-admin_tailwind"', $prodStyles);
+        $this->assertStringNotContainsString('id="style-admin_tailwind"', $prodStyles);
 
         $_ENV['APP_DEBUG'] = 'true';
     }
@@ -265,6 +268,17 @@ final class StyleLoaderTest extends TestCase
         $this->assertTrue($this->loader->hasScript('debug_toolbar_js'));
         $this->assertTrue($this->loader->hasStyle('theme_core'));
         $this->assertFalse($this->loader->hasStyle('theme_auth_css'));
+    }
+
+    public function testPostbitScriptHasModuleType(): void
+    {
+        $this->loader->clear();
+        $this->loader->enqueue('theme_postbit_js');
+
+        $scripts = $this->loader->renderScripts(true);
+        $this->assertStringContainsString('id="script-theme_postbit_js"', $scripts);
+        $this->assertStringContainsString('type="module"', $scripts);
+        $this->assertStringNotContainsString('defer="defer"', $scripts);
     }
 }
 

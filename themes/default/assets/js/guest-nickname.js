@@ -32,6 +32,8 @@ export class GuestNicknameManager {
         });
 
         document.querySelectorAll('form[data-require-guest-nickname="true"]').forEach((form) => {
+            if (form.dataset.guestFormBound === 'true') return;
+            form.dataset.guestFormBound = 'true';
             form.addEventListener('submit', (e) => {
                 const nicknameInput = form.querySelector('input[name="guest_nickname"]');
                 const val = nicknameInput ? nicknameInput.value.trim() : '';
@@ -172,10 +174,21 @@ export class GuestNicknameManager {
     }
 }
 
-if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', () => new GuestNicknameManager());
-    } else {
+export function initGuestNickname(root = document) {
+    const container = root instanceof Element || root instanceof Document ? root : document;
+    if (container.querySelector('#guest-nickname-modal') || document.getElementById('guest-nickname-modal')) {
         new GuestNicknameManager();
     }
+}
+
+if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => initGuestNickname());
+    } else {
+        initGuestNickname();
+    }
+
+    document.addEventListener('htmx:afterSwap', (e) => {
+        initGuestNickname(e.target instanceof Element ? e.target : document);
+    });
 }

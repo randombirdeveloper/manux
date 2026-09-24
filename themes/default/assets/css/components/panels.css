@@ -356,8 +356,8 @@
 
 .mention-item:hover,
 .mention-item.is-active {
-    background: rgba(235, 21, 54, 0.15);
-    color: #ffffff;
+    background: var(--color-primary-subtle);
+    color: var(--color-on-primary, #ffffff);
 }
 
 .mention-item__icon {

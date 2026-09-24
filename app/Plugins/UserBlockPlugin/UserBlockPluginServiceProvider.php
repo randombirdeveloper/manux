@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace App\Plugins\UserBlockPlugin;
 
-use Framework\Contracts\Extension\RegistrationContext;
-use Framework\Contracts\Extension\RuntimeContext;
 use App\Core\Features\FeatureManifest;
 use App\Core\Features\FeatureProviderInterface;
 use App\Core\Features\FeatureType;
@@ -13,6 +11,13 @@ use App\Core\I18n\TranslationSource;
 use App\Core\Routing\RouteDefinition;
 use App\Core\Routing\RouteScope;
 use App\Core\View\ViewSource;
+use App\Modules\Engagement\Domain\Repository\UserBlockRepositoryInterface;
+use App\Plugins\UserBlockPlugin\Controllers\AdminBlockSettingsController;
+use App\Plugins\UserBlockPlugin\Controllers\UserBlockApiController;
+use App\Plugins\UserBlockPlugin\Services\UserBlockManager;
+use App\Settings\SettingsSchemaManager;
+use Framework\Contracts\Extension\RegistrationContext;
+use Framework\Contracts\Extension\RuntimeContext;
 
 final class UserBlockPluginServiceProvider implements FeatureProviderInterface
 {
@@ -23,6 +28,26 @@ final class UserBlockPluginServiceProvider implements FeatureProviderInterface
 
     public function register(RegistrationContext $context): void
     {
+        $context->singleton(UserBlockManager::class, static function ($c): UserBlockManager {
+            $repo = $c->has(UserBlockRepositoryInterface::class)
+                ? $c->get(UserBlockRepositoryInterface::class)
+                : null;
+            $settings = $c->has(SettingsSchemaManager::class)
+                ? $c->get(SettingsSchemaManager::class)
+                : null;
+            return new UserBlockManager($repo, $settings);
+        });
+
+        $context->singleton(UserBlockApiController::class, static function ($c): UserBlockApiController {
+            $manager = $c->has(UserBlockManager::class)
+                ? $c->get(UserBlockManager::class)
+                : null;
+            return new UserBlockApiController($manager);
+        });
+
+        $context->singleton(AdminBlockSettingsController::class, static function (): AdminBlockSettingsController {
+            return new AdminBlockSettingsController();
+        });
     }
 
     public function boot(RuntimeContext $context): void

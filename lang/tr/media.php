@@ -67,6 +67,7 @@ return [
         'light_novel' => 'Hafif Roman',
         'manhwa' => 'Manhwa',
         'manhua' => 'Manhua',
+        'webtoon' => 'Webtoon',
     ],
     'status' => [
         'finished' => 'Tamamlandı',

@@ -68,8 +68,8 @@ final class PluginAdminService
         }
     }
 
-    public function uninstallPlugin(string $name): void
+    public function uninstallPlugin(string $name, bool $purgeData = false): void
     {
-        $this->disablePlugin($name);
+        $this->pluginManager->uninstallPlugin($name, $purgeData);
     }
 }

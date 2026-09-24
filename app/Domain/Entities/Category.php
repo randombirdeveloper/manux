@@ -46,5 +46,19 @@ class Category
             $this->updated_at = date('Y-m-d H:i:s');
         }
     }
+
+    public function getName(?string $locale = null): string
+    {
+        return $this->getTranslation('name', $locale);
+    }
+
+    public function getDescription(?string $locale = null): ?string
+    {
+        if ($this->description === null) {
+            return null;
+        }
+        $trans = $this->getTranslation('description', $locale);
+        return $trans !== '' ? $trans : $this->description;
+    }
 }
 

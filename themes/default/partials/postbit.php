@@ -89,6 +89,7 @@ if ($postAuthorId > 0 && isset($authorsMap[$postAuthorId]) && $authorsMap[$postA
         $postIsOnline = !empty($authorObj->is_online);
     }
 }
+$postAuthorAvatar = \App\Core\UploadPathConfig::getAvatarUrl($postAuthorAvatar);
 
 $isLocked = !empty($thread->is_locked);
 $replyAvail = $replyAvailability ?? [];
@@ -109,14 +110,32 @@ $canDeleteThis = !empty($visibleActions['delete']) && (($isAuthor && $canDeleteO
 $canReportThis = !empty($visibleActions['report']) && $currentUserId > 0 && !$isAuthor && $postId > 0;
 $hasPostMenu = $canEditThis || $canDeleteThis || $canReportThis;
 
-$filteredContent = class_exists(Hook::class)
-    ? Hook::applyFilters('post.content.filter', $postContent, ['viewer_reputation' => $currentUserRep, 'viewer_role_id' => $currentUserRoleId])
-    : $postContent;
-
 $formatter = new \App\View\Editor\MarkdownEditorFormatter();
-$renderedContent = $formatter->render((string)$filteredContent);
+$renderedMarkdown = $formatter->render((string)$postContent);
+
+$threadId = $threadId ?? ($isObj ? ($post->thread_id ?? null) : ($post['thread_id'] ?? null));
+if ($threadId === null && isset($thread)) {
+    $threadId = is_object($thread) ? ($thread->id ?? null) : ($thread['id'] ?? null);
+}
+
+$filteredContent = class_exists(Hook::class)
+    ? Hook::applyFilters('post.content.filter', $renderedMarkdown, [
+        'viewer_reputation' => $currentUserRep,
+        'viewer_role_id' => $currentUserRoleId,
+        'user_id' => $currentUserId,
+        'thread_id' => $threadId,
+        'post_id' => $postId,
+    ])
+    : $renderedMarkdown;
+
+$blockRendered = \App\Plugins\Registry\ContentBlockRegistry::getInstance()->parseAndRender(
+    (string)$filteredContent,
+    $currentUserId > 0 ? $currentUserId : null,
+    ['thread_id' => $threadId, 'post_id' => $postId]
+);
+
 $ugcProcessor = new \App\Seo\UgcLinkProcessor();
-$renderedContent = $ugcProcessor->process($renderedContent);
+$renderedContent = $ugcProcessor->process($blockRendered);
 
 $postAttachmentsHtml = function_exists('render_slot') ? render_slot('post.attachments', ['post_id' => $postId]) : '';
 

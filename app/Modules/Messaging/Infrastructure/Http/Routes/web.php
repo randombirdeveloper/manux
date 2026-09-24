@@ -73,4 +73,30 @@ return array (
     'permission' => NULL,
     'plugin' => NULL,
   ),
+  'messages.index' => 
+  array (
+    'name' => 'messages.index',
+    'callback' => 
+    array (
+      0 => 'App\\Http\\Controllers\\Web\\DirectMessageWebController',
+      1 => 'index',
+    ),
+    'methods' => 
+    array (
+      0 => 'GET',
+    ),
+    'href' => 'routes.messages',
+    'prefix_href' => '',
+    'slug' => '/messages',
+    'prefix_slug' => '',
+    'middlewares' => 
+    array (
+    ),
+    'permission' => NULL,
+    'plugin' => NULL,
+    'navigation' => 
+    array (
+      'messages' => true,
+    ),
+  ),
 );

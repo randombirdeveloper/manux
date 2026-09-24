@@ -6,6 +6,7 @@ const RATING_THRESHOLDS = {
   cls: [0.1, 0.25],
   ttfb: [800, 1800],
   inp: [200, 500],
+  fcp: [1800, 3000],
 };
 
 export const getRating = (name, value) => {
@@ -77,6 +78,7 @@ export const initWebVitals = (options = {}) => {
     cls: null,
     ttfb: null,
     inp: null,
+    fcp: null,
   };
 
   const dispatchMetric = (name, value) => {
@@ -185,5 +187,11 @@ export const getVitalsSnapshot = () => {
   if (typeof window === 'undefined' || !window.__vitals) {
     return { lcp: 0, fid: 0, cls: 0, ttfb: 0, inp: 0 };
   }
-  return { ...window.__vitals };
+  return {
+    lcp: window.__vitals.lcp ?? 0,
+    fid: window.__vitals.fid ?? 0,
+    cls: window.__vitals.cls ?? 0,
+    ttfb: window.__vitals.ttfb ?? 0,
+    inp: window.__vitals.inp ?? 0,
+  };
 };

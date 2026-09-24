@@ -7,6 +7,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const panel = document.querySelector('[data-theme-customizer-panel], #theme-customizer-drawer');
     const overlay = document.getElementById('theme-customizer-overlay');
     const bootstrapNavMode = window.applyNavMode;
+
+    const setPanelOpen = (isOpen) => {
+        if (!panel) return;
+        panel.hidden = !isOpen;
+        panel.classList.toggle('hidden', !isOpen);
+        panel.classList.toggle('is-open', isOpen);
+    };
+
     const scheduleFrame = window.requestAnimationFrame?.bind(window) || ((callback) => window.setTimeout(callback, 0));
     const cancelFrame = window.cancelAnimationFrame?.bind(window) || window.clearTimeout.bind(window);
     let transitionReleaseFrame = 0;
@@ -32,55 +40,57 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     };
 
-    const applyThemeAccent = (accent) => {
+    const applyThemeAccent = (accent, isPersist = true) => {
         const safeAccent = availableAccents.includes(accent) ? accent : 'crimson';
-        const currentAccent = availableAccents.find(value => root.classList.contains(`accent-${value}`));
-        if (currentAccent !== safeAccent) {
-            root.classList.add('theme-switching');
-            if (currentAccent) {
-                root.classList.replace(`accent-${currentAccent}`, `accent-${safeAccent}`);
-            } else {
-                root.classList.add(`accent-${safeAccent}`);
-            }
-            releaseThemeTransition();
-        }
-        if (root.dataset.themeAccent !== safeAccent) {
-            root.dataset.themeAccent = safeAccent;
-        }
-        if (localStorage.getItem('admin_theme_accent') !== safeAccent) {
+
+        root.classList.add('theme-switching');
+        availableAccents.forEach(val => root.classList.remove(`accent-${val}`));
+        root.classList.add(`accent-${safeAccent}`);
+        root.dataset.themeAccent = safeAccent;
+
+        if (isPersist) {
             localStorage.setItem('admin_theme_accent', safeAccent);
         }
+        releaseThemeTransition();
         updatePressedState(themeAccentButtons, 'themeAccent', safeAccent);
     };
 
-    const applyThemeMode = (mode) => {
+    const applyThemeMode = (mode, isPersist = true) => {
         const safeMode = ['dark', 'light'].includes(mode) ? mode : 'dark';
-        const currentMode = root.classList.contains('light') ? 'light' : (root.classList.contains('dark') ? 'dark' : '');
+        const currentMode = root.classList.contains('light') ? 'light' : 'dark';
+
         if (currentMode !== safeMode) {
             root.classList.add('theme-switching');
-            if (currentMode) {
-                root.classList.replace(currentMode, safeMode);
-            } else {
-                root.classList.add(safeMode);
-            }
+            root.classList.toggle('light', safeMode === 'light');
+            root.classList.toggle('dark', safeMode !== 'light');
             releaseThemeTransition();
         }
-        if (root.dataset.theme !== safeMode) {
-            root.dataset.theme = safeMode;
-        }
-        if (localStorage.getItem('admin_theme_mode') !== safeMode) {
+
+        root.dataset.theme = safeMode;
+        if (isPersist) {
             localStorage.setItem('admin_theme_mode', safeMode);
         }
+
         updatePressedState(themeModeButtons, 'themeMode', safeMode);
     };
 
-    const applyNavMode = (navMode) => {
+    const applyNavMode = (navMode, isPersist = true) => {
         const safeNav = ['sidebar', 'header'].includes(navMode) ? navMode : 'sidebar';
-        if (localStorage.getItem('admin_nav_mode') !== safeNav) {
+        if (isPersist) {
             localStorage.setItem('admin_nav_mode', safeNav);
         }
         bootstrapNavMode?.(safeNav);
         updatePressedState(navModeButtons, 'navMode', safeNav);
+    };
+
+    const resetToDefaults = () => {
+        const defaultMode = root.dataset.defaultMode || 'dark';
+        const defaultAccent = root.dataset.defaultAccent || 'crimson';
+        const defaultNav = root.dataset.defaultNav || 'sidebar';
+
+        applyThemeMode(defaultMode, true);
+        applyThemeAccent(defaultAccent, true);
+        applyNavMode(defaultNav, true);
     };
 
     document.addEventListener('click', (e) => {
@@ -89,9 +99,9 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             e.stopPropagation();
             if (panel) {
-                panel.classList.toggle('hidden');
-                panel.classList.toggle('translate-x-full');
-                custToggle.setAttribute('aria-expanded', String(!panel.classList.contains('hidden')));
+                const isOpen = panel.hidden || panel.classList.contains('hidden');
+                setPanelOpen(isOpen);
+                document.querySelectorAll('[data-theme-customizer-toggle]').forEach(toggle => toggle.setAttribute('aria-expanded', String(isOpen)));
             }
             if (overlay) overlay.classList.toggle('hidden');
             return;
@@ -102,9 +112,9 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             e.stopPropagation();
             if (panel) {
-                panel.classList.add('hidden', 'translate-x-full');
+                setPanelOpen(false);
             }
-            document.querySelector('[data-theme-customizer-toggle]')?.setAttribute('aria-expanded', 'false');
+            document.querySelectorAll('[data-theme-customizer-toggle]').forEach(toggle => toggle.setAttribute('aria-expanded', 'false'));
             if (overlay) overlay.classList.add('hidden');
             return;
         }
@@ -129,29 +139,28 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const resetBtn = e.target.closest('[data-theme-reset]');
         if (resetBtn) {
-            applyThemeMode('dark');
-            applyThemeAccent('crimson');
-            applyNavMode('sidebar');
+            resetToDefaults();
             return;
         }
 
         if (!e.target.closest('[data-theme-customizer-panel], #theme-customizer-drawer') && !e.target.closest('[data-theme-customizer-toggle], #btn-open-theme-customizer')) {
-            if (panel && (!panel.classList.contains('hidden') || !panel.classList.contains('translate-x-full'))) {
-                panel.classList.add('hidden', 'translate-x-full');
+            if (panel && (!panel.hidden || !panel.classList.contains('hidden'))) {
+                setPanelOpen(false);
             }
-            document.querySelector('[data-theme-customizer-toggle]')?.setAttribute('aria-expanded', 'false');
+            document.querySelectorAll('[data-theme-customizer-toggle]').forEach(toggle => toggle.setAttribute('aria-expanded', 'false'));
             if (overlay) overlay.classList.add('hidden');
         }
     });
 
-    updatePressedState(themeModeButtons, 'themeMode', root.classList.contains('light') ? 'light' : 'dark');
-    const initialAccent = localStorage.getItem('admin_theme_accent') || localStorage.getItem('theme_accent') || 'crimson';
-    if (!root.dataset.themeAccent) {
-        root.dataset.themeAccent = initialAccent;
-    }
+    const initialMode = localStorage.getItem('admin_theme_mode') || root.dataset.defaultMode || (root.classList.contains('light') ? 'light' : 'dark');
+    const initialAccent = localStorage.getItem('admin_theme_accent') || root.dataset.defaultAccent || root.dataset.themeAccent || 'crimson';
+    const initialNav = localStorage.getItem('admin_nav_mode') || root.dataset.defaultNav || 'sidebar';
+
+    updatePressedState(themeModeButtons, 'themeMode', initialMode);
     updatePressedState(themeAccentButtons, 'themeAccent', initialAccent);
-    updatePressedState(navModeButtons, 'navMode', localStorage.getItem('admin_nav_mode') || 'sidebar');
+    updatePressedState(navModeButtons, 'navMode', initialNav);
 
     window.applyThemeAccent = applyThemeAccent;
     window.applyThemeMode = applyThemeMode;
+    window.adminThemeReset = resetToDefaults;
 });

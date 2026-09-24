@@ -226,6 +226,7 @@ export function initNotificationDrawer() {
     const trigger = e.target.closest('[data-action="open-notifications-drawer"]');
     if (trigger) {
       e.preventDefault();
+      e.stopPropagation();
       openDrawer();
       return;
     }

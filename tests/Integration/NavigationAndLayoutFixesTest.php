@@ -8,65 +8,70 @@ use PHPUnit\Framework\TestCase;
 
 final class NavigationAndLayoutFixesTest extends TestCase
 {
-    public function testOverviewTopicRowIncludesHxBoostFalse(): void
+    public function testOverviewTopicRowEnablesTurboBoost(): void
     {
         $filePath = dirname(__DIR__, 2) . '/app/Plugins/ForumOverviewPlugin/Resources/views/partials/topic_row.php';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
-        self::assertStringContainsString('hx-boost="false"', $content);
-        self::assertStringContainsString('<a href="<?= sanitize($threadUrl) ?>" hx-boost="false">', $content);
-        self::assertStringContainsString('class="overview-item__category" hx-boost="false">', $content);
+        self::assertStringNotContainsString('hx-boost="false"', $content);
+        self::assertStringContainsString('<a href="<?= sanitize($threadUrl) ?>">', $content);
+        self::assertStringContainsString('class="overview-item__category">', $content);
     }
 
-    public function testOverviewReplyRowIncludesHxBoostFalse(): void
+    public function testOverviewReplyRowEnablesTurboBoost(): void
     {
         $filePath = dirname(__DIR__, 2) . '/app/Plugins/ForumOverviewPlugin/Resources/views/partials/reply_row.php';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
-        self::assertStringContainsString('hx-boost="false"', $content);
-        self::assertStringContainsString('<a href="<?= sanitize($postUrl) ?>" hx-boost="false">', $content);
-        self::assertStringContainsString('class="overview-item__category" hx-boost="false">', $content);
+        self::assertStringNotContainsString('hx-boost="false"', $content);
+        self::assertStringContainsString('<a href="<?= sanitize($postUrl) ?>">', $content);
+        self::assertStringContainsString('class="overview-item__category">', $content);
     }
 
-    public function testOverviewShellIncludesHxBoostFalseOnNewTopic(): void
+    public function testOverviewShellEnablesTurboBoostAndIsolatesPoller(): void
     {
         $filePath = dirname(__DIR__, 2) . '/app/Plugins/ForumOverviewPlugin/Resources/views/public/shell.php';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
-        self::assertStringContainsString('overview-new-topic-btn" hx-boost="false"', $content);
+        self::assertStringContainsString('class="overview-poller hidden"', $content);
+        self::assertStringNotContainsString('overview-new-topic-btn" hx-boost="false"', $content);
+        self::assertStringContainsString('overview-new-topic-btn"', $content);
     }
 
-    public function testHeaderNavUserDropdownIncludesHxBoostFalse(): void
+    public function testHeaderNavUserDropdownEnablesTurboBoost(): void
     {
         $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-nav.php';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
-        self::assertStringContainsString('<div class="dropdown-menu dropdown-menu--right w-52" aria-labelledby="user-menu-button" hx-boost="false">', $content);
-        self::assertStringContainsString('class="dropdown-item" hx-boost="false"', $content);
+        self::assertStringContainsString('<div class="dropdown-menu dropdown-menu--right w-52" aria-labelledby="user-menu-button">', $content);
+        self::assertStringNotContainsString('class="dropdown-item" hx-boost="false"', $content);
+        self::assertStringContainsString('class="dropdown-item"', $content);
     }
 
-    public function testHeaderCompactUserDropdownIncludesHxBoostFalse(): void
+    public function testHeaderCompactUserDropdownEnablesTurboBoost(): void
     {
         $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-compact.php';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
-        self::assertStringContainsString('<div class="dropdown-menu dropdown-menu--right w-52" aria-labelledby="user-menu-button" hx-boost="false">', $content);
-        self::assertStringContainsString('class="dropdown-item" hx-boost="false"', $content);
+        self::assertStringContainsString('<div class="dropdown-menu dropdown-menu--right w-52" aria-labelledby="user-menu-button">', $content);
+        self::assertStringNotContainsString('class="dropdown-item" hx-boost="false"', $content);
+        self::assertStringContainsString('class="dropdown-item"', $content);
     }
 
-    public function testHeaderMobileMenuUserSectionIncludesHxBoostFalse(): void
+    public function testHeaderMobileMenuUserSectionEnablesTurboBoost(): void
     {
         $filePath = dirname(__DIR__, 2) . '/themes/default/partials/header-mobile-menu.php';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
-        self::assertStringContainsString('<div hx-boost="false">', $content);
-        self::assertStringContainsString('class="mobile-nav-link" hx-boost="false"', $content);
+        self::assertStringNotContainsString('<div hx-boost="false">', $content);
+        self::assertStringNotContainsString('class="mobile-nav-link" hx-boost="false"', $content);
+        self::assertStringContainsString('class="mobile-nav-link"', $content);
     }
 
     public function testLayoutSidebarStatisticsContainerOverrides(): void
@@ -110,44 +115,48 @@ final class NavigationAndLayoutFixesTest extends TestCase
         self::assertStringContainsString('thread-detail__stats', $content);
     }
 
-    public function testCategoryListComponentIncludesDataHrefAndHxBoostFalse(): void
+    public function testCategoryListComponentIncludesDataHrefAndEnablesTurboBoost(): void
     {
         $filePath = dirname(__DIR__, 2) . '/app/View/Components/Forum/CategoryListComponent.php';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
         self::assertStringContainsString("data-href='{\$catUrl}'", $content);
-        self::assertStringContainsString("class='category-card__title-link' hx-boost='false'", $content);
-        self::assertStringContainsString("class='subcategory-pill' hx-boost='false'", $content);
+        self::assertStringNotContainsString("hx-boost='false'", $content);
+        self::assertStringContainsString("class='category-card__title-link'", $content);
+        self::assertStringContainsString("class='subcategory-pill'", $content);
     }
 
-    public function testNavigationSidebarIncludesHxBoostFalseOnCategories(): void
+    public function testNavigationSidebarEnablesTurboBoostOnCategories(): void
     {
         $filePath = dirname(__DIR__, 2) . '/themes/default/partials/navigation-sidebar.php';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
-        self::assertStringContainsString('hx-boost="false"', $content);
+        self::assertStringNotContainsString('hx-boost="false"', $content);
+        self::assertStringContainsString('class="sidebar-nav__badge-pill"', $content);
     }
 
-    public function testCategoryDetailSubforumsIncludeDataHrefAndHxBoostFalse(): void
+    public function testCategoryDetailSubforumsIncludeDataHrefAndEnableTurboBoost(): void
     {
         $filePath = dirname(__DIR__, 2) . '/themes/default/categories/show.php';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
         self::assertStringContainsString('data-href="<?= sanitize($fUrl) ?>"', $content);
-        self::assertStringContainsString('<a href="<?= sanitize($fUrl) ?>" hx-boost="false">', $content);
-        self::assertStringContainsString('class="forum-row__subforum-link" hx-boost="false"', $content);
+        self::assertStringNotContainsString('hx-boost="false"', $content);
+        self::assertStringContainsString('<a href="<?= sanitize($fUrl) ?>"><?= sanitize($fName) ?></a>', $content);
+        self::assertStringContainsString('class="forum-row__subforum-link"', $content);
     }
 
-    public function testBreadcrumbComponentIncludesHxBoostFalse(): void
+    public function testBreadcrumbComponentEnablesTurboBoost(): void
     {
         $filePath = dirname(__DIR__, 2) . '/app/View/Components/Forum/BreadcrumbComponent.php';
         self::assertFileExists($filePath);
 
         $content = (string)file_get_contents($filePath);
-        self::assertStringContainsString("hx-boost='false'", $content);
+        self::assertStringNotContainsString("hx-boost='false'", $content);
+        self::assertStringContainsString('<a itemprop=\'item\' href=\'{$url}\'>', $content);
         self::assertStringContainsString('$parentId = is_object($cat) ? (int)($cat->parent_id ?? 0) : (int)($cat[\'parent_id\'] ?? 0);', $content);
     }
 

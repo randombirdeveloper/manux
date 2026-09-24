@@ -36,7 +36,7 @@ class PageBuilderEngine
 
     private function resolveRegistry(): ComponentRegistry
     {
-        if (function_exists('app') && app()->has(ComponentRegistry::class)) {
+        if (function_exists('app') && app()->hasBindingOrInstance(ComponentRegistry::class)) {
             return app(ComponentRegistry::class);
         }
         return ComponentRegistry::getInstance();
@@ -73,6 +73,15 @@ class PageBuilderEngine
             'custom-spacer' => \App\View\Components\Custom\SpacerComponent::class,
             'custom-divider' => \App\View\Components\Custom\DividerComponent::class,
             'custom-video' => \App\View\Components\Custom\CustomVideoComponent::class,
+            'custom-countdown' => \App\View\Components\Custom\CountdownComponent::class,
+            'custom-progress' => \App\View\Components\Custom\ProgressComponent::class,
+            'custom-tabs' => \App\View\Components\Custom\TabsComponent::class,
+            'custom-quote' => \App\View\Components\Custom\QuoteComponent::class,
+            'custom-embed' => \App\View\Components\Custom\EmbedComponent::class,
+            'custom-stats-grid' => \App\View\Components\Custom\StatsGridComponent::class,
+            'custom-cta' => \App\View\Components\Custom\CtaComponent::class,
+            'custom-testimonial' => \App\View\Components\Custom\TestimonialComponent::class,
+            'footer-social-links' => \App\View\Components\FooterSocialLinksComponent::class,
         ];
         foreach ($core as $name => $class) {
             if ($this->registry->get($name) === null) {
@@ -152,7 +161,7 @@ class PageBuilderEngine
         }
 
         $sectionId = (string)($section['id'] ?? uniqid('sec_', false));
-        return "<section class='builder-section builder-section--bg-{$style}' data-shell-section='{$sectionId}' data-builder-section='{$sectionId}'><div class='{$containerClass}'>{$rowsHtml}</div></section>";
+        return "<section class='builder-section builder-section--bg-{$style}' data-builder-section='{$sectionId}'><div class='{$containerClass}'>{$rowsHtml}</div></section>";
     }
 
     public function renderRow(array $row, array $contextData = []): string

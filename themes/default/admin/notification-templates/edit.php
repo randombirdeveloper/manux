@@ -13,9 +13,9 @@ $form = FormBuilder::create(route('admin.notification_templates.update', ['id' =
         'icon' => 'fa-key',
     ])
     ->select('channel', [
-        'mail' => 'Email (SMTP)',
-        'database' => 'Database Notification',
-        'broadcast' => 'Realtime Broadcast',
+        'mail' => __('admin.modules.notification_templates.channel_mail'),
+        'database' => __('admin.modules.notification_templates.channel_database'),
+        'broadcast' => __('admin.modules.notification_templates.channel_broadcast'),
     ], [
         'label' => __('admin.modules.notification_templates.channel'),
         'value' => $template['channel'] ?? 'mail',
@@ -35,23 +35,27 @@ $form = FormBuilder::create(route('admin.notification_templates.update', ['id' =
     ]);
 ?>
 
-<div class="space-y-6">
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
-                <i class="fa-solid fa-pen-to-square text-brand-600"></i>
-                <span><?= sanitize(__('admin.modules.notification_templates.edit_template')) ?></span>
-            </h1>
+<div class="admin-page-container max-w-4xl">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-pen-to-square"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span><?= sanitize(__('admin.modules.notification_templates.edit_template')) ?></span>
+                </h1>
+            </div>
         </div>
-        <div>
-            <a href="<?= route('admin.notification_templates') ?>" class="px-4 py-2 rounded-xl text-xs font-bold bg-dark-surface border border-dark-border text-dark-muted hover:text-white transition-all flex items-center gap-2 no-underline">
+        <div class="admin-page-hero__actions">
+            <a href="<?= route('admin.notification_templates') ?>" class="admin-btn admin-btn--secondary">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span><?= sanitize(__('admin.common.back')) ?></span>
             </a>
         </div>
     </div>
 
-    <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md">
+    <div class="admin-panel">
         <?= $form->render() ?>
     </div>
 </div>

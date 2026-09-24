@@ -118,6 +118,21 @@ class SocialApiController extends ApiController
         return $this->mediaApi->uploadCoverImage($request);
     }
 
+    public function selectPresetAvatar(ServerRequestInterface $request): Psr7Response
+    {
+        return $this->mediaApi->selectPresetAvatar($request);
+    }
+
+    public function selectPresetCover(ServerRequestInterface $request): Psr7Response
+    {
+        return $this->mediaApi->selectPresetCover($request);
+    }
+
+    public function presets(ServerRequestInterface $request): Psr7Response
+    {
+        return $this->mediaApi->presets($request);
+    }
+
     public function getPrivacy(ServerRequestInterface $request): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);

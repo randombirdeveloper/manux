@@ -3,43 +3,42 @@
 declare(strict_types=1);
 
 ?>
-<div class="space-y-6">
-    
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
-                <i class="fa-solid fa-palette text-brand-600"></i>
-                <span><?= sanitize(__('admin.modules.ui_showcase.title')) ?></span>
-            </h1>
-            <p class="text-xs text-dark-muted m-0 mt-1"><?= sanitize(__('admin.modules.ui_showcase.subtitle')) ?></p>
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-palette"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span><?= sanitize(__('admin.modules.ui_showcase.title')) ?></span>
+                </h1>
+                <p class="admin-page-hero__subtitle"><?= sanitize(__('admin.modules.ui_showcase.subtitle')) ?></p>
+            </div>
         </div>
     </div>
 
-    
-    <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md space-y-4">
+    <div class="admin-panel space-y-4">
         <h3 class="text-sm font-bold text-white uppercase tracking-wider m-0 flex items-center gap-2 border-b border-dark-border pb-3">
             <i class="fa-solid fa-toggle-on text-brand-600"></i>
             <span><?= sanitize(__('admin.modules.ui_showcase.buttons_title')) ?></span>
         </h3>
         <div class="flex flex-wrap items-center gap-3 pt-2">
-            <button class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-4 py-2 rounded-full shadow-lg shadow-brand-600/30 transition-all"><?= sanitize(__('admin.modules.ui_showcase.primary_button')) ?></button>
-            <button class="bg-dark-bg border border-dark-border text-white font-semibold text-xs px-4 py-2 rounded-full hover:bg-dark-hover transition-all"><?= sanitize(__('admin.modules.ui_showcase.secondary_button')) ?></button>
-            <button class="border border-brand-600/60 text-brand-500 font-semibold text-xs px-4 py-2 rounded-full hover:bg-brand-600 hover:text-white transition-all"><?= sanitize(__('admin.modules.ui_showcase.outline_button')) ?></button>
-            <button class="text-dark-muted hover:text-white font-semibold text-xs px-4 py-2 rounded-full hover:bg-dark-hover transition-all"><?= sanitize(__('admin.modules.ui_showcase.ghost_button')) ?></button>
-            <button class="bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs px-4 py-2 rounded-full shadow-lg shadow-rose-600/30 transition-all"><?= sanitize(__('admin.modules.ui_showcase.danger_button')) ?></button>
-            <button class="bg-brand-600 text-white font-semibold text-[11px] px-3 py-1.5 rounded-full"><?= sanitize(__('admin.modules.ui_showcase.small')) ?></button>
-            <button class="bg-brand-600 text-white font-semibold text-sm px-6 py-3 rounded-full shadow-xl shadow-brand-600/30"><?= sanitize(__('admin.modules.ui_showcase.large')) ?></button>
+            <button type="button" class="admin-btn admin-btn--primary"><?= sanitize(__('admin.modules.ui_showcase.primary_button')) ?></button>
+            <button type="button" class="admin-btn admin-btn--secondary"><?= sanitize(__('admin.modules.ui_showcase.secondary_button')) ?></button>
+            <button type="button" class="admin-btn border-brand-500 text-brand-400"><?= sanitize(__('admin.modules.ui_showcase.outline_button')) ?></button>
+            <button type="button" class="admin-btn text-dark-muted"><?= sanitize(__('admin.modules.ui_showcase.ghost_button')) ?></button>
+            <button type="button" class="admin-btn bg-rose-600 text-white"><?= sanitize(__('admin.modules.ui_showcase.danger_button')) ?></button>
         </div>
     </div>
 
-    
-    <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md space-y-4">
+    <div class="admin-panel space-y-4">
         <div class="border-b border-dark-border pb-3 flex items-center justify-between">
             <h3 class="text-sm font-bold text-white uppercase tracking-wider m-0 flex items-center gap-2">
                 <i class="fa-solid fa-sliders text-brand-600"></i>
                 <span><?= sanitize(__('admin.modules.ui_showcase.form_builder_title')) ?></span>
             </h3>
-            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-500 uppercase font-mono">App\Form\FormBuilder</span>
+            <span class="badge badge--neutral">App\Form\FormBuilder</span>
         </div>
         <div class="pt-2">
             <?php if (isset($demoForm) && $demoForm instanceof \App\Form\FormBuilder): ?>
@@ -48,33 +47,31 @@ declare(strict_types=1);
         </div>
     </div>
 
-    
     <div class="space-y-4">
         <div class="flex items-center justify-between">
             <h3 class="text-sm font-bold text-white uppercase tracking-wider m-0 flex items-center gap-2">
                 <i class="fa-solid fa-table text-brand-600"></i>
                 <span><?= sanitize(__('admin.modules.ui_showcase.table_builder_title')) ?></span>
             </h3>
-            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-brand-600/15 text-brand-500 uppercase font-mono">App\Table\TableBuilder</span>
+            <span class="badge badge--neutral">App\Table\TableBuilder</span>
         </div>
         <?php if (isset($demoTable) && $demoTable instanceof \App\Table\TableBuilder): ?>
             <?= $demoTable->render() ?>
         <?php endif; ?>
     </div>
 
-    
-    <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md space-y-4">
+    <div class="admin-panel space-y-4">
         <h3 class="text-sm font-bold text-white uppercase tracking-wider m-0 flex items-center gap-2 border-b border-dark-border pb-3">
             <i class="fa-solid fa-bell text-brand-600"></i>
             <span><?= sanitize(__('admin.modules.ui_showcase.badges_alerts_title')) ?></span>
         </h3>
         
         <div class="flex flex-wrap items-center gap-3 pt-2">
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-brand-600/15 text-brand-500 border border-brand-600/30"><?= sanitize(__('admin.modules.ui_showcase.primary_button')) ?></span>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"><?= sanitize(__('admin.common.active')) ?></span>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30"><?= sanitize(__('admin.common.pending')) ?></span>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30"><?= sanitize(__('admin.modules.ui_showcase.danger_button')) ?></span>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/15 text-cyan-400 border border-cyan-500/30"><?= sanitize(__('admin.common.inspect')) ?></span>
+            <span class="badge badge--primary"><?= sanitize(__('admin.modules.ui_showcase.primary_button')) ?></span>
+            <span class="badge badge--success"><?= sanitize(__('admin.common.active')) ?></span>
+            <span class="badge badge--warning"><?= sanitize(__('admin.common.pending')) ?></span>
+            <span class="badge badge--danger"><?= sanitize(__('admin.modules.ui_showcase.danger_button')) ?></span>
+            <span class="badge badge--info"><?= sanitize(__('admin.common.inspect')) ?></span>
         </div>
 
         <div class="space-y-3 pt-3">
@@ -93,8 +90,7 @@ declare(strict_types=1);
         </div>
     </div>
 
-    
-    <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md space-y-4">
+    <div class="admin-panel space-y-4">
         <h3 class="text-sm font-bold text-white uppercase tracking-wider m-0 flex items-center gap-2 border-b border-dark-border pb-3">
             <i class="fa-solid fa-layer-group text-brand-600"></i>
             <span><?= sanitize(__('admin.modules.ui_showcase.accordions_title')) ?></span>

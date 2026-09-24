@@ -6,6 +6,10 @@
 @import url('./components/customizer.css');
 @import url('./components/widgets.css');
 @import url('./components/panels.css');
+@import url('./components/theme-mode-dropdown.css');
+@import url('./components/perf-slider.css');
+@import url('./components/data-saver-cards.css');
+@import url('./components/live-designer-toggle.css');
 
 .btn {
     display: inline-flex;

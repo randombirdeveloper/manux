@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 ?>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="admin-stat-grid">
     <?= render_stat_card(
         title: __('admin.dashboard.total_users'),
         value: number_format($stats['users_count'] ?? 0),

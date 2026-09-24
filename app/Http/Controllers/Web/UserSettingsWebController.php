@@ -10,6 +10,7 @@ use App\Application\Services\UserSettingsDataProvider;
 use App\Domain\Entities\User;
 use App\Domain\Entities\UserPrivacySetting;
 use App\Domain\Repositories\UserFriendshipRepositoryInterface;
+use App\Domain\Repositories\UserPreferenceRepositoryInterface;
 use App\Domain\Repositories\UserPrivacySettingRepositoryInterface;
 use App\Domain\Repositories\UserRepositoryInterface;
 use App\Http\Psr7Request;
@@ -30,7 +31,8 @@ final class UserSettingsWebController
         private readonly ?UserThemePreferenceRepositoryInterface $themePrefRepo = null,
         private readonly ?UserFriendshipRepositoryInterface $friendshipRepo = null,
         private readonly ?UserSessionService $sessionService = null,
-        private readonly ?EmailChangeService $emailChangeService = null
+        private readonly ?EmailChangeService $emailChangeService = null,
+        private readonly ?UserPreferenceRepositoryInterface $prefRepo = null
     ) {
     }
 
@@ -187,6 +189,10 @@ final class UserSettingsWebController
         $themePrefRepo = $this->themePrefRepo ?? (function_exists('app') && app()->has(UserThemePreferenceRepositoryInterface::class) ? app(UserThemePreferenceRepositoryInterface::class) : null);
         $themePref = $themePrefRepo !== null ? $themePrefRepo->getPreferences($userId) : [];
 
+        $tenantId = (string)($request->getAttribute('tenant_id') ?? (function_exists('config') ? config('app.tenant_id', 'default') : 'default'));
+        $prefRepo = $this->prefRepo ?? (function_exists('app') && app()->has(UserPreferenceRepositoryInterface::class) ? app(UserPreferenceRepositoryInterface::class) : null);
+        $preferences = $prefRepo !== null ? $prefRepo->findByUser($userId, $tenantId) : null;
+
         $title = $this->translator->trans('theme.profile_nav.appearance_preferences');
 
         $html = $this->view->render('user/settings/preferences', array_merge($sidebarData, [
@@ -195,6 +201,7 @@ final class UserSettingsWebController
             'activeTab' => 'preferences',
             'user' => $user,
             'themePref' => $themePref,
+            'preferences' => $preferences,
         ]), 'layouts/profile');
 
         return new Psr7Response(200, ['Content-Type' => 'text/html; charset=UTF-8'], $html);

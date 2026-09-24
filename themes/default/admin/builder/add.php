@@ -19,23 +19,27 @@ $form = FormBuilder::create(route('admin.builder.layouts.save'), 'POST')
     ]);
 ?>
 
-<div class="space-y-6">
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
-                <i class="fa-solid fa-plus text-brand-600"></i>
-                <span><?= sanitize(__('builder.title')) ?> - <?= sanitize(__('admin.common.create')) ?></span>
-            </h1>
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-shapes"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span><?= sanitize(__('builder.title')) ?> - <?= sanitize(__('admin.common.create')) ?></span>
+                </h1>
+            </div>
         </div>
-        <div>
-            <a href="<?= route('admin.builder') ?>" class="px-4 py-2 rounded-xl text-xs font-bold bg-dark-surface border border-dark-border text-dark-muted hover:text-white transition-all flex items-center gap-2 no-underline">
+        <div class="admin-page-hero__actions">
+            <a href="<?= route('admin.builder') ?>" class="admin-btn admin-btn--secondary">
                 <i class="fa-solid fa-arrow-left"></i>
                 <span><?= sanitize(__('admin.common.back')) ?></span>
             </a>
         </div>
     </div>
 
-    <div class="bg-dark-surface border border-dark-border rounded-xl p-6 shadow-md">
+    <div class="admin-panel">
         <?= $form->render() ?>
     </div>
 </div>

@@ -5,7 +5,9 @@ declare(strict_types=1);
 use App\Domain\Entities\Role;
 use App\Domain\Entities\UserPrivacySetting;
 
+\App\View\Theme\StyleLoader::getInstance()->enqueueProfile();
 \App\View\Theme\StyleLoader::getInstance()->enqueue('profile_social_js');
+\App\View\Theme\StyleLoader::getInstance()->enqueue('profile_js');
 
 $user = $user ?? null;
 $currentUserId = (int)(current_user_id() ?? 0);
@@ -52,6 +54,8 @@ $outgoingRequest = $outgoingRequest ?? null;
 $incomingRequest = $incomingRequest ?? null;
 $privacy = $privacy ?? new UserPrivacySetting();
 $coverPresets = is_array($coverPresets ?? null) ? $coverPresets : \App\Services\ProfileGradientPresets::all();
+$bannerPresets = is_array($bannerPresets ?? null) ? $bannerPresets : \App\Domain\Enums\BannerSplashPreset::allPresets();
+$canUploadCover = (bool)($canUploadCover ?? (($user !== null && $user->role_id !== null) ? app(\App\Auth\RbacEngine::class)->roleHasPermission((int)$user->role_id, 'profile.upload_cover') : false));
 $coverType = (string)($coverType ?? ($user->cover_type ?? 'gradient'));
 $coverGradient = (string)($coverGradient ?? ($user->cover_gradient ?? 'sunset_blaze'));
 $coverImage = (string)($coverImage ?? ($user->cover_image ?? ''));
@@ -60,12 +64,27 @@ $avatarUrl = (string)($avatarUrl ?? (\App\Core\UploadPathConfig::getAvatarUrl($u
 if ($avatarUrl !== '') {
     $uAvatar = $avatarUrl;
 }
+$userAvatarRaw = (string)($user->avatar ?? '');
+$canUploadAvatar = (bool)($canUploadAvatar ?? (($user !== null && $user->role_id !== null) ? app(\App\Auth\RbacEngine::class)->roleHasPermission((int)$user->role_id, 'profile.upload_avatar') : false));
+$allAvatars = \App\Domain\Enums\AvatarPreset::allPresets();
+$activePresetAvatarName = '';
+if (str_starts_with($userAvatarRaw, 'preset:')) {
+    $activeSlug = substr($userAvatarRaw, 7);
+    $activePresetAvatarName = (string)($allAvatars[$activeSlug]['name'] ?? '');
+}
+$csrfToken = \App\Http\Middlewares\CsrfMiddleware::getToken();
 ?>
 <div class="site-container py-6">
     <div class="profile-hero">
         <div class="profile-cover" id="profile-cover-banner" data-gradient="<?= sanitize($coverGradient) ?>" data-cover-type="<?= sanitize($coverType) ?>">
-            <div class="profile-cover__img-wrap" id="profile-cover-img-wrap">
-                <img src="<?= sanitize($coverUrl) ?>" alt="<?= sanitize($uName) ?>" class="profile-cover__img" id="profile-cover-img" />
+            <div class="profile-cover__img-wrap image-loader-wrap <?= ($coverUrl !== '' && $coverType === 'image') ? 'is-loading' : 'is-loaded' ?>" id="profile-cover-img-wrap">
+                <img src="<?= sanitize($coverUrl) ?>" alt="<?= sanitize($uName) ?>" class="profile-cover__img" id="profile-cover-img" loading="lazy" />
+                <div class="image-loader-retry hidden" id="profile-cover-retry" role="status">
+                    <button type="button" class="btn btn--sm btn--glass" title="<?= sanitize(__('theme.profile.retry_image')) ?>" aria-label="<?= sanitize(__('theme.profile.retry_image')) ?>">
+                        <i class="fa-solid fa-rotate-right mr-1"></i>
+                        <span><?= sanitize(__('theme.profile.retry_image')) ?></span>
+                    </button>
+                </div>
             </div>
             <div class="profile-cover__overlay"></div>
             <?php if ($isSelf): ?>
@@ -79,14 +98,18 @@ if ($avatarUrl !== '') {
         </div>
         <div class="profile-header">
             <div class="profile-header__main">
-                <div class="profile-avatar-wrap">
-                    <img src="<?= sanitize($uAvatar !== '' ? $uAvatar : '/assets/images/default-avatar.svg') ?>" alt="<?= sanitize($uName) ?>" class="profile-avatar <?= $uAvatar === '' ? 'hidden' : '' ?>" id="profile-avatar-img" />
+                <div class="profile-avatar-wrap image-loader-wrap <?= $uAvatar === '' ? 'is-loaded' : 'is-loading' ?>" id="profile-avatar-wrap">
+                    <img src="<?= sanitize($uAvatar !== '' ? $uAvatar : '/assets/images/default-avatar.svg') ?>" alt="<?= sanitize($uName) ?>" class="profile-avatar <?= $uAvatar === '' ? 'hidden' : '' ?>" id="profile-avatar-img" loading="lazy" />
                     <div class="avatar-fallback <?= $uAvatar !== '' ? 'hidden' : '' ?>" id="profile-avatar-fallback"><?= sanitize($initials) ?></div>
+                    <div class="image-loader-retry hidden" id="profile-avatar-retry" role="status">
+                        <button type="button" class="btn btn--xs btn--glass" title="<?= sanitize(__('theme.profile.retry_image')) ?>" aria-label="<?= sanitize(__('theme.profile.retry_image')) ?>">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
                     <?php if ($isSelf): ?>
-                        <label for="profile-avatar-input" class="profile-avatar-upload-overlay" title="<?= sanitize(__('theme.profile.upload_avatar')) ?>" tabindex="0" role="button">
+                        <button type="button" class="profile-avatar-upload-overlay" id="btn-toggle-avatar-modal" title="<?= sanitize(__('theme.profile.change_avatar')) ?>" aria-haspopup="dialog" aria-expanded="false">
                             <i class="fa-solid fa-camera"></i>
-                            <input type="file" id="profile-avatar-input" name="avatar" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" />
-                        </label>
+                        </button>
                     <?php endif; ?>
                 </div>
 
@@ -127,8 +150,8 @@ if ($avatarUrl !== '') {
                         <i class="fa-solid fa-user-gear mr-1.5"></i><?= sanitize(__('members.manage_profile')) ?>
                     </a>
                 <?php elseif ($currentUserId > 0): ?>
-                    <button type="button" class="btn <?= $isFollowing ? 'btn--outline' : 'btn--primary' ?> btn--sm" data-action="follow-toggle" data-user-id="<?= $userId ?>" data-following="<?= $isFollowing ? '1' : '0' ?>" data-text-follow="<?= sanitize(__('theme.profile.follow')) ?>" data-text-unfollow="<?= sanitize(__('theme.profile.unfollow')) ?>" data-error-text="<?= sanitize(__('messages.error.title')) ?>">
-                        <i class="fa-solid <?= $isFollowing ? 'fa-user-minus' : 'fa-user-plus' ?> mr-1.5"></i>
+                    <button type="button" class="btn <?= $isFollowing ? 'btn--outline' : 'btn--primary' ?> btn--sm inline-flex items-center justify-center min-w-[120px]" data-action="follow-toggle" data-user-id="<?= $userId ?>" data-following="<?= $isFollowing ? '1' : '0' ?>" data-text-follow="<?= sanitize(__('theme.profile.follow')) ?>" data-text-unfollow="<?= sanitize(__('theme.profile.unfollow')) ?>" data-error-text="<?= sanitize(__('messages.error.title')) ?>">
+                        <i class="w-4 text-center fa-solid <?= $isFollowing ? 'fa-user-minus' : 'fa-user-plus' ?> mr-1.5"></i>
                         <span class="social-btn-label"><?= sanitize($isFollowing ? __('theme.profile.unfollow') : __('theme.profile.follow')) ?></span>
                     </button>
 
@@ -159,10 +182,10 @@ if ($avatarUrl !== '') {
                     <?php endif; ?>
 
                     <?php if ($canSendDm): ?>
-                        <button type="button" class="btn btn--outline btn--sm" data-action="open-dm" data-recipient-id="<?= $userId ?>" data-recipient-name="<?= sanitize($uName) ?>">
+                        <a href="<?= sanitize(route('messages.index', ['user' => $userId])) ?>" class="btn btn--outline btn--sm inline-flex items-center" data-action="profile-send-dm">
                             <i class="fa-solid fa-paper-plane mr-1.5"></i>
                             <span><?= sanitize(__('theme.profile.send_dm')) ?></span>
-                        </button>
+                        </a>
                     <?php endif; ?>
                 <?php endif; ?>
             </div>
@@ -170,37 +193,125 @@ if ($avatarUrl !== '') {
     </div>
 
     <?php if ($isSelf): ?>
+        <?php \App\Core\FileLoader::include(\App\Core\Path::themePartial('default', 'avatar-picker-modal.php'), get_defined_vars()); ?>
         <div class="profile-cover-picker-panel hidden" id="profile-cover-picker-panel">
             <div class="profile-cover-picker-header">
                 <div>
                     <h3 class="page-title text-sm m-0"><?= sanitize(__('theme.profile.change_cover')) ?></h3>
-                    <p class="text-xs text-muted m-0 mt-0.5"><?= sanitize(__('theme.profile.choose_gradient')) ?></p>
+                    <p class="text-xs text-muted m-0 mt-0.5"><?= sanitize(__('theme.profile.preset_cover_hint')) ?></p>
                 </div>
                 <button type="button" class="btn btn--ghost btn--sm" id="btn-close-cover-picker" aria-label="<?= sanitize(__('theme.profile.close')) ?>">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
 
-            <div class="gradient-picker-grid mb-6">
-                <?php foreach ($coverPresets as $presetKey => $presetCss): ?>
-                    <?php $isActive = ($coverType === 'gradient' && $coverGradient === $presetKey); ?>
-                    <button type="button" class="gradient-picker-item <?= $isActive ? 'is-active' : '' ?>" data-gradient-key="<?= sanitize($presetKey) ?>" data-gradient-swatch="<?= sanitize($presetKey) ?>" title="<?= sanitize(ucwords(str_replace('_', ' ', $presetKey))) ?>">
-                        <span class="gradient-check">
-                            <i class="fa-solid fa-check text-xs"></i>
-                        </span>
-                    </button>
-                <?php endforeach; ?>
+            <div class="profile-cover-tabs preset-main-tabs-group border-b border-subtle pb-3 mb-4" role="tablist">
+                <button type="button"
+                        class="profile-cover-tab-btn cover-preset-tab-btn btn btn--sm <?= ($coverType === 'image') ? 'btn--primary is-active' : 'btn--outline' ?>"
+                        data-cover-tab="anime-manga"
+                        role="tab"
+                        aria-selected="<?= ($coverType === 'image') ? 'true' : 'false' ?>">
+                    <i class="fa-solid fa-panorama mr-1.5"></i>
+                    <span><?= sanitize(__('theme.profile.tab_anime_manga')) ?></span>
+                </button>
+                <button type="button"
+                        class="profile-cover-tab-btn cover-preset-tab-btn btn btn--sm <?= ($coverType !== 'image') ? 'btn--primary is-active' : 'btn--outline' ?>"
+                        data-cover-tab="gradients"
+                        role="tab"
+                        aria-selected="<?= ($coverType !== 'image') ? 'true' : 'false' ?>">
+                    <i class="fa-solid fa-palette mr-1.5"></i>
+                    <span><?= sanitize(__('theme.profile.tab_gradients')) ?></span>
+                </button>
+            </div>
+
+            <div id="profile-cover-tab-anime-manga" class="profile-cover-tab-pane space-y-3 mb-6 <?= ($coverType === 'image') ? '' : 'hidden' ?>">
+                <div class="preset-toolbar">
+                    <div class="preset-category-filter-group">
+                        <button type="button" class="profile-banner-filter-btn btn btn--xs btn--primary" data-category="all">
+                            <?= sanitize(__('theme.profile.category_all')) ?>
+                        </button>
+                        <button type="button" class="profile-banner-filter-btn btn btn--xs btn--outline" data-category="anime">
+                            <?= sanitize(__('theme.profile.category_anime')) ?>
+                        </button>
+                        <button type="button" class="profile-banner-filter-btn btn btn--xs btn--outline" data-category="manga">
+                            <?= sanitize(__('theme.profile.category_manga')) ?>
+                        </button>
+                        <button type="button" class="profile-banner-filter-btn btn btn--xs btn--outline" data-category="manhwa">
+                            <?= sanitize(__('theme.profile.category_manhwa')) ?>
+                        </button>
+                        <button type="button" class="profile-banner-filter-btn btn btn--xs btn--outline" data-category="donghua">
+                            <?= sanitize(__('theme.profile.category_donghua')) ?>
+                        </button>
+                    </div>
+
+                    <div class="preset-search-wrap">
+                        <i class="fa-solid fa-magnifying-glass preset-search-icon"></i>
+                        <input type="text"
+                               id="profile-banner-search"
+                               class="input input--sm preset-search-input"
+                               placeholder="<?= sanitize(__('theme.profile.search_banners')) ?>"
+                               autocomplete="off" />
+                        <button type="button" id="profile-banner-search-clear" class="preset-search-clear hidden" aria-label="<?= sanitize(__('theme.profile.close')) ?>">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="profile-banner-presets-grid grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 max-h-72 overflow-y-auto p-1" id="profile-banner-presets-container">
+                    <?php foreach ($bannerPresets as $slug => $item): ?>
+                        <?php $isActive = ($coverType === 'image' && $coverImage === 'preset:' . $slug); ?>
+                        <button type="button"
+                                class="profile-banner-preset-btn group <?= $isActive ? 'border-primary is-active' : '' ?>"
+                                data-category="<?= sanitize($item['category']) ?>"
+                                data-preset-slug="<?= sanitize($slug) ?>"
+                                data-title="<?= sanitize(mb_strtolower($item['title'], 'UTF-8')) ?>"
+                                title="<?= sanitize($item['title']) ?>">
+                            <img src="<?= sanitize($item['url']) ?>" alt="<?= sanitize($item['title']) ?>" loading="lazy" decoding="async" />
+                            <div class="profile-banner-meta">
+                                <span class="profile-banner-title"><?= sanitize($item['title']) ?></span>
+                                <span class="profile-banner-badge"><?= sanitize($item['category']) ?></span>
+                            </div>
+                            <?php if ($isActive): ?>
+                                <span class="profile-banner-check-badge"><i class="fa-solid fa-check"></i></span>
+                            <?php endif; ?>
+                        </button>
+                    <?php endforeach; ?>
+                    <div id="profile-banner-empty" class="preset-empty-state hidden">
+                        <i class="fa-solid fa-magnifying-glass text-2xl mb-2 block opacity-40"></i>
+                        <span><?= sanitize(__('theme.profile.no_results')) ?></span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="profile-cover-tab-gradients" class="profile-cover-tab-pane mb-6 <?= ($coverType !== 'image') ? '' : 'hidden' ?>">
+                <div class="gradient-picker-grid">
+                    <?php foreach ($coverPresets as $presetKey => $presetCss): ?>
+                        <?php $isActive = ($coverType === 'gradient' && $coverGradient === $presetKey); ?>
+                        <button type="button" class="gradient-picker-item <?= $isActive ? 'is-active' : '' ?>" data-gradient-key="<?= sanitize($presetKey) ?>" data-gradient-swatch="<?= sanitize($presetKey) ?>" title="<?= sanitize(ucwords(str_replace('_', ' ', $presetKey))) ?>">
+                            <span class="gradient-check">
+                                <i class="fa-solid fa-check text-xs"></i>
+                            </span>
+                        </button>
+                    <?php endforeach; ?>
+                </div>
             </div>
 
             <div class="profile-cover-upload-section pt-4 border-t border-subtle flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <label for="profile-cover-input" class="btn btn--outline btn--sm cursor-pointer">
-                        <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>
-                        <span><?= sanitize(__('theme.profile.upload_cover_image')) ?></span>
-                        <input type="file" id="profile-cover-input" name="cover" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" />
-                    </label>
-                    <span class="text-xs text-muted"><?= sanitize(__('theme.profile.max_size_cover')) ?></span>
-                </div>
+                <?php if ($canUploadCover): ?>
+                    <div class="flex items-center gap-3">
+                        <label for="profile-cover-input" class="btn btn--outline btn--sm cursor-pointer">
+                            <i class="fa-solid fa-cloud-arrow-up mr-1.5"></i>
+                            <span><?= sanitize(__('theme.profile.upload_cover_image')) ?></span>
+                            <input type="file" id="profile-cover-input" name="cover" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" />
+                        </label>
+                        <span class="text-xs text-muted"><?= sanitize(__('theme.profile.max_size_cover')) ?></span>
+                    </div>
+                <?php else: ?>
+                    <div class="profile-permission-notice">
+                        <i class="fa-solid fa-circle-info text-primary"></i>
+                        <span><?= sanitize(__('permissions.profile.cover_upload_denied')) ?></span>
+                    </div>
+                <?php endif; ?>
 
                 <button type="button" class="btn btn--ghost btn--sm btn--danger-hover <?= ($coverType === 'image') ? '' : 'hidden' ?>" id="btn-remove-custom-cover">
                     <i class="fa-regular fa-trash-can mr-1.5"></i>
@@ -249,31 +360,38 @@ if ($avatarUrl !== '') {
         </div>
     </div>
 
-    <div class="tabs">
+    <?php
+    $activeTab = (string)($activeTab ?? 'threads');
+    $allowedTabs = ['threads', 'posts', 'followers', 'friends', 'visitors', 'about'];
+    if (!in_array($activeTab, $allowedTabs, true)) {
+        $activeTab = 'threads';
+    }
+    ?>
+    <div class="tabs" data-profile-user-id="<?= $userId ?>">
         <ul class="tabs-nav" role="tablist">
             <li class="tab-item">
-                <button type="button" class="tab-link tab-link--active" data-target="#tab-threads" role="tab" aria-selected="true">
+                <button type="button" class="tab-link <?= ($activeTab === 'threads') ? 'tab-link--active' : '' ?>" data-target="#tab-threads" data-tab="threads" role="tab" aria-selected="<?= ($activeTab === 'threads') ? 'true' : 'false' ?>">
                     <i class="fa-solid fa-comments text-xs"></i>
                     <span><?= sanitize(__('theme.profile.threads')) ?></span>
                     <span class="tab-count"><?= count($userThreads) ?></span>
                 </button>
             </li>
             <li class="tab-item">
-                <button type="button" class="tab-link" data-target="#tab-posts" role="tab" aria-selected="false">
+                <button type="button" class="tab-link <?= ($activeTab === 'posts') ? 'tab-link--active' : '' ?>" data-target="#tab-posts" data-tab="posts" role="tab" aria-selected="<?= ($activeTab === 'posts') ? 'true' : 'false' ?>">
                     <i class="fa-solid fa-pen-nib text-xs"></i>
                     <span><?= sanitize(__('theme.profile.posts')) ?></span>
                     <span class="tab-count"><?= count($userPosts) ?></span>
                 </button>
             </li>
             <li class="tab-item">
-                <button type="button" class="tab-link" data-target="#tab-followers" role="tab" aria-selected="false">
+                <button type="button" class="tab-link <?= ($activeTab === 'followers') ? 'tab-link--active' : '' ?>" data-target="#tab-followers" data-tab="followers" role="tab" aria-selected="<?= ($activeTab === 'followers') ? 'true' : 'false' ?>">
                     <i class="fa-solid fa-users text-xs"></i>
                     <span><?= sanitize(__('theme.profile.followers')) ?></span>
                     <span class="tab-count"><?= $followerCount ?></span>
                 </button>
             </li>
             <li class="tab-item">
-                <button type="button" class="tab-link" data-target="#tab-friends" role="tab" aria-selected="false">
+                <button type="button" class="tab-link <?= ($activeTab === 'friends') ? 'tab-link--active' : '' ?>" data-target="#tab-friends" data-tab="friends" role="tab" aria-selected="<?= ($activeTab === 'friends') ? 'true' : 'false' ?>">
                     <i class="fa-solid fa-user-group text-xs"></i>
                     <span><?= sanitize(__('theme.profile.friends')) ?></span>
                     <span class="tab-count"><?= $canViewFriends ? $friendCount : '–' ?></span>
@@ -281,7 +399,7 @@ if ($avatarUrl !== '') {
             </li>
             <?php if ($showVisitorsTab): ?>
                 <li class="tab-item">
-                    <button type="button" class="tab-link" data-target="#tab-visitors" role="tab" aria-selected="false">
+                    <button type="button" class="tab-link <?= ($activeTab === 'visitors') ? 'tab-link--active' : '' ?>" data-target="#tab-visitors" data-tab="visitors" role="tab" aria-selected="<?= ($activeTab === 'visitors') ? 'true' : 'false' ?>">
                         <i class="fa-solid fa-eye text-xs"></i>
                         <span><?= sanitize(__('theme.profile.visitors')) ?></span>
                         <span class="tab-count"><?= $visitorCount ?></span>
@@ -289,7 +407,7 @@ if ($avatarUrl !== '') {
                 </li>
             <?php endif; ?>
             <li class="tab-item">
-                <button type="button" class="tab-link" data-target="#tab-about" role="tab" aria-selected="false">
+                <button type="button" class="tab-link <?= ($activeTab === 'about') ? 'tab-link--active' : '' ?>" data-target="#tab-about" data-tab="about" role="tab" aria-selected="<?= ($activeTab === 'about') ? 'true' : 'false' ?>">
                     <i class="fa-solid fa-address-card text-xs"></i>
                     <span><?= sanitize(__('theme.profile.about')) ?></span>
                 </button>
@@ -297,270 +415,53 @@ if ($avatarUrl !== '') {
         </ul>
 
         <div class="tab-content">
-            <div class="tab-pane active" id="tab-threads" role="tabpanel">
-                <?php if (empty($userThreads)): ?>
-                    <?= render_status_card([
-                        'variant' => 'info',
-                        'icon' => 'fa-solid fa-comments',
-                        'title' => __('theme.profile.no_threads'),
-                        'message' => __('theme.profile.no_threads_desc'),
-                    ]) ?>
+            <div class="tab-pane <?= ($activeTab === 'threads') ? 'active' : '' ?>" id="tab-threads" data-tab="threads" data-loaded="<?= ($activeTab === 'threads') ? '1' : '0' ?>" data-error-text="<?= sanitize(__('theme.profile.tab_error')) ?>" role="tabpanel">
+                <?php if ($activeTab === 'threads'): ?>
+                    <?php load_partial('user/partials/tabs/tab-threads', get_defined_vars()); ?>
                 <?php else: ?>
-                    <div class="card profile-thread-list">
-                        <?php foreach ($userThreads as $th): ?>
-                            <?php
-                            $thObj = is_object($th);
-                            $thId = (int)($thObj ? ($th->id ?? 0) : ($th['id'] ?? 0));
-                            $thTitle = (string)($thObj ? ($th->title ?? '') : ($th['title'] ?? ''));
-                            $thReplies = (int)($thObj ? ($th->reply_count ?? ($th->replies_count ?? 0)) : ($th['reply_count'] ?? ($th['replies_count'] ?? 0)));
-                            $thViews = (int)($thObj ? ($th->views ?? ($th->views_count ?? 0)) : ($th['views'] ?? ($th['views_count'] ?? 0)));
-                            $thDate = (string)($thObj ? ($th->created_at ?? '') : ($th['created_at'] ?? ''));
-                            $rawThAvatar = $thObj ? ($th->author_avatar ?? ($th->avatar ?? null)) : ($th['author_avatar'] ?? ($th['avatar'] ?? null));
-                            $itemThAvatar = !empty($rawThAvatar) ? \App\Core\UploadPathConfig::getAvatarUrl((string)$rawThAvatar) : $uAvatar;
-                            $thUrl = thread_url($th);
-                            ?>
-                            <a href="<?= sanitize($thUrl) ?>" class="profile-thread-item">
-                                <div class="profile-thread-item__avatar">
-                                    <?php if ($itemThAvatar !== ''): ?>
-                                        <img src="<?= sanitize($itemThAvatar) ?>" alt="<?= sanitize($uName) ?>" class="profile-item-avatar" />
-                                    <?php else: ?>
-                                        <div class="avatar-fallback avatar-fallback--sm profile-item-avatar"><?= sanitize($initials) ?></div>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="profile-thread-item__main">
-                                    <span class="profile-thread-item__title">
-                                        <?= \App\Services\TextPresenter::normalizeTitle($thTitle) ?>
-                                    </span>
-                                    <span class="profile-thread-item__date"><?= sanitize(function_exists('format_localized_date') ? format_localized_date($thDate) : substr($thDate, 0, 10)) ?></span>
-                                </div>
-                                <div class="profile-thread-item__meta flex items-center gap-2">
-                                    <span class="counter-badge counter-badge--replies" title="<?= sanitize(__('components.forum.replies')) ?>">
-                                        <i class="fa-regular fa-message"></i>
-                                        <span><?= $thReplies ?></span>
-                                    </span>
-                                    <span class="counter-badge counter-badge--views" title="<?= sanitize(__('components.forum.views')) ?>">
-                                        <i class="fa-regular fa-eye"></i>
-                                        <span><?= $thViews ?></span>
-                                    </span>
-                                </div>
-                            </a>
-                        <?php endforeach; ?>
-                    </div>
+                    <?php load_partial('user/partials/tabs/tab-skeleton', get_defined_vars()); ?>
                 <?php endif; ?>
             </div>
 
-            <div class="tab-pane" id="tab-posts" role="tabpanel">
-                <?php if (empty($userPosts)): ?>
-                    <?= render_status_card([
-                        'variant' => 'info',
-                        'icon' => 'fa-solid fa-pen-nib',
-                        'title' => __('theme.profile.no_posts'),
-                        'message' => __('theme.profile.no_posts_desc'),
-                    ]) ?>
+            <div class="tab-pane <?= ($activeTab === 'posts') ? 'active' : '' ?>" id="tab-posts" data-tab="posts" data-loaded="<?= ($activeTab === 'posts') ? '1' : '0' ?>" data-error-text="<?= sanitize(__('theme.profile.tab_error')) ?>" role="tabpanel">
+                <?php if ($activeTab === 'posts'): ?>
+                    <?php load_partial('user/partials/tabs/tab-posts', get_defined_vars()); ?>
                 <?php else: ?>
-                    <div class="card profile-thread-list">
-                        <?php foreach ($userPosts as $p): ?>
-                            <?php
-                            $pObj = is_object($p);
-                            $pId = (int)($pObj ? ($p->id ?? 0) : ($p['id'] ?? 0));
-                            $pThreadId = (int)($pObj ? ($p->thread_id ?? 0) : ($p['thread_id'] ?? 0));
-                            $pContent = (string)($pObj ? ($p->content ?? '') : ($p['content'] ?? ''));
-                            $pDate = (string)($pObj ? ($p->created_at ?? '') : ($p['created_at'] ?? ''));
-                            $rawPAvatar = $pObj ? ($p->author_avatar ?? ($p->avatar ?? null)) : ($p['author_avatar'] ?? ($p['avatar'] ?? null));
-                            $itemPAvatar = !empty($rawPAvatar) ? \App\Core\UploadPathConfig::getAvatarUrl((string)$rawPAvatar) : $uAvatar;
-                            $snippet = mb_substr(strip_tags($pContent), 0, 140, 'UTF-8');
-                            $pUrl = thread_url($pThreadId, [], 'post-' . $pId);
-                            ?>
-                            <a href="<?= sanitize($pUrl) ?>" class="profile-thread-item">
-                                <div class="profile-thread-item__avatar">
-                                    <?php if ($itemPAvatar !== ''): ?>
-                                        <img src="<?= sanitize($itemPAvatar) ?>" alt="<?= sanitize($uName) ?>" class="profile-item-avatar" />
-                                    <?php else: ?>
-                                        <div class="avatar-fallback avatar-fallback--sm profile-item-avatar"><?= sanitize($initials) ?></div>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="profile-thread-item__main">
-                                    <span class="profile-thread-item__title text-sm">
-                                        <?= sanitize($snippet !== '' ? $snippet : '...') ?>
-                                    </span>
-                                    <span class="profile-thread-item__date"><?= sanitize(function_exists('format_localized_date') ? format_localized_date($pDate) : substr($pDate, 0, 10)) ?></span>
-                                </div>
-                            </a>
-                        <?php endforeach; ?>
-                    </div>
+                    <?php load_partial('user/partials/tabs/tab-skeleton', get_defined_vars()); ?>
                 <?php endif; ?>
             </div>
 
-            <div class="tab-pane" id="tab-followers" role="tabpanel">
-                <?php if (empty($userFollowers)): ?>
-                    <?= render_status_card([
-                        'variant' => 'purple',
-                        'icon' => 'fa-solid fa-users',
-                        'title' => __('theme.profile.no_followers'),
-                        'message' => __('theme.profile.no_followers_desc'),
-                    ]) ?>
+            <div class="tab-pane <?= ($activeTab === 'followers') ? 'active' : '' ?>" id="tab-followers" data-tab="followers" data-loaded="<?= ($activeTab === 'followers') ? '1' : '0' ?>" data-error-text="<?= sanitize(__('theme.profile.tab_error')) ?>" role="tabpanel">
+                <?php if ($activeTab === 'followers'): ?>
+                    <?php load_partial('user/partials/tabs/tab-followers', get_defined_vars()); ?>
                 <?php else: ?>
-                    <div class="profile-user-grid">
-                        <?php foreach ($userFollowers as $follower): ?>
-                            <?php
-                            $fId = (int)($follower['id'] ?? 0);
-                            $fName = (string)($follower['username'] ?? '');
-                            $fAvatar = (string)($follower['avatar'] ?? '');
-                            $fTitle = (string)($follower['custom_title'] ?? '');
-                            $fRep = (int)($follower['reputation'] ?? 0);
-                            $fInitials = mb_strtoupper(mb_substr($fName !== '' ? $fName : 'U', 0, 2, 'UTF-8'), 'UTF-8');
-                            $fUrl = route('user.profile', ['username' => $fName, 'id' => (string)$fId]);
-                            ?>
-                            <a href="<?= sanitize($fUrl) ?>" class="profile-user-card">
-                                <div class="profile-user-card__avatar">
-                                    <?php if ($fAvatar !== ''): ?>
-                                        <img src="<?= sanitize($fAvatar) ?>" alt="<?= sanitize($fName) ?>" />
-                                    <?php else: ?>
-                                        <div class="avatar-fallback"><?= sanitize($fInitials) ?></div>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="profile-user-card__info">
-                                    <span class="profile-user-card__name"><?= sanitize($fName) ?></span>
-                                    <?php if ($fTitle !== ''): ?>
-                                        <span class="profile-user-card__title"><?= sanitize($fTitle) ?></span>
-                                    <?php endif; ?>
-                                    <span class="profile-user-card__rep">
-                                        <i class="fa-solid fa-award mr-1"></i><?= number_format($fRep) ?>
-                                    </span>
-                                </div>
-                            </a>
-                        <?php endforeach; ?>
-                    </div>
+                    <?php load_partial('user/partials/tabs/tab-skeleton', get_defined_vars()); ?>
                 <?php endif; ?>
             </div>
 
-            <div class="tab-pane" id="tab-friends" role="tabpanel">
-                <?php if (!$canViewFriends): ?>
-                    <?= render_status_card([
-                        'variant' => 'purple',
-                        'icon' => 'fa-solid fa-lock',
-                        'title' => __('theme.profile.friends_hidden'),
-                        'message' => __('theme.profile.friends_hidden_desc'),
-                    ]) ?>
-                <?php elseif (empty($userFriends)): ?>
-                    <?= render_status_card([
-                        'variant' => 'purple',
-                        'icon' => 'fa-solid fa-user-group',
-                        'title' => __('theme.profile.no_friends'),
-                        'message' => __('theme.profile.no_friends_desc'),
-                    ]) ?>
+            <div class="tab-pane <?= ($activeTab === 'friends') ? 'active' : '' ?>" id="tab-friends" data-tab="friends" data-loaded="<?= ($activeTab === 'friends') ? '1' : '0' ?>" data-error-text="<?= sanitize(__('theme.profile.tab_error')) ?>" role="tabpanel">
+                <?php if ($activeTab === 'friends'): ?>
+                    <?php load_partial('user/partials/tabs/tab-friends', get_defined_vars()); ?>
                 <?php else: ?>
-                    <div class="profile-user-grid">
-                        <?php foreach ($userFriends as $friend): ?>
-                            <?php
-                            $frId = (int)($friend['id'] ?? 0);
-                            $frName = (string)($friend['username'] ?? '');
-                            $frAvatar = (string)($friend['avatar'] ?? '');
-                            $frTitle = (string)($friend['custom_title'] ?? '');
-                            $frRep = (int)($friend['reputation'] ?? 0);
-                            $frInitials = mb_strtoupper(mb_substr($frName !== '' ? $frName : 'U', 0, 2, 'UTF-8'), 'UTF-8');
-                            $frUrl = route('user.profile', ['username' => $frName, 'id' => (string)$frId]);
-                            ?>
-                            <a href="<?= sanitize($frUrl) ?>" class="profile-user-card">
-                                <div class="profile-user-card__avatar">
-                                    <?php if ($frAvatar !== ''): ?>
-                                        <img src="<?= sanitize($frAvatar) ?>" alt="<?= sanitize($frName) ?>" />
-                                    <?php else: ?>
-                                        <div class="avatar-fallback"><?= sanitize($frInitials) ?></div>
-                                    <?php endif; ?>
-                                </div>
-                                <div class="profile-user-card__info">
-                                    <span class="profile-user-card__name"><?= sanitize($frName) ?></span>
-                                    <?php if ($frTitle !== ''): ?>
-                                        <span class="profile-user-card__title"><?= sanitize($frTitle) ?></span>
-                                    <?php endif; ?>
-                                    <span class="profile-user-card__rep">
-                                        <i class="fa-solid fa-award mr-1"></i><?= number_format($frRep) ?>
-                                    </span>
-                                </div>
-                            </a>
-                        <?php endforeach; ?>
-                    </div>
+                    <?php load_partial('user/partials/tabs/tab-skeleton', get_defined_vars()); ?>
                 <?php endif; ?>
             </div>
 
             <?php if ($showVisitorsTab): ?>
-                <div class="tab-pane" id="tab-visitors" role="tabpanel">
-                    <?php if (empty($userVisitors)): ?>
-                        <?= render_status_card([
-                            'variant' => 'purple',
-                            'icon' => 'fa-solid fa-eye',
-                            'title' => __('theme.profile.no_visitors'),
-                            'message' => __('theme.profile.no_visitors_desc'),
-                        ]) ?>
+                <div class="tab-pane <?= ($activeTab === 'visitors') ? 'active' : '' ?>" id="tab-visitors" data-tab="visitors" data-loaded="<?= ($activeTab === 'visitors') ? '1' : '0' ?>" data-error-text="<?= sanitize(__('theme.profile.tab_error')) ?>" role="tabpanel">
+                    <?php if ($activeTab === 'visitors'): ?>
+                        <?php load_partial('user/partials/tabs/tab-visitors', get_defined_vars()); ?>
                     <?php else: ?>
-                        <div class="profile-user-grid">
-                            <?php foreach ($userVisitors as $visitor): ?>
-                                <?php
-                                $vId = (int)($visitor['id'] ?? 0);
-                                $vName = (string)($visitor['username'] ?? '');
-                                $vAvatar = (string)($visitor['avatar'] ?? '');
-                                $vTitle = (string)($visitor['custom_title'] ?? '');
-                                $vDate = (string)($visitor['visited_at'] ?? '');
-                                $vInitials = mb_strtoupper(mb_substr($vName !== '' ? $vName : 'U', 0, 2, 'UTF-8'), 'UTF-8');
-                                $vUrl = route('user.profile', ['username' => $vName, 'id' => (string)$vId]);
-                                ?>
-                                <a href="<?= sanitize($vUrl) ?>" class="profile-user-card">
-                                    <div class="profile-user-card__avatar">
-                                        <?php if ($vAvatar !== ''): ?>
-                                            <img src="<?= sanitize($vAvatar) ?>" alt="<?= sanitize($vName) ?>" />
-                                        <?php else: ?>
-                                            <div class="avatar-fallback"><?= sanitize($vInitials) ?></div>
-                                        <?php endif; ?>
-                                    </div>
-                                    <div class="profile-user-card__info">
-                                        <span class="profile-user-card__name"><?= sanitize($vName) ?></span>
-                                        <?php if ($vTitle !== ''): ?>
-                                            <span class="profile-user-card__title"><?= sanitize($vTitle) ?></span>
-                                        <?php endif; ?>
-                                        <span class="profile-user-card__date text-xs text-muted">
-                                            <i class="fa-regular fa-clock mr-1"></i><?= sanitize(function_exists('format_localized_date') ? format_localized_date($vDate) : substr($vDate, 0, 10)) ?>
-                                        </span>
-                                    </div>
-                                </a>
-                            <?php endforeach; ?>
-                        </div>
+                        <?php load_partial('user/partials/tabs/tab-skeleton', get_defined_vars()); ?>
                     <?php endif; ?>
                 </div>
             <?php endif; ?>
 
-            <div class="tab-pane" id="tab-about" role="tabpanel">
-                <?php if ($birthdayFormatted === '' && $uSignature === ''): ?>
-                    <?= render_status_card([
-                        'variant' => 'neutral',
-                        'icon' => 'fa-solid fa-address-card',
-                        'title' => __('theme.profile.about'),
-                        'message' => __('theme.profile.about_empty'),
-                    ]) ?>
+            <div class="tab-pane <?= ($activeTab === 'about') ? 'active' : '' ?>" id="tab-about" data-tab="about" data-loaded="<?= ($activeTab === 'about') ? '1' : '0' ?>" data-error-text="<?= sanitize(__('theme.profile.tab_error')) ?>" role="tabpanel">
+                <?php if ($activeTab === 'about'): ?>
+                    <?php load_partial('user/partials/tabs/tab-about', get_defined_vars()); ?>
                 <?php else: ?>
-                    <div class="profile-about-card">
-                        <?php if ($birthdayFormatted !== ''): ?>
-                            <div class="profile-about-field">
-                                <span class="profile-about-label">
-                                    <i class="fa-solid fa-cake-candles text-primary"></i>
-                                    <span><?= sanitize(__('theme.profile.birthday')) ?></span>
-                                </span>
-                                <span class="profile-about-value"><?= sanitize($birthdayFormatted) ?></span>
-                            </div>
-                        <?php endif; ?>
-
-                        <?php if ($uSignature !== ''): ?>
-                            <div class="profile-about-signature-wrap">
-                                <span class="profile-about-label">
-                                    <i class="fa-solid fa-signature text-primary"></i>
-                                    <span><?= sanitize(__('theme.postbit.signature')) ?></span>
-                                </span>
-                                <div class="profile-about-signature">
-                                    <?= nl2br(sanitize($uSignature)) ?>
-                                </div>
-                            </div>
-                        <?php endif; ?>
-                    </div>
+                    <?php load_partial('user/partials/tabs/tab-skeleton', get_defined_vars()); ?>
                 <?php endif; ?>
             </div>
         </div>

@@ -34,7 +34,7 @@ final class SearchManager
             $this->driver = null;
         } else {
             $this->driver = $driver;
-            $this->store = $store instanceof EntityStoreInterface ? $store : app(EntityStoreInterface::class);
+            $this->store = $store instanceof EntityStoreInterface ? $store : (function_exists('app') && app()->has(EntityStoreInterface::class) ? app(EntityStoreInterface::class) : new \App\Infrastructure\Persistence\NullEntityStore());
         }
         $this->fallbackToSql = $fallbackToSql ?? $this->driver === null;
     }

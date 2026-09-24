@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 $currentUserId = current_user_id() ?? 0;
 $currentUsername = (string)($_SESSION['username'] ?? ($_SESSION['user']['username'] ?? ''));
-$currentUserAvatar = (string)($_SESSION['avatar'] ?? ($_SESSION['user']['avatar'] ?? ''));
+$currentUserAvatar = (function_exists('current_user_avatar') ? current_user_avatar($currentUserId) : \App\Http\Helpers\WebAuthHelper::getUserAvatar($currentUserId));
 $currentUserRole = (string)($_SESSION['role_name'] ?? ($_SESSION['user']['role_name'] ?? __('components.navbar.members')));
 $currentUserPoints = (int)($_SESSION['reputation'] ?? 0);
 $userInitials = mb_strtoupper(mb_substr($currentUsername !== '' ? $currentUsername : 'M', 0, 2, 'UTF-8'), 'UTF-8');
@@ -138,7 +138,7 @@ $sidebarThreads = (array)($forumStats['latest_threads'] ?? []);
                     <?php foreach ($sidebarThreads as $st): ?>
                         <?php
                         $stAuthor = (string)($st->author_name ?? ($st->username ?? __('components.forum.author')));
-                        $stAvatar = (string)($st->author_avatar ?? ($st->avatar ?? ''));
+                        $stAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($st->author_avatar ?? ($st->avatar ?? '')));
                         $stInitials = mb_strtoupper(mb_substr($stAuthor !== '' ? $stAuthor : 'M', 0, 2, 'UTF-8'), 'UTF-8');
                         $stUrl = thread_url($st);
                         ?>
@@ -181,7 +181,7 @@ $sidebarThreads = (array)($forumStats['latest_threads'] ?? []);
                     <?php foreach ($onlineMembersList as $mem): ?>
                         <?php
                         $mName = (string)($mem['username'] ?? '');
-                        $mAvatar = (string)($mem['avatar'] ?? '');
+                        $mAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($mem['avatar'] ?? ''));
                         $mInitials = mb_strtoupper(mb_substr($mName !== '' ? $mName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
                         $mId = (int)($mem['id'] ?? 0);
                         $mUrl = route('user.profile', ['username' => $mName, 'id' => (string)$mId]);

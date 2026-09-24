@@ -8,6 +8,8 @@ return array (
     'announcements' => 
     array (
       'active' => 'Aktif',
+      'active_help' => 'Sitede ziyaretçilere ve üyelere gösterilir.',
+      'active_label' => 'Duyuru aktif',
       'audience_all' => 'Tüm Ziyaretçiler',
       'audience_guests' => 'Sadece Ziyaretçiler',
       'audience_members' => 'Sadece Üyeler',
@@ -17,7 +19,13 @@ return array (
       'confirm_delete' => 'Bu duyuruyu silmek istediğinize emin misiniz?',
       'create_banner' => 'Yeni Duyuru',
       'delete_banner' => 'Duyuruyu Sil',
+      'description' => 'Ziyaretçilere gösterilecek site duyurularını oluşturun ve yönetin.',
+      'dismissable_help' => 'Kullanıcı kapattığında duyuru tekrar gösterilmez.',
+      'dismissable_label' => 'Kullanıcı tarafından kapatılabilir',
+      'empty_description' => 'İlk duyurunuzu soldaki formdan oluşturabilirsiniz.',
+      'empty_title' => 'Henüz duyuru oluşturulmadı',
       'end_date' => 'Bitiş Tarihi',
+      'existing_banners' => 'Mevcut Duyurular',
       'inactive' => 'Pasif',
       'is_active' => 'Durum',
       'is_dismissable' => 'Kapatılabilir',

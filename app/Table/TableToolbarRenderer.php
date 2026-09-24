@@ -14,9 +14,9 @@ final class TableToolbarRenderer
             return '';
         }
 
-        $html = "<div class='p-3.5 sm:p-4 bg-dark-bg/40 border-b border-dark-border flex flex-col gap-3 select-none'>";
-        $html .= "<div class='flex items-center gap-2.5 sm:gap-3'>";
-        $html .= "<div class='flex-1 min-w-0'>";
+        $html = "<div class='admin-table-toolbar'>";
+        $html .= "<div class='admin-table-toolbar__primary'>";
+        $html .= "<div class='admin-table-toolbar__search'>";
 
         if ($table->isSearchWidgetEnabled()) {
             $html .= FormBuilder::create('#', 'GET')
@@ -40,7 +40,7 @@ final class TableToolbarRenderer
                 }
             }
 
-            $html .= "<div class='flex-shrink-0 w-48 min-w-48'>";
+            $html .= "<div class='admin-table-toolbar__sort'>";
             $html .= FormBuilder::create('#', 'GET')
                 ->setWrapForm(false)
                 ->select('table_sort', $sortOptions, [
@@ -56,7 +56,7 @@ final class TableToolbarRenderer
 
         $hasRow2 = $table->isViewToggleEnabled() || $table->isExportEnabled();
         if ($hasRow2) {
-            $html .= "<div class='flex items-center justify-between gap-2.5'>";
+            $html .= "<div class='admin-table-toolbar__secondary'>";
 
             if ($table->isViewToggleEnabled()) {
                 $tableViewTitle = sanitize(__('admin.common.table_view'));
@@ -64,17 +64,17 @@ final class TableToolbarRenderer
                 $tableLabel = sanitize(__('admin.common.table'));
                 $cardsLabel = sanitize(__('admin.common.cards'));
 
-                $html .= "<div class='flex items-center bg-dark-bg border border-dark-border rounded-xl p-1 gap-1 flex-shrink-0'>";
-                $html .= "<button type='button' data-table-view-toggle='table' title='{$tableViewTitle}' aria-label='{$tableViewTitle}' aria-pressed='true' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm flex items-center gap-1.5 cursor-pointer border-0'>";
-                $html .= "<i class='fa-solid fa-table-cells-large text-xs'></i><span class='inline'>{$tableLabel}</span>";
+                $html .= "<div class='admin-table-view-switch'>";
+                $html .= "<button type='button' data-table-view-toggle='table' title='{$tableViewTitle}' aria-label='{$tableViewTitle}' aria-pressed='true' class='admin-table-view-btn admin-table-view-btn--active'>";
+                $html .= "<i class='fa-solid fa-table-cells-large text-xs'></i><span>{$tableLabel}</span>";
                 $html .= "</button>";
-                $html .= "<button type='button' data-table-view-toggle='cards' title='{$cardViewTitle}' aria-label='{$cardViewTitle}' aria-pressed='false' class='px-3.5 py-2 rounded-lg text-xs font-semibold transition-all text-dark-muted hover:text-white hover:bg-dark-hover flex items-center gap-1.5 cursor-pointer border-0'>";
-                $html .= "<i class='fa-solid fa-border-all text-xs'></i><span class='inline'>{$cardsLabel}</span>";
+                $html .= "<button type='button' data-table-view-toggle='cards' title='{$cardViewTitle}' aria-label='{$cardViewTitle}' aria-pressed='false' class='admin-table-view-btn'>";
+                $html .= "<i class='fa-solid fa-border-all text-xs'></i><span>{$cardsLabel}</span>";
                 $html .= "</button>";
                 $html .= "</div>";
             }
 
-            $html .= "<div class='flex items-center gap-2.5 flex-shrink-0'>";
+            $html .= "<div class='admin-table-toolbar__actions'>";
 
             if ($table->isExportEnabled()) {
                 $exportLabel = __('admin.common.export_formats');
@@ -95,7 +95,7 @@ final class TableToolbarRenderer
                     ])
                     ->renderFieldsOnly();
 
-                $html .= "<div class='w-auto min-w-0 data-table-export-container'>{$exportCustomSelectHtml}</div>";
+                $html .= "<div class='data-table-export-container'>{$exportCustomSelectHtml}</div>";
             }
 
             if ($table->isViewToggleEnabled()) {
@@ -115,7 +115,7 @@ final class TableToolbarRenderer
                     ->renderFieldsOnly();
 
                 $cardTitle = sanitize(__('admin.common.card_layout'));
-                $html .= "<div class='w-auto min-w-0 data-card-cols-container hidden' title='{$cardTitle}'>{$cardColsCustomSelectHtml}</div>";
+                $html .= "<div class='data-card-cols-container hidden' title='{$cardTitle}'>{$cardColsCustomSelectHtml}</div>";
             }
 
             $html .= "</div>";
@@ -164,17 +164,17 @@ final class TableToolbarRenderer
             ->renderFieldsOnly();
 
         $requiresConfirmation = $confirmActions !== [] ? 'true' : 'false';
-        $html = "<div class='table-bulk-bar p-4 border-b border-dark-border hidden flex-col sm:flex-row items-center justify-between gap-3' data-bulk-bar data-confirm='{$requiresConfirmation}' data-confirm-actions='{$confirmJson}'>";
-        $html .= "<div class='flex items-center gap-3 text-xs font-bold text-white'>";
-        $html .= "<i class='fa-solid fa-layer-group text-brand-500 text-sm'></i>";
-        $html .= "<span>{$bulkTitle} (<span data-bulk-counter class='text-brand-400 font-extrabold'>0</span>)</span>";
+        $html = "<div class='admin-table-bulk-bar table-bulk-bar hidden' data-bulk-bar data-confirm='{$requiresConfirmation}' data-confirm-actions='{$confirmJson}'>";
+        $html .= "<div class='admin-table-bulk-bar__info'>";
+        $html .= "<i class='fa-solid fa-layer-group'></i>";
+        $html .= "<span>{$bulkTitle} (<span data-bulk-counter class='admin-table-bulk-bar__counter'>0</span>)</span>";
         $html .= "</div>";
 
-        $html .= "<div class='flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto'>";
-        $html .= "<div class='w-full sm:w-52'>{$customSelectHtml}</div>";
+        $html .= "<div class='admin-table-bulk-bar__actions'>";
+        $html .= "<div class='admin-table-bulk-bar__select'>{$customSelectHtml}</div>";
 
-        $html .= "<button type='button' data-bulk-apply class='w-full sm:w-auto justify-center bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition-all shadow-md shadow-brand-600/30 cursor-pointer border-0 flex items-center gap-1.5 flex-shrink-0'>";
-        $html .= "<i class='fa-solid fa-play text-[10px]'></i><span>{$applyLabel}</span>";
+        $html .= "<button type='button' data-bulk-apply class='admin-table-bulk-bar__apply-btn'>";
+        $html .= "<i class='fa-solid fa-play'></i><span>{$applyLabel}</span>";
         $html .= "</button>";
         $html .= "</div>";
         $html .= "</div>";

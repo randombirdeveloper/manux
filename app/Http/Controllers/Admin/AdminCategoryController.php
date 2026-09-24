@@ -187,10 +187,32 @@ class AdminCategoryController extends AbstractAdminController
             ? (string)$body['access_type']
             : null;
 
+        $rawName = $body['name'] ?? null;
+        if (is_array($rawName)) {
+            $service = new \App\Plugins\MultiLanguageContentPlugin\Services\MultiLanguageContentService();
+            $nameValue = $service->encodeTranslations($rawName);
+            if ($nameValue === '') {
+                $nameValue = $creating ? $this->trans('admin.modules.categories.new_category') : '';
+            }
+        } else {
+            $nameValue = (string)($rawName ?? ($creating ? $this->trans('admin.modules.categories.new_category') : ''));
+        }
+
+        $rawDesc = $body['description'] ?? null;
+        if (is_array($rawDesc)) {
+            $service = new \App\Plugins\MultiLanguageContentPlugin\Services\MultiLanguageContentService();
+            $descValue = $service->encodeTranslations($rawDesc);
+            $descValue = $descValue !== '' ? $descValue : null;
+        } else {
+            $descValue = !empty($rawDesc) ? (string)$rawDesc : null;
+        }
+
+        $slugValue = !empty($body['slug']) ? (string)$body['slug'] : null;
+
         return new CategoryWriteData(
-            name: (string)($body['name'] ?? ($creating ? $this->trans('admin.modules.categories.new_category') : '')),
-            slug: !empty($body['slug']) ? (string)$body['slug'] : null,
-            description: !empty($body['description']) ? (string)$body['description'] : null,
+            name: $nameValue,
+            slug: $slugValue,
+            description: $descValue,
             parentId: $parentId > 0 ? $parentId : null,
             icon: !empty($body['icon']) ? (string)$body['icon'] : ($creating ? 'fa-folder' : null),
             image: $uploadedPath ?? ($imageValue !== '' ? $imageValue : null),

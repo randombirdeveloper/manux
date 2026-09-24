@@ -241,22 +241,22 @@ body.menu-open {
     outline-offset: 2px;
 }
 
-.theme-toggle__icon-sun {
-    display: inline-flex !important;
+.site-footer .theme-toggle__icon-sun {
+    display: inline-flex;
 }
 
-.theme-toggle__icon-moon {
-    display: none !important;
+.site-footer .theme-toggle__icon-moon {
+    display: none;
 }
 
-html.light .theme-toggle__icon-sun,
-[data-theme="light"] .theme-toggle__icon-sun {
-    display: none !important;
+html.light .site-footer .theme-toggle__icon-sun,
+[data-theme="light"] .site-footer .theme-toggle__icon-sun {
+    display: none;
 }
 
-html.light .theme-toggle__icon-moon,
-[data-theme="light"] .theme-toggle__icon-moon {
-    display: inline-flex !important;
+html.light .site-footer .theme-toggle__icon-moon,
+[data-theme="light"] .site-footer .theme-toggle__icon-moon {
+    display: inline-flex;
 }
 
 @media (max-width: 767px) {

@@ -57,7 +57,7 @@ class AdminSearchController extends AbstractAdminController
         $queryParams = $request->getQueryParams();
         $q = trim((string)($queryParams['q'] ?? ''));
 
-        if (mb_strlen($q) < 2) {
+        if ($q !== '' && mb_strlen($q) < 2) {
             return $this->json([
                 'success' => true,
                 'data' => [

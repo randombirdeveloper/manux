@@ -215,7 +215,7 @@ final class BlogSliderComponent extends AbstractComponent
 
         $html .= '</div>';
 
-        if ($totalSlides > 1) {
+        if ($totalSlides > 0) {
             $html .= '<div class="blog-hero-controls">';
             $html .= '<button type="button" class="blog-hero-btn blog-hero-btn--prev swiper-button-prev" aria-label="' . htmlspecialchars(__('blog.slider.previous')) . '"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>';
             $html .= '<div class="swiper-pagination blog-hero-pagination" role="tablist"></div>';

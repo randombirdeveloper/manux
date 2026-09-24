@@ -46,8 +46,10 @@ class BlogMediaStorage
         $fileSize = (int)($file['size'] ?? filesize($tmpPath));
 
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mimeType = finfo_file($finfo, $tmpPath) ?: 'application/octet-stream';
-        finfo_close($finfo);
+        $mimeType = ($finfo !== false ? finfo_file($finfo, $tmpPath) : null) ?: 'application/octet-stream';
+        if ($finfo !== false) {
+            finfo_close($finfo);
+        }
 
         if (!in_array($mimeType, $this->allowedMimes, true)) {
             throw new InvalidArgumentException('blog.media.unsupported_type');

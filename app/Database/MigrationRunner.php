@@ -19,7 +19,9 @@ class MigrationRunner
 
     public function runUp(): array
     {
-        $this->connection->acquireLock('migration_runner_lock', 15);
+        if (!$this->connection->acquireLock('migration_runner_lock', 15)) {
+            throw new \RuntimeException('Failed to acquire migration lock.');
+        }
 
         try {
             $pdo = $this->connection->getPdo();
@@ -67,7 +69,9 @@ class MigrationRunner
 
     public function rollback(): array
     {
-        $this->connection->acquireLock('migration_runner_lock', 15);
+        if (!$this->connection->acquireLock('migration_runner_lock', 15)) {
+            throw new \RuntimeException('Failed to acquire migration lock.');
+        }
 
         try {
             $pdo = $this->connection->getPdo();

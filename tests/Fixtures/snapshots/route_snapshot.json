@@ -399,6 +399,151 @@
         "permission": "system.logs",
         "plugin": null
     },
+    "admin.avatar_frames": {
+        "name": "admin.avatar_frames",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\ProfileDecorationPlugin\\Controllers\\AdminAvatarFrameController",
+            "index"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.avatar_frames",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/avatar-frames",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": "profile_decoration"
+    },
+    "admin.avatar_frames.delete": {
+        "name": "admin.avatar_frames.delete",
+        "scope": "web",
+        "methods": [
+            "DELETE"
+        ],
+        "callback": [
+            "App\\Plugins\\ProfileDecorationPlugin\\Controllers\\AdminAvatarFrameController",
+            "destroy"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.avatar_frames",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/avatar-frames/delete/{id}",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": "profile_decoration"
+    },
+    "admin.avatar_frames.edit": {
+        "name": "admin.avatar_frames.edit",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\ProfileDecorationPlugin\\Controllers\\AdminAvatarFrameController",
+            "edit"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.avatar_frames",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/avatar-frames/edit/{id}",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": "profile_decoration"
+    },
+    "admin.avatar_frames.store": {
+        "name": "admin.avatar_frames.store",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\ProfileDecorationPlugin\\Controllers\\AdminAvatarFrameController",
+            "store"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.avatar_frames",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/avatar-frames",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": "profile_decoration"
+    },
+    "admin.avatar_frames.update": {
+        "name": "admin.avatar_frames.update",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\ProfileDecorationPlugin\\Controllers\\AdminAvatarFrameController",
+            "update"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.avatar_frames",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/avatar-frames/update/{id}",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": "profile_decoration"
+    },
     "admin.backups": {
         "name": "admin.backups",
         "scope": "web",
@@ -775,6 +920,64 @@
         ],
         "permission": "member.edit",
         "plugin": null
+    },
+    "admin.blocks.settings": {
+        "name": "admin.blocks.settings",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\UserBlockPlugin\\Controllers\\AdminBlockSettingsController",
+            "index"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.admin_blocks_settings",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/blocks/settings",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": "user_block"
+    },
+    "admin.blocks.settings.update": {
+        "name": "admin.blocks.settings.update",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\UserBlockPlugin\\Controllers\\AdminBlockSettingsController",
+            "update"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.admin_blocks_settings_update",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/blocks/settings",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": "user_block"
     },
     "admin.blog.categories": {
         "name": "admin.blog.categories",
@@ -2342,6 +2545,180 @@
         "permission": null,
         "plugin": null
     },
+    "admin.login_appearance.delete_poster": {
+        "name": "admin.login_appearance.delete_poster",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminLoginAppearanceController",
+            "deletePoster"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.login_appearance_delete",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/themes/login-appearance/delete-poster",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "theme.customize",
+        "plugin": null
+    },
+    "admin.login_appearance.index": {
+        "name": "admin.login_appearance.index",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminLoginAppearanceController",
+            "index"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.login_appearance",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/themes/login-appearance",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "theme.customize",
+        "plugin": null
+    },
+    "admin.login_appearance.preview": {
+        "name": "admin.login_appearance.preview",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminLoginAppearanceController",
+            "preview"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.login_appearance_preview",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/themes/login-appearance/preview",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "theme.customize",
+        "plugin": null
+    },
+    "admin.login_appearance.reset": {
+        "name": "admin.login_appearance.reset",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminLoginAppearanceController",
+            "reset"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.login_appearance_reset",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/themes/login-appearance/reset",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "theme.customize",
+        "plugin": null
+    },
+    "admin.login_appearance.update": {
+        "name": "admin.login_appearance.update",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminLoginAppearanceController",
+            "update"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.login_appearance_update",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/themes/login-appearance",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "theme.customize",
+        "plugin": null
+    },
+    "admin.login_appearance.upload_poster": {
+        "name": "admin.login_appearance.upload_poster",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminLoginAppearanceController",
+            "uploadPoster"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.login_appearance_upload",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/themes/login-appearance/upload-poster",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "theme.customize",
+        "plugin": null
+    },
     "admin.logout": {
         "name": "admin.logout",
         "scope": "web",
@@ -2575,6 +2952,93 @@
         "permission": "system.settings",
         "plugin": null
     },
+    "admin.maintenance.poster.delete": {
+        "name": "admin.maintenance.poster.delete",
+        "scope": "web",
+        "methods": [
+            "DELETE"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMaintenanceController",
+            "deletePoster"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.maintenance_poster_delete",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/maintenance/poster/delete",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
+    "admin.maintenance.poster.reset": {
+        "name": "admin.maintenance.poster.reset",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMaintenanceController",
+            "resetPosters"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.maintenance_poster_reset",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/maintenance/poster/reset",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
+    "admin.maintenance.poster.upload": {
+        "name": "admin.maintenance.poster.upload",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMaintenanceController",
+            "uploadPoster"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.maintenance_poster_upload",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/maintenance/poster/upload",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
     "admin.maintenance.prune": {
         "name": "admin.maintenance.prune",
         "scope": "web",
@@ -2632,6 +3096,64 @@
         ],
         "permission": "system.settings",
         "plugin": null
+    },
+    "admin.mal": {
+        "name": "admin.mal",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\MyAnimeListPlugin\\Controllers\\AdminMalController",
+            "index"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.mal",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/plugins/mal",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": "my_anime_list"
+    },
+    "admin.mal.update": {
+        "name": "admin.mal.update",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\MyAnimeListPlugin\\Controllers\\AdminMalController",
+            "update"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.mal",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/plugins/mal",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": "my_anime_list"
     },
     "admin.media": {
         "name": "admin.media",
@@ -2713,6 +3235,122 @@
         "href": "routes.media_delete",
         "prefix_href": "routes.admin_prefix",
         "slug": "/media/delete",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
+    "admin.media.presets": {
+        "name": "admin.media.presets",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMediaPresetController",
+            "index"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.media_presets",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/media/presets",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
+    "admin.media.presets.delete": {
+        "name": "admin.media.presets.delete",
+        "scope": "web",
+        "methods": [
+            "DELETE"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMediaPresetController",
+            "delete"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.media_presets_delete",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/media/presets/delete",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
+    "admin.media.presets.store": {
+        "name": "admin.media.presets.store",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMediaPresetController",
+            "store"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.media_presets_store",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/media/presets/store",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": "system.settings",
+        "plugin": null
+    },
+    "admin.media.presets.toggle": {
+        "name": "admin.media.presets.toggle",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminMediaPresetController",
+            "toggle"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.media_presets_toggle",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/media/presets/toggle",
         "prefix_slug": "/admin",
         "middlewares": [
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
@@ -3439,6 +4077,64 @@
             "App\\Http\\Middlewares\\AdminAuthMiddleware"
         ],
         "permission": "system.logs",
+        "plugin": null
+    },
+    "admin.password.email": {
+        "name": "admin.password.email",
+        "scope": "web",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminAuthController",
+            "forgotPassword"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.admin_forgot_password_post",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/forgot-password",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": null,
+        "plugin": null
+    },
+    "admin.password.request": {
+        "name": "admin.password.request",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Admin\\AdminAuthController",
+            "showForgotPassword"
+        ],
+        "policy_type": "stable_admin",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.admin_forgot_password",
+        "prefix_href": "routes.admin_prefix",
+        "slug": "/forgot-password",
+        "prefix_slug": "/admin",
+        "middlewares": [
+            "App\\Http\\Middlewares\\AdminAuthMiddleware"
+        ],
+        "permission": null,
         "plugin": null
     },
     "admin.plugins": {
@@ -7022,6 +7718,108 @@
             ]
         }
     },
+    "api.v1.decorations.banner": {
+        "name": "api.v1.decorations.banner",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\ProfileDecorationPlugin\\Controllers\\ProfileDecorationApiController",
+            "setBanner"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/decorations/banner",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "profile_decoration",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                422
+            ]
+        }
+    },
+    "api.v1.decorations.equip_frame": {
+        "name": "api.v1.decorations.equip_frame",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\ProfileDecorationPlugin\\Controllers\\ProfileDecorationApiController",
+            "equipFrame"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/decorations/equip-frame",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "profile_decoration",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                422
+            ]
+        }
+    },
+    "api.v1.decorations.frames": {
+        "name": "api.v1.decorations.frames",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\ProfileDecorationPlugin\\Controllers\\ProfileDecorationApiController",
+            "availableFrames"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/decorations/frames",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "profile_decoration",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400
+            ]
+        }
+    },
     "api.v1.delete.builder.layouts.slug": {
         "name": "api.v1.delete.builder.layouts.slug",
         "scope": "api",
@@ -7373,6 +8171,40 @@
             ]
         }
     },
+    "api.v1.delete.user_blocks.id": {
+        "name": "api.v1.delete.user_blocks.id",
+        "scope": "api",
+        "methods": [
+            "DELETE"
+        ],
+        "callback": [
+            "App\\Plugins\\UserBlockPlugin\\Controllers\\UserBlockApiController",
+            "unblock"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/user-blocks/{id}",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "user_block",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                401,
+                403,
+                404
+            ]
+        }
+    },
     "api.v1.get.admin.audit_logs": {
         "name": "api.v1.get.admin.audit_logs",
         "scope": "api",
@@ -7475,6 +8307,38 @@
                 400,
                 404,
                 422
+            ]
+        }
+    },
+    "api.v1.get.blocks": {
+        "name": "api.v1.get.blocks",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\UserBlockPlugin\\Controllers\\UserBlockApiController",
+            "list"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/blocks",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "user_block",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                401
             ]
         }
     },
@@ -7818,6 +8682,39 @@
                 400,
                 404,
                 422
+            ]
+        }
+    },
+    "api.v1.get.dm.status.id": {
+        "name": "api.v1.get.dm.status.id",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\DmChatApiController",
+            "status"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/dm/status/{id}",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "direct_message",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401
             ]
         }
     },
@@ -8670,6 +9567,39 @@
             ]
         }
     },
+    "api.v1.get.social.media.presets": {
+        "name": "api.v1.get.social.media.presets",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\SocialApiController",
+            "presets"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/social/media/presets",
+        "authenticated": false,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401
+            ]
+        }
+    },
     "api.v1.get.social.pending_requests": {
         "name": "api.v1.get.social.pending_requests",
         "scope": "api",
@@ -9044,6 +9974,41 @@
             ]
         }
     },
+    "api.v1.get.threads.offline": {
+        "name": "api.v1.get.threads.offline",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\DataSaverPlugin\\Http\\Controllers\\OfflineThreadApiController",
+            "export"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/threads/{id}/offline",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "data_saver",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                403,
+                404,
+                422
+            ]
+        }
+    },
     "api.v1.get.threads.thread_id.posts": {
         "name": "api.v1.get.threads.thread_id.posts",
         "scope": "api",
@@ -9209,6 +10174,38 @@
                 400,
                 401,
                 403
+            ]
+        }
+    },
+    "api.v1.get.user_blocks": {
+        "name": "api.v1.get.user_blocks",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\UserBlockPlugin\\Controllers\\UserBlockApiController",
+            "list"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/user-blocks",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "user_block",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                401
             ]
         }
     },
@@ -9522,6 +10519,109 @@
                 400,
                 404,
                 422
+            ]
+        }
+    },
+    "api.v1.mal.link": {
+        "name": "api.v1.mal.link",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\MyAnimeListPlugin\\Controllers\\MalApiController",
+            "link"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/mal/link",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "my_anime_list",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                422
+            ]
+        }
+    },
+    "api.v1.mal.profile": {
+        "name": "api.v1.mal.profile",
+        "scope": "api",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Plugins\\MyAnimeListPlugin\\Controllers\\MalApiController",
+            "show"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/mal/profile/{id}",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "my_anime_list",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                404,
+                422
+            ]
+        }
+    },
+    "api.v1.mal.sync": {
+        "name": "api.v1.mal.sync",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\MyAnimeListPlugin\\Controllers\\MalApiController",
+            "sync"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/mal/sync",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "my_anime_list",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                422,
+                502
             ]
         }
     },
@@ -9904,6 +11004,75 @@
             ]
         }
     },
+    "api.v1.post.blocks.block": {
+        "name": "api.v1.post.blocks.block",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\UserBlockPlugin\\Controllers\\UserBlockApiController",
+            "block"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/blocks/block",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "user_block",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                401,
+                403,
+                422,
+                429
+            ]
+        }
+    },
+    "api.v1.post.blocks.unblock.id": {
+        "name": "api.v1.post.blocks.unblock.id",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\UserBlockPlugin\\Controllers\\UserBlockApiController",
+            "unblock"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/blocks/unblock/{id}",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "user_block",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                401,
+                403,
+                404
+            ]
+        }
+    },
     "api.v1.post.builder.layouts": {
         "name": "api.v1.post.builder.layouts",
         "scope": "api",
@@ -10117,6 +11286,41 @@
             ]
         }
     },
+    "api.v1.post.dm.delete.id": {
+        "name": "api.v1.post.dm.delete.id",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\DmChatApiController",
+            "delete"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/dm/delete/{id}",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "direct_message",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403,
+                404
+            ]
+        }
+    },
     "api.v1.post.dm.read.id": {
         "name": "api.v1.post.dm.read.id",
         "scope": "api",
@@ -10151,6 +11355,39 @@
             ]
         }
     },
+    "api.v1.post.dm.seen.id": {
+        "name": "api.v1.post.dm.seen.id",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\DmChatApiController",
+            "seen"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/dm/seen/{id}",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "direct_message",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401
+            ]
+        }
+    },
     "api.v1.post.dm.send": {
         "name": "api.v1.post.dm.send",
         "scope": "api",
@@ -10182,6 +11419,39 @@
                 400,
                 404,
                 422
+            ]
+        }
+    },
+    "api.v1.post.dm.typing.id": {
+        "name": "api.v1.post.dm.typing.id",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\DmChatApiController",
+            "typing"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/dm/typing/{id}",
+        "authenticated": false,
+        "permission": null,
+        "plugin": "direct_message",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401
             ]
         }
     },
@@ -10353,6 +11623,40 @@
                 403,
                 404,
                 409
+            ]
+        }
+    },
+    "api.v1.post.forum-design.preview-fragment": {
+        "name": "api.v1.post.forum-design.preview-fragment",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\LiveDesignApiController",
+            "previewFragment"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/forum-design/preview-fragment",
+        "authenticated": true,
+        "permission": "theme.customize",
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                403
             ]
         }
     },
@@ -10809,6 +12113,40 @@
             ]
         }
     },
+    "api.v1.post.social.avatar.preset": {
+        "name": "api.v1.post.social.avatar.preset",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\SocialApiController",
+            "selectPresetAvatar"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/social/avatar/preset",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                422
+            ]
+        }
+    },
     "api.v1.post.social.avatar.upload": {
         "name": "api.v1.post.social.avatar.upload",
         "scope": "api",
@@ -10873,6 +12211,40 @@
             "errors": [
                 400,
                 401
+            ]
+        }
+    },
+    "api.v1.post.social.cover.preset": {
+        "name": "api.v1.post.social.cover.preset",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Api\\V1\\SocialApiController",
+            "selectPresetCover"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/social/cover/preset",
+        "authenticated": true,
+        "permission": null,
+        "plugin": null,
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                400,
+                401,
+                422
             ]
         }
     },
@@ -11987,6 +13359,41 @@
             ],
             "errors": [
                 401
+            ]
+        }
+    },
+    "api.v1.post.user_blocks": {
+        "name": "api.v1.post.user_blocks",
+        "scope": "api",
+        "methods": [
+            "POST"
+        ],
+        "callback": [
+            "App\\Plugins\\UserBlockPlugin\\Controllers\\UserBlockApiController",
+            "block"
+        ],
+        "policy_type": "stable_machine",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "path": "/api/v1/user-blocks",
+        "authenticated": true,
+        "permission": null,
+        "plugin": "user_block",
+        "responses": {
+            "success": [
+                200
+            ],
+            "errors": [
+                401,
+                403,
+                422,
+                429
             ]
         }
     },
@@ -14055,6 +15462,33 @@
         "middlewares": [],
         "permission": null,
         "plugin": "media-library"
+    },
+    "messages.index": {
+        "name": "messages.index",
+        "scope": "web",
+        "methods": [
+            "GET"
+        ],
+        "callback": [
+            "App\\Http\\Controllers\\Web\\DirectMessageWebController",
+            "index"
+        ],
+        "policy_type": "localized_public",
+        "navigation": {
+            "home": false,
+            "search": false,
+            "create": false,
+            "notifications": false,
+            "profile": false,
+            "thread": false
+        },
+        "href": "routes.messages",
+        "prefix_href": "",
+        "slug": "/messages",
+        "prefix_slug": "",
+        "middlewares": [],
+        "permission": null,
+        "plugin": null
     },
     "metrics": {
         "name": "metrics",

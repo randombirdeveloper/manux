@@ -11,6 +11,7 @@ const extensionEntries = resolveExtensionEntries(rootDir);
 
 export default defineConfig({
   root: __dirname,
+  base: '/build/',
   plugins: [
     process.env.ANALYZE === 'true'
       ? visualizer({
@@ -41,6 +42,15 @@ export default defineConfig({
         'debug-toolbar': path.resolve(__dirname, 'assets/js/debug-toolbar.js'),
         'blog-slider': path.resolve(__dirname, 'assets/js/blog-slider.js'),
         'blog-hero': path.resolve(__dirname, 'assets/js/blog-hero.js'),
+        messages: path.resolve(__dirname, 'assets/js/pages/messages.js'),
+        'live-designer-style': path.resolve(__dirname, 'assets/css/live-designer.css'),
+        'profile-style': path.resolve(__dirname, 'assets/css/profile.css'),
+        'messages-style': path.resolve(__dirname, 'assets/css/pages/messages.css'),
+        'leaderboard-style': path.resolve(__dirname, 'assets/css/pages/leaderboard.css'),
+        'shop-style': path.resolve(__dirname, 'assets/css/pages/shop.css'),
+        'errors-style': path.resolve(__dirname, 'assets/css/pages/errors.css'),
+        'admin-style': path.resolve(__dirname, 'assets/css/admin.css'),
+        'admin-login-style': path.resolve(__dirname, 'assets/css/admin/login.css'),
         ...extensionEntries,
       },
     },

@@ -26,6 +26,10 @@ final class UploadPathConfig
             return '';
         }
 
+        if (str_starts_with($filename, 'preset:')) {
+            return '/assets/media/avatars/' . substr($filename, 7) . '.webp';
+        }
+
         if (str_starts_with($filename, 'http://') || str_starts_with($filename, 'https://') || str_starts_with($filename, '/')) {
             return $filename;
         }
@@ -47,6 +51,10 @@ final class UploadPathConfig
     {
         if ($filename === null || $filename === '') {
             return null;
+        }
+
+        if (str_starts_with($filename, 'preset:')) {
+            return '/assets/media/banners/' . substr($filename, 7) . '.webp';
         }
 
         if (str_starts_with($filename, 'http://') || str_starts_with($filename, 'https://') || str_starts_with($filename, '/')) {

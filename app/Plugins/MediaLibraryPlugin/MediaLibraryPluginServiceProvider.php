@@ -69,53 +69,20 @@ final class MediaLibraryPluginServiceProvider implements FeatureProviderInterfac
     public function register(RegistrationContext $context): void
     {
         $container = $context;
-        $container->singleton(MediaItemRepositoryInterface::class, function (Container $c): MediaItemRepositoryInterface {
-            return new PdoMediaItemRepository($c->has(Connection::class) ? $c->get(Connection::class) : null);
-        });
-
-        $container->singleton(MediaEntryRepositoryInterface::class, function (Container $c): MediaEntryRepositoryInterface {
-            return new PdoMediaEntryRepository($c->has(Connection::class) ? $c->get(Connection::class) : null);
-        });
-
-        $container->singleton(MediaCustomListRepositoryInterface::class, function (Container $c): MediaCustomListRepositoryInterface {
-            return new PdoMediaCustomListRepository($c->has(Connection::class) ? $c->get(Connection::class) : null);
-        });
-
-        $container->singleton(MediaTierTemplateRepositoryInterface::class, function (Container $c): MediaTierTemplateRepositoryInterface {
-            return new PdoMediaTierTemplateRepository($c->has(Connection::class) ? $c->get(Connection::class) : null);
-        });
-
-        $container->singleton(MediaTierListRepositoryInterface::class, function (Container $c): MediaTierListRepositoryInterface {
-            return new PdoMediaTierListRepository($c->has(Connection::class) ? $c->get(Connection::class) : null);
-        });
-
-        $container->singleton(MediaProviderCacheRepositoryInterface::class, function (Container $c): MediaProviderCacheRepositoryInterface {
-            return new PdoMediaProviderCacheRepository($c->has(Connection::class) ? $c->get(Connection::class) : null);
-        });
-
-        $container->singleton(ProviderHttpClient::class, function (Container $c): ProviderHttpClient {
-            return new ProviderHttpClient($c->get(MediaProviderCacheRepositoryInterface::class));
-        });
-
-        $container->singleton(JikanProviderAdapter::class, function (Container $c): JikanProviderAdapter {
-            return new JikanProviderAdapter($c->get(ProviderHttpClient::class));
-        });
-
-        $container->singleton(MalProviderAdapter::class, function (Container $c): MalProviderAdapter {
-            return new MalProviderAdapter($c->get(ProviderHttpClient::class));
-        });
-
-        $container->singleton(KitsuProviderAdapter::class, function (Container $c): KitsuProviderAdapter {
-            return new KitsuProviderAdapter($c->get(ProviderHttpClient::class));
-        });
-
-        $container->singleton(MangaDexProviderAdapter::class, function (Container $c): MangaDexProviderAdapter {
-            return new MangaDexProviderAdapter($c->get(ProviderHttpClient::class));
-        });
-
-        $container->singleton(MangaUpdatesProviderAdapter::class, function (Container $c): MangaUpdatesProviderAdapter {
-            return new MangaUpdatesProviderAdapter($c->get(ProviderHttpClient::class));
-        });
+        $container->singleton(MediaItemRepositoryInterface::class, fn (Container $c) => new PdoMediaItemRepository($c->has(Connection::class) ? $c->get(Connection::class) : null));
+        $container->singleton(MediaEntryRepositoryInterface::class, fn (Container $c) => new PdoMediaEntryRepository($c->has(Connection::class) ? $c->get(Connection::class) : null));
+        $container->singleton(MediaCustomListRepositoryInterface::class, fn (Container $c) => new PdoMediaCustomListRepository($c->has(Connection::class) ? $c->get(Connection::class) : null));
+        $container->singleton(MediaTierTemplateRepositoryInterface::class, fn (Container $c) => new PdoMediaTierTemplateRepository($c->has(Connection::class) ? $c->get(Connection::class) : null));
+        $container->singleton(MediaTierListRepositoryInterface::class, fn (Container $c) => new PdoMediaTierListRepository($c->has(Connection::class) ? $c->get(Connection::class) : null));
+        $container->singleton(MediaProviderCacheRepositoryInterface::class, fn (Container $c) => new PdoMediaProviderCacheRepository($c->has(Connection::class) ? $c->get(Connection::class) : null));
+        $container->singleton(ProviderHttpClient::class, fn (Container $c) => new ProviderHttpClient($c->get(MediaProviderCacheRepositoryInterface::class)));
+        $container->singleton(JikanProviderAdapter::class, fn (Container $c) => new JikanProviderAdapter($c->get(ProviderHttpClient::class)));
+        $container->singleton(MalProviderAdapter::class, fn (Container $c) => new MalProviderAdapter($c->get(ProviderHttpClient::class)));
+        $container->singleton(KitsuProviderAdapter::class, fn (Container $c) => new KitsuProviderAdapter($c->get(ProviderHttpClient::class)));
+        $container->singleton(MangaDexProviderAdapter::class, fn (Container $c) => new MangaDexProviderAdapter($c->get(ProviderHttpClient::class)));
+        $container->singleton(MangaUpdatesProviderAdapter::class, fn (Container $c) => new MangaUpdatesProviderAdapter($c->get(ProviderHttpClient::class)));
+        $container->singleton(\App\Plugins\Ports\MediaCatalogPort::class, fn (Container $c) => new \App\Plugins\MediaLibraryPlugin\Application\Services\MediaCatalogPortService($c->get(MediaItemRepositoryInterface::class)));
+        $container->singleton(\App\Plugins\Ports\UserProgressPort::class, fn (Container $c) => new \App\Plugins\MediaLibraryPlugin\Application\Services\UserProgressPortService($c->get(MediaEntryRepositoryInterface::class)));
 
         $container->singleton(MediaCatalogSyncService::class, function (Container $c): MediaCatalogSyncService {
             $service = new MediaCatalogSyncService($c->get(MediaItemRepositoryInterface::class));

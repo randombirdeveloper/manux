@@ -6,7 +6,9 @@ load_partial('head', get_defined_vars());
 
 $currentUserId = current_user_id() ?? 0;
 $currentUsername = (string)($_SESSION['username'] ?? ($_SESSION['user']['username'] ?? ''));
-$currentUserAvatar = (string)($_SESSION['avatar'] ?? ($_SESSION['user']['avatar'] ?? ''));
+$currentUserAvatar = !empty($currentUserAvatar)
+    ? (string)$currentUserAvatar
+    : (function_exists('current_user_avatar') ? current_user_avatar($currentUserId) : \App\Http\Helpers\WebAuthHelper::getUserAvatar($currentUserId));
 $userInitials = mb_strtoupper(mb_substr($currentUsername !== '' ? $currentUsername : 'M', 0, 2, 'UTF-8'), 'UTF-8');
 $currentLocale = (string)($_GET['lang'] ?? ($_SESSION['locale'] ?? 'tr'));
 $currentUri = (string)($_SERVER['REQUEST_URI'] ?? '/');
@@ -55,20 +57,21 @@ $toggleAriaLabel = $currentSidebarState === 'full'
         </div>
 
         <div class="header-compact__utilities site-header__utilities">
-            <button type="button" id="theme-toggle" class="theme-toggle" aria-label="<?= sanitize((string)__('theme.header.toggle_theme')) ?>">
-                <i class="fa-solid fa-sun theme-toggle__icon-sun text-xs"></i>
-                <i class="fa-solid fa-moon theme-toggle__icon-moon text-xs"></i>
-            </button>
+            <?php load_partial('theme-mode-toggle', get_defined_vars()); ?>
 
             <?php if ($currentUserId > 0): ?>
                 <?php if (!empty($utilityConfig['notifications'])): ?>
-                    <a href="<?= sanitize(route('notifications.index')) ?>" class="btn btn--ghost btn--icon relative" data-action="open-notifications-drawer" title="<?= sanitize(__('notifications.center.title')) ?>" aria-label="<?= sanitize((string)__('theme.header.notifications')) ?>">
+                    <button type="button" class="btn btn--ghost btn--icon relative" data-action="open-notifications-drawer" title="<?= sanitize(__('notifications.center.title')) ?>" aria-label="<?= sanitize((string)__('theme.header.notifications')) ?>">
                         <i class="fa-regular fa-bell text-sm"></i>
                         <?php if ($unreadNotificationsCount > 0): ?>
                             <span class="notification-indicator"></span>
                         <?php endif; ?>
-                    </a>
+                    </button>
                 <?php endif; ?>
+
+                <a href="<?= sanitize(route('messages.index')) ?>" class="btn btn--ghost btn--icon relative" title="<?= sanitize(__('theme.header.messages')) ?>" aria-label="<?= sanitize((string)__('theme.header.messages')) ?>">
+                    <i class="fa-regular fa-envelope text-sm"></i>
+                </a>
 
                 <?php if (!empty($utilityConfig['account_menu'])): ?>
                     <div class="dropdown" id="header-user-dropdown">
@@ -85,30 +88,34 @@ $toggleAriaLabel = $currentSidebarState === 'full'
                             </span>
                             <i class="fa-solid fa-chevron-down text-[9px] text-dim ml-0.5"></i>
                         </button>
-                        <div class="dropdown-menu dropdown-menu--right w-52" aria-labelledby="user-menu-button" hx-boost="false">
+                        <div class="dropdown-menu dropdown-menu--right w-52" aria-labelledby="user-menu-button">
                             <div class="dropdown-header">
                                 <span class="font-bold text-white block truncate"><?= sanitize($currentUsername) ?></span>
                             </div>
-                            <a href="<?= sanitize(route('user.profile', ['username' => $currentUsername, 'id' => (string)$currentUserId])) ?>" class="dropdown-item" hx-boost="false">
+                            <a href="<?= sanitize(route('user.profile', ['username' => $currentUsername, 'id' => (string)$currentUserId])) ?>" class="dropdown-item">
                                 <i class="fa-solid fa-user text-xs"></i>
                                 <span><?= sanitize((string)__('theme.header.profile')) ?></span>
                             </a>
-                            <a href="<?= sanitize(route('user.settings.index')) ?>" class="dropdown-item" hx-boost="false">
+                            <a href="<?= sanitize(route('user.settings.index')) ?>" class="dropdown-item">
                                 <i class="fa-solid fa-gear text-xs"></i>
                                 <span><?= sanitize((string)__('theme.header.settings')) ?></span>
                             </a>
-                            <a href="<?= sanitize(route('notifications.index')) ?>" class="dropdown-item" hx-boost="false">
+                            <a href="<?= sanitize(route('messages.index')) ?>" class="dropdown-item">
+                                <i class="fa-regular fa-envelope text-xs"></i>
+                                <span><?= sanitize((string)__('theme.header.messages')) ?></span>
+                            </a>
+                            <a href="<?= sanitize(route('notifications.index')) ?>" class="dropdown-item">
                                 <i class="fa-regular fa-bell text-xs"></i>
                                 <span><?= sanitize((string)__('notifications.center.title')) ?></span>
                                 <?php if ($unreadNotificationsCount > 0): ?>
                                     <span class="badge badge--primary ml-auto"><?= $unreadNotificationsCount ?></span>
                                 <?php endif; ?>
                             </a>
-                            <a href="<?= sanitize(route('bookmarks.index')) ?>" class="dropdown-item" hx-boost="false">
+                            <a href="<?= sanitize(route('bookmarks.index')) ?>" class="dropdown-item">
                                 <i class="fa-regular fa-bookmark text-xs"></i>
                                 <span><?= sanitize((string)__('theme.header.bookmarks')) ?></span>
                             </a>
-                            <a href="<?= sanitize(route('subscriptions.index')) ?>" class="dropdown-item" hx-boost="false">
+                            <a href="<?= sanitize(route('subscriptions.index')) ?>" class="dropdown-item">
                                 <i class="fa-solid fa-bell text-xs"></i>
                                 <span><?= sanitize((string)__('theme.header.subscriptions')) ?></span>
                             </a>
@@ -119,7 +126,7 @@ $toggleAriaLabel = $currentSidebarState === 'full'
                             ]) ?>
                             <?php if ($isAdmin): ?>
                                 <div class="dropdown-divider"></div>
-                                <a href="<?= sanitize(function_exists('route') ? route('admin.path') : admin_url()) ?>" class="dropdown-item" hx-boost="false">
+                                <a href="<?= sanitize(function_exists('route') ? route('admin.path') : admin_url()) ?>" class="dropdown-item">
                                     <i class="fa-solid fa-shield-halved text-xs text-primary"></i>
                                     <span><?= sanitize((string)__('theme.header.admin_cp')) ?></span>
                                 </a>

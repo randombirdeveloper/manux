@@ -77,6 +77,52 @@ final class ContainerAutowirer
         ];
     }
 
+    public function canBuild(string $concrete, Container $container, array $visited = []): bool
+    {
+        if (isset($visited[$concrete])) {
+            return false;
+        }
+        $visited[$concrete] = true;
+
+        if (!class_exists($concrete)) {
+            return false;
+        }
+
+        $reflector = new ReflectionClass($concrete);
+        if (!$reflector->isInstantiable()) {
+            return false;
+        }
+
+        $constructor = $reflector->getConstructor();
+        if ($constructor === null) {
+            return true;
+        }
+
+        foreach ($constructor->getParameters() as $parameter) {
+            if ($parameter->isDefaultValueAvailable()) {
+                continue;
+            }
+
+            $type = $parameter->getType();
+            if ($type instanceof ReflectionNamedType && !$type->isBuiltin()) {
+                $typeName = $type->getName();
+                if ($container->hasBindingOrInstance($typeName)) {
+                    continue;
+                }
+                if (interface_exists($typeName) || !class_exists($typeName)) {
+                    return false;
+                }
+                if (!$this->canBuild($typeName, $container, $visited)) {
+                    return false;
+                }
+            } else {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public function build(string $concrete, Container $container): object
     {
         $meta = $this->getConstructorMetadata($concrete);
@@ -89,7 +135,7 @@ final class ContainerAutowirer
         foreach ($meta['parameters'] as $param) {
             if ($param['isClass']) {
                 $typeName = $param['typeName'];
-                if ($param['hasDefault'] && !$container->has($typeName) && !$param['typeIsInstantiable']) {
+                if ($param['hasDefault'] && !$container->has($typeName)) {
                     $dependencies[] = $param['defaultValue'];
                 } else {
                     $dependencies[] = $container->get($typeName);

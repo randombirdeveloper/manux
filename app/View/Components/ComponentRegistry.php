@@ -151,6 +151,12 @@ class ComponentRegistry
                 'default_props' => $component->getDefaultProps(),
                 'editable_props' => $component->getEditableProps(),
                 'owner_plugin' => $this->owners[$name] ?? null,
+                'can_select' => true,
+                'can_move' => true,
+                'can_hide' => true,
+                'can_remove' => true,
+                'accepts_children' => false,
+                'sub_items' => [],
             ];
         }
 
@@ -177,5 +183,52 @@ class ComponentRegistry
             allowedContainers: ['body_wrapper', 'section'],
             isRequired: true
         );
+
+        $headers = [
+            'header-logo' => ['isSingleton' => true, 'icon' => 'fa-signature', 'containers' => ['header', 'topbar', 'column', 'row'], 'props' => ['logo_text' => 'text', 'logo_url' => 'url']],
+            'header-search' => ['isSingleton' => true, 'icon' => 'fa-magnifying-glass', 'containers' => ['header', 'column', 'row'], 'props' => ['placeholder' => 'text']],
+            'header-nav' => ['isSingleton' => false, 'icon' => 'fa-bars', 'containers' => ['header', 'column', 'row'], 'props' => ['show_home' => 'boolean', 'show_categories' => 'boolean']],
+            'header-mode-toggle' => ['isSingleton' => true, 'icon' => 'fa-circle-half-stroke', 'containers' => ['header', 'topbar', 'column', 'row'], 'props' => ['mode' => 'select:auto,midnight,dark,light,ocean']],
+            'header-style-panel' => ['isSingleton' => true, 'icon' => 'fa-palette', 'containers' => ['header', 'column', 'row'], 'props' => []],
+            'header-language' => ['isSingleton' => true, 'icon' => 'fa-globe', 'containers' => ['header', 'topbar', 'column', 'row'], 'props' => []],
+            'header-notifications' => ['isSingleton' => true, 'icon' => 'fa-bell', 'containers' => ['header', 'column', 'row'], 'props' => []],
+            'header-messages' => ['isSingleton' => true, 'icon' => 'fa-envelope', 'containers' => ['header', 'column', 'row'], 'props' => []],
+            'header-account-menu' => ['isSingleton' => true, 'icon' => 'fa-user', 'containers' => ['header', 'topbar', 'column', 'row'], 'props' => []],
+        ];
+
+        foreach ($headers as $name => $cfg) {
+            $this->contracts[$name] = new ComponentContract(
+                name: $name,
+                category: 'header',
+                icon: $cfg['icon'],
+                allowedContainers: $cfg['containers'],
+                isSingleton: $cfg['isSingleton'],
+                editableProps: $cfg['props']
+            );
+        }
+
+        $footers = [
+            'footer-section' => ['type' => 'container', 'icon' => 'fa-table-cells', 'containers' => ['footer', 'body_wrapper'], 'props' => ['variant' => 'select:default,compact,minimal']],
+            'footer-row' => ['type' => 'container', 'icon' => 'fa-grip-lines', 'containers' => ['footer-section', 'footer'], 'props' => []],
+            'footer-column' => ['type' => 'container', 'icon' => 'fa-table-columns', 'containers' => ['footer-row'], 'props' => ['span' => 'number']],
+            'footer-brand' => ['type' => 'component', 'icon' => 'fa-flag', 'containers' => ['footer-column', 'footer', 'column'], 'props' => ['title' => 'text', 'tagline' => 'text']],
+            'footer-description' => ['type' => 'component', 'icon' => 'fa-align-left', 'containers' => ['footer-column', 'footer', 'column'], 'props' => ['text' => 'textarea']],
+            'footer-quick-links' => ['type' => 'component', 'icon' => 'fa-link', 'containers' => ['footer-column', 'footer', 'column'], 'props' => ['links' => 'sortable-list']],
+            'footer-social-links' => ['type' => 'component', 'icon' => 'fa-share-nodes', 'containers' => ['footer-column', 'footer', 'column'], 'props' => ['show_icons' => 'boolean', 'icon_size' => 'select:sm,md,lg', 'links_order' => 'sortable-list']],
+            'footer-newsletter' => ['type' => 'component', 'icon' => 'fa-paper-plane', 'containers' => ['footer-column', 'footer', 'column'], 'props' => ['title' => 'text']],
+            'footer-copyright' => ['type' => 'component', 'icon' => 'fa-copyright', 'containers' => ['footer-column', 'footer', 'column'], 'isSingleton' => true, 'props' => ['text' => 'text']],
+        ];
+
+        foreach ($footers as $name => $cfg) {
+            $this->contracts[$name] = new ComponentContract(
+                name: $name,
+                type: $cfg['type'],
+                category: 'footer',
+                icon: $cfg['icon'],
+                allowedContainers: $cfg['containers'],
+                isSingleton: !empty($cfg['isSingleton']),
+                editableProps: $cfg['props']
+            );
+        }
     }
 }

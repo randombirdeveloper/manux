@@ -7,6 +7,7 @@ namespace App\Http;
 use App\Application\Contracts\LoginSecurityInterface;
 use App\Core\Config;
 use App\Core\Container;
+use App\Http\Middlewares\CorsMiddleware;
 use App\Http\Middlewares\CsrfMiddleware;
 use App\Http\Middlewares\DebugToolbarMiddleware;
 use App\Http\Middlewares\DemoModeMiddleware;
@@ -15,6 +16,7 @@ use App\Http\Middlewares\HtmxMiddleware;
 use App\Http\Middlewares\HttpCacheMiddleware;
 use App\Http\Middlewares\IdempotencyMiddleware;
 use App\Http\Middlewares\LocaleMiddleware;
+use App\Http\Middlewares\MaintenanceMiddleware;
 use App\Http\Middlewares\RateLimiterMiddleware;
 use App\Http\Middlewares\RememberLoginMiddleware;
 use App\Http\Middlewares\RequestIdMiddleware;
@@ -70,6 +72,7 @@ final class PipelineFactory
 
         $instance = match ($class) {
             ErrorHandlingMiddleware::class => new ErrorHandlingMiddleware($this->container),
+            CorsMiddleware::class => new CorsMiddleware(),
             DebugToolbarMiddleware::class => new DebugToolbarMiddleware(),
             RequestIdMiddleware::class => new RequestIdMiddleware(),
             TracingMiddleware::class => new TracingMiddleware(),
@@ -80,6 +83,7 @@ final class PipelineFactory
             HtmxMiddleware::class => new HtmxMiddleware(),
             SecurityHeadersMiddleware::class => new SecurityHeadersMiddleware(),
             DemoModeMiddleware::class => new DemoModeMiddleware(),
+            MaintenanceMiddleware::class => new MaintenanceMiddleware(),
             CsrfMiddleware::class => new CsrfMiddleware(),
             RateLimiterMiddleware::class => new RateLimiterMiddleware(null, 300, 60, 'global'),
             IdempotencyMiddleware::class => $this->createIdempotencyMiddleware(),
@@ -103,6 +107,7 @@ final class PipelineFactory
     {
         return [
             ErrorHandlingMiddleware::class,
+            CorsMiddleware::class,
             DebugToolbarMiddleware::class,
             RequestIdMiddleware::class,
             TracingMiddleware::class,
@@ -113,6 +118,7 @@ final class PipelineFactory
             HtmxMiddleware::class,
             SecurityHeadersMiddleware::class,
             DemoModeMiddleware::class,
+            MaintenanceMiddleware::class,
             CsrfMiddleware::class,
             RateLimiterMiddleware::class,
             IdempotencyMiddleware::class,

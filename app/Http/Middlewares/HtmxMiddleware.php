@@ -46,6 +46,14 @@ final class HtmxMiddleware implements MiddlewareInterface
             }
         }
 
+        if (!$response->hasHeader('X-View-Kind')) {
+            if ($isBoosted) {
+                $response = $response->withHeader('X-View-Kind', 'page');
+            } elseif ($isHtmx) {
+                $response = $response->withHeader('X-View-Kind', 'fragment');
+            }
+        }
+
         return $response;
     }
 }

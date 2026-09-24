@@ -19,7 +19,8 @@ class BlogStatsService
         private readonly BlogPostRepositoryInterface $postRepo,
         private readonly BlogPostRevisionRepositoryInterface $revisionRepo,
         private readonly ?BlogCategoryRepositoryInterface $categoryRepo = null,
-        private readonly ?BlogTagRepositoryInterface $tagRepo = null
+        private readonly ?BlogTagRepositoryInterface $tagRepo = null,
+        private readonly ?HybridCacheManager $cache = null
     ) {}
 
     public function recordPostView(int $postId, string $ipAddress, string $tenantId = 'default'): bool
@@ -112,9 +113,7 @@ class BlogStatsService
     {
         if (method_exists($cache, 'tags')) {
             $cached = $cache->tags(['blog_popular', 'blog'])->get($cacheKey);
-            if (is_array($cached)) {
-                return $cached;
-            }
+            return is_array($cached) ? $cached : null;
         }
 
         $cached = $cache->get($cacheKey);
@@ -254,9 +253,6 @@ class BlogStatsService
 
     private function getCacheManager(): ?HybridCacheManager
     {
-        if (function_exists('app') && app()->has(HybridCacheManager::class)) {
-            return app(HybridCacheManager::class);
-        }
-        return null;
+        return $this->cache;
     }
 }

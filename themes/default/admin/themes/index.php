@@ -3,18 +3,24 @@
 declare(strict_types=1);
 ?>
 
-<div class="space-y-6">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
-                <i class="fa-solid fa-palette text-brand-600"></i>
-                <span><?= sanitize(__('admin.modules.themes.title')) ?></span>
-            </h1>
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-palette"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span><?= sanitize(__('admin.modules.themes.title')) ?></span>
+                </h1>
+            </div>
         </div>
-        <a href="<?= route('admin.themes.add') ?>" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-4 py-2 rounded-full flex items-center gap-2 transition-all">
-            <i class="fa-solid fa-plus"></i>
-            <span><?= sanitize(__('admin.modules.themes.install_theme')) ?></span>
-        </a>
+        <div class="admin-page-hero__actions">
+            <a href="<?= route('admin.themes.add') ?>" class="admin-btn admin-btn--primary">
+                <i class="fa-solid fa-plus"></i>
+                <span><?= sanitize(__('admin.modules.themes.install_theme')) ?></span>
+            </a>
+        </div>
     </div>
 
     <div>

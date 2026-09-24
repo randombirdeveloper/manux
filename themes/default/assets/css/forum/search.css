@@ -170,6 +170,18 @@
     transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
+.search-card__input::-webkit-search-cancel-button,
+.search-card__input::-webkit-search-decoration,
+.search-card__input::-webkit-search-results-button,
+.search-card__input::-webkit-search-results-decoration,
+.category-search__input::-webkit-search-cancel-button,
+.category-search__input::-webkit-search-decoration,
+.category-search__input::-webkit-search-results-button,
+.category-search__input::-webkit-search-results-decoration {
+    display: none;
+    -webkit-appearance: none;
+}
+
 .search-card__input:focus {
     outline: none;
     border-color: var(--color-primary);

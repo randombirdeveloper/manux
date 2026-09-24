@@ -1,14 +1,47 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const container = document.getElementById('global-search-container');
-    const input = document.getElementById('global-search-input') || container?.querySelector('input[name="q"]');
-    const resultsContainer = document.getElementById('global-search-results');
-    if (!input || !resultsContainer) return;
+(() => {
+    let modal = null;
+    let trigger = null;
+    let input = null;
+    let resultsContainer = null;
+    let closeBtn = null;
+    let footerCloseBtn = null;
+    let filterButtons = [];
+    let activeFilter = 'all';
+    let debounceTimer = null;
+    let selectedIndex = -1;
+    let currentItems = [];
+    let abortController = null;
+    let previousFocusedElement = null;
 
-    const uiText = document.querySelector('[data-swal-config]')?.dataset || {};
-    const interpolate = (template, values) => Object.entries(values).reduce(
-        (result, [key, value]) => result.replaceAll(`:${key}`, String(value)),
-        template || ''
-    );
+    const getElements = () => {
+        modal = document.getElementById('admin-search-modal');
+        trigger = document.getElementById('admin-search-trigger') || document.getElementById('global-search-container');
+        input = document.getElementById('admin-search-input');
+        resultsContainer = document.getElementById('global-search-results');
+        closeBtn = document.getElementById('admin-search-close');
+        footerCloseBtn = document.getElementById('admin-search-footer-close');
+        filterButtons = modal ? Array.from(modal.querySelectorAll('.admin-search-filter')) : [];
+        return Boolean(modal && input && resultsContainer);
+    };
+
+    const getUiConfig = () => {
+        const dataset = modal?.dataset || {};
+        const swalConfig = document.querySelector('[data-swal-config]')?.dataset || {};
+        return {
+            searchUrl: dataset.searchUrl || '/admin/search/live',
+            searching: swalConfig.searching || 'Aranıyor...',
+            searchFailed: swalConfig.searchFailed || 'Arama başarısız oldu.',
+            searchNoResults: swalConfig.searchNoResults || 'Sonuç bulunamadı.',
+            all: dataset.all || 'Hepsi',
+            tools: dataset.tools || 'Araçlar',
+            members: dataset.members || 'Üyeler',
+            topics: dataset.topics || 'Konular',
+            categories: dataset.categories || 'Kategoriler',
+            roles: dataset.roles || 'Roller',
+            close: dataset.close || 'Kapat',
+        };
+    };
+
     const safeInternalUrl = (value) => {
         try {
             const parsed = new URL(String(value || ''), window.location.origin);
@@ -17,157 +50,405 @@ document.addEventListener('DOMContentLoaded', () => {
             return '';
         }
     };
-    const safeIconTokens = (value) => String(value || 'fa-circle')
-        .split(/\s+/)
-        .filter(token => /^fa-[a-z0-9-]+$/.test(token));
 
-    let debounceTimer = null;
-    let selectedIndex = -1;
+    const safeIconTokens = (value) => {
+        const raw = String(value || 'fa-link').trim();
+        const normalized = raw.startsWith('fa-') ? raw : `fa-${raw}`;
+        return normalized.split(/\s+/).filter(token => /^fa-[a-z0-9-]+$/.test(token));
+    };
 
-    function hideResults() {
-        resultsContainer.classList.add('hidden');
-        resultsContainer.replaceChildren();
-    }
-
-    function renderStatus(text, isError = false, showSpinner = false) {
-        const wrapper = document.createElement('div');
-        wrapper.className = `p-4 text-center text-xs flex items-center justify-center gap-2 ${isError ? 'text-rose-400' : 'text-dark-muted'}`;
-        if (showSpinner) {
-            const spinner = document.createElement('i');
-            spinner.className = 'fa-solid fa-spinner fa-spin text-brand-600';
-            wrapper.appendChild(spinner);
+    const renderHighlight = (container, text, query) => {
+        container.replaceChildren();
+        const rawText = String(text || '');
+        if (!query) {
+            container.textContent = rawText;
+            return;
         }
+        const lowerText = rawText.toLowerCase();
+        const lowerQuery = query.toLowerCase();
+        let startIndex = 0;
+        let matchIndex = lowerText.indexOf(lowerQuery, startIndex);
+
+        if (matchIndex === -1) {
+            container.textContent = rawText;
+            return;
+        }
+
+        while (matchIndex !== -1) {
+            if (matchIndex > startIndex) {
+                container.appendChild(document.createTextNode(rawText.substring(startIndex, matchIndex)));
+            }
+            const strong = document.createElement('strong');
+            strong.className = 'admin-search-match';
+            strong.textContent = rawText.substring(matchIndex, matchIndex + query.length);
+            container.appendChild(strong);
+
+            startIndex = matchIndex + query.length;
+            matchIndex = lowerText.indexOf(lowerQuery, startIndex);
+        }
+
+        if (startIndex < rawText.length) {
+            container.appendChild(document.createTextNode(rawText.substring(startIndex)));
+        }
+    };
+
+    const normalizeType = (item) => {
+        const rawType = String(item.type || '').toLowerCase();
+        const rawCat = String(item.type_label || item.category || '').toLowerCase();
+
+        if (rawType === 'tools' || rawType === 'tool' || rawType === 'module' || rawCat.includes('araç') || rawCat.includes('tool') || rawCat.includes('werkzeug')) {
+            return 'tools';
+        }
+        if (rawType === 'user' || rawType === 'member' || rawType === 'members' || rawCat.includes('üye') || rawCat.includes('member') || rawCat.includes('mitglied')) {
+            return 'members';
+        }
+        if (rawType === 'category' || rawType === 'categories' || rawCat.includes('kategori') || rawCat.includes('category')) {
+            return 'categories';
+        }
+        if (rawType === 'role' || rawType === 'roles' || rawCat.includes('rol') || rawCat.includes('role')) {
+            return 'roles';
+        }
+        return 'topics';
+    };
+
+    const openModal = () => {
+        if (!getElements()) return;
+        previousFocusedElement = document.activeElement;
+        modal.hidden = false;
+        modal.classList.add('is-open');
+        document.body.classList.add('admin-scroll-locked');
+        if (trigger) {
+            trigger.setAttribute('aria-expanded', 'true');
+        }
+        input.value = '';
+        selectedIndex = -1;
+        currentItems = [];
+        activeFilter = 'all';
+        updateFilterTabs();
+        renderSkeleton();
+        performSearch('');
+        requestAnimationFrame(() => {
+            input.focus();
+        });
+    };
+
+    const closeModal = () => {
+        if (!modal) return;
+        modal.classList.remove('is-open');
+        modal.hidden = true;
+        document.body.classList.remove('admin-scroll-locked');
+        if (trigger) {
+            trigger.setAttribute('aria-expanded', 'false');
+        }
+        if (input) input.value = '';
+        if (resultsContainer) resultsContainer.replaceChildren();
+        selectedIndex = -1;
+        currentItems = [];
+        if (abortController) {
+            abortController.abort();
+            abortController = null;
+        }
+        if (previousFocusedElement && typeof previousFocusedElement.focus === 'function') {
+            previousFocusedElement.focus();
+        }
+    };
+
+    const updateFilterTabs = () => {
+        filterButtons.forEach(btn => {
+            const filter = btn.dataset.filter || 'all';
+            const isActive = filter === activeFilter;
+            btn.classList.toggle('is-active', isActive);
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+    };
+
+    const renderSkeleton = () => {
+        if (!resultsContainer) return;
+        resultsContainer.replaceChildren();
+        const wrapper = document.createElement('div');
+        wrapper.className = 'admin-search-skeleton';
+        wrapper.setAttribute('aria-busy', 'true');
+        for (let i = 0; i < 4; i++) {
+            const item = document.createElement('div');
+            item.className = 'admin-search-skeleton-item';
+            wrapper.appendChild(item);
+        }
+        resultsContainer.appendChild(wrapper);
+    };
+
+    const renderStatus = (text, isError = false) => {
+        if (!resultsContainer) return;
+        resultsContainer.replaceChildren();
+        const wrapper = document.createElement('div');
+        wrapper.className = `admin-search-status ${isError ? 'admin-search-status--error' : ''}`;
         const label = document.createElement('span');
         label.textContent = text || '';
         wrapper.appendChild(label);
-        resultsContainer.replaceChildren(wrapper);
-    }
+        resultsContainer.appendChild(wrapper);
+    };
 
-    function renderResults(items) {
+    const getFilteredItems = () => {
+        if (activeFilter === 'all') {
+            return currentItems;
+        }
+        return currentItems.filter(item => item.normalizedType === activeFilter);
+    };
+
+    const renderResults = () => {
+        if (!resultsContainer) return;
+        const items = getFilteredItems();
+        const query = input?.value.trim() || '';
+
+        if (items.length === 0) {
+            const cfg = getUiConfig();
+            const emptyText = query.length >= 2
+                ? cfg.searchNoResults.replace(':query', query)
+                : cfg.searchNoResults.replace('":query"', '').trim();
+            renderStatus(emptyText || 'Sonuç bulunamadı.');
+            return;
+        }
+
         const list = document.createElement('div');
-        list.className = 'p-2 space-y-1';
-        list.dataset.searchList = '';
+        list.className = 'admin-search-list';
 
         items.forEach((item, index) => {
             const link = document.createElement('a');
             link.href = safeInternalUrl(item.url);
-            link.className = 'search-result-item flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-xs transition-colors hover:bg-brand-600/10 group';
+            link.className = `admin-search-item ${index === selectedIndex ? 'active-keyboard-item' : ''}`;
+            link.setAttribute('role', 'option');
+            link.setAttribute('aria-selected', index === selectedIndex ? 'true' : 'false');
             link.dataset.index = String(index);
 
             const content = document.createElement('div');
-            content.className = 'flex items-center gap-2.5 overflow-hidden flex-1';
+            content.className = 'admin-search-item__content';
+
             const iconBox = document.createElement('span');
-            iconBox.className = 'w-7 h-7 rounded-lg bg-brand-600/15 border border-brand-600/30 flex items-center justify-center text-brand-500 text-xs flex-shrink-0 group-hover:bg-brand-600 group-hover:text-white transition-all';
+            iconBox.className = 'admin-search-item__icon-box';
             const icon = document.createElement('i');
             icon.classList.add('fa-solid', ...safeIconTokens(item.icon));
             iconBox.appendChild(icon);
-            const title = document.createElement('span');
-            title.className = 'text-white font-medium truncate';
-            title.textContent = item.title || '';
-            content.append(iconBox, title);
 
-            const type = document.createElement('span');
-            type.className = 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-white/5 text-dark-muted group-hover:bg-brand-600/20 group-hover:text-brand-400 flex-shrink-0';
-            type.textContent = item.type_label || '';
-            link.append(content, type);
+            const textWrap = document.createElement('div');
+            textWrap.className = 'admin-search-item__text-wrap';
+
+            const title = document.createElement('span');
+            title.className = 'admin-search-item__title';
+            renderHighlight(title, item.title, query);
+            textWrap.appendChild(title);
+
+            content.append(iconBox, textWrap);
+
+            const badge = document.createElement('span');
+            badge.className = 'admin-search-item__badge';
+            badge.textContent = item.type_label || item.normalizedType;
+
+            link.append(content, badge);
+
+            link.addEventListener('mouseenter', () => {
+                selectedIndex = index;
+                updateSelectionHighlight();
+            });
+
+            link.addEventListener('click', (e) => {
+                const targetUrl = safeInternalUrl(item.url);
+                if (!targetUrl) {
+                    e.preventDefault();
+                    return;
+                }
+            });
+
             list.appendChild(link);
         });
 
         resultsContainer.replaceChildren(list);
-    }
+    };
 
-    function updateKeyboardSelection() {
-        const items = resultsContainer.querySelectorAll('.search-result-item');
-        items.forEach((item, index) => {
-            item.classList.toggle('active-keyboard-item', index === selectedIndex);
-            if (index === selectedIndex) {
-                item.scrollIntoView({ block: 'nearest' });
+    const updateSelectionHighlight = () => {
+        if (!resultsContainer) return;
+        const items = resultsContainer.querySelectorAll('.admin-search-item');
+        items.forEach((el, idx) => {
+            const isSelected = idx === selectedIndex;
+            el.classList.toggle('active-keyboard-item', isSelected);
+            el.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            if (isSelected && typeof el.scrollIntoView === 'function') {
+                el.scrollIntoView({ block: 'nearest' });
             }
         });
-    }
+    };
 
-    resultsContainer.classList.add('hidden');
-    resultsContainer.replaceChildren();
+    const performSearch = async (query) => {
+        if (abortController) {
+            abortController.abort();
+        }
+        abortController = new AbortController();
 
-    const hideForShortQuery = () => {
-        if (input.value.trim().length < 2) {
-            hideResults();
+        const cfg = getUiConfig();
+        const searchUrl = cfg.searchUrl;
+        const separator = searchUrl.includes('?') ? '&' : '?';
+        const endpoint = `${searchUrl}${separator}q=${encodeURIComponent(query)}`;
+
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const res = await fetch(endpoint, {
+                headers: {
+                    'Accept': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRF-TOKEN': csrfToken
+                },
+                signal: abortController.signal
+            });
+
+            if (!res.ok) {
+                renderStatus(cfg.searchFailed, true);
+                return;
+            }
+
+            const data = await res.json();
+            const payload = data.data || data;
+            const rawResults = Array.isArray(payload.results)
+                ? payload.results
+                : (Array.isArray(payload) ? payload : []);
+
+            currentItems = rawResults.map(item => ({
+                title: String(item.title || item.name || item.username || ''),
+                url: item.url || '#',
+                icon: item.icon || 'fa-link',
+                type_label: item.type_label || item.category || '',
+                type: item.type || 'tools',
+                normalizedType: normalizeType(item),
+            }));
+
+            selectedIndex = currentItems.length > 0 ? 0 : -1;
+            renderResults();
+        } catch (e) {
+            if (e?.name === 'AbortError') return;
+            renderStatus(cfg.searchFailed, true);
         }
     };
-    input.addEventListener('focus', hideForShortQuery);
-    input.addEventListener('click', hideForShortQuery);
-    input.addEventListener('input', () => {
-        const query = input.value.trim();
+
+    const handleInput = () => {
         clearTimeout(debounceTimer);
+        const query = input.value.trim();
         selectedIndex = -1;
 
-        if (query.length < 2) {
-            hideResults();
+        if (query.length === 1) {
             return;
         }
 
-        resultsContainer.classList.remove('hidden');
-        renderStatus(uiText.searching, false, true);
-        debounceTimer = setTimeout(async () => {
-            const currentQuery = input.value.trim();
-            if (currentQuery.length < 2) {
-                hideResults();
-                return;
-            }
+        renderSkeleton();
 
-            const searchUrl = container?.dataset.searchUrl || input.dataset.searchUrl || '';
-            if (searchUrl === '') {
-                renderStatus(uiText.searchFailed, true);
-                return;
-            }
+        if (query.length === 0) {
+            performSearch('');
+            return;
+        }
 
-            try {
-                const separator = searchUrl.includes('?') ? '&' : '?';
-                const response = await fetch(`${searchUrl}${separator}q=${encodeURIComponent(currentQuery)}`, {
-                    headers: {
-                        'X-Requested-With': 'XMLHttpRequest',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
-                    }
-                });
-                if (!response.ok) throw new Error(String(response.status));
-                const responseBody = await response.json();
-                const payload = responseBody.data || responseBody;
-                const items = Array.isArray(payload.results) ? payload.results : [];
-                if (input.value.trim() !== currentQuery) return;
-                if (items.length === 0) {
-                    renderStatus(interpolate(uiText.searchNoResults, { query: currentQuery }));
-                    return;
-                }
-                renderResults(items);
-            } catch {
-                renderStatus(uiText.searchFailed, true);
-            }
-        }, 250);
-    });
+        debounceTimer = setTimeout(() => {
+            performSearch(query);
+        }, 200);
+    };
 
-    input.addEventListener('keydown', event => {
-        const items = resultsContainer.querySelectorAll('.search-result-item');
-        if (resultsContainer.classList.contains('hidden') || items.length === 0) return;
-        if (event.key === 'ArrowDown') {
-            event.preventDefault();
+    const handleKeydown = (e) => {
+        const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0;
+        const isTriggerKey = (isMac ? e.metaKey : e.ctrlKey) && e.key.toLowerCase() === 'k';
+
+        if (isTriggerKey) {
+            e.preventDefault();
+            if (modal && !modal.hidden && modal.classList.contains('is-open')) {
+                closeModal();
+            } else {
+                openModal();
+            }
+            return;
+        }
+
+        if (!modal || modal.hidden || !modal.classList.contains('is-open')) {
+            return;
+        }
+
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeModal();
+            return;
+        }
+
+        const items = getFilteredItems();
+        if (items.length === 0) return;
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
             selectedIndex = (selectedIndex + 1) % items.length;
-            updateKeyboardSelection();
-        } else if (event.key === 'ArrowUp') {
-            event.preventDefault();
+            updateSelectionHighlight();
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
             selectedIndex = (selectedIndex - 1 + items.length) % items.length;
-            updateKeyboardSelection();
-        } else if (event.key === 'Enter' && selectedIndex >= 0) {
-            event.preventDefault();
-            items[selectedIndex]?.click();
-        } else if (event.key === 'Escape') {
-            hideResults();
+            updateSelectionHighlight();
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            const targetIndex = selectedIndex >= 0 ? selectedIndex : 0;
+            const targetItem = items[targetIndex];
+            if (targetItem) {
+                const targetUrl = safeInternalUrl(targetItem.url);
+                if (targetUrl) {
+                    window.location.href = targetUrl;
+                }
+            }
         }
-    });
+    };
 
-    document.addEventListener('click', event => {
-        if (!event.target.closest('#global-search-container')) {
-            hideResults();
+    const init = () => {
+        if (!getElements()) return;
+
+        if (trigger) {
+            trigger.addEventListener('click', (e) => {
+                e.preventDefault();
+                openModal();
+            });
         }
-    });
-});
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', closeModal);
+        }
+
+        if (footerCloseBtn) {
+            footerCloseBtn.addEventListener('click', closeModal);
+        }
+
+        if (modal) {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+        }
+
+        if (input) {
+            input.addEventListener('input', handleInput);
+        }
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                activeFilter = btn.dataset.filter || 'all';
+                selectedIndex = 0;
+                updateFilterTabs();
+                renderResults();
+            });
+        });
+
+        if (typeof window !== 'undefined' && typeof window._adminSearchCleanup === 'function') {
+            window._adminSearchCleanup();
+        }
+        const onKeydown = handleKeydown;
+        document.addEventListener('keydown', onKeydown);
+        if (typeof window !== 'undefined') {
+            window._adminSearchCleanup = () => {
+                document.removeEventListener('keydown', onKeydown);
+            };
+        }
+    };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();

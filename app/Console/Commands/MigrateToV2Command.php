@@ -14,13 +14,11 @@ final class MigrateToV2Command implements CommandInterface
 {
     private Connection $connection;
     private Translator $translator;
-    private ?ThemeManager $themeManager;
 
-    public function __construct(Connection $connection, Translator $translator, ?ThemeManager $themeManager = null)
+    public function __construct(Connection $connection, Translator $translator)
     {
         $this->connection = $connection;
         $this->translator = $translator;
-        $this->themeManager = $themeManager;
     }
 
     public function getName(): string
@@ -189,8 +187,11 @@ final class MigrateToV2Command implements CommandInterface
         }
     }
 
-    private function hasTable(PDO $pdo, string $tableName): bool
+    private function hasTable(PDO|\App\Database\MemoryPdo $pdo, string $tableName): bool
     {
+        if ($pdo instanceof \App\Database\MemoryPdo) {
+            return $pdo->hasTable($tableName);
+        }
         $driver = (string)$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
         if ($driver === 'sqlite') {
             $stmt = $pdo->prepare("SELECT name FROM sqlite_master WHERE type='table' AND name = :name");

@@ -8,6 +8,7 @@ use App\Http\Psr7Request;
 use App\Http\Psr7Response;
 use App\Plugins\MediaLibraryPlugin\Application\Services\LibraryService;
 use App\Plugins\MediaLibraryPlugin\Application\Services\MediaPolicyService;
+use App\Plugins\MediaLibraryPlugin\Domain\Entities\MediaEntry;
 use App\Plugins\MediaLibraryPlugin\Domain\Enums\MediaLibraryStatus;
 use App\Plugins\MediaLibraryPlugin\Domain\Repositories\MediaEntryRepositoryInterface;
 use Throwable;
@@ -110,7 +111,7 @@ class LibraryApiController
             return $this->json(['error' => __('media.errors.unauthorized')], 401);
         }
 
-        $body = $request->getParsedBody();
+        $body = (array)($request->getParsedBody() ?? []);
         $id = (int)($request->getAttribute('id') ?? ($request->getQueryParams()['id'] ?? ($body['id'] ?? ($body['entry_id'] ?? 0))));
         $entry = $this->entryRepo->findById($id);
         if ($entry === null) {
@@ -139,7 +140,7 @@ class LibraryApiController
             return $this->json(['error' => __('media.errors.unauthorized')], 401);
         }
 
-        $body = $request->getParsedBody();
+        $body = (array)($request->getParsedBody() ?? []);
         $id = (int)($request->getAttribute('id') ?? ($request->getQueryParams()['id'] ?? ($body['id'] ?? ($body['entry_id'] ?? 0))));
         $entry = $this->entryRepo->findById($id);
         if ($entry === null) {
@@ -171,9 +172,9 @@ class LibraryApiController
         return $this->json($stats);
     }
 
-    private function formatEntry(object $entry): array
+    private function formatEntry(MediaEntry $entry): array
     {
-        $mediaItem = method_exists($entry, 'getMediaItem') ? $entry->getMediaItem() : null;
+        $mediaItem = $entry->getMediaItem();
         return [
             'id' => $entry->getId(),
             'user_id' => $entry->getUserId(),

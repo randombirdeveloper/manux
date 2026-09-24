@@ -3,17 +3,21 @@
 declare(strict_types=1);
 ?>
 
-<div class="space-y-6">
-    <div class="flex items-center justify-between">
-        <div>
-            <h1 class="text-2xl font-bold text-white flex items-center gap-3 m-0">
-                <i class="fa-solid fa-envelope-open-text text-brand-600"></i>
-                <span><?= sanitize(__('admin.modules.notification_templates.title')) ?></span>
-            </h1>
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-envelope-open-text"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span><?= sanitize(__('admin.modules.notification_templates.title')) ?></span>
+                </h1>
+            </div>
         </div>
-        <div class="flex items-center gap-3">
-            <a href="<?= route('admin.notification_templates.add') ?>" class="bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs px-5 py-2.5 rounded-full flex items-center gap-2 transition-all cursor-pointer no-underline shadow-md shadow-brand-600/30">
-                <i class="fa-solid fa-plus text-xs"></i>
+        <div class="admin-page-hero__actions">
+            <a href="<?= route('admin.notification_templates.add') ?>" class="admin-btn admin-btn--primary">
+                <i class="fa-solid fa-plus"></i>
                 <span><?= sanitize(__('admin.modules.notification_templates.create_template')) ?></span>
             </a>
         </div>

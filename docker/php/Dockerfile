@@ -9,8 +9,9 @@ RUN apk add --no-cache \
     libpng-dev \
     libzip-dev \
     oniguruma-dev \
+    sqlite-dev \
     mariadb-client \
-    && docker-php-ext-install pdo pdo_mysql intl gd zip opcache pcntl
+    && docker-php-ext-install pdo pdo_mysql pdo_sqlite intl gd zip opcache pcntl
 
 RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers \
     && pecl install redis \
@@ -18,6 +19,13 @@ RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS linux-headers \
     && apk del .build-deps
 
 COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
+
+FROM node:24-alpine AS asset-builder
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
 
 FROM base AS deps-prod
 COPY composer.json composer.lock* ./
@@ -65,6 +73,7 @@ RUN { \
     } > /usr/local/etc/php-fpm.d/zz-docker-prod.conf
 COPY --from=deps-prod /var/www/html/vendor /var/www/html/vendor
 COPY . .
+COPY --from=asset-builder /app/public/build /var/www/html/public/build
 RUN composer dump-autoload --no-dev --optimize
 USER www-data
 EXPOSE 9000

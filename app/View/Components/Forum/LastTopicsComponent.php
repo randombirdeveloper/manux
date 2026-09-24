@@ -37,6 +37,7 @@ class LastTopicsComponent extends AbstractComponent
         return [
             'title' => '',
             'limit' => 8,
+            'manual_order' => [],
         ];
     }
 
@@ -45,6 +46,7 @@ class LastTopicsComponent extends AbstractComponent
         return [
             'title' => 'text',
             'limit' => 'number',
+            'manual_order' => 'sortable-list',
         ];
     }
 
@@ -82,6 +84,16 @@ class LastTopicsComponent extends AbstractComponent
                 $hasError = true;
                 $threads = [];
             }
+        }
+
+        $manualOrder = (array)($p['manual_order'] ?? []);
+        if (!empty($manualOrder) && !empty($threads)) {
+            $orderMap = array_flip(array_map('intval', $manualOrder));
+            usort($threads, static function ($a, $b) use ($orderMap): int {
+                $posA = $orderMap[(int)($a->id ?? 0)] ?? 999999;
+                $posB = $orderMap[(int)($b->id ?? 0)] ?? 999999;
+                return $posA <=> $posB;
+            });
         }
 
         $allTopicsUrl = route('threads.index');
@@ -132,7 +144,7 @@ class LastTopicsComponent extends AbstractComponent
                 $tid = (int)($t->id ?? 0);
                 $topicTitle = $this->sanitize((string)($t->title ?? ''));
                 $authorName = $this->sanitize((string)($t->author_name ?? ($t->username ?? __('admin.common.admin_user'))));
-                $authorAvatar = (string)($t->author_avatar ?? ($t->avatar ?? ''));
+                $authorAvatar = \App\Core\UploadPathConfig::getAvatarUrl((string)($t->author_avatar ?? ($t->avatar ?? '')));
                 $initials = mb_strtoupper(mb_substr($authorName !== '' ? $authorName : 'M', 0, 2, 'UTF-8'), 'UTF-8');
                 $createdAt = substr((string)($t->created_at ?? ''), 0, 10);
                 $replyCount = (int)($t->reply_count ?? ($t->posts_count ?? 0));
@@ -162,7 +174,7 @@ class LastTopicsComponent extends AbstractComponent
 
                 $repliesLabel = sanitize((string)__('messages.replies'));
 
-                $html .= "<article class='last-topics__item'>
+                $html .= "<article class='last-topics__item' data-item-id='{$tid}'>
                     <div class='last-topics__item-avatar'>
                         {$avatarMarkup}
                     </div>

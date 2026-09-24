@@ -39,7 +39,7 @@ class BlogApiController
         }
 
         $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
-        $body = $request->getParsedBody();
+        $body = (array)($request->getParsedBody() ?? []);
         $postId = isset($body['post_id']) && (int)$body['post_id'] > 0 ? (int)$body['post_id'] : null;
 
         $tagsInput = (string)($body['tags'] ?? '');
@@ -146,7 +146,7 @@ class BlogApiController
     {
         $tenantId = (string)($request->getAttribute('tenant_id') ?? 'default');
         $id = (int)($request->getAttribute('id') ?? ($request->getQueryParams()['id'] ?? 0));
-        $body = $request->getParsedBody();
+        $body = (array)($request->getParsedBody() ?? []);
 
         $commentsEnabled = (bool)$this->settingsService->get('comments_enabled', true, $tenantId);
         if (!$commentsEnabled) {

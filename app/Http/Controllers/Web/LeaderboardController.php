@@ -34,8 +34,11 @@ final class LeaderboardController
 
         $leaderboard = $this->queryService->getLeaderboard($period, 50, $sort);
 
-        if ($request->getHeaderLine('X-Requested-With') === 'XMLHttpRequest' || !empty($params['ajax']) || !empty($params['json'])) {
-            return new Psr7Response(200, ['Content-Type' => 'application/json; charset=utf-8'], (string)json_encode([
+        $wantsJson = str_contains($request->getHeaderLine('Accept'), 'application/json');
+        $isExplicitAjax = !empty($params['ajax']) || !empty($params['json']);
+
+        if ($wantsJson || $isExplicitAjax) {
+            return new Psr7Response(200, ['Content-Type' => 'application/json; charset=utf-8', 'X-View-Kind' => 'data'], (string)json_encode([
                 'success' => true,
                 'period' => $period,
                 'sort' => $sort,
@@ -54,6 +57,6 @@ final class LeaderboardController
             'title' => $this->translator->trans('gamification.leaderboard.title'),
         ], 'layouts/main');
 
-        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8'], $html);
+        return new Psr7Response(200, ['Content-Type' => 'text/html; charset=utf-8', 'X-View-Kind' => 'page'], $html);
     }
 }

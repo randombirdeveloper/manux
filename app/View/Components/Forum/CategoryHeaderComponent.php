@@ -48,8 +48,10 @@ final class CategoryHeaderComponent extends AbstractComponent
 
         $p = $this->mergeProps($props);
         $catId = is_object($cat) ? (int)($cat->id ?? 0) : (int)($cat['id'] ?? 0);
-        $catName = $this->sanitize(is_object($cat) ? (string)($cat->name ?? '') : (string)($cat['name'] ?? ''));
-        $catDesc = $this->sanitize(is_object($cat) ? (string)($cat->description ?? '') : (string)($cat['description'] ?? ''));
+        $rawName = is_object($cat) ? ($cat->name ?? '') : ($cat['name'] ?? '');
+        $rawDesc = is_object($cat) ? ($cat->description ?? '') : ($cat['description'] ?? '');
+        $catName = $this->sanitize(localized_value($rawName));
+        $catDesc = $this->sanitize(localized_value($rawDesc));
         $catIcon = trim((string)(is_object($cat) ? ($cat->icon ?? 'fa-folder-open') : ($cat['icon'] ?? 'fa-folder-open')));
         if ($catIcon === '') {
             $catIcon = 'fa-folder-open';

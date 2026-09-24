@@ -131,10 +131,55 @@ final class DefaultSettingsSchema
             'label' => 'admin.modules.settings.maintenance_mode',
             'default' => false,
         ],
+        'maintenance_title' => [
+            'type' => 'text',
+            'label' => 'admin.modules.settings.maintenance_title',
+            'default' => '',
+        ],
+        'maintenance_message' => [
+            'type' => 'textarea',
+            'label' => 'admin.modules.settings.maintenance_message',
+            'default' => '',
+        ],
         'maintenance_mode_reason' => [
             'type' => 'text',
             'label' => 'admin.modules.settings.maintenance_reason',
             'default' => 'admin.modules.settings.maintenance_default_reason',
+        ],
+        'maintenance_start_at' => [
+            'type' => 'text',
+            'label' => 'admin.modules.settings.maintenance_start_at',
+            'default' => '',
+        ],
+        'maintenance_estimated_end_at' => [
+            'type' => 'text',
+            'label' => 'admin.modules.settings.maintenance_estimated_end_at',
+            'default' => '',
+        ],
+        'maintenance_allowed_ips' => [
+            'type' => 'textarea',
+            'label' => 'admin.modules.settings.maintenance_allowed_ips',
+            'default' => '',
+        ],
+        'maintenance_overlay_opacity' => [
+            'type' => 'text',
+            'label' => 'admin.modules.settings.maintenance_overlay_opacity',
+            'default' => '0.82',
+        ],
+        'maintenance_animation_speed' => [
+            'type' => 'text',
+            'label' => 'admin.modules.settings.maintenance_animation_speed',
+            'default' => 'normal',
+        ],
+        'maintenance_sakura_enabled' => [
+            'type' => 'boolean',
+            'label' => 'admin.modules.settings.maintenance_sakura_enabled',
+            'default' => true,
+        ],
+        'maintenance_posters' => [
+            'type' => 'text',
+            'label' => 'admin.modules.settings.maintenance_posters',
+            'default' => '',
         ],
         'threads_per_page' => [
             'type' => 'number',
@@ -201,6 +246,16 @@ final class DefaultSettingsSchema
             'type' => 'boolean',
             'label' => 'admin.modules.settings.birthday_show_age',
             'default' => true,
+        ],
+        'dm_default_privacy' => [
+            'type' => 'select',
+            'label' => 'admin.modules.settings.dm_default_privacy',
+            'options' => [
+                'everyone' => 'messages.privacy_everyone',
+                'friends' => 'messages.privacy_friends',
+                'nobody' => 'messages.privacy_nobody',
+            ],
+            'default' => 'everyone',
         ],
     ];
 }

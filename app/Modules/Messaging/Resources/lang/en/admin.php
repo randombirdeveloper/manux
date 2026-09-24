@@ -9,6 +9,9 @@ return array (
     array (
       'body_template' => 'Body Template',
       'channel' => 'Channel (Mail/Database)',
+      'channel_mail' => 'Email (SMTP)',
+      'channel_database' => 'Database Notification',
+      'channel_broadcast' => 'Realtime Broadcast',
       'confirm_delete' => 'Are you sure you want to delete this notification template?',
       'create_template' => 'Create Template',
       'edit_template' => 'Edit Template',

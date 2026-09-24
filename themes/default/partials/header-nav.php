@@ -15,7 +15,9 @@ $currentUri = (string)($currentUri ?? ($_SERVER['REQUEST_URI'] ?? '/'));
 $currentLocale = (string)($currentLocale ?? ($_GET['lang'] ?? ($_SESSION['locale'] ?? 'tr')));
 $currentUserId = (int)($currentUserId ?? (current_user_id() ?? 0));
 $currentUsername = (string)($_SESSION['username'] ?? ($_SESSION['user']['username'] ?? ''));
-$currentUserAvatar = (string)($_SESSION['avatar'] ?? ($_SESSION['user']['avatar'] ?? ''));
+$currentUserAvatar = !empty($currentUserAvatar)
+    ? (string)$currentUserAvatar
+    : (function_exists('current_user_avatar') ? current_user_avatar($currentUserId) : \App\Http\Helpers\WebAuthHelper::getUserAvatar($currentUserId));
 $userInitials = mb_strtoupper(mb_substr($currentUsername !== '' ? $currentUsername : 'M', 0, 2, 'UTF-8'), 'UTF-8');
 $unreadNotificationsCount = (int)($unreadNotificationsCount ?? 0);
 $isAdmin = !empty($_SESSION['is_admin'])
@@ -34,18 +36,37 @@ $isAdmin = !empty($_SESSION['is_admin'])
     <nav class="navbar site-header__nav" role="navigation" aria-label="<?= sanitize((string)__('components.navbar.name')) ?>">
         <?php foreach ($primaryNav as $navItem): ?>
             <?php
+            $navRoute = (string)($navItem['route'] ?? '');
             $navUrl = (string)($navItem['url'] ?? '/');
             $navLabel = !empty($navItem['label_key']) ? __((string)$navItem['label_key']) : (string)($navItem['label'] ?? '');
             $navIcon = (string)($navItem['icon'] ?? '');
             $navPath = (string)parse_url($navUrl, PHP_URL_PATH);
-            $currentPath = (string)parse_url($currentUri, PHP_URL_PATH);
-            $isActive = ($navPath === '/' && ($currentPath === '/' || $currentPath === ''))
-                || ($navPath !== '/' && $navPath !== '' && str_starts_with($currentPath, $navPath));
+            $cleanCurrentPath = (string)preg_replace('#^/(?:tr|en|de|fr|es|it)(?=/|$)#', '', (string)parse_url($currentUri, PHP_URL_PATH));
+            $cleanCurrentPath = rtrim($cleanCurrentPath, '/') ?: '/';
+            $cleanNavPath = (string)preg_replace('#^/(?:tr|en|de|fr|es|it)(?=/|$)#', '', $navPath);
+            $cleanNavPath = rtrim($cleanNavPath, '/') ?: '/';
+            $currentRouteName = (string)($currentRoute ?? ($current_route_name ?? ($routeName ?? '')));
+
+            $isActive = false;
+            if ($navRoute !== '' && $currentRouteName !== '') {
+                if ($navRoute === 'forum.index' || $navRoute === 'home') {
+                    $isActive = ($currentRouteName === 'forum.index' || $currentRouteName === 'home');
+                } else {
+                    $routePrefix = (string)preg_replace('/\.index$/', '', $navRoute);
+                    $isActive = ($currentRouteName === $navRoute || str_starts_with($currentRouteName, $routePrefix . '.'));
+                }
+            } else {
+                if ($cleanNavPath === '/') {
+                    $isActive = ($cleanCurrentPath === '/');
+                } else {
+                    $isActive = ($cleanCurrentPath === $cleanNavPath || str_starts_with($cleanCurrentPath, $cleanNavPath . '/'));
+                }
+            }
             $hasChildren = !empty($navItem['children']) && is_array($navItem['children']);
             ?>
             <?php if ($hasChildren): ?>
-                <div class="dropdown">
-                    <button type="button" class="dropdown-toggle site-header__nav-link <?= $isActive ? 'site-header__nav-link--active' : '' ?>" aria-expanded="false" aria-haspopup="true">
+                <div class="dropdown" data-nav-item-id="<?= sanitize($navRoute ?: $cleanNavPath) ?>">
+                    <button type="button" class="dropdown-toggle site-header__nav-link <?= $isActive ? 'site-header__nav-link--active' : '' ?>" <?= $isActive ? 'aria-current="page"' : '' ?> data-nav-item-id="<?= sanitize($navRoute ?: $cleanNavPath) ?>" data-nav-route="<?= sanitize($navRoute) ?>" data-nav-path="<?= sanitize($cleanNavPath) ?>" aria-expanded="false" aria-haspopup="true">
                         <?php if ($navIcon !== ''): ?>
                             <i class="<?= sanitize(normalize_fa_icon($navIcon)) ?> text-[11px] <?= $isActive ? 'text-primary' : 'text-dim' ?>"></i>
                         <?php endif; ?>
@@ -70,7 +91,11 @@ $isAdmin = !empty($_SESSION['is_admin'])
                 </div>
             <?php else: ?>
                 <a href="<?= sanitize(url($navUrl)) ?>"
-                   class="site-header__nav-link <?= $isActive ? 'site-header__nav-link--active' : '' ?>">
+                   class="site-header__nav-link <?= $isActive ? 'site-header__nav-link--active' : '' ?>"
+                   <?= $isActive ? 'aria-current="page"' : '' ?>
+                   data-nav-item-id="<?= sanitize($navRoute ?: $cleanNavPath) ?>"
+                   data-nav-route="<?= sanitize($navRoute) ?>"
+                   data-nav-path="<?= sanitize($cleanNavPath) ?>">
                     <?php if ($navIcon !== ''): ?>
                         <i class="<?= sanitize(normalize_fa_icon($navIcon)) ?> text-[11px] <?= $isActive ? 'text-primary' : 'text-dim' ?>"></i>
                     <?php endif; ?>
@@ -81,22 +106,23 @@ $isAdmin = !empty($_SESSION['is_admin'])
     </nav>
 
     <div class="site-header__utilities">
-        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="<?= sanitize((string)__('theme.header.toggle_theme')) ?>">
-            <i class="fa-solid fa-sun theme-toggle__icon-sun text-xs"></i>
-            <i class="fa-solid fa-moon theme-toggle__icon-moon text-xs"></i>
-        </button>
+        <?php load_partial('theme-mode-toggle', get_defined_vars()); ?>
 
 
 
         <?php if ($currentUserId > 0): ?>
             <?php if (!empty($utilityConfig['notifications'])): ?>
-                <a href="<?= sanitize(route('notifications.index')) ?>" class="btn btn--ghost btn--icon relative" data-action="open-notifications-drawer" title="<?= sanitize(__('notifications.center.title')) ?>" aria-label="<?= sanitize((string)__('theme.header.notifications')) ?>">
+                <button type="button" class="btn btn--ghost btn--icon relative" data-action="open-notifications-drawer" title="<?= sanitize(__('notifications.center.title')) ?>" aria-label="<?= sanitize((string)__('theme.header.notifications')) ?>">
                     <i class="fa-regular fa-bell text-sm"></i>
                     <?php if ($unreadNotificationsCount > 0): ?>
                         <span class="notification-indicator"></span>
                     <?php endif; ?>
-                </a>
+                </button>
             <?php endif; ?>
+
+            <a href="<?= sanitize(route('messages.index')) ?>" class="btn btn--ghost btn--icon relative" title="<?= sanitize(__('theme.header.messages')) ?>" aria-label="<?= sanitize((string)__('theme.header.messages')) ?>">
+                <i class="fa-regular fa-envelope text-sm"></i>
+            </a>
 
             <?php if (!empty($utilityConfig['account_menu'])): ?>
                 <div class="dropdown" id="header-user-dropdown">
@@ -113,30 +139,34 @@ $isAdmin = !empty($_SESSION['is_admin'])
                         </span>
                         <i class="fa-solid fa-chevron-down text-[9px] text-dim ml-0.5"></i>
                     </button>
-                    <div class="dropdown-menu dropdown-menu--right w-52" aria-labelledby="user-menu-button" hx-boost="false">
+                    <div class="dropdown-menu dropdown-menu--right w-52" aria-labelledby="user-menu-button">
                         <div class="dropdown-header">
                             <span class="font-bold text-white block truncate"><?= sanitize($currentUsername) ?></span>
                         </div>
-                        <a href="<?= sanitize(route('user.profile', ['username' => $currentUsername, 'id' => (string)$currentUserId])) ?>" class="dropdown-item" hx-boost="false">
+                        <a href="<?= sanitize(route('user.profile', ['username' => $currentUsername, 'id' => (string)$currentUserId])) ?>" class="dropdown-item">
                             <i class="fa-solid fa-user text-xs"></i>
                             <span><?= sanitize((string)__('theme.header.profile')) ?></span>
                         </a>
-                        <a href="<?= sanitize(route('user.settings.index')) ?>" class="dropdown-item" hx-boost="false">
+                        <a href="<?= sanitize(route('user.settings.index')) ?>" class="dropdown-item">
                             <i class="fa-solid fa-gear text-xs"></i>
                             <span><?= sanitize((string)__('theme.header.settings')) ?></span>
                         </a>
-                        <a href="<?= sanitize(route('notifications.index')) ?>" class="dropdown-item" hx-boost="false">
+                        <a href="<?= sanitize(route('messages.index')) ?>" class="dropdown-item">
+                            <i class="fa-regular fa-envelope text-xs"></i>
+                            <span><?= sanitize((string)__('theme.header.messages')) ?></span>
+                        </a>
+                        <a href="<?= sanitize(route('notifications.index')) ?>" class="dropdown-item">
                             <i class="fa-regular fa-bell text-xs"></i>
                             <span><?= sanitize((string)__('notifications.center.title')) ?></span>
                             <?php if ($unreadNotificationsCount > 0): ?>
                                 <span class="badge badge--primary ml-auto"><?= $unreadNotificationsCount ?></span>
                             <?php endif; ?>
                         </a>
-                        <a href="<?= sanitize(route('bookmarks.index')) ?>" class="dropdown-item" hx-boost="false">
+                        <a href="<?= sanitize(route('bookmarks.index')) ?>" class="dropdown-item">
                             <i class="fa-regular fa-bookmark text-xs"></i>
                             <span><?= sanitize((string)__('theme.header.bookmarks')) ?></span>
                         </a>
-                        <a href="<?= sanitize(route('subscriptions.index')) ?>" class="dropdown-item" hx-boost="false">
+                        <a href="<?= sanitize(route('subscriptions.index')) ?>" class="dropdown-item">
                             <i class="fa-solid fa-bell text-xs"></i>
                             <span><?= sanitize((string)__('theme.header.subscriptions')) ?></span>
                         </a>
@@ -147,7 +177,7 @@ $isAdmin = !empty($_SESSION['is_admin'])
                         ]) ?>
                         <?php if ($isAdmin): ?>
                             <div class="dropdown-divider"></div>
-                            <a href="<?= sanitize(function_exists('route') ? route('admin.path') : admin_url()) ?>" class="dropdown-item" hx-boost="false">
+                            <a href="<?= sanitize(function_exists('route') ? route('admin.path') : admin_url()) ?>" class="dropdown-item">
                                 <i class="fa-solid fa-shield-halved text-xs text-primary"></i>
                                 <span><?= sanitize((string)__('theme.header.admin_cp')) ?></span>
                             </a>

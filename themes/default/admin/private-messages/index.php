@@ -3,9 +3,21 @@
 declare(strict_types=1);
 
 ?>
-<div class="flex flex-col gap-4">
-    <div class="flex justify-between items-center">
-        <h3 class="text-xl font-bold m-0"><?= sanitize(__('admin.modules.private_messages.title')) ?></h3>
+<div class="admin-page-container">
+    <div class="admin-page-hero">
+        <div class="admin-page-hero__main">
+            <div class="admin-page-hero__icon">
+                <i class="fa-solid fa-envelope"></i>
+            </div>
+            <div>
+                <h1 class="admin-page-hero__title">
+                    <span><?= sanitize(__('admin.modules.private_messages.title')) ?></span>
+                </h1>
+            </div>
+        </div>
     </div>
-    <?= $tableHtml ?>
+
+    <div>
+        <?= $tableHtml ?>
+    </div>
 </div>

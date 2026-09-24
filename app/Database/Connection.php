@@ -54,22 +54,9 @@ class Connection
                     $this->statementCacheLimit = (int)($this->config['statement_cache_size'] ?? 50);
                     return;
                 }
-                $driver = Env::string('DB_CONNECTION', 'mariadb');
-                if ($driver === 'sqlite') {
-                    $this->config = [
-                        'driver'   => 'sqlite',
-                        'database' => Env::string('DB_SQLITE_DATABASE', \App\Core\Path::storage('database.sqlite')),
-                    ];
-                } else {
-                    $this->config = [
-                        'driver'   => $driver,
-                        'host'     => Env::string('DB_HOST', '127.0.0.1'),
-                        'port'     => Env::int('DB_PORT', 3306),
-                        'database' => Env::string('DB_DATABASE', 'manux'),
-                        'username' => Env::string('DB_USERNAME', 'forum_user'),
-                        'password' => Env::string('DB_PASSWORD', ''),
-                    ];
-                }
+                $resolved = \App\Database\Config\DatabaseConfigResolver::resolve();
+                $defaultDriver = (string)($resolved['default'] ?? 'mariadb');
+                $this->config = $resolved['connections'][$defaultDriver] ?? ($resolved['connections']['mariadb'] ?? ['driver' => $defaultDriver]);
             } else {
                 $this->config = $config;
             }
@@ -94,18 +81,19 @@ class Connection
 
     public function isMariaDb(): bool
     {
-        return strtolower($this->getDriver()) === 'mariadb';
+        $driver = strtolower($this->getDriver());
+        return in_array($driver, ['mariadb', 'mysql'], true) || $this->getPdoDriver() === 'mysql';
     }
 
     public function isMySql(): bool
     {
-        $driver = strtolower($this->getDriver());
-        return $driver === 'mysql' || $driver === 'mariadb';
+        return $this->isMariaDb();
     }
 
     public function isSqlite(): bool
     {
-        return strtolower($this->getDriver()) === 'sqlite';
+        $driver = strtolower($this->getDriver());
+        return $driver === 'sqlite' || $driver === 'memory' || $this->getPdoDriver() === 'sqlite';
     }
 
     public function ping(): bool
@@ -225,10 +213,28 @@ class Connection
         }
     }
 
+    private array $sqliteLockHandles = [];
+
     public function acquireLock(string $name = 'migration_lock', int $timeout = 10): bool
     {
         if ($this->isSqlite()) {
-            return true;
+            $lockPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'forumm_lock_' . md5($name) . '.lock';
+            $handle = @fopen($lockPath, 'c+');
+            if ($handle === false) {
+                return false;
+            }
+
+            $endTime = microtime(true) + max(1, $timeout);
+            while (microtime(true) < $endTime) {
+                if (@flock($handle, LOCK_EX | LOCK_NB)) {
+                    $this->sqliteLockHandles[$name] = $handle;
+                    return true;
+                }
+                usleep(50000);
+            }
+
+            @fclose($handle);
+            return false;
         }
 
         try {
@@ -236,17 +242,24 @@ class Connection
             if ($stmt !== false) {
                 $stmt->execute(['name' => $name, 'timeout' => $timeout]);
                 $row = $stmt->fetch();
-                return is_array($row) && !empty($row['acquired']);
+                return is_array($row) && (int)($row['acquired'] ?? 0) === 1;
             }
-            return true;
+            return false;
         } catch (\Throwable) {
-            return true;
+            return false;
         }
     }
 
     public function releaseLock(string $name = 'migration_lock'): bool
     {
         if ($this->isSqlite()) {
+            if (isset($this->sqliteLockHandles[$name])) {
+                $handle = $this->sqliteLockHandles[$name];
+                @flock($handle, LOCK_UN);
+                @fclose($handle);
+                unset($this->sqliteLockHandles[$name]);
+                return true;
+            }
             return true;
         }
 
@@ -255,11 +268,11 @@ class Connection
             if ($stmt !== false) {
                 $stmt->execute(['name' => $name]);
                 $row = $stmt->fetch();
-                return is_array($row) && !empty($row['released']);
+                return is_array($row) && (int)($row['released'] ?? 0) === 1;
             }
-            return true;
+            return false;
         } catch (\Throwable) {
-            return true;
+            return false;
         }
     }
 }
