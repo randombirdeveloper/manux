@@ -11,7 +11,7 @@ $currentUserAvatar = !empty($currentUserAvatar)
     ? (string)$currentUserAvatar
     : (function_exists('current_user_avatar') ? current_user_avatar($currentUserId) : \App\Http\Helpers\WebAuthHelper::getUserAvatar($currentUserId));
 $userInitials = mb_strtoupper(mb_substr($currentUsername !== '' ? $currentUsername : 'M', 0, 2, 'UTF-8'), 'UTF-8');
-$unreadNotificationsCount = (int)($unreadNotificationsCount ?? 0);
+$unreadNotificationsCount = (int)($unreadNotificationsCount ?? (function_exists('unread_notifications_count') ? unread_notifications_count($currentUserId) : 0));
 $isAdmin = !empty($_SESSION['is_admin'])
     || !empty($_SESSION['user']['is_admin'])
     || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'admin');

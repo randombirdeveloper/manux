@@ -220,4 +220,11 @@ return [
     'search_templates' => 'Search templates...',
     'version_tag' => '(v:version)',
     'blocks_count' => ':count blocks',
+    'preview_warning' => 'Preview Warning',
+    'error' => 'Error',
+    'draft_save_failed' => 'Draft could not be saved.',
+    'publish_error' => 'Publish Error',
+    'send_failed' => 'Sending failed',
+    'new_item' => 'New Item',
+    'add_item' => 'Add Item',
 ];

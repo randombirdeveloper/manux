@@ -3,6 +3,7 @@ import { initTopicActions } from '../topic-actions.js';
 import '../spotlight-modal.js';
 import '../guest-nickname.js';
 import { initNotificationDrawer } from '../notification-drawer.js';
+import { initNotificationBadgePoller } from '../notification-badge-poller.js';
 import { initWebVitals } from './vitals.js';
 import { initSearchPage } from '../search.js';
 import { initAvatarFallbacks } from '../common/avatar-fallback.js';
@@ -21,7 +22,7 @@ if (typeof window !== 'undefined') {
 
 if (typeof window !== 'undefined' && window.htmx) {
   window.htmx.config.defaultSwapStyle = 'innerHTML';
-  window.htmx.config.allowScriptTags = true;
+  window.htmx.config.allowScriptTags = false;
   window.htmx.config.includeIndicatorStyles = false;
 }
 
@@ -496,6 +497,7 @@ const initApp = () => {
   initSearchPage();
   initTopicActions();
   initNotificationDrawer();
+  initNotificationBadgePoller();
   initWebVitals();
   applyStoredStates();
   bindFormValidation();

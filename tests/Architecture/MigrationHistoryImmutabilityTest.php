@@ -34,4 +34,24 @@ final class MigrationHistoryImmutabilityTest extends TestCase
             }
         }
     }
+
+    public function testAllMigrationFilesAreCoveredInManifest(): void
+    {
+        $root = dirname(__DIR__, 2);
+        $checksums = \App\Core\FileLoader::load('database.migration_checksums');
+        $migrationFiles = glob($root . '/database/migrations/*.php');
+        self::assertIsArray($migrationFiles);
+        self::assertNotEmpty($migrationFiles);
+
+        $missing = [];
+        foreach ($migrationFiles as $path) {
+            $file = basename($path);
+            if (!isset($checksums[$file])) {
+                $missing[] = $file;
+            }
+        }
+
+        self::assertEmpty($missing, 'The following migration files are missing checksums: ' . implode(', ', $missing));
+        self::assertCount(count($migrationFiles), $checksums);
+    }
 }

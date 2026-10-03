@@ -3760,7 +3760,14 @@
             "all_purposes": "All Mail Purposes",
             "search_templates": "Search templates...",
             "version_tag": "(v:version)",
-            "blocks_count": ":count blocks"
+            "blocks_count": ":count blocks",
+            "preview_warning": "Preview Warning",
+            "error": "Error",
+            "draft_save_failed": "Draft could not be saved.",
+            "publish_error": "Publish Error",
+            "send_failed": "Sending failed",
+            "new_item": "New Item",
+            "add_item": "Add Item"
         },
         "maintenance": {
             "title": "System Maintenance",
@@ -10619,7 +10626,14 @@
             "all_purposes": "Tüm Gönderim Türleri",
             "search_templates": "Şablonlarda ara...",
             "version_tag": "(v:version)",
-            "blocks_count": ":count blok"
+            "blocks_count": ":count blok",
+            "preview_warning": "Önizleme Uyarısı",
+            "error": "Hata",
+            "draft_save_failed": "Taslak kaydedilemedi.",
+            "publish_error": "Yayımlama Hatası",
+            "send_failed": "Gönderim başarısız",
+            "new_item": "Yeni Madde",
+            "add_item": "Madde Ekle"
         },
         "maintenance": {
             "title": "Sistem Bakımı",
@@ -17478,7 +17492,14 @@
             "all_purposes": "Alle Versandzwecke",
             "search_templates": "Vorlagen durchsuchen...",
             "version_tag": "(v:version)",
-            "blocks_count": ":count Blöcke"
+            "blocks_count": ":count Blöcke",
+            "preview_warning": "Vorschau-Warnung",
+            "error": "Fehler",
+            "draft_save_failed": "Entwurf konnte nicht gespeichert werden.",
+            "publish_error": "Veröffentlichungsfehler",
+            "send_failed": "Senden fehlgeschlagen",
+            "new_item": "Neuer Eintrag",
+            "add_item": "Eintrag hinzufügen"
         },
         "maintenance": {
             "title": "Systemwartung",

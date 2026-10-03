@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 return [
     App\Providers\LoggingServiceProvider::class,
+    App\Providers\CacheServiceProvider::class,
     App\Providers\MailServiceProvider::class,
     App\Providers\IntegrationServiceProvider::class,
     App\Providers\DatabaseServiceProvider::class,

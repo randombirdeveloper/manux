@@ -13,7 +13,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 final class HttpCacheMiddleware implements MiddlewareInterface
 {
     private const ANON_VARY = 'Accept-Encoding, Accept-Language, Accept, HX-Request, X-Requested-With, Cookie, X-Tenant-ID';
-    private const AUTH_VARY = 'Accept-Encoding, Accept-Language, Accept, HX-Request, X-Requested-With, Cookie, X-Tenant-ID';
+    private const AUTH_VARY = 'Authorization, Accept-Encoding, Accept-Language, Accept, HX-Request, X-Requested-With, Cookie, X-Tenant-ID';
 
     private const HASHED_ASSET_PATTERN = '/\.[a-f0-9]{8,}\.(js|css|woff2?|png|jpe?g|webp|avif|svg)$/i';
 
@@ -213,8 +213,9 @@ final class HttpCacheMiddleware implements MiddlewareInterface
 
     private function markPrivateNoStore(ResponseInterface $response): ResponseInterface
     {
+        $response = $response->withHeader('Vary', self::AUTH_VARY);
         $current = $response->getHeaderLine('Cache-Control');
-        if ($current === '' || !str_contains(strtolower($current), 'private')) {
+        if ($current === '' || !str_contains(strtolower($current), 'no-store')) {
             return $response->withHeader('Cache-Control', 'private, no-cache, no-store, must-revalidate');
         }
 
@@ -223,6 +224,7 @@ final class HttpCacheMiddleware implements MiddlewareInterface
 
     private function markPrivateNoCache(ResponseInterface $response): ResponseInterface
     {
+        $response = $response->withHeader('Vary', self::AUTH_VARY);
         return $response->withHeader('Cache-Control', 'private, no-cache, must-revalidate');
     }
 }

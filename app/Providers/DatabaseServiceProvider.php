@@ -51,6 +51,7 @@ class DatabaseServiceProvider extends ServiceProvider
 
         FeatureRegistry::getDefaultInstance()->registerFeatures($this->container);
         \App\Infrastructure\Persistence\LegacyRepositoryAliasRegistrar::register($this->container);
+        \App\Core\FileLoader::requireOnce(\App\Core\Path::app('Modules/module_aliases.php'));
     }
 
     public function boot(): void

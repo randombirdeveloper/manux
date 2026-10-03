@@ -14,8 +14,6 @@ if (isset($router) && $router instanceof Router) {
         ['post', '/forgot-password', ['App\Http\Controllers\Web\AuthWebController', 'forgotPassword']],
         ['get', '/reset-password', ['App\Http\Controllers\Web\AuthWebController', 'showResetPassword']],
         ['post', '/reset-password', ['App\Http\Controllers\Web\AuthWebController', 'resetPassword']],
-        ['get', '/sitemap.xml', ['App\Http\Controllers\Web\SitemapWebController', 'index']],
-        ['get', '/robots.txt', ['App\Http\Controllers\Web\SitemapWebController', 'robots']],
     ];
 
     $appEnv = strtolower(trim((string)($_ENV['APP_ENV'] ?? getenv('APP_ENV') ?: (\App\Core\Config::get('app.env', 'production')))));
@@ -32,6 +30,9 @@ if (isset($router) && $router instanceof Router) {
     }
 
     foreach ($webFallbackRoutes as [$method, $path, $handler]) {
+        if (method_exists($router, 'hasRoute') && $router->hasRoute($method, $path)) {
+            continue;
+        }
         if (method_exists($router, $method)) {
             $router->{$method}($path, $handler);
         }

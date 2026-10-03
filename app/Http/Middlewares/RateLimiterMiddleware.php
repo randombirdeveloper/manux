@@ -7,6 +7,7 @@ namespace App\Http\Middlewares;
 use App\Cache\Cache;
 use App\Exceptions\ExceptionHandler;
 use App\Exceptions\RateLimitExceededException;
+use App\Tenancy\TenantContext;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -34,12 +35,13 @@ class RateLimiterMiddleware implements MiddlewareInterface
             return $handler->handle($request);
         }
 
+        $tenantId = (string)($request->getAttribute('tenant_id') ?? (TenantContext::getCurrentTenant() ?? 'global'));
         $clientIp = $request->getServerParams()['REMOTE_ADDR'] ?? '127.0.0.1';
         $userId = $request->getAttribute('user_id');
         $identifier = $userId ? "user_{$userId}" : "ip_{$clientIp}";
 
         [$limit, $decay] = $this->resolveLimitsForPath($path);
-        $windowKey = 'rate_limit_sliding_' . $this->prefix . '_' . md5($identifier);
+        $windowKey = 'rate_limit_sliding_' . $this->prefix . '_' . $tenantId . '_' . md5($identifier);
         $now = microtime(true);
         $timestamps = $this->getSlidingWindowHits($windowKey, $now, $decay);
 

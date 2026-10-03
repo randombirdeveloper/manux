@@ -55,6 +55,7 @@ class EntityManagerNotificationRepository implements NotificationRepositoryInter
     {
         $notification = $this->find($notificationId);
         if ($notification !== null) {
+            $notification->is_read = 1;
             $notification->read_at = date('Y-m-d H:i:s');
             $this->save($notification);
         }
@@ -65,6 +66,7 @@ class EntityManagerNotificationRepository implements NotificationRepositoryInter
         $unread = $this->findUnreadByUser($userId, 1000);
         $now = date('Y-m-d H:i:s');
         foreach ($unread as $notification) {
+            $notification->is_read = 1;
             $notification->read_at = $now;
             $this->save($notification);
         }

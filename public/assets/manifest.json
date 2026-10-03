@@ -103,12 +103,6 @@
             "sha256": "3b46bdbda97a81c18ba58a9e851fad72ba169969f4894541c7f166b3b7d5afb5",
             "bytes": 2851
         },
-        "css/tailwind.css": {
-            "file": "dist/css/tailwind.921b9ac7f2f4.css",
-            "integrity": "sha384-quS6h72jTlId0XDldjsV2RCZUskY6SQxwMOGkr/SUVGKULypWBeTvGkyi5FVuEaM",
-            "sha256": "921b9ac7f2f49c6691343cb4a00b0b1d8a443dc444ee4544d7af1e446439e5ac",
-            "bytes": 66104
-        },
         "css/theme-default.min.css": {
             "file": "dist/css/theme-default.min.d8724958e377.css",
             "integrity": "sha384-oNNlRyB0Vi0iXcX8aesPDoIkPKcSVr1Pfgp7aqEJBku4+EPYXNoc8kgOcfc+fiQ5",
@@ -296,10 +290,10 @@
             "bytes": 2962
         },
         "js/modules/command-palette.js": {
-            "file": "dist/js/modules/command-palette.b6ba9b8b4485.js",
-            "integrity": "sha384-yCWaUB5XIevQxITJwKKWeLy4ToA1rgXzQsVrjAkauf08cJ2byevr+S7HlqlnPOj/",
-            "sha256": "b6ba9b8b4485e568466a2499a68ff0187b24c722f4b1b6083b65bfbdeb8b2c5e",
-            "bytes": 7868
+            "file": "dist/js/modules/command-palette.254e8d295d88.js",
+            "integrity": "sha384-DdHRe1x7EJALsRMbNXmiM2p7jCqGZD7WDs9Hj3kEz3FK+YiJ9l5UcJpQOy+n4IK9",
+            "sha256": "254e8d295d882d5320bce93fb3534746cf94cb8025b39a04b415d18bd4f7730f",
+            "bytes": 7980
         },
         "js/modules/floating-composer.js": {
             "file": "dist/js/modules/floating-composer.9bfbbff7eb44.js",
@@ -342,12 +336,6 @@
             "integrity": "sha384-B7bYNeRgk/mRyKQozqi3CPHR+uizUm59tZq+g2TOe6wIuBtV86Evnn/y0dvpZu2c",
             "sha256": "619aa3287458b8e781f7b865a275bd4afb45b310d2c4dd177b88688672fde986",
             "bytes": 26217
-        },
-        "js/tailwind-config.js": {
-            "file": "dist/js/tailwind-config.585ed57f8aa6.js",
-            "integrity": "sha384-fpP9dN6U5oWbjzv1gh6ptCaSp0r+hK7luczQLFrbyd7lO4vLKVId/Be3BufdjC63",
-            "sha256": "585ed57f8aa6f28c84498a20dd5a58a69bd79c3821e6a0c9e0b71b4155962656",
-            "bytes": 1043
         },
         "js/theme-customizer.js": {
             "file": "dist/js/theme-customizer.947edcf44ef3.js",

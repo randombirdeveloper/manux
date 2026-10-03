@@ -129,13 +129,75 @@ final class CqrsServiceProvider extends ServiceProvider
             $bus->register(LockThreadCommand::class, new LockThreadHandler($threads));
             $bus->register(BanUserCommand::class, new BanUserHandler($users));
 
-            if ($this->container->has(PostReactionRepositoryInterface::class)) {
-                $reactionRepo = $this->container->get(PostReactionRepositoryInterface::class);
-                $streamProvider = $this->container->has(RealtimeStreamProviderInterface::class)
-                    ? $this->container->get(RealtimeStreamProviderInterface::class)
-                    : null;
+            $redirects = $this->container->has(\App\Modules\Forum\Domain\Repository\ThreadRedirectRepositoryInterface::class)
+                ? $this->container->get(\App\Modules\Forum\Domain\Repository\ThreadRedirectRepositoryInterface::class)
+                : null;
+            $bus->register(\App\Cqrs\Commands\MergeThreadsCommand::class, new \App\Cqrs\Commands\MergeThreadsHandler($threads, $posts, $redirects, $outbox));
+            $bus->register(\App\Cqrs\Commands\MoveThreadCommand::class, new \App\Cqrs\Commands\MoveThreadHandler($threads, $categories, $outbox));
+            $bus->register(\App\Cqrs\Commands\SplitThreadCommand::class, new \App\Cqrs\Commands\SplitThreadHandler($threads, $posts, $outbox));
+
+            $bus->register(\App\Cqrs\Commands\Badge\CreateBadgeCommand::class, \App\Cqrs\Commands\Badge\CreateBadgeHandler::class);
+            $bus->register(\App\Cqrs\Commands\Badge\UpdateBadgeCommand::class, \App\Cqrs\Commands\Badge\UpdateBadgeHandler::class);
+            $bus->register(\App\Cqrs\Commands\Badge\DeleteBadgeCommand::class, \App\Cqrs\Commands\Badge\DeleteBadgeHandler::class);
+
+            $bus->register(\App\Cqrs\Commands\Category\CreateCategoryCommand::class, \App\Cqrs\Commands\Category\CreateCategoryHandler::class);
+            $bus->register(\App\Cqrs\Commands\Category\UpdateCategoryCommand::class, \App\Cqrs\Commands\Category\UpdateCategoryHandler::class);
+            $bus->register(\App\Cqrs\Commands\Category\DeleteCategoryCommand::class, \App\Cqrs\Commands\Category\DeleteCategoryHandler::class);
+
+            $bus->register(\App\Cqrs\Commands\Tag\CreateTagCommand::class, \App\Cqrs\Commands\Tag\CreateTagHandler::class);
+            $bus->register(\App\Cqrs\Commands\Tag\UpdateTagCommand::class, \App\Cqrs\Commands\Tag\UpdateTagHandler::class);
+            $bus->register(\App\Cqrs\Commands\Tag\DeleteTagCommand::class, \App\Cqrs\Commands\Tag\DeleteTagHandler::class);
+
+            $bus->register(\App\Cqrs\Commands\ThreadPrefix\CreateThreadPrefixCommand::class, \App\Cqrs\Commands\ThreadPrefix\CreateThreadPrefixHandler::class);
+            $bus->register(\App\Cqrs\Commands\ThreadPrefix\UpdateThreadPrefixCommand::class, \App\Cqrs\Commands\ThreadPrefix\UpdateThreadPrefixHandler::class);
+            $bus->register(\App\Cqrs\Commands\ThreadPrefix\DeleteThreadPrefixCommand::class, \App\Cqrs\Commands\ThreadPrefix\DeleteThreadPrefixHandler::class);
+
+            $bus->register(\App\Cqrs\Commands\Notification\MarkNotificationReadCommand::class, \App\Cqrs\Commands\Notification\MarkNotificationReadHandler::class);
+            $bus->register(\App\Cqrs\Commands\Notification\MarkAllNotificationsReadCommand::class, \App\Cqrs\Commands\Notification\MarkAllNotificationsReadHandler::class);
+
+            $bus->register(\App\Cqrs\Commands\Bookmark\ToggleBookmarkCommand::class, \App\Cqrs\Commands\Bookmark\ToggleBookmarkHandler::class);
+            $bus->register(\App\Cqrs\Commands\Subscription\ToggleSubscriptionCommand::class, \App\Cqrs\Commands\Subscription\ToggleSubscriptionHandler::class);
+            $bus->register(\App\Cqrs\Commands\Vote\CastVoteCommand::class, \App\Cqrs\Commands\Vote\CastVoteHandler::class);
+
+            $bus->register(\App\Cqrs\Commands\Conversation\SendMessageCommand::class, \App\Cqrs\Commands\Conversation\SendMessageHandler::class);
+            $bus->register(\App\Cqrs\Commands\Conversation\StartConversationCommand::class, \App\Cqrs\Commands\Conversation\StartConversationHandler::class);
+
+            $bus->register(\App\Cqrs\Commands\AutoCloseInactiveThreadsCommand::class, \App\Cqrs\Commands\AutoCloseInactiveThreadsHandler::class);
+            $bus->register(\App\Cqrs\Commands\PublishScheduledContentCommand::class, \App\Cqrs\Commands\PublishScheduledContentHandler::class);
+            $bus->register(\App\Cqrs\Commands\RateThreadCommand::class, \App\Cqrs\Commands\RateThreadHandler::class);
+
+            $bus->register(\App\Cqrs\Commands\Role\CreateRoleCommand::class, \App\Cqrs\Commands\Role\CreateRoleHandler::class);
+            $bus->register(\App\Cqrs\Commands\Role\UpdateRoleCommand::class, \App\Cqrs\Commands\Role\UpdateRoleHandler::class);
+            $bus->register(\App\Cqrs\Commands\Role\DeleteRoleCommand::class, \App\Cqrs\Commands\Role\DeleteRoleHandler::class);
+
+            $bus->register(\App\Cqrs\Commands\Settings\UpdateSettingsCommand::class, \App\Cqrs\Commands\Settings\UpdateSettingsHandler::class);
+            $bus->register(\App\Cqrs\Commands\Token\CreateTokenCommand::class, \App\Cqrs\Commands\Token\CreateTokenHandler::class);
+            $bus->register(\App\Cqrs\Commands\Token\RevokeTokenCommand::class, \App\Cqrs\Commands\Token\RevokeTokenHandler::class);
+            $bus->register(\App\Cqrs\Commands\UpdateWikiPostCommand::class, \App\Cqrs\Commands\UpdateWikiPostHandler::class);
+            $bus->register(\App\Cqrs\Commands\Queue\ReplayFailedJobCommand::class, \App\Cqrs\Commands\Queue\ReplayFailedJobHandler::class);
+
+            $reactionRepo = $this->container->has(PostReactionRepositoryInterface::class)
+                ? $this->container->get(PostReactionRepositoryInterface::class)
+                : null;
+            $streamProvider = $this->container->has(RealtimeStreamProviderInterface::class)
+                ? $this->container->get(RealtimeStreamProviderInterface::class)
+                : null;
+
+            if ($reactionRepo !== null) {
                 $bus->register(AddPostReactionCommand::class, new AddPostReactionHandler($reactionRepo, $posts, $streamProvider, $notifications));
                 $bus->register(RemovePostReactionCommand::class, new RemovePostReactionHandler($reactionRepo, $posts, $streamProvider));
+            } else {
+                $bus->register(AddPostReactionCommand::class, AddPostReactionHandler::class);
+                $bus->register(RemovePostReactionCommand::class, RemovePostReactionHandler::class);
+            }
+
+            $evDisp = $this->container->has(\Psr\EventDispatcher\EventDispatcherInterface::class)
+                ? $this->container->get(\Psr\EventDispatcher\EventDispatcherInterface::class)
+                : null;
+            if ($reactionRepo !== null && $evDisp !== null) {
+                $bus->register(\App\Cqrs\Commands\Reaction\ReactToPostCommand::class, new \App\Cqrs\Commands\Reaction\ReactToPostHandler($reactionRepo, $evDisp, $txManager, $posts));
+            } else {
+                $bus->register(\App\Cqrs\Commands\Reaction\ReactToPostCommand::class, \App\Cqrs\Commands\Reaction\ReactToPostHandler::class);
             }
 
             return $bus;
@@ -161,11 +223,19 @@ final class CqrsServiceProvider extends ServiceProvider
                 $bus->register(GetConversationMessagesQuery::class, new GetConversationMessagesHandler($msgRepo));
             }
 
-            if ($this->container->has(PostReactionRepositoryInterface::class)) {
-                $reactionRepo = $this->container->get(PostReactionRepositoryInterface::class);
+            if ($reactionRepo !== null) {
                 $bus->register(GetPostReactionSummaryQuery::class, new GetPostReactionSummaryHandler($reactionRepo));
                 $bus->register(ListPostReactorsQuery::class, new ListPostReactorsHandler($reactionRepo));
+            } else {
+                $bus->register(GetPostReactionSummaryQuery::class, GetPostReactionSummaryHandler::class);
+                $bus->register(ListPostReactorsQuery::class, ListPostReactorsHandler::class);
             }
+
+            $bus->register(\App\Cqrs\Queries\GetAvailableBadgesQuery::class, \App\Cqrs\Queries\GetAvailableBadgesHandler::class);
+            $bus->register(\App\Cqrs\Queries\GetCategoryListQuery::class, \App\Cqrs\Queries\GetCategoryListHandler::class);
+            $bus->register(\App\Cqrs\Queries\GetPopularTagsQuery::class, \App\Cqrs\Queries\GetPopularTagsHandler::class);
+            $bus->register(\App\Cqrs\Queries\GetUserConversationsQuery::class, \App\Cqrs\Queries\GetUserConversationsHandler::class);
+            $bus->register(\App\Cqrs\Queries\GetUserNotificationsQuery::class, \App\Cqrs\Queries\GetUserNotificationsHandler::class);
 
             return $bus;
         });

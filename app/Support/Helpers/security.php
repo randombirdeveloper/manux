@@ -43,3 +43,13 @@ if (!function_exists('e')) {
         return sanitize($value, $context);
     }
 }
+
+if (!function_exists('csp_nonce')) {
+    function csp_nonce(): string
+    {
+        if (function_exists('app') && app()->has(\App\Http\Security\CspNonceProvider::class)) {
+            return app(\App\Http\Security\CspNonceProvider::class)->getNonce();
+        }
+        return '';
+    }
+}

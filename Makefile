@@ -1,4 +1,4 @@
-.PHONY: help test migrate seed dev check build theme-compile builder-export
+.PHONY: help test migrate seed dev check build theme-compile builder-export cs cs-check
 
 help:
 	@echo "Available commands:"
@@ -7,6 +7,8 @@ help:
 	@echo "  make seed           - Run database seeder"
 	@echo "  make dev            - Start local development server"
 	@echo "  make check          - Run linting and static checks"
+	@echo "  make cs             - Fix PHP code style with php-cs-fixer"
+	@echo "  make cs-check       - Check PHP code style with php-cs-fixer"
 	@echo "  make theme-compile  - Compile active theme production CSS"
 
 test:
@@ -28,6 +30,12 @@ phpstan:
 
 test-js:
 	npm run test:unit
+
+cs:
+	vendor/bin/php-cs-fixer fix
+
+cs-check:
+	vendor/bin/php-cs-fixer check
 
 theme-compile:
 	php bin/console theme:compile

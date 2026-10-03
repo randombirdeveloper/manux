@@ -442,9 +442,9 @@
                 addBtn.type = 'button';
                 addBtn.className = 'admin-btn admin-btn--secondary admin-btn--sm';
                 addBtn.style.marginTop = '6px';
-                addBtn.innerHTML = '<i class="fa-solid fa-plus" style="margin-right: 4px;"></i> Madde Ekle';
+                addBtn.innerHTML = '<i class="fa-solid fa-plus" style="margin-right: 4px;"></i> ' + (config.translations.addItem || '');
                 addBtn.addEventListener('click', () => {
-                    items.push({ title: 'Yeni Madde', description: '', url: '#', badge: '' });
+                    items.push({ title: config.translations.newItem || '', description: '', url: '#', badge: '' });
                     block.props[fieldKey] = items;
                     renderInspector();
                     renderCanvas();
@@ -513,7 +513,7 @@
             } else if (data.message && typeof Swal !== 'undefined') {
                 Swal.fire({
                     icon: 'warning',
-                    title: 'Önizleme Uyarısı',
+                    title: config.translations.previewWarning || '',
                     text: data.message,
                     toast: true,
                     position: 'bottom-end',
@@ -561,15 +561,15 @@
                 if (typeof Swal !== 'undefined') {
                     Swal.fire({
                         icon: 'error',
-                        title: 'Hata',
-                        text: data.message || 'Taslak kaydedilemedi.',
+                        title: config.translations.error || '',
+                        text: data.message || config.translations.draftSaveFailed || '',
                     });
                 }
             }
         })
         .catch(err => {
             if (typeof Swal !== 'undefined') {
-                Swal.fire({ icon: 'error', title: 'Hata', text: err.message });
+                Swal.fire({ icon: 'error', title: config.translations.error || '', text: err.message });
             }
         });
     }
@@ -580,7 +580,7 @@
                 title: config.translations.confirmPublish,
                 icon: 'question',
                 showCancelButton: true,
-                confirmButtonText: 'Yayımla',
+                confirmButtonText: config.translations.publish || '',
                 cancelButtonText: config.translations.cancel,
             }).then(result => {
                 if (result.isConfirmed) {
@@ -626,7 +626,7 @@
                 if (typeof Swal !== 'undefined') {
                     Swal.fire({
                         icon: 'error',
-                        title: 'Yayımlama Hatası',
+                        title: config.translations.publishError || '',
                         text: data.message,
                     });
                 }
@@ -634,7 +634,7 @@
         })
         .catch(err => {
             if (typeof Swal !== 'undefined') {
-                Swal.fire({ icon: 'error', title: 'Hata', text: err.message });
+                Swal.fire({ icon: 'error', title: config.translations.error || '', text: err.message });
             }
         });
     }
@@ -668,7 +668,7 @@
                 })
                 .then(response => {
                     if (!response.ok) {
-                        return response.json().then(json => { throw new Error(json.message || 'Gönderim başarısız'); });
+                        return response.json().then(json => { throw new Error(json.message || config.translations.sendFailed || ''); });
                     }
                     return response.json();
                 })

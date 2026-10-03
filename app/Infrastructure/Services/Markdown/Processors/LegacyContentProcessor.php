@@ -92,14 +92,14 @@ final class LegacyContentProcessor
 
     public function processAlignments(string $content): string
     {
-        $content = (string)preg_replace('/\[center\]([\s\S]*?)\[\/center\]/i', '<div class="text-center" style="text-align: center;">$1</div>', $content);
-        $content = (string)preg_replace('/\[right\]([\s\S]*?)\[\/right\]/i', '<div class="text-right" style="text-align: right;">$1</div>', $content);
-        $content = (string)preg_replace('/\[justify\]([\s\S]*?)\[\/justify\]/i', '<div class="text-justify" style="text-align: justify;">$1</div>', $content);
+        $content = (string)preg_replace('/\[center\]([\s\S]*?)\[\/center\]/i', '<div class="text-center">$1</div>', $content);
+        $content = (string)preg_replace('/\[right\]([\s\S]*?)\[\/right\]/i', '<div class="text-right">$1</div>', $content);
+        $content = (string)preg_replace('/\[justify\]([\s\S]*?)\[\/justify\]/i', '<div class="text-justify">$1</div>', $content);
         return (string)preg_replace_callback(
             '/\[align=(left|center|right|justify)\]([\s\S]*?)\[\/align\]/i',
             function (array $m): string {
                 $dir = strtolower($m[1]);
-                return '<div class="text-' . $dir . '" style="text-align: ' . $dir . ';">' . $m[2] . '</div>';
+                return '<div class="text-' . $dir . '">' . $m[2] . '</div>';
             },
             $content
         );

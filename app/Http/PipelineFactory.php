@@ -23,6 +23,7 @@ use App\Http\Middlewares\RequestIdMiddleware;
 use App\Http\Middlewares\RouteAliasMiddleware;
 use App\Http\Middlewares\SecurityHeadersMiddleware;
 use App\Http\Middlewares\SecuritySessionMiddleware;
+use App\Http\Middlewares\SeoContextMiddleware;
 use App\Http\Middlewares\TenantContextMiddleware;
 use App\Http\Middlewares\TracingMiddleware;
 use Psr\Http\Server\MiddlewareInterface;
@@ -92,7 +93,13 @@ final class PipelineFactory
             DemoModeMiddleware::class => new DemoModeMiddleware(),
             MaintenanceMiddleware::class => new MaintenanceMiddleware(),
             CsrfMiddleware::class => new CsrfMiddleware(),
-            RateLimiterMiddleware::class => new RateLimiterMiddleware(null, 300, 60, 'global'),
+            SeoContextMiddleware::class => new SeoContextMiddleware($this->container->has(\App\Seo\SeoContextFactory::class) ? $this->container->get(\App\Seo\SeoContextFactory::class) : null),
+            RateLimiterMiddleware::class => new RateLimiterMiddleware(
+                $this->container->has(\App\Cache\Cache::class) ? $this->container->get(\App\Cache\Cache::class) : null,
+                (int)Config::get('security.rate_limit.max_attempts', 60),
+                (int)Config::get('security.rate_limit.decay_seconds', 60),
+                'global'
+            ),
             IdempotencyMiddleware::class => $this->createIdempotencyMiddleware(),
             default => class_exists($class) ? new $class() : null,
         };
@@ -129,6 +136,7 @@ final class PipelineFactory
             DemoModeMiddleware::class,
             MaintenanceMiddleware::class,
             CsrfMiddleware::class,
+            SeoContextMiddleware::class,
             RateLimiterMiddleware::class,
             IdempotencyMiddleware::class,
         ];

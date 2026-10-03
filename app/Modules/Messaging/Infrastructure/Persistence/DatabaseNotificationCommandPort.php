@@ -31,7 +31,7 @@ class DatabaseNotificationCommandPort implements NotificationCommandPortInterfac
     {
         return $this->em->updateWhere(
             NotificationEntity::class,
-            ['is_read' => 1],
+            ['is_read' => 1, 'read_at' => date('Y-m-d H:i:s')],
             ['user_id' => $userId, 'is_read' => 0]
         );
     }
@@ -40,7 +40,7 @@ class DatabaseNotificationCommandPort implements NotificationCommandPortInterfac
     {
         $updated = $this->em->updateWhere(
             NotificationEntity::class,
-            ['is_read' => 1],
+            ['is_read' => 1, 'read_at' => date('Y-m-d H:i:s')],
             ['id' => $notificationId, 'user_id' => $userId]
         );
         return $updated > 0;

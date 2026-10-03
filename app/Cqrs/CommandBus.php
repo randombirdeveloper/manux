@@ -91,8 +91,10 @@ class CommandBus implements CommandBusInterface
             if (is_object($handler) && method_exists($handler, 'handle')) {
                 return $handler->handle($cmd);
             }
-            if (is_string($handler) && $this->container !== null) {
-                $handlerInstance = $this->container->get($handler);
+            if (is_string($handler)) {
+                $handlerInstance = ($this->container !== null && $this->container->has($handler))
+                    ? $this->container->get($handler)
+                    : (class_exists($handler) ? new $handler() : null);
                 if ($handlerInstance instanceof CommandHandlerInterface || (is_object($handlerInstance) && method_exists($handlerInstance, 'handle'))) {
                     return $handlerInstance->handle($cmd);
                 }

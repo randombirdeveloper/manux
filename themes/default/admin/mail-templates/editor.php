@@ -212,6 +212,14 @@ $versionNumber = (int)($version->version ?? 1);
         'sendTest' => __('mail_templates.send_test'),
         'cancel' => __('mail_templates.cancel'),
         'blocksCount' => __('mail_templates.blocks_count', ['count' => ':count']),
+        'previewWarning' => __('mail_templates.preview_warning'),
+        'error' => __('mail_templates.error'),
+        'draftSaveFailed' => __('mail_templates.draft_save_failed'),
+        'publish' => __('mail_templates.publish'),
+        'publishError' => __('mail_templates.publish_error'),
+        'sendFailed' => __('mail_templates.send_failed'),
+        'newItem' => __('mail_templates.new_item'),
+        'addItem' => __('mail_templates.add_item'),
     ],
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8') ?>" hidden inert aria-hidden="true"></div>
 <script src="/themes/default/assets/js/mail-template-editor.js" defer></script>

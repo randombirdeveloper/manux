@@ -33,7 +33,6 @@ final class RichContentSanitizer
             ->allowAttribute('aria-label', '*')
             ->allowAttribute('aria-hidden', '*')
             ->allowAttribute('align', '*')
-            ->allowAttribute('style', ['p', 'div', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'span'])
             ->allowElement('details', ['class', 'data-spoiler'])
             ->allowElement('summary', ['class'])
             ->allowElement('u', ['class'])

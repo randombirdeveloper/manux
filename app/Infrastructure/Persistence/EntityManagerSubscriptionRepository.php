@@ -8,8 +8,13 @@ use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\ThreadSubscription;
 use App\Domain\Repositories\SubscriptionRepositoryInterface;
 
-class EntityManagerSubscriptionRepository implements SubscriptionRepositoryInterface
+use App\Tenancy\Contracts\TenantAwareRepositoryInterface;
+use App\Tenancy\TenantAwareRepositoryTrait;
+
+class EntityManagerSubscriptionRepository implements SubscriptionRepositoryInterface, TenantAwareRepositoryInterface
 {
+    use TenantAwareRepositoryTrait;
+
     public function __construct(
         private EntityStoreInterface $em
     ) {}
@@ -21,12 +26,12 @@ class EntityManagerSubscriptionRepository implements SubscriptionRepositoryInter
 
     public function findAll(): array
     {
-        return $this->em->findAll(ThreadSubscription::class);
+        return $this->findBy([]);
     }
 
     public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
     {
-        return $this->em->findBy(ThreadSubscription::class, $criteria, $orderBy ?? [], $limit, $offset);
+        return $this->em->findBy(ThreadSubscription::class, $this->applyTenantScope($criteria), $orderBy ?? [], $limit, $offset);
     }
 
     public function findOneBy(array $criteria): ?ThreadSubscription
@@ -37,6 +42,9 @@ class EntityManagerSubscriptionRepository implements SubscriptionRepositoryInter
 
     public function save(object $entity): void
     {
+        if ($entity instanceof ThreadSubscription && empty($entity->tenant_id)) {
+            $entity->tenant_id = $this->getTenantId();
+        }
         $this->em->save($entity);
     }
 
@@ -63,12 +71,12 @@ class EntityManagerSubscriptionRepository implements SubscriptionRepositoryInter
 
     public function count(array $criteria = []): int
     {
-        return $this->em->count(ThreadSubscription::class, $criteria);
+        return $this->em->count(ThreadSubscription::class, $this->applyTenantScope($criteria));
     }
 
     public function findWithThreadsByUser(int $userId, int $limit = 20, int $offset = 0): array
     {
-        $subscriptions = $this->em->findBy(ThreadSubscription::class, ['user_id' => $userId], ['created_at' => 'DESC'], $limit, $offset);
+        $subscriptions = $this->findBy(['user_id' => $userId], ['created_at' => 'DESC'], $limit, $offset);
         if (empty($subscriptions)) {
             return [];
         }

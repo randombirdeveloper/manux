@@ -7,6 +7,7 @@ class Bookmark
 {
     public int $user_id = 0;
     public int $thread_id = 0;
+    public string $tenant_id = 'default';
     public string $created_at = '';
 
     public function __construct()

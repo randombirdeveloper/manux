@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 $currentUserId = (int)($currentUserId ?? (function_exists('current_user_id') ? (current_user_id() ?? 0) : ($_SESSION['user_id'] ?? 0)));
 $currentUsername = (string)($currentUsername ?? ($_SESSION['username'] ?? ($_SESSION['user']['username'] ?? 'user')));
-$unreadCount = (int)($unreadNotificationsCount ?? 0);
+$unreadCount = (int)($unreadNotificationsCount ?? (function_exists('unread_notifications_count') ? unread_notifications_count($currentUserId) : 0));
 
 $pageNavigation = $navigation ?? (class_exists(\App\View\TemplateEngine::class) ? \App\View\TemplateEngine::getShared('navigation', []) : []);
 if (!is_array($pageNavigation)) {

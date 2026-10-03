@@ -85,6 +85,11 @@ return array_merge([
                 'type' => 'string',
                 'nullable' => false,
             ],
+            'tenant_id' => [
+                'name' => 'tenant_id',
+                'type' => 'string',
+                'nullable' => true,
+            ],
         ],
     ],
     'App\\Domain\\Entities\\DailyQuest' => [

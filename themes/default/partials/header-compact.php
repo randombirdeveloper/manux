@@ -14,7 +14,7 @@ $currentLocale = (string)($_GET['lang'] ?? ($_SESSION['locale'] ?? 'tr'));
 $currentUri = (string)($_SERVER['REQUEST_URI'] ?? '/');
 $siteTitle = (string)($siteTitle ?? (defined('APP_NAME') ? APP_NAME : 'Manux'));
 $siteName = (string)($siteName ?? $siteTitle);
-$unreadNotificationsCount = (int)($unreadNotificationsCount ?? 0);
+$unreadNotificationsCount = (int)($unreadNotificationsCount ?? (function_exists('unread_notifications_count') ? unread_notifications_count($currentUserId) : 0));
 $isAdmin = !empty($_SESSION['is_admin'])
     || !empty($_SESSION['user']['is_admin'])
     || (($_SESSION['role'] ?? ($_SESSION['user']['role'] ?? '')) === 'admin');

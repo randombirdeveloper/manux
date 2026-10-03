@@ -8,8 +8,13 @@ use App\Application\Contracts\EntityStoreInterface;
 use App\Domain\Entities\Bookmark;
 use App\Domain\Repositories\BookmarkRepositoryInterface;
 
-class EntityManagerBookmarkRepository implements BookmarkRepositoryInterface
+use App\Tenancy\Contracts\TenantAwareRepositoryInterface;
+use App\Tenancy\TenantAwareRepositoryTrait;
+
+class EntityManagerBookmarkRepository implements BookmarkRepositoryInterface, TenantAwareRepositoryInterface
 {
+    use TenantAwareRepositoryTrait;
+
     public function __construct(
         private EntityStoreInterface $em
     ) {}
@@ -21,12 +26,12 @@ class EntityManagerBookmarkRepository implements BookmarkRepositoryInterface
 
     public function findAll(): array
     {
-        return $this->em->findAll(Bookmark::class);
+        return $this->findBy([]);
     }
 
     public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
     {
-        return $this->em->findBy(Bookmark::class, $criteria, $orderBy ?? [], $limit, $offset);
+        return $this->em->findBy(Bookmark::class, $this->applyTenantScope($criteria), $orderBy ?? [], $limit, $offset);
     }
 
     public function findOneBy(array $criteria): ?Bookmark
@@ -37,6 +42,9 @@ class EntityManagerBookmarkRepository implements BookmarkRepositoryInterface
 
     public function save(object $entity): void
     {
+        if ($entity instanceof Bookmark && empty($entity->tenant_id)) {
+            $entity->tenant_id = $this->getTenantId();
+        }
         $this->em->save($entity);
     }
 
@@ -57,12 +65,12 @@ class EntityManagerBookmarkRepository implements BookmarkRepositoryInterface
 
     public function count(array $criteria = []): int
     {
-        return $this->em->count(Bookmark::class, $criteria);
+        return $this->em->count(Bookmark::class, $this->applyTenantScope($criteria));
     }
 
     public function findWithThreadsByUser(int $userId, int $limit = 20, int $offset = 0): array
     {
-        $bookmarks = $this->em->findBy(Bookmark::class, ['user_id' => $userId], ['created_at' => 'DESC'], $limit, $offset);
+        $bookmarks = $this->findBy(['user_id' => $userId], ['created_at' => 'DESC'], $limit, $offset);
         if (empty($bookmarks)) {
             return [];
         }

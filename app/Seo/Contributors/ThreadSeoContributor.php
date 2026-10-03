@@ -29,6 +29,8 @@ final class ThreadSeoContributor implements SeoMetadataContributorInterface
             $this->contributeThread($context, $metadata);
         } elseif ($context->contentType === 'category' && $context->entity !== null) {
             $this->contributeCategory($context, $metadata);
+        } elseif ($context->contentType === 'profile' && $context->entity !== null) {
+            $this->contributeProfile($context, $metadata);
         }
     }
 
@@ -53,12 +55,29 @@ final class ThreadSeoContributor implements SeoMetadataContributorInterface
         if ($title !== '') {
             $posts = isset($threadData['posts']) && is_array($threadData['posts']) ? $threadData['posts'] : [];
             $replyCount = isset($threadData['reply_count']) ? (int)$threadData['reply_count'] : null;
-            $metadata->structuredData = $this->structuredDataBuilder->buildThreadPosting(
+            $threadSchema = $this->structuredDataBuilder->buildThreadPosting(
                 $threadData,
                 $posts,
                 $context->baseUrl,
                 $replyCount
             );
+
+            $breadcrumbs = [
+                ['name' => (string)\App\Core\Config::get('app.name', 'Manux Forum'), 'url' => $context->baseUrl . '/'],
+            ];
+            if (!empty($threadData['category_name']) || !empty($threadData['category_id'])) {
+                $catName = (string)($threadData['category_name'] ?? '');
+                $catId = (int)($threadData['category_id'] ?? 0);
+                $catUrl = $catId > 0 ? route('categories.show', ['id' => $catId]) : route('categories.index');
+                $breadcrumbs[] = ['name' => $catName !== '' ? $catName : 'Category', 'url' => $catUrl];
+            }
+            $threadUrl = function_exists('thread_url') ? thread_url($threadData) : route('threads.show', ['id' => (int)($threadData['id'] ?? 0)]);
+            $breadcrumbs[] = ['name' => $title, 'url' => $threadUrl];
+
+            $breadcrumbSchema = $this->structuredDataBuilder->buildBreadcrumbs($breadcrumbs, $context->baseUrl);
+            $threadSchema['breadcrumb'] = $breadcrumbSchema;
+
+            $metadata->structuredData = $threadSchema;
         }
     }
 
@@ -81,11 +100,33 @@ final class ThreadSeoContributor implements SeoMetadataContributorInterface
 
         if ($name !== '') {
             $threads = isset($catData['threads']) && is_array($catData['threads']) ? $catData['threads'] : [];
-            $metadata->structuredData = $this->structuredDataBuilder->buildCategoryCollection(
+            $catSchema = $this->structuredDataBuilder->buildCategoryCollection(
                 $catData,
                 $threads,
                 $context->baseUrl
             );
+
+            $catId = (int)($catData['id'] ?? 0);
+            $catUrl = $catId > 0 ? route('categories.show', ['id' => $catId]) : route('categories.index');
+            $breadcrumbs = [
+                ['name' => (string)\App\Core\Config::get('app.name', 'Manux Forum'), 'url' => $context->baseUrl . '/'],
+                ['name' => $name, 'url' => $catUrl],
+            ];
+            $breadcrumbSchema = $this->structuredDataBuilder->buildBreadcrumbs($breadcrumbs, $context->baseUrl);
+            $catSchema['breadcrumb'] = $breadcrumbSchema;
+
+            $metadata->structuredData = $catSchema;
+        }
+    }
+
+    private function contributeProfile(SeoPageContext $context, SeoMetadata $metadata): void
+    {
+        $profile = is_array($context->entity) ? $context->entity : (is_object($context->entity) ? get_object_vars($context->entity) : []);
+        $username = (string)($profile['username'] ?? '');
+        if ($username !== '') {
+            $metadata->title = (string)($profile['display_name'] ?? $username);
+            $metadata->ogType = 'profile';
+            $metadata->structuredData = $this->structuredDataBuilder->buildProfilePage($profile, $context->baseUrl);
         }
     }
 }

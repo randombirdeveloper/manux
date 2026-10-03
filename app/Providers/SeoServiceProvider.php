@@ -50,5 +50,12 @@ class SeoServiceProvider extends ServiceProvider
         $this->container->singleton(SeoMetadataRenderer::class, SeoMetadataRenderer::class);
         $this->container->singleton(SitemapBuilder::class, SitemapBuilder::class);
         $this->container->singleton(SitemapPublisher::class, SitemapPublisher::class);
+
+        $this->container->singleton(\App\Seo\SeoContextFactory::class, function () {
+            $resolver = $this->container->get(SeoMetadataResolverInterface::class);
+            $defaultLocale = (string)Config::get('app.locale', 'tr');
+            $baseUrl = (string)Config::get('app.url', 'http://localhost:8080');
+            return new \App\Seo\SeoContextFactory($resolver, $defaultLocale, $baseUrl);
+        });
     }
 }

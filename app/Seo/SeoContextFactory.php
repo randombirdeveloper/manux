@@ -32,6 +32,8 @@ final class SeoContextFactory
                 $hreflangBuilder,
                 $this->defaultLocale
             );
+            $this->resolver->addContributor(new Contributors\SiteSeoContributor());
+            $this->resolver->addContributor(new Contributors\ThreadSeoContributor());
         }
     }
 
@@ -47,7 +49,8 @@ final class SeoContextFactory
         ?string $requestPath = null
     ): SeoPageContext {
         $currentLocale = $locale ?? (function_exists('app_locale') ? app_locale() : $this->defaultLocale);
-        $activeTenant = $tenantId ?? (int)(TenantContext::getTenantId() === 'default' ? 1 : 1);
+        $tenantIdStr = TenantContext::getTenantId();
+        $activeTenant = $tenantId ?? ($tenantIdStr === 'default' ? 1 : (is_numeric($tenantIdStr) ? (int)$tenantIdStr : 1));
         $path = $requestPath ?? ($routeName === 'forum.index' ? '/' : '/' . str_replace('.', '/', $routeName));
 
         return new SeoPageContext(

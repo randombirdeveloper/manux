@@ -220,4 +220,11 @@ return [
     'search_templates' => 'Vorlagen durchsuchen...',
     'version_tag' => '(v:version)',
     'blocks_count' => ':count Blöcke',
+    'preview_warning' => 'Vorschau-Warnung',
+    'error' => 'Fehler',
+    'draft_save_failed' => 'Entwurf konnte nicht gespeichert werden.',
+    'publish_error' => 'Veröffentlichungsfehler',
+    'send_failed' => 'Senden fehlgeschlagen',
+    'new_item' => 'Neuer Eintrag',
+    'add_item' => 'Eintrag hinzufügen',
 ];

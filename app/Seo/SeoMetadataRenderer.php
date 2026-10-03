@@ -156,6 +156,19 @@ final class SeoMetadataRenderer
             return '';
         }
 
+        if (isset($metadata->structuredData[0]) && is_array($metadata->structuredData[0])) {
+            $html = '';
+            foreach ($metadata->structuredData as $schema) {
+                if (is_array($schema) && !empty($schema)) {
+                    $json = json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+                    $safeJson = str_replace('</script>', '<\/script>', $json);
+                    $safeJson = str_replace('<' . '!--', '<\!--', $safeJson);
+                    $html .= '<script type="application/ld+json">' . $safeJson . '</script>' . "\n";
+                }
+            }
+            return $html;
+        }
+
         $json = json_encode($metadata->structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 
         $safeJson = str_replace('</script>', '<\/script>', $json);

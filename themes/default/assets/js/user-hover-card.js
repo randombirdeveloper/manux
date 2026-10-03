@@ -507,7 +507,7 @@ import '../../../../resources/assets/js/csp-style-registry.js';
 
     const redirectToLogin = () => {
         const cardEl = document.getElementById('user-hover-card');
-        const loginUrl = cardEl?.dataset.loginUrl || window.__appConfig?.routes?.login || '/login';
+        const loginUrl = cardEl?.dataset.loginUrl || window.__appConfig?.routes?.login || '';
         if (loginUrl) {
             window.location.href = loginUrl + (loginUrl.includes('?') ? '&' : '?') + 'return_to=' + encodeURIComponent(window.location.pathname);
         }
@@ -541,7 +541,7 @@ import '../../../../resources/assets/js/csp-style-registry.js';
         if (typeof window.openDmChat === 'function') {
             window.openDmChat(recipientId, username);
         } else {
-            const messagesBase = cardEl?.dataset.messagesUrl || window.__appConfig?.routes?.messages || '/messages';
+            const messagesBase = cardEl?.dataset.messagesUrl || window.__appConfig?.routes?.messages || '';
             const sep = messagesBase.includes('?') ? '&' : '?';
             window.location.href = `${messagesBase}${sep}to=${recipientId}`;
         }
@@ -586,7 +586,7 @@ import '../../../../resources/assets/js/csp-style-registry.js';
 
             if (!res.ok) {
                 const i18n = getCardI18n();
-                showSwalNotice('error', i18n.operationFailed || 'Operation failed.');
+                showSwalNotice('error', i18n.operationFailed || '');
                 return;
             }
 
@@ -605,7 +605,7 @@ import '../../../../resources/assets/js/csp-style-registry.js';
             }
         } catch (_) {
             const i18n = getCardI18n();
-            showSwalNotice('error', i18n.operationFailed || 'Operation failed.');
+            showSwalNotice('error', i18n.operationFailed || '');
         } finally {
             if (followBtn) followBtn.disabled = false;
             if (followSpinner) followSpinner.hidden = true;
@@ -647,7 +647,7 @@ import '../../../../resources/assets/js/csp-style-registry.js';
 
             if (!res.ok) {
                 const i18n = getCardI18n();
-                showSwalNotice('error', i18n.operationFailed || 'Operation failed.');
+                showSwalNotice('error', i18n.operationFailed || '');
                 return;
             }
 
@@ -667,10 +667,10 @@ import '../../../../resources/assets/js/csp-style-registry.js';
             }
 
             const i18n = getCardI18n();
-            showSwalNotice('success', i18n.friendRequestSentSuccess || 'Friend request sent.');
+            showSwalNotice('success', i18n.friendRequestSentSuccess || '');
         } catch (_) {
             const i18n = getCardI18n();
-            showSwalNotice('error', i18n.operationFailed || 'Operation failed.');
+            showSwalNotice('error', i18n.operationFailed || '');
         } finally {
             if (friendReqBtn) friendReqBtn.disabled = false;
             if (friendSpinner) friendSpinner.hidden = true;
@@ -708,7 +708,7 @@ import '../../../../resources/assets/js/csp-style-registry.js';
 
             if (!res.ok) {
                 const i18n = getCardI18n();
-                showSwalNotice('error', i18n.operationFailed || 'Operation failed.');
+                showSwalNotice('error', i18n.operationFailed || '');
                 return;
             }
 
@@ -725,10 +725,10 @@ import '../../../../resources/assets/js/csp-style-registry.js';
             }
 
             const i18n = getCardI18n();
-            showSwalNotice('success', i18n.friendAcceptedSuccess || 'Friend request accepted.');
+            showSwalNotice('success', i18n.friendAcceptedSuccess || '');
         } catch (_) {
             const i18n = getCardI18n();
-            showSwalNotice('error', i18n.operationFailed || 'Operation failed.');
+            showSwalNotice('error', i18n.operationFailed || '');
         } finally {
             if (acceptBtn) acceptBtn.disabled = false;
             if (rejectBtn) rejectBtn.disabled = false;
@@ -766,7 +766,7 @@ import '../../../../resources/assets/js/csp-style-registry.js';
 
             if (!res.ok) {
                 const i18n = getCardI18n();
-                showSwalNotice('error', i18n.operationFailed || 'Operation failed.');
+                showSwalNotice('error', i18n.operationFailed || '');
                 return;
             }
 
@@ -783,10 +783,10 @@ import '../../../../resources/assets/js/csp-style-registry.js';
             }
 
             const i18n = getCardI18n();
-            showSwalNotice('success', i18n.friendRejectedSuccess || 'Friend request rejected.');
+            showSwalNotice('success', i18n.friendRejectedSuccess || '');
         } catch (_) {
             const i18n = getCardI18n();
-            showSwalNotice('error', i18n.operationFailed || 'Operation failed.');
+            showSwalNotice('error', i18n.operationFailed || '');
         } finally {
             if (acceptBtn) acceptBtn.disabled = false;
             if (rejectBtn) rejectBtn.disabled = false;
@@ -801,14 +801,14 @@ import '../../../../resources/assets/js/csp-style-registry.js';
         const i18n = getCardI18n();
 
         if (typeof Swal !== 'undefined') {
-            const confirmMsg = (i18n.removeFriendConfirm || 'Remove :username from friends?').replace(':username', username);
+            const confirmMsg = (i18n.removeFriendConfirm || '').replace(':username', username);
             const result = await Swal.fire({
-                title: i18n.removeFriendTitle || 'Remove Friend',
+                title: i18n.removeFriendTitle || '',
                 text: confirmMsg,
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonText: i18n.removeFriendBtn || 'Yes, Remove',
-                cancelButtonText: i18n.cancelBtn || 'Cancel',
+                confirmButtonText: i18n.removeFriendBtn || '',
+                cancelButtonText: i18n.cancelBtn || '',
             });
             if (!result.isConfirmed) return;
         }
@@ -835,7 +835,7 @@ import '../../../../resources/assets/js/csp-style-registry.js';
             }
 
             if (!res.ok) {
-                showSwalNotice('error', i18n.operationFailed || 'Operation failed.');
+                showSwalNotice('error', i18n.operationFailed || '');
                 return;
             }
 
@@ -851,10 +851,10 @@ import '../../../../resources/assets/js/csp-style-registry.js';
                 renderSocialState(targetId, currentRel);
             }
 
-            const successMsg = (i18n.friendRemovedSuccess || ':username removed from friends.').replace(':username', username);
+            const successMsg = (i18n.friendRemovedSuccess || '').replace(':username', username);
             showSwalNotice('success', successMsg);
         } catch (_) {
-            showSwalNotice('error', i18n.operationFailed || 'Operation failed.');
+            showSwalNotice('error', i18n.operationFailed || '');
         } finally {
             if (removeBtn) removeBtn.disabled = false;
         }

@@ -220,4 +220,11 @@ return [
     'search_templates' => 'Şablonlarda ara...',
     'version_tag' => '(v:version)',
     'blocks_count' => ':count blok',
+    'preview_warning' => 'Önizleme Uyarısı',
+    'error' => 'Hata',
+    'draft_save_failed' => 'Taslak kaydedilemedi.',
+    'publish_error' => 'Yayımlama Hatası',
+    'send_failed' => 'Gönderim başarısız',
+    'new_item' => 'Yeni Madde',
+    'add_item' => 'Madde Ekle',
 ];

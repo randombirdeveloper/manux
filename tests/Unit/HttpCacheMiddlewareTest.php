@@ -142,4 +142,46 @@ final class HttpCacheMiddlewareTest extends TestCase
         $msgRes = $middleware->process($msgReq, $this->createHandler(new Psr7Response(200, [], 'dm list')));
         $this->assertStringContainsString('private, no-cache, no-store', $msgRes->getHeaderLine('Cache-Control'));
     }
+
+    public function testAnonymousVaryExcludesAuthorization(): void
+    {
+        $middleware = new HttpCacheMiddleware();
+        $request = new Psr7Request('GET', '/threads/1');
+        $originalResponse = new Psr7Response(200, [], 'thread content');
+
+        $response = $middleware->process($request, $this->createHandler($originalResponse));
+
+        $this->assertTrue($response->hasHeader('Vary'));
+        $vary = $response->getHeaderLine('Vary');
+        $this->assertStringNotContainsString('Authorization', $vary);
+        $this->assertStringContainsString('HX-Request', $vary);
+        $this->assertStringContainsString('Cookie', $vary);
+    }
+
+    public function testAuthenticatedVaryIncludesAuthorization(): void
+    {
+        $middleware = new HttpCacheMiddleware();
+        $request = (new Psr7Request('GET', '/threads/1'))->withAttribute('user_id', 15);
+        $originalResponse = new Psr7Response(200, [], 'thread content');
+
+        $response = $middleware->process($request, $this->createHandler($originalResponse));
+
+        $this->assertTrue($response->hasHeader('Vary'));
+        $vary = $response->getHeaderLine('Vary');
+        $this->assertStringContainsString('Authorization', $vary);
+        $this->assertStringContainsString('HX-Request', $vary);
+        $this->assertStringContainsString('Cookie', $vary);
+    }
+
+    public function testBearerTokenAuthHeaderGetsPrivateNoStoreWithAuthVary(): void
+    {
+        $middleware = new HttpCacheMiddleware();
+        $request = new Psr7Request('GET', '/threads/1', ['Authorization' => 'Bearer token_abc123']);
+        $originalResponse = new Psr7Response(200, [], 'thread content');
+
+        $response = $middleware->process($request, $this->createHandler($originalResponse));
+
+        $this->assertStringContainsString('private', $response->getHeaderLine('Cache-Control'));
+        $this->assertStringContainsString('Authorization', $response->getHeaderLine('Vary'));
+    }
 }

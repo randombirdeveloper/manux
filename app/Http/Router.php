@@ -104,18 +104,7 @@ class Router implements RequestHandlerInterface, RouterInterface
         $allMiddlewares = array_merge($this->groupMiddlewares, $middlewares);
         $upperMethod = strtoupper($method);
 
-        $defaultNavigation = [
-            'home' => false,
-            'search' => false,
-            'create' => false,
-            'notifications' => false,
-            'profile' => false,
-            'thread' => false,
-        ];
-        $navigation = array_merge($defaultNavigation, (array)($metadata['navigation'] ?? []));
-        foreach ($navigation as $k => $v) {
-            $navigation[$k] = (bool)$v;
-        }
+        $navigation = $this->normalizeNavigation((array)($metadata['navigation'] ?? []));
 
         $route = [
             'name' => $name,
@@ -136,6 +125,24 @@ class Router implements RequestHandlerInterface, RouterInterface
         } else {
             $this->staticRoutes[$fullPath][$upperMethod] = $route;
         }
+    }
+
+    public function hasRoute(string $method, string $path): bool
+    {
+        $upperMethod = strtoupper($method);
+        $fullPath = RoutePathCompiler::compileFullPath($this->groupPrefix, $path);
+
+        if (isset($this->staticRoutes[$fullPath][$upperMethod])) {
+            return true;
+        }
+
+        foreach ($this->dynamicRoutes as $route) {
+            if ($route['method'] === $upperMethod && $route['path'] === $fullPath) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public function removeRoute(string $method, string $path): void
@@ -216,14 +223,7 @@ class Router implements RequestHandlerInterface, RouterInterface
             \App\View\TemplateEngine::share([
                 'currentRouteName' => null,
                 'routeMetadata' => [],
-                'navigation' => [
-                    'home' => false,
-                    'search' => false,
-                    'create' => false,
-                    'notifications' => false,
-                    'profile' => false,
-                    'thread' => false,
-                ],
+                'navigation' => $this->normalizeNavigation(),
             ]);
 
             $allowed = implode(', ', array_unique($matchedMethods));
@@ -238,11 +238,7 @@ class Router implements RequestHandlerInterface, RouterInterface
         try {
             $routeName = $route['name'] ?? null;
             $metadata = (array)($route['metadata'] ?? []);
-            $defaultNav = ['home' => false, 'search' => false, 'create' => false, 'notifications' => false, 'profile' => false, 'thread' => false];
-            $navigation = array_merge($defaultNav, (array)($route['navigation'] ?? ($metadata['navigation'] ?? [])));
-            foreach ($navigation as $k => $v) {
-                $navigation[$k] = (bool)$v;
-            }
+            $navigation = $this->normalizeNavigation((array)($route['navigation'] ?? ($metadata['navigation'] ?? [])));
 
             $request = $request->withAttribute('route_name', $routeName)->withAttribute('route_metadata', $metadata)->withAttribute('navigation', $navigation);
             \App\View\TemplateEngine::share(['currentRouteName' => $routeName, 'routeMetadata' => $metadata, 'navigation' => $navigation]);
@@ -285,5 +281,15 @@ class Router implements RequestHandlerInterface, RouterInterface
     private function problemResponse(int $status, string $title, string $detail, string $instance, array $headers = []): Psr7Response
     {
         return $this->notFoundHandler->problemResponse($status, $title, $detail, $instance, $headers);
+    }
+
+    private function normalizeNavigation(array $incoming = []): array
+    {
+        $default = ['home' => false, 'search' => false, 'create' => false, 'notifications' => false, 'profile' => false, 'thread' => false];
+        $merged = array_merge($default, $incoming);
+        foreach ($merged as $k => $v) {
+            $merged[$k] = (bool)$v;
+        }
+        return $merged;
     }
 }

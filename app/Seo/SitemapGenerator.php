@@ -43,7 +43,7 @@ class SitemapGenerator
 
         foreach ($categories as $cat) {
             $urls[] = [
-                'loc' => $this->baseUrl . '/category/' . rawurlencode((string)$cat->slug),
+                'loc' => $this->resolveCategoryUrl($cat),
                 'changefreq' => 'weekly',
                 'priority' => '0.8',
                 'lastmod' => date('Y-m-d'),
@@ -53,7 +53,7 @@ class SitemapGenerator
         foreach ($threads as $t) {
             $date = !empty($t->updated_at) ? (string)$t->updated_at : (!empty($t->created_at) ? (string)$t->created_at : date('Y-m-d'));
             $urls[] = [
-                'loc' => $this->baseUrl . '/thread/' . $t->id,
+                'loc' => $this->resolveThreadUrl($t),
                 'changefreq' => 'daily',
                 'priority' => '0.9',
                 'lastmod' => date('Y-m-d', strtotime($date) ?: time()),
@@ -90,11 +90,11 @@ class SitemapGenerator
         $urls = [];
         $urls[] = ['loc' => $this->baseUrl . '/', 'changefreq' => 'daily', 'priority' => '1.0', 'lastmod' => date('Y-m-d')];
         foreach ($categories as $cat) {
-            $urls[] = ['loc' => $this->baseUrl . '/category/' . rawurlencode((string)$cat->slug), 'changefreq' => 'weekly', 'priority' => '0.8', 'lastmod' => date('Y-m-d')];
+            $urls[] = ['loc' => $this->resolveCategoryUrl($cat), 'changefreq' => 'weekly', 'priority' => '0.8', 'lastmod' => date('Y-m-d')];
         }
         foreach ($threads as $t) {
             $date = !empty($t->updated_at) ? (string)$t->updated_at : (!empty($t->created_at) ? (string)$t->created_at : date('Y-m-d'));
-            $urls[] = ['loc' => $this->baseUrl . '/thread/' . $t->id, 'changefreq' => 'daily', 'priority' => '0.9', 'lastmod' => date('Y-m-d', strtotime($date) ?: time())];
+            $urls[] = ['loc' => $this->resolveThreadUrl($t), 'changefreq' => 'daily', 'priority' => '0.9', 'lastmod' => date('Y-m-d', strtotime($date) ?: time())];
         }
 
         $chunks = array_chunk($urls, max(1, $maxUrlsPerShard));
@@ -164,4 +164,23 @@ class SitemapGenerator
         $xml .= '</urlset>';
         return $xml;
     }
+
+    private function resolveCategoryUrl(object $cat): string
+    {
+        $slug = !empty($cat->slug) ? (string)$cat->slug : (string)($cat->id ?? '');
+        $id = (int)($cat->id ?? 0);
+        $path = route_path('categories.show', ['slug' => $slug, 'id' => $id !== 0 ? (string)$id : $slug]);
+
+        return $this->baseUrl . $path;
+    }
+
+    private function resolveThreadUrl(object $t): string
+    {
+        $slug = !empty($t->slug) ? (string)$t->slug : (string)($t->id ?? '');
+        $id = (int)($t->id ?? 0);
+        $path = route_path('threads.show', ['slug' => $slug, 'id' => $id !== 0 ? (string)$id : $slug]);
+
+        return $this->baseUrl . $path;
+    }
 }
+

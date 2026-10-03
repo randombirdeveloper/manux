@@ -445,6 +445,12 @@ return array (
         'type' => 'string',
         'nullable' => false,
       ),
+      'tenant_id' =>
+      array (
+        'name' => 'tenant_id',
+        'type' => 'string',
+        'nullable' => true,
+      ),
     ),
   ),
   'App\\Domain\\Entities\\ThreadTag' =>

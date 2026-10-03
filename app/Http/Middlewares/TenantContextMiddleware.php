@@ -19,7 +19,12 @@ final class TenantContextMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $tenant = $request instanceof Psr7Request ? $this->resolver->resolve($request) : 'default';
+        $existingTenantAttr = $request->getAttribute('tenant_id');
+        if (is_string($existingTenantAttr) && $existingTenantAttr !== '') {
+            $tenant = $this->resolver->normalize($existingTenantAttr);
+        } else {
+            $tenant = $request instanceof Psr7Request ? $this->resolver->resolve($request) : 'default';
+        }
         $claims = (array)$request->getAttribute('auth_claims', []);
 
         if ($request instanceof Psr7Request) {
@@ -41,7 +46,7 @@ final class TenantContextMiddleware implements MiddlewareInterface
             }
         }
 
-        \App\Tenancy\TenantContext::setTenantId($tenant);
+        \App\Tenancy\TenantContext::setCurrentTenant($tenant);
 
         if (function_exists('app')) {
             app()->instance('tenant_id', $tenant);

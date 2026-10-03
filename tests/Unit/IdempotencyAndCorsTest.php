@@ -60,4 +60,22 @@ class IdempotencyAndCorsTest extends TestCase
         $this->assertTrue($response->getStatusCode() === 204, 'Preflight OPTIONS request should return 204');
         $this->assertTrue(str_contains($response->getHeaderLine('Access-Control-Allow-Headers'), 'Idempotency-Key'), 'Cors headers should include Idempotency-Key');
     }
+
+    public function testCorsMiddlewareSupportsCredentialsWithOriginReflection(): void
+    {
+        $cors = new CorsMiddleware();
+        $request = (new Psr7Request('GET', '/api/v1/threads'))->withHeader('Origin', 'https://frontend.example.com');
+
+        $dummyHandler = new class implements RequestHandlerInterface {
+            public function handle(ServerRequestInterface $r): ResponseInterface {
+                return new Psr7Response(200, [], 'ok');
+            }
+        };
+
+        $response = $cors->process($request, $dummyHandler);
+
+        $this->assertSame('https://frontend.example.com', $response->getHeaderLine('Access-Control-Allow-Origin'));
+        $this->assertSame('true', $response->getHeaderLine('Access-Control-Allow-Credentials'));
+        $this->assertSame('Origin', $response->getHeaderLine('Vary'));
+    }
 }

@@ -63,15 +63,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const input = modal.querySelector('[data-palette-input]');
     const list = modal.querySelector('[data-palette-list]');
 
+    const routes = window.__appConfig?.routes || {};
     const defaultActions = [
-        { label: 'Create New Topic', icon: 'fa-plus', url: '/threads/create', shortcut: 'C' },
-        { label: 'Browse Categories', icon: 'fa-layer-group', url: '/categories', shortcut: 'G C' },
-        { label: 'Notifications', icon: 'fa-bell', url: '/notifications', shortcut: 'G N' },
-        { label: 'Direct Messages', icon: 'fa-envelope', url: '/messages', shortcut: 'G M' },
-        { label: 'Bookmarks', icon: 'fa-bookmark', url: '/user/bookmarks', shortcut: 'G B' },
-        { label: 'Leaderboard & Badges', icon: 'fa-trophy', url: '/leaderboard', shortcut: 'G L' },
+        { label: 'Create New Topic', icon: 'fa-plus', url: routes.threadsCreate || '', shortcut: 'C' },
+        { label: 'Browse Categories', icon: 'fa-layer-group', url: routes.categories || '', shortcut: 'G C' },
+        { label: 'Notifications', icon: 'fa-bell', url: routes.notifications || '', shortcut: 'G N' },
+        { label: 'Direct Messages', icon: 'fa-envelope', url: routes.messages || '', shortcut: 'G M' },
+        { label: 'Bookmarks', icon: 'fa-bookmark', url: routes.bookmarks || '', shortcut: 'G B' },
+        { label: 'Leaderboard & Badges', icon: 'fa-trophy', url: routes.leaderboard || '', shortcut: 'G L' },
         { label: 'Toggle Dark / Light Theme', icon: 'fa-moon', action: 'toggle-theme', shortcut: 'T' },
-        { label: 'My Profile', icon: 'fa-user', url: '/user/profile', shortcut: 'G P' }
+        { label: 'My Profile', icon: 'fa-user', url: routes.profile || '', shortcut: 'G P' }
     ];
 
     function openPalette() {

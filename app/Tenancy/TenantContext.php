@@ -30,6 +30,11 @@ final class TenantContext
         return self::$tenantId;
     }
 
+    public static function getCurrentTenant(): string
+    {
+        return self::getTenantId();
+    }
+
     public static function setTenantId(string $tenantId): void
     {
         $normalized = (new TenantResolver())->normalize($tenantId);
@@ -38,6 +43,11 @@ final class TenantContext
         if (function_exists('app')) {
             app()->instance('tenant_id', $normalized);
         }
+    }
+
+    public static function setCurrentTenant(string $tenantId): void
+    {
+        self::setTenantId($tenantId);
     }
 
     public static function reset(): void
@@ -63,15 +73,5 @@ final class TenantContext
         } finally {
             self::setTenantId($previousTenant);
         }
-    }
-
-    public function getCurrentTenant(): string
-    {
-        return self::getTenantId();
-    }
-
-    public function setCurrentTenant(string $tenantId): void
-    {
-        self::setTenantId($tenantId);
     }
 }

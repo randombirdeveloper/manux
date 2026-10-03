@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Middlewares;
 
 use App\Core\Config;
+use App\Http\Security\CspNonceProvider;
+use App\Http\Security\CspStyleRegistry;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -14,6 +16,22 @@ class SecurityHeadersMiddleware implements MiddlewareInterface
 {
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
+        $nonceProvider = null;
+        if (function_exists('app') && app()->has(CspNonceProvider::class)) {
+            $nonceProvider = app(CspNonceProvider::class);
+        } else {
+            $nonceProvider = new CspNonceProvider();
+            if (function_exists('app')) {
+                app()->instance(CspNonceProvider::class, $nonceProvider);
+            }
+        }
+
+        $nonce = $nonceProvider->getNonce();
+        $request = $request->withAttribute('csp_nonce', $nonce);
+        if (class_exists(\App\View\TemplateEngine::class)) {
+            \App\View\TemplateEngine::share('cspNonce', $nonce);
+        }
+
         $response = $handler->handle($request);
         $headers = Config::get('security.headers', []);
 
@@ -26,8 +44,17 @@ class SecurityHeadersMiddleware implements MiddlewareInterface
                 'Strict-Transport-Security' => 'max-age=31536000; includeSubDomains; preload',
                 'Permissions-Policy' => 'geolocation=(), microphone=(), camera=()',
                 'X-Permitted-Cross-Domain-Policies' => 'none',
-                'Content-Security-Policy' => "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net 'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=' 'sha256-4Hp34kejS2ebnG2znG00qXJODVa0mXDBGtDnbB1o+dk='; style-src-attr 'none'; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https: ws: wss:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';",
+                'Content-Security-Policy' => "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; style-src 'self' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net " . CspStyleRegistry::toCspString() . "; style-src-attr 'none'; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https: ws: wss:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self';",
             ];
+        }
+
+        $extraHashes = array_merge(CspStyleRegistry::all(), $nonceProvider->getStyleHashes());
+        if (isset($headers['Content-Security-Policy'])) {
+            $headers['Content-Security-Policy'] = $this->injectCspNonceAndHashes(
+                (string)$headers['Content-Security-Policy'],
+                $nonce,
+                $extraHashes
+            );
         }
 
         $isDebug = false;
@@ -48,6 +75,43 @@ class SecurityHeadersMiddleware implements MiddlewareInterface
         }
 
         return $response;
+    }
+
+    private function injectCspNonceAndHashes(string $policy, string $nonce, array $extraHashes): string
+    {
+        $policy = str_replace(' https://cdn.tailwindcss.com', '', $policy);
+
+        $policy = (string)preg_replace_callback(
+            '/(^|;)\s*script-src\s+([^;]*)/i',
+            static function (array $matches) use ($nonce): string {
+                $sources = trim($matches[2]);
+                if (!str_contains($sources, "'nonce-")) {
+                    $sources .= " 'nonce-{$nonce}'";
+                }
+                return $matches[1] . ' script-src ' . $sources;
+            },
+            $policy
+        );
+
+        $policy = (string)preg_replace_callback(
+            '/(^|;)\s*style-src\s+([^;]*)/i',
+            static function (array $matches) use ($nonce, $extraHashes): string {
+                $sources = trim($matches[2]);
+                if (!str_contains($sources, "'nonce-")) {
+                    $sources .= " 'nonce-{$nonce}'";
+                }
+                foreach ($extraHashes as $hash) {
+                    $cleanHash = trim($hash, "' ");
+                    if ($cleanHash !== '' && !str_contains($sources, $cleanHash)) {
+                        $sources .= " '{$cleanHash}'";
+                    }
+                }
+                return $matches[1] . ' style-src ' . $sources;
+            },
+            $policy
+        );
+
+        return $policy;
     }
 
     private function allowDebugInlineStyles(string $policy): string

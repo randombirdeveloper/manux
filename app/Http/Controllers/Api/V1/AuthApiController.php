@@ -185,11 +185,18 @@ class AuthApiController extends ApiController
     public function refreshToken(Psr7Request $request): Psr7Response
     {
         $userId = $this->authenticatedUserId($request);
+        $auth = $request->getHeaderLine('Authorization');
+        $oldToken = str_starts_with($auth, 'Bearer ') ? trim(substr($auth, 7)) : '';
+        if ($oldToken !== '') {
+            $this->personalAccessToken->revokeToken($oldToken, $userId);
+        }
+
         $newToken = $this->personalAccessToken->issueToken($userId, 'api-refresh');
 
         return $this->jsonResponse([
             'message' => $this->translator->trans('messages.token_refreshed'),
             'token' => $newToken,
+            'access_token' => $newToken,
         ]);
     }
 

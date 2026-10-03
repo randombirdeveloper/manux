@@ -38,7 +38,11 @@ class DatabaseThemeCustomizationRepository implements ThemeCustomizationReposito
             $criteria['scope'] = $scope;
         }
 
-        $records = $this->entityStore->findBy(ThemeCustomization::class, $criteria);
+        try {
+            $records = $this->entityStore->findBy(ThemeCustomization::class, $criteria);
+        } catch (\Throwable) {
+            return [];
+        }
 
         $customizations = [];
         foreach ($records as $row) {

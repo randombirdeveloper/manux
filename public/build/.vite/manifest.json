@@ -255,7 +255,7 @@
     ]
   },
   "assets/js/builder/live-designer.js": {
-    "file": "assets/live-designer-zBs-T0_w.js",
+    "file": "assets/live-designer-nZ8UBf_K.js",
     "name": "live-designer",
     "src": "assets/js/builder/live-designer.js",
     "isEntry": true,
@@ -273,7 +273,7 @@
     "isEntry": true
   },
   "assets/js/core/app.js": {
-    "file": "assets/main-DjWK_NhH.js",
+    "file": "assets/main-CIsLd5rB.js",
     "name": "main",
     "src": "assets/js/core/app.js",
     "isEntry": true,
@@ -320,7 +320,7 @@
     "isEntry": true
   },
   "assets/js/postbit.js": {
-    "file": "assets/postbit-DPtL3dgt.js",
+    "file": "assets/postbit-B-ddGkdr.js",
     "name": "postbit",
     "src": "assets/js/postbit.js",
     "isEntry": true,

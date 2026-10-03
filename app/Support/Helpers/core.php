@@ -111,3 +111,11 @@ if (!function_exists('current_user_avatar')) {
         return \App\Http\Helpers\WebAuthHelper::getUserAvatar($userId);
     }
 }
+
+if (!function_exists('unread_notifications_count')) {
+    function unread_notifications_count(?int $userId = null): int
+    {
+        return \App\View\Components\HeaderViewComposer::getUnreadNotificationsCount($userId);
+    }
+}
+
